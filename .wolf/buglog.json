@@ -25294,6 +25294,72 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T04:10:30.497Z"
+    },
+    {
+      "id": "long-film-applied-boundary-fresh-dispatch-20261029",
+      "timestamp": "2026-10-29T03:03:25.083Z",
+      "error_message": "A completed long-film segment could be manually changed while continuation still planned from its frozen old boundary; capability/journal-lock awaits also allowed edits after an upper-level check and before createRun.",
+      "file": "web/app/page.tsx; web/lib/orafo/film-long.ts; web/lib/orafo/film-long.test.ts; web/lib/orafo/film-run.ts; web/lib/orafo/film-plan-journal.ts; web/lib/orafo/film-long-dispatch.test.ts",
+      "root_cause": "Continuation validated original plan and current dialogue/Bible, but consumed the frozen shot endState without comparing current applied shot typed state and relationships. The upper-level check alone did not cross asynchronous capability/intent-lock waits. A generic prepared-to-unknown catch could not represent proven zero transport invocation.",
+      "fix": "Compare current applied typed continuity/references/duration before continuing, excluding camera-only edits from cross-segment state. Recheck synchronously after all pre-create awaits for normal continuation and all three explicit candidate paths. Only a proven zero-invocation new intent/child may store localNotDispatched; validate its original source, single review and parent chain, durably consume its permit, then fresh-check immediately before the first same-ID/goal/range call. Lost responses and unproven children remain original-ID GET-only. Related final regression:257 passed,1 original missing-history skip; TypeScript and diff-check exit0. These code tests used no real HTTP/provider calls; independent core HTTP/PostgreSQL archive acceptance is recorded separately. Owned files required multiple iterations for asynchronous and replacement cases.",
+      "tags": [
+        "film-long",
+        "continuity",
+        "pre-dispatch",
+        "journal",
+        "unknown",
+        "camera-only",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:24:28.461Z"
+    },
+    {
+      "id": "continuity-private-document-template-literal-20261029",
+      "timestamp": "2026-10-29T03:42:47.289Z",
+      "error_message": "ReferenceError in private document script before reaching the report append",
+      "file": ".local/continuity-reopen-20261029/update-archive-records.mjs",
+      "root_cause": "Unescaped Markdown template backticks inside a JavaScript template literal were interpreted as code.",
+      "fix": "Root used idempotent append and retained already completed hunks; no source/product edit and no lost document body.",
+      "tags": [
+        "tooling",
+        "document-literal",
+        "idempotent-append"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:42:47.290Z"
+    },
+    {
+      "id": "continuity-generated-merge-node-buffer-20261029",
+      "timestamp": "2026-10-29T03:45:06.140Z",
+      "error_message": "spawnSync git ENOBUFS reading the generated feature-progress HTML during private merge resolution",
+      "file": "private Node merge-resolution command; docs/design/feature-progress/index.html",
+      "root_cause": "execFileSync default one-MiB output buffer was smaller than the generated HTML; the command stopped after preserving the task status paragraph and before staging resolution.",
+      "fix": "Preserved the five exact merge conflicts, raised the private command maxBuffer to64MiB, retained the complete current-main status plus the task paragraph, then rebuilt all four projections from merged sources. No product source was replaced.",
+      "tags": [
+        "tooling",
+        "git-merge",
+        "generated-docs",
+        "node-buffer"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:45:06.141Z"
+    },
+    {
+      "id": "asset-preview-audio-reread-does-not-reload-20261029",
+      "timestamp": "2026-10-29T04:34:41.061Z",
+      "error_message": "R-1028-10 audio preview failure: clicking 重新读取 only cleared the notice; the mounted audio made no new GET.",
+      "file": "web/components/asset-library.tsx",
+      "root_cause": "Unlike the image/video error frame, the audio failure retains its native media node. setFailed(false) alone neither remounted the audio nor called load().",
+      "fix": "Only an explicit audio retry increments the audio element key, reloading the same trusted src without autoplay or a business write. The original 2905 blob plus named export fails both real audio click assertions in the same Chrome; the fixed real component passes all 5 cases including repeat failure, image/video behavior and keyed item switch. Edge red and separate Chromium/teardown preparation failures are retained; they are not substituted for the same-browser comparison.",
+      "tags": [
+        "R-1028-10",
+        "R-1026-02",
+        "integration",
+        "media-preview"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T04:34:41.061Z"
     }
   ]
 }

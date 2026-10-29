@@ -2745,6 +2745,23 @@
       "reviewBy": "2026-10-29T16:18:20.166Z",
       "nextAction": "源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。双计费库已正常保作者祖先、分类与helper，生产仍原就绪单通道；需原Run/quote/Meter/operation/调用预算/停用/unknown原回执合同接齐并独立验后才能连接策略。不得凭新目录、key或标签开启自动第二POST或追加费用。",
       "deliveryCommit": "81bc8065969bf4ea7c34a7bed489e75f76812e7a"
+    },
+    {
+      "id": "film-continuity-reopen-20261029",
+      "requirement": "R-1018-09",
+      "state": "active",
+      "owner": "本轮连续性主代理；子代理修长片段与核导入图",
+      "machine": "DESKTOP-E66ZZ2F",
+      "branch": "refs/heads/codex/continuity-reopen-20261029",
+      "handoff": "docs/handoffs/R-1018-09-continuity-and-ten-minute.md",
+      "nextAction": "C=d84cf167 / D=2e159b79 / 主线M=61ffc84ad0c93ec511b738ede8bf8a35ac3623c4已真实正常push并三ref回读；本地257过/1历史skip、类型/2874构建与文档门禁通过。精确M的Source/Features/Plan因GitHub付款或支出限额未启动，不能报CI绿；账号侧处理后核确切源码CI。共享窗口/实页、C1/C2新可信回执、旧unknown、另一实体ACK和真实10分钟分别继续，不新派或扩费用。",
+      "updatedAt": "2026-10-29T03:55:45.458Z",
+      "reviewBy": "2026-10-30T02:56:33.300Z",
+      "visibility": {
+        "required": true
+      },
+      "sourceCommit": "d84cf16731d726c31b4cae55f4b423113931a5bf",
+      "deliveryCommit": "2e159b791f3dd2b99c200a246d29ca787e236036"
     }
   ]
 }

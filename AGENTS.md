@@ -33,6 +33,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 - 2026-10-29，R-1023-07/R-1025-03：主线da3已含a98/9fb/71fdd；昨日技术上线不得替今日就绪。03:12Z仅CLI恢复并新60+60稳定，R25首轮Native UI曾被工具地址识别检查中止，禁止换自动化绕过；真实双链与R02专业仍待验。本任务不接管生命周期或扩大费用/采用/unknown，原WIP与证据保留。
 
+- 2026-10-29，R-1028-10：未完成控件清单里已接通的兑换、水印、浅色、预算提醒和内置连接不再写成不可用。勾掉的内置连接在目录标「未启用」；知识库来源失败和大图预览失败给「重新读取」，音频失败保留播放器。不改扣款顺序、不连续自动派发、不装第三方插件、不把 not_collected 写成 0，不改生成、费用、采用和 unknown。
+
 - 2026-10-28，R-1028-09：同步最新GitHub后逐页核设计，独立树保原WIP/分叉；64项按缺口/建议/已知范围/待验分列，18工具标检查深度。浏览器/Windows通道超时，未当实页视觉/三宽通过，不重报旧已修问题、不扩业务/费用/采用/unknown或接管共享维护。见docs/design/2026-10-28-page-design-audit.md。
 
 - 2026-10-28，R-1026-09静态切换后复验：用户原话“切换好后再验证一下个人中心，打开主页面我看看”。19:10–19:12 SGT实际静态源b86af5fc998/release前缀f680b9e1、API6d61511698ed/head140；本人个人中心fresh reload仅刷新，2未绑定/2管理员未开放/2绑定禁用，404/reading/overflow均false、errors[]。同源主页已可见打开，生产JS index-D5S_ug_I.js及新headline正常；匿名代理/直连methods200双false、contacts401。不取Cookie/抓认证HTTP，不发真实码或写绑定/配置/logout/模型，生命周期仅CLI。首轮833/Vite、既有2b5及synthetic保持各自历史，不新号、不升全平台/真实外发；本次回执未来Git不预填。
@@ -642,3 +644,5 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-29，R-1026-02进度前进：双端口拒连后CLI唯一显式恢复，11:12:31 SGT新60+60秒稳定14样本通过，产品6d615/124与静态不换；原失败和unknown保留。R02仍0主站模型/积分，正式ZIP与fresh基线/串行窗口未过不执行费用，真实模型与主站采用未验。
 
 - 2026-10-29，R-1026-02同号接续：人类新虚构工程正式GET canonical独审一致，旧案例目标已在收费前改正。专业原activeNull无法借disable恢复，不动原d004默认；先证全新QA的正规隔离、合法席位/原q权限/余额，才沿旧6Run/25请求/4096/7800执行。源码组合已type/Web4968/Go67/CLI387通过，历史skip/失败保留，0新定义/0费不冒商业全链。
+
+- 2026-10-29，R-1018-09、R-1018-10同目标继续：原20秒局部ZIP已真实API导入/刷新/26媒体SHA及再导出核对，新lineage不恢复旧Run、费用或批准；原卷不动，CUA未实页验。长段当前状态及四类实际首派入口已同步复核，父输入在原GET前冻结、锁内/claim后再核；本地0POST同意图恢复先持久清许可，旧unknown仅GET，257过/1原条件skip及类型/独审通过；只改运镜不得误挡，原unknown/1026不重派、真实30秒/10分钟及普通门禁不升档。固定交接`docs/handoffs/R-1018-09-continuity-and-ten-minute.md`。

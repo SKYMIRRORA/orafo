@@ -8,6 +8,8 @@ export type FilmPlanJournalContext = { session: Pick<Session, "user" | "workspac
 export type FilmInvalidPlanReview = { originalRunId: string; resultSHA256: string; checkedAt: string; providerRequestId?: string; diagnostics?: string[] };
 export type FilmPreDispatchFailureReview = { originalRunId: string; code: "MEMORY_NEW_RUN_REQUIRED"; cause: "MEMORY_INPUT_INVALID"; step: 0; attemptCount: 0; runRevision: number; goalSHA256: string; reasonSHA256: string; maxOutputTokens: number; checkedAt: string };
 export type FilmAdmissionRejection = { code: 'GOAL_UTF8_TOO_LARGE'; goalSHA256: string; goalBytes: number; limitBytes: 32000; notFoundStatus: 404; checkedAt: string };
+export type FilmLocalNotDispatched = { code: "LONG_FILM_SOURCE_CHANGED"; checkedAt: string };
+export type FilmPlanParentIntent = { runId: string; goal: string; source: Project; range?: FilmPlanRange; shotIds?: string[] };
 export type FilmPlanJob = {
   version: 1; runId: string; workspaceId: string; userId: string; projectId: string; branchId: string;
   state: "prepared" | "waiting" | "unknown" | "ready" | "rejected";
@@ -20,6 +22,8 @@ export type FilmPlanJob = {
   preDispatchReview?: FilmPreDispatchFailureReview;
   preDispatchFailure?: FilmPreDispatchFailureReview;
   admissionRejection?: FilmAdmissionRejection;
+  localNotDispatched?: FilmLocalNotDispatched;
+  replacementParent?: FilmPlanParentIntent;
   range?: FilmPlanRange;
   shotIds?: string[];
   plan?: FilmPlan;
@@ -45,13 +49,42 @@ function validDialoguePatch(value: FilmDialoguePatchAudit) {
 function validReplacement(job: FilmPlanJob) {
   if ([job.failure, job.invalidResult, job.preDispatchFailure].filter(Boolean).length > 1) return false;
   const reviews = [job.failedReview, job.invalidReview, job.preDispatchReview].filter(Boolean);
-  if (job.replacesRunId === undefined) return reviews.length === 0;
+  if (job.replacesRunId === undefined) return reviews.length === 0 && job.replacementParent === undefined;
   if (!UUID.test(job.replacesRunId) || job.replacesRunId === job.runId || reviews.length !== 1) return false;
+  const frozen = job.replacementParent;
+  if (frozen !== undefined && (!frozen || frozen.runId !== job.replacesRunId || typeof frozen.goal !== "string" || frozen.goal.length > 32_000 || !frozen.source || frozen.source.id !== job.projectId || typeof frozen.source.prompt !== "string" || !Array.isArray(frozen.source.shots) || !Array.isArray(frozen.source.characters) || !Array.isArray(frozen.source.scenes) || !validRange(frozen.range, frozen.shotIds))) return false;
   return job.failedReview ? validFailure(job.failedReview) && job.failedReview.runId === job.replacesRunId : job.invalidReview ? validInvalid(job.invalidReview) && job.invalidReview.originalRunId === job.replacesRunId : validPreDispatch(job.preDispatchReview) && job.preDispatchReview!.originalRunId === job.replacesRunId;
 }
 function validAdmissionRejection(job: FilmPlanJob) {
  const proof=job.admissionRejection;
  return !proof || !!job.invalidReview && !job.applied && job.state==='rejected' && proof.code==='GOAL_UTF8_TOO_LARGE' && proof.limitBytes===FILM_GOAL_MAX_BYTES && proof.notFoundStatus===404 && proof.goalBytes===filmGoalBytes(job.goal) && proof.goalBytes>FILM_GOAL_MAX_BYTES && /^[a-f0-9]{64}$/.test(proof.goalSHA256) && Number.isFinite(Date.parse(proof.checkedAt));
+}
+function validLocalNotDispatched(job: FilmPlanJob, jobs: readonly FilmPlanJob[]) {
+  const proof = job.localNotDispatched;
+  if (proof === undefined) return true;
+  return !!proof && Object.keys(proof).length === 2 && proof.code === "LONG_FILM_SOURCE_CHANGED" && typeof proof.checkedAt === "string" && Number.isFinite(Date.parse(proof.checkedAt)) && validLocalCandidate(job, jobs, false);
+}
+function validLocalCandidate(job: FilmPlanJob, jobs: readonly FilmPlanJob[], requireFrozenParent = true) {
+  if (!job.range || job.state !== "prepared" || job.applied || job.plan || job.failure || job.invalidResult || job.preDispatchFailure || job.admissionRejection || job.replacedByRunId || !validReplacement(job)) return false;
+  if (!job.replacesRunId) return true;
+  const parent = jobs.find(entry => entry.runId === job.replacesRunId);
+  if (!parent || parent.applied || parent.state !== "rejected" || parent.replacedByRunId !== job.runId || parent.localNotDispatched || ["workspaceId", "userId", "projectId", "branchId"].some(key => parent[key as keyof FilmPlanJob] !== job[key as keyof FilmPlanJob])) return false;
+  const frozen = job.replacementParent;
+  if (!frozen && requireFrozenParent || frozen && (!frozen.range || !Array.isArray(frozen.shotIds) || JSON.stringify(frozen.range) !== JSON.stringify(job.range) || JSON.stringify(frozen.shotIds) !== JSON.stringify(job.shotIds) || !sameParentIntent(parent, frozen))) return false;
+  if (job.invalidReview) return parent.invalidResult?.resultSHA256 === job.invalidReview.resultSHA256;
+  if (job.preDispatchReview) return parent.preDispatchFailure?.goalSHA256 === job.preDispatchReview.goalSHA256 && parent.preDispatchFailure.reasonSHA256 === job.preDispatchReview.reasonSHA256 && parent.preDispatchFailure.runRevision === job.preDispatchReview.runRevision && parent.goal === job.goal;
+  return !!job.failedReview && (!parent.failure || parent.failure.providerRequestId === job.failedReview.providerRequestId);
+}
+function sameLocalIntent(actual: FilmPlanJob, expected: FilmPlanJob) {
+  return actual.goal === expected.goal && JSON.stringify(actual.range) === JSON.stringify(expected.range) && JSON.stringify(actual.shotIds) === JSON.stringify(expected.shotIds) && JSON.stringify(actual.source) === JSON.stringify(expected.source) && actual.replacesRunId === expected.replacesRunId && JSON.stringify(actual.replacementParent) === JSON.stringify(expected.replacementParent) && JSON.stringify([actual.failedReview, actual.invalidReview, actual.preDispatchReview]) === JSON.stringify([expected.failedReview, expected.invalidReview, expected.preDispatchReview]);
+}
+function sameParentIntent(actual: FilmPlanJob, expected: FilmPlanParentIntent) {
+  return actual.runId === expected.runId && actual.goal === expected.goal && JSON.stringify(actual.source) === JSON.stringify(expected.source) && JSON.stringify(actual.range) === JSON.stringify(expected.range) && JSON.stringify(actual.shotIds) === JSON.stringify(expected.shotIds);
+}
+/** Capture before any original-Run/attempt reads or intent-lock waits. Status,
+ * timestamps and the legitimate replacedBy link are deliberately not inputs. */
+export function freezeFilmPlanParentIntent(job: FilmPlanJob): FilmPlanParentIntent {
+  return JSON.parse(JSON.stringify({ runId: job.runId, goal: job.goal, source: job.source, ...(job.range ? { range: job.range, shotIds: job.shotIds } : {}) })) as FilmPlanParentIntent;
 }
 export function isActiveFilmPlanJob(job: FilmPlanJob): boolean { return !job.applied && !job.replacedByRunId && !job.admissionRejection; }
 function key(ctx: FilmPlanJournalContext) {
@@ -67,6 +100,7 @@ export function filmPlanJobs(ctx: FilmPlanJournalContext): FilmPlanJob[] {
   try { value = JSON.parse(localStorage.getItem(storageKey) ?? "[]"); } catch { throw new Error("原文字方案记录暂不可读；请保留原运行身份核对，没有重新生成。"); }
   if (!Array.isArray(value) || value.length > 32 || value.some(job => !job || job.version !== 1 || !UUID.test(job.runId) || !filmPlanJobBelongsTo(ctx, job) || !states.has(job.state) || typeof job.applied !== "boolean" || typeof job.goal !== "string" || job.goal.length > 32_000 || !validRange(job.range, job.shotIds) || !validReplacement(job) || job.replacedByRunId !== undefined && (!UUID.test(job.replacedByRunId) || job.replacedByRunId === job.runId) || job.failure !== undefined && (!validFailure(job.failure) || job.failure.runId !== job.runId) || job.invalidResult !== undefined && (!validInvalid(job.invalidResult) || job.invalidResult.originalRunId !== job.runId) || job.preDispatchFailure !== undefined && (!validPreDispatch(job.preDispatchFailure) || job.preDispatchFailure.originalRunId !== job.runId) || job.dialoguePatch !== undefined && (!job.plan || !validDialoguePatch(job.dialoguePatch)) || !job.source || job.source.id !== ctx.projectId || !Array.isArray(job.source.shots) || !Array.isArray(job.source.characters) || !Array.isArray(job.source.scenes))) throw new Error("原文字方案记录不完整；请核对原任务，没有重新生成。");
   if ((value as FilmPlanJob[]).some(job=>!validAdmissionRejection(job))) throw new Error('原文字方案未受理证明不完整；保留原编号，未重新生成。');
+  if ((value as FilmPlanJob[]).some(job => !validLocalNotDispatched(job, value as FilmPlanJob[]))) throw new Error("原文字方案的本地未发送记录不完整；保留原编号，没有重新生成。");
   return value as FilmPlanJob[];
 }
 function write(ctx: FilmPlanJournalContext, jobs: FilmPlanJob[]) {
@@ -76,7 +110,7 @@ function write(ctx: FilmPlanJournalContext, jobs: FilmPlanJob[]) {
 }
 const preparing = new Map<string, Promise<{ job: FilmPlanJob; created: boolean }>>();
 /** The original source is immutable. The lock only protects local intent/ID creation. */
-export async function prepareFilmPlanJob(ctx: FilmPlanJournalContext, source: Project, goal: string, failedReview?: NonNullable<FilmPlanJob["failedReview"]>, range?: FilmPlanRange, invalidReview?: FilmInvalidPlanReview, preDispatchReview?: FilmPreDispatchFailureReview): Promise<{ job: FilmPlanJob; created: boolean }> {
+export async function prepareFilmPlanJob(ctx: FilmPlanJournalContext, source: Project, goal: string, failedReview?: NonNullable<FilmPlanJob["failedReview"]>, range?: FilmPlanRange, invalidReview?: FilmInvalidPlanReview, preDispatchReview?: FilmPreDispatchFailureReview, replacementParent?: FilmPlanParentIntent): Promise<{ job: FilmPlanJob; created: boolean }> {
   const storageKey = key(ctx);
   if (preparing.has(storageKey)) return preparing.get(storageKey)!.then(value => ({ ...value, created: false }));
   const create = () => {
@@ -86,6 +120,7 @@ export async function prepareFilmPlanJob(ctx: FilmPlanJournalContext, source: Pr
     if (!validRange(range, shotIds)) throw new Error("分段方案范围或文字预算无效；没有提交新请求。");
     if ([failedReview, invalidReview, preDispatchReview].filter(Boolean).length > 1) throw new Error("截断失败、格式无效与派发前失败的核对类型不能混用。");
     const replacingId = failedReview?.runId ?? invalidReview?.originalRunId ?? preDispatchReview?.originalRunId;
+    if (replacementParent && (!replacingId || !jobs.some(parent => parent.runId === replacingId && sameParentIntent(parent, replacementParent)))) throw new Error("原父方案的内容或范围已变化，没有创建新候选。");
     if (replacingId) {
       const replacement = jobs.find(job => job.replacesRunId === replacingId && !job.admissionRejection);
       if (replacement) return { job: replacement, created: false };
@@ -99,6 +134,7 @@ export async function prepareFilmPlanJob(ctx: FilmPlanJournalContext, source: Pr
     if (range) { job.range = JSON.parse(JSON.stringify(range)); job.shotIds = [...shotIds!]; }
     if (replacingId) {
       job.replacesRunId = replacingId;
+      if (replacementParent) job.replacementParent = JSON.parse(JSON.stringify(replacementParent));
       if (failedReview) job.failedReview = { ...failedReview };
       if (invalidReview) job.invalidReview = { ...invalidReview };
       if (preDispatchReview) job.preDispatchReview = { ...preDispatchReview };
@@ -113,6 +149,32 @@ export async function prepareFilmPlanJob(ctx: FilmPlanJournalContext, source: Pr
   // DOM callback's nested Promise type without changing browser semantics.
   const pending = (async () => typeof navigator !== "undefined" && navigator.locks ? await navigator.locks.request(storageKey, async () => create()) : create())().finally(() => preparing.delete(storageKey));
   preparing.set(storageKey, pending); return pending;
+}
+
+/** Only the synchronous fresh check immediately before createRun may record this.
+ * It is local evidence of zero invocation, never a conclusion from a GET 404. */
+export function recordFilmPlanLocalNotDispatched(ctx: FilmPlanJournalContext, runId: string): FilmPlanJob {
+  const jobs = filmPlanJobs(ctx), job = jobs.find(entry => entry.runId === runId);
+  if (!job) throw new Error("原文字方案身份不存在。");
+  const checkedAt = new Date().toISOString(), stopped = { ...job, localNotDispatched: { code: "LONG_FILM_SOURCE_CHANGED" as const, checkedAt } };
+  if (!validLocalCandidate(stopped, jobs) || !validLocalNotDispatched(stopped, jobs)) throw new Error("当前原运行不能记为本地未发送。");
+  Object.assign(job, stopped); job.updatedAt = checkedAt; write(ctx, jobs); return job;
+}
+/** Consume zero-POST permission durably before the same original intent can make
+ * its first call. Losing a response afterwards must use GET, never this path. */
+export async function claimFilmPlanLocalNotDispatched(ctx: FilmPlanJournalContext, expected: FilmPlanJob): Promise<FilmPlanJob | undefined> {
+  const claim = () => {
+    const jobs = filmPlanJobs(ctx), job = jobs.find(entry => entry.runId === expected.runId);
+    if (!filmPlanJobBelongsTo(ctx, expected) || !job?.localNotDispatched || !sameLocalIntent(job, expected) || !validLocalCandidate(job, jobs)) return undefined;
+    delete job.localNotDispatched; job.updatedAt = new Date().toISOString(); write(ctx, jobs); return job;
+  };
+  return typeof navigator !== "undefined" && navigator.locks ? await navigator.locks.request(key(ctx), async () => claim()) : claim();
+}
+/** Recheck after the claim's await; a cleared local permit must not hide a changed
+ * child source or replacement parent link in the final synchronous dispatch gap. */
+export function assertFilmPlanDispatchIntent(ctx: FilmPlanJournalContext, expected: FilmPlanJob): void {
+  const jobs = filmPlanJobs(ctx), job = jobs.find(entry => entry.runId === expected.runId);
+  if (!filmPlanJobBelongsTo(ctx, expected) || !job || job.localNotDispatched || !sameLocalIntent(job, expected) || !validLocalCandidate(job, jobs)) throw new Error("原分段意图或父候选链已变化，没有发送新请求。");
 }
 
 /** Only after live scope/original-result verification and two scoped GET 404s.
@@ -131,7 +193,8 @@ export function updateFilmPlanJob(ctx: FilmPlanJournalContext, runId: string, st
   const jobs = filmPlanJobs(ctx), job = jobs.find(job => job.runId === runId);
   if (!job) throw new Error("原文字方案身份不存在；没有创建替代运行。");
   if(job.admissionRejection)return job;
-  job.state = state; job.updatedAt = new Date().toISOString(); write(ctx, jobs); return job;
+  job.state = state; if (state !== "prepared") delete job.localNotDispatched;
+  job.updatedAt = new Date().toISOString(); write(ctx, jobs); return job;
 }
 export function recordFilmPlanFailure(ctx: FilmPlanJournalContext, runId: string, failure: NonNullable<FilmPlanJob["failure"]>): FilmPlanJob {
   const jobs = filmPlanJobs(ctx), job = jobs.find(job => job.runId === runId);

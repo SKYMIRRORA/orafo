@@ -14,6 +14,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-29 R-1028-10] 内置连接 `pluginIds=[]` 表示全部可用，目录不要写成「偏好已选」。只有明确关掉的连接标「未启用」，详情仍可打开。知识库来源失败和大图预览失败要给「重新读取」；音频失败保留播放器。不把已接通的兑换、水印、浅色、预算提醒再写成暂未开放。
+
 - [2026-10-28 R-1026-09复验] 用户要求“切换好后再验证一下个人中心，打开主页面我看看”。须等正式frontend-ready，再fresh读取本人页面并打开可见首页；静态版本以`/__orafo/frontend-delivery`为准，旧JSON标记和旧拒连data标签不能代表当前主站。读状态不执行绑定、发码、配置或费用；本人GET时间回给唯一维护方归因TTL/Touch，实页证据不扩大为其他新交互或商业验收。
 
 - [2026-10-28] R-1028-08：用户要求团队页参考智能体页整体重做，每个成员有参考 Dify App 的详情，能配置提示词/工具/参数、保留历史多轮对话并主动逐步调用资源，智能体页同步优化。须绑定真实 persona/配置和原 Harness，不能把所有岗位共用小拍聊天框当成员智能体；仍保授权、报价、人工采用和 unknown 原 ID。
@@ -1069,6 +1071,8 @@ budget_tokens: 2000
 - [2026-10-28 R14运维] Windows CIM出生时间截到微秒，单独持有进程句柄读完整FILETIME再精确停止；本次旧Vite .7681540Z对应实际.7681546Z，不补猜第7位。stopped首次状态后还可能有final marker写，原生退出/锁释放后重读最终状态再绑定下一段。
 - [2026-10-28 R14运维] 未见native helper completion不等于已完成timeout，不开自动startup retry或清旧pending。若现场明确无原helper/完整相关子树/端口、原14未决及全计数不变，可保原failed记录并单次手动裁定新目录同字节受控恢复；真实helper script SHA精确搜索补未记录PID的盲点，不能只看Go进程gone。
 
+- [2026-10-29 R-1018-09/10] 十分钟下一段不能只信旧plan边界或对白；须核当前已应用镜头typed状态/关联，并在能力、原回执GET、journal锁等待后紧邻首派同步再核。父source/goal/range/shotIds必须在原GET前冻结，锁内及claim后仍核同份；不得用child.source代替父输入。明确本地0POST许可须先持久清除再同原意图首派，旧prepared/unknown/404不获许可，丢响应只GET。camera-only仍由独立媒体新鲜度守门。
+
 - [2026-10-27 R-1026-02] 专业方案落实正文须沿新native修稿/独审/原CAS，不伪造native finding迎合旧返工采用门。ProductionTask完成是delivered/accepted，Run才succeeded；DependsOn存producer.spec.localId，mock必须消费真实PG DTO作正控。旧专业普通标记缺失为SQL NULL，必须coalesce为旧0；generic list/detail/control/Run与旧POST prepare原snapshot重放同守旧门，确定需developer与全局撤权/SQL分开。精确PG JSON字符串中的大数/小数不经safeInteger摘要，不能比较两个失败空digest；新bridge submit/final/adopt必须有本代两份真实建议读取。完整Web与重Go/浏览器并行可触既有5秒journal测试超时，保原红、限制worker再以原阈值实跑，不扩超时或skip。
 
 - [2026-10-26 R04/G5] 不用可写provenance、当前selected、同实体/同时间或可读Run推断产物/采用/usage归属；不把原登记证据当完整执行回执，不用旧snapshot/新scope改写原输入。trace与定位只GET同原ID，权限/来源失效不留可操作旧指针，unknown不重派。
@@ -1620,3 +1624,5 @@ budget_tokens: 2000
 - [2026-10-29 R07/R25] Native电脑控制硬停须保历史；后续受支持Chrome Tab真实metadata/DOM成功应更新当前状态，不能继续把旧通道失败概括所有UI不可读。repair-proof的guest=false/registrationAllowed=false仍不放行账号与业务；保护同private jar的既有会话，R07仅核最小JSON，不读取原DOM或接管隔离入口。
 
 - [2026-10-29 R02实际验收] 不能凭旧摘要构造新虚构案例目标，收费前须GET原canonical并逐字段核源ZIP；JSON打印转义不能当字面反斜杠差异，应parse后核UTF8 bytes/LF/slash。workspace activeRef=null的专业任务不能legacy fallback，activate后没有reset-null时disable不等于恢复builtin；优先合法新QA workspace隔离，并实核席位/原cookiejar/余额，不用SQL/换身份补。合后catalog stale可能只有runtimeSources摘要，先逐项对照操作/schema/permission，保833来源，不把live817覆盖未来主线。
+
+- [2026-10-29 R-1028-10/R02整合] 媒体失败若保留原audio节点，仅清React错误状态不会重读；显式重试须同可信src触发原生load或新key，不自动播放。用真实组件/原生GET、metadata、paused与0业务写断言验收；切浏览器后须同浏览器原blob对照，启动/teardown错误与业务红分列。
