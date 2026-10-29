@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-29T10:20:29.462Z",
+  "generatedAt": "2026-10-29T10:22:10.471Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -520,7 +520,7 @@
     {
       "path": "docs/handoffs/R-1023-07-team-system-completion.md",
       "label": "操作细项引用依据",
-      "sha256": "d51059e56086ab6e50d56cb301cad754175ad3d629d403deee406e659c502198"
+      "sha256": "b7888b90a149f9d0bdfe336b7192f200a2c36f81e2a3092337d9e58aa23d9b8e"
     }
   ],
   "templateSha256": "ed5f6c02a435c3887684934b05866e4b87245a90c67b3479d233fc476e7acb0a",

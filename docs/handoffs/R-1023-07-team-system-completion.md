@@ -127,3 +127,9 @@
 ### 推送竞争后的同源补验 2026-10-29T10:20:29.008Z
 
 首次atomic推送因主线并行前进而non-fast-forward，两ref均未更新，不写成成功。当前已正常合入精确ef420cf3773d3af25c57cc996b0e7daf0e3f3b52（原script.audit/recheck读取提示）到577512acc0f1f5dede2347d27afb79553855332c，没有改写或舍弃主线。新同源完整Web5198/3原skip、完整类型及2896模块生产构建退出0；该包普通App6项和配方实际保存/reload/三宽再验均退出0。backend仍0de806049bdd80769fccc86026d5f850083fb254且CLI树逐Git对象同469102b8，原已验Go/CLI证据保持明确适用范围。实际交付SHA、双ref和时间仅在成功后补记；共享部署、云CI、实体ACK与商业品质仍未冒通过，整包active。
+
+## 实际源码交付回执 2026-10-29T10:22:08.391Z
+
+D=d84a71c2dda5575621a17d61926b0a5a49637937已通过独立集成分支正常atomic推送GitHub origin；随后git ls-remote精确回读refs/heads/master和refs/heads/codex/creative-team-complete-20261029，二者同为该40位SHA。C=577512acc0f1f5dede2347d27afb79553855332c为最终同源验收源码：Web5198/3原skip、类型/2896构建、App6和配方三宽均新跑退出0；backend/CLI树等同证明、原Go31/97/1opt-in skip与全build、CLI390/4原skip和845发现/独立包分别留证。首次non-fast-forward的失败被保留，未强推或清理他人历史。
+
+本E只记录已发生D与双ref，不把未来E自己的SHA预填自身。任务仍active，跨集/ChangeSet/专项profile及非短剧配方/实际媒体观察和通用交付复用尚待开发；共享发布须原唯一CLI fresh兼容窗口，不能拿本次Git交付冒主站已更新。另一实体源码ACK、云CI和商业品质继续待验；原工作区WIP、账号/数据/费用/采用/unknown保持，三个owned临时PG及匿名卷已精准清理。
