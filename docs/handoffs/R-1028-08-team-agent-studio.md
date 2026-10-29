@@ -126,3 +126,5 @@ CLI已明确解除临时master推送协调；按正常merge整合fresh origin/ma
 JSON按原id和共同祖先a8b5合并，所有incoming任务保留，D-MEMBER来源锚点按当前实际原文重新定位；Markdown合R08当前唯一台账/模块row，保原作者/主线/本轮UI分批来源。生成投影后docs/features/plan/data暂存守卫均exit0。合后当前完整Web5062pass/3原skip/0fail、类型/2874模块构建、Studio及7严格普通App全过（0skip/retry）；新两项沿R11现行developer浏览器门，原5项UI/历史/配置/范围及unknown断言保持，新增截图和几何首区100px/命中亦保持。root再实看1440 prompt、320 prompt和chat，与前版设计一致。普通preview元数据探针到封闭127.0.0.1:1产生预期连接拒绝日志，业务API仍全部严格夹具、pageErrors/unknown断言未降低；不当真实主站/API证据。
 
 本段日志为.local/member-agent-ui/ui-main-merge-{build,web-tests.json,browser,studio,features-build,docs,features,plan,data}.log（Web JSON实际后缀为web-tests.json），归此新组合，不挪用旧4861、原r6真实PG或c8f19兼容5App当新结果。c8f19封包仍由C62八源和旧585f父字节固定，未因main样式拆分或143重封，prepared不当future actual；主站live/141+兼容发布、用户视觉、商业及实体ACK仍由原方分验。
+
+最后fresh发现69c4aaab只新增R02三份文档收据，正常合入并保其完整nextAction/deliveryCommit；runtime/UI/e2e未变，c647同源5062/7App结果不挪给不同代码。第一次fresh因schannel握手短暂失败，重试已成功，未force或冒失败为成功。
