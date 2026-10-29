@@ -2,6 +2,8 @@
 
 ## 2026-10-29 确认后的提交兼容修复（候选已验，待CLI下一窄静态窗）
 
+源码交付已实际完成：C=ebc8bf81c9299f797d2f9fc646fd9376d0050c3e，正常合并保留8537/b5/8ea及所有作者后，D=1983951de17c42b2a083248d1ff2a8b82b4d81cd已atomic推master与codex/script-setter-confirm-feedback-20261029，双ref exact ls-remote一致；D时工作树干净。合包只核docs802份/6666目标0源码文档断链、features127/141/887/392、plan36/247结构通过，incoming canonical source与其原主线逐字保持；本旧v1源/测试与合后main新功能验证分列，不重报全仓或实际部署。当前仅补E收据，后续SHA沿正常Git历史，不要求回执引用自身。维护方已收到C/D与两源包，主站仍待其下一窄静态窗。
+
 用户随后发图，原男频/玄幻/战神与六组/10集确认后显示“这次创作没有完成，剧本没有改动，可以重试。”。上轮反馈补丁已生效，不能据此当创作链已完成。只读MCP原af32工程/3d05工作室/26b11分支确可读，Run列表为空；维护方08:37:21Z与08:38:59Z精确PG查全actor该工程Run/Attempt/holds/events及admissions/text admissions、08:00后commands/domain events均空，分别保原audit SHA302a711c与976f229b，不冒核供应商账。正规MCP GET节点话题仅见cee468ad-6a99-4c13-a1b1-95bef8d9da3f、16:32:27.319354+08创建、headOrder0，prepare已创建话题但无accepted turn；不据空列表断言绝对未发网络或某个具体后端码。
 
 旧v1确切文案只在script-assistant.failure()未知错误兜底。固定setter instruction被sendScriptInstruction捕成普通script/canvas submission：空输入的同scope双复制可在beforeCreate冲突，prepare后current ref换到未ready bridge可在onRunPrepared.assertReady抛，均在Run POST之前，原错误被兜底。源码路径与现象吻合；本次具体异常未保原码，正在真实隔离重放，不把猜测写成provider失败。显式setter origin候选只在NodePrompt→Workbench本地传递，不能捕获/清掉普通输入，不接typedbrief新API、不放宽原稿/来源/权限guard。

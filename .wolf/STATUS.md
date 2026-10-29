@@ -1,3 +1,5 @@
+2026-10-29 R01源码交付实收：Cebc8bf81/D1983951de17c42b2a083248d1ff2a8b82b4d81cd已normal atomic推master+任务ref且双ref exact回读，保8ea所有作者/新SQL源码，未把它们部署。本聊天工作树D时clean、0新publish/lifecycle/SQL/模型。最终11隔离回放/旧production type/build/raw封包有效；actual由soleCLI先恢复固定auth/专业，再下一窄静态窗接2源，本页仍旧错误，未冒已上线。本E仅登记已发生C/D，详R01顶节。
+
 2026-10-29 R-1028-01提交修复候选已验：两源2ab7/5912/source435143/patch48841c，最终11case函数+真实draft/话题/runtime strict内存回放由4PASS7FAIL到11PASS（1.562s，0skip），中间6856 ACK回归已撤普通capture去重、保历史。最终strict旧生产type/2841构建22.28s/raw2源重放通过，dist223保原221非HTML/当前CSS同，0真实API/模型。现行CLI下一窄静态窗，非当前auth叠加；本聊天上轮单次例外耗尽，0新发布/启停/SQL。实际原页仍旧失败，不能把候选绿当主站已切；截图完整10集配方general/screenwriter均只发一场/保普通稿，补验已通过。细节/源码包看R01顶节与新overlay。下段候选前调查保时点历史。
 
 2026-10-29 R-1028-01确认业务失败接续：用户新截图已见“这次创作没有完成，剧本没有改动，可以重试。”，上轮仅反馈修复有效，生成提交仍需修。只读本人原af32工程/3d05工作室，MCP与维护方两次精确PG均无原Run/Attempt/admissions；新话题cee468ad于16:32:27+08创建、head0，prepare完成但无accepted turn。旧v1把setter固定instruction捕获成普通输入submission，存在双同scope复制冲突和prepare后current bridge未ready两条本地阻断；确切本次异常未留原码，不推provider失败/已收费或绝对未发网络。私有两源候选和先红后绿零模型链正在做，交唯一CLI本次auth新窗口整合；本聊天上轮静态单次例外已用完，0新publish/lifecycle/SQL/模型。
