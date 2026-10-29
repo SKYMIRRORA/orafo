@@ -211,3 +211,9 @@ StorySeries已接新prepare明选、原生产者审阅/返工继承、admit及�
 ### 独立安装补验
 
 同生产源的Studio脚本通过。CLI在工作区外离线安装实际npm包通过：329513字节、22条目、860接口、9个MCP工具、SDK导出与只读/文件边界均核，0生成请求。旧checker硬编码2条SSE真实红；当前实际已注册project/collaboration/Run三条，现改为逐项精确operationId和bounded:true断言后exit0，没有扩大事件读取或模型权限。旧包/旧回执先复制到owned .local保留，测试临时安装目录按原绝对父路径验证后清理。此后仅本条发布校验脚本与文档变动，生产代码仍同C=a04d514cad5eb66ba5fa4f52fe2e774dc51b7fd4。
+
+## 本批实际Git交付 2026-10-29T14:55:53.842Z
+
+D=6e85b505ff23ff05f8b38c61498a8a27a0d80e60已正常atomic推送origin的refs/heads/master与refs/heads/codex/creative-team-complete-20261029，随后git ls-remote精确双回读同为该40位SHA。最终生产源C=a04d514cad5eb66ba5fa4f52fe2e774dc51b7fd4，全部新原业务、回执、边界、生成合同及实际验收随D保存；当前记录只引用已发生D，不预填本记录未来SHA。
+
+本批交付为源码与隔离验证完成。共享主站兼容迁移/发布、云CI完成回执、另一实体源码ACK、真实供应商及专业创作看听品质仍分列；未发新真实模型、不改原Run费用/采用/unknown，不把有效拒绝门当未开发按钮放开。原目录及他人WIP/账号/服务未覆盖，owned PG/卷已准确清理，所有首红与本机证据保留。
