@@ -83,7 +83,7 @@ func compileDramaAgentPromptWithKnowledge(run Run, binding DramaTaskBinding, his
 	} else if binding.RoleID == "director" {
 		policy += " Read the frozen script and director-capabilities. Propose scene design, then coverage with its actual returned scene proposalRefId, then a shot plan with both actual proposalRefIds; return that exact submitted plan. Local staging IDs are planning symbols only. This task has text planning capability only; keep media execution blockers explicit and never claim observed state. Only the user can adopt initial ordinary shots through the original script source transaction."
 	}
-	system := professional + "\n" + policy
+	system := professional + "\n" + policy + dramaStoryContextInstructions(binding)
 	resources := []map[string]any{}
 	for _, source := range binding.Resources {
 		resources = append(resources, map[string]any{"inputRefId": source.InputRefID, "kind": source.Kind, "id": source.ID, "revision": source.Revision, "digest": source.Digest})

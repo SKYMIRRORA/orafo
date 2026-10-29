@@ -25631,6 +25631,141 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T06:17:28.688Z"
+    },
+    {
+      "id": "r1023-07-team-completion-recipe-slot-contract",
+      "timestamp": "2026-10-29T07:28:15.549Z",
+      "error_message": "RecipeEditor new slot cannot pass the real Go recipe contract.",
+      "file": "web/components/creative-team-center.tsx",
+      "root_cause": "New slots used hyphen IDs rejected by ValidKey and explicit_offer_accept instead of accepted_only; saved draft/retired definitions could be selected.",
+      "fix": "Use unique valid IDs, registered unassigned tasks, accepted_only and fixed selectable saved revisions; actual App save/reload and Go Normalize verified.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:28:15.549Z"
+    },
+    {
+      "id": "r1023-07-team-completion-story-state-wire-anchor",
+      "timestamp": "2026-10-29T07:28:15.549Z",
+      "error_message": "Story anchor frontend blockSHA256 differs from real Go blockSha256.",
+      "file": "web/lib/orafo/story-state.ts",
+      "root_cause": "Client and handwritten fixture could agree with each other while rejecting real ScriptAnchor JSON or sending an unknown strict field.",
+      "fix": "Use real Go field spelling, verify actual GET DTO and original save endpoint.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:28:15.549Z"
+    },
+    {
+      "id": "r1023-07-team-completion-story-state-story-time",
+      "timestamp": "2026-10-29T07:28:15.549Z",
+      "error_message": "Block order is not story-time knowledge order in flashbacks.",
+      "file": "backend/internal/domain/story_state.go",
+      "root_cause": "A first implementation compared narrative block positions and could flag a flashback as premature knowledge.",
+      "fix": "Only explicit acquiredOrder and matching useOrders establish temporal contradictions; missing chronology remains unverified.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:28:15.549Z"
+    },
+    {
+      "id": "r1023-07-team-completion-completion-native-read",
+      "timestamp": "2026-10-29T07:28:15.549Z",
+      "error_message": "Completion index omitted native script read receipts.",
+      "file": "backend/internal/harness/drama_completion.go",
+      "root_cause": "Consumer query recognized professional input reads only; native selected-page complete=true is not full source coverage.",
+      "fix": "Aggregate exact current-generation native receipts against frozen source identity, content and every block; reject subsets, wrong digests and old generations.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:28:15.549Z"
+    },
+    {
+      "id": "r1023-07-team-completion-recipe-powershell-unicode",
+      "timestamp": "2026-10-29T07:28:15.549Z",
+      "error_message": "A PowerShell pipe rewrote new Chinese UI labels as question marks.",
+      "file": "web/components/creative-team-center.tsx",
+      "root_cause": "Default pipe encoding was ASCII for the helper invocation.",
+      "fix": "Set UTF8 output before the helper, restore only the changed function and inspect actual browser labels.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:28:15.549Z"
+    },
+    {
+      "id": "r1023-07-team-completion-schema-source-parity",
+      "timestamp": "2026-10-29T07:28:15.549Z",
+      "error_message": "TestPinnedContractsParity rejected changed roles.schema.json.",
+      "file": "backend/internal/drama/contracts/roles.schema.json",
+      "root_cause": "The executable optional story context schema was updated before the canonical design-contract copy.",
+      "fix": "Update both reviewed source and embedded copy with identical bytes, then run parity and original contracts.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:28:15.549Z"
+    },
+    {
+      "id": "r1023-07-team-completion-web-billing-load-timeout",
+      "timestamp": "2026-10-29T07:28:15.549Z",
+      "error_message": "Existing billing purchase-rate test exceeded its unchanged 5000ms limit in the first complete Web run.",
+      "file": "web/lib/orafo/billing.test.ts",
+      "root_cause": "Heavy concurrent Go compilation and browser suites contended with a 5123-test Web run; the original output is retained.",
+      "fix": "Serialize remaining heavy validation and rerun at the original timeout; no product or timeout changes made.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:28:15.549Z"
+    },
+    {
+      "id": "r1023-07-team-completion-story-state-portable-character",
+      "timestamp": "2026-10-29T07:37:54.150Z",
+      "error_message": "A real full-engineering ZIP import retained the source character SubjectID.",
+      "file": "backend/internal/data/script_archive.go",
+      "root_cause": "Generic archive and branch remappers did not understand the new storyState character identity; imported records pointed outside the receiving project.",
+      "fix": "Remap only current character identity in a dedicated story-state copy adapter; preserve source anchors and version evidence as history requiring review.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:37:54.150Z"
+    },
+    {
+      "id": "r1023-07-team-completion-owned-pg-parallel-migrations",
+      "timestamp": "2026-10-29T07:37:54.150Z",
+      "error_message": "Completion PostgreSQL validation failed with SQLSTATE 53200 out of shared memory.",
+      "file": "backend/internal/harness/drama_completion_test.go",
+      "root_cause": "Several independent test processes concurrently migrated hundreds of tables in the same owned PostgreSQL instance and exhausted migration locks.",
+      "fix": "Stop adding concurrent test processes; run final related packages serially with -p 1 and -parallel 1, retaining the failed result.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:37:54.150Z"
     }
   ]
 }

@@ -1,0 +1,19 @@
+package httpapi
+
+import "orafo/internal/domain"
+
+func registerDramaCompletionOpenAPI(paths, schemas domain.Row) {
+	id, generation, state := UUIDSchema(), rwfInt(1, 2147483647), StringSchema()
+	array := func(v domain.Row) domain.Row { return domain.Row{"type": "array", "items": v} }
+	schemas["DramaCompletionReview"] = obj(domain.Row{"artifactId": id, "taskId": id, "generation": generation, "runId": id, "taskType": state, "runState": nullable(state), "contractPassed": domain.Row{"type": "boolean"}, "openFindingIds": array(id), "closedFindingIds": array(id)}, "artifactId", "taskId", "generation", "runId", "taskType", "runState", "contractPassed", "openFindingIds", "closedFindingIds")
+	schemas["DramaCompletionAdoption"] = obj(domain.Row{"commandId": id, "kind": rwfEnum("script", "shots"), "state": rwfEnum("applied", "pending")}, "commandId", "kind", "state")
+	schemas["DramaCompletionConsumer"] = obj(domain.Row{"taskId": id, "generation": generation, "kind": rwfEnum("context_accepted", "read"), "receiptId": state}, "taskId", "generation", "kind", "receiptId")
+	schemas["DramaCompletionArtifact"] = obj(domain.Row{"artifactId": id, "contractPassed": domain.Row{"type": "boolean"}, "disposition": state, "reviews": array(ref("DramaCompletionReview")), "adoptions": array(ref("DramaCompletionAdoption")), "consumers": array(ref("DramaCompletionConsumer"))}, "artifactId", "contractPassed", "disposition", "reviews", "adoptions", "consumers")
+	schemas["DramaCompletionTask"] = obj(domain.Row{"taskId": id, "generation": generation, "runId": id, "taskType": state, "taskState": state, "runState": nullable(state), "artifacts": array(ref("DramaCompletionArtifact")), "gaps": array(rwfEnum("run_not_recorded", "run_not_succeeded", "artifact_not_recorded", "artifact_contract_not_passed", "independent_review_not_recorded", "review_has_open_findings", "review_run_not_succeeded", "review_contract_not_passed", "review_eligibility_not_checked", "adoption_not_recorded", "downstream_read_not_recorded"))}, "taskId", "generation", "runId", "taskType", "taskState", "runState", "artifacts", "gaps")
+	schemas["DramaCompletion"] = obj(domain.Row{"schemaVersion": domain.Row{"type": "integer", "const": 1}, "planId": id, "planRevision": rwfInt(1, 9007199254740991), "coverage": rwfEnum("current_generations"), "tasks": array(ref("DramaCompletionTask"))}, "schemaVersion", "planId", "planRevision", "coverage", "tasks")
+	responses := domain.Row{"200": domain.Row{"description": "Read-only original evidence index. No private report, prompt, manuscript, price or approval body. Empty arrays mean no recorded evidence in this coverage, never a passed quality check.", "content": domain.Row{"application/json": domain.Row{"schema": ref("DramaCompletion")}}}}
+	for _, code := range []string{"401", "403", "404", "409"} {
+		responses[code] = domain.Row{"description": "Original actor/scope/plan access is not available.", "content": domain.Row{"application/json": domain.Row{"schema": ref("DramaProductionError")}}}
+	}
+	paths["/runtime/drama-agents/v1/plans/{planID}/completion"] = domain.Row{"get": domain.Row{"summary": "Read original drama completion evidence and gaps", "description": "Same original author and professional access as the plan. Repeatable-read, read-only projection of current task generations, exact Runs, artifacts, independent review records, finding closures, original adoption commands and context/read receipts. Historical records do not establish current adoption eligibility, professional quality, full project approval or use in a timeline. Context acceptance is separate from actual complete read receipts. No dispatch, commands, state changes, costs or new ledger.", "parameters": []domain.Row{{"name": "planID", "in": "path", "required": true, "schema": id}}, "responses": responses, "security": []domain.Row{{"sessionCookie": []string{}}, {"bearerAuth": []string{}}}}}
+}

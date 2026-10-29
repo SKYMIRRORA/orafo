@@ -8,6 +8,7 @@ import (
 )
 
 func (s *Server) registerScripts(r chi.Router) {
+	s.registerStoryState(r)
 	s.registerScriptFiles(r)
 	r.Get("/projects/{projectID}/scripts/commands/{commandID}", func(w http.ResponseWriter, r *http.Request) {
 		p, _ := Principal(r)

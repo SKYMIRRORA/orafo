@@ -8,6 +8,7 @@ import { ResourceTagFilter, ResourceTags } from './resource-tags';
 import { TeamFixedCaseBuilder } from './creative-team-fixed-case';
 import { teamFixedCaseComparison, teamFixedCaseComparisonMatches, teamFixedCaseComparisonProblem, type TeamFixedCase } from '@/lib/orafo/creative-team-fixed-case';
 import { MEMBER_CONVERSATION_TOOLS } from '@/lib/orafo/creative-team-center';
+import { newRecipeSlot, recipeDefinitionSelectable, recipeSlotTasks } from '@/lib/orafo/team-recipe-editor';
 import { SYSTEM_AGENT_CATALOG } from '@/lib/orafo/developer-agent-catalog';
 import { agentCardLine, agentMark, agentTone } from '@/lib/orafo/agent-presentation';
 import { navigateHash } from '@/lib/orafo/community-routing';
@@ -288,11 +289,51 @@ function DefinitionEditor({ value, catalog, onChange, section = 'all' }: { value
 }
 function RecipeEditor({ value, catalog, client, onChange }: { value: TeamRecipe; catalog: TeamCatalog; client: CreativeTeamClient; onChange: (value: TeamRecipe) => void }) {
   const [available, setAvailable] = useState<Record<string, TeamRevision[]>>({});
+  const [cursors, setCursors] = useState<Record<string, string | undefined>>({});
   const [error, setError] = useState('');
   const set = (patch: Partial<TeamRecipe>) => onChange({ ...value, ...patch });
   const update = (index: number, patch: Partial<TeamRecipe['slots'][number]>) => set({ slots: value.slots.map((slot, i) => i === index ? { ...slot, ...patch } : slot) });
-  async function load(personaId: string) { try { const result = parseTeamDocument(await client.read(`/documents?${teamQuery({ kind: 'definition', key: personaId, limit: 50 })}`), client.identity, 'definition', personaId); setAvailable(old => ({ ...old, [personaId]: result.versions })); setError(''); } catch (caught) { setError(teamError(caught)); } }
-  return <div className="ct-fields"><label className="ct-field">配方名称<input value={value.displayName} onChange={event => set({ displayName: event.target.value })} /></label><label className="ct-field">作品类型与编排目的<textarea value={value.description} rows={3} onChange={event => set({ description: event.target.value })} /></label><p className="ct-note">模板引用仅作说明。启用前须选择本工作室已保存、已试装配的固定定义；发布新岗位定义不会自动改旧配方。</p>{error && <p className="ct-error" role="alert">{error}</p>}{value.slots.map((slot, index) => <section className="ct-slot" key={`${index}:${slot.slotId}`}><header><h3>{slot.slotId}</h3><button type="button" onClick={() => set({ slots: value.slots.filter((_, i) => i !== index) })}>移除此槽</button></header><label className="ct-field">职责<select value={slot.personaId} onChange={event => { const id = event.target.value; update(index, { personaId: id, definitionRef: { kind: 'definition', id, revision: 1, digest: '0'.repeat(64) }, taskTypes: catalog.runtime.tasks.filter(task => task.roleId === catalog.personas.find(row => row.personaId === id)?.definition.roleId && task.available).map(task => task.taskType) }); }}>{catalog.personas.map(persona => <option key={persona.personaId} value={persona.personaId}>{persona.name} · {persona.title}</option>)}</select></label><label className="ct-field">本团队成员名<input value={slot.memberName} onChange={event => update(index, { memberName: event.target.value })} /></label><div className="ct-ref-picker"><button type="button" onClick={() => void load(slot.personaId)}>读取该岗已保存版本</button><label className="ct-field">固定定义修订<select aria-label={`槽位 ${slot.slotId} 固定定义修订`} value={available[slot.personaId]?.some(row => row.revision === slot.definitionRef.revision && row.digest === slot.definitionRef.digest) ? String(slot.definitionRef.revision) : ''} onChange={event => { const row = available[slot.personaId]?.find(row => row.revision === Number(event.target.value)); if (row) update(index, { definitionRef: { kind: 'definition', id: slot.personaId, revision: row.revision, digest: row.digest } }); }}><option value="">当前引用 v{slot.definitionRef.revision}，请核对固定来源</option>{available[slot.personaId]?.map(row => <option key={row.revision} value={row.revision}>v{row.revision} · {states[row.state] ?? row.state} · {short(row.digest)}</option>)}</select></label></div><small className="ct-mono">{slot.definitionRef.digest}</small><label className="ct-field">任务类型（每行一项）<textarea rows={2} value={slot.taskTypes.join('\n')} onChange={event => update(index, { taskTypes: event.target.value.split('\n').filter(Boolean) })} /></label><label className="ct-field">交接策略<input value={slot.handoffStrategy} onChange={event => update(index, { handoffStrategy: event.target.value })} /></label></section>)}<button type="button" onClick={() => { const persona = catalog.personas[0]; if (persona) set({ slots: [...value.slots, { slotId: `slot-${crypto.randomUUID().slice(0, 8)}`, personaId: persona.personaId, memberName: persona.name, definitionRef: { kind: 'definition', id: persona.personaId, revision: 1, digest: '0'.repeat(64) }, taskTypes: [], handoffStrategy: 'explicit_offer_accept' }] }); }}>增加按需职责槽</button></div>;
+  async function load(personaId: string, cursor?: string) {
+    try {
+      const result = parseTeamDocument(await client.read(`/documents?${teamQuery({ kind: 'definition', key: personaId, limit: 50, cursor })}`), client.identity, 'definition', personaId);
+      setAvailable(old => ({ ...old, [personaId]: cursor ? [...(old[personaId] ?? []), ...result.versions.filter(row => !old[personaId]?.some(prior => prior.revision === row.revision))] : result.versions }));
+      setCursors(old => ({ ...old, [personaId]: result.nextCursor })); setError('');
+    } catch (caught) { setError(teamError(caught)); }
+  }
+  const nextSlot = newRecipeSlot(catalog, value.slots);
+  return <div className="ct-fields">
+    <label className="ct-field">配方名称<input value={value.displayName} onChange={event => set({ displayName: event.target.value })} /></label>
+    <label className="ct-field">作品类型与编排目的<textarea value={value.description} rows={3} onChange={event => set({ description: event.target.value })} /></label>
+    <p className="ct-note">模板引用仅作说明。启用前须选择本工作室已保存、已试装配的固定定义；发布新岗位定义不会自动改旧配方。</p>
+    {error && <p className="ct-error" role="alert">{error}</p>}
+    {value.slots.map((slot, index) => <section className="ct-slot" key={`${index}:${slot.slotId}`}>
+      <header><h3>{slot.slotId}</h3><button type="button" onClick={() => set({ slots: value.slots.filter((_, i) => i !== index) })}>移除此槽</button></header>
+      <label className="ct-field">职责<select aria-label="职责" value={slot.personaId} onChange={event => {
+        const id = event.target.value, previous = catalog.personas.find(row => row.personaId === slot.personaId), next = catalog.personas.find(row => row.personaId === id);
+        update(index, { personaId: id, memberName: slot.memberName === previous?.name ? next?.name ?? slot.memberName : slot.memberName, definitionRef: { kind: 'definition', id, revision: 1, digest: '0'.repeat(64) }, taskTypes: recipeSlotTasks(catalog, value.slots, id, slot.slotId) });
+      }}>{catalog.personas.map(persona => <option key={persona.personaId} value={persona.personaId} disabled={persona.personaId !== slot.personaId && recipeSlotTasks(catalog, value.slots, persona.personaId, slot.slotId).length === 0}>{persona.name} · {persona.title}</option>)}</select></label>
+      <label className="ct-field">本团队成员名<input value={slot.memberName} onChange={event => update(index, { memberName: event.target.value })} /></label>
+      <div className="ct-ref-picker">
+        <button type="button" onClick={() => void load(slot.personaId)}>读取该岗已保存版本</button>
+        {cursors[slot.personaId] && <button type="button" onClick={() => void load(slot.personaId, cursors[slot.personaId])}>继续读取该岗版本</button>}
+        <label className="ct-field">固定定义修订<select aria-label={`槽位 ${slot.slotId} 固定定义修订`} value={available[slot.personaId]?.some(row => row.revision === slot.definitionRef.revision && row.digest === slot.definitionRef.digest) ? String(slot.definitionRef.revision) : ''} onChange={event => {
+          const row = available[slot.personaId]?.find(row => row.revision === Number(event.target.value));
+          if (row && recipeDefinitionSelectable(row)) update(index, { definitionRef: { kind: 'definition', id: slot.personaId, revision: row.revision, digest: row.digest } });
+        }}>
+          <option value="">当前引用 v{slot.definitionRef.revision}，请核对固定来源</option>
+          {available[slot.personaId]?.map(row => <option key={row.revision} value={row.revision} disabled={!recipeDefinitionSelectable(row)}>v{row.revision} · {states[row.state] ?? row.state} · {short(row.digest)}</option>)}
+        </select></label>
+      </div>
+      <small className="ct-mono">{slot.definitionRef.digest}</small>
+      <label className="ct-field">任务类型（每行一项）<textarea aria-label="任务类型（每行一项）" rows={2} value={slot.taskTypes.join('\n')} onChange={event => update(index, { taskTypes: event.target.value.split('\n').filter(Boolean) })} /></label>
+      <label className="ct-field">交接策略<select aria-label="交接策略" value={slot.handoffStrategy} onChange={() => update(index, { handoffStrategy: 'accepted_only' })}>
+        {slot.handoffStrategy !== 'accepted_only' && <option value={slot.handoffStrategy} disabled>原策略不可用，请重新选择</option>}
+        <option value="accepted_only">仅使用已签收交接</option>
+      </select></label>
+    </section>)}
+    <button type="button" disabled={!nextSlot} onClick={() => { if (nextSlot) set({ slots: [...value.slots, nextSlot] }); }}>增加按需职责槽</button>
+    {!nextSlot && <p className="ct-note">当前可执行任务已分配，或已达到36个槽位。</p>}
+  </div>;
 }
 
 type Perform = (label: string, work: () => Promise<void>, mutation?: boolean) => Promise<void>;

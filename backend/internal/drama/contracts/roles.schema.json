@@ -2594,6 +2594,9 @@
               "type": "null"
             }
           ]
+        },
+        "storyStateContext": {
+          "$ref": "#/$defs/CreativeStoryStateContext"
         }
       },
       "required": [
@@ -8286,6 +8289,150 @@
           ],
           "additionalProperties": false
         }
+      ]
+    },
+    "CreativeStoryStateContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1,
+          "type": "integer"
+        },
+        "interpretation": {
+          "const": "editorial_metadata_not_observation",
+          "type": "string"
+        },
+        "stateJson": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "facts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 96
+                  },
+                  "state": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "id",
+                  "state"
+                ]
+              },
+              "maxItems": 200
+            },
+            "knowledge": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 96
+                  },
+                  "state": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "id",
+                  "state"
+                ]
+              },
+              "maxItems": 400
+            },
+            "obligations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 96
+                  },
+                  "state": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "id",
+                  "state"
+                ]
+              },
+              "maxItems": 200
+            },
+            "issues": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "recordId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 96
+                  },
+                  "blockId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 96
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "code",
+                  "recordId",
+                  "message"
+                ]
+              },
+              "maxItems": 25000
+            }
+          },
+          "required": [
+            "facts",
+            "knowledge",
+            "obligations",
+            "issues"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "interpretation",
+        "stateJson",
+        "checks"
       ]
     }
   },

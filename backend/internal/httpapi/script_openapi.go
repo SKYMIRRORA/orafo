@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"orafo/internal/data"
 	"orafo/internal/domain"
 	"reflect"
 	"time"
@@ -27,6 +28,7 @@ func scriptCommandPayloadSchemas() map[string]domain.Row {
 	blocks := arr(briefTypeSchema(reflect.TypeOf(domain.ScriptBlock{})))
 	scenes := arr(briefTypeSchema(reflect.TypeOf(domain.ScriptScene{})))
 	return map[string]domain.Row{
+		"script.story-state.save":     obj(domain.Row{"id": id, "state": briefTypeSchema(reflect.TypeOf(domain.StoryState{}))}, "id", "state"),
 		"script.import":               obj(domain.Row{"id": id, "entityId": id, "sourceAssetId": id, "sourceSha256": str, "mode": str, "title": str, "confirmed": boolSchema()}, "id", "entityId", "sourceAssetId", "sourceSha256", "mode", "confirmed"),
 		"script.initialize":           obj(domain.Row{"id": id, "entityId": id, "blocks": blocks, "scenes": scenes}, "id", "entityId", "blocks", "scenes"),
 		"script.save":                 obj(domain.Row{"id": id, "blocks": blocks, "scenes": scenes, "storySubject": briefTypeSchema(reflect.TypeOf(domain.StoryMethodSubjectCommandV1{})), "storySubjectUpdate": briefTypeSchema(reflect.TypeOf(domain.StoryMethodSubjectUpdateV1{})), "storySubjectRemove": briefTypeSchema(reflect.TypeOf(domain.StoryMethodSubjectRemoveV1{}))}, "id", "blocks", "scenes"),
@@ -38,6 +40,8 @@ func scriptCommandPayloadSchemas() map[string]domain.Row {
 	}
 }
 func registerScriptOpenAPI(paths, schemas domain.Row) {
+	schemas["StoryStateContext"] = briefTypeSchema(reflect.TypeOf(data.StoryStateContext{}))
+	paths["/projects/{projectID}/scripts/{scriptID}/story-state"] = domain.Row{"get": domain.Row{"summary": "Read current canonical story facts, knowledge and obligations with version-derived stale and premature-knowledge issues; never dispatch or adopt", "parameters": []domain.Row{{"name": "projectID", "in": "path", "required": true, "schema": UUIDSchema()}, {"name": "scriptID", "in": "path", "required": true, "schema": UUIDSchema()}, {"name": "branchId", "in": "query", "required": true, "schema": UUIDSchema()}}, "responses": domain.Row{"200": domain.Row{"description": "Current original script and derived story-state projection", "content": domain.Row{"application/json": domain.Row{"schema": ref("StoryStateContext")}}}}}}
 	for p, method := range map[string]string{"/projects/{projectID}/scripts/file-capabilities": "get", "/projects/{projectID}/scripts/file-preview": "post", "/projects/{projectID}/scripts/import": "post", "/projects/{projectID}/scripts/{scriptID}/export": "get"} {
 		paths[p] = domain.Row{method: domain.Row{"summary": "Strict UTF-8 original file import or fixed revision export; source bytes and existing script identities remain separate", "responses": domain.Row{"200": domain.Row{"description": "Verified preview, original import receipt or fixed export"}}}}
 	}

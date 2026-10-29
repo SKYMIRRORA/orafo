@@ -890,6 +890,8 @@ func (x *commandTx) apply() error {
 		return x.importScriptFile()
 	case "script.save":
 		return x.saveScript()
+	case "script.story-state.save":
+		return x.saveStoryState()
 	case "coverage.requirement.upsert":
 		return x.upsertScriptRequirement()
 	case "coverage.link.upsert":

@@ -86,6 +86,7 @@ type ScriptProposal struct {
 	AppliedCommandID    string       `json:"appliedCommandId,omitempty"`
 }
 type ScriptDocument struct {
+	StoryState        *StoryState                `json:"storyState,omitempty"`
 	SubjectReferences []ScriptSubjectReferenceV1 `json:"subjectReferences,omitempty"`
 	SchemaVersion     int                        `json:"schemaVersion"`
 	Blocks            []ScriptBlock              `json:"blocks"`
@@ -134,6 +135,9 @@ func ScriptAnchorCurrent(d ScriptDocument, a ScriptAnchor) bool {
 	return false
 }
 func ValidateScript(d ScriptDocument) error {
+	if e := ValidateStoryState(d.StoryState); e != nil {
+		return e
+	}
 	if e := validateScriptSubjects(d); e != nil {
 		return e
 	}

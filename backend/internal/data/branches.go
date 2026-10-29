@@ -108,6 +108,10 @@ func branchRemap(v any, ids map[string]string) any {
 		}
 		out := domain.Row{}
 		for k, v := range raw {
+			if k == "storyState" {
+				out[k] = remapStoryStateSubjects(v, ids)
+				continue
+			}
 			if k == "filmContinuity" {
 				out[k] = domain.RemapFilmContinuity(v, ids)
 				continue
