@@ -76,19 +76,28 @@ type MethodInstallCommand struct {
 	PreviewDigest    string `json:"previewDigest,omitempty"`
 }
 type MethodInstallReceipt struct {
-	RunID            string    `json:"runId,omitempty"`
-	RunRevision      int64     `json:"runRevision,omitempty"`
-	ID               string    `json:"commandId"`
-	ActorID          string    `json:"actorId"`
-	ProjectID        string    `json:"projectId"`
-	Kind             string    `json:"kind"`
-	InstallID        string    `json:"installId"`
-	Revision         int64     `json:"revision"`
-	Status           string    `json:"status"`
-	SelectedVersion  string    `json:"selectedVersion"`
-	DependencyLockID string    `json:"dependencyLockId,omitempty"`
-	PayloadHash      string    `json:"-"`
-	CreatedAt        time.Time `json:"createdAt"`
+	RequestProof     *MethodInstallRequestProof `json:"requestProof"`
+	RunID            string                     `json:"runId,omitempty"`
+	RunRevision      int64                      `json:"runRevision,omitempty"`
+	ID               string                     `json:"commandId"`
+	ActorID          string                     `json:"actorId"`
+	ProjectID        string                     `json:"projectId"`
+	Kind             string                     `json:"kind"`
+	InstallID        string                     `json:"installId"`
+	Revision         int64                      `json:"revision"`
+	Status           string                     `json:"status"`
+	SelectedVersion  string                     `json:"selectedVersion"`
+	DependencyLockID string                     `json:"dependencyLockId,omitempty"`
+	PayloadHash      string                     `json:"-"`
+	CreatedAt        time.Time                  `json:"createdAt"`
+}
+type MethodInstallRequestProof struct {
+	SchemaVersion int                  `json:"schemaVersion"`
+	WorkspaceID   string               `json:"workspaceId"`
+	ProjectID     string               `json:"projectId"`
+	ActorID       string               `json:"actorId"`
+	RequestHash   string               `json:"requestHash"`
+	Request       MethodInstallCommand `json:"request"`
 }
 type MethodRunBinding struct {
 	DependencyLock   MethodDependencyLock `json:"dependencyLock"`

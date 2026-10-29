@@ -241,6 +241,9 @@ func (r *Repository) Skills(ctx context.Context, workspace, project string) ([]S
 	return out, rows.Err()
 }
 func (r *Repository) SaveSkill(ctx context.Context, workspace, project, actor string, skill Skill, g *gateway.Gateway) (Skill, error) {
+	if skill.LearningEvidenceRef != nil {
+		return skill, &RuntimeError{"SKILL_AUTHOR_INVALID", "学习来源须通过原方法创作操作明确核对，不能从旧保存入口伪造引用"}
+	}
 	if skill.ID == "" {
 		skill.ID = "project." + uuid.NewString()
 	}
@@ -307,6 +310,7 @@ type skillBody struct {
 }
 
 func (s *Service) authoringRoutes(router chi.Router) {
+	s.skillAuthoringOperationRoutes(router)
 	s.authorSkillCatalogRoutes(router)
 	router.Post("/skills/validate", func(w http.ResponseWriter, r *http.Request) {
 		var in skillBody

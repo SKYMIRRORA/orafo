@@ -73,7 +73,7 @@ func methodDispatchEvidence(status string, result gateway.Result, failure *gatew
 	return "unknown"
 }
 func (r *Repository) MethodLegacyPreview(ctx context.Context, scope Scope, runID string, g *gateway.Gateway) (MethodLegacyPreview, error) {
-	tx, e := r.Pool.BeginTx(ctx, pgx.TxOptions{AccessMode: pgx.ReadOnly, IsoLevel: pgx.RepeatableRead})
+	tx, e := r.Pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead})
 	if e != nil {
 		return MethodLegacyPreview{}, e
 	}

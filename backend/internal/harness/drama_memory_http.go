@@ -15,12 +15,13 @@ import (
 )
 
 type DramaMemoryPreviewRequest struct {
-	ID             string `json:"id"`
-	ProjectID      string `json:"projectId"`
-	BranchID       string `json:"branchId"`
-	TargetObjectID string `json:"targetObjectId"`
-	TaskType       string `json:"taskType"`
-	Goal           string `json:"goal"`
+	TeamRecipeSelection *creativeteam.RuntimeSelection `json:"teamRecipeSelection,omitempty"`
+	ID                  string                         `json:"id"`
+	ProjectID           string                         `json:"projectId"`
+	BranchID            string                         `json:"branchId"`
+	TargetObjectID      string                         `json:"targetObjectId"`
+	TaskType            string                         `json:"taskType"`
+	Goal                string                         `json:"goal"`
 }
 
 type DramaMemoryPreview struct {
@@ -61,17 +62,21 @@ type DramaMemoryUsage struct {
 	Usages               []DramaMemoryAttemptUsage `json:"usages"`
 }
 
-func (r *Repository) dramaMemoryCurrentTeam(ctx context.Context, scope Scope, target, taskType string) (*creativeteam.RuntimeBinding, error) {
+func (r *Repository) dramaMemoryCurrentTeam(ctx context.Context, scope Scope, target, taskType string, selection ...*creativeteam.RuntimeSelection) (*creativeteam.RuntimeBinding, error) {
 	tx, err := r.Pool.Begin(ctx)
 	if err != nil {
 		return nil, err
 	}
 	defer tx.Rollback(ctx)
-	policy, err := resolveDramaPreparePolicyTx(ctx, tx, scope, target, taskType)
+	policy, err := resolveDramaPreparePolicyTx(ctx, tx, scope, target, taskType, selection...)
 	if err != nil {
 		return nil, err
 	}
-	team, err := data.ResolveCreativeTeamRuntimeTx(ctx, tx, scope.WorkspaceID, policy.RoleID, taskType)
+	var selected *creativeteam.RuntimeSelection
+	if len(selection) > 0 {
+		selected = selection[0]
+	}
+	team, err := data.ResolveSelectedCreativeTeamRuntimeTx(ctx, tx, scope.WorkspaceID, policy.RoleID, taskType, selected)
 	if err != nil {
 		return nil, err
 	}
@@ -83,7 +88,7 @@ func (r *Repository) DramaMemoryPreview(ctx context.Context, scope Scope, in Dra
 	if !domain.ValidProjectRecipeID(in.ID) || in.ProjectID != scope.ProjectID || in.BranchID != scope.BranchID || strings.TrimSpace(in.Goal) == "" || len(in.Goal) > 8000 {
 		return out, memoryInvalid("项目记忆预览须保留原ID、明确范围和本次要求")
 	}
-	team, err := r.dramaMemoryCurrentTeam(ctx, scope, in.TargetObjectID, in.TaskType)
+	team, err := r.dramaMemoryCurrentTeam(ctx, scope, in.TargetObjectID, in.TaskType, in.TeamRecipeSelection)
 	if err != nil {
 		return out, err
 	}
@@ -96,18 +101,18 @@ func (r *Repository) DramaMemoryPreview(ctx context.Context, scope Scope, in Dra
 	if err != nil {
 		return out, err
 	}
-	return r.DramaMemoryPreviewRecord(ctx, scope, in.TargetObjectID, in.TaskType, in.ID, imageHash([]byte(q.Query)))
+	return r.DramaMemoryPreviewRecord(ctx, scope, in.TargetObjectID, in.TaskType, in.ID, imageHash([]byte(q.Query)), in.TeamRecipeSelection)
 }
 
 // Retrievals are role-agnostic original batches. Recovery checks the original
 // query digest; the task parameter checks current capability, never grants the
 // batch a new role or changes the original query under the same identity.
-func (r *Repository) DramaMemoryPreviewRecord(ctx context.Context, scope Scope, target, taskType, id, queryDigest string) (DramaMemoryPreview, error) {
+func (r *Repository) DramaMemoryPreviewRecord(ctx context.Context, scope Scope, target, taskType, id, queryDigest string, selection ...*creativeteam.RuntimeSelection) (DramaMemoryPreview, error) {
 	out := DramaMemoryPreview{ProjectID: scope.ProjectID, BranchID: scope.BranchID, TargetObjectID: target, TaskType: taskType, BlockingCodes: []string{}}
 	if !domain.ValidProjectRecipeID(id) || !domain.ValidSHA256(queryDigest) {
 		return out, memoryInvalid("原预览恢复须有原检索ID与查询摘要")
 	}
-	team, err := r.dramaMemoryCurrentTeam(ctx, scope, target, taskType)
+	team, err := r.dramaMemoryCurrentTeam(ctx, scope, target, taskType, selection...)
 	if err != nil {
 		return out, err
 	}
@@ -131,8 +136,8 @@ func (r *Repository) DramaMemoryPreviewRecord(ctx context.Context, scope Scope, 
 	if _, err = r.ValidateMemoryRetrieval(ctx, scope, MemoryRetrievalPinV1{ID: record.ID, Digest: record.Digest}); err != nil {
 		return DramaMemoryPreview{}, err
 	}
-	selection := dramaMemorySelection(record, false)
-	out.Selection, out.Usable = &selection, true
+	memorySelection := dramaMemorySelection(record, false)
+	out.Selection, out.Usable = &memorySelection, true
 	return out, nil
 }
 
@@ -177,8 +182,8 @@ func (s *Service) dramaMemoryPreviewGetHTTP(w http.ResponseWriter, r *http.Reque
 		memoryHTTPError(w, memoryInvalid("原预览查询编码无效"))
 		return
 	}
-	allowed := map[string]bool{"projectId": true, "branchId": true, "targetObjectId": true, "taskType": true, "queryDigest": true}
-	if len(q) != len(allowed) {
+	allowed := map[string]bool{"projectId": true, "branchId": true, "targetObjectId": true, "taskType": true, "queryDigest": true, "teamRecipeSelection": true}
+	if len(q) != 5 && !(len(q) == 6 && q.Get("teamRecipeSelection") != "") {
 		memoryHTTPError(w, memoryInvalid("原记忆预览恢复须提供完整范围及原查询摘要"))
 		return
 	}
@@ -197,7 +202,12 @@ func (s *Service) dramaMemoryPreviewGetHTTP(w http.ResponseWriter, r *http.Reque
 		writeDramaError(w, err)
 		return
 	}
-	out, err := s.Repo.DramaMemoryPreviewRecord(r.Context(), scope, q.Get("targetObjectId"), q.Get("taskType"), chi.URLParam(r, "retrievalID"), q.Get("queryDigest"))
+	selected, parseErr := creativeteam.ParseRuntimeSelection(q.Get("teamRecipeSelection"))
+	if parseErr != nil {
+		memoryHTTPError(w, memoryInvalid(parseErr.Error()))
+		return
+	}
+	out, err := s.Repo.DramaMemoryPreviewRecord(r.Context(), scope, q.Get("targetObjectId"), q.Get("taskType"), chi.URLParam(r, "retrievalID"), q.Get("queryDigest"), selected)
 	if err != nil {
 		memoryHTTPError(w, err)
 		return

@@ -61,6 +61,13 @@ func compileDramaAgentPromptWithKnowledge(run Run, binding DramaTaskBinding, his
 		professional += "\nRequired professional task: " + definition.Instructions
 		professional += professionalReviewInstructions(binding)
 	}
+	if definition, ok := drama.SpecialtyTask(binding.TaskType); ok {
+		if err := checkDramaSpecialtyBinding(binding); err != nil {
+			return out, err
+		}
+		professional = binding.Specialty.Profile.Profile.ProfessionalPrompt + "\nRequired independent specialty task: " + definition.Instructions
+		out.DefinitionID, out.Version = binding.Specialty.Profile.Ref.ID, binding.Specialty.Profile.Ref.Revision
+	}
 	if binding.TaskType == "script.recheck" {
 		professional += " Independently recheck candidate-script against every frozen drama_finding diagnostic and its recheckRule. Cite the actual candidate read receipts and include every candidate block in reviewScope. This batch resolves the whole fixed finding set together: use the persistent diagnostic IDs, not the report's local findingId. Emit exactly all fixed IDs in resolvedFindingIds only when every criterion is supported, with no new findings, omitted targets or unresolved items; otherwise leave resolvedFindingIds empty and explain remaining problems. A professional recheck decision never adopts or saves the user's original manuscript."
 	}
@@ -91,7 +98,7 @@ func compileDramaAgentPromptWithKnowledge(run Run, binding DramaTaskBinding, his
 			}
 		}
 	}
-	system := professional + "\n" + policy + dramaStoryContextInstructions(binding)
+	system := professional + "\n" + policy + dramaStoryContextInstructions(binding) + dramaStorySeriesInstructions(binding)
 	resources := []map[string]any{}
 	for _, source := range binding.Resources {
 		resources = append(resources, map[string]any{"inputRefId": source.InputRefID, "kind": source.Kind, "id": source.ID, "revision": source.Revision, "digest": source.Digest})
@@ -103,6 +110,12 @@ func compileDramaAgentPromptWithKnowledge(run Run, binding DramaTaskBinding, his
 	}
 	if binding.CreativeTeam != nil && !binding.CreativeTeam.Legacy {
 		context["qualityChecklist"] = binding.CreativeTeam.Definition.QualityChecklist
+	}
+	if binding.Specialty != nil {
+		context["specialtyProfileRef"] = binding.Specialty.Profile.Ref
+		context["qualityChecklist"] = binding.Specialty.Profile.Profile.QualityChecklist
+		policy += " Read the complete specialty-source using drama_specialty_input_read. Cite its actual persisted read receipt. Submit only this exact task's typed payload, then return the identical submitted payload in RoleResult. Neither preparation nor a model's claimed inspection is evidence. Missing original evidence remains unresolved; no media observation, metrics invention, canonical adoption, experiment execution or publication is granted."
+		system = professional + "\n" + policy
 	}
 	// Only symbol registries are forwarded, not raw storage keys, actor policy or
 	// the complete private prepare/admission envelope.
@@ -121,6 +134,9 @@ func compileDramaAgentPromptWithKnowledge(run Run, binding DramaTaskBinding, his
 	}
 	if binding.CreativeTeam != nil && !binding.CreativeTeam.Legacy {
 		out.Sources = append(out.Sources, SourceMap{MessageIndex: 0, Source: "creative-team.definition:" + binding.CreativeTeam.DefinitionRef.ID + ":" + binding.CreativeTeam.DefinitionRef.Digest, Revision: binding.CreativeTeam.DefinitionRef.Revision})
+	}
+	if binding.Specialty != nil {
+		out.Sources = append(out.Sources, SourceMap{MessageIndex: 0, Source: "creative-team.specialty:" + binding.Specialty.Profile.Ref.ID + ":" + binding.Specialty.Profile.Ref.Digest, Revision: binding.Specialty.Profile.Ref.Revision})
 	}
 	for _, source := range binding.Resources {
 		if source.Kind == "drama_finding" || source.Kind == "rework_plan" {
@@ -159,10 +175,14 @@ func compileDramaAgentPromptWithKnowledge(run Run, binding DramaTaskBinding, his
 		return out, err
 	}
 	bytes := len(marshal(out.Messages)) + len(marshal(tools))
+	contextItems := len(binding.Resources)
+	if binding.StorySeries != nil {
+		_, contextItems = dramaContextCost(binding.Resources, binding.StorySeries)
+	}
 	// A byte upper bound is conservative for unknown provider tokenizers. We
 	// never silently trim source, schema or an original tool reply to fit.
 	out.EstimatedTokens = bytes
-	if binding.Limits["maxContextBytes"] < bytes || binding.Limits["inputTokenLimit"] < bytes+run.Budget.MaxOutputTokens || len(binding.Resources) > binding.Limits["maxContextItems"] {
+	if binding.Limits["maxContextBytes"] < bytes || binding.Limits["inputTokenLimit"] < bytes+run.Budget.MaxOutputTokens || contextItems > binding.Limits["maxContextItems"] {
 		return out, invocationError("DRAMA_CONTEXT_REQUIRED_OVERFLOW", "完整必要上下文、工具和预留输出超出本任务限额，未截断或派发")
 	}
 	RefreshRenderHash(&out)

@@ -11,6 +11,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
+	"orafo/internal/creativeteam"
 	"orafo/internal/data"
 	"orafo/internal/domain"
 )
@@ -85,7 +86,7 @@ func knowledgeQuery(r *http.Request, keys []string, optional map[string]bool) (u
 
 func (s *Service) dramaKnowledgeSourcesHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
-	q, err := knowledgeQuery(r, []string{"projectId", "branchId", "targetObjectId", "taskType", "query"}, map[string]bool{"query": true})
+	q, err := knowledgeQuery(r, []string{"projectId", "branchId", "targetObjectId", "taskType", "query", "teamRecipeSelection"}, map[string]bool{"query": true, "teamRecipeSelection": true})
 	if err != nil {
 		knowledgeHTTPError(w, err)
 		return
@@ -99,7 +100,12 @@ func (s *Service) dramaKnowledgeSourcesHTTP(w http.ResponseWriter, r *http.Reque
 		writeDramaError(w, err)
 		return
 	}
-	out, err := s.Repo.DramaKnowledgeSources(r.Context(), scope, q.Get("targetObjectId"), q.Get("taskType"), q.Get("query"))
+	selected, parseErr := creativeteam.ParseRuntimeSelection(q.Get("teamRecipeSelection"))
+	if parseErr != nil {
+		writeDramaError(w, knowledgeInvalid(parseErr.Error()))
+		return
+	}
+	out, err := s.Repo.DramaKnowledgeSources(r.Context(), scope, q.Get("targetObjectId"), q.Get("taskType"), q.Get("query"), selected)
 	if err != nil {
 		knowledgeHTTPError(w, err)
 		return
@@ -133,7 +139,7 @@ func (s *Service) dramaKnowledgePreviewHTTP(w http.ResponseWriter, r *http.Reque
 
 func (s *Service) dramaKnowledgePreviewGetHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
-	q, err := knowledgeQuery(r, []string{"projectId", "branchId", "targetObjectId", "taskType", "queryDigest"}, nil)
+	q, err := knowledgeQuery(r, []string{"projectId", "branchId", "targetObjectId", "taskType", "queryDigest", "teamRecipeSelection"}, map[string]bool{"teamRecipeSelection": true})
 	if err != nil {
 		knowledgeHTTPError(w, err)
 		return
@@ -147,7 +153,12 @@ func (s *Service) dramaKnowledgePreviewGetHTTP(w http.ResponseWriter, r *http.Re
 		writeDramaError(w, err)
 		return
 	}
-	out, err := s.Repo.DramaKnowledgePreviewRecord(r.Context(), scope, q.Get("targetObjectId"), q.Get("taskType"), chi.URLParam(r, "previewID"), q.Get("queryDigest"))
+	selected, parseErr := creativeteam.ParseRuntimeSelection(q.Get("teamRecipeSelection"))
+	if parseErr != nil {
+		writeDramaError(w, knowledgeInvalid(parseErr.Error()))
+		return
+	}
+	out, err := s.Repo.DramaKnowledgePreviewRecord(r.Context(), scope, q.Get("targetObjectId"), q.Get("taskType"), chi.URLParam(r, "previewID"), q.Get("queryDigest"), selected)
 	if err != nil {
 		knowledgeHTTPError(w, err)
 		return
@@ -234,7 +245,12 @@ func (r *Repository) DramaKnowledgeUsage(ctx context.Context, scope Scope, plan,
 				usable = false
 			}
 		}
-		out.Previews = append(out.Previews, DramaKnowledgePreviewMetadata{Pin: selected.Pin, TaskType: v.TaskType, QueryDigest: v.GoalDigest, TargetObjectID: v.TargetObjectID, Usable: usable})
+		metadata := DramaKnowledgePreviewMetadata{Pin: selected.Pin, TaskType: v.TaskType, QueryDigest: v.GoalDigest, TargetObjectID: v.TargetObjectID, Usable: usable}
+		metadata.TeamRecipeSelection, err = dramaKnowledgeRecipeOriginTx(ctx, tx, scope, v, b)
+		if err != nil {
+			return out, err
+		}
+		out.Previews = append(out.Previews, metadata)
 	}
 	rows, err := tx.Query(ctx, `SELECT operation_id,step,status,COALESCE(result->>'usageCertainty',error->>'certainty',''),render->'knowledgeSelections',render->'knowledgeIds' FROM runtime_attempts WHERE run_id=$1 ORDER BY step`, out.RunID)
 	if err != nil {

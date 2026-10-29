@@ -37,6 +37,9 @@ func methodAction(kind string) bool {
 
 func methodSkillTx(ctx context.Context, tx pgx.Tx, scope Scope, ref string, lock bool) (Skill, error) {
 	if s, e := ResolveSkill(ref); e == nil {
+		if e = CheckMethodLearningUseTx(ctx, tx, scope, s, s.LearningEvidenceRef); e != nil {
+			return Skill{}, e
+		}
 		return s, nil
 	}
 	pieces := strings.Split(ref, "@")
@@ -66,6 +69,9 @@ func methodSkillTx(ctx context.Context, tx pgx.Tx, scope Scope, ref string, lock
 	s.Status = status
 	if status != "published" && status != "deprecated" {
 		return s, &RuntimeError{"METHOD_VERSION_REVOKED", "方法版本为草稿或已撤销，不能启用或派发"}
+	}
+	if e = CheckMethodLearningUseTx(ctx, tx, scope, s, s.LearningEvidenceRef); e != nil {
+		return Skill{}, e
 	}
 	return s, nil
 }
@@ -200,7 +206,8 @@ func methodLockTx(ctx context.Context, tx pgx.Tx, scope Scope, id string) (Metho
 	return lock, nil
 }
 func (r *Repository) MethodInstallPreview(ctx context.Context, scope Scope, kind, id, ref string, g *gateway.Gateway) (MethodInstallPreview, error) {
-	tx, e := r.Pool.BeginTx(ctx, pgx.TxOptions{AccessMode: pgx.ReadOnly})
+	// No writes; rollback also releases the learned source dependency locks.
+	tx, e := r.Pool.Begin(ctx)
 	if e != nil {
 		return MethodInstallPreview{}, e
 	}
@@ -300,13 +307,17 @@ func (r *Repository) methodInstallPreviewTx(ctx context.Context, tx pgx.Tx, scop
 	return p, nil
 }
 func (r *Repository) MethodInstallReceipt(ctx context.Context, scope Scope, id string) (MethodInstallReceipt, error) {
-	var raw []byte
+	var raw, request []byte
 	var out MethodInstallReceipt
-	e := r.Pool.QueryRow(ctx, `SELECT result,payload_hash FROM runtime_method_commands WHERE id=$1 AND workspace_id=$2 AND project_id=$3 AND actor_id=$4`, id, scope.WorkspaceID, scope.ProjectID, scope.ActorID).Scan(&raw, &out.PayloadHash)
+	var hash string
+	e := r.Pool.QueryRow(ctx, `SELECT c.result,c.payload_hash,c.request FROM runtime_method_commands c JOIN projects p ON p.id::text=c.project_id AND p.workspace_id::text=c.workspace_id JOIN memberships m ON m.workspace_id=p.workspace_id AND m.user_id::text=c.actor_id AND m.disabled_at IS NULL WHERE c.id=$1 AND c.workspace_id=$2 AND c.project_id=$3 AND c.actor_id=$4`, id, scope.WorkspaceID, scope.ProjectID, scope.ActorID).Scan(&raw, &hash, &request)
 	if e != nil {
 		return out, e
 	}
-	e = json.Unmarshal(raw, &out)
+	if e = json.Unmarshal(raw, &out); e != nil {
+		return out, e
+	}
+	e = attachMethodInstallRequestProof(scope, request, hash, &out)
 	return out, e
 }
 func (r *Repository) ExecuteMethodInstall(ctx context.Context, scope Scope, c MethodInstallCommand, g *gateway.Gateway) (MethodInstallReceipt, error) {
@@ -331,15 +342,24 @@ func (r *Repository) ExecuteMethodInstall(ctx context.Context, scope Scope, c Me
 	if _, e = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, "method-command:"+c.ID); e != nil {
 		return out, e
 	}
-	var raw []byte
+	var raw, request []byte
 	var actor, ws, project, oldHash string
-	e = tx.QueryRow(ctx, `SELECT workspace_id,project_id,actor_id,payload_hash,result FROM runtime_method_commands WHERE id=$1`, c.ID).Scan(&ws, &project, &actor, &oldHash, &raw)
+	e = tx.QueryRow(ctx, `SELECT workspace_id,project_id,actor_id,payload_hash,result,request FROM runtime_method_commands WHERE id=$1`, c.ID).Scan(&ws, &project, &actor, &oldHash, &raw, &request)
 	if e == nil {
 		if ws != scope.WorkspaceID || project != scope.ProjectID || actor != scope.ActorID || oldHash != hash {
 			return out, &RuntimeError{"METHOD_COMMAND_CONFLICT", "原命令身份不能改成其他操作"}
 		}
-		e = json.Unmarshal(raw, &out)
-		out.PayloadHash = oldHash
+		var readable bool
+		if e = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM projects p JOIN memberships m ON m.workspace_id=p.workspace_id WHERE p.id::text=$1 AND p.workspace_id::text=$2 AND m.user_id::text=$3 AND m.disabled_at IS NULL)`, scope.ProjectID, scope.WorkspaceID, scope.ActorID).Scan(&readable); e != nil {
+			return out, e
+		}
+		if !readable {
+			return out, &RuntimeError{"METHOD_ACCESS_DENIED", "当前无权读取原方法操作；原编号保留"}
+		}
+		if e = json.Unmarshal(raw, &out); e != nil {
+			return out, e
+		}
+		e = attachMethodInstallRequestProof(scope, request, oldHash, &out)
 		return out, e
 	}
 	if !errors.Is(e, pgx.ErrNoRows) {
@@ -424,7 +444,10 @@ func (r *Repository) ExecuteMethodInstall(ctx context.Context, scope Scope, c Me
 		return out, e
 	}
 	out = MethodInstallReceipt{ID: c.ID, ActorID: scope.ActorID, ProjectID: scope.ProjectID, Kind: c.Kind, InstallID: current.ID, Revision: current.Revision, Status: current.Status, SelectedVersion: current.SelectedVersion, DependencyLockID: current.DependencyLockID, PayloadHash: hash, CreatedAt: time.Now().UTC()}
-	if _, e = tx.Exec(ctx, `INSERT INTO runtime_method_commands(id,workspace_id,project_id,actor_id,install_id,kind,payload_hash,result) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, c.ID, scope.WorkspaceID, scope.ProjectID, scope.ActorID, current.ID, c.Kind, hash, marshal(out)); e != nil {
+	if _, e = tx.Exec(ctx, `INSERT INTO runtime_method_commands(id,workspace_id,project_id,actor_id,install_id,kind,payload_hash,result,request) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, c.ID, scope.WorkspaceID, scope.ProjectID, scope.ActorID, current.ID, c.Kind, hash, marshal(out), marshal(c)); e != nil {
+		return out, e
+	}
+	if e = attachMethodInstallRequestProof(scope, marshal(c), hash, &out); e != nil {
 		return out, e
 	}
 	return out, tx.Commit(ctx)
@@ -478,6 +501,17 @@ func (r *Repository) MethodInstallPage(ctx context.Context, scope Scope, g *gate
 			item.Blockers = append(item.Blockers, "原选择的方法版本不可用，历史身份仍保留。")
 		} else {
 			item.Selected = &skill
+			if skill.LearningEvidenceRef != nil {
+				tx, err := r.Pool.Begin(ctx)
+				if err != nil {
+					return nil, "", err
+				}
+				err = CheckMethodLearningUseTx(ctx, tx, scope, skill, skill.LearningEvidenceRef)
+				tx.Rollback(ctx)
+				if err != nil {
+					item.Blockers = append(item.Blockers, "原学习来源或本项目复用条件暂不可用；原方法及历史仍保留。")
+				}
+			}
 			lock, problems := methodDependencies(skill, g)
 			item.Dependencies = lock.Dependencies
 			item.Blockers = append(item.Blockers, problems...)

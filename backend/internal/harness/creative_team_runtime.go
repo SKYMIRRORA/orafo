@@ -64,6 +64,9 @@ func creativeTeamAllows(team *creativeteam.RuntimeBinding, operation string) boo
 	return false
 }
 func checkCreativeTeamBindingTx(ctx context.Context, tx pgx.Tx, workspace string, b DramaTaskBinding) error {
+	if err := checkDramaSpecialtyBinding(b); err != nil {
+		return err
+	}
 	team := creativeteam.RuntimeBinding{Legacy: true}
 	if b.CreativeTeam != nil {
 		team = *b.CreativeTeam

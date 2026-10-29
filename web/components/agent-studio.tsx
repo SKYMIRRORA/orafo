@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, BookOpen, Braces, MessageSquare, Play, Settings2, ShieldCheck, Wrench } from 'lucide-react';
 import { useSession } from './auth-gate';
 import DeveloperAgentRunner from './developer-agent-runner';
+import SpecialtyRunner from './specialty-runner';
+import { specialtyTasks } from '@/lib/orafo/specialty-runner';
 import { PersonalAgentWorkspace } from './assistant/personal-agent-workspace';
 import { usePersonalAgentRuntime } from '@/lib/orafo/use-personal-agent-runtime';
 import { useLocalConversationDraft } from '@/lib/orafo/use-local-conversation-draft';
@@ -15,7 +17,7 @@ import { ResourceTags } from './resource-tags';
 import './agent-studio.css';
 
 export type AgentConfigurationSection = 'prompt' | 'tools' | 'parameters' | 'all';
-type StudioTab = 'configuration' | 'conversation' | 'production';
+type StudioTab = 'configuration' | 'conversation' | 'production' | 'specialty';
 export type AgentStudioProps = {
   agent: SystemAgentDefinition;
   onBack: () => void;
@@ -38,6 +40,7 @@ function MemberStudio({ agent, onBack, onOpenProject, backLabel = '全部智能�
   const namespace = verifiedScope ? cacheScopeNamespace(verifiedScope) : null;
   const memberNamespace = namespace ? `${namespace}:member:${agent.personaId}` : null;
   const [tab, setTab] = useState<StudioTab>(initialTab);
+  const [specialtyOpened, setSpecialtyOpened] = useState(initialTab === 'specialty');
   const [section, setSection] = useState<AgentConfigurationSection>('prompt');
   const [productionOpened, setProductionOpened] = useState(initialTab === 'production');
   const [projects, setProjects] = useState<{ id: string; title: string }[]>([]);
@@ -57,7 +60,7 @@ function MemberStudio({ agent, onBack, onOpenProject, backLabel = '全部智能�
   const configured = tab === 'configuration';
 
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
-  useEffect(() => { runtime.setPolling(tab !== 'production'); }, [tab, runtime.setPolling]);
+  useEffect(() => { runtime.setPolling(tab !== 'production' && tab !== 'specialty'); }, [tab, runtime.setPolling]);
   useEffect(() => {
     if (!namespace) return;
     let alive = true;
@@ -96,6 +99,7 @@ function MemberStudio({ agent, onBack, onOpenProject, backLabel = '全部智能�
           <button type="button" aria-current={configured && section === 'parameters' ? 'page' : undefined} onClick={() => chooseSection('parameters')}><Braces size={16} aria-hidden="true" />参数</button>
           <button type="button" aria-current={tab === 'conversation' ? 'page' : undefined} onClick={() => setTab('conversation')}><MessageSquare size={16} aria-hidden="true" />对话与历史</button>
           <button type="button" aria-current={tab === 'production' ? 'page' : undefined} onClick={openProduction}><Play size={16} aria-hidden="true" />专业制作</button>
+          {specialtyTasks.some(row => row.personaId === agent.personaId) && <button type="button" aria-current={tab === 'specialty' ? 'page' : undefined} onClick={() => { setSpecialtyOpened(true); setTab('specialty'); }}><ShieldCheck size={16} aria-hidden="true" />专项检查</button>}
         </nav>
         <span className="as-access"><ShieldCheck size={14} aria-hidden="true" />开发者维护</span>
       </aside>
@@ -106,12 +110,13 @@ function MemberStudio({ agent, onBack, onOpenProject, backLabel = '全部智能�
         {renderConfiguration(section, openProduction)}
         {section === 'prompt' && agent.specialtyProfiles.length > 0 && <section className="as-specialties" aria-label="岗位专项参考"><h2>岗位专项参考</h2>{agent.specialtyProfiles.map(profile => <details key={profile.id}><summary>{profile.title}</summary><p>{profile.professionalPrompt}</p>{profile.qualityChecklist.length > 0 && <ul>{profile.qualityChecklist.map(item => <li key={item}>{item}</li>)}</ul>}</details>)}</section>}
       </div>
-      <section className="as-conversation" hidden={tab === 'production'} aria-label="成员对话与执行">
+      <section className="as-conversation" hidden={tab === 'production' || tab === 'specialty'} aria-label="成员对话与执行">
         {projectError && <div className="as-project-error" role="status"><p>{projectError}</p><button type="button" onClick={() => setProjectReload(n => n + 1)}>重新读取项目</button></div>}
         {!namespace ? <div className="as-unverified" role="status"><Settings2 size={24} aria-hidden="true" /><p>正在核对当前账号与数据服务。</p><p>身份核对后可读取此成员的对话。</p></div> : <PersonalAgentWorkspace controller={runtime} projects={projects} projectsReady={projectsReady} namespace={memberNamespace} name={agent.name} member={{ personaId: agent.personaId, title: agent.title }} compact={configured} onExpand={configured ? () => setTab('conversation') : undefined} sendingUnavailable={runtime.error?.includes('当前服务尚未支持')} draft={localDraft.snapshot.text} onDraftChange={localDraft.client.setText} onDraftSubmit={onDraftSubmit} draftStatus={{ snapshot: localDraft.snapshot, onRestore: localDraft.client.restore, onConfirmSources: localDraft.client.confirmSources }} beforeSend={beforeSend} onOpenProject={onOpenProject} />}
       </section>
     </div>
     {productionOpened && <div className="as-production" hidden={tab !== 'production'}><DeveloperAgentRunner selectionRequest={runRequest} active={tab === 'production'} onManagePersona={() => chooseSection('prompt')} onOpenProject={onOpenProject} /></div>}
+    {specialtyOpened && <div className="as-production" hidden={tab !== 'specialty'}><SpecialtyRunner personaId={agent.personaId} active={tab === 'specialty'} onManage={() => chooseSection('tools')} /></div>}
       </div>
     </div>
   </article>;

@@ -2609,6 +2609,9 @@
         },
         "storyStateContext": {
           "$ref": "#/$defs/CreativeStoryStateContext"
+        },
+        "storySeriesContext": {
+          "$ref": "#/$defs/CreativeStorySeriesContext"
         }
       },
       "required": [
@@ -8477,6 +8480,266 @@
       "required": [
         "sourceRefIds",
         "readReceiptIds"
+      ]
+    },
+    "CreativeStorySeriesContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "interpretation": {
+          "type": "string",
+          "const": "editorial_metadata_and_complete_fixed_scripts_not_observation"
+        },
+        "selection": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "id",
+            "revision",
+            "digest"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "manifestJson": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "memberId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "pin": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "projectId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "branchId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "entityId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "scriptId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "entityRevision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "documentSha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "episodeOrder": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  }
+                },
+                "required": [
+                  "id",
+                  "projectId",
+                  "branchId",
+                  "entityId",
+                  "scriptId",
+                  "revision",
+                  "entityRevision",
+                  "documentSha256",
+                  "episodeOrder"
+                ]
+              },
+              "documentJson": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              }
+            },
+            "required": [
+              "memberId",
+              "pin",
+              "documentJson"
+            ]
+          },
+          "maxItems": 8,
+          "minItems": 1
+        },
+        "projection": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "members": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "state": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "id",
+                  "state"
+                ]
+              },
+              "maxItems": 8
+            },
+            "knowledge": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "state": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "id",
+                  "state"
+                ]
+              },
+              "maxItems": 200
+            },
+            "debts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "state": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "id",
+                  "state"
+                ]
+              },
+              "maxItems": 200
+            },
+            "issues": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 96
+                  },
+                  "recordId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "memberId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "blockId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "required": [
+                  "code",
+                  "recordId",
+                  "message"
+                ]
+              },
+              "maxItems": 1000
+            },
+            "ready": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "members",
+            "knowledge",
+            "debts",
+            "issues",
+            "ready"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "interpretation",
+        "selection",
+        "count",
+        "manifestJson",
+        "documents",
+        "projection"
       ]
     }
   },

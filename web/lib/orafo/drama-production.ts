@@ -1,3 +1,4 @@
+import { storySeriesSelectionSchema, type StorySeriesSelection } from './story-series';
 import { captureSessionOperation, sessionOperationHttp } from './session-operation';
 import { z } from "zod";
 import type { components } from "./generated/api";
@@ -11,13 +12,13 @@ import { parseProfessionalWritingArtifact, professionalArtifactCurrent, writingP
 export type DramaPlan = components["schemas"]["DramaProductionPlan"];
 export type DramaTask = NonNullable<DramaPlan["tasks"]>[number];
 export type DramaArtifact = NonNullable<DramaPlan["artifacts"]>[number];
-export type DramaPrepared = Omit<components["schemas"]["DramaProductionPrepared"], "request" | "preparationPolicy" | "writingPlan" | "memorySelections" | "memoryInvalidated" | "memoryPayloadDeleted" | "knowledgeSelections" | "knowledgeInvalidated" | "knowledgePayloadDeleted"> & { writingPlan?: WritingPlanContext; request: Omit<components["schemas"]["DramaProductionPrepared"]["request"], 'taskType'> & { taskType: DramaWorkflowTaskType; expectedPolicyDigest?: string; memoryRetrieval?: { id: string; digest: string }; knowledgePreview?: { id: string; digest: string }; planSelection?: DramaPlanSelection; writingPlanContext?: WritingPlanContext }; preparationPolicy?: DramaPreparePolicy; memorySelections?: ProjectMemorySelection[]; memoryInvalidated?: boolean; memoryPayloadDeleted?: boolean; knowledgeSelections?: ProjectKnowledgeSelection[]; knowledgeInvalidated?: boolean; knowledgePayloadDeleted?: boolean };
+export type DramaPrepared = Omit<components["schemas"]["DramaProductionPrepared"], "request" | "preparationPolicy" | "writingPlan" | "memorySelections" | "memoryInvalidated" | "memoryPayloadDeleted" | "knowledgeSelections" | "knowledgeInvalidated" | "knowledgePayloadDeleted"> & { storySeries?: {selection: StorySeriesSelection;count:number;contextDigest:string}; writingPlan?: WritingPlanContext; request: Omit<components["schemas"]["DramaProductionPrepared"]["request"], 'taskType'> & { taskType: DramaWorkflowTaskType; expectedPolicyDigest?: string; memoryRetrieval?: { id: string; digest: string }; knowledgePreview?: { id: string; digest: string }; planSelection?: DramaPlanSelection; writingPlanContext?: WritingPlanContext; storySeriesSelection?: StorySeriesSelection }; preparationPolicy?: DramaPreparePolicy; memorySelections?: ProjectMemorySelection[]; memoryInvalidated?: boolean; memoryPayloadDeleted?: boolean; knowledgeSelections?: ProjectKnowledgeSelection[]; knowledgeInvalidated?: boolean; knowledgePayloadDeleted?: boolean };
 export type DramaAdmission = components["schemas"]["DramaProductionAdmissionReceipt"];
 export type DramaTaskType = import('./drama-context-task').LegacyContextTaskType;
 export type DramaWorkflowTaskType = DramaTaskType | ProfessionalWritingTask;
 export type DramaScope = { workspaceId: string; userId: string; projectId: string; branchId: string; targetId: string };
-type PrepareRequest = Omit<components["schemas"]["DramaProductionPrepareRequest"], "taskType"> & { taskType: DramaWorkflowTaskType; recheckFindingIds?: string[]; expectedPolicyDigest?: string; memoryRetrieval?: { id: string; digest: string }; knowledgePreview?: { id: string; digest: string }; planSelection?: DramaPlanSelection; writingPlanContext?: WritingPlanContext };
-export type DramaPrepareInput = { taskType: DramaWorkflowTaskType; goal: string; basis: Snapshot; plan?: DramaPlan; candidate?: DramaCandidate; shotCandidate?: DramaShotCandidate; professionalCandidate?: ProfessionalArtifactRead; writingPlanContext?: WritingPlanContext; recheckFindingIds?: string[]; rework?: { task: DramaTask; receipt: DramaRework }; memory?: { key: string; selection: ProjectMemorySelection }; knowledge?: { key: string; selection: ProjectKnowledgeSelection }; planSelection?: DramaPlanSelection };
+type PrepareRequest = Omit<components["schemas"]["DramaProductionPrepareRequest"], "taskType"> & { taskType: DramaWorkflowTaskType; recheckFindingIds?: string[]; expectedPolicyDigest?: string; memoryRetrieval?: { id: string; digest: string }; knowledgePreview?: { id: string; digest: string }; planSelection?: DramaPlanSelection; writingPlanContext?: WritingPlanContext; storySeriesSelection?: StorySeriesSelection };
+export type DramaPrepareInput = { storySeriesSelection?: StorySeriesSelection; taskType: DramaWorkflowTaskType; goal: string; basis: Snapshot; plan?: DramaPlan; candidate?: DramaCandidate; shotCandidate?: DramaShotCandidate; professionalCandidate?: ProfessionalArtifactRead; writingPlanContext?: WritingPlanContext; recheckFindingIds?: string[]; rework?: { task: DramaTask; receipt: DramaRework }; memory?: { key: string; selection: ProjectMemorySelection }; knowledge?: { key: string; selection: ProjectKnowledgeSelection }; planSelection?: DramaPlanSelection };
 export type DramaFinding = { id: string; taskId: string; generation: number; artifactId: string; finding: Record<string, unknown>; resolved: boolean; targetTaskId?: string; targetGeneration?: number; targetInputDigest?: string };
 export type DramaRework = Omit<components["schemas"]["DramaProductionReworkReceipt"], "writingPlan"> & { writingPlan?: WritingPlanContext };
 export type DramaHandoff = components["schemas"]["DramaProductionHandoffReceipt"];
@@ -370,6 +371,7 @@ export class DramaProductionClient {
       if (input.professionalCandidate) request.candidateArtifactId = input.professionalCandidate.artifact.id;
       if (input.shotCandidate) request.candidateArtifactId = input.shotCandidate.artifactId;
       if (input.writingPlanContext) request.writingPlanContext = writingPlanContextSchema.parse(input.writingPlanContext);
+      if (input.storySeriesSelection) request.storySeriesSelection = storySeriesSelectionSchema.parse(input.storySeriesSelection);
       const operation = this.begin("prepare", request, input.plan ? { planId: input.plan.id } : {});
       return this.mutation(operation, `${base}/plans/prepare`, raw => this.checkPrepared(raw, operation));
     });
@@ -377,7 +379,12 @@ export class DramaProductionClient {
   private checkPrepared(raw: unknown, operation: DramaOperation): DramaPrepared {
     if (!record(raw) || raw.commandId !== operation.id || !digest.safeParse(raw.inputDigest).success || !record(raw.request) || raw.request.targetObjectId !== this.scope.targetId || raw.request.commandId !== operation.id || raw.request.expectedObjectRevision !== operation.request.expectedObjectRevision || raw.request.taskType !== operation.request.taskType || raw.request.goal !== operation.request.goal || raw.request.planId !== operation.request.planId && !!(raw.request.planId || operation.request.planId) || !record(raw.request.budget) || !record(operation.request.budget) || ["maxSteps", "maxOutputTokens", "maxDurationSeconds"].some(key => (raw.request as Record<string, Record<string, unknown>>).budget[key] !== (operation.request.budget as Record<string, unknown>)[key]) || !record(raw.frozen) || raw.frozen.objectId !== this.scope.targetId || raw.frozen.objectRevision !== operation.request.expectedObjectRevision || !Array.isArray(raw.resources)) throw invalid();
     const request = raw.request;
-    if (!samePlanSelection(request.planSelection, operation.request.planSelection)) throw mismatch();
+    if (!samePlanSelection(request.planSelection, operation.request.planSelection) || !samePlanSelection(request.storySeriesSelection, operation.request.storySeriesSelection)) throw mismatch();
+    if (request.storySeriesSelection && !storySeriesSelectionSchema.safeParse(request.storySeriesSelection).success) throw invalid();
+    if (raw.storySeries !== undefined) {
+      const summary=z.object({selection:storySeriesSelectionSchema,count:z.number().int().min(1).max(8),contextDigest:digest}).strict().safeParse(raw.storySeries);
+      if (!summary.success || request.storySeriesSelection && !samePlanSelection(summary.data.selection,request.storySeriesSelection)) throw mismatch();
+    } else if (request.storySeriesSelection) throw mismatch();
     if (!samePlanSelection(request.writingPlanContext, operation.request.writingPlanContext) || request.candidateArtifactId !== operation.request.candidateArtifactId && !!(request.candidateArtifactId || operation.request.candidateArtifactId) || !samePlanSelection(request.recheckFindingIds, operation.request.recheckFindingIds)) throw mismatch();
     const writingPlan = writingPlanSelector(raw.writingPlan) ?? writingPlanSelector(request.writingPlanContext);
     if (writingPlan && request.writingPlanContext && !samePlanSelection(writingPlan, request.writingPlanContext) || operation.receipt?.writingPlanContext && !samePlanSelection(writingPlan, operation.receipt.writingPlanContext)) throw mismatch();

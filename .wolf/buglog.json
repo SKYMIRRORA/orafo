@@ -26221,6 +26221,93 @@
       "timestamp": "2026-10-29T09:46:10.389Z",
       "occurrences": 1,
       "last_seen": "2026-10-29T09:46:10.389Z"
+    },
+    {
+      "id": "r1023-07-private-portable-archive",
+      "timestamp": "2026-10-29T14:10:27.854Z",
+      "error_message": "Private StorySeries metadata leaked through audit.commands and nested imported source containers.",
+      "file": "backend/internal/data/private_archive_projection.go",
+      "root_cause": "Public event projection did not cover complete archive audit and encoded import containers.",
+      "fix": "Project only typed history/audit containers, preserve creative JSON and original SQL bytes, bound nested decoding and test real ZIP import/re-export.",
+      "tags": [
+        "R-1023-07",
+        "privacy",
+        "archive"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:10:27.854Z"
+    },
+    {
+      "id": "r1023-07-learned-preview-and-meter",
+      "timestamp": "2026-10-29T14:10:27.854Z",
+      "error_message": "Learned method install previews used read-only transactions although exact source checks require locks; provider dispatch needed a fresh post-Meter check.",
+      "file": "backend/internal/harness/method_learning_evidence.go",
+      "root_cause": "A new source-use guard was added behind methodSkillTx without covering read-only preview transactions and the last dispatch gate.",
+      "fix": "Rollback-only lockable previews, original-key try-locks and savepoint rollback, explicit dispatch guard before Gateway.Generate; test blocked lock order and withdrawal during Meter.",
+      "tags": [
+        "R-1023-07",
+        "transactions",
+        "source-use"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:10:27.854Z"
+    },
+    {
+      "id": "r1023-07-media-review-contract-fixtures",
+      "timestamp": "2026-10-29T14:10:27.854Z",
+      "error_message": "Actual replacement succeeded but new tests read snake_case fields from camelCase Snapshot, or retained setup editing leases.",
+      "file": "backend/internal/data/media_candidate_review_test.go",
+      "root_cause": "Tests crossed SQL/HTTP DTO contracts and did not release their own lease before changing actors.",
+      "fix": "Assert exact public camelCase fields and original values; release only the original holder proof with public API before independent actor acquires.",
+      "tags": [
+        "R-1023-07",
+        "tests",
+        "leases"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:10:27.854Z"
+    },
+    {
+      "id": "r1023-07-series-local-hydration",
+      "timestamp": "2026-10-29T14:10:27.854Z",
+      "error_message": "Half-filled series relationships disappeared on full reload.",
+      "file": "web/components/canvas/story-series.tsx",
+      "root_cause": "The remote effect raced local editor draft hydration.",
+      "fix": "Hydrate synchronously from the namespaced local store and never replace newer local input with a late remote response.",
+      "tags": [
+        "R-1023-07",
+        "draft"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:10:27.854Z"
+    },
+    {
+      "id": "r1023-07-recheck-player-width",
+      "timestamp": "2026-10-29T14:10:27.854Z",
+      "error_message": "Native audio player overflowed the new recheck form at 320px.",
+      "file": "web/components/timeline/media-candidate-recheck.tsx",
+      "root_cause": "New player wrapper did not reuse the existing constrained media preview styles.",
+      "fix": "Reuse existing preview wrapper and verify real WAV playback and three widths.",
+      "tags": [
+        "R-1023-07",
+        "ui"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:10:27.854Z"
+    },
+    {
+      "id": "r1023-07-root-doc-helper-crlf",
+      "timestamp": "2026-10-29T14:10:27.854Z",
+      "error_message": "A local paragraph-edit helper failed after updating the earlier files.",
+      "file": "docs/design/2026-10-需求台账.md",
+      "root_cause": "The helper searched LF-only blank lines in a CRLF document.",
+      "fix": "Preserved prior successful edits and ran only the remaining CRLF-aware tail; no blind rerun.",
+      "tags": [
+        "R-1023-07",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:10:27.854Z"
     }
   ]
 }

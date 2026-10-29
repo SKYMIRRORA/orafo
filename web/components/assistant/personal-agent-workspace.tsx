@@ -49,7 +49,8 @@ function proposalStatus(proposal: PersonalImageProposal) {
   const waiting: Record<string, string> = { paused: '图片制作已暂停', pausing: '正在暂停后续制作', waiting_input: '图片制作等待补充', waiting_approval: '图片制作等待审阅', cancel_requested: '正在停止后续制作' };
   return waiting[child?.state ?? ''] ?? deliveryLabels[proposal.deliveryState] ?? '请重新核对提案';
 }
-function time(value: string) {
+function time(value?: string) {
+  if (!value) return '未记录时间';
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }

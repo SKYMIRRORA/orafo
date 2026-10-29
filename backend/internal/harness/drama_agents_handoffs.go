@@ -8,6 +8,7 @@ import (
 	"sort"
 
 	"github.com/jackc/pgx/v5"
+	"orafo/internal/drama"
 )
 
 type DramaHandoffCommand struct {
@@ -290,6 +291,9 @@ func dramaResourcePurpose(b DramaTaskBinding, artifactID, digest string) (string
 
 func (r *Repository) DramaReadReceiptsTx(ctx context.Context, tx pgx.Tx, b DramaTaskBinding) ([]json.RawMessage, error) {
 	operation := "drama.script.revision.read"
+	if isSpecialtyTask(b.TaskType) {
+		operation = drama.SpecialtyReadOperation
+	}
 	if isProfessionalTask(b.TaskType) {
 		operation = "drama.professional.input.read"
 	}

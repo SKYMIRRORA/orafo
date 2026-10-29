@@ -1,0 +1,17 @@
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {MediaCandidateReviewLauncher} from '../web/components/timeline/media-candidate-review';
+import {activateSessionScope} from '../web/lib/orafo/session-scope';
+import {api} from '../web/lib/orafo/http';
+import type {PlannedCommand} from '../web/lib/orafo/diff';
+const config=(window as unknown as {__MEDIA_REVIEW_TEST__:any}).__MEDIA_REVIEW_TEST__;
+activateSessionScope(config.session);api.setCsrf(config.session.csrfToken);
+const identityKey=`fixture:media-review:collaboration:${config.session.workspace.id}:${config.session.user.id}:${config.scope.projectId}:${config.scope.branchId}`;
+const identity=JSON.parse(sessionStorage.getItem(identityKey)??'null')??{clientId:crypto.randomUUID(),clientToken:crypto.randomUUID()+crypto.randomUUID(),token:crypto.randomUUID()+crypto.randomUUID(),sequence:0};sessionStorage.setItem(identityKey,JSON.stringify(identity));
+const{clientId,clientToken,token}=identity;
+// Fixture adapter uses exactly the public lease and original command routes.
+// Product mounting supplies the existing Timeline command journal instead.
+async function onEdit(commands:PlannedCommand[]){for(const plan of commands){const id=crypto.randomUUID(),command:any={commandId:id,type:plan.type,schemaVersion:1,workspaceId:config.session.workspace.id,projectId:config.scope.projectId,branchId:config.scope.branchId,actor:{kind:'user',id:config.session.user.id},scope:{entityIds:plan.entityIds,usageIds:plan.usageIds},expectedRevisions:plan.expected,payload:plan.payload,correlationId:id};const base=`/projects/${config.scope.projectId}`,pre=await api.request<any>('POST',`${base}/commands/lease-requirements`,command);if(pre.required.length){identity.sequence++;sessionStorage.setItem(identityKey,JSON.stringify(identity));await api.request('PUT',`${base}/presence/${clientId}`,{clientToken,branchId:config.scope.branchId,sequence:identity.sequence,state:{surface:'canvas',activity:'viewing',selection:[]}});command.editLeases=[];for(const r of pre.required){const path=`${base}/edit-leases/${r.resourceKind}/${r.resourceId}`,prior=await api.request<any>('GET',path),got=await api.request<any>('POST',path,{operationId:crypto.randomUUID(),action:'acquire',clientId,clientToken,token,expectedGeneration:prior.generation});command.editLeases.push(got.proof);}}
+ const result=await api.request<any>('POST',`${base}/commands`,command),receipt=await api.request<any>('GET',`${base}/commands/${id}/receipt?branchId=${config.scope.branchId}`),canonicalHash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(receipt.canonicalRequest))),n=>n.toString(16).padStart(2,'0')).join('');if(result.commandId!==id||receipt.state!=='accepted'||receipt.request?.commandId!==id||receipt.result?.commandId!==id||receipt.requestHash!==canonicalHash||receipt.request.payload.usageId!==config.scope.usageId||receipt.request.payload.mediaReview?.id!==(plan.payload as any).mediaReview.id)throw new Error('original Timeline full receipt mismatch');(window as any).__MEDIA_USE_RECEIPT__={commandId:id,usageId:receipt.request.payload.usageId,newTakeId:receipt.request.payload.newTakeId,requestHash:receipt.requestHash};
+}}
+createRoot(document.getElementById('root')!).render(<MediaCandidateReviewLauncher {...config.scope} draftScope={[config.session.workspace.id,config.session.user.id,config.scope.projectId,config.scope.branchId]} onEdit={onEdit}/>);

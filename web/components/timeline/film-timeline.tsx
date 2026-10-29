@@ -19,6 +19,8 @@ import { replaceOffers, replaceTakeCommand, type ReplaceCandidate } from "@/lib/
 import { formatDuration } from "@/lib/studio";
 import { TimelineEditTools } from "./timeline-edit-tools";
 import { TimelineRecovery } from "./timeline-recovery";
+import { ChangeSetPreview } from "./change-set-preview";
+import { MediaCandidateReviewLauncher } from "./media-candidate-review";
 import type { TimelineCommandScope } from "@/lib/orafo/timeline-command-journal";
 import { resolveTimelineUsageLocation, type TimelineLocationRequest } from "@/lib/orafo/timeline-location";
 import { FunctionHelp } from "@/components/function-help";
@@ -372,6 +374,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
           </div>
         </div>
       )}
+      {clip?.kind === "media" && clip.takeId && commandScope && <MediaCandidateReviewLauncher key={`${clip.id}:${clip.revision}:${clip.takeId}`} projectId={commandScope.projectId} branchId={commandScope.branchId} usageId={clip.id} takeId={clip.takeId} draftScope={[...durableScope,"media-review"]} onEdit={run} readOnly={readOnly} disabled={busy || draftConflict || selectedTrackLocked}/>}
       {!readOnly && <fieldset className="film-timeline-tools" disabled={busy || selectedTrackLocked}>
         {clip && (
           <>
@@ -381,6 +384,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
             <button type="button" disabled={busy || draftConflict || !splitCommand(clip, Math.round(tick))} onClick={() => { const command = splitCommand(clip, Math.round(tick)); if (command) void run([command]); }}>拆分</button>
             <button type="button" disabled={busy || draftConflict || !deleteClipCommand(clip)} onClick={() => { const command = deleteClipCommand(clip); if (command) void run([command]); }}>删除</button>
             {mediaPicture && adoptedPictureTake && adoptedPictureTake !== mediaPicture.takeId && <p className="film-replacement-note">本片段仍使用旧版本。选择下方已采用版本，只替换当前片段，其余使用位置保持。</p>}
+            {mediaPicture && commandScope && <ChangeSetPreview key={`${mediaPicture.id}:${mediaPicture.revision}`} scope={commandScope} usageId={mediaPicture.id} candidates={offers} disabled={busy || draftConflict || selectedTrackLocked || readOnly} onApply={run} />}
             {mediaPicture && offers.map((candidate) => {
               if (!view || !mediaPicture) return null;
               const command = replaceTakeCommand({ clips: view.picture, usageId: mediaPicture.id, newTakeId: candidate.takeId, confirm: true });

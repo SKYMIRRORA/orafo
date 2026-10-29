@@ -45,6 +45,20 @@ func permanentCompleteCommandRejection(c domain.Command, e error) bool {
 		return true
 	}
 	var timelineError *domain.Error
+	if c.Type == "clip.replaceTake" && errors.As(e, &timelineError) {
+		var input domain.Row
+		if json.Unmarshal(c.Payload, &input) == nil {
+			if _, proof := input["mediaReview"]; proof {
+				switch timelineError.Code {
+				case "media_review_invalid", "media_review_conflict", "media_review_source_changed", "media_review_range_uncovered", "media_review_source_unavailable", "media_review_source_too_large", "media_review_source_busy":
+					return true
+				}
+			}
+			if _, proof := input["changeSet"]; proof && timelineError.Code == "changeset_unsupported" {
+				return true
+			}
+		}
+	}
 	if (isTimelineReceiptCommand(c.Type) || c.Type == "command.undo") && errors.As(e, &timelineError) {
 		switch timelineError.Code {
 		case "revision_required", "track_locked", "timeline_overlap", "track_media_mismatch", "source_precision", "source_range_exceeded", "source_duration_unknown", "source_map_incomplete", "source_map_precision", "replacement_base_conflict", "replacement_plan_required", "unsupported_timebase", "unsupported_operation", "invalid_audio_fades", "audio_fades_unsupported", "audio_fades_command_required", "audio_fades_edit_required", "audio_fades_retime_required":

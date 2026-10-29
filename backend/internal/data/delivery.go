@@ -29,7 +29,7 @@ func (s *Store) DeliveryCommandReceipt(ctx context.Context, p Principal, project
 	var raw, storedPayload []byte
 	var kind, actor, requestHash string
 	var canonical *string
-	e := s.Pool.QueryRow(ctx, `SELECT c.result,c.type,c.actor_id,c.request_hash,c.delivery_request_json,c.payload FROM commands c WHERE c.id=$1 AND c.workspace_id=$2 AND c.project_id=$3 AND c.branch_id=$4 AND (c.type IN ('delivery.saveDraft','delivery.freeze','delivery.seal','delivery.useDecision','delivery.revokeUseDecision') OR (c.type='review.decide' AND EXISTS(SELECT 1 FROM delivery_revisions d WHERE d.project_id=c.project_id AND c.branch_id=d.branch_id AND d.round_id::text=c.payload->>'roundId')))`, id, p.WorkspaceID, project, branch).Scan(&raw, &kind, &actor, &requestHash, &canonical, &storedPayload)
+	e := s.Pool.QueryRow(ctx, `SELECT c.result,c.type,c.actor_id,c.request_hash,c.delivery_request_json,c.payload FROM commands c WHERE c.id=$1 AND c.workspace_id=$2 AND c.project_id=$3 AND c.branch_id=$4 AND (c.type IN ('brief.updateDocument','delivery.saveDraft','delivery.freeze','delivery.seal','delivery.useDecision','delivery.revokeUseDecision') OR (c.type='review.decide' AND EXISTS(SELECT 1 FROM delivery_revisions d WHERE d.project_id=c.project_id AND c.branch_id=d.branch_id AND d.round_id::text=c.payload->>'roundId')))`, id, p.WorkspaceID, project, branch).Scan(&raw, &kind, &actor, &requestHash, &canonical, &storedPayload)
 	if errors.Is(e, pgx.ErrNoRows) {
 		return nil, domain.E("not_found", "服务器暂未查到原提交的已完成回执；这不表示请求未到达。本次只查询，没有重新提交。")
 	}
@@ -59,7 +59,7 @@ func (s *Store) DeliveryCommandReceipt(ctx context.Context, p Principal, project
 // Fencing proofs remain excluded exactly as they are in Execute's semantics.
 func saveDeliveryCommandRequest(ctx context.Context, tx pgx.Tx, c domain.Command, canonical []byte) error {
 	switch c.Type {
-	case "delivery.saveDraft", "delivery.freeze", "delivery.seal", "delivery.useDecision", "delivery.revokeUseDecision", "review.decide":
+	case "brief.updateDocument", "delivery.saveDraft", "delivery.freeze", "delivery.seal", "delivery.useDecision", "delivery.revokeUseDecision", "review.decide":
 		_, e := tx.Exec(ctx, `UPDATE commands c SET delivery_request_json=$2 WHERE c.id=$1 AND (c.type<>'review.decide' OR EXISTS(SELECT 1 FROM delivery_revisions d WHERE d.project_id=c.project_id AND d.branch_id=c.branch_id AND d.round_id::text=c.payload->>'roundId'))`, c.CommandID, string(canonical))
 		return e
 	}

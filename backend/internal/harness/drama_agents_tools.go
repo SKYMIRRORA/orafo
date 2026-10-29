@@ -28,14 +28,15 @@ type dramaReadCoverage struct {
 	OmittedIDs    []string `json:"omittedIds"`
 }
 type dramaBlockRead struct {
-	StoryStateContext *dramaStoryContext `json:"storyStateContext,omitempty"`
-	ScriptRefID       string             `json:"scriptRefId"`
-	ScriptRevision    int64              `json:"scriptRevision"`
-	DocumentDigest    string             `json:"documentDigest"`
-	Blocks            []dramaScriptBlock `json:"blocks"`
-	SceneIDs          []string           `json:"sceneIds"`
-	Coverage          dramaReadCoverage  `json:"coverage"`
-	NextCursor        *string            `json:"nextCursor"`
+	StorySeriesContext *DramaStorySeriesContext `json:"storySeriesContext,omitempty"`
+	StoryStateContext  *dramaStoryContext       `json:"storyStateContext,omitempty"`
+	ScriptRefID        string                   `json:"scriptRefId"`
+	ScriptRevision     int64                    `json:"scriptRevision"`
+	DocumentDigest     string                   `json:"documentDigest"`
+	Blocks             []dramaScriptBlock       `json:"blocks"`
+	SceneIDs           []string                 `json:"sceneIds"`
+	Coverage           dramaReadCoverage        `json:"coverage"`
+	NextCursor         *string                  `json:"nextCursor"`
 }
 type dramaReadArgs struct {
 	InputRefID string   `json:"inputRefId"`
@@ -85,6 +86,12 @@ func (a *Activities) executeDramaAgentTool(ctx context.Context, run Run, step in
 		if operation == drama.WritingPlanReadOperation {
 			var err error
 			result, err = dramaWritingPlanRead(current, args, call.ID)
+			if err != nil {
+				return nil, err
+			}
+		} else if operation == drama.SpecialtyReadOperation {
+			var err error
+			result, err = dramaSpecialtyReadInput(current, args, call.ID)
 			if err != nil {
 				return nil, err
 			}
@@ -139,7 +146,9 @@ func (a *Activities) executeDramaAgentTool(ctx context.Context, run Run, step in
 			if err != nil {
 				return nil, err
 			}
-			if isProfessionalTask(current.TaskType) {
+			if isSpecialtyTask(current.TaskType) {
+				err = validateDramaSpecialtyEvidence(current, request.Payload, receipts)
+			} else if isProfessionalTask(current.TaskType) {
 				err = validateProfessionalEvidence(current, request.Payload, receipts)
 			} else if current.RoleID == "director" {
 				err = validateDramaDirectorEvidenceTx(ctx, tx, current, operation, request.Payload, receipts)
@@ -245,6 +254,9 @@ func dramaReadFrozen(binding DramaTaskBinding, args dramaReadArgs, callID string
 	if end > len(blocks) {
 		end = len(blocks)
 	}
+	if resource.InputRefID == "script-source" {
+		source.StorySeriesContext = binding.StorySeries
+	}
 	source.Blocks = blocks[start:end]
 	source.SceneIDs = []string{}
 	source.Coverage = dramaReadCoverage{ReadReceiptID: "read-" + dramaRuntimeHash([]any{binding.TaskID, binding.Generation, callID})[:40], Complete: end == len(blocks), CoveredIDs: []string{}, OmittedIDs: []string{}}
@@ -283,6 +295,9 @@ func (r *Repository) ValidateDramaResultEvidence(ctx context.Context, run Run, p
 	receipts, err := r.DramaReadReceiptsTx(ctx, tx, binding)
 	if err != nil {
 		return err
+	}
+	if isSpecialtyTask(binding.TaskType) {
+		return validateDramaSpecialtyFinalTx(ctx, tx, binding, payload)
 	}
 	if isProfessionalTask(binding.TaskType) {
 		if err = validateProfessionalEvidence(binding, payload, receipts); err != nil {
