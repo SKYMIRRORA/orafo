@@ -51,6 +51,8 @@ budget_tokens: 2000
 - [2026-10-28 R02] GET候选资格不要复制一份不完整的采用条件。复用同一data侧完整source/read/review/patch proof并明确错误分类；FOR UPDATE需要RW事务，即使不写业务也不能冒PG READ ONLY。空finding首代桥仍须严格pin、独审、实际全读和CAS，不能编问题。
 - [2026-10-28 R02发布] 并行Git新源码不自动成为已冻结发布的依赖。先核实际原文件/import/POST路径，区分现有v1与私有新v2；保新Git历史但只上线已备份、预演、审tuple的版本，后续迁移另窗。原浏览器state自然恢复modal后沿实际DOM续验，不能为夹具假设清journal或自动重选候选。
 
+- [2026-10-29 R14真实席位验收] 私有初始化助手必须以实际数字端口manifest和固定JSON环境组成正例，missing-file负例不证明实际格式兼容。初始化inspect的exit3/passfalse/unattempted是合法未完成状态。正常加入editor/reviewer后，exact-new-owner资格门会先于marker恢复拒绝晚到inspect；保原成功apply和全表时点证据，不重apply、不删marker、不放宽门。菜单3025不能替代账本来源证明。
+
 - [2026-10-28 R02整链] 拆开的mock App与低token PG回归会漏真实接线：专业UI每工序4096，四工序后父累计cap已16384，原生第5工序被误套单Run16384拒绝。协调分配与单次限制须分别验证，保原32steps/16Tasks/86400及逐工序批准；实际App+实际API/PG六工序、真source读取/完整复验/原CAS/丢ACK仅GET另证。正向fake supplier也先用真实operation schema自检，nullable professional字段不能套native optional string。
 
 - [2026-10-28 R-1026-02] 用户明确部署主站、保原功能数据并验方案到原稿采用整链，已授权直接协调CLI/R07；CLI唯一共享启停/迁移/apply，本聊天负责版本与整链验收。实际writing闭包已语义同主线，不因旧Git HEAD猜缺UI；保actual workbench私有动作。完整fresh备份/恢复与139/140预演先行，隔离真App/API/PG、共享运行及商业质量分列，费用仍精确确认。
@@ -1671,3 +1673,5 @@ budget_tokens: 2000
 
 2026-10-29 R-1023-07 integration: catalog.mjs contains both a generated bundle and handwritten helpers. Do not resolve the whole mixed file as an artifact: preserve both parents' non-generated functions before rebuilding from the merged OpenAPI. Full CLI caught loss of listOperations ranking after a new capabilities endpoint; restore the incoming 17-line helper, retain all 845 actual routes, then verify targeted36 and full390/4 original skips. Protocol probes need explicit JSON Accept: a Vite fallback can return200 HTML for nonexistent metadata paths. Cache authority is distinct from actor identity; local virtual graph nodes are not proof of server entity existence.
 2026-10-29 R-1023-07: A local graph UUID is not a server identity. Respect explicit targetAvailable=false without disabling the same verified namespace local input. Keep real remote restrictions and CAS; never use a synthetic GET fixture as an existence proof. A remote-free draft bridge needs its own original identity/generation subscription so old callbacks cannot revive after logout. Validate real empty-shot edit/reload and virtual-to-real conflict, not only target filtering.
+
+- 08:30Z既有账号兼容与手动恢复接续：existing账号邀请复用已有密码，不能用新注册10字节最小值阻挡正常已有登录；JSON Schema长度按codepoint而Go/Web按UTF-8字节，长度边界须分列。masked终端退出不证明密码错误；root新增-NoExit可能留下无子进程普通shell，下一正常密码窗不加。用户可自行恢复服务；当前HTTP200不代表旧supervisor重新管理，必须核新PID身份并新封现行静态HTML，保原失败。

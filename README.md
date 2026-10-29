@@ -417,6 +417,8 @@ npm run e2e
 
 ## CLI 与 AI 工具调用
 
+08:30Z既有账号兼容与手动恢复接续（R-1018-14）：终端继续使用 `orafo workflows list --all`，Claude/Codex 使用原用户级MCP入口。现全局仍为既有817契约包；短密码兼容及邀请token回显修复已完成源码与离线包验证，尚待新API/CLI切换，不能将新包未安装当已生效。用户手动恢复的主站可访问，正式监督与真实专业链仍继续，见[现行交接](docs/handoffs/R-1018-14-cli-mcp.md)。
+
 2026-10-27后续统一窗口沿R-1018-14接R07/R25：普通CLI/MCP与现API已部署；原专业开发者白名单的精确恢复及新团队前端仍在准备，尚未启用新候选或完成新团队两链主站验收。普通账号/套餐/Bearer不因此获得开发者权限；运行与候选状态以[固定交接](docs/handoffs/R-1018-14-cli-mcp.md)最新窗口为准。
 
 2026-10-27，R-1018-14已部署到本机。终端可直接运行 `orafo --help`、`orafo workflows list --all`、`orafo runtime capabilities`；Claude/Codex 的用户级 `orafo` MCP 已配置，重新连接 MCP 后使用。实际 API 为 `http://127.0.0.1:8790`，页面为 `http://localhost:5173/`；在线契约805操作/737路径/2150 schema与交付源码一致，stdio提供9工具/57工作流，原HTTP MCP提供11工具。当前已有登录会话沿原账号使用，密钥和原私有意图不入仓。自动后台任务本轮保持暂停，原Council配置保留；本次部署不触发收费生成或自动采用。备份、启动固定版本、数据逐项核对及原条件跳过详见[部署回执](docs/handoffs/R-1018-14-cli-mcp.md#2026-10-27-本机部署结果)。

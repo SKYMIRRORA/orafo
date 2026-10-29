@@ -352492,7 +352492,8 @@
                   },
                   "password": {
                     "format": "password",
-                    "minLength": 10,
+                    "maxLength": 72,
+                    "minLength": 1,
                     "type": "string"
                   },
                   "workspaceId": {
@@ -361188,6 +361189,33 @@
             "application/json": {
               "schema": {
                 "additionalProperties": false,
+                "oneOf": [
+                  {
+                    "properties": {
+                      "accountMode": {
+                        "const": "existing",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "accountMode"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "accountMode": {
+                        "const": "new",
+                        "type": "string"
+                      },
+                      "password": {
+                        "minLength": 10,
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  }
+                ],
                 "properties": {
                   "accountMode": {
                     "enum": [
@@ -361201,7 +361229,8 @@
                   },
                   "password": {
                     "format": "password",
-                    "minLength": 10,
+                    "maxLength": 72,
+                    "minLength": 1,
                     "type": "string"
                   },
                   "token": {
