@@ -17,7 +17,7 @@ export type DramaTaskType = import('./drama-context-task').LegacyContextTaskType
 export type DramaWorkflowTaskType = DramaTaskType | ProfessionalWritingTask;
 export type DramaScope = { workspaceId: string; userId: string; projectId: string; branchId: string; targetId: string };
 type PrepareRequest = Omit<components["schemas"]["DramaProductionPrepareRequest"], "taskType"> & { taskType: DramaWorkflowTaskType; recheckFindingIds?: string[]; expectedPolicyDigest?: string; memoryRetrieval?: { id: string; digest: string }; knowledgePreview?: { id: string; digest: string }; planSelection?: DramaPlanSelection; writingPlanContext?: WritingPlanContext };
-export type DramaPrepareInput = { taskType: DramaWorkflowTaskType; goal: string; basis: Snapshot; plan?: DramaPlan; candidate?: DramaCandidate; professionalCandidate?: ProfessionalArtifactRead; writingPlanContext?: WritingPlanContext; recheckFindingIds?: string[]; rework?: { task: DramaTask; receipt: DramaRework }; memory?: { key: string; selection: ProjectMemorySelection }; knowledge?: { key: string; selection: ProjectKnowledgeSelection }; planSelection?: DramaPlanSelection };
+export type DramaPrepareInput = { taskType: DramaWorkflowTaskType; goal: string; basis: Snapshot; plan?: DramaPlan; candidate?: DramaCandidate; shotCandidate?: DramaShotCandidate; professionalCandidate?: ProfessionalArtifactRead; writingPlanContext?: WritingPlanContext; recheckFindingIds?: string[]; rework?: { task: DramaTask; receipt: DramaRework }; memory?: { key: string; selection: ProjectMemorySelection }; knowledge?: { key: string; selection: ProjectKnowledgeSelection }; planSelection?: DramaPlanSelection };
 export type DramaFinding = { id: string; taskId: string; generation: number; artifactId: string; finding: Record<string, unknown>; resolved: boolean; targetTaskId?: string; targetGeneration?: number; targetInputDigest?: string };
 export type DramaRework = Omit<components["schemas"]["DramaProductionReworkReceipt"], "writingPlan"> & { writingPlan?: WritingPlanContext };
 export type DramaHandoff = components["schemas"]["DramaProductionHandoffReceipt"];
@@ -336,8 +336,15 @@ export class DramaProductionClient {
         if (!digest.safeParse(selection.validationDigest).success || !selected || selected.taskType !== input.taskType || selected.goal !== input.goal.trim() || proposal.projectId !== this.scope.projectId || proposal.branchId !== this.scope.branchId || proposal.targetObjectId !== this.scope.targetId || proposal.expectedObjectRevision !== entity.revision || (proposal.planId || undefined) !== input.plan?.id || proposal.expectedPlanRevision !== input.plan?.revision) throw new DramaProductionError("stale", "选中工序与本次目标、原计划或要求不同，请重新核对计划；没有准备任务。");
       }
       if (input.candidate && !input.plan?.artifacts?.some(artifact => artifact.id === input.candidate!.artifactId && dramaArtifactCurrent(input.plan!, artifact))) throw mismatch();
+      if (input.shotCandidate) {
+        if (!input.plan || input.candidate || input.professionalCandidate || input.writingPlanContext || input.rework || input.taskType !== 'shot.revise') throw mismatch();
+        const artifact = input.plan.artifacts?.find(value => value.id === input.shotCandidate!.artifactId);
+        if (!artifact || !dramaArtifactCurrent(input.plan, artifact) || !['shot.plan', 'shot.revise'].includes(dramaArtifactType(artifact))) throw mismatch();
+        if (input.shotCandidate.planId !== input.plan.id || input.shotCandidate.taskId !== artifact.taskId || input.shotCandidate.generation !== artifact.generation || input.shotCandidate.runId !== artifact.runId || input.shotCandidate.sourceEntityId !== this.scope.targetId) throw mismatch();
+      }
+      if (input.taskType === 'shot.revise' && !input.shotCandidate) throw new DramaProductionError('invalid', '先明确打开当前导演分镜候选，再准备修订；没有执行。');
       if (input.professionalCandidate) {
-        if (!input.plan || input.candidate || !['professional.episode_writer', 'professional.script_reviewer'].includes(input.taskType)) throw mismatch();
+        if (!input.plan || input.candidate || input.shotCandidate || !['professional.episode_writer', 'professional.script_reviewer'].includes(input.taskType)) throw mismatch();
         const fixed = parseProfessionalWritingArtifact(input.plan, input.professionalCandidate.artifact.id);
         if (!professionalArtifactCurrent(input.plan, fixed) || fixed.report.taskType !== 'professional.episode_writer' || fixed.report.inputDigest !== input.professionalCandidate.report.inputDigest) throw mismatch();
         if (input.taskType === 'professional.episode_writer' && !input.rework) throw mismatch();
@@ -345,11 +352,11 @@ export class DramaProductionClient {
       if (input.taskType === 'professional.script_reviewer' && !input.professionalCandidate) throw new DramaProductionError('invalid', '先明确打开当前专业写作方案，再准备独审；没有执行。');
       if (input.writingPlanContext) {
         const context = writingPlanContextSchema.parse(input.writingPlanContext);
-        if (!input.plan || input.taskType !== 'episode.revise' || input.rework || input.candidate || input.professionalCandidate || input.planSelection || context.artifactId === context.reviewArtifactId) throw mismatch();
+        if (!input.plan || input.taskType !== 'episode.revise' || input.rework || input.candidate || input.shotCandidate || input.professionalCandidate || input.planSelection || context.artifactId === context.reviewArtifactId) throw mismatch();
         const writer = parseProfessionalWritingArtifact(input.plan, context.artifactId), reviewer = parseProfessionalWritingArtifact(input.plan, context.reviewArtifactId);
         if (writer.report.taskType !== 'professional.episode_writer' || reviewer.report.taskType !== 'professional.script_reviewer' || !reviewer.report.payload.candidateReview || !professionalArtifactCurrent(input.plan, writer) || !professionalArtifactCurrent(input.plan, reviewer)) throw mismatch();
       }
-      if (input.candidate?.memoryInvalidated || input.candidate?.memoryPayloadDeleted || input.candidate?.knowledgeInvalidated || input.candidate?.knowledgePayloadDeleted || input.candidate?.knowledgeSourceUnavailable) throw new DramaProductionError("stale", "原候选的制作记忆或知识参考已失效或当前不可用，不能继续派发；请保留原身份。");
+      if (input.candidate?.memoryInvalidated || input.candidate?.memoryPayloadDeleted || input.candidate?.knowledgeInvalidated || input.candidate?.knowledgePayloadDeleted || input.candidate?.knowledgeSourceUnavailable || input.shotCandidate?.memoryInvalidated || input.shotCandidate?.memoryPayloadDeleted || input.shotCandidate?.knowledgeInvalidated || input.shotCandidate?.knowledgePayloadDeleted) throw new DramaProductionError("stale", "原候选的制作记忆或知识参考已失效或当前不可用，不能继续派发；请保留原身份。");
       if (input.rework && (!input.plan?.tasks?.some(task => task.id === input.rework!.task.id && task.generation === input.rework!.receipt.generation) || input.rework.receipt.targetTaskId !== input.rework.task.id || input.rework.receipt.targetTaskType !== input.taskType)) throw mismatch();
       const inheritedWritingPlan = writingPlanSelector(input.rework?.receipt.writingPlan);
       if (inheritedWritingPlan && (input.taskType !== 'episode.revise' || input.writingPlanContext)) throw mismatch();
@@ -361,6 +368,7 @@ export class DramaProductionClient {
       if (input.knowledge) request.knowledgePreview = { ...input.knowledge.selection.pin };
       if (input.planSelection) request.planSelection = structuredClone(input.planSelection);
       if (input.professionalCandidate) request.candidateArtifactId = input.professionalCandidate.artifact.id;
+      if (input.shotCandidate) request.candidateArtifactId = input.shotCandidate.artifactId;
       if (input.writingPlanContext) request.writingPlanContext = writingPlanContextSchema.parse(input.writingPlanContext);
       const operation = this.begin("prepare", request, input.plan ? { planId: input.plan.id } : {});
       return this.mutation(operation, `${base}/plans/prepare`, raw => this.checkPrepared(raw, operation));
