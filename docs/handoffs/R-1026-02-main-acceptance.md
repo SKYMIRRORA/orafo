@@ -111,3 +111,15 @@ CLI 目录检查实际出现 stale 红，逐项比对 833 操作、2244 schemas 
 2026-10-29T04:48:35.271Z：正常 atomic push 成功，随后 `git ls-remote` 独立读取 `refs/heads/master` 与 `refs/heads/codex/integrate-writing-main-20261028`，两者均为 `36c9354fdda43d83813ef0cc6c54fd3ea3f8384c`。该交付包含所有作者与固定主线 2905；最后执行源码为 `3c334333a2392ef8e01134548e9c4206ea76d21d`，delivery 相对它仅三份 Markdown。独立 R07 也已 fetch/核祖先及双 ref，不冒另一实体电脑已接收。
 
 作者短发布窗口已经解除，后续主线可正常前进；此处记录固定交付，不把未来提交包含进本轮验证数字。实际主站产品仍 `6d615116…`/124，真实 MiniMax 与主站采用未完成，原费用批准继续有效。本机没有 gh CLI，当前 Actions 未在本机重新确认，原作者记录的 CI 账户启动限制不写成绿色。
+
+## 10-29 QA前置已完成，真实模型尚待
+
+截至06:24 UTC，R25多人协作与一人多智能体两条主站零模型流程已完成。其独立关闭快照为05:45:34.350668Z，359表/124迁移/17758行；CLI报告306新增、零删除、原17451行精确保持，唯一旧worker observed_at变化，194条跨表人类基线、原326会话、14未决与旧Run费用均保留。whole-DB严格相等为false，不改成全库零变化。根只物理复核报告9f7c6dc7及13个附件的SHA、汇总与新QA文档，没有重新查询共享SQL；后续导入和专业验收不复用该after。
+
+R25结束后，QA owner通过正常CLI/API仅执行一次完整工程导入。工作室a2428026-cb3b-46a3-93fb-9239b6be1526，project7ce25931-b1b3-5244-9825-6bcbc9563db8，entityd4f2d018-0ae5-5417-9773-021209d52091，script13bef8f4-67c0-5283-a2d8-44c156659f6f，均rev1。原operation8cbfbe5d-d133-4a86-969a-a4de35188d3a/command0368db68-c0b8-5805-9a9d-73bcf218e4de；回读证据SHA40a988bce5c2e9e10ed86e916ad149eb3dc377b929452edd3a3dfa41077040c4。四块/空raw/scene/lineage/布局及doc33080ff与f960完整相同，根artifact peer60785956核过；这是owner零模型前置，不借它冒q权限，原d004人类首份工程保留。
+
+原q689须正规加入QA为editor，并取得新的独立会话后，才能在QA启用两岗。原allowlist、d004 activeNull和旧会话不改；浏览器焦点工具超时后，CLI正在准备可见PS7安全输入流程，经正常public invitation existing账户接受、官方SDK保存全新session，再由官方CLI正常GET核q/name/QA/editor/developer。密码只由人类在可见遮罩输入中填写，不入聊天、argv、环境、文件或日志；不得读取旧浏览器Cookie、借MCP860、改密码或SQL加成员。
+
+观察到的首版私有helper JSfdbf7484/PS0686a6ba虽有10项离线通过，根与独立peer仍发现两项P2，尚未批准真实执行：身份检查没有强制顶层developer===true；existsSync加SDK saveSession不能证明原子仅新建，且未先守住专属父目录的canonical/no-reparse/用户SID私有ACL。已要求只修该私有工具、补false/missing身份、目录及真实哨兵竞态的正反例并重冻，不能改SDK core或已有权限来绕过。PS7 Get-Credential使用控制台，所以父进程必须可见；子Node可隐藏。是否已修复及实际执行结果以后续新freeze为准。
+
+本轮仍0新角色定义、0真实模型Run/请求/积分；商业文本品质、native修稿、独立recheck与一次完整原文档CAS采用都未过。默认QA正常余额3025只够保证首步的保守额度，不保证走完25次；继续沿人类原批准6Run/25请求/每次4096输出/总7800，逐步核实际预留/结算，失败或不足立即停，不补币、换工作室续链或重派unknown。源/Git交付36c9354f及纯记录69c4aaab已完成，后续master正常前进不扩大本轮测试与部署范围。

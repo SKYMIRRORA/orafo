@@ -29,6 +29,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-29，R-1026-02接续：R25主站零模型链及QA owner正规导入完成，不冒商业验收；q正常邀请/新会话须核editor及developer真，私有目录与原子仅新建守住旧会话，密码仅人类可见安全框输入。原d004配置/工程与原Run费用保留，原6/25/4096/7800不扩大，真实模型/采用仍待。
+
 - 2026-10-29，R-1023-07/R-1025-03浏览器接续：正式Chrome Tab已核实际URL/DOM与普通菜单，旧Native停令仅历史；repair证明SHA1f78d369…仍guest=false/registrationAllowed=false。当前隔离既有共享会话、唯一CLI启动已审入口及fresh before待过，不据repair放行注册或升业务档；本任务保持0新增主站/DB/UI/模型，不重问原授权或搬Cookie。
 
 - 2026-10-29，R-1023-07/R-1025-03：主线da3已含a98/9fb/71fdd；昨日技术上线不得替今日就绪。03:12Z仅CLI恢复并新60+60稳定，R25首轮Native UI曾被工具地址识别检查中止，禁止换自动化绕过；真实双链与R02专业仍待验。本任务不接管生命周期或扩大费用/采用/unknown，原WIP与证据保留。
