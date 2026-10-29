@@ -287,8 +287,8 @@ function HomeContent(){
   return()=>{cancelled=true};
  },[info]);
  useEffect(()=>{if(projectFilter!=='archived'||!storeRef.current)return;const store=storeRef.current;const attempt=++archivedAttempt.current;setArchivedList('loading');void store.list('archived').then(list=>{if(attempt!==archivedAttempt.current)return;setArchived(list);setArchivedList('ready')}).catch(error=>{if(attempt!==archivedAttempt.current)return;setArchivedList('error');const failed=projectListState({phase:'error',count:0,query:'',message:error instanceof Error?error.message:undefined});if(failed)toast.error(failed.title)});return()=>{archivedAttempt.current+=1}},[projectFilter]);
- useEffect(()=>{try{const raw=localStorage.getItem('orafo.skills.starred');if(!raw)return;const parsed=JSON.parse(raw);if(Array.isArray(parsed)&&parsed.every(item=>typeof item==='string'))setStarredSkills(parsed.filter(id=>skills.some(skill=>skill.id===id)))}catch{}},[]);
- useEffect(()=>{if(!ready)return;try{localStorage.setItem('orafo.skills.starred',JSON.stringify(starredSkills))}catch{}},[starredSkills,ready]);
+ useEffect(()=>{const key=`orafo.skills.starred.v1.${session.workspace.id}:${session.user.id}`;try{const raw=localStorage.getItem(key);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed)&&parsed.every(item=>typeof item==='string')){setStarredSkills(parsed.filter(id=>skills.some(skill=>skill.id===id)));return}}setStarredSkills([])}catch{setStarredSkills([])}},[session.workspace.id,session.user.id]);
+ useEffect(()=>{if(!ready)return;try{localStorage.setItem(`orafo.skills.starred.v1.${session.workspace.id}:${session.user.id}`,JSON.stringify(starredSkills))}catch{}},[starredSkills,ready,session.workspace.id,session.user.id]);
  useEffect(()=>{
   if(!ready||view!=='home')return;
   const store=storeRef.current;if(!store)return;
@@ -473,7 +473,7 @@ function HomeContent(){
   }
   window.scrollTo({top:0,behavior:'smooth'});
  };
- const toggleSkillStar=(id:string)=>{setStarredSkills(prev=>prev.includes(id)?prev.filter(item=>item!==id):[...prev,id]);toast.success(starredSkills.includes(id)?'已取消收藏':'已收藏技能')};
+ const toggleSkillStar=(id:string)=>{setStarredSkills(prev=>prev.includes(id)?prev.filter(item=>item!==id):[...prev,id]);toast.message(starredSkills.includes(id)?'已从本机收藏移除':'已收藏到本机（当前跟随本机浏览器与账号）')};
  const useSkill=async(skill:Skill,idea:string)=>{if(skill.id==='product-ad'){setProductProjectId(activeId||projects[0]?.id||'');setProductInstruction(idea);setProductChoice(true);return true;}if(isCreationSkillId(skill.id)){setSkillProjectId(activeId||projects[0]?.id||'');setSkillChoice({skillId:skill.id,instruction:idea});return true;}try{const input=manualSkillInput(skill,idea),store=storeRef.current;if(!store)return undefined;const epoch=creationOpenScope.current.epoch,hash=location.hash,cacheKey=skillCacheScope?cacheScopeKey(skillCacheScope):null;const isCurrent=()=>cacheKey!==null&&skillCacheRef.current!==null&&cacheScopeKey(skillCacheRef.current)===cacheKey&&storeRef.current===store&&creationOpenScope.current.epoch===epoch&&creationOpenScope.current.scopeKey===creationScopeKey&&location.hash===hash;return await commitNew(input,'已带入技能，可在画布中继续创作',undefined,'manual',{preserveHomeDraft:true,isCurrent,create:()=>createManualSkillProject(session,skill.id,idea,input,{create:operationId=>store.create(input,operationId,isCurrent),load:id=>store.load(id),isCurrent,cacheScope:skillCacheScope,getCacheScope:()=>skillCacheRef.current,onRetained:message=>toast(message)})})}catch(error){toast.error(shownError(error,'创作要求过长，请精简后再使用'));return undefined}};
  const toggleFavorite=(p:Project)=>{updateProject({...p,favorite:!p.favorite});toast.success(p.favorite?'已取消收藏':'已收藏项目')};
  const active=projects.find(p=>p.id===activeId);

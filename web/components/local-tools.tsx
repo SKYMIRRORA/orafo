@@ -58,7 +58,7 @@ export default function LocalTools({ onCreate, onProjects, navigationRequest, em
   useEffect(() => {
     let active = true;
     setCapabilities(undefined); setVideoCapabilities(undefined); setLayerCapability(null); setError('');
-    void getCreativeVideoCapabilities().then(value => { if (active) setVideoCapabilities(value); }).catch(() => { /* No receipt remains unknown. */ });
+    void getCreativeVideoCapabilities().then(value => { if (active) setVideoCapabilities(value); }).catch(cause => { if (active) setError(shownError(cause, '视频引擎状态暂时无法读取')); });
     void getCapabilities().then(value => { if (active) setCapabilities(value); }).catch(cause => { if (active) setError(shownError(cause, '本机服务能力暂时无法读取')); });
     void api.request<AnimationCapability>('GET', '/layer-animations/capabilities').then(value => { if (active) setLayerCapability(value); }).catch(cause => { if (active) setLayerCapability({ available: false, reason: animationError(cause), engine: '', execution: '', limits: { maxDurationTick: 0, maxPixels: 0, maxLayers: 0, maxTracks: 0, fps: [] } }); });
     return () => { active = false; };

@@ -75,7 +75,8 @@ function ConnectionDetailContent({ tool, engine, state, onRefresh, onPrepare, pr
   const material = 'promptHint' in tool && typeof tool.promptHint === 'string' ? tool.promptHint : tool.steps[0];
   const modelConnection = isModelConnection(tool);
   const modelName = engine?.engine && engine.engine !== '当前服务' ? engine.engine : undefined;
-  const prepareButton = (className: string) => <button type="button" className={className} disabled={!!tool.disabledReason} title={tool.disabledReason} onClick={() => { if (!tool.disabledReason) onPrepare(); }}>{tool.disabledReason ? '条件未满足' : '准备创作工程'}<ArrowRight size={16} aria-hidden="true" /></button>;
+  const notReady = !!tool.disabledReason || state.kind !== 'ready';
+  const prepareButton = (className: string) => <button type="button" className={className} disabled={notReady} title={tool.disabledReason ?? (state.kind !== 'ready' ? state.description : undefined)} onClick={() => { if (!notReady) onPrepare(); }}>{tool.disabledReason ? '条件未满足' : state.kind === 'unavailable' ? '未就绪，本页不能开通' : state.kind === 'unknown' ? '状态待核对' : '准备创作工程'}<ArrowRight size={16} aria-hidden="true" /></button>;
   return <>
     <div className="cpd-topbar"><DialogClose className="cpd-back"><ArrowLeft size={15} aria-hidden="true" />插件与连接</DialogClose><FunctionHelp topic="connection-detail" /><DialogClose className="ctd-close" aria-label="关闭详情"><X size={19} /></DialogClose></div>
     <div className="cpd-content">
@@ -92,7 +93,7 @@ function ConnectionDetailContent({ tool, engine, state, onRefresh, onPrepare, pr
           <section className="cpd-section"><h3>使用条件</h3><ul className="cpd-conditions">{tool.boundaries.map((boundary, index) => <li key={index}>{boundary}</li>)}</ul></section>
         </article>
         <aside className="cpd-sidebar" aria-label="当前连接信息">
-          <section className="cpd-state" data-state={state.kind}><h3>连接状态</h3><span className="cpd-state-label"><span aria-hidden="true" />{state.label}</span><p>{state.description}</p>{onRefresh && <button type="button" onClick={onRefresh}><RefreshCw size={13} aria-hidden="true" />刷新状态</button>}</section>
+          <section className="cpd-state" data-state={state.kind}><h3>连接状态</h3><span className="cpd-state-label"><span aria-hidden="true" />{state.label}</span><p>{state.description}</p>{state.kind !== 'ready' && <p className="cpd-side-note">本页只查看状态；开通与配置由本机服务管理员处理，本页不能开通。</p>}{onRefresh && <button type="button" onClick={onRefresh}><RefreshCw size={13} aria-hidden="true" />刷新状态</button>}</section>
           <section className="cpd-facts"><h3>配置范围</h3><p>当前工作室</p>{modelName && <><h3>{state.kind === 'unknown' ? '上次读取的配置' : modelConnection ? '当前模型' : '处理引擎'}</h3><p className="cpd-model-name">{modelName}</p></>}<h3>接入方式</h3><p>{modelConnection ? '工作室模型配置' : '本地视频处理引擎'}</p></section>
           <p className="cpd-side-note">{tool.disabledReason || tool.entryHint || '先准备材料，再在工程中确认模型、报价与生成。'}</p>
           {preferenceOff && <p className="cpd-side-note">此内置连接在个人偏好里标为未启用。仍可查看详情，不表示已安装第三方插件。</p>}
