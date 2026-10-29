@@ -29,6 +29,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-29，R-1023-07/R-1026-02：人类商业目标选完整短剧剧本；新v2整稿/105块工程只属本地准备，不借f960原6/25/4096/7800余量或冒商业通过。截至2026-10-29T11:06:47Z正常密码终端已开待原账号验证；后续以R02最新原回执为准，首writer停审保持；不取凭据、不并启主站，原稿/版本/费用/unknown保持。
+
 - 2026-10-29，R-1023-07/R-1026-02专业验收接续：人类明确要求真实专业链及商业品质；沿原6Run/25请求/4096输出/7800同一批、首writer后停待独立审阅。writer是专业方案，native候选才评实际改稿；真实finding条件返工，failed/unknown停新收费。CLI唯一运行操作，原d004/会话/费用/采用保持，单场首action不冒全剧/36岗/视听或市场品质。
 
 - 2026-10-29，R-1028-01确认反馈修复接续：用户原话“点击这个确认 一点响应都没有 功能还没开发完整”。已证actual immutable b86/v1确认只有disabled/title busy，缺弹层内error/status；node-prompt以void调用onScriptAsk，parent scriptError仅在后方composer/editor，启动/拒绝反馈被modal遮住。不能据此推断本次具体后端码，也不能以未部署v2合理化无反馈。main已有v2/40ae来源，actual仍6d/head140/b86且未141，分列记录；三源反馈候选真实反例及最终6UI/5前置已通过，旧生产strict类型和完整构建通过，actual窄发布仍待唯一CLI窗口。根实页调查0确认点击/0私有业务写/0费用，保原草稿、语义/审核/apply、费用/unknown及先维护后fresh141/v2顺序，不新号或标被改口。
