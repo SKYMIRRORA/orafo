@@ -1,3 +1,5 @@
+2026-10-29 R-1028-01旧v1反馈修复：用户报“确认”无响应，immutable b86中busy只有disabled/title、scriptError留在modal后方已证；三源窄候选补inline alert/status与原no-send guard反馈，不改发送/Run/费用/unknown。真实UI3红+正控、前置4红→桌面4/窄屏2/前置5绿，strict旧生产type与完整构建已验。实际发布待唯一CLI窄窗，main-v2/141仍后续；原用户弹窗未重载、所有代理0shared/业务/DB/服务/模型写。详见R01原交接最上现行节；本分支codex/script-setter-confirm-feedback-20261029。
+
 2026-10-29 R08用户直接要求“维护完成后更新团队/智能体主站，验证好再打开页面”；CLI已确认排当前维护后独立fresh兼容窗，automation-2本聊天每10分钟接续。当前只准备验收/记录排程，0shared/SQL/model/q原定义；实际页面未报更新。发布/验证通过再展示，完成暂停心跳。详见R08固定交接末段。
 
 # R-1025-03 当前验收 — 2026-10-29

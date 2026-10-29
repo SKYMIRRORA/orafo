@@ -1,5 +1,36 @@
 # R-1028-01 剧本设定器系统设计交接
 
+## 2026-10-29 当前旧版“确认”无反馈修复（候选已验，实际发布待唯一窗口）
+
+用户本轮原话：“点击这个确认 一点响应都没有 功能还没开发完整”。沿R-1028-01同目标继续，不新号、不标被改口。当前主站是不可变b86旧v1、API6d61511698ed/head140；main已有40ae的完整typed v2仍是另一条待141兼容发布的成果，不能用其未部署解释旧v1的静默行为。本轮从main6ecbbf1a私有分支`codex/script-setter-confirm-feedback-20261029`处理旧界面反馈，不把v1覆盖回canonical，也不插队升级141。
+
+| 项目 | 本次事实与边界 |
+| --- | --- |
+| 已证根因 | immutable v1的确认直接调用onConfirm，busy仅disabled/title、文字仍是“确认”，modal无error/status。NodePrompt将生成指令void交给onScriptAsk；Workbench把失败留在scriptError，却只交后方composer/editor，modal未收到。根只读本人既有弹窗/DOM/截图/console，未再次点击确认；不能据此推断本次具体后端码。 |
+| 三源窄修 | 旧ScriptSetter加入同弹窗alert/status及“正在处理”文字；旧NodePrompt透传scriptError、本地validation留在弹窗，修改选项/文字清本地错误并保内容；旧Workbench给原空输入、已有controller、失效页面和active原Run的no-send guard补明确错误。return、派发、报价、生成、Run/费用/unknown与关闭语义保持。 |
+| 精确输入与补丁 | `deploy/frontend-overlays/R-1028-01-legacy-confirm-feedback.patch/json`记录b86/f680/currentDigest b106及三份raw前后SHA；patch SHA256=`2dfbd67c4b907d72c93dc4f12b1da1fa801d85976aa5db1390541bda68f2f494`。必须先在自有目录核旧SHA、按约定LF用--unidiff-zero应用后恢复CRLF并核新SHA，不直接改mutable shared。三raw回放已通过。 |
+| 完整源保持 | 根按原sealed.source实际1047条逐字核原件，候选仅3源不同、保1044条及原3support；candidate sourceDigest=`0cfb72a3205b4983071eb441d4a90fa325cef077332cff64c120218ebe4310eb`。原manifest的candidateWebFiles998与source数组web1026条是不同口径，本轮用完整数组和digest逐项证明，不混报。 |
+| 真实反例 | 同一旧v1 NodePrompt→Setter组件先到断言：busy、异步错误、本地校验3红；取消重开保稿正控1绿，25.4秒。实际Workbench前置语句4红、正常controller边界正控1绿；补丁后5项通过。最初globals/Tailwind/React依赖准备失败另留，不当产品红例。 |
+| 当前隔离绿 | 桌面4项5.1秒、390/320两项4.8秒分别通过：真实忙态、禁重复、拒绝后选择/文本保留、本地无效0回调、取消重开，以及窄屏alert与确认可达。无模型、写请求、未知API或pageerror；最终可重跑入口同包结果后续补记。 |
+| 类型与构建 | 完整旧版生产源码strict type通过；原all-files首跑因缺本机Zod及未封存的外部测试/CLI支撑失败保留，不冒全仓类型通过。验证仅排旧测试和vite配置，strict不放宽；Zod4.6.7来自原build recipe依赖树，自有副本与同一frozen lock核版，未全局安装。完整旧版Vite构建19.77秒通过，原chunk/dynamic-import警告保留。 |
+| 业务与发布 | 根及子代理本轮shared源、私有业务写、DB、服务启停、真实模型与费用均0；原用户弹窗/选项未重载或修改。source候选、三源patch与隔离绿已交唯一CLI维护方窄审，实际静态publish/原本人实页仍待其窗口，不预报成功或扩大到真实生成品质。其他工作室正常创作和维护方QA另按原归属保留，不回滚、清理或替人归因。 |
+
+私有证据集中在`.local/script-setter-confirm-20261029/`：`red-test.log`/`red-results.json`、`red-preflight.log`、`green-preflight.log`、`green-test.log`、`green-narrow.log`、`candidate-production-type.log`、`candidate-production-build.log`、`patch-replay-final.json`、`candidate-seal.json`和原用户`user-before.png`。只读运行版本与源码未部署状态按本轮实查，不把后文旧时点的“已实现/已推Git”当作actual已换新版。
+
+最终tracked入口已在同三源raw SHA下跑完：6项UI一次全绿13.3秒、5项原前置probe全绿166ms，0skip/retry/未知API/writes/pageerror。入口`e2e/script-setter-legacy-feedback.*`必须显式给不可变SOURCE和已guarded apply的CANDIDATE；三old/new raw SHA与字节数严格校验，禁止canonical v2 fallback，server先build，所有产物只在`.local/script-setter-legacy-feedback/`。新的`ui-green.log`和`preflight-green.log`保留；补丁清单已记录最终6UI/5前置结果；测试三源raw pins保持，补丁按既有overlay规范改为零上下文并另作完整raw回放，保留原三上下文回放为历史。独立复核无阻断，controller建立后的发送链与旧版逐字等价。
+
+完整生产dist为222文件：原221文件的220条raw保持，仅index.html改并新增一份index-DLjbnepQ.js；另按旧SHA保留13份历史asset，不删旧标签可能仍请求的资源。首次新构建清单209条不包含历史asset的事实保留在生产seal记录，随后补保留；这不改变三源源码或新增模型/费用。完整清单在`production-dist-seal.json`。
+
+```powershell
+$env:ORAFO_LEGACY_SETTER_SOURCE = '<不可变b86完整source目录>'
+$env:ORAFO_LEGACY_SETTER_CANDIDATE = '<已按本补丁核过3份new raw SHA的自有候选目录>'
+$env:ORAFO_LEGACY_SETTER_PHASE = 'green'
+node --test e2e/script-setter-legacy-feedback.preflight.test.mjs
+node node_modules/@playwright/test/cli.js test -c e2e/script-setter-legacy-feedback.config.ts
+```
+
+本轮`features:check`为127/140/887/392、`plan:validate`35项247审查且结构0阻断、`docs:check`792份6582目标且源码/文档断链0；本机/历史证据未核口径保原。动态`plan:check`确有10阻断49提醒，原日志保留，不把结构通过冒全仓排程已清。本轮actual发布和Git按后续真正回读续记，未来SHA不预填。
+
 ## 10月28日实施接续
 
 用户在设计交付后明确要求实际开发多标签、保稿、服务端编译和真实生成链，验证后提交master并更新本机页面，保原功能数据。此后沿同一R-1028-01接A+B普通单场，不重做现有专业C/D或扩大费用/采用/unknown。当前开发基线f932424e，独立工作树仍为本设计树；无.codegraph，未创建索引。

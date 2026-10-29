@@ -25618,6 +25618,38 @@
       "last_seen": "2026-10-29T06:09:24.965Z"
     },
     {
+      "id": "legacy-script-setter-confirm-feedback-20261029",
+      "error_message": "用户点击旧剧本设定器确认无可见响应；真实组件缺busy status和modal内error，前置拒绝可静默return。",
+      "file": "deploy/frontend-overlays/R-1028-01-legacy-confirm-feedback.patch",
+      "root_cause": "b86 v1只disabled/title；NodePrompt未透传父scriptError，错误渲染在被modal遮住的composer/editor，部分原no-send guard未给可见错误。",
+      "fix": "基于精确b86三源补弹窗status/alert、本地validation和原guard错误；同组件3红及前置4红有正控，隔离回归通过。候选已验而actual尚待唯一CLI发布，不重派/改费用或覆盖main-v2。",
+      "tags": [
+        "R-1028-01",
+        "legacy-v1",
+        "feedback",
+        "verified-candidate",
+        "not-yet-published"
+      ],
+      "timestamp": "2026-10-29T06:44:24.467Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-29T06:44:24.467Z"
+    },
+    {
+      "id": "legacy-feedback-validation-closure-20261029",
+      "error_message": "隔离legacy夹具先缺globals/Tailwind/React解析；全files type初跑缺Zod及封存外测试/CLI支撑。",
+      "file": ".local/script-setter-confirm-20261029/",
+      "root_cause": "封存source/web与当前验证树依赖/外部测试支撑位置不同，不是这次三源功能断言失败。",
+      "fix": "保各准备失败日志；真实v1自身CSS和严格拦截形成真正反例；生产type在strict不降级下隔离旧测试/vite支撑，并核同frozen lock的Zod4.6.7自有副本。未冒全仓类型通过。",
+      "tags": [
+        "validation-preparation",
+        "preserved-red",
+        "strict-production-scope"
+      ],
+      "timestamp": "2026-10-29T06:44:24.467Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-29T06:44:24.467Z"
+    },
+    {
       "id": "r25-historical-acceptance-wording-20261029",
       "timestamp": "2026-10-29T06:17:28.688Z",
       "error_message": "Old R07 recovery receipts still used current/unverified wording after R25 passed and called 194 cross-table human-owned rows commands.",
@@ -25631,6 +25663,22 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T06:17:28.688Z"
+    },
+    {
+      "id": "legacy-feedback-progress-merge-seed-20261029",
+      "timestamp": "2026-10-29T07:02:22.712Z",
+      "error_message": "合3ca1文档时生成snapshot仍含冲突，features:build先解析旧snapshot而失败；未推中间merge。",
+      "file": "docs/design/feature-progress/snapshot.json",
+      "root_cause": "错误地认为生成器会无条件覆盖全部旧投影；它先读旧snapshot。首次git show恢复又触及execFileSync默认1MiB缓冲。",
+      "fix": "只把四份派生投影用theirs有效版本作种子，保全部已逐段解决的原正文，再重生/检查所有投影；恢复缓冲明确64MiB。追加正常修复提交，未修改patch3源或actual。",
+      "tags": [
+        "merge",
+        "generated-progress",
+        "preserved-failure",
+        "not-published-intermediate"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:02:22.712Z"
     },
     {
       "id": "r1023-07-team-completion-recipe-slot-contract",
