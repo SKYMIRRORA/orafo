@@ -133,3 +133,11 @@ v2两项P2已在JS06b195/PS0686、FREEZE827cd160中闭合，根实际重哈14个
 根另以0686原字节副本、Get-Credential函数override及fake Node跑完整合成输入回路，20秒硬限三组均小于2.8秒结束：ASCII/Unicode driver退出0、EOF完整且无BOM；合成短输入预期退出1，原driver确实吞掉child safeCode。报告1a8f5de5为实际离线证据，零真实提示、SDK、认证、会话访问、主站或模型；它不解释本次真实输入。v3正最小补固定allowlist phase/code与去NoExit，旧freeze不改，未经新冻结审查和root授权不得再次start。
 
 另有独立源码兼容缺口：actual6d普通LoginWorkspace接受1–72个UTF8字节的原密码，现existing邀请路径也套用了新账号10–72下限。正在从6d隔离准备仅existing对齐normal login的窄修与真实红绿，new/默认注册策略、密码验证、邀请消费及全部权限不改；这项源码事实不证明本次密码长度，候选未部署，主站仍6d/124。真实角色定义、M3、原生修稿/recheck和采用仍为零；原预算、失败/不足即停与unknown原ID规则保持。
+
+## 10-29 兼容源码收口与主站新异常
+
+actual6d基础的最小兼容候选已commit/push并远端回读cfcb67c9fe7942a003dbde87648f2587db32cd42，分支codex/fix-existing-invitation-6d615-20261029。仅6文件：data existing门、两项OpenAPI请求、邀请专用前端校验与两份回归；原bcrypt、shared limiter、邀请锁/时钟/消费事务不改，新/省略模式和注册仍守旧要求。根实际ownedPG/HTTP旧码36pass/6fail含parent；修后4top/42pass/0skip；原8top管理回归13pass/0skip。Web旧31pass/4fail后38pass，完整typecheck在该commit退出0；独立source peer未见所审P1/P2。ownedPG c06b790b已精确停止，证据和卷保留，未用共享库。机器摘要FINAL.json SHA ae946f65d7aa0908737b96d77b3d12c31fc27dc44bbb54c01ad6728d67c1e3b8。正规CLI/generated两operation配套由唯一CLI在其树完成；本段不冒已装新CLI或主站已跑此代码。
+
+原f55经正常原ID观察active/qfalse后，唯一CLI使用实际DELETE契约一次撤销并GET确认revoked/q仍未加入，最终safe artifact f2288029d97aad7d38078ec9b5fdd11e590cde1d457acdac87976c577e7e76a9。此前私有caller误猜未注册POST revoke的失败记录保留，不充成功或重派接受；原邀请和原q会话不清除。v3正补固定安全phase/code，运行门在新API与正规CLI pins未齐前仍关闭，无第二start/recover授权。
+
+R09获批的唯一静态例外已于07:18:52.541Z更新actual release6cbe33/current3b9ab6e0/rawHTML49f4797e，API当时仍6d/124；这份真实新静态要保留，旧e345计划的1ff HTML不能用于下一次启动。07:48:45Z根用无Cookie、无重试的匿名4GET复核：127.0.0.1:8790的version/ready连接失败，localhost:5173的主页和frontend-delivery均503、同31字节body SHA6c32a8a4。报告ea0c88549bda08d79d6ee63e20cfd8d88cf54bf14cffcdaad0f6f5dcf0006b97仅是当时点查，不是稳定证明。唯一CLI已暂停认证/生成并核原进程与监督器新失败，后续恢复或补丁切换必须fresh actual静态/元数据/进程、完整数据基线与独立稳定窗，不能清旧失败或重用旧plan。根不共享启停、DB或业务写，仍0真实M3/新定义/原稿采用，原预算不扩大。

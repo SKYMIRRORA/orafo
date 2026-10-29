@@ -25360,6 +25360,17 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T04:34:41.061Z"
+    },
+    {
+      "id": "existing-invitation-legacy-password-compat-20261029",
+      "timestamp": "2026-10-29T07:33:00.562Z",
+      "error_message": "A synthetic legacy account can log in with its original 1-9 UTF8-byte password, but explicit existing invitation acceptance returns HTTP400 before checking that password; public login and invitation schemas also impose a false minimum10 on existing credentials.",
+      "file": "backend/internal/data/members.go; backend/internal/httpapi/openapi.go; web/lib/orafo/account-access.ts; web/components/invite-accept.tsx",
+      "root_cause": "Invitation validation reuses the account-creation minimum before existing/new mode branching. The browser form and generic operation schemas share that mismatch with normal LoginWorkspace, which already accepts nonempty passwords up to72 UTF8 bytes.",
+      "fix": "Only explicit existing invitation mode uses the normal-login 1-72 UTF8-byte bounds. New/omitted invitation and registration policy stay unchanged. Separate login schema and mutually exclusive invitation request variants admit existing credentials while preserving new/default minima. No password reset, account replacement, permission change, transaction or limiter change. Actual owned HTTP/PG old source:36 pass/6 fail including parent; patched:42 pass/0 fail/0 skip. Browser-library original31 pass/4 fail then38 pass. Generic JSON Schema lengths remain codepoint bounds; server and browser byte checks are authoritative. Main deployment and real q/M3 acceptance remain pending.",
+      "tags": ["R-1026-02", "invitation", "legacy-auth", "contract"],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:33:00.562Z"
     }
   ]
 }

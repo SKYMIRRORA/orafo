@@ -569,6 +569,8 @@ budget_tokens: 2000
 
 ## Key Learnings
 
+- 2026-10-29，R-1026-02：normal LoginWorkspace允许非空至72 UTF8字节的原密码，explicit existing邀请必须沿该原凭据门，不能套新账号10字节下限；new/省略模式不放宽。OpenAPI login独立请求与邀请互斥oneOf须同步正规CLI，不能只改data。JSON Schema min/maxLength按Unicode码点，Go len与前端TextEncoder按UTF8字节，不能把两层称完全等价；保留服务端最终byte门，别据字符数或合成负例推断真人密码。
+
 - 2026-10-29，R-1026-02，6d主站QA认证：官方SDK saveSession允许覆盖普通目标，先exists不是原子仅新建。要求新会话隔离时，先核专属新父目录的canonical/逐级no-reparse/用户SID私有ACL，SDK只写私有staging，再以同卷NTFS link原子发布并拒EEXIST。接受响应与同新文件fresh status都须硬验developer===true；PS7 Get-Credential在控制台输入，父窗口必须可见。此私有helper通过不冒真实登录或模型通过，原会话不读不盖。
 
 - [2026-10-28 R-1018-14] Windows私有意图长路径必须向原生ACL检查传Win32 namespace路径，不能通过缩短TEMP掩盖故障；保owner/DACL/link/单发门。npm bin首行可能仅删除hashbang的一个CR，source/tar与安装字节按精确变换分列。

@@ -1,5 +1,7 @@
 # 当前交接 — 2026-10-29 Asia/Singapore
 
+2026-10-29 15:48 SGT优先：actual主站API健康GET失联，5173主页/交付元数据503（根匿名点查ea0c8854），唯一CLI核新失败并恢复；旧稳定和1ff/e345不当当前。R09已授权的新静态49f/3b9必须保并纳新plan，别恢复旧HTML。兼容源候选cfcb67c9已正规推任务分支并回读：actual6d基础、6files、Go新增42+原管理13均0fail0skip、Web38与完整typecheck0，root ownedPG已停；机器摘要ae946f65。配套正规CLI2ops与实际新API/worker仍由CLI同包资格，root不部署。原f55已正常DELETE+GET revoked/q未加入，source测试不冒真实q/M3。新qsession/定义/模型/采用仍0，无第二start授权；补丁未部署，任务active。
+
 2026-10-29 15:00 SGT R02认证停点优先：v2两P2闭合、14冻结与29依赖pin已独审；唯一CLI在06:39正常打开可见PS7，原邀请f55fa935已建。人类答输入完成后，Node实际已退且无accept-dispatch/新session；不能认定接受已发或猜密码。CLI按fresh原生身份只关owned NoExit壳，再经原v2 mode=observe正式查f55 active/qEditor=false，旧记录保留、0本轮定义/模型/积分。合成全driver回路ASCII/Unicode均正常、短合成负例复现safeCode吞失；BOM/EOF问题未复现。正补v3固定安全phase/code与去NoExit；另从actual6d隔离准备existing邀请密码兼容normal login的窄修候选，未部署。无第二start/recover授权，不盲重邀或accept；当前仍6d/124，原费用帽与所有原会话保持。
 
 2026-10-29T06:24:02Z R02接续：R25两条主站零模型链已结束，其05:45:34.350668Z after为独立窗口；根物理核报告和附件，不冒重新跑共享SQL。QA owner已正规导入f960到a242工作室/7ce259工程，完整四块doc33080ff一致，原d004人类工程与activeNull配置保留。q尚未加入QA，新定义及本轮模型仍0；正规新会话工具须先补developer必真与私有目录/原子仅新建两项审查，再由人类在可见PS7密码框输入原密码。不得读旧Cookie、覆盖session、SQL加成员或扩权；原6/25/4096/7800批准与失败/余额不足即停保持。源码69c4aaab交付已完成，不追后续master重跑或把141/142/143部署到本窗。
