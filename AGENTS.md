@@ -31,6 +31,9 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-30，R-1018-14/R-1026-02：源码已由唯一CLI正常原子交付master及integration双ref并精确回读d795c628aa32778e5833a6a478112d941b0c4c63（同39d树）。3个失败CI run/7job均未启动、steps=[]，GitHub付款/额度annotation保红；本地门与云CI分列。860/SQL146–152未部署，actual e91/145+global845、旧host817未刷新；恢复仅方案，本批paid/native/adopt0。 不改GitHub账单/额度、workflow或重派CI；按[R14主交接](docs/handoffs/R-1018-14-cli-mcp.md#2026-10-30-源码主线交付已回读)接续，历史待发布口径只属原时点。
+
+
 - 2026-10-30，R-1018-14/R-1026-02：维护方845字节契约组件已实际一次离线安装并通过SDK152/CLI4/新launcher验证；原bin路径oracle误拒仅只读按正式K投影校正，未重装/改旧红。C2 e91/head145不变，既有817 MCP连接仍未刷新，U860/146–152未部署；专业/账号恢复/费用原门保持。 [最终组件交接](docs/handoffs/R-1018-14-password-byte-contract-20261030.md)。
 
 

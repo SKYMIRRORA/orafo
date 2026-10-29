@@ -27824,6 +27824,23 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T17:41:44.340Z"
+    },
+    {
+      "id": "r1018-14-github-ci-billing-jobs-not-started",
+      "timestamp": "2026-10-29T17:56:22.870Z",
+      "error_message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings",
+      "file": "GitHub Actions / d795c628aa32778e5833a6a478112d941b0c4c63",
+      "root_cause": "唯一CLI只读API回执中3个失败run的7job均steps=[]，GitHub以近期账户付款失败或spendinglimit需增加阻止任务开始；不是测试执行后的代码结果",
+      "fix": "当前保红/未修外部账单：不改workflow、账户付款或额度，不重派/重跑；本地source gate与云任务未启动分列。本次唯一doc闭环记原run IDs，CLI对后继doc SHA仅有限读回，不循环追docs",
+      "tags": [
+        "R-1018-14",
+        "R-1026-02",
+        "CI",
+        "external-blocker",
+        "attributed-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T17:56:22.870Z"
     }
   ]
 }

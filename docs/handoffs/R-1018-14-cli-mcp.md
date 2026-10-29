@@ -1,5 +1,28 @@
 # R-1018-14 CLI / MCP 工作流接续
 
+## 2026-10-30 源码主线交付已回读
+
+2026-10-30（新加坡；实际2026-10-29T17:50:25.533Z），R-1018-14/R-1026-02源码已实际交付：唯一CLI正常--no-ff提交`d795c628aa32778e5833a6a478112d941b0c4c63`，双父`d24f0ee122026fd48c266c5c4cdcc45059a3ac7b`与`39d242ee63be345cbf6a3f8cb9483436ad3879cb`，tree `cb764180312ec9183e7f06147365ca202d5f6bab`精确同39d。正常--atomic推送GitHub master与`codex/integrate-cli-platform-delivery-20261030`退出0，ls-remote两ref精确同d795；原任务ref39d保持。该发布事实来自唯一CLI实际工具回执（chunk3da432），本整理工作只核Git对象/树，不执行push或共享部署。
+
+CLI durable交付原件：`C:/Users/qianye/.orafo/platform/20261028-cli-mcp-eec2d815/audit/source-delivery-d795c628-20261030/publication.json`，SHA256 `2e1afb53bc331bde1a72ba2a740a20d6752e0d9c2d8b96acbfdd0334073795d9`；四份safe原件（SUMMARY452、DOCCLOSE2b82及两份CI JSON）逐hash复制留存，本次不改旧原件。
+
+交付的是源码：860接口和146–152七份SQL未部署。actual仍C2 e91/head145、已更新全局845组件，新stdio通过，原817长连接未刷新；恢复仍仅方案，本批主站paid/native/adopt均0。原Run/费用/unknown及6Run/25请求/4096输出/7800积分范围不变，专业本人/独立QA写scope与作品品质仍单列；不能用Git交付或本地绿替代实际整链。
+
+远端CI仍红：唯一CLI只读核d795的3个失败run共7个job，均steps=[]、任务未启动。GitHub failure annotation表示“近期账户付款失败或需要提高spending limit”，尚未产生代码检查结果；本地各门先前实测通过另列。未改workflow/账单/额度/账号或重派、重跑任务，后继文档提交只由CLI有限读回CI，不循环追改文档。
+
+| d795的失败CI run | 实际停点 |
+| --- | --- |
+| [Development plan watch 40925141195](https://github.com/SKYMIRRORA/orafo/actions/runs/40925141195) | inspect未启动，steps=[] |
+| [Source quality 40925140742](https://github.com/SKYMIRRORA/orafo/actions/runs/40925140742) | 5个job未启动，steps=[] |
+| [Feature progress integrity 40925140481](https://github.com/SKYMIRRORA/orafo/actions/runs/40925140481) | validate未启动，steps=[] |
+
+对应failure原文保留为：
+
+> The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+
+三项任务未开始不当代码测试失败或通过。私有safe原件在交付树`.local/source-integration-20261029/github-ci-d795c628aa32778e5833a6a478112d941b0c4c63.json`与`github-ci-details-40925141195-40925140742-40925140481.json`，未将凭据入库。原CLI组件实际安装、字节契约、29份durable与维护方PG保护见[Byte交接](R-1018-14-password-byte-contract-20261030.md)和[C2实际部署](R-1018-14-c2-deployment-20261029.md)。以下12:xx/R2/R3与“待固定发布”均是原观察时点历史，不再作为当前状态。
+
+
 ## 2026-10-29 恢复与业务验收继续
 
 ### post145接续检查点：完整还原和保护已过，固定发布仍待

@@ -90,6 +90,8 @@ R-1023-04 G3a已有边界：在剧本编辑器点「文字返工」，沿原计�
 
 ## 当前边界
 
+2026-10-30，R-1018-14/R-1026-02：源码已由唯一CLI正常原子交付master及integration双ref并精确回读d795c628aa32778e5833a6a478112d941b0c4c63（同39d树）。3个失败CI run/7job均未启动、steps=[]，GitHub付款/额度annotation保红；本地门与云CI分列。860/SQL146–152未部署，actual e91/145+global845、旧host817未刷新；恢复仅方案，本批paid/native/adopt0。 [交付与CI原停点](docs/handoffs/R-1018-14-cli-mcp.md#2026-10-30-源码主线交付已回读)。以下先前“待master”是当时快照，当前以本条实际交付为准。
+
 2026-10-30，R-1018-14/R-1026-02：维护方845字节契约组件已实际一次离线安装并通过SDK152/CLI4/新launcher验证；原bin路径oracle误拒仅只读按正式K投影校正，未重装/改旧红。C2 e91/head145不变，既有817 MCP连接仍未刷新，U860/146–152未部署；专业/账号恢复/费用原门保持。 详见[组件实际安装与独立复核](docs/handoffs/R-1018-14-password-byte-contract-20261030.md#实际组件安装与独立复核)。
 
 2026-10-30，R-1026-02/R-1018-14：固定Byte C98b4已正常合入U，原UTF8字节契约P2在新860源码经Go5、定向92、全CLI407pass/4原skip、type/build实际闭合。formal vendor元数据与三校验器保原串/原mode，U15新增register、强K、分页与全部UI不回退；source146–152未激活。运行C2 API/head145、全局组件、旧MCP及专业/账号恢复分项验，master仍待最终review，非已全面上线。 详见[字节合同及U860合包](docs/handoffs/R-1018-14-password-byte-contract-20261030.md)。

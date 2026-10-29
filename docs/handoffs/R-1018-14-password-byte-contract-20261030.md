@@ -1,5 +1,7 @@
 # R-1018-14：密码 UTF-8 字节契约
 
+2026-10-30交付进度前进：本文C/845实际组件回执及后继U860段已随CLI正常atomic d795c628aa32778e5833a6a478112d941b0c4c63交GitHub master与integration并双ref回读；同39d树，原任务ref保留。源码860/146–152未部署，actual e91/145、global845和旧817宿主分列。GitHub3失败run/7job被付款或spending limit annotation拦截且steps=[]，不冒CI绿，详见[主交接](R-1018-14-cli-mcp.md#2026-10-30-源码主线交付已回读)；下文待交付等为原时点历史，本批paid/native/adopt0不变。
+
 2026-10-30（Asia/Singapore），继续原 CLI/MCP 完整覆盖和真实校验任务，不新增需求编号。主站固定 C2 的实际部署回执另见 [2026-10-29 UTC 部署记录](R-1018-14-c2-deployment-20261029.md)；本文件只记录后续密码契约修复，不重置账号或扩大业务权限。
 
 ## 已复现的问题与设计
