@@ -2,6 +2,26 @@
 
 ## 2026-10-29 恢复与业务验收继续
 
+### 05:22Z两席位实际完成，团队真实页面进行中
+
+旧731助手无法解码实际b46清单的数字端口及7ca固定JSON环境文件。新私有副本930dc436仅严格支持这两种实际格式，原manifest/env/config及旧源码、旧binary保持；37项冻结9c61a08d，真实owned PG与Windows权限完整15主项加58子项共73 PASS、0失败、0跳过，独立源码和原日志复核通过。持久副本位于平台目录seat-helper-930dc436。首次原空marker目录继承ACL被拒，已保存原SDDL，仅将原三ACE转显式、保护该空目录，owner及权限范围保持。随后inspect-r4原始exit3/pass=false、两目标unattempted是正确的首次未完成状态，并非已完成。
+
+05:06:55.590Z唯一apply以原config SHA `b8c661d352737e756370028538da84f144db1496182dd3860c80610bc0057905` 执行，实际exit0/pass=true/grantsAttempted=2，raw SHA `b6614bcf70615d538e368d2190b2241f29bad9bb73c15cf5d8bebc4cd1c6d597`。两个原请求marker与apply-invocation永久保留，不重发。真实SQL两目标为yufeng/month，月额600000/source=developer，31天周期；只订阅元数据，无充值、角色或开发者变更。05:07:54独立359表17462行capture SHA `8fc049c1ebb89af282ed027506f394afb84cd157b44948ffbd03f2531a66a4d4`，完整row review SHA `f5c5f32ddebe028e054769db3916d09db7fe10dc9696910082dbe868daa377b7` 精确仅两新subscription及同一已知worker观测时间变化；原328会话、全部角色、39 grant及原Run/费用逐行保持。助手自身17表保护证明不冒全359表证明。
+
+R25正常provision的12步已全部confirmed，包括新测试成员/项目/固定原稿与PNG。共享流程的文稿候选和PNG实际字节报告已真实产出，正在页面签收，第二条单人多岗位链及最终reload尚未收口；此时仍零provider调用。UI菜单3025只作观察，后续用账本逐行核正常trial/daily来源，不把它当席位助手加分。root较晚另做只读inspect，已在正常业务添加成员后被exact-new-owner-required拒绝、0grants；独审精确定位冻结main.go461–463，遇其他成员或非owner即拒绝，635先执行此初始化门、早于643的marker核验。因此晚到检查时机错误，不代表原订阅失败；原始拒绝与driver断言失败保留，不冒恢复通过，不重apply或放宽门。原两marker当前摘要a325b771/8da238c7、最后写入均05:06:54且绑定原目标/config/before/tier，独审未运行助手或接主库；driver未运行到其计划中的前后摘要回执，不能冒称该比较通过。原apply及全359对账证明止于05:07:54快照，当前业务后另取完整after。正规业务顺序仍R25先、专业付费链后。
+
+### 04:30Z真实导入核对、隔离身份与席位检查原红
+
+已从正常浏览器导航正式GET `/api/v1/projects/e6f2e37b-c121-52ff-bbda-b6a2eceec708` 读回完整JSON。actual workspace仍d004，branch64e341、entityac1205/type=script/rev1、script77f70/rev1、原导入commandcd926。四块scene/action/空raw/末raw、scene01A、原blockID/lineage与布局完整；完整document排序JSON SHA `33080ff0a5d1bf11ff1ae11a5b044570552d5e5cfceecbd7428a418618058bf5` 与f960原归档逐字段相同，entity和original正文均SHA39fc5977，都是实际换行，不存在服务端修复源字符串的差异。私有`audit/r02-canonical-read-20261029/canonical-observation.json` SHA `7e196cf5693cecb2a00a469a4ec34fa637d15c7a6383baa4917f7eeafa916b87`保存完整原稿子集；DOM原JSON指纹不冒wire字节SHA。旧计划的旧钟/裂纹案例不适用；只允许改首action55db以可见动作连接刻痕和追查动机，其余所有块、场景、lineage、空项及布局保持。
+
+原professional activeRef=null，源码明确不能直接走builtin；首次启用后现操作不能恢复null，disable还会阻止原生岗位，故未改d004定义。决定先完成R25两条零模型UI链，再在有空余御风editor席位的全新QA工作室通过正规邀请让原q账号以editor执行专业验收；不升owner或改allowlist，不向助手加积分/充值，正常余额不足仍停。定义/配方按workspace隔离，原d004配置和人类首份虚构工程原样保留；QA需重新正式导入f960并读回新canonical/IDs再收费。原6Run/25请求/每次4096/总7800范围保持，尚未执行。
+
+浏览器URL识别已通过文档支持的正式Chrome Tab通道恢复。406/411均同incognito窗口，载着人类新导入工程，未logout。root审R25 R2 QA壳后唯一启动76040（root PTY会话7612），localhost5174/原样COEP/CSP、无API代理，真实iframe仍localhost5173；实际guest及带query完整子文档reload仍guest，父424保活，不刷新父页。原主站保护头未删改，无Cookie复制。该隔离依Chrome原生临时分区，实际UI和业务验收另记，不以准备的8测试替代。扩展之后重连browser3→4，不把旧句柄冒当前可用。
+
+04:05:38新359/124/17452 before capture SHA `f5229175d8916804d0ba7bbf038040a14cede373f719c7eb728fdd14c6054693`，report SHA `6577f37377456e334af7516a4d094918cef80750cd5573ca4319eb5b360f03ba`，readyAt04:06:47.823Z且原14整行/RunAttemptHold硬门通过。04:11只有两新owner正常注册、原请求先fsync，sourcec6f2；两个workspace前缀ee1f/a242，未provision、UIlogin或Run。
+
+root席位配置SHA `b8c661d352737e756370028538da84f144db1496182dd3860c80610bc0057905`固定两新ID/精确名称/上述before/b46，markers为空且从未apply。实际731助手inspect两次均拒绝`invalid-execution-manifest`、grantsAttempted=0；真实清单port数字与Go DTO string错配。进一步源码发现固定7ca为JSON，而旧助手仅dotenv读取。旧production-pin-proof只用缺文件负例，没有验证真实清单成功解码，不能称旧测试已证明主站可执行。只在新私有副本修严格数字端口和JSON环境适配，保旧731/b46/7ca/配置及原红；待新真实正反例、完整原PG/native与独审、新binary仍pin b46后，才能同配置inspect再唯一apply。此处不改live API/SQL或任何原用户权限/积分。
+
 10-28的R2稳定属于当时证据。该组随后在13:54:45发生native process-snapshot已完成exit1、stderr431字节，15秒未超时；只有stderr哈希，根因保持unknown。13:55:00监督器报cleanupFailed。10-29 03:04实际5173/8790拒连，未沿昨晚ready放行业务。原R2 state `cef766a77cb5c29f516702a4a60ab484682e0496d0ec16c36b05d13ba2acd970`、lock `bd7dbd9f6bf62cad98501acf8bcbaca3f130ed4a139bbe04776e89a27ecd85d2`、events `62877556eaa2ba038e719681ecf607e1df948bd5b911a2429319f8898b84d5c1`保原目录且逐字另存；未清锁、自动恢复或SQL。
 
 03:08:24新原生全枚举746进程、8个PowerShell命令可读，旧五PID及递归子树、监督器helper、5173/5174/8790全部空；`audit/recovery-absence-20261029.json` SHA `4b466f9003079421da1b7843f9928b9d0d6d09de43205fa87af22a0da13d2ad1`。03:06:55官方359表/124账本/17426行只读快照capture SHA `e6aedc8ab54d6df71dfdff542461347a64e4b5d33ffdecfa09168d1fa4589dd2`；逐键离线复核原194本人记录与14未决完整字段不变，Run164/Attempt204/Hold182/HoldSlice190/ProviderUsage193整表相同。相较昨17280净增146（163新增、17派生snapshot删除），另3行仅两session到期和原worker观测；新增3项目、19命令及1grant全部保留，账号绑定不能证明实际操作者或用途，不冒认测试或套用昨日本人确认。复核完整报告SHA `087f4119a1dab3097ff60314bdd42fc60454d9878dfed92ff3cb42a52abff17c`。

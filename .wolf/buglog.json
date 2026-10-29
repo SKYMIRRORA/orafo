@@ -23264,6 +23264,52 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T03:12:31.025Z"
+    },
+    {
+      "id": "r14-private-seat-actual-manifest-env-format-20261029",
+      "error_message": "Actual read-only seat inspect refused invalid-execution-manifest: pinned numeric port and pinned JSON environment did not match the old private helper DTO and dotenv-only reader.",
+      "file": "private test-seat-helper 73185216 and isolated seat-helper-numeric-port-20261029",
+      "root_cause": "Earlier production-pin tests only exercised missing-file negatives. They never decoded the real numeric-port manifest and fixed JSON environment together.",
+      "fix": "Preserved the original manifest, environment, config, helper and red outputs. Qualified a strict isolated numeric-port/JSON reader copy with 73 real passes, zero skips, owned PG and independent review; frozen binary930dc436. Actual unchanged-config inspect then unique apply completed two exact new subscriptions.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "seat-helper",
+        "real-contract"
+      ],
+      "timestamp": "2026-10-29T05:23:45.002Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-29T05:23:45.002Z"
+    },
+    {
+      "id": "r14-private-seat-empty-marker-directory-acl-20261029",
+      "error_message": "Qualified helper first actual inspect refused native-private-owner-acl-required on the new empty marker directory.",
+      "file": "private audit/r25-seat-20261029/markers",
+      "root_cause": "The new empty directory inherited its otherwise-correct owner and three allowed ACEs; the helper requires a protected ACL.",
+      "fix": "Saved its original SDDL, verified the directory was empty, disabled inheritance by copying the existing three ACEs only, and retained the same owner and permission scope. Actual inspect-r4 then passed gates with the correct initial exit3/passfalse/two-unattempted result before the sole apply.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "windows-acl"
+      ],
+      "timestamp": "2026-10-29T05:23:45.002Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-29T05:23:45.002Z"
+    },
+    {
+      "id": "r14-private-seat-late-inspect-after-business-20261029",
+      "error_message": "A late read-only recovery driver asserted pass=true but inspect refused exact-new-owner-required with zero grants after normal fixture provisioning and member creation.",
+      "file": "private recover-r25-seats-20261029.mjs",
+      "root_cause": "The driver was scheduled after ordinary business setup although the initialization helper also requires exact new-owner scope. The original one-time apply and full359-table after audit had already succeeded.",
+      "fix": "Kept the refusal and driver assertion failure. Do not rerun apply, clear markers, or relax the helper. Use the original apply receipt and independent complete row audit for the completed initialization; exact late-guard diagnosis is under read-only review.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "verification-timing"
+      ],
+      "timestamp": "2026-10-29T05:23:45.002Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-29T05:23:45.002Z"
     }
   ]
 }
