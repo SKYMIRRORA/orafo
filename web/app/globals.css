@@ -1802,4 +1802,8 @@ html[data-appearance="light"] :is(.poster-editor,.poster-repaint){background:var
 .unknown-route-dismiss:hover{border-color:var(--seal)}
 .unknown-route-dismiss:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
 @media(max-width:767px){.unknown-route-notice{margin-left:12px;margin-right:12px;align-items:flex-start}}
+/* R-1029-05 B-01：编辑器打开时工程未载入/已归档的显式提示 */
+.editor-missing{max-width:520px;margin:48px auto 0;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-align:left}
+.editor-missing h2{margin:0 0 8px;font-size:18px}
+.editor-missing p{margin:0 0 16px;color:var(--muted-foreground,#9aa3ab);font-size:14px}
 
