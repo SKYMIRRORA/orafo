@@ -1764,3 +1764,8 @@ description: chronological action log per session, consolidated weekly
 | 14:48 | R-1023-07 batch source C a04d514c isolated checks passed; ordinary main delivery pending exact refs | fixed team-system handoff | Web5375/CLI390/App17+2, owned PG removed; no shared/model actions | ~70000 |
 
 | 14:55 | R-1023-07 D 6e85b505 normal atomic main+task push and exact dual readback | team-system handoff/plan | Source and isolated batch delivered; shared/CI/physical ACK/quality separate | ~1000 |
+| 21:00 | R08统一C2离线Web/CLI/成员实际自有链/PG分层验，140固定技能字节与SSE校验及recovery保持红；qualified后继和CLI2live准备 | R08原交接/计划/台账、.local/r08-full-candidate、外部raw/qualified候选 | 0actual/付费，master push hold，真实主站展示仍待 | ~6500 |
+
+| 23:41 | R08完整技术候选5f7d95eb正式封存，Govuln7/Win13/Linux4/CookieCAS1/real145严格0齐且owned全清；交唯一CLI fresh切换 | 原R08交接/台账/计划、qualified final-seal | 0本任务actual/付费，主站验收/写scope/视觉独立 | ~6500 |
+
+| 00:07 | R08实际主站C2/145与226静态已发布，Chrome正常原会话两目录/配置/空历史及320390实页已核并保留；open_in_codex queued | 原R08交接/台账/计划、main-readonly报告/截图 | 原配置0写/模型0，主站独立QA写范围缺，saveCAS等仍待，master hold | ~5000 |

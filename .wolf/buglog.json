@@ -2,6 +2,216 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r1028-08-doc-receipt-inline-ps-escaping",
+      "timestamp": "2026-10-29T16:15:17.204Z",
+      "error_message": "Node inline receipt script SyntaxError Invalid string escape before evaluation.",
+      "file": ".local/r08-full-candidate/record-git-receipt.mjs",
+      "root_cause": "PowerShell quoting altered nested JavaScript quote escapes in node -e. Entire script failed parsing before filesystem mutations.",
+      "fix": "Used an ignored literal .mjs written by apply_patch, then invoked node with only its file path. Normal receipt writes succeeded without shell interpolation or runtime changes.",
+      "tags": [
+        "R-1028-08",
+        "docs-receipt",
+        "shell-quoting"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T16:15:17.204Z"
+    },
+    {
+      "id": "r1028-08-main-current-detail-boundary",
+      "timestamp": "2026-10-29T16:13:26.669Z",
+      "error_message": "Current detailed member progress retained old pending141/142 publication and main handoff named a report before physical completion.",
+      "file": "docs/design/feature-details-production.json; docs/handoffs/R-1028-08-team-agent-studio.md",
+      "root_cause": "Parent ledger/module advanced to actual145/226 read-only while three current detail boundary sources still reflected older source-only timing; report reference was written during its running verification.",
+      "fix": "Independent review caught both before taskref delivery. Updated only D-MEMBER001-003 basis/boundary, preserving original progress/contracts/Temporal/concurrency limits; regenerated projections. Kept artifact reference explicitly pending until actual226 GET completion and physical24b92366 SHA verification. No runtime or original user change.",
+      "tags": [
+        "R-1028-08",
+        "current-document-consistency",
+        "main-readonly"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T16:13:26.669Z"
+    },
+    {
+      "id": "r1028-08-main-browser-capabilities-selected-viewport",
+      "timestamp": "2026-10-29T16:09:22.580Z",
+      "error_message": "Chrome rejected visibility capability before tab creation; two nominal narrow screenshots still captured desktop or stale frames.",
+      "file": ".local/r08-main-acceptance/report.json",
+      "root_cause": "Chrome extension has no hidden-visibility capability. Browser viewport override targeted the current selected tab, while screenshots from an older target or before frame stabilization were not narrow proof.",
+      "fix": "Removed unsupported visibility option; retained original user tabs and authentication. Rechecked actual clientWidth and stable screenshots on a new selected team tab, excluded stale/desktop images, confirmed390/320 save-send reachability and reset defaults. No product or original-account change.",
+      "tags": [
+        "R-1028-08",
+        "main-readonly-ui",
+        "browser-capability"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T16:09:22.580Z"
+    },
+    {
+      "id": "r1028-08-c2-published-byte-profile",
+      "error_message": "Raw Git C2 compiled but140 published skill resources failed immutable fixed hashes.",
+      "file": "external r08-c2 raw/evidence/backend-fixed-resource-drift.json",
+      "root_cause": "Git LF data was not the immutable published byte profile. Build success alone did not validate embedded releases; two original design test-input directories were also omitted from the first closure.",
+      "fix": "Preserved raw failure. Qualified successor uses exactly140 CF fixed original bytes with normalized C2 equality and expectedSHA, plus55 C2 raw test inputs; three bins rebuilt and321top/1049 tests pass. Canonical P140 blobs independently match; fixed pins were not changed.",
+      "timestamp": "2026-10-29T15:42:55.867Z",
+      "tags": [
+        "R-1028-08",
+        "C2",
+        "offline-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T15:42:55.867Z"
+    },
+    {
+      "id": "r1028-08-c2-govuln-module-usage-layout",
+      "error_message": "Govuln module-only rejected cmd pattern, then module-root cwd had no Go files.",
+      "file": "external qualified/evidence/backend-govuln-report.json; backend-govuln-successor-report.json",
+      "root_cause": "v1.9.0 module scan accepts no pattern but still loads current package; Go module root is not a Go package here.",
+      "fix": "Preserved both infrastructure errors and valid API2. Ran known-correct worker/migrate4, then module fromcmd/api without pattern; verifiedAPI module closure covers47-module union. Same inputs/tool/DB allow explicit API2 inheritance; final7 scopes0called/imported, old module-only5932 retained, not all291requires clean.",
+      "timestamp": "2026-10-29T15:42:55.867Z",
+      "tags": [
+        "R-1028-08",
+        "C2",
+        "offline-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T15:42:55.867Z"
+    },
+    {
+      "id": "r1028-08-c2-linux-archive-tool-layout",
+      "error_message": "Windows bsdtar whitelist export failed; later SDK test2json fixed path did not exist.",
+      "file": ".local/r08-full-candidate/canvas-linux",
+      "root_cause": "bsdtar did not reliably visit all exact UTF8 source paths. Go1.26.10 SDK resolves test2json from its official tool cache instead of the assumed pkg/tool path.",
+      "fix": "New PAX regular-file archive validates4857 entries/SHA. Official go tool -n located the converter; exported and sealed bothELF before later setup. Old partial tar/compile-green-packaging-red preserved; actualLinux4 ran only after final preflight.",
+      "timestamp": "2026-10-29T15:42:55.867Z",
+      "tags": [
+        "R-1028-08",
+        "C2",
+        "offline-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T15:42:55.867Z"
+    },
+    {
+      "id": "r1028-08-c2-linux-network-and-wrapper",
+      "error_message": "Docker automatic address pools exhausted; runtime-only wrapper retained compiler.id logger after compiler removal.",
+      "file": ".local/r08-full-candidate/canvas-linux",
+      "root_cause": "Automatic IPAM could not allocate another network. A source-derived wrapper copied a stale logger reference before the original test command.",
+      "fix": "Inspectedall existingIPAM/hostroutes, created only ownedinternal10.244.247.0/28 with fresh nonoverlap check, never removed others. Independentreview caught stale compiler.id; falsegate closed/cleanedR3, one logger substitution frozenR4 reused sealedELF and actual4pass0skip; all ownedcontainers/volume/network cleared.",
+      "timestamp": "2026-10-29T15:42:55.867Z",
+      "tags": [
+        "R-1028-08",
+        "C2",
+        "offline-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T15:42:55.867Z"
+    },
+    {
+      "id": "r1028-08-c2-idle-agent-dispatch",
+      "error_message": "Queued send_message to a completed agent did not launch the next test turn.",
+      "file": "collaboration dispatch for full_contract recovery8",
+      "root_cause": "send_message does not trigger an idle agent; message success was incorrectly narrated as start before actual launch.",
+      "fix": "Corrected coordinator immediately, usedfollowup_task and required actualstartedAt/PID/ports. Only13:30:26Z real8execution counted;8pass0retry and cleanup proven. No fabricated earlier start.",
+      "timestamp": "2026-10-29T15:42:55.867Z",
+      "tags": [
+        "R-1028-08",
+        "C2",
+        "offline-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T15:42:55.867Z"
+    },
+    {
+      "id": "r1028-08-c2-realclone-implicit-pgpass",
+      "error_message": "Audit wrapper with empty URL password could read default home pgpass; initial report ownership was not fully guarded.",
+      "file": "external qualified/evidence/backend-real145-plan-freeze-v2.json",
+      "root_cause": "Clearing inheritedPG variables alone does not prevent pgx default passfile fallback. Original capture library also loads actual environment at import.",
+      "fix": "Never importedactual-bound library; derived pure comparator, strict ownedDSN/query/identity, privateACL and emptyownedPGPASSFILE/PGSERVICEFILE; wxreport ownership beforecatch, actualv3 explicitpermit/p1. Independentreviews and realclone11strict0checks/cleanup passed; no original credential output.",
+      "timestamp": "2026-10-29T15:42:55.867Z",
+      "tags": [
+        "R-1028-08",
+        "C2",
+        "offline-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T15:42:55.867Z"
+    },
+    {
+      "id": "r1028-08-c2-final-seal-explicit-external-metadata",
+      "error_message": "First final-seal guard refused one skip-reasons metadata reference outside the two candidate roots.",
+      "file": ".local/r08-full-candidate/final-seal-c2.mjs",
+      "root_cause": "Independent safe index intentionally referenced the ignored root skip-qualification JSON by exactSHA, while initial seal allowed only two candidate directories.",
+      "fix": "No initial final file was written. Audited the sole external reference and allowed only that exact path+0630d071 hash; no broad external/private/cache access. Rehashed5069 components and177 safe references, formal seal5f7d95eb passed.",
+      "timestamp": "2026-10-29T15:42:55.867Z",
+      "tags": [
+        "R-1028-08",
+        "C2",
+        "offline-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T15:42:55.867Z"
+    },
+    {
+      "id": "r1028-08-c2-archive-encoding",
+      "error_message": "Windows archive export produced mojibake Unicode filenames and was not a qualified raw source closure.",
+      "file": ".local/r08-full-candidate/prepare-c2.mjs",
+      "root_cause": "Platform archive extraction did not preserve path text and historical archive export can project EOL; build input must be explicit Git object bytes.",
+      "fix": "Preserved failed directory, exported4802 files with git cat-file --batch, checked Git blob SHA1 plus written SHA256 and immutable source manifest. No actual service action.",
+      "timestamp": "2026-10-29T13:00:00.000Z",
+      "tags": [
+        "R-1028-08",
+        "C2",
+        "offline-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:00:00.000Z"
+    },
+    {
+      "id": "r1028-08-c2-cli-windows-path-case",
+      "error_message": "CLI full runner had3 infrastructure failures: icacls ENOENT and missing git version.",
+      "file": ".local/r08-full-candidate/run-cli-qualification.mjs",
+      "root_cause": "Windows Path/PATH was filtered case-sensitively, dropping System32 and Git from the sanitized child environment.",
+      "fix": "Case-insensitive PATH resolution restored required tool paths; exact unchanged full CLI402pass/4 original conditional skips,0fail. Original red evidence retained.",
+      "timestamp": "2026-10-29T13:00:00.000Z",
+      "tags": [
+        "R-1028-08",
+        "C2",
+        "offline-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:00:00.000Z"
+    },
+    {
+      "id": "r1028-08-c2-live-exact-owned-db",
+      "error_message": "Member live CI rejected the dummy DB name before connecting.",
+      "file": ".local/r08-full-candidate/c2-live-db.json",
+      "root_cause": "The original security guard requires exact orafo_member_ci; an unnecessarily suffixed dummy DB was not an authorized test fixture name.",
+      "fix": "Kept original guard and failure, created exact DB only in owned PG, reran unchanged live CI:1conversation/3turn/3Run/6attempt/3toolreceipts/6loopback calls; owned ports18791/5421 closed.",
+      "timestamp": "2026-10-29T13:00:00.000Z",
+      "tags": [
+        "R-1028-08",
+        "C2",
+        "offline-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:00:00.000Z"
+    },
+    {
+      "id": "r1028-08-c2-binary-identity-verifier",
+      "error_message": "First binary verifier expected linker identity in go version -m output.",
+      "file": "external r08-c2 raw/evidence/backend-validate.mjs",
+      "root_cause": "trimpath/buildvcs=false binaries do not expose these ldflags as the helper assumed; worker/migrate do not contain the API buildinfo symbols.",
+      "fix": "Kept original verifier failure. API PE string symbols read without execution show exactC2/Dirty=false/Tagged=false; worker/migrate identity bound externally to exact inputs/build commands/hash, no self-report claim.",
+      "timestamp": "2026-10-29T13:00:00.000Z",
+      "tags": [
+        "R-1028-08",
+        "C2",
+        "offline-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:00:00.000Z"
+    },
+    {
       "id": "r1028-08-ui-bundle-windows-path-verifier",
       "timestamp": "2026-10-29T04:42:29.483Z",
       "error_message": "Independent UI bundle verification initially rejected every path as outside root.",

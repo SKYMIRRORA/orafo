@@ -25,6 +25,12 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-29 R08资格收口] govuln v1.9的module scan既不能带pattern，也需有实际Go包cwd；先读固定工具帮助/源码，保正确API父证据，按同输入/tool/DB严格继承，实际module闭包与全部declaredrequires不同，不说全系统无漏洞。Go SDK工具用官方go tool -n定位，先export已证ELF再做易失败封装。Docker自动IPAM耗尽不删他网/改daemon，核所有IPAM与hostroutes后用新owned internal小CIDR。交接必须发当前真实group/PID/deadline，不能把失败旧report当仍跑，源窗结束不等纯docs。finalseal的外部已审metadata用单文件path+hash白名单，不泛化放行private。
+
+- [2026-10-29 R08派发] 子agent已completed时send_message只排队不启动；后续执行必须followup_task，并取真实launch startedAt/PID/独有端口回执再向协调方报已开始。不能把工具发消息成功当测试已运行。PowerShell下rg的文件参数通配符不会按shell展开，使用目录参数加-g筛选。
+
+- [2026-10-29 R08完整包] Git raw字节和固定发布资源原件不是同一权威：先核每个published expected SHA及同源规范内容，再用合格物理原件逐件manifest overlay；不能全量CRLF转换、改pin或把raw编译成功当资源资格。冻结C2代码与Web/CLI，纯校验器/文档补证不重构第二runtime；raw红和qualified后继独立保存。Windows Path/PATH合并须大小写不敏感，缺System32/Git的CLI失败属runner条件，修环境后同源原门重验。exact dummy DB名安全guard失败不能放宽guard。
+
 - [2026-10-29 R-1029-03] 用户要求把智能体相关模块全面分析并梳理成文档：缺口要分「没实现全」和「实现得不够好」两层，改进按 P0/P1/P2 排。分析文档是只读盘点，不改模块五档、不实施；后续任何实施仍先红后绿、隔离验证、同次登记台账并实际 Git 交付双 ref 回读；共享部署/迁移/发布仍唯一 CLI，付费模型、支付渠道、视觉认可与另一机 ACK 按原门，费用/采用/unknown 原 ID 不改。
 
 - [2026-10-29 R-1029-02] 用户要求把缺失、做得不够好的部分全面开发完整：以页面设计审计64项剩余与32组总交接为队列，先P1后P2逐项红绿；不得用文档、检查或静态disabled冒充已开发；共享部署/迁移/发布仍唯一CLI，付费模型、支付渠道、视觉认可与另一机ACK分列；每项完成同次更新台账并实际Git交付双ref回读。
@@ -1725,3 +1731,4 @@ budget_tokens: 2000
 
 - [2026-10-29 R-1023-07] 局部Dialog关掉transform后要同时重置top/left定位；真实Workbench两层modal和320px普通点击才能暴露，不以standalone组件布局代整个App。重复同hash goto不会关闭原modal，测试完整重开须真实reload，保原草稿/ID。
 - [2026-10-29 R25只读会话] credentialless父页URL相同不证明nonce/actor连续。原tab/原session材料都不可访问时，新同URL标签不能冒原QA；没有401也不能声称服务器会话已删除。只读窗口禁止login/token时必须记缺门，既不从旧UI或HTTP0报新版通过，也不以新空稿替代未核原稿。
+- [2026-10-30 R-1028-08实页] IAB和Chrome现有身份可不同，owner/套餐不授developer；正常原Chrome成功不准搬Cookie。Chrome viewport override按当前selected标签生效，旧目标tab不一定改变；截图必须核实际DOM宽及stable帧，reset恢复默认，queued open_in_codex不冒用户已看到。空历史/空态reload不冒非空回放或有字稿保稿，原用户配置不可借做CAS。
