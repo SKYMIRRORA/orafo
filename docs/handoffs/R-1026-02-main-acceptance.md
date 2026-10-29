@@ -95,3 +95,13 @@ CLI 目录检查实际出现 stale 红，逐项比对 833 操作、2244 schemas 
 - `browser-budgeted-v5-reopened/`：原六 Run 续开、采用账本、独立正文语义核对与精确清理；具体原 schema 仍保留。
 - `frontend/actual-browser-v5-original-storage-readonly-r3/`：原身份只读恢复、真实页面三宽及最终 canonical 证明。
 - `frontend/private-network-scope-audit.json`、`frontend/script-setter-v1-dependency-audit.json`：隔离与本轮前端依赖边界。
+
+### 固定主线2905的新组合验证（2026-10-29T04:38:44.350Z）
+
+本轮将固定主线 `2905c7e0cf5c32a481399c2ad6de07c596e2f5c4` 正常合入 `918bdadcf5f5b4e9f7bd2404f7a8023d822d01ad`，保留全部作者历史与原Git stages；可执行源码冻结于 `3c334333a2392ef8e01134548e9c4206ea76d21d`。上游13个Web文件含10个runtime和3个测试，功能细项按stable ID核对为445→448，0同ID双改或丢项。Go、CLI及其目录原字节保持，未重复执行原67项Go或387项CLI；其旧结果仍只属于原来源。上游GitHub付款/支出限额导致的CI未启动记录保留，不报CI绿。
+
+新冻结组合实际完整TypeScript退出0（28.598秒）；完整Web 5062通过、0失败、3原条件跳过，共5065项/308文件（进程退出0，57.988秒）；Studio串行退出0。全仓35084份tracked输入前后0漂移。fresh Vite生产构建退出0（5.529秒），原日志2874模块转换、102个bundle输出；1247份Web/CLI/scripts/版本锁输入前后摘要一致，共享依赖缓存0变化。产物、缓存与临时目录只在owned `.local`；原分包体积和混合导入警告保留，不改阈值。此前f9ea/e7数字保留为历史，不借用为本组合结果。
+
+本轮同时复现并窄修原R-1028-10音频控件：原码保留audio节点，仅清failed状态不触发原生重读。精确2905原blob加一行named export，在同Chrome的两个真实音频点击用例均红（GET不增长）；修复只在显式音频重试时递增元素key，同Chrome真实组件5/5通过。验证覆盖同可信src重取、metadata恢复、再次失败仍可重试、无自动播放、图片/视频原重建与切换素材key边界，全部0业务POST/外发。Chromium缺包、Edge原2业务红加3正控及独立teardown错误均保留，不混作同环境红绿或主站验收；唯一buglog为 `asset-preview-audio-reread-does-not-reload-20261029`，不新造需求号。
+
+本机ignored机器证据为 `.local/r1026-02-integration/newmain-2905/web-validation/summary.json`（SHA256 76c65b68bc42aa68f0f096b07d0c44fa2adb17d7f4ef745db353ce055eeca149）及 `production-build/summary.json`（SHA256 f01a14910d08d9d66ad2ac8a5fd45907316df6dca496ea53e4c2c593978df0e6）；原码/现码浏览器证据分别在 `phase11-main-2905/audio-retry-chrome-baseline`、`audio-retry-green`。之后只追加本段和元数据投影，不修改本已测可执行源码；最终交付SHA与本冻结源码分列。该Git组合未部署，原主站6d615/124与固定静态源保持；本轮0共享生命周期/主库/模型操作，原R02 actual canonical与QA条件、paid0/定义0、unknown和费用批准按前文及唯一CLI回执保持。
