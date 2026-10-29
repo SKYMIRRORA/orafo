@@ -194,7 +194,7 @@ jobs:
           mkdir -p .local/member-agent-ui
           go -C backend run ./cmd/member-agent-fixture > .local/member-agent-ui/catalog.json
           npx playwright test -c e2e/member-agent.config.ts
-      - name: Verify recipe save and task completion evidence in the ordinary App
+      - name: Verify recipe save, completion evidence and local-only node drafts in the ordinary App
         if: runner.os == 'Linux'
         env:
           ORAFO_TEAM_RECIPE_DIST: ${{ github.workspace }}/web/dist
