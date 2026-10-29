@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { DownloadTransferRow, UploadTransferRow } from '../../components/transfer-center';
-import { checkTransferProject, loadTransferUploads, readDownloadHandoffs, recordDownloadHandoff, type TransferUpload } from './transfers';
+import { checkTransferProject, loadTransferUploads, readDownloadHandoffs, recordDownloadHandoff, retainTransferProjectFilter, type TransferUpload } from './transfers';
 import type { ProjectRow } from './types';
 import type { LibraryUploadListing } from './media-library';
 
@@ -59,6 +59,14 @@ describe('transfer upload reading', () => {
     await expect(checkTransferProject(upload(10), read)).resolves.toBeUndefined();
     await expect(checkTransferProject(upload(10), async () => ({ project: { id: id(10), branchId: id(999) } }))).rejects.toThrow('当前方案已变化');
     expect(read).toHaveBeenCalledWith(id(10));
+  });
+
+  it('keeps a still-visible project filter across refreshes and falls back when it leaves the list', () => {
+    const projects = [{ id: id(10) }, { id: id(11) }];
+    expect(retainTransferProjectFilter(id(10), projects)).toBe(id(10));
+    expect(retainTransferProjectFilter(id(12), projects)).toBe('all');
+    expect(retainTransferProjectFilter('all', projects)).toBe('all');
+    expect(retainTransferProjectFilter(id(10), [])).toBe('all');
   });
 });
 

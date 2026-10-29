@@ -104,7 +104,7 @@ function ConnectionDetailContent({ tool, engine, state, onRefresh, onPrepare, pr
 export type ToolDirectoryNavigationRequest = { id: string; target: 'tools' | 'connections' };
 
 /** The host supplies authoritative definitions and capability receipts. Browsing never starts work. */
-export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines, engineError = '', onRefresh, onOpen, active = true, connectionTools, connectionCategory = '本地引擎', connectionIntro = '查看视频工具依赖的引擎和使用条件。', connectionNote = '这里只展示现有引擎连接。第三方插件不会从外部安装，可在个人中心记下内置连接。', navigationRequest, embedded = false, activePane }: {
+export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines, engineError = '', onRefresh, onOpen, active = true, connectionTools, connectionCategory = '本地引擎', connectionIntro = '查看视频工具依赖的引擎和使用条件。', connectionNote = '这里只展示现有引擎连接。第三方插件 unsupported：不会从外部安装或下载，可在个人中心记下内置连接偏好。', navigationRequest, embedded = false, activePane }: {
   tools: readonly T[];
   engines?: readonly DirectoryEngine[];
   engineError?: string;
@@ -170,7 +170,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
       <button type="button" aria-pressed={pane === 'connections'} onClick={() => switchPane('connections')}><Plug size={16} aria-hidden="true" />插件与连接<span>{connections.length}</span></button>
     </div>
     </>}
-    {!embedded && pane === 'connections' && <section className="ctd-market-intro" aria-label="连接目录介绍"><div><h2>创作所需的模型与引擎</h2><p>{connectionIntro}</p></div>{searchControl}</section>}
+    {!embedded && pane === 'connections' && <section className="ctd-market-intro" aria-label="连接目录介绍"><div><h2>创作所需的模型与引擎</h2><p>{connectionIntro}</p><p className="ctd-unsupported-note" role="note">不支持从外部安装第三方插件。这里只展示本机已配置的模型与引擎连接；个人中心的 Plugin 偏好也不会下载或执行插件。</p></div>{searchControl}</section>}
     <div className="ctd-layout">
       <section className="ctd-results" aria-labelledby="ctd-results-title">
         <div className="ctd-toolbar">

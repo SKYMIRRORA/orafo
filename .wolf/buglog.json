@@ -26944,6 +26944,97 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T11:56:52.293Z"
+    },
+    {
+      "id": "r1026-02-e-find-unicode-offset-20261029",
+      "timestamp": "2026-10-29T13:01:19.486Z",
+      "error_message": "原串İAB中的ab命中偏移受大小写展开影响，textarea选择范围错误",
+      "file": "web/lib/orafo/script-editor-find.ts",
+      "root_cause": "在lowercase副本上搜索后将其位置套回原始UTF16文稿；İ展开使后续下标移动",
+      "fix": "改为原串escaped字面量RegExp的giu匹配，沿原match.index与match[0].length定位；原红/新pure16绿",
+      "tags": [
+        "R-1026-02",
+        "source-E",
+        "source-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:01:19.486Z"
+    },
+    {
+      "id": "r1026-02-e-error-recovery-guidance-20261029",
+      "timestamp": "2026-10-29T13:01:19.486Z",
+      "error_message": "Failed to fetch把保留原编号并读取原任务的caller指引覆盖成通用重试",
+      "file": "web/lib/orafo/shown-error.ts",
+      "root_cause": "新增网络分支忽略各调用点传入的领域fallback，unknown结果可能被误导再次派发",
+      "fix": "transport/TypeError保caller fallback；真实decision-runtime恢复指引和非网络TypeError两回归原红后绿",
+      "tags": [
+        "R-1026-02",
+        "source-E",
+        "source-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:01:19.486Z"
+    },
+    {
+      "id": "r1026-02-e-find-keyboard-focus-20261029",
+      "timestamp": "2026-10-29T13:01:19.486Z",
+      "error_message": "查找Enter抢正文焦点，第二次Enter实际改稿，Esc关闭整体而未关查找",
+      "file": "web/components/canvas/script-editor.tsx",
+      "root_cause": "findJump每次box.focus使搜索输入失去键盘事件目标；Radix的document捕获Esc又早于input.preventDefault",
+      "fix": "仅去findJump focus并在DialogContent findOpen时先preventDefault/closeFind，保其他Escape和原光标恢复；原old及首green3/4 exit1保留，最终同夹具old4红→green4绿/exit0，真实双Enter无改稿、Esc不关整体且恢复1..2光标",
+      "tags": [
+        "R-1026-02",
+        "source-E",
+        "source-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:01:19.486Z"
+    },
+    {
+      "id": "r1026-02-e-find-inner-line-anchor-20261029",
+      "timestamp": "2026-10-29T13:01:19.486Z",
+      "error_message": "段落/列表/代码块第二行查找scrollIntoView调用为0",
+      "file": "web/components/canvas/script-editor.tsx",
+      "root_cause": "渲染只给块起始行ID，findJump直接查询内部命中行的不存在ID",
+      "fix": "按既有有序blocks选最近前置块起点并在当前阅读容器内定位；同夹具old三块全部无scroll，最终三块实际scroll到P/UL/PRE，原文与onDocument0保持",
+      "tags": [
+        "R-1026-02",
+        "source-E",
+        "source-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:01:19.486Z"
+    },
+    {
+      "id": "r1026-02-e-incoming-markdown-hardbreak-check-20261029",
+      "timestamp": "2026-10-29T13:01:19.486Z",
+      "error_message": "git diff --cached --check因5处两空格Markdown硬换行退出2",
+      "file": "docs/design/2026-10-29-各页面缺陷梳理.md",
+      "root_cause": "新到来源文档保留有意硬换行，但提交前空白守卫按尾空格拒绝",
+      "fix": "仅将5处硬换行写成br标签保文字和换行语义，不关守卫；首拒日志保留",
+      "tags": [
+        "R-1026-02",
+        "source-E",
+        "source-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:01:19.486Z"
+    },
+    {
+      "id": "r1026-02-e-incoming-r1029-04-missing-docs-20261029",
+      "timestamp": "2026-10-29T13:10:44.053Z",
+      "error_message": "features build: R-1029-04 未同步到 README.md；docs check: 两份开源工作流正式文档缺失，exit1",
+      "file": "docs/design/2026-10-需求台账.md; README.md; AGENTS.md; CLAUDE.md; docs/design/2026-10-20-module-progress.md",
+      "root_cause": "固定635317f9带入R-1029-04台账完成声称，但两文档及需求入口/模块关联未随Git到仓；投影生成在入口门先拒，独立docscheck只报该两断链",
+      "fix": "保需求及来源声称为10-29历史，当前明确只定规则/待两正式文档到仓核对，失踪链接改明确未入库文件名，窄补既有入口与工具目录模块关联；不造空正文、不删除需求/改口或升进度，首红完整保留",
+      "tags": [
+        "R-1026-02",
+        "R-1029-04",
+        "source-E",
+        "incoming-docs"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:10:44.053Z"
     }
   ]
 }

@@ -162,6 +162,15 @@ export default function LayerAnimationWorkbench() {
     });
   }
   const terminal = run && ['succeeded', 'failed', 'cancelled'].includes(run.state);
+  const capabilityBlocked = capability !== undefined && !capability.available;
+  if (capabilityBlocked && !intent) {
+    return <section className="layer-animation-workbench" aria-label="画板分层动画">
+      <header><h2>让画板图层动起来</h2><p>本机动画能力尚未就绪，编辑壳已收起，避免误以为可导出。</p></header>
+      <p role="status">{capability?.reason || '当前服务未确认图层动画引擎可用。'}</p>
+      <p role="note">图层动画依赖 migration ≥145 与本机 Canvas/FFmpeg 能力回执。完成迁移并确认引擎后再进入。</p>
+      {error && <p role="alert">{error}</p>}
+    </section>;
+  }
   return <section className="layer-animation-workbench" aria-label="画板分层动画">
     <header><h2>让画板图层动起来</h2><p>为已有设计逐层设置位置、旋转和透明度。先预览与冻结原设计，再明确导出视频候选。</p></header>
     <p>{capability?.reason ?? '正在核对本机动画引擎…'}</p><p>最多5秒、16条线性动画轨道。品牌引用层保持静止。角色骨骼和口型另有工具。</p>

@@ -2,7 +2,7 @@
 
 import { Heart, Search, Sparkles } from 'lucide-react';
 import { useState } from 'react';
-import { filterSkills, skillTags, type Skill } from '@/lib/studio';
+import { filterSkills, isPromptTemplateSkill, skillTags, type Skill } from '@/lib/studio';
 import { resourceTagOptions } from '@/lib/orafo/resource-tags';
 import { ResourceTagFilter, ResourceTags } from './resource-tags';
 import { FunctionHelp } from './function-help';
@@ -26,6 +26,7 @@ export default function SkillLibrary(props: SkillLibraryProps) {
  const visible = filterSkills(props.skills, props.filter, props.query, props.starred, tag);
  return <div className="skill-library">
   {!props.embedded && <div style={{display:'flex',justifyContent:'flex-end',marginBottom:12}}><FunctionHelp topic="skills" /></div>}
+  <p className="skill-library-note" role="note">下列条目多为提示词模板：打开后注入创作提示，不表示独立工具运行时。</p>
   <div className={props.embedded ? "crh-meta skill-library-controls" : "skill-library-controls"}><ResourceTagFilter options={options} selected={tag} onSelect={setTag} label="技能用途标签" /><p className="skill-results-count" role="status" aria-live="polite">{visible.length} 个技能{tag && ` · ${tag}`}</p>{props.embedded && <FunctionHelp topic="skills" compact />}</div>
   {visible.length ? <div className="skill-capsules">
    {visible.map(skill => {
@@ -35,7 +36,7 @@ export default function SkillLibrary(props: SkillLibraryProps) {
       <span className="skill-row-art"><img src={skill.image} alt="" /></span>
       <span className="skill-row-copy">
        <strong>{skill.name}</strong>
-       <small>{skill.summary}</small>
+       <small>{isPromptTemplateSkill(skill) ? `提示词模板 · ${skill.summary}` : skill.summary}</small>
        <ResourceTags tags={skillTags(skill)} />
       </span>
      </button>
@@ -43,7 +44,7 @@ export default function SkillLibrary(props: SkillLibraryProps) {
       <button type="button" className={`skill-star${saved ? ' is-on' : ''}`} aria-pressed={saved} aria-label={saved ? `取消收藏 ${skill.name}` : `收藏 ${skill.name}`} onClick={() => props.onStar(skill.id)}>
        <Heart size={15} fill={saved ? 'currentColor' : 'none'} />
       </button>
-      <button type="button" className="skill-try" onClick={() => props.onTry(skill)}>使用</button>
+      <button type="button" className="skill-try" onClick={() => props.onTry(skill)}>{isPromptTemplateSkill(skill) ? "使用模板" : "使用"}</button>
      </span>
     </article>;
    })}
