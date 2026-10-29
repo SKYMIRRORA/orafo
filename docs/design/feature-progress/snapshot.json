@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-29T03:57:42.778Z",
+  "generatedAt": "2026-10-29T04:01:16.199Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "292917daceaf3f30be060ae71aa1928adcc1b4f2c96fa929a557638f1cefb23f"
+      "sha256": "0e404386bf3ed3f85a8bf1cb693b775acd8963da0484d250607ada77f8e28607"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "36b3248a91962917f7f9561f5051515ff2f71110b6b00b58c84144ad58e66def"
+      "sha256": "5785bd5a431a85a8ccbeb3c5a648810a0125c9af29c06472fcfc4c1339e5e67c"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "a4a75fd373d9e7d8473d65a4a8608188549b220564678fab1436b7431b61713d"
+      "sha256": "50f8f29b177e25a2248aab071b3e757ed71ad5895f984f3bed6817e195f68935"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "8b98380f661a2b65d1f39c8ed0d7edc6352de134027cc8befc064426b0b6b304"
+      "sha256": "aa77252e4ac65113f052ebf4c689a6961136bcc62c8fa72e4a27c72d8b79ce40"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "e17040343cdf493e9aa1c31ba57154323497295fba1afbbe057c6b7c85f4f81c"
+      "sha256": "d4d8c7a44cbe7cc80655867727d63416fa3dd79da88466d112c77f18bba0b509"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -591,7 +591,7 @@
       "name": "项目团队协作 R-1025-03",
       "progress": "有边界",
       "now": "多人责任/固定提交/指定审核和单人关联原多岗任务已有；项目协作→智能体协助→整理文稿与检查素材，可用已保存普通文字和真实PNG明确创建原Production本地计划；逐项实际读取结果后另点签收。unknown只查原ID，签收不采用正文或素材，不派供应商。",
-      "boundary": "2026-10-29原6d615/124/head140固定主站已由唯一CLI恢复并新60+60稳定；R25电脑控制因URL不可可靠识别要求停本轮UI，0注册/seat/项目/Run/费用/DB，fresh匿名与before未满足，两条真实业务链仍未验。不绕工具限制或重复要求用户开窗。项目ACL、文字实时共编、私有候选跨作者和通用自动整队仍未开，商业品质/两机ACK单列。原R2三计划六任务的真实worker/人工验收是10-26来源回执；研究网页/Python执行器未配置时503保原ID/草稿，原Run/Meter/CAS及正式审核用途隔离保持。见实施与固定交接。",
+      "boundary": "2026-10-29原6d615/124/head140固定主站已由唯一CLI恢复并新60+60稳定；R25正式Chrome Tab已恢复实际URL/DOM与普通菜单，旧Native失败仅历史；当前仍是共享既有登录，隔离guest与fresh before未满足，两条真实业务链仍未验，修复回执时0注册/seat/项目/Run/费用/DB。不退出原会话、搬Cookie、绕工具限制或重复要求用户开窗。项目ACL、文字实时共编、私有候选跨作者和通用自动整队仍未开，商业品质/两机ACK单列。原R2三计划六任务的真实worker/人工验收是10-26来源回执；研究网页/Python执行器未配置时503保原ID/草稿，原Run/Meter/CAS及正式审核用途隔离保持。见实施与固定交接。",
       "requirementIds": [
         "R-1025-03"
       ],

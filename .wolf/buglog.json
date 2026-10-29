@@ -2,147 +2,457 @@
   "version": 1,
   "bugs": [
     {
-      "id": "integration-buglog-buffer-and-shell-continuation-20261028",
-      "timestamp": "2026-10-28T09:20:00.000Z",
-      "error_message": "An unpushed local CLI merge included JSON conflict markers after execFileSync git show exceeded its default buffer and the shell continued to git add/commit.",
-      "file": ".wolf/buglog.json; local merge helper",
-      "root_cause": "The resolver used Node's default one MiB maxBuffer for an expanded buglog and the sequence did not stop on the nonzero native command.",
-      "fix": "Preserve all original Git stages; reconstruct the earlier merge from its two valid parents and merge-base, then merge R07 by stable IDs with explicit simultaneous-edit rejection. Use32MiB and separate dependent commands. Both merges have zero simultaneous ID conflicts;1488 records retained before this entry. Rebuild generated projections, parse JSON, reject markers and validate plan before commit/push. No shared source or deployed artifact used the broken local merge.",
+      "id": "capsule-short-line-skills-restore-20261028",
+      "timestamp": "2026-10-28T07:45:00.000Z",
+      "error_message": "用户说智能体描述太杂，要一句话，并把技能页还原成昨天的样子",
+      "file": "web/components/developer-agent-directory.tsx",
+      "root_cause": "卡片把岗位目录里的输入、输出和交接整段写了出来。技能页同一天被改成矮胶囊，标签挤到名字那一行。",
+      "fix": "卡片改成一句岗位说明，完整职责留在详情页。技能页卡片和分类栏回到 10-27 已提交的样子。工具和插件的名字同行标签保持。",
       "tags": [
-        "R-1026-02",
-        "integration",
+        "R-1028-04",
+        "capsule",
+        "skills"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:45:00.000Z"
+    },
+    {
+      "id": "capsule-tags-title-row-20261028",
+      "timestamp": "2026-10-28T07:31:00.000Z",
+      "error_message": "用户说标签还是放胶囊里面，和胶囊名字同一行，放右上角",
+      "file": "web/components/developer-agent-directory.tsx",
+      "root_cause": "上一版把用途标签移到卡片边框下面，和名字分成了两截。",
+      "fix": "标签回到胶囊里，和名字同一行靠右。详情平时不占位置，划过或键盘焦点进入才出现在这一行最右。技能的使用和收藏仍在最右，标签排在它们左边。",
+      "tags": [
+        "R-1028-04",
+        "capsule",
+        "tags"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:31:00.000Z"
+    },
+    {
+      "id": "script-setter-tags-20261028",
+      "timestamp": "2026-10-28T04:11:00.000Z",
+      "error_message": "设定器的六项写着自动，不能多选",
+      "file": "web/components/canvas/script-setter.tsx",
+      "root_cause": "目标受众、角色、时代、看点、画风和结构只是展示，没有选项含义，也没有写进确认时的说明。",
+      "fix": "六项改成有上限的标签。确认时把含义写进原来的文字说明。集数只记篇幅，这一次仍只写一场分镜。",
+      "tags": [
+        "R-1028-01",
+        "canvas",
+        "script"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T04:11:00.000Z"
+    },
+    {
+      "id": "capsule-tags-outside-20261028",
+      "timestamp": "2026-10-28T04:12:00.000Z",
+      "error_message": "用户说详情两个字要鼠标划到卡片上才显示，标签不要在卡片里面，要在卡片外面",
+      "file": "web/components/developer-agent-directory.tsx",
+      "root_cause": "上一版把用途标签用绝对定位钉在胶囊内部底边，并为这一行留了 36 像素底内边距。详情胶囊一直画在右上角。",
+      "fix": "标签改成卡片下沿外面的同级元素，左对齐，六色保留。详情默认透明，指针停在卡片上或键盘焦点进入才显示。工具接入状态留在卡内。技能的使用和收藏一直显示。",
+      "tags": [
+        "R-1028-04",
+        "capsule",
+        "hover"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T04:12:00.000Z"
+    },
+    {
+      "id": "capsule-tags-20261028",
+      "timestamp": "2026-10-28T03:44:00.000Z",
+      "error_message": "用户说胶囊要优化，标签放左下角，高度合理，底下不要留太多空白，标签要多种颜色，技能页和其他页面一起改，分类间隔不要太大，顶栏要有设计感",
+      "file": "web/components/resource-tags.tsx",
+      "root_cause": "胶囊被最小高度撑到 132 像素，标签跟在说明后面，底下是空的。标签全是同一种灰。顶栏分类被拉得很开。",
+      "fix": "标签钉在胶囊左下角，高度贴住内容。用途标签按文字分成六色。技能、工具、插件和智能体一起改。顶栏收成一条分段轨，当前项用薄荷底。",
+      "tags": [
+        "R-1028-04",
+        "capsule",
+        "topbar"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:44:00.000Z"
+    },
+    {
+      "id": "developer-center-detail-20261028",
+      "timestamp": "2026-10-28T03:27:00.000Z",
+      "error_message": "用户说还没学到精髓，顶部要放类型选择，主内容不要挤在一边，角色和智能体要点进去才有详情页",
+      "file": "web/components/developer-agent-directory.tsx",
+      "root_cause": "顶栏只有一个 124 像素下拉，其余是空的。智能体详情是目录里的一块窄文，点卡片只改本地状态，地址不会留下这个角色。",
+      "fix": "六个类型在顶栏均分宽度。胶囊卡铺满主区域，点角色进入 #developer/agents/岗位，详情按技能详情字号分角色和智能体两栏。",
+      "tags": [
+        "R-1028-03",
+        "developer-center",
+        "detail"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:27:00.000Z"
+    },
+    {
+      "id": "script-setter-photo-20261028",
+      "timestamp": "2026-10-28T03:23:00.000Z",
+      "error_message": "用户说剧本设定器还是不够像",
+      "file": "web/components/canvas/script-setter-art.tsx",
+      "root_cause": "上一版用色块和简笔画面填圆形和卡片，和参考图里的摄影人像差得远。",
+      "fix": "七类各自换上摄影剧照。大圆、左侧卡片右侧和关键词小圆都裁同一张剧照。默认仍是古装国风。",
+      "tags": [
+        "R-1028-01",
+        "canvas",
+        "script"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:23:00.000Z"
+    },
+    {
+      "id": "developer-center-home-hero-20261028",
+      "timestamp": "2026-10-28T03:01:00.000Z",
+      "error_message": "用户要求好好看创作资源页面怎么设计的",
+      "file": "web/components/developer-center.tsx",
+      "root_cause": "上一版按首页做了大标题、一句说明和文字下划线。创作资源不是这样：顶栏一个安静下拉，正文直接是三列胶囊卡。",
+      "fix": "开发者工具改到顶栏下拉。智能体目录改成和技能卡同一套三列胶囊，点开才看岗位全文。",
+      "tags": [
+        "R-1028-03",
+        "developer-center",
+        "creation-resources"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:01:00.000Z"
+    },
+    {
+      "id": "developer-center-skin-20261028",
+      "timestamp": "2026-10-28T02:47:00.000Z",
+      "error_message": "开发者中心改完后用户说完全不行",
+      "file": "web/components/developer-center.css",
+      "root_cause": "只在原来的管理后台结构上覆盖颜色。各页仍有自己的标题、侧栏、三栏表和浅色卡片，和首页的一个标题加正文不一样。",
+      "fix": "外壳改成首页结构：当前工具一个标题、一句说明、文字切换。智能体先展示岗位职责，创作团队改为单栏，浅色紫面板从样式源里去掉。",
+      "tags": [
+        "R-1028-03",
+        "developer-center",
+        "layout"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T02:47:00.000Z"
+    },
+    {
+      "id": "script-setter-gap-20261028",
+      "timestamp": "2026-10-28T03:02:00.000Z",
+      "error_message": "剧本设定器和参考图差别太大",
+      "file": "web/components/canvas/script-setter.tsx",
+      "root_cause": "上一版把类型收成色块和文字圆，没有参考图里的预设卡、小圆头像、大圆画面、六枚设定和右下确认。",
+      "fix": "改成左右两张深色面板。左边七类卡片带画面，中间关键词配圆头像，大圆随类型换画面，圆上是融合题材。下面六项设定，左下开关，右下取消和确认。默认古装国风。",
+      "tags": [
+        "R-1028-01",
+        "canvas",
+        "script"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:02:00.000Z"
+    },
+    {
+      "id": "script-setter-layout-20261028",
+      "timestamp": "2026-10-28T02:49:00.000Z",
+      "error_message": "剧本生成的类型选择排版很挤，没有照着剧本设定器那张图",
+      "file": "web/components/canvas/script-setter.tsx",
+      "root_cause": "类型被收成脚本卡上的一排小标签，卡片本身又盖住旁边的节点。参考图是左右分栏的大设定面板。",
+      "fix": "空脚本改为打开剧本设定器。左边七类，中间关键词和圆形主区，下面四项设定，取消和确认。没选类型不能确认。不写爆款排行，不放参考图人像。",
+      "tags": [
+        "R-1028-01",
+        "canvas",
+        "script"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T02:49:00.000Z"
+    },
+    {
+      "id": "script-generator-type-20261028",
+      "timestamp": "2026-10-28T02:11:00.000Z",
+      "error_message": "剧本生成不能选类型，空脚本卡和输入条叠在一起",
+      "file": "web/components/canvas/node-prompt.tsx",
+      "root_cause": "空脚本只给一块「写下要生成的分镜脚本」，面板按高输入框贴在节点下，会盖住旁边的卡。类型分类只在剧本编辑器里。",
+      "fix": "选中空脚本后先选现有七类之一，再选最多三个关键词。补充收成一行。没选类型不能发送。脚本卡不再用大图标把三条尝试挤出画面。",
+      "tags": [
+        "R-1028-01",
+        "canvas",
+        "script"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T02:11:00.000Z"
+    },
+    {
+      "id": "duplicate-shell-help-20261027",
+      "timestamp": "2026-10-27T10:20:00.000Z",
+      "error_message": "首页、项目和灵感广场同时有侧栏「帮助」和顶栏「帮助」。",
+      "file": "web/app/page.tsx",
+      "root_cause": "外壳顶栏为 home/projects/explore 又放了一个 FunctionHelp，和侧栏 openCurrentHelp 打开同一篇当前说明。",
+      "fix": "去掉这三页顶栏的 FunctionHelp。侧栏「帮助」保留。各功能页对准具体操作的帮助按钮保留。",
+      "tags": [
+        "R-1027-10",
+        "help",
+        "ui",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T10:20:00.000Z"
+    },
+    {
+      "id": "home-local-draft-notice-20261028",
+      "timestamp": "2026-10-28T09:11:00.000Z",
+      "error_message": "创作空间首页显示「草稿已保存在本机 · 同一浏览器重新打开可继续」和「另有 1 份窗口草稿，均已保留」。",
+      "file": "web/app/page.tsx",
+      "root_cause": "首页在没有保存失败时也挂上了本机草稿状态，另一份窗口草稿会再展开一行。",
+      "fix": "创作空间首页只在保存失败时显示草稿状态。草稿仍写入本机。新建对话框里的状态保留。",
+      "tags": [
+        "R-1028-07",
+        "draft",
+        "ui",
+        "2026-10-28"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:11:00.000Z"
+    },
+    {
+      "id": "r1028-08-generated-merge-projection",
+      "timestamp": "2026-10-28T10:44:00.872Z",
+      "error_message": "Feature generator could not parse a snapshot containing unresolved Git conflict markers",
+      "file": "docs/design/feature-progress/snapshot.json",
+      "root_cause": "Generated outputs conflicted during current main integration and were parsed before regeneration.",
+      "fix": "Preserved both source ledgers/bug records and upstream plan tasks, restored incoming generated snapshot only as generator input, regenerated all projections and verified.",
+      "tags": [
+        "R-1028-08",
+        "validation",
+        "original-failure-retained"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:44:00.872Z"
+    },
+    {
+      "id": "r1028-08-private-compatibility-build-fixture",
+      "timestamp": "2026-10-28T10:44:00.872Z",
+      "error_message": "Sparse private source archive could not resolve workspace Zod or external test fixtures; prompt assertion ran before server readback",
+      "file": "private member-agent-release compatibility fixture",
+      "root_cause": "Archived source has no root test inputs or workspace node_modules; server prompt initially uses catalog before current config arrives.",
+      "fix": "Pinned current Zod4 alias, explicit application-only type program separate from full canonical types/tests, awaited original prompt marker; build and GET-only actual history smoke passed.",
+      "tags": [
+        "R-1028-08",
+        "validation",
+        "original-failure-retained"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:44:00.872Z"
+    },
+    {
+      "id": "r1028-08-owned-pg-regression-fixture",
+      "timestamp": "2026-10-28T10:44:00.872Z",
+      "error_message": "Own PG schema concurrency exceeded lock capacity; new source assertion and image receipt assertions differed from intended persisted state",
+      "file": "backend/internal/harness/member_conversations_test.go; backend/internal/harness/member_children_test.go",
+      "root_cause": "Parallel isolated full migrations exhausted default PG max_locks; stale-source correctly blocked rather than requires_input; images retained a durable spool while DB stayed dispatching.",
+      "fix": "Only owned PG raised max_locks to512 and was serially rerun; exact blocked/spool/one-dispatch assertions passed, with independent original Sink positive control.",
+      "tags": [
+        "R-1028-08",
+        "validation",
+        "original-failure-retained"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:44:00.872Z"
+    },
+    {
+      "id": "r1028-08-member-image-final-authority",
+      "timestamp": "2026-10-28T10:05:00Z",
+      "error_message": "Image child final publication could omit the parent member authority check",
+      "file": "backend/internal/harness/activities.go",
+      "root_cause": "Image children carry PersonalImageProposalID rather than PersonalAgent, so a parent-only guard branch missed the response publication path.",
+      "fix": "Resolve the persisted original parent and recheck developer/member configuration for child dispatch and final publication; keep original Run and usage recovery.",
+      "tags": [
+        "R-1028-08",
+        "member-agent",
+        "revocation",
+        "child-run"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:05:00Z"
+    },
+    {
+      "id": "r1028-08-member-sandbox-parent-authority",
+      "timestamp": "2026-10-28T10:05:00Z",
+      "error_message": "Queued member sandbox inspection could start or publish after role disable",
+      "file": "backend/internal/harness/sandbox_activities.go",
+      "root_cause": "Sandbox child checked project/assets but did not inherit the persisted member parent developer/configuration scope.",
+      "fix": "Validate the exact original parent and actor/workspace/project/branch before a fresh Start and report publication, retaining original daemon Get recovery.",
+      "tags": [
+        "R-1028-08",
+        "sandbox",
+        "revocation",
+        "child-run"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:05:00Z"
+    },
+    {
+      "id": "r1028-08-member-studio-integration-layout",
+      "timestamp": "2026-10-28T10:05:00Z",
+      "error_message": "Initial Studio typecheck used ProjectRow.title; desktop screenshot kept old dropdown and prompt below fold",
+      "file": "web/components/agent-studio.tsx; web/components/creative-team-center.tsx; web/app/page.tsx",
+      "root_cause": "Project DTO exposes name; exporting DeveloperTypeNav did not wire it into the outer shell; repeated identity fields preceded the prompt.",
+      "fix": "Use ProjectRow.name, connect the six equal-width type buttons in the real shell, prioritize the prompt and fold editable member details below it; verify normal App screenshots.",
+      "tags": [
+        "R-1028-08",
+        "frontend",
+        "typecheck",
+        "visual-review"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:05:00Z"
+    },
+    {
+      "id": "r1028-08-member-browser-fixture-contract",
+      "timestamp": "2026-10-28T10:05:00Z",
+      "error_message": "Browser fixture initially started Vite from e2e cwd and rejected the legitimate documents limit query",
+      "file": "e2e/member-agent.config.ts; e2e/member-agent.spec.ts",
+      "root_cause": "Playwright webServer cwd defaults to the config directory; document reads explicitly request limit=20 or 50; early build predated the disabled send UI.",
+      "fix": "Set explicit repository cwd and absolute report output, use real Go catalog DTO, permit only exact known query keys/limits, rebuild current source, preserve the old-service zero-POST assertion.",
+      "tags": [
+        "R-1028-08",
+        "fixture",
+        "strict-offline",
+        "browser"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:05:00Z"
+    },
+    {
+      "id": "r1028-08-personal-query-contract-count",
+      "timestamp": "2026-10-28T10:05:00Z",
+      "error_message": "Existing personal OpenAPI query assertion expected three fields after personaId was added",
+      "file": "backend/internal/httpapi/runtime_personal_openapi_test.go",
+      "root_cause": "The new explicit member list filter legitimately expands the exact query contract from three to four fields.",
+      "fix": "Assert the precise fourth persona filter and all 36 registered values while keeping existing strict query checks.",
+      "tags": [
+        "R-1028-08",
+        "openapi",
+        "contract"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:05:00Z"
+    },
+    {
+      "id": "r39-json-local-block-indent-20261028",
+      "timestamp": "2026-10-28",
+      "error_message": "AssertionError: inputs; D-BASE-143 source anchor changed",
+      "file": "docs/design/feature-details-foundation.json",
+      "root_cause": "Helper assumed four-space nested field indentation and failed before writing the contract, after source documentation had advanced.",
+      "fix": "Parse the exact target object with JSONDecoder.raw_decode, replace only that object with its observed indentation, then rebuild and recheck projections. Correct handoff-relative asset links to ../design/assets and stage new files before Git-index link checks. A follow-up diff check caught an extra EOF blank line; normalize appended handoff text to one final newline.",
+      "tags": [
+        "R-1020-39",
+        "docs",
+        "helper"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28"
+    },
+    {
+      "id": "contact-deadline-before-cancellation-callback-20261028",
+      "timestamp": "2026-10-28T07:28:59.415Z",
+      "error_message": "I backend contactdelivery test reached the dial callback again after the SMTP socket deadline; mandatoryPG33 had passed.",
+      "file": "backend/internal/contactdelivery/service.go; service_test.go",
+      "root_cause": "Socket deadlines can elapse before the context cancellation timer callback changes Err; Send only consulted Err. A derived earlier-deadline context can retain that interval.",
+      "fix": "Check actual deadline and Err at entry and before dispatch; deterministic email/phone deadline-with-nil-Err tests fail before and pass after. Existing cancellation test unchanged; full contact package and both critical cases100 times pass. Retain unknown after dispatch and all TLS/default-off/one-attempt boundaries.",
+      "tags": [
+        "R-1026-08",
+        "contactdelivery",
+        "deadline",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:28:59.415Z"
+    },
+    {
+      "id": "script-setter-delivery-record-checkpoint-20261028",
+      "timestamp": "2026-10-28T07:12:33.871Z",
+      "error_message": "Incoming design task declared delivery27e before that historical tree contained its newly added task record.",
+      "file": "docs/development/plan.json",
+      "root_cause": "The design task was added only by later receiptbe4e; its declared source333 was real but the earlier delivery tree could not prove the task record.",
+      "fix": "Keep original source333, task owner and design-only scope; bind delivery to actual masterf932 which includes source and matching task record. Preserve both parallel histories; do not weaken hasTaskRecordAtCommit.",
+      "tags": [
+        "R-1028-01",
+        "delivery",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:12:33.871Z"
+    },
+    {
+      "id": "r08-delivery-pointer-precedes-source-record-20261028",
+      "timestamp": "2026-10-28T07:06:42.124Z",
+      "error_message": "G watch correctly rejected delivery-missing-task-record for R08 at9c49.",
+      "file": "docs/development/plan.json",
+      "root_cause": "Root set sourceCommit and deliveryCommit to the same checkpoint, whose historical task still recorded the previous source; structural validation alone cannot prove that historical delivery record.",
+      "fix": "Keep source9c49; point delivery to actual descendant48f that contains the new task record. Full observed-ref plan check must pass before new push, preserving the original guard and G failure. No product, scope or receiver ACK changes.",
+      "tags": [
+        "R-1026-08",
+        "delivery",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:06:42.124Z"
+    },
+    {
+      "id": "r08-lifecycle-inert-control-fixture-20261028",
+      "timestamp": "2026-10-28T07:01:44.407Z",
+      "error_message": "First lifecycle fixture draft could not find its background identity control through an accessible-role locator while a real modal was open.",
+      "file": "e2e/account-access-lifecycle.spec.ts",
+      "root_cause": "Radix correctly makes the background inert; the fixture control was intentionally outside the real modal.",
+      "fix": "Invoke that fixture button original DOM handler, preserving real modal behavior. Preserve draft failures separately; final fixed F source yields4 actual retired-callback failures and2 passing controls, current source6/6. No product/timeout relaxation.",
+      "tags": [
+        "R-1026-08",
+        "fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:01:44.407Z"
+    },
+    {
+      "id": "r08-generated-merge-read-buffer-20261028",
+      "timestamp": "2026-10-28T07:01:44.407Z",
+      "error_message": "Owned merge resolver exceeded Node default child-process buffer reading the generated HTML; premature generator checks still saw conflict markers.",
+      "file": ".local/user-management-followup/resolve-8517.mjs",
+      "root_cause": "Generated projection exceeds1MiB default maxBuffer; later dependent shell commands were not gated on resolver success.",
+      "fix": "Bound the fixed-path Git read at16MiB, rerun the idempotent resolution and invoke each dependent regeneration/check only after preceding success. No source/remote/shared tree mutation from failed read.",
+      "tags": [
+        "R-1026-08",
         "tooling"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-28T09:20:00.000Z"
+      "last_seen": "2026-10-28T07:01:44.407Z"
     },
     {
-      "id": "writing-bridge-candidate-get-adopt-proof-divergence-20261028",
-      "timestamp": "2026-10-28T09:12:00.000Z",
-      "error_message": "The real ordinary six-stage App completed all six candidates, but GET projected the native independently reviewed candidate ineligible because its original native finding set was empty.",
-      "file": "backend/internal/harness/drama_agents_candidates_http.go; backend/internal/data/drama_candidate_review.go",
-      "root_cause": "GET required len(findingIDs)>0 while the canonical adopter already supports the strictly verified first-generation reviewed-writing-plan implementation without invented native findings.",
-      "fix": "Fixed in6d615: GET reuses the canonical adopter full source/read/review/patch proof in an RW transaction taking original row locks without command reservation or business writes. Fixed knowledge-ref refusals alone preserve the existing ineligible projection; authorization, SQL and transport errors propagate. Final PG2top12sub including6 authority faults passed79.747s with0skip/fail;20 classification controls passed. The same six-success browser schema then committed exactly1adoption/1script.save, recovered its original ID after a lost ACK, and passed a59.6s GET-only reopen with no extra Run or provider request.",
+      "id": "r08-retired-dialog-closes-successor-20261027",
+      "timestamp": "2026-10-28T03:49:46.364Z",
+      "error_message": "A captured retired root/saved-close callback can close the successor account window and discard its one-time content.",
+      "file": "web/components/account-access.tsx",
+      "root_cause": "Scope identity alone did not distinguish each open lifetime; old callback could still invoke the parent close handler.",
+      "fix": "Separate every open frame and primitive lifetime, reject retired closes and preserve current pending close. Two actual component red paths become green; frozen F ordinary App12 repeats passed, so this is not proof of the single Linux failure cause.",
       "tags": [
-        "R-1026-02",
-        "real-app",
-        "canonical-proof",
-        "get"
+        "R-1026-08",
+        "lifecycle"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-28T09:12:00.000Z"
+      "last_seen": "2026-10-28T03:49:46.364Z"
     },
     {
-      "id": "acceptance-candidate-reader-fixture-status-20261028",
-      "timestamp": "2026-10-28T09:10:00.000Z",
-      "error_message": "A new PG negative test tried to inject read status denied and was rejected by CHECK23514 before its intended assertion.",
-      "file": "backend/internal/harness/drama_writing_plan_bridge_pg_test.go",
-      "root_cause": "The fixture used a status outside the real pending/succeeded/failed contract; this was a test construction error, not a production candidate proof bypass.",
-      "fix": "Use the real failed status with a nonempty error, then restore succeeded/null; preserve the table CHECK and original red log. Rerun qualification separately.",
+      "id": "r08-ci-cumulative-httpapi-budget-20261027",
+      "timestamp": "2026-10-28T03:49:46.364Z",
+      "error_message": "F completed32 of33 mandatory PG top-level tests before httpapi hit its unchanged3m package timeout.",
+      "file": ".github/workflows/code-quality.yml",
+      "root_cause": "Real expiry test began149.619s into a cumulative HTTP package run; one subcase passed, the next was interrupted by the package deadline without an assertion failure.",
+      "fix": "Keep3m per invocation and all33 required receipts with zero skips; execute expiry alone and append JSON to the existing final verifier. Preserve F failure and require exact new-head full CI.",
       "tags": [
-        "R-1026-02",
-        "fixture",
-        "pg-check"
+        "R-1026-08",
+        "CI"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-28T09:10:00.000Z"
-    },
-    {
-      "id": "writing-bridge-review-inherited-pin-budget-20261028",
-      "timestamp": "2026-10-28T08:38:49.000Z",
-      "error_message": "The sixth real ordinary UI script.recheck prepare returned a valid HTTP200 snapshot with three steps, but the client classified it unknown and did not show confirmation.",
-      "file": "web/lib/orafo/drama-production.ts",
-      "root_cause": "An independent native review correctly inherits the writing-plan provenance pin. The client treated every nonempty pin as an episode.revise bridge, incorrectly expecting six steps and, after admission, two reviewed_writing_plan_v1 handoffs instead of its original candidate_for_review. This provenance marker never grants another task's budget or tool lane.",
-      "fix": "Qualify the six-step budget, prepared policy comparison and dual-plan handoff selection by episode.revise. Preserve inherited raw pin and safe three-ID journal metadata, existing session guards and native review/adoption requirements. Real snapshot DTO and role cases passed116 tests; the original prepare was recovered through production default session guards and a real ordinary GET only, with no new Run/generation/provider/adoption/save. Final fresh six-stage actual-App validation is separate.",
-      "tags": [
-        "R-1026-02",
-        "real-app",
-        "provenance",
-        "budget",
-        "original-id"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T08:38:49.000Z"
-    },
-    {
-      "id": "writing-bridge-browser-native-optional-proposal-null-20261028",
-      "timestamp": "2026-10-28T07:54:00.000Z",
-      "error_message": "The first same-schema native tail read all three real sources, then exhausted its six steps after native submit argument rejection.",
-      "file": "backend/internal/httpapi/drama_writing_plan_bridge_browser_pg_test.go",
-      "root_cause": "The positive loopback supplier sent replacesProposalId:null for every submit. Professional tools allow null, while native patch/review tools permit an omitted optional string but reject null. The production schema gate correctly rejected the fixture payload before proposal persistence. The in-process fixture exited on blocked outcome without emulating Temporal's later state transition, leaving that old Run running in its retained schema.",
-      "fix": "Omit the empty optional key only for native fixture submits and validate every positive fixture tool argument through the existing actual operation schema before emitting a reply. Keep Runtime gates and six-step cap unchanged, retain the old four successes and failed native outcome/rows without redispatch, and start a separately identified fresh ordinary full-App chain. Do not describe the failed in-process outcome as a proven Temporal terminal transition.",
-      "tags": [
-        "R-1026-02",
-        "browser-fixture",
-        "native-schema",
-        "evidence"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:54:00.000Z"
-    },
-    {
-      "id": "drama-coordinator-single-call-limit-applied-to-aggregate-20261028",
-      "timestamp": "2026-10-28T07:38:05.000Z",
-      "error_message": "After four actual App professional generations at 4096 output tokens per call, the same plan rejected native episode.revise admission with DRAMA_PLAN_LIMIT even though the approved call allocation was within32.",
-      "file": "backend/internal/harness/drama_agents_admission.go",
-      "root_cause": "The non-executing drama parent sums the per-call ceilings of explicitly admitted generations, including replaced generations. It incorrectly validated this aggregate through Budget.Validate, whose16384 limit belongs to a single provider call. Old HTTP/PG fixtures used1024 per generation and did not reach the defect; mocked App replies did not execute this parent admission.",
-      "fix": "Use a dedicated drama coordination allocation validator only at existing-plan admission. Keep the original scalar bounds, zero media, total32 steps and bounded aggregate of approved steps times16384; retain Budget.Validate, child eight-step admission and exact per-item approvals. Real PG red then3top10sub green proved fifth/sixth admissions, unchanged four original Runs, idempotent same-command replay, original-child dispatch through pause/resume/Reconcile and rejection past32. Full actual App recovery and fresh six-stage validation are tracked separately.",
-      "tags": [
-        "R-1026-02",
-        "real-app",
-        "budget",
-        "original-identity"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:38:05.000Z"
-    },
-    {
-      "id": "writing-bridge-report-selector-mobile-intrinsic-width-20261028",
-      "timestamp": "2026-10-28T07:30:19.000Z",
-      "error_message": "The real ordinary App/API/PG professional review report overflowed its content region at 390 and 320 pixels after the fourth professional generation.",
-      "file": "web/components/canvas/drama-rework-panel.css",
-      "root_cause": "A long real review summary gave the native select an intrinsic width of 517 pixels. The dialog fit the viewport, but its body scrolled to 533 pixels while its available widths were 388 and 318.",
-      "fix": "Constrain only the professional action select with width:100%, min-width:0 and max-width:100%. Preserve complete reports and the original plan/Run identities. Rebuilt actual-source candidate passed body scroll/client width equality at 1440, 390 and 320; screenshots and original geometry red are retained. Native adoption remained blocked by a separate parent allocation bug, so this layout result is not a whole-chain pass.",
-      "tags": [
-        "R-1026-02",
-        "real-app",
-        "responsive",
-        "evidence"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:30:19.000Z"
-    },
-    {
-      "id": "writing-bridge-browser-supplier-contract-digest-20261028",
-      "timestamp": "2026-10-28T07:06:00.000Z",
-      "error_message": "The first real App/API/PG writing-bridge flow admitted its professional writer, but the isolated supplier rejected the first request with HTTP400 and the fixture exited.",
-      "file": "backend/internal/httpapi/drama_writing_plan_bridge_browser_pg_test.go",
-      "root_cause": "The supplier parser assigned the task type but discarded inputDigest into the blank identifier, so its actual immutable-binding guard always rejected the request. Initial instrumentation counted only successful replies and retained only a sanitized error; the generic testAPI helper correctly dropped its own old schema, limiting the old failed run evidence to logs and frontend IDs.",
-      "fix": "Assign the actual task contract digest, count supplier POSTs on arrival including failures, capture exact local supplier rejection reasons and original Runtime rows, and use a new fixture-only explicitly owned database/schema helper that retains this fixture's schemas after exit. Preserve old red evidence; leave generic testAPI cleanup and all real role/tool/schema/adoption gates unchanged, then retest a new schema rather than relabeling old IDs as recovered.",
-      "tags": [
-        "R-1026-02",
-        "browser-fixture",
-        "supplier",
-        "evidence"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:06:00.000Z"
-    },
-    {
-      "id": "writing-bridge-browser-fixture-password-byte-cap-20261028",
-      "timestamp": "2026-10-28T06:56:32.654Z",
-      "error_message": "The first opt-in real HTTP writing-bridge browser fixture failed at auth/setup: password requires 10-72 bytes.",
-      "file": "backend/internal/httpapi/drama_writing_plan_bridge_browser_pg_test.go",
-      "root_cause": "The fixture concatenated two 36-byte UUIDs with a separator, producing 73 bytes and violating the existing password limit before any account or model work was admitted.",
-      "fix": "Generate a 61-byte synthetic fixture password, retain the failed run1 JSONL, and restart the isolated schema through the unchanged actual authentication API. No product password rule was relaxed. A separate ready-only run2 was deliberately stopped with zero Runs/attempts/provider calls before reconfiguring a new evidence directory to match the proposed strict context budget; that incomplete run is not acceptance.",
-      "tags": [
-        "R-1026-02",
-        "browser-fixture",
-        "authentication",
-        "evidence"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T06:56:32.654Z"
+      "last_seen": "2026-10-28T03:49:46.364Z"
     },
     {
       "id": "r07-reachable-xnet-html-GO-2026-6860",
@@ -22779,77 +23089,6 @@
       "last_seen": "2026-10-27T05:50:35.290Z"
     },
     {
-      "id": "r08-delivery-pointer-precedes-source-record-20261028",
-      "timestamp": "2026-10-28T07:06:42.124Z",
-      "error_message": "G watch correctly rejected delivery-missing-task-record for R08 at9c49.",
-      "file": "docs/development/plan.json",
-      "root_cause": "Root set sourceCommit and deliveryCommit to the same checkpoint, whose historical task still recorded the previous source; structural validation alone cannot prove that historical delivery record.",
-      "fix": "Keep source9c49; point delivery to actual descendant48f that contains the new task record. Full observed-ref plan check must pass before new push, preserving the original guard and G failure. No product, scope or receiver ACK changes.",
-      "tags": [
-        "R-1026-08",
-        "delivery",
-        "CI"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:06:42.124Z"
-    },
-    {
-      "id": "r08-lifecycle-inert-control-fixture-20261028",
-      "timestamp": "2026-10-28T07:01:44.407Z",
-      "error_message": "First lifecycle fixture draft could not find its background identity control through an accessible-role locator while a real modal was open.",
-      "file": "e2e/account-access-lifecycle.spec.ts",
-      "root_cause": "Radix correctly makes the background inert; the fixture control was intentionally outside the real modal.",
-      "fix": "Invoke that fixture button original DOM handler, preserving real modal behavior. Preserve draft failures separately; final fixed F source yields4 actual retired-callback failures and2 passing controls, current source6/6. No product/timeout relaxation.",
-      "tags": [
-        "R-1026-08",
-        "fixture"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:01:44.407Z"
-    },
-    {
-      "id": "r08-generated-merge-read-buffer-20261028",
-      "timestamp": "2026-10-28T07:01:44.407Z",
-      "error_message": "Owned merge resolver exceeded Node default child-process buffer reading the generated HTML; premature generator checks still saw conflict markers.",
-      "file": ".local/user-management-followup/resolve-8517.mjs",
-      "root_cause": "Generated projection exceeds1MiB default maxBuffer; later dependent shell commands were not gated on resolver success.",
-      "fix": "Bound the fixed-path Git read at16MiB, rerun the idempotent resolution and invoke each dependent regeneration/check only after preceding success. No source/remote/shared tree mutation from failed read.",
-      "tags": [
-        "R-1026-08",
-        "tooling"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:01:44.407Z"
-    },
-    {
-      "id": "r08-retired-dialog-closes-successor-20261027",
-      "timestamp": "2026-10-28T03:49:46.364Z",
-      "error_message": "A captured retired root/saved-close callback can close the successor account window and discard its one-time content.",
-      "file": "web/components/account-access.tsx",
-      "root_cause": "Scope identity alone did not distinguish each open lifetime; old callback could still invoke the parent close handler.",
-      "fix": "Separate every open frame and primitive lifetime, reject retired closes and preserve current pending close. Two actual component red paths become green; frozen F ordinary App12 repeats passed, so this is not proof of the single Linux failure cause.",
-      "tags": [
-        "R-1026-08",
-        "lifecycle"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T03:49:46.364Z"
-    },
-    {
-      "id": "r08-ci-cumulative-httpapi-budget-20261027",
-      "timestamp": "2026-10-28T03:49:46.364Z",
-      "error_message": "F completed32 of33 mandatory PG top-level tests before httpapi hit its unchanged3m package timeout.",
-      "file": ".github/workflows/code-quality.yml",
-      "root_cause": "Real expiry test began149.619s into a cumulative HTTP package run; one subcase passed, the next was interrupted by the package deadline without an assertion failure.",
-      "fix": "Keep3m per invocation and all33 required receipts with zero skips; execute expiry alone and append JSON to the existing final verifier. Preserve F failure and require exact new-head full CI.",
-      "tags": [
-        "R-1026-08",
-        "CI"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T03:49:46.364Z"
-    },
-    {
       "id": "home-unity-theme-distance-feedback-20261027",
       "error_message": "The user found the six independently colored pages too far from the homepage and insufficiently unified.",
       "file": "nine canonical page CSS files and eight compatibility CSS files",
@@ -22957,149 +23196,6 @@
       "last_seen": "2026-10-28T15:07:41+08:00"
     },
     {
-      "id": "contact-deadline-before-cancellation-callback-20261028",
-      "timestamp": "2026-10-28T07:28:59.415Z",
-      "error_message": "I backend contactdelivery test reached the dial callback again after the SMTP socket deadline; mandatoryPG33 had passed.",
-      "file": "backend/internal/contactdelivery/service.go; service_test.go",
-      "root_cause": "Socket deadlines can elapse before the context cancellation timer callback changes Err; Send only consulted Err. A derived earlier-deadline context can retain that interval.",
-      "fix": "Check actual deadline and Err at entry and before dispatch; deterministic email/phone deadline-with-nil-Err tests fail before and pass after. Existing cancellation test unchanged; full contact package and both critical cases100 times pass. Retain unknown after dispatch and all TLS/default-off/one-attempt boundaries.",
-      "tags": [
-        "R-1026-08",
-        "contactdelivery",
-        "deadline",
-        "CI"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:28:59.415Z"
-    },
-    {
-      "id": "script-setter-delivery-record-checkpoint-20261028",
-      "timestamp": "2026-10-28T07:12:33.871Z",
-      "error_message": "Incoming design task declared delivery27e before that historical tree contained its newly added task record.",
-      "file": "docs/development/plan.json",
-      "root_cause": "The design task was added only by later receiptbe4e; its declared source333 was real but the earlier delivery tree could not prove the task record.",
-      "fix": "Keep original source333, task owner and design-only scope; bind delivery to actual masterf932 which includes source and matching task record. Preserve both parallel histories; do not weaken hasTaskRecordAtCommit.",
-      "tags": [
-        "R-1028-01",
-        "delivery",
-        "CI"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:12:33.871Z"
-    },
-    {
-      "id": "cli-windows-native-long-path-namespace-20261028",
-      "timestamp": "2026-10-28T07:51:33.162Z",
-      "error_message": "Frozen eec Windows CLI regression at a long task-private TEMP:389 total,356pass/29fail/4skip; intent journal native ACL probes failed before writing.",
-      "file": "packages/cli/src/intent-store.mjs; packages/cli/test/intent-store.test.mjs",
-      "root_cause": "Windows PowerShell .NET GetAttributes cannot address a292-character normal path. With the exact same protected object and no inherited PSModulePath,234 chars succeeded,292 failed with intent_permission_check_failed; diagnostic copy exposed GetAttributes path-not-found. Win32 extended namespace succeeded; AppContext switches did not.",
-      "fix": "Only import node:path.toNamespacedPath and apply it to ORAFO_INTENT_PRIVATE_PATH passed to the unchanged Windows ACL script. Node owner/link/inode/hardlink checks, all native ACL assertions and dispatch/recovery gates remain. New292-character original-request/single-dispatch and public-ACL no-repair/no-dispatch cases had real pre-fix red and now pass. Full391 original-long-TEMP Windows regression387pass/0fail/4 original skips. Package outside offline install preserves21 raw files plus exact npm hashbang-first-CR installation normalization for bin; tar preserves all22 source bytes.",
-      "tags": [
-        "R-1018-14",
-        "Windows",
-        "CLI",
-        "private-intent",
-        "long-path",
-        "2026-10-28"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:51:33.163Z"
-    },
-    {
-      "id": "cli-deploy-native-canvas-0-20261028",
-      "timestamp": "2026-10-28T08:10:39.853Z",
-      "error_message": "Configured Windows renderer rejected before execution because hardcoded /usr/local/bin/node is not an absolute Windows path.",
-      "file": "backend/internal/harness/product_visual_render_types.go",
-      "root_cause": "Linux-only executable selection was shared by API and worker.",
-      "fix": "Use the explicit bundle/runtime/node.exe on Windows through FixedNodeRenderer, retaining original Linux selection and profile validation. Windows and Linux original four Canvas gates each passed4/4 with no skips. Existing ProductVisual builtin v1/profile remains unchanged; qualification is not live activation.",
-      "tags": [
-        "R-1018-14",
-        "Canvas",
-        "Windows",
-        "renderer"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T08:10:39.853Z"
-    },
-    {
-      "id": "cli-deploy-native-canvas-1-20261028",
-      "timestamp": "2026-10-28T08:10:39.853Z",
-      "error_message": "Windows cancellation terminated only Node, not necessarily its detached browser descendants.",
-      "file": "backend/internal/artboard/process_other.go",
-      "root_cause": "No native child containment existed outside Linux.",
-      "fix": "Create a non-inheritable kill-on-close Windows JobObject, start primary thread suspended, assign before resume, bounded wait, context termination of the whole job. Real detached-descendant cancellation and abrupt-parent-death tests passed. Windows and Linux original four Canvas gates each passed4/4 with no skips. Existing ProductVisual builtin v1/profile remains unchanged; qualification is not live activation.",
-      "tags": [
-        "R-1018-14",
-        "Canvas",
-        "Windows",
-        "renderer"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T08:10:39.853Z"
-    },
-    {
-      "id": "cli-deploy-canvas-qualification-preparation-20261028",
-      "timestamp": "2026-10-28T08:10:39.853Z",
-      "error_message": "compiler-image-pull: Docker Hub exact Go1.26.10 digest pull returned EOF; owned-compiler-Dockerfile: FROM sha256:... was interpreted as an image repository instead of an existing local image ID; Windows extra-artboard runtime: TestArtboardActualNetworkProbe MODULE_NOT_FOUND; private-runner network-mode adapter: SyntaxError before any test spawn; JS replacement expanded literal dollar-apostrophe into a duplicated suffix",
-      "file": "owned Canvas compiler/test preparation",
-      "root_cause": "Actual compiler download, Docker image reference, missing formal probe and operator-script quoting prerequisites failed before or separately from the product assertions.",
-      "fix": "Official Go toolchain module v0.0.1-go1.26.10.linux-amd64 verified by Go module sum; new owned compiler image has separately recorded ID, not falsely identified as the unavailable official image. Preserved initial Dockerfile/log; used a unique owned tag with exact ID checked before and after build. Root copied the unchanged formal eec network-probe.mjs into owned bundle; exact failed test alone reran and passed. Original red retained. Preserved invalid bytes; used exact Python line replacement, removed duplicated tail, node --check before execution; final exact probe passed. No product source was involved. Original failure artifacts remain; only the missing network probe case was rerun, not represented as a complete fresh41-case suite.",
-      "tags": [
-        "R-1018-14",
-        "qualification",
-        "original-failures"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T08:10:39.853Z"
-    },
-    {
-      "id": "cli-deploy-windows-dependency-producer-20261028",
-      "timestamp": "2026-10-28T08:10:39.853Z",
-      "error_message": "The original dependency producer used Linux dpkg/ldd paths and could not qualify native Windows; first browser download mirror reset and first bundle copy omitted ignored fonts.",
-      "file": "backend/renderer/pin-windows-dependencies.mjs",
-      "root_cause": "Linux system dependency enumeration is not a Windows runtime manifest. Fonts are a pinned dependency-image resource rather than present in this clean source worktree.",
-      "fix": "Added explicit Windows producer with bundle-fixed Node24.16.0, Playwright1.63.0/Chromium153.0.8010.12, actual owned Node/browser loaded PE DLL enumeration, strict existing-manifest verification and minimal child environment. Actual290 browser files/96 loaded DLLs were pinned; formal create-profile and --profile passed. Same immutable manifest was reverified after narrowing child env. Official installer retry succeeded; fonts/probe copied from fixed image/sealed source with hashes. Builder revised more than twice before freeze; no original manifest was rewritten.",
-      "tags": [
-        "R-1018-14",
-        "Windows",
-        "dependency-producer"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T08:10:39.853Z"
-    },
-    {
-      "id": "cli-deploy-operator-preparation-errors-20261028",
-      "timestamp": "2026-10-28T08:10:39.853Z",
-      "error_message": "Private staging Set-Acl reported missing SeSecurityPrivilege; two atomic patch anchors did not exist; Windows rg path globs were not expanded; a guessed backend/internal/app file did not exist.",
-      "file": "private deployment preparation and operator navigation",
-      "root_cause": "Set-Acl requested unavailable security metadata, and operator assumptions about exact paths, patch anchors and shell glob expansion were wrong.",
-      "fix": "Independently read back the new root owner/protected exact3-SID DACL; only the new private tree was involved. Failed atomic patches wrote nothing. Used actual file discovery, exact anchors, and directory plus rg -g filters. Kept new staging destinations exclusive; a repeated staging attempt correctly refused EEXIST. No shared lifecycle or SQL mutation occurred.",
-      "tags": [
-        "R-1018-14",
-        "operator",
-        "preparation"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T08:10:39.853Z"
-    },
-    {
-      "id": "cli-native-renderer-public-error-boundary-20261028",
-      "timestamp": "2026-10-28T08:45:18.550Z",
-      "last_seen": "2026-10-28T08:45:18.550Z",
-      "occurrences": 1,
-      "file": "backend/internal/artboard/renderer.go; backend/internal/artboard/error_boundary_test.go",
-      "error_message": "The existing Env>0 poster diagnostic branch would expose non-JSON stderr stacks or native spawn paths through the newly enabled Windows Canvas renderer.",
-      "root_cause": "Native Windows initialization now supplies a minimal explicit environment, which unintentionally selects a raw diagnostic branch shared by poster export.",
-      "fix": "Keep controlled JSON error codes, otherwise return the fixed public renderer failure message. Actual Node raw-stack and missing-spawn-path controls first failed; after removing only that raw fallback,8 top-level plus3 child cases passed including environment isolation and process-tree cancellation. The earlier14-file Canvas qualification remains a separate snapshot; only renderer.go and a new focused error test changed afterwards.",
-      "tags": [
-        "R-1018-14",
-        "Canvas",
-        "Windows",
-        "public-errors",
-        "privacy"
-      ]
-    },
-    {
       "id": "r07-session-http-test-contract-20261028",
       "timestamp": "2026-10-28T08:20:28.087Z",
       "error_message": "Full Web first run:4653PASS,3original conditional skips,1contact-auth mock assertion failed on the new fifth assertCurrent argument.",
@@ -23143,37 +23239,6 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T08:20:28.087Z"
-    },
-    {
-      "id": "writing-main-plan-stale-after-second-v5-restart-20261028",
-      "timestamp": "2026-10-28T09:57:10.000Z",
-      "error_message": "Fresh pre-roll identity capture found V5 at restart2/attempt3, so the reviewed5ec plan still named the preceding API97084/worker13804 rather than current79648/16728.",
-      "file": "private main deployment control plan; V5 observer events",
-      "root_cause": "A second old-supervisor cycle failure changed child identities after the static plan audit. Its cause is under investigation and is not asserted to match the first failure.",
-      "fix": "The operator rejected the stale plan before stopping anything. Preserve both prior records; bind a new plan only to fresh complete PID/birth facts, keeping all binaries/source/environment/Web/124 SQL pins unchanged, then pure-validate and audit that exact diff before the unique cut. Runtime/fees/users/entities stayed unchanged; TTL/cache and worker observations are attributed separately. V6 actual boot/stability remain required.",
-      "tags": [
-        "R-1026-02",
-        "deployment",
-        "fresh-identity",
-        "supervisor"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T09:57:10.000Z"
-    },
-    {
-      "id": "r39-json-local-block-indent-20261028",
-      "timestamp": "2026-10-28",
-      "error_message": "AssertionError: inputs; D-BASE-143 source anchor changed",
-      "file": "docs/design/feature-details-foundation.json",
-      "root_cause": "Helper assumed four-space nested field indentation and failed before writing the contract, after source documentation had advanced.",
-      "fix": "Parse the exact target object with JSONDecoder.raw_decode, replace only that object with its observed indentation, then rebuild and recheck projections. Correct handoff-relative asset links to ../design/assets and stage new files before Git-index link checks. A follow-up diff check caught an extra EOF blank line; normalize appended handoff text to one final newline.",
-      "tags": [
-        "R-1020-39",
-        "docs",
-        "helper"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28"
     },
     {
       "id": "r19-child-dialog-geometry-auth-20261028",
@@ -23913,342 +23978,6 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T10:24:40.224Z"
-    },
-    {
-      "id": "capsule-short-line-skills-restore-20261028",
-      "timestamp": "2026-10-28T07:45:00.000Z",
-      "error_message": "用户说智能体描述太杂，要一句话，并把技能页还原成昨天的样子",
-      "file": "web/components/developer-agent-directory.tsx",
-      "root_cause": "卡片把岗位目录里的输入、输出和交接整段写了出来。技能页同一天被改成矮胶囊，标签挤到名字那一行。",
-      "fix": "卡片改成一句岗位说明，完整职责留在详情页。技能页卡片和分类栏回到 10-27 已提交的样子。工具和插件的名字同行标签保持。",
-      "tags": [
-        "R-1028-04",
-        "capsule",
-        "skills"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:45:00.000Z"
-    },
-    {
-      "id": "capsule-tags-title-row-20261028",
-      "timestamp": "2026-10-28T07:31:00.000Z",
-      "error_message": "用户说标签还是放胶囊里面，和胶囊名字同一行，放右上角",
-      "file": "web/components/developer-agent-directory.tsx",
-      "root_cause": "上一版把用途标签移到卡片边框下面，和名字分成了两截。",
-      "fix": "标签回到胶囊里，和名字同一行靠右。详情平时不占位置，划过或键盘焦点进入才出现在这一行最右。技能的使用和收藏仍在最右，标签排在它们左边。",
-      "tags": [
-        "R-1028-04",
-        "capsule",
-        "tags"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:31:00.000Z"
-    },
-    {
-      "id": "script-setter-tags-20261028",
-      "timestamp": "2026-10-28T04:11:00.000Z",
-      "error_message": "设定器的六项写着自动，不能多选",
-      "file": "web/components/canvas/script-setter.tsx",
-      "root_cause": "目标受众、角色、时代、看点、画风和结构只是展示，没有选项含义，也没有写进确认时的说明。",
-      "fix": "六项改成有上限的标签。确认时把含义写进原来的文字说明。集数只记篇幅，这一次仍只写一场分镜。",
-      "tags": [
-        "R-1028-01",
-        "canvas",
-        "script"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T04:11:00.000Z"
-    },
-    {
-      "id": "capsule-tags-outside-20261028",
-      "timestamp": "2026-10-28T04:12:00.000Z",
-      "error_message": "用户说详情两个字要鼠标划到卡片上才显示，标签不要在卡片里面，要在卡片外面",
-      "file": "web/components/developer-agent-directory.tsx",
-      "root_cause": "上一版把用途标签用绝对定位钉在胶囊内部底边，并为这一行留了 36 像素底内边距。详情胶囊一直画在右上角。",
-      "fix": "标签改成卡片下沿外面的同级元素，左对齐，六色保留。详情默认透明，指针停在卡片上或键盘焦点进入才显示。工具接入状态留在卡内。技能的使用和收藏一直显示。",
-      "tags": [
-        "R-1028-04",
-        "capsule",
-        "hover"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T04:12:00.000Z"
-    },
-    {
-      "id": "capsule-tags-20261028",
-      "timestamp": "2026-10-28T03:44:00.000Z",
-      "error_message": "用户说胶囊要优化，标签放左下角，高度合理，底下不要留太多空白，标签要多种颜色，技能页和其他页面一起改，分类间隔不要太大，顶栏要有设计感",
-      "file": "web/components/resource-tags.tsx",
-      "root_cause": "胶囊被最小高度撑到 132 像素，标签跟在说明后面，底下是空的。标签全是同一种灰。顶栏分类被拉得很开。",
-      "fix": "标签钉在胶囊左下角，高度贴住内容。用途标签按文字分成六色。技能、工具、插件和智能体一起改。顶栏收成一条分段轨，当前项用薄荷底。",
-      "tags": [
-        "R-1028-04",
-        "capsule",
-        "topbar"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T03:44:00.000Z"
-    },
-    {
-      "id": "developer-center-detail-20261028",
-      "timestamp": "2026-10-28T03:27:00.000Z",
-      "error_message": "用户说还没学到精髓，顶部要放类型选择，主内容不要挤在一边，角色和智能体要点进去才有详情页",
-      "file": "web/components/developer-agent-directory.tsx",
-      "root_cause": "顶栏只有一个 124 像素下拉，其余是空的。智能体详情是目录里的一块窄文，点卡片只改本地状态，地址不会留下这个角色。",
-      "fix": "六个类型在顶栏均分宽度。胶囊卡铺满主区域，点角色进入 #developer/agents/岗位，详情按技能详情字号分角色和智能体两栏。",
-      "tags": [
-        "R-1028-03",
-        "developer-center",
-        "detail"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T03:27:00.000Z"
-    },
-    {
-      "id": "script-setter-photo-20261028",
-      "timestamp": "2026-10-28T03:23:00.000Z",
-      "error_message": "用户说剧本设定器还是不够像",
-      "file": "web/components/canvas/script-setter-art.tsx",
-      "root_cause": "上一版用色块和简笔画面填圆形和卡片，和参考图里的摄影人像差得远。",
-      "fix": "七类各自换上摄影剧照。大圆、左侧卡片右侧和关键词小圆都裁同一张剧照。默认仍是古装国风。",
-      "tags": [
-        "R-1028-01",
-        "canvas",
-        "script"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T03:23:00.000Z"
-    },
-    {
-      "id": "developer-center-home-hero-20261028",
-      "timestamp": "2026-10-28T03:01:00.000Z",
-      "error_message": "用户要求好好看创作资源页面怎么设计的",
-      "file": "web/components/developer-center.tsx",
-      "root_cause": "上一版按首页做了大标题、一句说明和文字下划线。创作资源不是这样：顶栏一个安静下拉，正文直接是三列胶囊卡。",
-      "fix": "开发者工具改到顶栏下拉。智能体目录改成和技能卡同一套三列胶囊，点开才看岗位全文。",
-      "tags": [
-        "R-1028-03",
-        "developer-center",
-        "creation-resources"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T03:01:00.000Z"
-    },
-    {
-      "id": "developer-center-skin-20261028",
-      "timestamp": "2026-10-28T02:47:00.000Z",
-      "error_message": "开发者中心改完后用户说完全不行",
-      "file": "web/components/developer-center.css",
-      "root_cause": "只在原来的管理后台结构上覆盖颜色。各页仍有自己的标题、侧栏、三栏表和浅色卡片，和首页的一个标题加正文不一样。",
-      "fix": "外壳改成首页结构：当前工具一个标题、一句说明、文字切换。智能体先展示岗位职责，创作团队改为单栏，浅色紫面板从样式源里去掉。",
-      "tags": [
-        "R-1028-03",
-        "developer-center",
-        "layout"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T02:47:00.000Z"
-    },
-    {
-      "id": "script-setter-gap-20261028",
-      "timestamp": "2026-10-28T03:02:00.000Z",
-      "error_message": "剧本设定器和参考图差别太大",
-      "file": "web/components/canvas/script-setter.tsx",
-      "root_cause": "上一版把类型收成色块和文字圆，没有参考图里的预设卡、小圆头像、大圆画面、六枚设定和右下确认。",
-      "fix": "改成左右两张深色面板。左边七类卡片带画面，中间关键词配圆头像，大圆随类型换画面，圆上是融合题材。下面六项设定，左下开关，右下取消和确认。默认古装国风。",
-      "tags": [
-        "R-1028-01",
-        "canvas",
-        "script"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T03:02:00.000Z"
-    },
-    {
-      "id": "script-setter-layout-20261028",
-      "timestamp": "2026-10-28T02:49:00.000Z",
-      "error_message": "剧本生成的类型选择排版很挤，没有照着剧本设定器那张图",
-      "file": "web/components/canvas/script-setter.tsx",
-      "root_cause": "类型被收成脚本卡上的一排小标签，卡片本身又盖住旁边的节点。参考图是左右分栏的大设定面板。",
-      "fix": "空脚本改为打开剧本设定器。左边七类，中间关键词和圆形主区，下面四项设定，取消和确认。没选类型不能确认。不写爆款排行，不放参考图人像。",
-      "tags": [
-        "R-1028-01",
-        "canvas",
-        "script"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T02:49:00.000Z"
-    },
-    {
-      "id": "script-generator-type-20261028",
-      "timestamp": "2026-10-28T02:11:00.000Z",
-      "error_message": "剧本生成不能选类型，空脚本卡和输入条叠在一起",
-      "file": "web/components/canvas/node-prompt.tsx",
-      "root_cause": "空脚本只给一块「写下要生成的分镜脚本」，面板按高输入框贴在节点下，会盖住旁边的卡。类型分类只在剧本编辑器里。",
-      "fix": "选中空脚本后先选现有七类之一，再选最多三个关键词。补充收成一行。没选类型不能发送。脚本卡不再用大图标把三条尝试挤出画面。",
-      "tags": [
-        "R-1028-01",
-        "canvas",
-        "script"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T02:11:00.000Z"
-    },
-    {
-      "id": "duplicate-shell-help-20261027",
-      "timestamp": "2026-10-27T10:20:00.000Z",
-      "error_message": "首页、项目和灵感广场同时有侧栏「帮助」和顶栏「帮助」。",
-      "file": "web/app/page.tsx",
-      "root_cause": "外壳顶栏为 home/projects/explore 又放了一个 FunctionHelp，和侧栏 openCurrentHelp 打开同一篇当前说明。",
-      "fix": "去掉这三页顶栏的 FunctionHelp。侧栏「帮助」保留。各功能页对准具体操作的帮助按钮保留。",
-      "tags": [
-        "R-1027-10",
-        "help",
-        "ui",
-        "2026-10-27"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T10:20:00.000Z"
-    },
-    {
-      "id": "home-local-draft-notice-20261028",
-      "timestamp": "2026-10-28T09:11:00.000Z",
-      "error_message": "创作空间首页显示「草稿已保存在本机 · 同一浏览器重新打开可继续」和「另有 1 份窗口草稿，均已保留」。",
-      "file": "web/app/page.tsx",
-      "root_cause": "首页在没有保存失败时也挂上了本机草稿状态，另一份窗口草稿会再展开一行。",
-      "fix": "创作空间首页只在保存失败时显示草稿状态。草稿仍写入本机。新建对话框里的状态保留。",
-      "tags": [
-        "R-1028-07",
-        "draft",
-        "ui",
-        "2026-10-28"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T09:11:00.000Z"
-    },
-    {
-      "id": "r1028-08-generated-merge-projection",
-      "timestamp": "2026-10-28T10:44:00.872Z",
-      "error_message": "Feature generator could not parse a snapshot containing unresolved Git conflict markers",
-      "file": "docs/design/feature-progress/snapshot.json",
-      "root_cause": "Generated outputs conflicted during current main integration and were parsed before regeneration.",
-      "fix": "Preserved both source ledgers/bug records and upstream plan tasks, restored incoming generated snapshot only as generator input, regenerated all projections and verified.",
-      "tags": [
-        "R-1028-08",
-        "validation",
-        "original-failure-retained"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T10:44:00.872Z"
-    },
-    {
-      "id": "r1028-08-private-compatibility-build-fixture",
-      "timestamp": "2026-10-28T10:44:00.872Z",
-      "error_message": "Sparse private source archive could not resolve workspace Zod or external test fixtures; prompt assertion ran before server readback",
-      "file": "private member-agent-release compatibility fixture",
-      "root_cause": "Archived source has no root test inputs or workspace node_modules; server prompt initially uses catalog before current config arrives.",
-      "fix": "Pinned current Zod4 alias, explicit application-only type program separate from full canonical types/tests, awaited original prompt marker; build and GET-only actual history smoke passed.",
-      "tags": [
-        "R-1028-08",
-        "validation",
-        "original-failure-retained"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T10:44:00.872Z"
-    },
-    {
-      "id": "r1028-08-owned-pg-regression-fixture",
-      "timestamp": "2026-10-28T10:44:00.872Z",
-      "error_message": "Own PG schema concurrency exceeded lock capacity; new source assertion and image receipt assertions differed from intended persisted state",
-      "file": "backend/internal/harness/member_conversations_test.go; backend/internal/harness/member_children_test.go",
-      "root_cause": "Parallel isolated full migrations exhausted default PG max_locks; stale-source correctly blocked rather than requires_input; images retained a durable spool while DB stayed dispatching.",
-      "fix": "Only owned PG raised max_locks to512 and was serially rerun; exact blocked/spool/one-dispatch assertions passed, with independent original Sink positive control.",
-      "tags": [
-        "R-1028-08",
-        "validation",
-        "original-failure-retained"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T10:44:00.872Z"
-    },
-    {
-      "id": "r1028-08-member-image-final-authority",
-      "timestamp": "2026-10-28T10:05:00Z",
-      "error_message": "Image child final publication could omit the parent member authority check",
-      "file": "backend/internal/harness/activities.go",
-      "root_cause": "Image children carry PersonalImageProposalID rather than PersonalAgent, so a parent-only guard branch missed the response publication path.",
-      "fix": "Resolve the persisted original parent and recheck developer/member configuration for child dispatch and final publication; keep original Run and usage recovery.",
-      "tags": [
-        "R-1028-08",
-        "member-agent",
-        "revocation",
-        "child-run"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T10:05:00Z"
-    },
-    {
-      "id": "r1028-08-member-sandbox-parent-authority",
-      "timestamp": "2026-10-28T10:05:00Z",
-      "error_message": "Queued member sandbox inspection could start or publish after role disable",
-      "file": "backend/internal/harness/sandbox_activities.go",
-      "root_cause": "Sandbox child checked project/assets but did not inherit the persisted member parent developer/configuration scope.",
-      "fix": "Validate the exact original parent and actor/workspace/project/branch before a fresh Start and report publication, retaining original daemon Get recovery.",
-      "tags": [
-        "R-1028-08",
-        "sandbox",
-        "revocation",
-        "child-run"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T10:05:00Z"
-    },
-    {
-      "id": "r1028-08-member-studio-integration-layout",
-      "timestamp": "2026-10-28T10:05:00Z",
-      "error_message": "Initial Studio typecheck used ProjectRow.title; desktop screenshot kept old dropdown and prompt below fold",
-      "file": "web/components/agent-studio.tsx; web/components/creative-team-center.tsx; web/app/page.tsx",
-      "root_cause": "Project DTO exposes name; exporting DeveloperTypeNav did not wire it into the outer shell; repeated identity fields preceded the prompt.",
-      "fix": "Use ProjectRow.name, connect the six equal-width type buttons in the real shell, prioritize the prompt and fold editable member details below it; verify normal App screenshots.",
-      "tags": [
-        "R-1028-08",
-        "frontend",
-        "typecheck",
-        "visual-review"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T10:05:00Z"
-    },
-    {
-      "id": "r1028-08-member-browser-fixture-contract",
-      "timestamp": "2026-10-28T10:05:00Z",
-      "error_message": "Browser fixture initially started Vite from e2e cwd and rejected the legitimate documents limit query",
-      "file": "e2e/member-agent.config.ts; e2e/member-agent.spec.ts",
-      "root_cause": "Playwright webServer cwd defaults to the config directory; document reads explicitly request limit=20 or 50; early build predated the disabled send UI.",
-      "fix": "Set explicit repository cwd and absolute report output, use real Go catalog DTO, permit only exact known query keys/limits, rebuild current source, preserve the old-service zero-POST assertion.",
-      "tags": [
-        "R-1028-08",
-        "fixture",
-        "strict-offline",
-        "browser"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T10:05:00Z"
-    },
-    {
-      "id": "r1028-08-personal-query-contract-count",
-      "timestamp": "2026-10-28T10:05:00Z",
-      "error_message": "Existing personal OpenAPI query assertion expected three fields after personaId was added",
-      "file": "backend/internal/httpapi/runtime_personal_openapi_test.go",
-      "root_cause": "The new explicit member list filter legitimately expands the exact query contract from three to four fields.",
-      "fix": "Assert the precise fourth persona filter and all 36 registered values while keeping existing strict query checks.",
-      "tags": [
-        "R-1028-08",
-        "openapi",
-        "contract"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T10:05:00Z"
     },
     {
       "id": "r09-contact-keyboard-ready-20261028",
@@ -25083,6 +24812,277 @@
       "last_seen": "2026-10-28T16:23:28.795Z"
     },
     {
+      "id": "integration-buglog-buffer-and-shell-continuation-20261028",
+      "timestamp": "2026-10-28T09:20:00.000Z",
+      "error_message": "An unpushed local CLI merge included JSON conflict markers after execFileSync git show exceeded its default buffer and the shell continued to git add/commit.",
+      "file": ".wolf/buglog.json; local merge helper",
+      "root_cause": "The resolver used Node's default one MiB maxBuffer for an expanded buglog and the sequence did not stop on the nonzero native command.",
+      "fix": "Preserve all original Git stages; reconstruct the earlier merge from its two valid parents and merge-base, then merge R07 by stable IDs with explicit simultaneous-edit rejection. Use32MiB and separate dependent commands. Both merges have zero simultaneous ID conflicts;1488 records retained before this entry. Rebuild generated projections, parse JSON, reject markers and validate plan before commit/push. No shared source or deployed artifact used the broken local merge.",
+      "tags": [
+        "R-1026-02",
+        "integration",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:20:00.000Z"
+    },
+    {
+      "id": "writing-bridge-candidate-get-adopt-proof-divergence-20261028",
+      "timestamp": "2026-10-28T09:12:00.000Z",
+      "error_message": "The real ordinary six-stage App completed all six candidates, but GET projected the native independently reviewed candidate ineligible because its original native finding set was empty.",
+      "file": "backend/internal/harness/drama_agents_candidates_http.go; backend/internal/data/drama_candidate_review.go",
+      "root_cause": "GET required len(findingIDs)>0 while the canonical adopter already supports the strictly verified first-generation reviewed-writing-plan implementation without invented native findings.",
+      "fix": "Fixed in6d615: GET reuses the canonical adopter full source/read/review/patch proof in an RW transaction taking original row locks without command reservation or business writes. Fixed knowledge-ref refusals alone preserve the existing ineligible projection; authorization, SQL and transport errors propagate. Final PG2top12sub including6 authority faults passed79.747s with0skip/fail;20 classification controls passed. The same six-success browser schema then committed exactly1adoption/1script.save, recovered its original ID after a lost ACK, and passed a59.6s GET-only reopen with no extra Run or provider request.",
+      "tags": [
+        "R-1026-02",
+        "real-app",
+        "canonical-proof",
+        "get"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:12:00.000Z"
+    },
+    {
+      "id": "acceptance-candidate-reader-fixture-status-20261028",
+      "timestamp": "2026-10-28T09:10:00.000Z",
+      "error_message": "A new PG negative test tried to inject read status denied and was rejected by CHECK23514 before its intended assertion.",
+      "file": "backend/internal/harness/drama_writing_plan_bridge_pg_test.go",
+      "root_cause": "The fixture used a status outside the real pending/succeeded/failed contract; this was a test construction error, not a production candidate proof bypass.",
+      "fix": "Use the real failed status with a nonempty error, then restore succeeded/null; preserve the table CHECK and original red log. Rerun qualification separately.",
+      "tags": [
+        "R-1026-02",
+        "fixture",
+        "pg-check"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:10:00.000Z"
+    },
+    {
+      "id": "writing-bridge-review-inherited-pin-budget-20261028",
+      "timestamp": "2026-10-28T08:38:49.000Z",
+      "error_message": "The sixth real ordinary UI script.recheck prepare returned a valid HTTP200 snapshot with three steps, but the client classified it unknown and did not show confirmation.",
+      "file": "web/lib/orafo/drama-production.ts",
+      "root_cause": "An independent native review correctly inherits the writing-plan provenance pin. The client treated every nonempty pin as an episode.revise bridge, incorrectly expecting six steps and, after admission, two reviewed_writing_plan_v1 handoffs instead of its original candidate_for_review. This provenance marker never grants another task's budget or tool lane.",
+      "fix": "Qualify the six-step budget, prepared policy comparison and dual-plan handoff selection by episode.revise. Preserve inherited raw pin and safe three-ID journal metadata, existing session guards and native review/adoption requirements. Real snapshot DTO and role cases passed116 tests; the original prepare was recovered through production default session guards and a real ordinary GET only, with no new Run/generation/provider/adoption/save. Final fresh six-stage actual-App validation is separate.",
+      "tags": [
+        "R-1026-02",
+        "real-app",
+        "provenance",
+        "budget",
+        "original-id"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:38:49.000Z"
+    },
+    {
+      "id": "writing-bridge-browser-native-optional-proposal-null-20261028",
+      "timestamp": "2026-10-28T07:54:00.000Z",
+      "error_message": "The first same-schema native tail read all three real sources, then exhausted its six steps after native submit argument rejection.",
+      "file": "backend/internal/httpapi/drama_writing_plan_bridge_browser_pg_test.go",
+      "root_cause": "The positive loopback supplier sent replacesProposalId:null for every submit. Professional tools allow null, while native patch/review tools permit an omitted optional string but reject null. The production schema gate correctly rejected the fixture payload before proposal persistence. The in-process fixture exited on blocked outcome without emulating Temporal's later state transition, leaving that old Run running in its retained schema.",
+      "fix": "Omit the empty optional key only for native fixture submits and validate every positive fixture tool argument through the existing actual operation schema before emitting a reply. Keep Runtime gates and six-step cap unchanged, retain the old four successes and failed native outcome/rows without redispatch, and start a separately identified fresh ordinary full-App chain. Do not describe the failed in-process outcome as a proven Temporal terminal transition.",
+      "tags": [
+        "R-1026-02",
+        "browser-fixture",
+        "native-schema",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:54:00.000Z"
+    },
+    {
+      "id": "drama-coordinator-single-call-limit-applied-to-aggregate-20261028",
+      "timestamp": "2026-10-28T07:38:05.000Z",
+      "error_message": "After four actual App professional generations at 4096 output tokens per call, the same plan rejected native episode.revise admission with DRAMA_PLAN_LIMIT even though the approved call allocation was within32.",
+      "file": "backend/internal/harness/drama_agents_admission.go",
+      "root_cause": "The non-executing drama parent sums the per-call ceilings of explicitly admitted generations, including replaced generations. It incorrectly validated this aggregate through Budget.Validate, whose16384 limit belongs to a single provider call. Old HTTP/PG fixtures used1024 per generation and did not reach the defect; mocked App replies did not execute this parent admission.",
+      "fix": "Use a dedicated drama coordination allocation validator only at existing-plan admission. Keep the original scalar bounds, zero media, total32 steps and bounded aggregate of approved steps times16384; retain Budget.Validate, child eight-step admission and exact per-item approvals. Real PG red then3top10sub green proved fifth/sixth admissions, unchanged four original Runs, idempotent same-command replay, original-child dispatch through pause/resume/Reconcile and rejection past32. Full actual App recovery and fresh six-stage validation are tracked separately.",
+      "tags": [
+        "R-1026-02",
+        "real-app",
+        "budget",
+        "original-identity"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:38:05.000Z"
+    },
+    {
+      "id": "writing-bridge-report-selector-mobile-intrinsic-width-20261028",
+      "timestamp": "2026-10-28T07:30:19.000Z",
+      "error_message": "The real ordinary App/API/PG professional review report overflowed its content region at 390 and 320 pixels after the fourth professional generation.",
+      "file": "web/components/canvas/drama-rework-panel.css",
+      "root_cause": "A long real review summary gave the native select an intrinsic width of 517 pixels. The dialog fit the viewport, but its body scrolled to 533 pixels while its available widths were 388 and 318.",
+      "fix": "Constrain only the professional action select with width:100%, min-width:0 and max-width:100%. Preserve complete reports and the original plan/Run identities. Rebuilt actual-source candidate passed body scroll/client width equality at 1440, 390 and 320; screenshots and original geometry red are retained. Native adoption remained blocked by a separate parent allocation bug, so this layout result is not a whole-chain pass.",
+      "tags": [
+        "R-1026-02",
+        "real-app",
+        "responsive",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:30:19.000Z"
+    },
+    {
+      "id": "writing-bridge-browser-supplier-contract-digest-20261028",
+      "timestamp": "2026-10-28T07:06:00.000Z",
+      "error_message": "The first real App/API/PG writing-bridge flow admitted its professional writer, but the isolated supplier rejected the first request with HTTP400 and the fixture exited.",
+      "file": "backend/internal/httpapi/drama_writing_plan_bridge_browser_pg_test.go",
+      "root_cause": "The supplier parser assigned the task type but discarded inputDigest into the blank identifier, so its actual immutable-binding guard always rejected the request. Initial instrumentation counted only successful replies and retained only a sanitized error; the generic testAPI helper correctly dropped its own old schema, limiting the old failed run evidence to logs and frontend IDs.",
+      "fix": "Assign the actual task contract digest, count supplier POSTs on arrival including failures, capture exact local supplier rejection reasons and original Runtime rows, and use a new fixture-only explicitly owned database/schema helper that retains this fixture's schemas after exit. Preserve old red evidence; leave generic testAPI cleanup and all real role/tool/schema/adoption gates unchanged, then retest a new schema rather than relabeling old IDs as recovered.",
+      "tags": [
+        "R-1026-02",
+        "browser-fixture",
+        "supplier",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:06:00.000Z"
+    },
+    {
+      "id": "writing-bridge-browser-fixture-password-byte-cap-20261028",
+      "timestamp": "2026-10-28T06:56:32.654Z",
+      "error_message": "The first opt-in real HTTP writing-bridge browser fixture failed at auth/setup: password requires 10-72 bytes.",
+      "file": "backend/internal/httpapi/drama_writing_plan_bridge_browser_pg_test.go",
+      "root_cause": "The fixture concatenated two 36-byte UUIDs with a separator, producing 73 bytes and violating the existing password limit before any account or model work was admitted.",
+      "fix": "Generate a 61-byte synthetic fixture password, retain the failed run1 JSONL, and restart the isolated schema through the unchanged actual authentication API. No product password rule was relaxed. A separate ready-only run2 was deliberately stopped with zero Runs/attempts/provider calls before reconfiguring a new evidence directory to match the proposed strict context budget; that incomplete run is not acceptance.",
+      "tags": [
+        "R-1026-02",
+        "browser-fixture",
+        "authentication",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T06:56:32.654Z"
+    },
+    {
+      "id": "cli-windows-native-long-path-namespace-20261028",
+      "timestamp": "2026-10-28T07:51:33.162Z",
+      "error_message": "Frozen eec Windows CLI regression at a long task-private TEMP:389 total,356pass/29fail/4skip; intent journal native ACL probes failed before writing.",
+      "file": "packages/cli/src/intent-store.mjs; packages/cli/test/intent-store.test.mjs",
+      "root_cause": "Windows PowerShell .NET GetAttributes cannot address a292-character normal path. With the exact same protected object and no inherited PSModulePath,234 chars succeeded,292 failed with intent_permission_check_failed; diagnostic copy exposed GetAttributes path-not-found. Win32 extended namespace succeeded; AppContext switches did not.",
+      "fix": "Only import node:path.toNamespacedPath and apply it to ORAFO_INTENT_PRIVATE_PATH passed to the unchanged Windows ACL script. Node owner/link/inode/hardlink checks, all native ACL assertions and dispatch/recovery gates remain. New292-character original-request/single-dispatch and public-ACL no-repair/no-dispatch cases had real pre-fix red and now pass. Full391 original-long-TEMP Windows regression387pass/0fail/4 original skips. Package outside offline install preserves21 raw files plus exact npm hashbang-first-CR installation normalization for bin; tar preserves all22 source bytes.",
+      "tags": [
+        "R-1018-14",
+        "Windows",
+        "CLI",
+        "private-intent",
+        "long-path",
+        "2026-10-28"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:51:33.163Z"
+    },
+    {
+      "id": "cli-deploy-native-canvas-0-20261028",
+      "timestamp": "2026-10-28T08:10:39.853Z",
+      "error_message": "Configured Windows renderer rejected before execution because hardcoded /usr/local/bin/node is not an absolute Windows path.",
+      "file": "backend/internal/harness/product_visual_render_types.go",
+      "root_cause": "Linux-only executable selection was shared by API and worker.",
+      "fix": "Use the explicit bundle/runtime/node.exe on Windows through FixedNodeRenderer, retaining original Linux selection and profile validation. Windows and Linux original four Canvas gates each passed4/4 with no skips. Existing ProductVisual builtin v1/profile remains unchanged; qualification is not live activation.",
+      "tags": [
+        "R-1018-14",
+        "Canvas",
+        "Windows",
+        "renderer"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:10:39.853Z"
+    },
+    {
+      "id": "cli-deploy-native-canvas-1-20261028",
+      "timestamp": "2026-10-28T08:10:39.853Z",
+      "error_message": "Windows cancellation terminated only Node, not necessarily its detached browser descendants.",
+      "file": "backend/internal/artboard/process_other.go",
+      "root_cause": "No native child containment existed outside Linux.",
+      "fix": "Create a non-inheritable kill-on-close Windows JobObject, start primary thread suspended, assign before resume, bounded wait, context termination of the whole job. Real detached-descendant cancellation and abrupt-parent-death tests passed. Windows and Linux original four Canvas gates each passed4/4 with no skips. Existing ProductVisual builtin v1/profile remains unchanged; qualification is not live activation.",
+      "tags": [
+        "R-1018-14",
+        "Canvas",
+        "Windows",
+        "renderer"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:10:39.853Z"
+    },
+    {
+      "id": "cli-deploy-canvas-qualification-preparation-20261028",
+      "timestamp": "2026-10-28T08:10:39.853Z",
+      "error_message": "compiler-image-pull: Docker Hub exact Go1.26.10 digest pull returned EOF; owned-compiler-Dockerfile: FROM sha256:... was interpreted as an image repository instead of an existing local image ID; Windows extra-artboard runtime: TestArtboardActualNetworkProbe MODULE_NOT_FOUND; private-runner network-mode adapter: SyntaxError before any test spawn; JS replacement expanded literal dollar-apostrophe into a duplicated suffix",
+      "file": "owned Canvas compiler/test preparation",
+      "root_cause": "Actual compiler download, Docker image reference, missing formal probe and operator-script quoting prerequisites failed before or separately from the product assertions.",
+      "fix": "Official Go toolchain module v0.0.1-go1.26.10.linux-amd64 verified by Go module sum; new owned compiler image has separately recorded ID, not falsely identified as the unavailable official image. Preserved initial Dockerfile/log; used a unique owned tag with exact ID checked before and after build. Root copied the unchanged formal eec network-probe.mjs into owned bundle; exact failed test alone reran and passed. Original red retained. Preserved invalid bytes; used exact Python line replacement, removed duplicated tail, node --check before execution; final exact probe passed. No product source was involved. Original failure artifacts remain; only the missing network probe case was rerun, not represented as a complete fresh41-case suite.",
+      "tags": [
+        "R-1018-14",
+        "qualification",
+        "original-failures"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:10:39.853Z"
+    },
+    {
+      "id": "cli-deploy-windows-dependency-producer-20261028",
+      "timestamp": "2026-10-28T08:10:39.853Z",
+      "error_message": "The original dependency producer used Linux dpkg/ldd paths and could not qualify native Windows; first browser download mirror reset and first bundle copy omitted ignored fonts.",
+      "file": "backend/renderer/pin-windows-dependencies.mjs",
+      "root_cause": "Linux system dependency enumeration is not a Windows runtime manifest. Fonts are a pinned dependency-image resource rather than present in this clean source worktree.",
+      "fix": "Added explicit Windows producer with bundle-fixed Node24.16.0, Playwright1.63.0/Chromium153.0.8010.12, actual owned Node/browser loaded PE DLL enumeration, strict existing-manifest verification and minimal child environment. Actual290 browser files/96 loaded DLLs were pinned; formal create-profile and --profile passed. Same immutable manifest was reverified after narrowing child env. Official installer retry succeeded; fonts/probe copied from fixed image/sealed source with hashes. Builder revised more than twice before freeze; no original manifest was rewritten.",
+      "tags": [
+        "R-1018-14",
+        "Windows",
+        "dependency-producer"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:10:39.853Z"
+    },
+    {
+      "id": "cli-deploy-operator-preparation-errors-20261028",
+      "timestamp": "2026-10-28T08:10:39.853Z",
+      "error_message": "Private staging Set-Acl reported missing SeSecurityPrivilege; two atomic patch anchors did not exist; Windows rg path globs were not expanded; a guessed backend/internal/app file did not exist.",
+      "file": "private deployment preparation and operator navigation",
+      "root_cause": "Set-Acl requested unavailable security metadata, and operator assumptions about exact paths, patch anchors and shell glob expansion were wrong.",
+      "fix": "Independently read back the new root owner/protected exact3-SID DACL; only the new private tree was involved. Failed atomic patches wrote nothing. Used actual file discovery, exact anchors, and directory plus rg -g filters. Kept new staging destinations exclusive; a repeated staging attempt correctly refused EEXIST. No shared lifecycle or SQL mutation occurred.",
+      "tags": [
+        "R-1018-14",
+        "operator",
+        "preparation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:10:39.853Z"
+    },
+    {
+      "id": "cli-native-renderer-public-error-boundary-20261028",
+      "timestamp": "2026-10-28T08:45:18.550Z",
+      "last_seen": "2026-10-28T08:45:18.550Z",
+      "occurrences": 1,
+      "file": "backend/internal/artboard/renderer.go; backend/internal/artboard/error_boundary_test.go",
+      "error_message": "The existing Env>0 poster diagnostic branch would expose non-JSON stderr stacks or native spawn paths through the newly enabled Windows Canvas renderer.",
+      "root_cause": "Native Windows initialization now supplies a minimal explicit environment, which unintentionally selects a raw diagnostic branch shared by poster export.",
+      "fix": "Keep controlled JSON error codes, otherwise return the fixed public renderer failure message. Actual Node raw-stack and missing-spawn-path controls first failed; after removing only that raw fallback,8 top-level plus3 child cases passed including environment isolation and process-tree cancellation. The earlier14-file Canvas qualification remains a separate snapshot; only renderer.go and a new focused error test changed afterwards.",
+      "tags": [
+        "R-1018-14",
+        "Canvas",
+        "Windows",
+        "public-errors",
+        "privacy"
+      ]
+    },
+    {
+      "id": "writing-main-plan-stale-after-second-v5-restart-20261028",
+      "timestamp": "2026-10-28T09:57:10.000Z",
+      "error_message": "Fresh pre-roll identity capture found V5 at restart2/attempt3, so the reviewed5ec plan still named the preceding API97084/worker13804 rather than current79648/16728.",
+      "file": "private main deployment control plan; V5 observer events",
+      "root_cause": "A second old-supervisor cycle failure changed child identities after the static plan audit. Its cause is under investigation and is not asserted to match the first failure.",
+      "fix": "The operator rejected the stale plan before stopping anything. Preserve both prior records; bind a new plan only to fresh complete PID/birth facts, keeping all binaries/source/environment/Web/124 SQL pins unchanged, then pure-validate and audit that exact diff before the unique cut. Runtime/fees/users/entities stayed unchanged; TTL/cache and worker observations are attributed separately. V6 actual boot/stability remain required.",
+      "tags": [
+        "R-1026-02",
+        "deployment",
+        "fresh-identity",
+        "supervisor"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:57:10.000Z"
+    },
+    {
       "id": "r02-static-startup-observer-unclosed-20261028",
       "error_message": "First frozen static Stage B failed after the old Web stopped: process observer completion was unconfirmed and spawnPending.api remained non-null.",
       "file": "scripts/lib/dev-runtime-supervisor.mjs",
@@ -25262,6 +25262,22 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T03:12:31.025Z"
+    },
+    {
+      "id": "r07-browser-repair-feature-projection-after-final-doc-edit-20261029",
+      "timestamp": "2026-10-29T03:57:24.075Z",
+      "error_message": "features:check reported 功能预览已过期 after the final AGENTS/CLAUDE historical-label edit",
+      "file": "AGENTS.md; CLAUDE.md; docs/design/feature-progress/snapshot.json",
+      "root_cause": "The final historical label was edited after features:build, so the generated source digest no longer matched. This is a documentation generation ordering failure, not a product or live-browser failure.",
+      "fix": "Finish all canonical documentation and log updates before regenerating features:build and running features:check. Preserve the original failed result and do not relax the digest check.",
+      "tags": [
+        "R-1023-07",
+        "R-1025-03",
+        "documentation",
+        "projection"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:57:24.075Z"
     }
   ]
 }

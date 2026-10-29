@@ -362,10 +362,16 @@ R04补门精确范围：原typed双类清理的dramacontext全包另实际3顶�
 
 ## 2026年10月29日主线回读与运行恢复接续
 
-2026-10-29，R-1023-07同目标继续、有边界：a98/9fb产品修复及71fdd部署文档已正常进入GitHub主线da3ec35c；17项中15逐blob同，后续验证码UI与团队对话工具改动保原身份门。今日03:04Z主站拒连后，由唯一CLI维护者恢复原API6d615116/124/head140及固定HTML1ff；03:12:31Z新60.583秒暖机、60.343秒独立观察/14样本零重启，稳定报告SHA已由本聊天回读命中。原194命令/14未决及Run/调用/费用整表保持，昨后新增3项目19命令1grant也原样保留，新增来源不冒认。本聊天今日0主站HTTP/注册/提权/业务写/数据库/启停/模型。R25电脑控制因不能可靠识别当前URL被工具要求停本轮UI，未注册或执行业务，不换自动化绕过；双团队链与R02原批专业链仍未通过，fresh before与原费用/采用/unknown原ID/WIP保持。
+2026-10-29，R-1023-07同目标继续、有边界：a98/9fb产品修复及71fdd部署文档已正常进入GitHub主线da3ec35c；17项中15逐blob同，后续验证码UI与团队对话工具改动保原身份门。今日03:04Z主站拒连后，由唯一CLI维护者恢复原API6d615116/124/head140及固定HTML1ff；03:12:31Z新60.583秒暖机、60.343秒独立观察/14样本零重启，稳定报告SHA已由本聊天回读命中。原194命令/14未决及Run/调用/费用整表保持，昨后新增3项目19命令1grant也原样保留，新增来源不冒认。本聊天今日0主站HTTP/注册/提权/业务写/数据库/启停/模型。R25首轮Native识别失败仅保历史；其正式Chrome Tab通道现已恢复实际主站URL、DOM与普通菜单操作。当前仍是既有登录会话，隔离匿名状态与fresh before尚未满足，团队双业务链未验；R02专业链仍按其独立回执，不从浏览器修复推定通过。原费用/采用/unknown原ID/WIP保持。
 
 独立只读审阅确认，a98c74f4f12d942859db3fd7bdc19b5323024f13、9fb6329d27d1fd84dd1f87a9dd155ad8d53fd13b、71fddbc217fb56d70fcd99c1c45f98cf4f8636fa均为本次fresh origin/master da3ec35c6e32bd634a92d701a78d3833d2a6f0f5的祖先，对应普通merge分别为fef23b357c63af119114268d3427178e8a9094fc、04f853d4a10e45fe4ca99e6828da90118ab0dd33、99cf49797a1b16588167d32e21bb7ecf3c6a2452。12运行时与5测试共17路径，15个Git blob完全相同；auth-gate后到验证码UI与creative-team-center后到九项对话工具/schema未改原会话绑定。独立任务树已正常快进该主线，未重放旧发布包；源码签收不能替代当前运行就绪。
 
-昨日三份实核报告及协调检查点共4文件已另行备份，逐SHA零差异，未包含凭据。原19份源码/补丁证明、原失败控制锁、恢复PG卷和原数据均保留。本次独立证据复核再次命中原5份报告摘要，保留developer正例归维护者DOM、rawStrictRowsEqual=false及A0来源未知，不改成新HTTP200或全库零变化。恢复已取得唯一维护者的新版本与稳定回执；R25当前UI停令仍须保留，不能以稳定通过替代可靠独立浏览器和fresh before。真实业务验收尚未发生，不预签。
+昨日三份实核报告及协调检查点共4文件已另行备份，逐SHA零差异，未包含凭据。原19份源码/补丁证明、原失败控制锁、恢复PG卷和原数据均保留。本次独立证据复核再次命中原5份报告摘要，保留developer正例归维护者DOM、rawStrictRowsEqual=false及A0来源未知，不改成新HTTP200或全库零变化。恢复已取得唯一维护者的新版本与稳定回执；R25原Native停令保留为历史；正式Tab已恢复识别，但不能以技术稳定或DOM可读替代独立匿名会话和fresh before。真实业务验收尚未发生，不预签。
 
 03:12:31.025Z稳定原件为`C:/Users/qianye/.orafo/platform/20261028-cli-mcp-eec2d815/audit/static-v7-stability-20261029/report.json`，SHA `240a7b30c6dcc47ddcc2774cbd02bb722c1b3671ea20284cb5561f803c119dab`。本聊天独立读取该文件确认pass=true、restartCount=0、warmupMilliseconds=60583.218、independentStabilityMilliseconds=60343.215、samples=14、planSHA=e3453d1af8acd1df52083e614b21fe7e7855be812b76e72a3c7de0f69800fb92、sourceCommit=6d61511698ed及head140。稳定报告自身paidCalls/businessWrites均为0；后续账号/项目等新业务没有据此批准。今日新旧数据差异核对归维护者，未冒为本聊天执行DB查询。R02最新回执仍0 Run/请求/积分与0新unknown，正常工程导入尚待工具允许的入口；原6Run/25请求/7800积分批准不转借、不追加。
+
+## 2026年10月29日正式Tab恢复与会话隔离关口
+
+2026-10-29，R-1023-07/R-1025-03同目标进度前进、有边界：R25通过受支持Chrome Tab接口修复了实际主站URL/独立窗口元数据、真实DOM读取和普通菜单操作；旧Native两次硬停止仅保历史，未修改安全策略。03:40:35.729Z的browser-repair-proof.json由R07只读peer核SHA命中，guest=false、registrationAllowed=false，不能据修复报匿名已就绪、已注册或业务通过。当前仍需保护既有共享登录会话，由唯一CLI维护者启动已审隔离QA入口后，再核guest与fresh before；本聊天不操作该入口，也不重复要求用户授权/开窗。R25双链仍未通过，保原请求ID、费用、采用及unknown；修复回执时R25仍0新账号/项目/Run/费用/DB/生命周期，本聊天持续0新增主站/DB/UI/模型。
+
+修复证明为`C:/Users/qianye/Documents/ChatGPT/orafo/.local/team-main-acceptance-20261029/ui-evidence/browser-repair-proof.json`，SHA `1f78d369d39c8d49be4c6c85f561305bfd3a279fc68a2e130faa953554c85a34`。peer仅查看该JSON最小字段，未读取私人DOM正文、截图、Cookie、token或余额。成功项限定为metadata、actual DOM read、profile menu normal click、fresh DOM read；不将未在JSON逐项列出的交互扩成独立证明。隔离QA壳的审阅/启动与后续guest归R25及唯一CLI各自回执，未由R07启动或放行注册。

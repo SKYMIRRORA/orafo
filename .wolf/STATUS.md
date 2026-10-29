@@ -1,6 +1,6 @@
 # 当前交接 — 2026-10-29 Asia/Singapore
 
-本树生产代码冻结f9ea836b（正常保da3ec35c与a4d279f3）已验证：完整类型、4968Web通过加3原条件跳过、Studio、API/worker构建与67项pure Go均通过，原raw exit保留、全仓35074文件与backend2901文件前后0漂移。其后只正常合R07 c950与R02 f010纯记录，最终投影按本树来源重生，不借旧结果冒新runtime。CLI11:12:31SGT恢复同产品6d615/124+staticb86，60.583预热及另60.343稳定14样本只属该窗口；V7是独立artifact，不进入Git。R25因工具URL识别检查stopUI仍0业务，R02正常ZIP前置/M3仍0，原6/25/4096/7800批准及fresh before保持；Git141/142/143与新model/member/account能力不当已部署。
+本树生产代码冻结f9ea836b（正常保da3ec35c与a4d279f3）已验证：完整类型、4968Web通过加3原条件跳过、Studio、API/worker构建与67项pure Go均通过，原raw exit保留、全仓35074文件与backend2901文件前后0漂移。其后只正常合R07 c950/563f、R02 f010与CLI a627纯记录，最终投影按本树来源重生，不借旧结果冒新runtime。CLI11:12:31SGT恢复同产品6d615/124+staticb86，60.583预热及另60.343稳定14样本只属该窗口；V7是独立artifact，不进入Git。R25正规Chrome Tab URL/DOM已恢复，旧Native stop仅历史；Guest隔离与双真实业务仍未过，R02正常ZIP前置/M3仍0，原6/25/4096/7800批准及fresh before保持；Git141/142/143与新model/member/account能力不当已部署。
 
 最终CLI收口另有真实红绿：目录首检stale后按本树833正式操作重生，仅runtimeSources d066→e4e，833操作/2244 schema与权限逐项0变化；新进程目录检查通过，27份原离线测试387通过/4原条件skip/0失败。首轮CLI leaf缺ajv-formats的模块加载红保留，依既有R09QA规则仅给owned树补只读第三方junction，125内部ESM边与10self exports均实际解析integration源码；未安装依赖、未扩live用例。
 
@@ -78,9 +78,9 @@ R09/R03本轮真实完成：R19反馈/本人100回执/原ID恢复/真实联系�
 
 ## R07本机运行恢复接续（2026-10-29）
 
-2026-10-29，R-1023-07同目标继续、有边界：a98/9fb产品修复及71fdd部署文档已正常进入GitHub主线da3ec35c；17项中15逐blob同，后续验证码UI与团队对话工具改动保原身份门。今日03:04Z主站拒连后，由唯一CLI维护者恢复原API6d615116/124/head140及固定HTML1ff；03:12:31Z新60.583秒暖机、60.343秒独立观察/14样本零重启，稳定报告SHA已由本聊天回读命中。原194命令/14未决及Run/调用/费用整表保持，昨后新增3项目19命令1grant也原样保留，新增来源不冒认。本聊天今日0主站HTTP/注册/提权/业务写/数据库/启停/模型。R25电脑控制因不能可靠识别当前URL被工具要求停本轮UI，未注册或执行业务，不换自动化绕过；双团队链与R02原批专业链仍未通过，fresh before与原费用/采用/unknown原ID/WIP保持。
+2026-10-29，R-1023-07同目标继续、有边界：a98/9fb产品修复及71fdd部署文档已正常进入GitHub主线da3ec35c；17项中15逐blob同，后续验证码UI与团队对话工具改动保原身份门。今日03:04Z主站拒连后，由唯一CLI维护者恢复原API6d615116/124/head140及固定HTML1ff；03:12:31Z新60.583秒暖机、60.343秒独立观察/14样本零重启，稳定报告SHA已由本聊天回读命中。原194命令/14未决及Run/调用/费用整表保持，昨后新增3项目19命令1grant也原样保留，新增来源不冒认。本聊天今日0主站HTTP/注册/提权/业务写/数据库/启停/模型。R25首轮Native识别失败仅保历史；其正式Chrome Tab通道现已恢复实际主站URL、DOM与普通菜单操作。当前仍是既有登录会话，隔离匿名状态与fresh before尚未满足，团队双业务链未验；R02专业链仍按其独立回执，不从浏览器修复推定通过。原费用/采用/unknown原ID/WIP保持。
 
-详见[固定R07交接](../docs/handoffs/R-1023-07-creative-team-center.md)。
+R25正式Tab修复证明SHA1f78d369…已只读核同，guest=false/registrationAllowed=false；当前会话隔离与fresh before仍待，双业务未验。详见[固定R07交接](../docs/handoffs/R-1023-07-creative-team-center.md)。
 
 ## 原阶段快照（历史，不能替当前源）
 

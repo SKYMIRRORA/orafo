@@ -1616,3 +1616,5 @@ budget_tokens: 2000
 - [2026-10-29 R07] 固定包昨日稳定不能替代跨日当前端口就绪；发现拒连后保留原上线证据与原ID，交唯一维护者重核保护并恢复。源码祖先/17路径blob核同只证明源码已交付，不签当前新版部署或真实创作业务。
 
 - [2026-10-29 R14] A bounded stable window is historical once live health refuses. Preserve later completed-exit1/native cleanup failure instead of reusing old ready or clearing locks. Reestablish full native absence and fresh full DB baseline before explicit recovery. Native UI URL safety stop is not released by repeated generic permission; API and UI proof must remain separate.
+
+- [2026-10-29 R07/R25] Native电脑控制硬停须保历史；后续受支持Chrome Tab真实metadata/DOM成功应更新当前状态，不能继续把旧通道失败概括所有UI不可读。repair-proof的guest=false/registrationAllowed=false仍不放行账号与业务；保护同private jar的既有会话，R07仅核最小JSON，不读取原DOM或接管隔离入口。

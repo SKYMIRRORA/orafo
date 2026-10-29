@@ -1723,3 +1723,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-29 | R02固定f9ea合后源码验证闭包：type/Web4968+3oldskip/Studio/rawexit0，Go build与67pure0skip；之后只合c950/f010文档 | newmain-da3ec owned receipts、R02/R07原交接 | 全仓35074和backend2901前后0漂移；source与live6d/124+static/V7分列，R25stopUI0业务、R02仍0付费、无新ACK | 未统计 |
 
 | 2026-10-29 | R02最终CLI目录真实stale红→本树833/e4e元数据重生→fresh check0；27原离线文件387pass/4oldskip/0fail | packages/cli/src/catalog.mjs、buglog、owned原日志 | operations/schema/permissions零变，首缺ajv leaf红保留、3只读junction与内部解析已核；不冒live或付费验收 | 未统计 |
+
+| 11:55 | R07按R25正式Tab成功回执校正旧Native当前停点，peer核repair SHA1f78；当前guest=false/注册未准 | R07/R25交接、台账/模块/计划 | 地址识别恢复，会话隔离/真实业务仍待；0新增主站动作 | ~900 |
