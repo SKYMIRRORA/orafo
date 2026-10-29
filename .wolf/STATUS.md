@@ -128,6 +128,11 @@ Source Ca5cc26c5 and D b5eaef1c67acf8acc40403412c58dc6acb2dd22d are normally del
 2026-10-29 R-1028-01发布前候选历史：用户报“确认”无响应，immutable b86中busy只有disabled/title、scriptError留在modal后方已证；三源窄候选补inline alert/status与原no-send guard反馈，不改发送/Run/费用/unknown。真实UI3红+正控、前置4红→桌面4/窄屏2/前置5绿，strict旧生产type与完整构建已验。实际发布待唯一CLI窄窗，main-v2/141仍后续；原用户弹窗未重载、所有代理0shared/业务/DB/服务/模型写。详见R01原交接最上现行节；本分支codex/script-setter-confirm-feedback-20261029。
 
 2026-10-29 R08用户直接要求“维护完成后更新团队/智能体主站，验证好再打开页面”；CLI已确认排当前维护后独立fresh兼容窗，automation-2本聊天每10分钟接续。当前只准备验收/记录排程，0shared/SQL/model/q原定义；实际页面未报更新。发布/验证通过再展示，完成暂停心跳。详见R08固定交接末段。
+# R25 C2新只读窗口预检 — 2026-10-29
+
+维护方已报告C2稳定ready，但本聊天新版主站QA未验：原父424/内存handle不可用，原两个private文件无持久session，另475没有可证QA归属且未claim。严格0主站HTTP/DOM/导航/login/token/业务写/模型/DB/生命周期；不借q/860、不用旧HTTP0适配器报通过。只读方法与原6Run清单见R-1025-03固定交接文末。原6d/head140双链和05:45:34保护里程碑仍属其原版本。master按维护方继续暂停，仅轻文档推任务ref；本树069基线未合当前main d24f，不冒新运行源码已核。
+
+## 下方原R25及其它任务验收回执按各自版本保留
 
 # R-1025-03 当前验收 — 2026-10-29
 

@@ -1724,3 +1724,4 @@ budget_tokens: 2000
 - [2026-10-29 R-1023-07] 新功能的真实PG/浏览器夹具也须沿公开camel DTO及本人确切lease释放，不用snake SQL字段、force takeover或放宽unknown URL救绿。
 
 - [2026-10-29 R-1023-07] 局部Dialog关掉transform后要同时重置top/left定位；真实Workbench两层modal和320px普通点击才能暴露，不以standalone组件布局代整个App。重复同hash goto不会关闭原modal，测试完整重开须真实reload，保原草稿/ID。
+- [2026-10-29 R25只读会话] credentialless父页URL相同不证明nonce/actor连续。原tab/原session材料都不可访问时，新同URL标签不能冒原QA；没有401也不能声称服务器会话已删除。只读窗口禁止login/token时必须记缺门，既不从旧UI或HTTP0报新版通过，也不以新空稿替代未核原稿。
