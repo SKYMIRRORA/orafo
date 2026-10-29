@@ -8,3 +8,32 @@
 .personal-message-count{min-width:18px;padding:0 5px;border-radius:10px;background:#aaf5d9;color:#18352a;font-size:11px;line-height:18px;text-align:center;font-style:normal}
 .personal-trigger:focus-visible{outline:2px solid #77ccd6;outline-offset:3px}
 @media(max-width:600px){.personal-identity-text>div{flex-wrap:wrap;row-gap:4px}.personal-storage-actions{gap:8px}.personal-storage-actions>button{min-height:44px}}
+
+
+.personal-upcoming{
+  margin:4px 0;
+  border-radius:10px;
+  border:1px solid color-mix(in oklab, var(--line) 80%, transparent);
+  background:rgba(255,255,255,.015);
+}
+.personal-upcoming > summary{
+  list-style:none;
+  cursor:pointer;
+  padding:10px 12px;
+  color:var(--text-3);
+  font-size:13px;
+}
+.personal-upcoming > summary::-webkit-details-marker{display:none}
+.personal-upcoming[open] > summary{
+  border-bottom:1px solid color-mix(in oklab, var(--line) 70%, transparent);
+}
+.personal-upcoming > button{
+  width:100%;
+  opacity:.72;
+}
+.personal-control-dialog{width:min(480px,calc(100vw - 32px));color:var(--text,#f2f5f4)}
+.personal-control-dialog p,.personal-control-dialog li p{color:var(--text-2,#ccd2d0);font-size:14px;line-height:1.7}
+.personal-control-list{display:grid;gap:12px;margin:12px 0;padding:0;list-style:none}
+.personal-control-dialog label{display:grid;gap:6px;margin:12px 0;font-size:14px}
+.personal-control-dialog input[type="text"],.personal-control-dialog input:not([type]){min-height:40px;padding:8px 10px;border:1px solid var(--line,#ffffff18);border-radius:8px;background:transparent;color:inherit}
+.personal-control-dialog button{min-height:40px}

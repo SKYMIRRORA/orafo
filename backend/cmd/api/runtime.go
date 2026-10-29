@@ -148,6 +148,7 @@ func configureRuntime(ctx context.Context, api *httpapi.Server, store *data.Stor
 		return data.ResolveBriefInputsAuthorizedTx(c, tx, data.Principal{WorkspaceID: scope.WorkspaceID, UserID: scope.ActorID}, scope.ProjectID, scope.BranchID, scope.ObjectIDs)
 	})
 	configureHarnessAccess(svc, store)
+	configureRunDiagnosticsAccess(svc, api)
 	svc.SetDramaDeveloperAuthorize(func(r *http.Request) error {
 		ss, ok := httpapi.Session(r)
 		if !ok || !ss.Developer || ss.Principal.TokenScope != "" {
@@ -223,4 +224,10 @@ func configureHarnessAccess(svc *harness.Service, store *data.Store) {
 	svc.SetProjectAccess(func(c context.Context, workspace, actor, project string) error {
 		return store.CheckProject(c, data.Principal{WorkspaceID: workspace, UserID: actor}, project)
 	})
+}
+
+// Only original diagnostics uses this fresh cookie authority. Existing
+// professional routes keep their separately reviewed authorization contract.
+func configureRunDiagnosticsAccess(svc *harness.Service, api *httpapi.Server) {
+	svc.SetRunDiagnosticsAuthorize(api.AuthorizeRunDiagnostics)
 }

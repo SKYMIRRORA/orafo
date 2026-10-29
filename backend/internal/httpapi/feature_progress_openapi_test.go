@@ -16,7 +16,7 @@ func TestFeatureProgressOpenAPIUsesServerBaseAndCookieOnly(t *testing.T) {
 		operation := paths[path].(domain.Row)["get"].(domain.Row)
 		security := operation["security"].([]domain.Row)
 		if len(security) != 1 || security[0]["sessionCookie"] == nil || security[0]["bearerAuth"] != nil {
-			t.Fatalf("owner browser-only contract changed: %#v", security)
+			t.Fatalf("developer browser-only contract changed: %#v", security)
 		}
 	}
 	parameters := paths["/feature-progress/source"].(domain.Row)["get"].(domain.Row)["parameters"].([]domain.Row)

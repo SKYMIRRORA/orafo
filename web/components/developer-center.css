@@ -1,8 +1,28 @@
-.developer-center{min-width:0;display:flex;flex:1;flex-direction:column}
-.developer-access-status{padding:28px 24px;color:#9ca3af;font-size:14px}
-.developer-tools{display:flex;flex-wrap:wrap;gap:6px;margin:20px 24px 0;padding:5px;width:fit-content;max-width:calc(100% - 48px);border:1px solid #ffffff14;border-radius:12px;background:#ffffff03}
-.developer-tools button{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border:0;border-radius:8px;background:transparent;color:#9ca3af;font:inherit;font-size:13px;cursor:pointer}
-.developer-tools button:hover{background:#ffffff08;color:#f4f4f5}
-.developer-tools button[aria-current=page]{background:#ffffff0d;color:#f4f4f5}
-.developer-tools button:focus-visible{outline:2px solid #a7e8d7;outline-offset:2px}
-@media(max-width:600px){.developer-tools{margin:16px 14px 0;max-width:calc(100% - 28px)}.developer-tools button{padding:9px 10px}}
+.developer-home{min-width:0;display:flex;flex:1;flex-direction:column;width:100%;max-width:1500px;margin:0 auto;padding:0 0 32px;background:transparent;color:var(--text)}
+.is-developer .developer-home-start{display:none}
+.developer-tool-select{position:relative;display:flex;align-items:center;min-width:0;flex:none}
+.developer-tool-select select{appearance:none;width:124px;max-width:100%;min-height:32px;padding:4px 23px 4px 0;border:0;outline:0;background:transparent;color:var(--text);font-family:inherit;font-size:15px;line-height:24px;font-weight:500;cursor:pointer}
+.developer-tool-select>svg{position:absolute;right:4px;color:var(--text-3);pointer-events:none}
+.developer-tool-select select:focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius:4px}
+.developer-tool-select option{background:var(--panel,#191c1b);color:var(--text)}
+.developer-type-nav{display:flex;align-items:center;justify-content:flex-start;gap:2px;flex:1;width:100%;height:40px;min-width:0;padding:3px;overflow-x:auto;scrollbar-width:none;border:1px solid #ffffff14;border-radius:12px;background:linear-gradient(180deg,#ffffff0c,#ffffff04);box-shadow:inset 0 1px 0 #ffffff12}
+.developer-type-nav::-webkit-scrollbar{display:none}
+.developer-type-nav button{flex:0 0 auto;min-width:0;height:32px;min-height:32px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:#9aa39f;font:inherit;font-size:13px;line-height:20px;text-align:center;white-space:nowrap;cursor:pointer}
+.developer-type-nav button:hover{color:#f4f4f5;background:#ffffff0c}
+.developer-type-nav button[aria-current=page]{background:#aaf5d9;color:#143028}
+.developer-type-nav button:focus-visible{outline:2px solid var(--seal);outline-offset:3px}
+.developer-home-meta{display:flex;justify-content:flex-end;min-height:0;margin:0 0 8px}
+.developer-home-meta .function-help:focus-visible{outline:2px solid var(--seal);outline-offset:3px}
+.developer-access-status,.developer-tool-content{width:100%;min-width:0}
+.developer-access-status{padding:8px 0 40px;color:var(--text-3);font-size:15px;line-height:24px}
+.developer-access-status p{margin:0 0 8px}
+.developer-access-status .secondary-button{margin-top:12px;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--seal);color:var(--seal-ink);font-weight:600}
+.developer-home :is(.transfer-center,.council,.platform-console,.model-management,.creative-team-center,.system-agent-directory){width:100%;max-width:none;margin:0;padding:0;background:transparent;border-radius:0}
+.developer-home :is(.transfer-heading h1,.transfer-heading>div>p,.platform-kicker,.platform-head h1,.platform-head>div>p:last-child,.council-heading h1,.council-heading>div>p,.ct-head,.dar-heading>div,.dam-heading>div){display:none}
+.developer-home .login-security{margin-top:40px;padding:0;border:0;border-radius:0;background:transparent}
+.developer-home :is(.login-method-setting,.login-contact-row){padding:16px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+@media(max-width:767px){
+  .developer-tool-select select{width:113px;font-size:14px}
+  .developer-home-meta{min-height:32px;margin-bottom:14px}
+  .developer-type-nav button{flex:none;max-width:none}
+}

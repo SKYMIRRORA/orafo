@@ -1,0 +1,10 @@
+.member-target-picker{min-width:0;padding:0 16px 12px;color:var(--muted-foreground,#a2a2a2);font-size:12px;line-height:20px;font-weight:400}
+.mtp-controls{display:flex;align-items:flex-end;gap:8px;min-width:0}
+.mtp-controls label{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+.mtp-controls select{width:100%;min-width:0;min-height:36px;padding:8px 12px;border:1px solid var(--line,#313131);border-radius:8px;background:var(--surface,#1f1f1f);color:var(--text,#ededed);font:inherit;font-size:12px;line-height:20px;text-overflow:ellipsis}
+.mtp-controls button{display:grid;place-items:center;flex:none;width:36px;min-height:36px;padding:8px;border:1px solid var(--line,#313131);border-radius:8px;background:transparent;color:inherit}
+.member-target-picker p{margin:8px 0 0;font-size:12px;line-height:20px}
+.mtp-problem button{min-height:32px;margin-top:8px;padding:4px 8px;border:1px solid var(--line,#313131);border-radius:6px;background:transparent;color:var(--text,#ededed);font:inherit;font-size:12px}
+.member-target-picker :is(button,select):focus-visible{outline:2px solid var(--seal,#b5d5c8);outline-offset:3px}
+.member-target-picker :is(button,select):disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:600px){.mtp-controls :is(button,select){min-height:40px}}

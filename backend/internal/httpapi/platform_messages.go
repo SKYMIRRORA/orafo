@@ -5,6 +5,9 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/url"
+	"strconv"
+	"strings"
 	"time"
 	"unicode/utf8"
 
@@ -12,6 +15,62 @@ import (
 	"orafo/internal/data"
 	"orafo/internal/domain"
 )
+
+func messagePageQuery(r *http.Request) (data.PlatformMessagePageQuery, error) {
+	var out data.PlatformMessagePageQuery
+	if len(r.URL.RawQuery) > 4096 {
+		return out, domain.E("invalid_argument", "消息查询过长")
+	}
+	values, e := url.ParseQuery(r.URL.RawQuery)
+	if e != nil {
+		return out, domain.E("invalid_argument", "消息查询编码无效")
+	}
+	for key, entries := range values {
+		if len(entries) != 1 {
+			return out, domain.E("invalid_argument", "消息查询参数不能重复")
+		}
+		switch key {
+		case "q":
+			out.Query = entries[0]
+		case "kind":
+			out.Kind = entries[0]
+		case "read":
+			out.Read = entries[0]
+		case "status":
+			out.Status = entries[0]
+		case "cursor":
+			out.Cursor = entries[0]
+		case "limit":
+			limit, err := strconv.Atoi(entries[0])
+			if err != nil || limit < 1 || limit > 100 || strconv.Itoa(limit) != entries[0] {
+				return out, domain.E("invalid_argument", "每页消息为1到100条")
+			}
+			out.Limit = limit
+		default:
+			return out, domain.E("invalid_argument", "消息查询包含未知参数")
+		}
+	}
+	return out, nil
+}
+
+func (s *Server) messagePageModels(r *http.Request, query *data.PlatformMessagePageQuery) error {
+	needle := strings.ToLower(strings.TrimSpace(query.Query))
+	if needle == "" {
+		return nil
+	}
+	// Match the ordinary capabilities catalog, including saved display names.
+	// Resolve only its public menu IDs; management-only fields stay internal.
+	g, err := s.modelMetadataGateway(r)
+	if err != nil {
+		return err
+	}
+	for _, model := range g.ModelCatalog() {
+		if strings.Contains(strings.ToLower(model.Name), needle) {
+			query.ModelIDs = append(query.ModelIDs, model.ID)
+		}
+	}
+	return nil
+}
 
 func messageDecode(w http.ResponseWriter, r *http.Request, out any, required ...string) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, 48<<10)
@@ -63,7 +122,16 @@ func (s *Server) registerPlatformMessages(r chi.Router) {
 	})
 	r.Get("/messages/manage", func(w http.ResponseWriter, r *http.Request) {
 		p, _ := Principal(r)
-		out, e := s.Store.PlatformManaged(r.Context(), p)
+		query, e := messagePageQuery(r)
+		if e != nil {
+			fail(w, r, e)
+			return
+		}
+		if e = s.messagePageModels(r, &query); e != nil {
+			fail(w, r, e)
+			return
+		}
+		out, e := s.Store.PlatformManaged(r.Context(), p, query)
 		if e != nil {
 			fail(w, r, e)
 			return
@@ -73,7 +141,16 @@ func (s *Server) registerPlatformMessages(r chi.Router) {
 	})
 	r.Get("/messages", func(w http.ResponseWriter, r *http.Request) {
 		p, _ := Principal(r)
-		out, e := s.Store.PlatformInbox(r.Context(), p)
+		query, e := messagePageQuery(r)
+		if e != nil {
+			fail(w, r, e)
+			return
+		}
+		if e = s.messagePageModels(r, &query); e != nil {
+			fail(w, r, e)
+			return
+		}
+		out, e := s.Store.PlatformInbox(r.Context(), p, query)
 		if e != nil {
 			fail(w, r, e)
 			return

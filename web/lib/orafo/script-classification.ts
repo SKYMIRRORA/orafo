@@ -83,6 +83,31 @@ export function chooseKeywords(categoryId: string, picked: readonly string[], cu
   return { keywords, error: null };
 }
 
+export function canvasScriptRequest(categoryId: string, keywords: readonly string[], extra = ""): { text: string | null; error: string | null } {
+  const category = scriptCategories.find(item => item.id === categoryId);
+  if (!category) return { text: null, error: "先选一个类型" };
+  const picked: string[] = [];
+  for (const word of keywords) {
+    if (!category.keywords.includes(word) || picked.includes(word)) continue;
+    picked.push(word);
+    if (picked.length === 3) break;
+  }
+  const note = extra.trim();
+  if (note && HEAT.test(note)) return { text: null, error: "补充里不写在读、完播率或播放量" };
+  return {
+    text: [
+      `类型：${category.name}。`,
+      picked.length ? `关键词：${picked.join("、")}。` : "",
+      `给谁看：${category.audience}。`,
+      `开场：${category.opening}`,
+      note ? `补充：${note}` : "",
+      "按这个类型写成可拍的分镜脚本。每一镜写清景别、人物、动作和台词。",
+      "题材保持这一类。正文不出现在读、完播率或播放量。",
+    ].filter(Boolean).join("\n"),
+    error: null,
+  };
+}
+
 export function screenwriterBrief(categoryId: string, keywords: readonly string[]): string | null {
   const category = scriptCategories.find(item => item.id === categoryId);
   const choice = chooseKeywords(categoryId, keywords.filter(word => category?.keywords.includes(word)), keywords.find(word => category && !category.keywords.includes(word)) ?? "");

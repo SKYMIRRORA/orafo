@@ -96,6 +96,7 @@ import { completedNodeTurnContext, nodeConversationProject, originalNodeRunConte
 import { StudioModules } from '@/components/studio-modules';
 import { type AiAction, type AiJob } from '@/lib/ai-contract';
 import { AiTasks } from '@/lib/ai-jobs';
+import { CanvasUploadScopeFence, canvasUploadPlan, canvasUploadText } from '@/lib/orafo/canvas-upload';
 import { prepareImageUpload, prepareReferenceImage, REFERENCE_REJECT_MESSAGE } from '@/lib/orafo/images';
 import type { Candidate } from '@/lib/orafo/mapping';
 import { assertCurrentProjectReferences } from '@/lib/orafo/project-asset-library';
@@ -150,7 +151,7 @@ export function retainedWorkbenchQuote<K>(cache:{current:{key:K;promise:Promise<
 
 export type WorkbenchHelpRequest = { id: string; projectId: string; branchId: string; target: 'workflow'|'storyboard'|'script'|'assets'|'records'|'timeline'|'history'|'progress'|'shortcuts'; timeline?: FilmTimelineView };
 
-export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly = false, suspended = false, helpNavigationRequest, project, onHelp, onProductVisual, onUseCreationSkill, onUpdate, onBack, onHome, onCreateProject, onDeleteProject, assets, onSkills, onImport, production, capabilities, onNewWork, onUpload, onUploadMask, onAddReference, onRemoveReference, onEnsureCard, onSave, onStillFrame, onAdoptSpeech, onEditCaption, onRefresh, onRecoverFilmPlan, onRetryFilmPlan, onContinueFilmPlan, onRepairFilmPlan, onRebuildFilmPlan, onReviewFilmImage, branchId, onAssembleFilm, onEditFilm, onReadFilm, onSaveCreationBasis, onOpenCreationProject, onImportArchive }: { isSuspended?: () => boolean; lifetimeSignal?: AbortSignal; navigationOnly?: boolean; suspended?: boolean; helpNavigationRequest?: WorkbenchHelpRequest; onHelp?: () => void; onProductVisual?: () => void; project: Project; onUseCreationSkill?: (id:CreationSkillId)=>void; onUpdate: (p: Project) => void; onBack: () => void; onHome?: () => void; onCreateProject?: () => void; onDeleteProject?: () => void; assets: Asset[]; onAddAsset?: (asset: Asset) => void; onSkills?: () => void; onImport?: (project: Project) => void; production?: ProjectProduction; capabilities?: Capability[]; onNewWork?: (brief: CreationStart) => void; onUpload?: (cardId: string, file: File) => Promise<{ takeId: string; url: string }>; onUploadMask?: (sourceAssetId: string, file: File) => Promise<{ assetId: string }>; onAddReference?: (file: File) => Promise<void>; onRemoveReference?: (entityId: string) => Promise<void>; onEnsureCard?: (cardId: string) => Promise<void>; onSave?: () => Promise<Project>; onStillFrame?: (shotId: string, capabilities?: Capability[]) => Promise<boolean>; onAdoptSpeech?: (shotId: string, takeId: string) => Promise<"caption" | "written" | "no-duration" | "unwritten" | "missing" | "unsent" | "caption-failed">; onEditCaption?: (shotId: string, next: { text: string; startTick: number; endTick: number }) => Promise<boolean>; onRefresh?: () => Promise<void>; onRecoverFilmPlan?: () => Promise<string>; onRetryFilmPlan?: () => Promise<string>; onContinueFilmPlan?: () => Promise<string>; onRepairFilmPlan?: () => Promise<string>; onRebuildFilmPlan?: () => Promise<string>; onReviewFilmImage?: (takeId: string, decision: "approved" | "rejected", issues: string[]) => Promise<void>; branchId?: string; onAssembleFilm?: (isCurrent?: () => boolean) => Promise<FilmTimelineView | null>; onEditFilm?: (commands: PlannedCommand[], isCurrent?: () => boolean) => Promise<FilmTimelineView | null>; onReadFilm?: () => Promise<FilmTimelineView | null>; onSaveCreationBasis?: (options?: { retryRefusedEdits?: boolean }) => Promise<Snapshot>; onOpenCreationProject?: (id: string) => void; onImportArchive?: () => void }) {
+export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly = false, suspended = false, helpNavigationRequest, project, onHelp, onProductVisual, onUseCreationSkill, onUpdate, onBack, onHome, onCreateProject, onDeleteProject, assets, onSkills, onImport, production, capabilities, onNewWork, onUpload, onUploadMask, onAddReference, onRemoveReference, onEnsureCard, onSave, onStillFrame, onAdoptSpeech, onEditCaption, onRefresh, onRecoverFilmPlan, onRetryFilmPlan, onContinueFilmPlan, onRepairFilmPlan, onRebuildFilmPlan, onReviewFilmImage, branchId, onAssembleFilm, onEditFilm, onReadFilm, onSaveCreationBasis, onOpenCreationProject, onImportArchive }: { isSuspended?: () => boolean; lifetimeSignal?: AbortSignal; navigationOnly?: boolean; suspended?: boolean; helpNavigationRequest?: WorkbenchHelpRequest; onHelp?: () => void; onProductVisual?: () => void; project: Project; onUseCreationSkill?: (id:CreationSkillId)=>void; onUpdate: (p: Project) => void; onBack: () => void; onHome?: () => void; onCreateProject?: () => void; onDeleteProject?: () => void; assets: Asset[]; onAddAsset?: (asset: Asset) => void; onSkills?: () => void; onImport?: (project: Project) => void; production?: ProjectProduction; capabilities?: Capability[]; onNewWork?: (brief: CreationStart) => void; onUpload?: (cardId: string, file: File, assertCurrent?: () => void) => Promise<{ takeId: string; url: string }>; onUploadMask?: (sourceAssetId: string, file: File) => Promise<{ assetId: string }>; onAddReference?: (file: File) => Promise<void>; onRemoveReference?: (entityId: string) => Promise<void>; onEnsureCard?: (cardId: string) => Promise<void>; onSave?: () => Promise<Project>; onStillFrame?: (shotId: string, capabilities?: Capability[]) => Promise<boolean>; onAdoptSpeech?: (shotId: string, takeId: string) => Promise<"caption" | "written" | "no-duration" | "unwritten" | "missing" | "unsent" | "caption-failed">; onEditCaption?: (shotId: string, next: { text: string; startTick: number; endTick: number }) => Promise<boolean>; onRefresh?: () => Promise<void>; onRecoverFilmPlan?: () => Promise<string>; onRetryFilmPlan?: () => Promise<string>; onContinueFilmPlan?: () => Promise<string>; onRepairFilmPlan?: () => Promise<string>; onRebuildFilmPlan?: () => Promise<string>; onReviewFilmImage?: (takeId: string, decision: "approved" | "rejected", issues: string[]) => Promise<void>; branchId?: string; onAssembleFilm?: (isCurrent?: () => boolean) => Promise<FilmTimelineView | null>; onEditFilm?: (commands: PlannedCommand[], isCurrent?: () => boolean) => Promise<FilmTimelineView | null>; onReadFilm?: () => Promise<FilmTimelineView | null>; onSaveCreationBasis?: (options?: { retryRefusedEdits?: boolean }) => Promise<Snapshot>; onOpenCreationProject?: (id: string) => void; onImportArchive?: () => void }) {
  const suspendedRef = useRef(suspended); suspendedRef.current = suspended;
  const draft = normalizeProject(project);
  const { session } = useSession();
@@ -456,6 +457,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  }, [descriptionActive, workspaceView, auxiliarySelectedId, chatOpen, narrow, chatForm]);
  const stage = useRef<HTMLDivElement>(null);
  const fileRef = useRef<HTMLInputElement>(null);
+ const nodeUploadRef = useRef<HTMLInputElement>(null);
+ const uploadFence = useRef(new CanvasUploadScopeFence());
+ const uploadAnchor = useRef<{ at?: Point; sourceId?: string; side?: 'left' | 'right'; intent: ReturnType<CanvasUploadScopeFence['begin']> } | null>(null);
  const uploadPictureRef = useRef<(file?: File, targetId?: string) => Promise<void>>(async () => undefined);
  const uploadingRef = useRef(new Set<string>());
  const referenceBusy = useRef(false);
@@ -647,6 +651,12 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   assistantDraftStores.current.clear(); draftThreadSelections.current.clear(); assistantDrafts.current = {};
  }
  const conversationScopeCurrent = () => !!cacheNamespace && conversationIdentityRef.current === conversationIdentity && getSessionScope().generation === sessionGeneration && getSessionScope().phase === 'active';
+ uploadFence.current.observe({ key: `${conversationIdentity}:${batchScopeKey ?? ''}`, nodeId: selectedNode.id, enabled: !!cacheNamespace && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current) });
+ useLayoutEffect(() => {
+  const retire = () => uploadFence.current.retire();
+  lifetimeSignal?.addEventListener('abort', retire, { once: true });
+  return () => { retire(); lifetimeSignal?.removeEventListener('abort', retire); };
+ }, [lifetimeSignal]);
  const initializedConversation = useRef('');
  useEffect(() => {
   if (initializedConversation.current === conversationIdentity) return;
@@ -1926,9 +1936,14 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
      return { accepted: true, runId };
     }
     const context = originalNodeRunContext(run, 'script');
-    if (!context || !record.sourceHash || record.sourceHash !== await workspaceContextHash(scriptContextFingerprint(conversationContext(projectRef.current, scope.scriptEntityId, context)))) throw new ScriptSetterProtocolError('当前稿已变化，原结果仍在文字创作记录中，没有覆盖当前稿。');
-    if (!current()) throw new ScriptSetterProtocolError();
-    await new ScriptSetterApplicationJournal(cache, scope, runId, { assertCurrent: () => { if (!current()) throw new ScriptSetterProtocolError('账号或工程已变化，原结果仍保留。'); } }).apply(record.briefRef);
+    if (!context || !record.sourceHash) throw new ScriptSetterProtocolError('当前稿已变化，原结果仍在文字创作记录中，没有覆盖当前稿。');
+    const original = scriptContextFingerprint(conversationContext(projectRef.current, scope.scriptEntityId, context));
+    const assertApplicationCurrent = () => {
+     if (!current() || original !== scriptContextFingerprint(conversationContext(projectRef.current, scope.scriptEntityId, context))) throw new ScriptSetterProtocolError('原稿、账号或工程已变化，原结果仍保留；没有覆盖当前稿。');
+    };
+    if (record.sourceHash !== await workspaceContextHash(original)) throw new ScriptSetterProtocolError('当前稿已变化，原结果仍在文字创作记录中，没有覆盖当前稿。');
+    assertApplicationCurrent();
+    await new ScriptSetterApplicationJournal(cache, scope, runId, { assertCurrent: assertApplicationCurrent }).apply(record.briefRef);
     if (current()) await onRefresh?.();
     journal.patch(record, { state: 'resolved' });
     return { accepted: true, runId };
@@ -2742,7 +2757,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   try { await navigator.clipboard.writeText(node.prompt); toast.success('已复制'); }
   catch { toast.error('无法访问剪贴板'); }
  }
- async function uploadPicture(file: File | undefined, targetId?: string) {
+ async function uploadPicture(file: File | undefined, targetId?: string, assertCurrent?: () => void) {
   if (!file) return;
   const meta = targetId ? findNode(projectRef.current, targetId) : null;
   const writing = targetId ? projectRef.current.shots.find(item => item.id === targetId) : undefined;
@@ -2753,8 +2768,11 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   if (uploadingRef.current.has(targetId)) return;
   let prepared: File;
   try {
+   assertCurrent?.();
    prepared = await prepareImageUpload(file);
+   assertCurrent?.();
   } catch (error) {
+   if (assertCurrent && !uploadStillCurrent(assertCurrent)) return;
    toast.error(error instanceof Error ? error.message : '上传失败，可以重试');
    return;
   }
@@ -2767,12 +2785,15 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   setUploadingIds(ids => ids.includes(id) ? ids : [...ids, id]);
   setChooseAsset(false);
   try {
-   const uploaded = await onUpload(id, prepared);
+   assertCurrent?.();
+   const uploaded = assertCurrent ? await onUpload(id, prepared, assertCurrent) : await onUpload(id, prepared);
+   assertCurrent?.();
    const current = findNode(projectRef.current, id);
    if (!current || current.kind === 'script') return;
    if (current.image) toast.success('已加入候选');
    else commit(updateNode(projectRef.current, id, { takeId: uploaded.takeId, image: uploaded.url }));
   } catch {
+   if (assertCurrent && !uploadStillCurrent(assertCurrent)) return;
    toast.error('上传失败，可以重试');
   } finally {
    uploadingRef.current.delete(id);
@@ -2780,6 +2801,83 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   }
  }
  uploadPictureRef.current = uploadPicture;
+ function uploadStillCurrent(assertCurrent: () => void) {
+  try { assertCurrent(); return true; } catch { return false; }
+ }
+ async function uploadNodeMedia(file: File, targetId: string, kind: 'video' | 'audio', assertCurrent: () => void) {
+  assertCurrent();
+  if (uploadingRef.current.has(targetId)) return;
+  if (!onUpload) { toast.error('上传失败，可以重试'); return; }
+  uploadingRef.current.add(targetId);
+  setUploadingIds(ids => ids.includes(targetId) ? ids : [...ids, targetId]);
+  try {
+   const uploaded = await onUpload(targetId, file, assertCurrent);
+   assertCurrent();
+   // An uploaded audio/video Take remains a candidate. Only the existing
+   // explicit adoption action may write takeId (and thus take.select).
+   await onRefresh?.();
+   assertCurrent();
+   const candidate = productionRef.current?.card(targetId).candidates.find(item => item.takeId === uploaded.takeId);
+   if (kind === 'video' && candidate) setXiaopaiCandidate(candidate);
+   toast.success(kind === 'video' ? '视频已加入候选，尚未采用' : '音频已加入候选，尚未采用');
+  } catch {
+   if (uploadStillCurrent(assertCurrent)) toast.error('上传结果尚未确认，请在原节点核对候选');
+  } finally {
+   uploadingRef.current.delete(targetId);
+   setUploadingIds(ids => ids.filter(id => id !== targetId));
+  }
+ }
+ function uploadedAnchorPoint(anchor: { at?: Point; sourceId?: string; side?: 'left' | 'right' }) {
+  if (!anchor.sourceId || !anchor.side) return anchor.at;
+  const source = currentGraph().find(node => node.id === anchor.sourceId);
+  if (!source) return anchor.at;
+  const width = shotNodeSize(projectRef.current.ratio).width;
+  return { x: source.position.x + (anchor.side === 'left' ? -width - 80 : width + 80) + width / 2, y: source.position.y + 40 };
+ }
+ function connectUploadedNode(sourceId: string, side: 'left' | 'right' | undefined, created: string) {
+  const forward = side === 'left' ? linkSequence(projectRef.current, created, sourceId) : linkSequence(projectRef.current, sourceId, created);
+  const linked = canLinkNodes(forward, sourceId, created) ? toggleNodeLink(forward, sourceId, created) : forward;
+  if (linked !== projectRef.current) commit(linked);
+ }
+ async function placeUploadedFiles(list: File[]) {
+  const anchor = uploadAnchor.current;
+  uploadAnchor.current = null;
+  if (!anchor) return;
+  const { intent } = anchor;
+  let placed = false;
+  try {
+   for (const file of list) {
+    intent.assertCurrent();
+    const plan = canvasUploadPlan(file);
+    if ('error' in plan) { toast.error(plan.error); continue; }
+    let written: ReturnType<typeof canvasUploadText> = null;
+    if (plan.kind === 'text') {
+     const raw = await file.text();
+     intent.assertCurrent();
+     written = canvasUploadText(raw);
+     if (!written) { toast.info('文件是空的，没有添加节点'); continue; }
+    }
+    intent.assertCurrent();
+    const id = addFromMenu(plan.kind, placed ? undefined : uploadedAnchorPoint(anchor));
+    if (typeof id !== 'string') continue;
+    intent.createdNode(id);
+    const assertTarget = () => { intent.assertCurrent(); if (!findNode(projectRef.current, id)) throw new Error('原上传节点已不存在'); };
+    assertTarget();
+    if (!placed && anchor.sourceId) connectUploadedNode(anchor.sourceId, anchor.side, id);
+    placed = true;
+    if (plan.kind === 'text' && written) {
+     assertTarget(); patch(id, { prompt: written.text });
+     if (written.truncated) toast.info('已写入前 8000 字，原文件没有改变');
+    } else if (plan.kind === 'image') await uploadPicture(file, id, assertTarget);
+    else if (plan.kind === 'video' || plan.kind === 'audio') await uploadNodeMedia(file, id, plan.kind, assertTarget);
+    intent.assertCurrent();
+   }
+  } catch {
+   // Retirement leaves the file, any already-created node, and any server
+   // candidate intact; it grants no retry, adoption, or write in a new view.
+   if (uploadStillCurrent(intent.assertCurrent)) toast.error('文件暂时无法读取，可以重新选择');
+  }
+ }
  async function reusePicture(url: string, targetId?: string) {
   let file: File;
   try {
@@ -2928,12 +3026,17 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   if (action === 'library') { setAssetDrawer(false); setWorkspaceView('assets'); return; }
   if (action === 'assets') { setAssetDrawer(true); return; }
   if (action === 'history') { setGenerationOpen(true); return; }
-  const id = selectedRef.current.at(-1);
-  const node = id ? findNode(projectRef.current, id) : undefined;
-  const writing = id ? projectRef.current.shots.find(item => item.id === id) : undefined;
-  if (!id || !node || node.kind === 'script' || isTextNode({ title: writing?.title, poster: writing?.kind === 'poster' })) { toast.info('先点中一张图片或一段视频，再上传画面。'); return; }
-  assetTarget.current = id;
-  setChooseAsset(true);
+  if (action === 'upload') {
+   const sourceId = placeMenuRef.current?.fromId;
+   try {
+    const intent = uploadFence.current.begin(() => {
+     if (!conversationScopeCurrent() || lifetimeSignal?.aborted || (isSuspended?.() ?? suspendedRef.current) || sourceId && !findNode(projectRef.current, sourceId)) throw new Error('原上传页面已改变');
+    });
+    uploadAnchor.current = { at: at ?? placeMenuRef.current?.world, sourceId, side: placeMenuRef.current?.side, intent };
+    setPlaceMenu(null);
+    nodeUploadRef.current?.click();
+   } catch { toast.info('上传页面尚未就绪，请稍后重新选择文件'); }
+  }
  }
  function focusNodeComposer(id: string) {
   startCanvas();
@@ -3630,6 +3733,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   </div>
 
   <input className="sr-only" ref={fileRef} type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" tabIndex={-1} onChange={event => { const file = event.target.files?.[0]; const target = assetTarget.current; event.target.value = ''; void uploadPicture(file, target); }} />
+  <input className="sr-only" ref={nodeUploadRef} type="file" multiple aria-label="按文件类型添加节点" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,audio/*,video/*,text/plain,.txt,.md,.wav,.mp3,.m4a,.aac,.ogg,.flac,.mp4,.mov,.webm" tabIndex={-1} {...({ onCancel: () => { uploadAnchor.current = null; } } as object)} onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ''; void placeUploadedFiles(files); }} />
   <input className="sr-only" ref={importRef} type="file" accept="application/json,.json" tabIndex={-1} onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ''; }} />
   <Dialog open={preparationOpen} onOpenChange={setPreparationOpen}><DialogContent className="workspace-preparation-dialog canvas-surface" style={{ translate: 'none', transform: 'none' }}><DialogHeader><DialogTitle>剧本制作准备</DialogTitle><DialogDescription>先读当前章节，整理人物、场景和道具。核对后再写入已有分镜，这一步不出图。</DialogDescription></DialogHeader><ScriptPreparation project={draft} branchId={branchId ?? ''} section={draft.script.scriptStudio?.section ?? 'outline'} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onFocus={id => { setPreparationOpen(false); setScriptOpen(false); focusNode(id); }} onApplyShots={applyPreparedShots} /></DialogContent></Dialog>
   <Dialog open={novelOpen} onOpenChange={open => { setNovelOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="novel-workspace-dialog canvas-surface" showCloseButton={false} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">小说改编工作区</DialogTitle><DialogDescription className="sr-only">核对原著章节、梳理全书资料、设置改编目标、编排并编辑全部分集，逐集交给制作。</DialogDescription>{novelOpen && <NovelWorkspace isSuspended={isSuspended} lifetimeSignal={lifetimeSignal} suspended={suspended} project={draft} branchId={branchId ?? ''} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onOpenPropReference={id => { setNovelOpen(false); setScriptOpen(false); setAnchorSelectionId(id); setAnchorTargetId(selectedMeta.kind === 'shot' && !selectedIsPoster ? selectedNode.id : ''); setWorkspaceView('anchors'); }} onClose={() => { setNovelOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>

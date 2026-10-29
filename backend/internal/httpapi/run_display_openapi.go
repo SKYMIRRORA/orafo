@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"orafo/internal/creativeteam"
 	"orafo/internal/domain"
 	"orafo/internal/gateway"
 	"orafo/internal/harness"
@@ -84,6 +85,11 @@ func registerRunDisplayOpenAPI(paths, schemas domain.Row) {
 		return outer
 	}
 	viewProps["speechSegment"] = withEmbedded(publicPointer(viewProps["speechSegment"].(domain.Row), "configurationId"), harness.SpeechSegmentSelection{})
+	personal := publicPointer(viewProps["personalAgent"].(domain.Row), "memberDefinition")
+	personalProps := personal["anyOf"].([]domain.Row)[0]["properties"].(domain.Row)
+	personalProps["memberDefinitionRef"] = briefTypeSchema(reflect.TypeOf(creativeteam.Ref{}))
+	personalProps["memberPolicy"] = obj(domain.Row{"maxSteps": rwfInt(1, 6), "toolIds": domain.Row{"type": "array", "maxItems": 9, "uniqueItems": true, "items": domain.Row{"type": "string", "enum": creativeteam.AllowedMemberConversationTools()}}}, "maxSteps", "toolIds")
+	viewProps["personalAgent"], props["personalAgent"] = personal, personal
 	viewProps["imageEdit"] = withEmbedded(viewProps["imageEdit"].(domain.Row), harness.ImageEditRequest{})
 	result := copyRow(viewProps["result"].(domain.Row))
 	resultProps := copyRow(result["properties"].(domain.Row))
@@ -121,7 +127,14 @@ func registerRunDisplayOpenAPI(paths, schemas domain.Row) {
 	schemas["RuntimeCatalogModel"] = obj(domain.Row{"id": StringSchema(), "modality": domain.Row{"type": "string", "enum": []string{"image", "video", "audio"}}, "name": StringSchema(), "summary": StringSchema(), "wait": StringSchema(), "capability": StringSchema(), "ready": boolSchema(), "configuredModel": StringSchema(), "recordedOn": StringSchema()}, "id", "modality", "name", "summary", "wait", "ready", "recordedOn")
 	schemas["RuntimeBoundChannel"] = obj(domain.Row{"name": StringSchema(), "type": StringSchema()}, "name", "type")
 	schemas["RuntimeCatalogVendor"] = obj(domain.Row{"id": StringSchema(), "name": StringSchema(), "count": intSchema()}, "id", "name", "count")
-	schemas["RuntimeManagedModel"] = obj(domain.Row{"id": StringSchema(), "revision": intSchema(), "patterns": arr(StringSchema()), "modality": domain.Row{"type": "string", "enum": []string{"image", "video", "audio", "text", "dictation", "transcription"}}, "name": StringSchema(), "summary": StringSchema(), "vendor": StringSchema(), "tags": StringSchema(), "nameRule": domain.Row{"type": "integer", "minimum": 0, "maximum": 3}, "status": intSchema(), "syncOfficial": intSchema(), "endpoints": arr(StringSchema()), "ready": boolSchema(), "upstream": StringSchema(), "boundChannels": arr(ref("RuntimeBoundChannel")), "missing": boolSchema()}, "id", "modality", "name", "summary", "vendor", "tags", "nameRule", "status", "syncOfficial", "endpoints", "ready", "boundChannels", "missing")
+	schemas["RuntimeManagedModel"] = obj(domain.Row{"id": StringSchema(), "revision": intSchema(), "patterns": arr(StringSchema()), "modality": domain.Row{"type": "string", "enum": []string{"image", "video", "audio", "text", "dictation", "transcription", "decision"}}, "name": StringSchema(), "summary": StringSchema(), "vendor": StringSchema(), "tags": StringSchema(), "nameRule": domain.Row{"type": "integer", "minimum": 0, "maximum": 3}, "status": intSchema(), "syncOfficial": intSchema(), "endpoints": arr(StringSchema()), "ready": boolSchema(), "upstream": StringSchema(), "boundChannels": arr(ref("RuntimeBoundChannel")), "missing": boolSchema()}, "id", "modality", "name", "summary", "vendor", "tags", "nameRule", "status", "syncOfficial", "endpoints", "ready", "boundChannels", "missing")
+	// Configuration classification only: one original channel, never a second
+	// dispatch, an approved quote, or proof of provider settlement.
+	for _, name := range []string{"RuntimeCatalogModel", "RuntimeManagedModel"} {
+		properties := schemas[name].(domain.Row)["properties"].(domain.Row)
+		properties["billingModes"] = domain.Row{"type": "array", "maxItems": 1, "items": domain.Row{"type": "string", "enum": []string{"subscription", "paygo"}}}
+		properties["activeBilling"] = domain.Row{"type": "string", "enum": []string{"subscription", "paygo"}}
+	}
 	schemas["RuntimeModelDesk"] = obj(domain.Row{"vendors": arr(ref("RuntimeCatalogVendor")), "models": arr(ref("RuntimeManagedModel")), "missing": arr(StringSchema())}, "vendors", "models", "missing")
 	paths["/runtime/capabilities"] = domain.Row{"get": read("Read configured model capabilities, the recorded model catalog, and the model desk; credentials are not included", obj(domain.Row{"capabilities": arr(ref("RuntimeCapability")), "models": arr(ref("RuntimeCatalogModel")), "modelDesk": ref("RuntimeModelDesk"), "durableExecutionAvailable": boolSchema(), "executionEngine": StringSchema(), "credentialsExposed": boolSchema()}, "capabilities", "models", "durableExecutionAvailable", "executionEngine", "credentialsExposed"))}
 	usage := read("Read workspace usage totals, and one project's totals when projectId is set", ref("RuntimeUsage"))

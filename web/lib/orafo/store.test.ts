@@ -737,6 +737,23 @@ describe("createStore", () => {
     await expect(store.uploadToCard(ids.project, ids.shot1, image())).rejects.toThrow("上传完成但没有生成候选");
   });
 
+  it("keeps an already-created original entity but stops before upload when ensureEntity readback outlives the view", async () => {
+    remote = bare;
+    const { store, project } = await loaded();
+    let release!: (snapshot: Snapshot) => void, entered!: () => void;
+    const started = new Promise<void>(resolve => { entered = resolve; });
+    const readback = new Promise<Snapshot>(resolve => { release = resolve; });
+    vi.mocked(getSnapshot).mockImplementationOnce(() => { entered(); return readback; });
+    let current = true;
+    const work = store.uploadToCard(ids.project, project.shots[0].id, image(), () => { if (!current) throw new Error('upload view retired'); });
+    const rejected = expect(work).rejects.toThrow('upload view retired');
+    await started; current = false; release(bare()); await rejected;
+    expect(calls.map(call => call.type)).toEqual(['entity.create']);
+    expect(calls[0].payload.id).toBe(project.shots[0].id);
+    expect(uploadAsset).not.toHaveBeenCalled();
+    store.dispose();
+  });
+
   it("adds a reference image as an adopted upload on a hidden reference entity", async () => {
     const { store } = await loaded();
     await store.addReference(ids.project, image());

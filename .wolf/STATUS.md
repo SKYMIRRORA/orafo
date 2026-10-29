@@ -1,4 +1,4 @@
-# 当前交接 — 2026-10-28 America/Los_Angeles
+# 当前交接 — 2026-10-28
 
 R02集成树继续仅做源码合并：从2cf207f0正常合入6338bbe8，保f27、R02和R07作者全部历史。三真实merge bases产生的临时stage1不是合法JSON，已原字节保全并按三个真实base的stable ID/字段校对；buglog1541、plan24任务/242审查，业务源码无冲突或手改。原4800Web与完整类型结果仅属于2cf；新帮助反馈、协作偏好保稿和设定器scope fence另做最终类型与现有定向检查。Git新源码与141不冒作本轮已部署，实际CLI维护窗口仍按冻结6d615/124与独立静态候选留证。
 
@@ -34,12 +34,29 @@ R09/R03本轮真实完成：R19反馈/本人100回执/原ID恢复/真实联系�
 
 证据逐源：合前2839/4670/r1；合f27后2850/4810与208Node/385CLI+原4/3skip、39App、setter11及Go全build/825目录；准确312 Source三个job全success，真实PG33+4+17/0skip、Linuxknowledge19/support14/help25全过。原6a Linux夹具缺活动会话的红已保并窄修，不曾放宽产品guard。312 plan正确发现新9fb未审，现已重新fetch/审合；后到新组合与最终准确CI按当前交付分支对应SHA的Actions终态核验，不借旧绿。
 
-R-1028-01代码与验证已完成，GitHub master/任务分支已双回读f27d3f98（核心51a40733）。用户新回复明确“先完成当前维护（推荐）”：先唯一CLI方6d615/V6/124/R16/R25，再本功能独立141/v2页面，当前主站仍v1/833，0本任务shared激活。完整静态两Run写回/保普通稿/刷新0重发、111专项、4769Web/3原skip、17top42sub真PG0skip、Go全build/类型/CLI385与Node194已验；真实124备份独占141预演全部旧字段/seq/FK保持。最新[交接](../docs/handoffs/R-1028-01-script-setter-system-design.md)含封存证明与6d source-only review；等待最终不可变源，绝不旧833覆盖6d、不得恢复预演dump到main。整体目标尚有实际发布，不标全部完成。
+先读[完整对齐](../docs/handoffs/2026-10-28-code-document-alignment.md)、[逐页清单](../docs/design/2026-10-28-page-design-audit.md)和[任务计划](../docs/development/plan.json)。
 
-实测：完整171Node、385CLI/4原skip、4670Web/3原skip+Studio；完整类型/2839构建、96专项（R19含16）、同一产品包14R19+25帮助全过/0skipretry，19help ledgers全0写/未知/错误/外部导航。独立PG18.6新增4认证及R19两真PG/HTTP+两纯共8top0skip/fail，owned容器正常exit0/保卷，15678已停。CI原33/3m保留，另加四认证必跑。
+当前源码C=c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52，正常保28ba/r12与68fd新主线祖先，R08/v2/7e/R19/原数据与unknown保持。12审计闭环、2有边界诊断、账号偏好/兑换/预约CAS、消息续读与模型查询实际接线；38建议/7待验/5范围仍分列。新模型精确名称保留，SDK/双计费库不自动连接生产第二派发。原环境字节不自动补项、可执行模板默认不启兑换/联系/决策。
+
+新组合本地完整验证见交接与源指纹。D=81bc8065969bf4ea7c34a7bed489e75f76812e7a已atomic推master/任务分支并双ref精确回读，随后E登记；Source五job/Feature/Plan必须准确SHA完整终态，不能借旧c2c或r12替新组合。共享141/142/143仍原唯一CLI，用户视觉/商业与另一实体接收不预签。原384/81/index32b561与R12合并只读保留；自有测试服务正常停且PG卷/原红日志保留。
+
+## 原阶段快照（历史，不能替当前源）
+
 
 以下为保留的其他任务历史交接，不能用本轮文档覆盖其运行边界。
 
 现行任务指针保实际成果C→含同C任务记录的D→其后真实push/readback收据；当前N1不代签current/E66，两实体接收、页面可见、用户视觉及商业品质各自留证。R02原6Run/25请求/4096输出/7800积分已批准，不重复问或扩费用；actual833/head140的GET404恢复是原维护方旧真实回执，9b/141/最新UI并未由本轮冒上线。
 
-原主目录HEAD384f300d、81tracked、index32b561及R12 e9dcc2e/MERGE_HEAD384f300d保持；owned PG15678和全部测试端口已停止/证据保留，无共享服务/真实账号写入/新模型请求/外发。下一步仍由原唯一CLI窗口接新闭包/141/页面、稳定与业务验收；G5/可信网络控制、原unknown核账、实体ACK及672本机原证据引用/36-26-14历史待核各保真实停点。
+先读[完整对齐](../docs/handoffs/2026-10-28-code-document-alignment.md)、[页面审计](../docs/design/2026-10-28-page-design-audit.md)、[决策协议边界](../docs/studio/provider-integrations.md#决策模型system-one)和[计划](../docs/development/plan.json)。
+
+当前最终源码C=08269cbbb5869a30cdab69f6f726afd3b7eff23d；89heads13:04Z逐SHA匹配，正常保e510/71/14/523/cc/284。恢复7原需求，9源码缺口+R11全栈G04闭环，原R08/v2/7e不回退。新SystemOne仅协议库里有：default deny/显式endpoint，5生产caller逐字保7bef，辅助不可执行，停用/unknown禁止重发有fake-wire反例；未批准新真实调用。
+
+r9 4904Web/3原skip+Studio/type/2863，模型App4/search2通过；新SDK10顶层/18含子例、Gateway98顶层+1原live skip、build/合同/两TS/825零漂移/帮助14过。未变r8的47/7/14/2、导演26纯9原生等留原来源。最终完整Node208/CLI385+4原条件skip均exit0；D先含同C任务/handoff实际推后写E，再读准确5-job Source/Feature/Plan终态。原backend33/4/17与member5/6不改，SDK10/模型App4已接必跑。
+
+余4源码缺口、SDK原账本接入、共享141/142唯一CLI维护、Temporal/商业品质/用户视觉/另一实体ACK各自停关；672物理证据与历史35/26/14不冒完成。原384/81/index32b561及R12合并13:04最后只读核同，无root接管；所有测试owned端口已停，原PG保卷。
+
+## 进行中的后到分支整合
+
+2026-10-28，R-1021-09/R-1024-03/R-1028-10进度前进：已完整审取688分支四笔60路径，保留作者需求摘要与源码，不把作者方案逐项冒成用户亲口选择。新兑换与账号偏好仍在合包修验：原兑换回执优先、账号范围缓存与版本CAS、全关内置连接表达、未知保存保稿；套餐预约不扣费，自动准备偏好不放开连续派发。W12消息续读与W17键盘闭环同步开发。共享141/142/143、真实收费、用户视觉及另一实体ACK均另验。
+
+f2已正常合为9ab0965c：原7个factory/派发/恢复文件与c2逐字相等，双轨helper仅库里有，21必跑loopback/DTO合同通过；真实Managed DTO缺wait旧包崩溃已复现并修源，新的production App待统一r10。c2c Source40699140870准确5job已全success，仅属旧冻结源；Plan取消、无Feature，不冒充新组合全绿。688当前为正常merge进行态，文档/操作ID碰撞与过期断言集中处理，其他代理仅独占源码，不接管原目录/R12。

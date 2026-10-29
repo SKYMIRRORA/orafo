@@ -14,6 +14,10 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-28 R-1026-09复验] 用户要求“切换好后再验证一下个人中心，打开主页面我看看”。须等正式frontend-ready，再fresh读取本人页面并打开可见首页；静态版本以`/__orafo/frontend-delivery`为准，旧JSON标记和旧拒连data标签不能代表当前主站。读状态不执行绑定、发码、配置或费用；本人GET时间回给唯一维护方归因TTL/Touch，实页证据不扩大为其他新交互或商业验收。
+
+- [2026-10-28] R-1028-08：用户要求团队页参考智能体页整体重做，每个成员有参考 Dify App 的详情，能配置提示词/工具/参数、保留历史多轮对话并主动逐步调用资源，智能体页同步优化。须绑定真实 persona/配置和原 Harness，不能把所有岗位共用小拍聊天框当成员智能体；仍保授权、报价、人工采用和 unknown 原 ID。
+
 - [2026-10-28] R-1028-01：用户明确要求按方案实际开发，完整接通多标签、保稿、服务端提示词编译与真实生成，认真前后端验证后提交主分支并更新本机页面；不能再只交设计。保原功能数据，actual候选从最新实际运行源窄叠，不拿canonical整包覆盖私有部署。
 
 - [2026-10-28 R-1026-09继续] 用户原话“把个人中心登录绑定接口的404也修好，验证后更新到主页面并提交主分支”。旧496ba/schema138缺路由是修前快照；唯一CLI维护方已接入83333f4b/Go1.26.10/schema140，原UI不改而GET404真实恢复，不能靠伪200/吞404为空。双地址匿名methods200、contacts401；本人refresh/fresh DOM与源成功200分支组合验收，不冒独立认证HTTP抓包、不取Cookie。维护方保全/两段稳定14样本与根直接GET/页面证据分别归因；email/phone仍false，不发真实码或改绑定/管理员配置，保数据/Run/unknown。R05该404边界已解除，旧失败留历史，static最终前端/商业验收和最终main回读另列，不新号或冒全部平台完成。
@@ -42,6 +46,15 @@ budget_tokens: 2000
 - [2026-10-28] R-1020-39：梦绘星图/somart名称固定，用户局部肯定融合方向后要求更有设计感与象征意义，笔画简单、容易记忆。两形体/留白是本轮代理落实，非用户指定定稿；旧ET只作图形风格参考。
 
 - 2026-10-28，R-1026-05主页统一纠正：用户原话“感觉很主页样式相差太大了 页面统一性做的不够好 怎么办”。六页不能把各有特色做成六套皮肤；现有主页为视觉权威，直接共用bg/surface/text/line/seal、圆角和字体，特色留在目录、阅读、计量、身份和管理结构。会员局部金色和所选个人菜单保持，同号继续、不标被改口。九CSS等源码已在主线2b121c68；10-28实页六页与主页字体/面层一致，仍待用户视觉认可。实际服务和源码已被其他任务推进，旧5ad sidecar只证明10-27八CSS发布，不作当前整包版本；不能用旧674保护或旧IAB另一身份的知识记录覆盖当前qianye空库，不跨origin迁草稿或登录。安全区旧API404与IPv4访问单列，保原业务、知识许可、权限、费用/采用/unknown，文档Git待真实回读。
+- [2026-10-28] R-1028-05：点模型卡片打开详情。详情只用这条资料上已有的供应商、接入状态、接入方式、配置、参数和已知端点的输入输出。没有端点就写只作记录。不编尺寸、步数、价目、延迟、吞吐、密钥或地址。
+- [2026-10-28] R-1028-05：模型广场的图标和颜色要单独对准。标题后是蓝、青、紫三层浅晕。供应商和类型用各自的线框图标和颜色，选中筛选项是浅底，不铺整块薄荷。卡片左上角按供应商着色，底栏用色点表示接入状态。不搬价目、延迟、吞吐，也不抄模型广场的图标源码。
+- [2026-10-28] R-1028-07：创作空间首页不要显示「草稿已保存在本机」和「另有窗口草稿」。草稿仍要留在本机。保存失败仍要提示。新建对话框里的草稿状态先留着。
+- [2026-10-28] R-1028-06：添加节点的「上传」按文件类型建节点。图片、视频、音频、纯文字分别是图片、视频、音频、文本节点。文字写入节点且最多 8000 字。音视频是候选，不自动采用。空文件和不能识别的类型不建节点。
+- [2026-10-28] R-1028-04：智能体卡片只写一句岗位说明，目录里的完整职责留在详情页。技能页恢复到 10-27 已提交的卡片和分类栏，不再套今天的矮胶囊和分段轨。工具和插件仍是名字同行标签、划过才显示详情。视觉还待评阅。
+- [2026-10-28] R-1028-03：用户说下拉加胶囊还没学到精髓。顶栏类型选择要铺满那一条，不要缩在左上角。主内容用满宽度，字号学技能详情：正文 16/400、标题 24/500。胶囊卡写角色姓名和岗位，点进去才是详情页，地址 `#developer/agents/岗位`，左栏角色、右栏智能体。配置和运行只放详情里。不要下划线页签，不要大标题。视觉还待评阅。
+- [2026-10-28] R-1027-11：截图账户已进入本机正在运行的开发者白名单，固定 API 与 worker 已按原程序重启。刷新后该会话才显示开发者入口。不要改用另一份准备过的账户编号。
+- [2026-10-27] R-1027-11：功能与进度只给开发者看。工作室所有者不够。开发者身份仍是服务端账户白名单，不按工作室名称或所有者推定。
+- [2026-10-27] R-1027-10：首页、项目和灵感广场不要同时放两个帮助入口。外壳只留侧栏「帮助」。对准具体操作的页内帮助按钮可以留。小拍不是帮助入口。
 
 - [2026-10-27] R-1027-09：之前开发没出现在主线，先分不同工作树、没提交、已审不回灌。不要把落后分支整包盖回主线，也不要把 evidence 和旧暂存并进来。
 
@@ -387,6 +400,7 @@ budget_tokens: 2000
 
 - [2026-10-20] 画布左侧节点列表可以删除节点。悬停或选中时出删除。故事节点留着。最后一张图、角色或场景也可以删，画布可以只剩故事。
 
+- [2026-10-28] 用户要求剧本设定器的六项都能点开，并支持多个标签。受众最多两项，角色最多五项，时代最多两项，看点最多三项，画风和结构单选。集数只记整部尺度，这一次仍只写一场分镜。左边不写成爆款排行。见 R-1028-01。
 - [2026-10-20] 空的脚本节点标题是「脚本生成器」。卡里是三条尝试：剧本生成分镜脚本、角色生成分镜脚本、自己编写分镜脚本。自己编写打开文稿。前两条只把要求放进节点下的输入，发送后才由已配置的文字模型写入文稿。不要编 GVLM、CVLM 这类图上的模型名。文稿已有内容时，卡上仍显示摘要，下面仍是阅读卡。
 
 - [2026-10-20] 图片节点按用户给出的五张参考：空卡标题在上，左右加号，中间山形，左下「尝试：图生图 / 图片高清」。选中后输入条贴在卡下，顶上是参考、标记、风格。底栏从左是模型（带预计秒数）、竖线、画幅芯片、画面菜单、摄像机，右侧是智能引用、按引用填写、报价数字和圆形发送。画质、清晰度、背景只标出正在发送的那一档（标准画质、2K、自动），不能改成别的档。摄像机名字写在卡片下方，打开后仍只写成一行描述。
@@ -558,6 +572,10 @@ budget_tokens: 2000
 - [2026-10-28 R-1018-14] Canvas Linux4门通过不证明Windows入口可用；使用bundle/runtime/node.exe、真实Windows依赖producer及固定profile，并以suspended→JobObject→resume保护完整子树。旧不可变builtin/profile不能偷换。独立环境通过、实际运行启用和创作评阅分别留证。
 
 - [2026-10-28 R-1018-14] 后端源码变化会改变CLI catalog runtimeSources摘要，即使817路由/spec不变；最终合包后重生再核catalog/独立安装。迁移预演、共享实际迁移、fresh post-upgrade/preusers捕获和席位授予不得混作一次通过。
+
+- [2026-10-28 R-1028-10] 积分消耗顺序以 billing_meter 的 expires_at 再按 daily/trial/subscription/topup 为准，界面只说明，不能做不生效的重排。自动生成不能跳过报价确认。权益兑换在没有兑换目录时只记本机码，不发积分。R-1028-08 已是团队工作台，新控件用 R-1028-10。
+
+- [2026-10-28 R-1028-08] 成员多轮复用个人会话时必须冻结不可变persona和原DefinitionRef，分页快照也要区分persona。旧服务可能忽略过滤参数并返回空列表，不能据空列表允许新POST；成员列表须回显精确personaId/memberConversationsVersion。专业operationIds不等于对话toolIds；图片/沙箱子Run必须沿持久原父任务复核成员权限，既要拦新派发也要拦晚返发布，同时保原ID未知恢复。
 
 - [2026-10-26 R-1026-09] 停用再启用旧码要核原成员ID与单调revision，不用updated_at（事务开始时间可能更早）判断。绑定密码与登录/邀请共用同一失败预算。管理员全站角色仍独立于owner，但保存时必须复核当前工作室主体有效；另一工作室不替旧会话续权。整合时先固定源码再跑CLI；大生成JSON的spawn输出须显式有界maxBuffer并拒绝error/截断。
 
@@ -1574,3 +1592,19 @@ budget_tokens: 2000
 - [2026-10-28 R-1023-07] await授权返回与caller恢复之间仍可切号，React.current不能代替全局原身份票据；向Production注入HTTP时也要由父客户端保原actor与operation。catch副作用前同样要复核。准确原A最小ACK可回原A journal，但不等于新权限/正文/派发。
 
 - [2026-10-28 R02多基线集成] criss-cross合并可有多个真实merge bases，Git合成stage1本身可能带Temporary merge markers而非合法JSON；这不等于任一作者文件损坏。先保所有stage及全部真实base，stable ID/任务字段用真实base值逐项证明，不用任取一个merge-base或HEAD...remote推断上游新源码。原全组测试只属原source，新增source另列有限验证。
+
+- [2026-10-28 recovery source] Server source revision/CAS cannot observe an unsaved local edit. Manual recovery must capture the same original source fingerprint used by sourceHash and recheck it after hash await, native WebLock acquisition and HTTP auth recovery. Scope-only is insufficient; keep original journal/Run on refusal. Same real-App tests prove old1POST negative and new0POST while original positive still applies once.
+
+- [2026-10-28 candidate intake] A newly pushed fully implemented branch may still have a statically inconsistent role gate and no mandatory new suites. Preserve the exact source/author evidence, intake requirements separately, and mark branch implementation distinct from ordinary main UI. Do not call unproven two-transaction concurrency a reproduced vulnerability or infer unseen chat restrictions.
+
+- [Historical before recovered R-1027-11; not the current permission rule] Existing feature-progress HTTP/OpenAPI is owner-session-only with no bearer scope. New visual developer navigation does not authorize changing that rule; align sidebar/hash with owner and prove owner-nondev positive/nonowner-dev negative.
+- [2026-10-28 history fixtures] Current PersonalTurn HTTP always reads NOT NULL history_order::text, one increment per whole turn. Same NOW+random IDs without order is a legacy fallback fixture, not a valid chronological current-history proof; preserve sort assertions and supply real1/2 orders.
+- [2026-10-28 new suites] Branch author reports do not enroll new PG tests into CI. Keep original gates intact, add independent bounded jobs with exact no-skip receipt checks, tracked owned live lifecycle, no dotenv/shared target, source/served hashes and private-credential artifact separation.
+
+- [2026-10-28] R-1028-09：全页审计先同步最新GitHub并保原脏目录，逐页列不完整与可优化项。源码缺口、代理建议、已知范围和待验分开；旧404/六页主题/音量记忆不得覆盖最新实现与回执，通道超时不能报实页验收。
+
+- [2026-10-28 R-1023-07] 部署证明区分自己实际HTTP/原SDK会话负例、操作方真实DOM正例与保护快照；当前名单来源未知不倒填为旧人类授权。strictHTML逐字命中只证明固定页面，专业质量和跨角色业务另验；GET会话续期不当全库零写。
+
+- [2026-10-28 recovered intent] R-1027-11 explicitly requires feature progress for server-marked developer browser sessions. Owner, subscription and bearer do not grant it. Restoring that original requirement corrects the earlier owner-only API inference; keep old244 evidence historical and align sidebar/hash/page/two GET/OpenAPI and positive/negative matrices. Do not edit developer lists or shared processes as part of source integration.
+
+- [2026-10-28 R-1028-10 integration] Preferences and plan intents freeze expectedRevision and original scope before writes; cancellation retains a monotonic tombstone. Matching current values never prove an earlier PUT executed. Redemption recovery uses the original workspace digest receipt even if the catalog changes. Environment examples must be inert in executable defaults; existing local bytes must not be auto-enabled on startup. New model names do not enroll dual dispatch or decision helpers into production.

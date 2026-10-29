@@ -22,6 +22,7 @@ import { TimelineRecovery } from "./timeline-recovery";
 import type { TimelineCommandScope } from "@/lib/orafo/timeline-command-journal";
 import { resolveTimelineUsageLocation, type TimelineLocationRequest } from "@/lib/orafo/timeline-location";
 import { FunctionHelp } from "@/components/function-help";
+import { AiPreviewFrame } from "@/components/ai-preview-mark";
 import { EditorDraftStatus } from "@/components/editor-draft-status";
 import { useEditorDraft } from "@/lib/orafo/use-editor-draft";
 import { useDraftPosition } from "@/lib/orafo/use-draft-position";
@@ -307,9 +308,11 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
       {positionError && <p role="alert">{positionError}</p>}
       {draftConflict && !readOnly && <div role="alert">时间线尚未完成读取，或所选字幕、片段和轨道已变化。本机输入仍保留，暂不能按旧版本提交。<button type="button" disabled={busy || !view} onClick={readCurrentSelection}>保留副本并读取当前版本</button></div>}
       {showPicture && pictureSource && activePicture && <div className="film-playback" aria-label="时间线实际媒体预览">
+        <AiPreviewFrame media={pictureSource.mimeType.startsWith("image/") ? "image" : "video"}>
         {pictureSource.mimeType.startsWith("image/") ? <img src={pictureSource.url} alt="时间线采用画面" /> : <SyncedMedia key={activePicture.id + activePicture.takeId + pictureSource.url} mixer={mixer} clip={activePicture} source={pictureSource} tick={tick} playing={playing} muted={view?.tracks?.find(track => track.id === activePicture.trackId)?.muted} onBlocked={onPlaybackBlocked} onLimit={message=>onPreviewLimit(activePicture.id+pictureSource.url,message)} />}
         {currentCaption && <p>{currentCaption.text}</p>}
         <small>源素材预览 · 合成结果以固定导出为准</small>
+        </AiPreviewFrame>
       </div>}
       {view?.narration.filter(clip => clip.takeId && view.sources?.[clip.takeId] && tick >= clip.startTick && tick < clip.startTick + clip.durationTick).map(clip => <SyncedMedia key={clip.id + clip.takeId + view.sources![clip.takeId!].url} mixer={mixer} clip={clip} source={view.sources![clip.takeId!]} tick={tick} playing={playing} muted={view.tracks?.find(track => track.id === clip.trackId)?.muted} onBlocked={onPlaybackBlocked} onLimit={message=>onPreviewLimit(clip.id+view.sources![clip.takeId!].url,message)} />)}
       {Object.values(previewLimits).length>0&&<p className="film-export-status" role="status">{[...new Set(Object.values(previewLimits))].join(' ')}</p>}
@@ -327,7 +330,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
         </div>
       ) : null}
       <div className="film-timeline-content" data-draft-scroll="timeline-content">
-      {!view ? <p className="film-wait">时间线暂未读出</p> : (
+      {!view ? <p className="film-wait">时间线暂未读出。{onRecovered && <button type="button" disabled={incomingBusy} onClick={() => { void onRecovered().catch(() => setNotice("时间线没有重新读出。这次读取不会改片段。")); }}>重新读取时间线</button>}</p> : (
         <div className="film-lanes">
           {(view.tracks ?? []).filter(track => track.kind === "video" || track.kind === "audio").map(track => {
             const kind = track.kind === "audio" ? "narration" : "picture";

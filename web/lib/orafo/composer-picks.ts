@@ -9,7 +9,7 @@ const EMPTY: ComposerModels = {};
 
 export const composerGeneration = {
   manual: { title: "手动生成", detail: "创作助手每次生成前询问" },
-  automatic: { title: "自动生成", detail: "直接消耗积分尚未接入", enabled: false as const },
+  automatic: { title: "自动准备偏好", detail: "只保存准备偏好；每次仍需确认报价，没有连续运行", enabled: true as const },
 };
 
 const listeners = new Set<() => void>();

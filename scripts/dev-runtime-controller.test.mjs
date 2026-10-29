@@ -242,8 +242,12 @@ function cliFixture(t) {
   const f = fixture(t);
   const scripts = path.join(f.root, 'scripts');
   mkdirSync(scripts);
+  mkdirSync(path.join(scripts, 'lib'));
   copyFileSync(fileURLToPath(new URL('./dev.mjs', import.meta.url)), path.join(scripts, 'dev.mjs'));
   copyFileSync(fileURLToPath(new URL('./dev-runtime-controller.mjs', import.meta.url)), path.join(scripts, 'dev-runtime-controller.mjs'));
+  for (const name of ['contact-auth-config.mjs', 'env-file.mjs']) {
+    copyFileSync(fileURLToPath(new URL('./lib/' + name, import.meta.url)), path.join(scripts, 'lib', name));
+  }
   writeFileSync(path.join(scripts, 'check-deploy.mjs'), 'export function checkDeploy(){throw Error("legacy deploy must not execute");}\n');
   writeFileSync(path.join(scripts, 'init-local-env.mjs'), 'export const envPath="synthetic-env"; export function initLocalEnv(){throw Error("env write forbidden");} export function readLocalEnv(){throw Error("env read forbidden");}\n');
   writeFileSync(path.join(scripts, 'mock-providers.mjs'), 'export function startMockProviders(){throw Error("mock server forbidden");}\n');

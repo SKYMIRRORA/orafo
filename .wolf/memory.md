@@ -1203,6 +1203,16 @@ description: chronological action log per session, consolidated weekly
 
 | 12:04 | R-1023-02 以后只用GitHub，已改origin fetch/push/default及本仓库统一身份，现行协作入口/变更/模块和细项同步 | docs/handoffs/R-1023-02-github-default.md | 原共享冲突与未提交修改保留；验证与交付见Git历史 | ~1800 |
 
+## Session: 2026-10-21 19:33
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-21 20:24
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
 ## Session: 2026-10-21 22:38
 
 | Time | Action | File(s) | Outcome | ~Tokens |
@@ -1656,3 +1666,48 @@ description: chronological action log per session, consolidated weekly
 | 03:18 | 计划watch捕获另一端新9fb，完整17路径再审正常合；4814Web/4runner/类型/2850构建通过，R02最新9b135候选retain，重新登记C与D | docs/handoffs/2026-10-28-code-document-alignment.md | exact final CI and physical receipts remain independent | ~220 |
 
 | 2026-10-28 | R02独立集成树正常合6338上游，三真实base与全部33冲突stage保全 | phase4-master6338 ignored receipts | 1541 stable bug IDs、24task/242review；runtime0冲突，旧4800仅2cf，新source定向另证；不push/部署 | 未统计 |
+
+| 18:42 | R-1028-08 成员工作台、私有角色多轮、工具/范围恢复与子任务撤权整链 | agent-studio/creative-team/member conversations/142 | 4828Web+5严格App+实际3轮6wire及子任务对抗通过，shared另窗 | ~n/a |
+
+| 2026-10-28T09:51:43.475Z | R07实际caller授权尾窗追加三客户端闭环 | 原R07交接/12runtime/5test | 4658Web3原skip、完整类型/build/Studio、61原专项、4独立反例及最终B审通过；主站窗口仍待，旧744不发布 | 未统计 |
+
+| 03:49 | Confirmed manual recovery original-result write race with unsaved document during native lock; narrow fingerprint guard+durable2 App cases,4843Web/213adjacent/type/build passed | web/components/workbench.tsx;docs/handoffs/2026-10-28-code-document-alignment.md | preserve original Run and local text; no real provider/shared writes | ~220 |
+
+| 04:40 | Accepted concurrent member main, fixed owner routing, strengthened member CI and actual3-turn GoHTTP/PG/loopback proof; full208/385/4861 plus7/14/25/2 passed | docs/handoffs/R-1028-08-team-agent-studio.md | correct source C244, future D/CI/receiver/runtime proofs separate | ~260 |
+
+| 2026-10-28T11:44:18.268Z | R-1028-09 latest-source per-page design audit, 64 classified items and 18 tool coverage; preserve original WIP | docs/design/2026-10-28-page-design-audit.md | source/document review only; browser transports timed out, live UI pending | ~180 |
+
+| 2026-10-28T11:48:34.775Z | R-1028-09 C47dfb7b9 -> D1e553c05 atomic GitHub master/task push and exact dual-ref readback; document gates pass | docs/handoffs/R-1028-09-page-design-audit.md | live page review pending due tool timeouts; no product writes or physical receiver ACK | ~120 |
+
+| 2026-10-28T11:17:45.821Z | R07固定主站技术上线与5GET实核 | 原R07交接/live-acceptance-summary | API6d615/HTML严格同；普通false与两403；真实DOM36/8来自CLI；R02/R25业务仍在排窗 | 未统计 |
+
+## 从14f恢复的旧工具记录（非当前部署/验收）
+
+| 18:20 | 首页、项目、灵感广场只留侧栏帮助 | web/app/page.tsx | 顶栏第二个帮助已去掉，三页各剩一个「帮助」，侧栏仍打开当前说明 | ~400 |
+## Session: 2026-10-28 10:01
+## Session: 2026-10-28 10:10
+## Session: 2026-10-28 10:20
+| 10:25 | 空脚本生成改为先选七类，面板盖在脚本卡上 | web/components/canvas/node-prompt.tsx | 分类测试 6 通过；登录画布未打开 | ~8k |
+| 10:30 | R-1027-11 把截图账户写入固定环境并重启原 API/worker | environment-live.json, control-plan v4 | 监督器 running，页面进程保留，健康检查 496ba2d0 | ~12k |
+| 10:50 | R-1028-03 重写开发者中心六页版式 | web/components/developer-center.tsx, developer-center.css | 与首页同一套深色疏朗；智能体浅色紫面板收掉；登录页未点开 | ~6k |
+| 11:00 | 空脚本改成剧本设定器大面板 | web/components/canvas/script-setter.tsx | 左边七类，中间关键词和圆，确认才发送；类型检查通过；登录画布未打开 | ~6k |
+| 11:08 | 按参考图重排剧本设定器 | web/components/canvas/script-setter.tsx | 预设卡、圆画面、六项设定、取消确认；类型检查通过 | ~5k |
+| 11:23 | 设定器画面改成七类摄影剧照 | web/public/script-setter, script-setter-art.tsx | 大圆、卡片和小圆头像用同一张剧照；登录画布未打开 | ~4k |
+| 12:11 | 设定器六项改成有上限的多选标签 | web/lib/orafo/script-setter-brief.ts, script-setter.tsx | 确认仍写一场分镜；登录画布未打开 | ~8k |
+## Session: 2026-10-28 11:51
+## Session: 2026-10-28 14:38
+## Session: 2026-10-28 14:43
+## Session: 2026-10-28 14:43
+## Session: 2026-10-28 15:06
+## Session: 2026-10-28 15:43
+| 15:44 | R-1028-06 上传按文件类型建节点 | web/lib/orafo/canvas-upload.ts, web/components/workbench.tsx, web/components/canvas/canvas-node.tsx | 图片/视频/音频/文本节点；音视频不自动采用 | ~800 |
+## Session: 2026-10-28 17:11
+| 17:20 | R-1028-07 去掉创作空间首页草稿提示 | web/app/page.tsx, web/components/studio-home.tsx | 成功提示隐藏，失败仍提示，草稿仍保存 | ~400 |
+## Session: 2026-10-28 17:35
+## Session: 2026-10-28 17:39
+
+## Session: 2026-10-28 source integration
+
+2026-10-28，R-1021-09/R-1024-03/R-1028-10进度前进：已完整审取688分支四笔60路径，保留作者需求摘要与源码，不把作者方案逐项冒成用户亲口选择。新兑换与账号偏好仍在合包修验：原兑换回执优先、账号范围缓存与版本CAS、全关内置连接表达、未知保存保稿；套餐预约不扣费，自动准备偏好不放开连续派发。W12消息续读与W17键盘闭环同步开发。共享141/142/143、真实收费、用户视觉及另一实体ACK均另验。
+
+| 2026-10-28T16:18:20.166Z | Final source ade1cc67fc5caf70a89ec963ea6df4af4e40774f normally preserves 28ba and 68fd; scoped controls/CAS/original receipts, W12/W17 and bounded original-run diagnostics verified independently. D/E and exact final CI pending actual push/readback; shared lifecycle, visual and physical receiver boundaries retained. | R-1021-09/R-1028-09/R-1028-10 |

@@ -269,6 +269,7 @@ for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 700 });
     const state = await fixture(page, 'contacts', value => { value.email = true; });
     const trigger = page.getByRole('button', { name: '绑定', exact: true }).first();
+    await expect(trigger).toBeEnabled();
     await trigger.focus(); await page.keyboard.press('Enter');
     await expect(page.getByLabel('新邮箱', { exact: true })).toBeFocused();
     await page.getByLabel('新邮箱', { exact: true }).fill('writer+verification@example.com');

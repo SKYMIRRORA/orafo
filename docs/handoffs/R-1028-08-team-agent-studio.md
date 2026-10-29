@@ -1,0 +1,98 @@
+# R-1028-08 创作团队与成员智能体工作台
+
+当前集成源码C=ade1cc67fc5caf70a89ec963ea6df4af4e40774f，普通成员台与原R08/v2/7e/R19完整保持。旧C082仅原阶段；功能进度按developer浏览器会话不因owner/套餐/Bearer开放。当前源码验收与后续准确CI、共享142、用户视觉/品质和另一实体ACK分列。
+
+2026-10-28集成接续：实现源e1已由原作者随a8b5d33a进入master，本轮正常保全部新源与7e/R07/R19；当前是有边界的主线源码，不再称候选未合。下方私有验收属于作者与原冻结，成员共享142/页面仍依先当前维护后fresh窗口，不能当本机或共享已验。
+
+## 任务与分工
+
+- 2026-10-28，Asia/Singapore，用户要求团队和智能体页面同步优化，每成员具备 Dify App 风格详情、提示词/工具/参数、历史多轮对话及分步资源调用。
+- 基线 origin/master `f27d3f98bd2f668c9d14e7df2facb5b5c05e1a53`，独立工作树 `C:/Users/qianye/.codex/worktrees/team-agent-studio/orafo`，分支 `codex/team-agent-studio-20261028`。
+- 已读 CONTRIBUTING/OpenWolf/需求规范；开工 sync:fetch 完成，plan:check 的既有 8 阻断/23 提醒不当本任务通过。
+- 根集成与集中记录；runtime 负责后端不可变角色会话、配置合同及测试；agent_ui 负责共享详情、智能体目录与会话客户端；team_ui 负责团队目录、配置编辑器和路由。共用文件按此分工串行整合。
+- 主目录原未提交修改保留。仅导入与本次相关的 11 份前端源作为视觉基线，均已核 base→origin/master 无上游差异：agent directory、developer center/navigation、resource tags、runner/media CSS、team CSS。其他 WIP 不接管。
+
+## 系统接入
+
+[设计与六项检查](../design/2026-10-28-team-agent-studio.md)。绑定角色会话复用原消息/Run/Harness，不复制执行账；专业制作沿原 Production/报价/采用。对话工具只开放实际注册适配器，原费用、权限、来源与 unknown 原 ID 规则保持。
+
+## 原作者首轮进展与验证（历史）
+
+2026-10-28：共享成员详情、团队目录、配置分区与绑定 persona 的持久多轮已实现。首轮独立源码验收已完成下表；当前继续补刷新后的项目/对象选择与真实正常 App 整链，最终源尚未冻结。未发真实收费调用，未变共享数据库/运行进程。
+
+| 验证 | 当前实际证据 | 边界 |
+| --- | --- | --- |
+| 完整前端 | 4778 通过、3 个原条件跳过；另 Studio 脚本通过；完整类型/2849 模块构建通过 | 此为刷新范围补缺之前的输入，最终更新后另核 |
+| 严格普通 App 夹具 | 4 项通过，1440/390/320，无横溢；目录、深链、均分顶栏、配置跨区保存/刷新、不自动启用、两轮历史/草稿、旧服务零 POST | 真实 Go catalog DTO，其余接口是严格合成夹具，不能代后端链路 |
+| 实际 PG/HTTP/工具循环 | 新成员两轮读取、历史、原 ID/配置冻结、撤权/Meter 阻派已过 | 完整相关回归与子任务收尾审查仍在进行；自有 PG 与 loopback provider，不是商业模型 |
+| 审查后修复 | 图片子 Run 发布、素材检查子 Run 启动/发布均继承持久成员父任务；原 unknown 只查原 ID | 子任务对抗测试正在补验，原发现记录保留 |
+
+前端原条件跳过为授权本地 S6 原视频、保留的成片 predispatch 证据、授权本地原著合同各一项；不算通过。首轮浏览器夹具 cwd/精确 limit 参数、ProjectRow.name 类型错误和初版提示词首屏布局问题都留原失败并修复。相关 Go 回归首次出现自有 PG 锁容量不足，以及新来源变更测试误把实际 blocked 断言为 requires_input；前者只调整 owned PG 容量并串行复测，后者按真实阻断结果收紧测试，不放宽产品门槛。
+
+用户已在本聊天直接授权联系「将平台生成功能全面接入 CLI」并协调上线。该维护方已接收本任务，保持唯一 shared 生命周期/SQL/apply；当前固定 6d615 API/124/head140 与 actual997/v1 前端窗口不以 141/142 为前置。本任务在原窗口结束后另做 fresh 备份、恢复预演与兼容更新，不能把当前候选说成主站已上线。
+
+## 交付
+
+### 最终验收，2026-10-28 Asia/Singapore
+
+已正常合 origin/master `3121992b`，保后到身份围栏、帮助及原 WIP。完整前端 **4828 pass / 3 原条件 skip / 0 fail**，Studio、完整类型与构建通过。三项 skip 精确为授权本地 S6 原视频、保留 predispatch 证据、授权本地原著合同各一项，不冒通过。首轮 4778 仅为合新主线及项目/对象补缺之前的来源结果。
+
+**5 项严格普通 App** 通过（23.7 秒）：1440/390/320、两目录/深链/均分导航、同一配置跨提示词/工具/参数保存、不自动启用、旧服务零 POST、真实对象明选/刷新恢复/失权重选。使用真实 Go catalog DTO，其余合成接口不冒真实后端。
+
+**正常 App→真实 Go HTTP→隔离 PG→工具→回复→刷新** 通过（浏览器31.8秒）：1 会话、3 次明确发送、3 个原 Run、6 次 loopback 供应商请求；第二/三轮实际读到历史，刷新后第三轮保原项目/分支，另一成员为空，两目录共享同一角色历史。0 API 路由模拟/外部请求/页面错误。最终后端逐 ID 回读为 3 succeeded Run/3 turn/6 attempt/3 实际 project_list 回执，0 worker error；23 项生产源 SHA 前后无漂移。Activities 驱动不冒 Temporal 验收，loopback 不冒商业模型质量。
+
+相关 Go PG/HTTP 覆盖角色冻结、原 ID、未知恢复、来源变更、Meter 撤权，以及旧个人上下文/历史/工具循环/图像提案/单连接。初次 owned PG 锁容量不足失败保留，仅调整自有 PG 并串行后重验；来源测试误把正确 blocked 断为 requires_input，已收紧断言。最终子任务 **3 顶层/15 子例、0 fail/skip、131.445秒**；另图片 **1 顶层/2 子例、43.394秒**。撤权后真实执行及原步恢复 0 发布/1 供应商调用，原 PNG 留 spool；旧项目权限真实 Sink 对照能登记1候选，证明原缺口。素材检查覆盖启动前、返回后撤权及未知只GET原操作。原误断言 response_received 的红例保留，改核真实 spool+dispatching，不改产品迎合测试。
+
+OpenAPI、两份 TS 合同与 CLI catalog 已同步，后者按真实注册路由核到825操作/750路径；CLI目录、生成器和合同35项通过。features/docs/plan/data检查及最终Git验证随收据核对。源码通过、主站发布、另一实体ACK和用户评阅分别记录。
+
+证据（私有，不入 Git）为 `.local/member-agent-ui/{web-tests-merged.json,build-merged.log,browser-merged.log,cli-tests.log,results/}`、`.local/member-agent-live/{browser-proof,backend-proof,final-counts,cleanup}.json`、`.local/member-agent-runtime/{broad-summary,final-regression-summary,children-final-summary,final-owned-production-sha256}.json`；子任务原 JSONL 由 `backend/.local/` 仅归档到根 `.local/member-agent-runtime/`。
+
+### 私有兼容与主站窗口
+
+维护方封存基线 manifest SHA `8aa6d1b9807013031cfbd84826e7f9d363ff0665ff525ec122038abbe20f8c6b`，sourceDigest `b86af5fcd66fb575c44a75cdf113b2a937956bd296cc945ac85f64abae929e50`，1047源/Web998。逐字节核原清单后，只在私有副本三方整合19项 UI，7项已等价/保留，其他基线字节保持。五处冲突已独审，保 actual 页头、会话身份围栏与原配置/制作；成员目录和新路由用新版。actual生成类型保留，成员客户端用严格手写DTO；新canonical完整合同另随Git。
+
+私有兼容应用类型、2848模块构建及真实隔离后端原3轮历史回看通过，0 API写/新供应商请求/外部请求/页面错误。归档不含根测试输入和host配置，因此该类型检查仅应用源；canonical完整类型/全部测试另已验。首次工作区Zod解析别名、归档外测试输入及默认提示词尚未回读的夹具红例保留，未放宽业务schema。候选在 `.local/member-agent-release/compatibility/`，不等于未来actual运行基线。
+
+唯一维护方已接收用户直接协调授权，当前窗不以141/142为前置；后续须 fresh备份/恢复预演/兼容核验及同源API/worker/migrate更新，再核真实主站用户交互。本任务0shared生命周期/SQL/apply；原用户项目/Council/WIP/unknown/费用/采用保持。隔离API监听归零，自有schema归零，PG仅正常停止自有容器并保卷/证据。主站部署、另一实体接收、商业品质和视觉仍待各自验收。
+
+### Git 收据
+
+实现 C 为 `e1e5543c41d3f1828b148b1dad56084c8812c9cb`，已推任务分支并回读。合后到会话保护 `334eb873` 与保稿恢复 `8e59b44a` 后，**`00dbb426cab21258941e310d5a970fc1ee9d6577` 已 atomic 推 GitHub master/任务分支并逐 ref 精确回读一致**。第一次 atomic 因远端前进被正常拒绝，已 fetch/正常合并，未强推。原共享 master 工作区和其 WIP 未切换或覆盖。
+
+最终 `00dbb426` 输入再次实测 **4861 Web pass / 3 原 skip / 0 fail**、Studio、完整类型/2857模块构建、5严格App（16.1秒）；先前4828与e693组合4861保其各自输入，不倒写来源。Go/SQL从e1到e693/00dbb整树相同 `5626a01a6fd5b936b7ca2e317790fb8940d89838`，三个 canonical 二进制同源e1/Go1.26.10，外部raw-source manifest为权威，不假称嵌入VCS字段。825目录/35CLI专项及文档/投影/plan/data检查通过；远端完整CI终态尚未据本回执确认，不冒整仓后端或商业品质全绿。
+
+可恢复闭包已逐字节回读复制到工作树外 `C:/Users/qianye/.orafo/candidates/member-agent-studio-20261028-e6935b0e`，1411文件/318019185字节，不含数据库凭据或浏览器cookie。`bundle-manifest.json` SHA `585fca804c3c71166341b2b61a0bbe4e7420595523bdb98d19b0723eef269fba`，`release.json` SHA `dec32315cdc8494ffe2df2652623241fe218507d8ce0e49f1213dc8be80f5760`，含三bin、126份原SQL/head142及raw/Migrate校验、2853源hash、19项私有窄Web与完整保留源/dist、实际三轮证明。目录名e693表示封包时来源；最后00dbb的Go/SQL与本任务成员源无漂移，新增普通保稿恢复在Git另保。
+
+上述完整ref/SHA、三bin/hash、SQLmanifest、私有窄Web/原基线hash、实际失败/skip/清理证据已发送主站唯一维护方「将平台生成功能全面接入CLI」，由其安排原窗后的fresh141/142兼容窗口。该收据不代主站已更新、另一实体已接收或用户认可视觉。
+
+## 本轮集成复核与交付字段校正
+
+实现C=e1e5543c41d3f1828b148b1dad56084c8812c9cb，e693为合后组合；e1→e693→00db→a8祖先已核。00db虽真实推送回读且含任务/handoff，但任务当时无sourceCommit，a8才补C=e1与D=00db；因此本轮不把00db当满足同C任务记录的D，保原Git事实后另交当前C/任务记录。
+
+11:00曾仅接候选需求、保留库里有的本地收据；原子推送遇另一端已合实现，现已正常合最新主线并更正当前有边界。当时静态问题为：入口/新helper按developer而页面和真实HTTP/OpenAPI均owner-only。沿既有owner登录会话/非bearer规范修正UI入口/路由，不扩大developer权限；需owner非dev可用、非ownerdev不见入口且hash/HTTP拒的正反例。成员pure/PG与跨平台普通App/live接入必跑CI后验实际组合；guard→publish等待并发仍仅未验，不报漏洞。原作者私证未由本机取回，当前复验独立记录，维护/费用/采用/unknown边界不变。
+
+## 本轮独立硬化与可审阅源码
+
+新source C=`244b61cebf245f7fb4bf974aaa0072b1274cf751`包含原e1成员全部运行源以及本轮已证缺陷修复/CI：功能进度入口与hash沿原owner会话API规范，原页面/HTTP/OpenAPI不放权，owner非developer正控及非owner developer拒绝均有实际HTTP和普通App对照；成员对话historyOrder fixture按真实单调整轮序号补齐，未改产品排序；两preview不载dotenv或真实API fallback，新增tracked live启动/receipt checker而不依赖ignored runner。
+
+新组合完整npm退出0：208Node、385CLI/4原skip、4861Web/3原skip及Studio。完整类型/2857模块生产构建、Go全build、825operations/750paths/2228schemas/0漏项目录、14帮助正文均过。原catalog首跑仅Go未在shell PATH，补明确工具链环境后原命令通过，源与原失败保持。
+
+同r6 JS793e85ef9884a73863f6474174084050577dd425422ded7267a75111e00155f8/CSS0e82f93e930ab59afe290ce4c1eb2504d6ae34dbf87d10eafab57009c045ae7f：member7/10.391秒、support14/25.6秒、setter恢复2/8.9秒、帮助25/98.291秒均0skip/flaky；19help ledger写/未知/错误/外部导航全0。旧help24/1因新topbar/详情布局已保红，原搜索/tag与详情DOM/值、返回及传输/权限/迟回断言保留。原4860/1成员unit红因同NOW随机UUID缺order，现fixture用真实historyOrder，顺序断言原样。
+
+独立后端pure5/12含子项、PG6/16含子项全0skip/fail；原backend33/4/17段逐字保持。新live tracked helper最终fresh验证：Go fixture1/1与Chromium1/1，原1会话/3turn/3Run/6attempt/3工具回执/6本地provider，0API路由模拟/外网/worker错误，实际index/JS/CSS逐SHA同冻结包。provider继承环境清除、private cookie不入artifact、证据泄露哨兵0；它是Activities+loopback，不替Temporal/商业质量。owned8c370容器正常stop/exited0、15678/18791/5421无监听、仅public/0别的连接/0advisory，卷与全部原件保留，无shared动作。
+
+新2个独立Source jobs（member-backend与member-live）须在最终准确SHA实际成功，旧Source绿/本机绿不替它。原未验证guard→publish并发边界保留，未冒漏洞或已验证线性化；旧作者e1/e693/00db/a8与本批C-D/E按阶段保留，下一次D必须真实含本C任务记录。仍按用户先当前维护后fresh141/142共享窗口，视觉/作品/另一实体接收独立。
+
+## 后到页面组合冻结
+
+成员硬化C244与本轮完整组合C5fde035cf6535ec53740232567707ad11e20e845分列；D将包含前者的同C任务记录与本交接。后到e510首页/顶栏等及71部署文档均保留；新r7实际type、2859模块构建、4861Web/3原skip+Studio，以及member7/13.1秒、反馈14/25.8秒、原稿恢复2/9.8秒、帮助25全部通过。r7 JS9424e7b910e9e24464deba9b6ef8308a2d7cea6d6bc36aeb36848d4b0cea2a7e、CSS06f46079bd323856ee6fa797ee906bc19c62dd22317ad49a5472c5a8bbd09ee3。原r6真实GoHTTP三轮未套到r7；最终新CI live将按新build再核servedhash。
+
+新页面首次Web4858/3失败因浅层夹具未展开实际StudioTopbar，3原退出/同步锁断言保留后全4861绿；帮助24/1因新知识按钮完整ARIA名不同，维护原exact后原1及完整25绿。另6个旧exact侧栏夹具只对齐实际全名，其未跑的真实登录/共享用例不冒已验。原红和r7源清单/报告/清理留.local/support-feedback/combined-r7，全部证据只属自有夹具。
+
+## 当前C7bef与R11原需求恢复
+
+实际当前源码C=7bef009f9ad2f384413af199f8d4b878dcc8a3ba；14f恢复R11原话后，featureProgress前后端/入口/hash/OpenAPI均只给服务端developer，owner/套餐/Bearer不替。旧244原矩阵不复用为新合同证据。新普通App七项与Go功能进度六项/member pure5均过，old R08 member backend/PG与r6实际三轮分源；新准确CI live将从新提交重构建并核servedhash。新r8完整4903Web/3原skip/Studio/type/2863与7/14/47/2/3各自通过，原R08共用AgentStudio、manage/成员/异常decode路由与v2/7e均未因stash回退。当前D必须真实含本C任务/handoff，推送后另记E；共享141/142仍先当前维护，私有草稿/模型费用/采用/unknown门保持。
+
+## 当前最终组合C082
+
+源码C=08269cbbb5869a30cdab69f6f726afd3b7eff23d 正常接后到SDK但不开放生产派发，R08 member/backend与v2/7e未改，原成员7及r8整链各守来源。r9模型4/search2和4904Web/type/2863已过；旧C7bef、244及早期e1分别保历史。此批D须真实包含本C任务与本交接；实际push/E与准确5-job CI另记，private共享142/商业/视觉/另一实体ACK不代签。

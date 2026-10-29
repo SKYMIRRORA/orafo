@@ -21,6 +21,13 @@ func validatePersonalLoopPolicy(run Run) error {
 	if run.PersonalAgent == nil || run.PersonalAgent.LoopPolicyVersion < 0 || run.PersonalAgent.LoopPolicyVersion > 1 {
 		return personalError("PERSONAL_LOOP_POLICY_INVALID", "原个人任务的循环策略版本不受支持，已保留原身份且未扩大工具范围")
 	}
+	if run.PersonalAgent.MemberPersonaID != "" {
+		_, err := memberBindingPolicy(run)
+		return err
+	}
+	if run.PersonalAgent.MemberDefinition != nil {
+		return personalError("MEMBER_BINDING_INVALID", "成员定义缺少固定成员身份")
+	}
 	if run.PersonalAgent.LoopPolicyVersion == 0 {
 		for _, name := range []string{"current_objects_list", "current_object_read", "conversation_history_read"} {
 			if run.Scope.AllowsTool(name) {

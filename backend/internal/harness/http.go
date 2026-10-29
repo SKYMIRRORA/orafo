@@ -48,6 +48,7 @@ type Service struct {
 	dramaDirectorAdopter          DramaDirectorAdopter
 	dramaDirectorAdoptionReader   DramaDirectorAdoptionReader
 	dramaDeveloperAuthorize       func(*http.Request) error
+	runDiagnosticsAuthorize       func(*http.Request) error
 	scriptSetterApplier           func(*http.Request, data.ScriptSetterApplyRequest) (data.ScriptSetterApplication, error)
 	scriptSetterApplicationReader func(*http.Request, data.ScriptSetterApplyRequest) (data.ScriptSetterApplication, error)
 }
@@ -61,6 +62,9 @@ func (s *Service) SetAuthorize(f func(*http.Request) (workspaceID, actorID strin
 func (s *Service) SetProjectAccess(f ProjectAccess) { s.projectAccess = f }
 func (s *Service) SetDramaDeveloperAuthorize(f func(*http.Request) error) {
 	s.dramaDeveloperAuthorize = f
+}
+func (s *Service) SetRunDiagnosticsAuthorize(f func(*http.Request) error) {
+	s.runDiagnosticsAuthorize = f
 }
 func (s *Service) SetAssetLoader(f AssetLoader) { s.loadAsset = f }
 func writeJSON(w http.ResponseWriter, status int, v any) {
@@ -107,7 +111,7 @@ func writeError(w http.ResponseWriter, e error) {
 	if code == "STORY_OUTLINE_REVIEW_REQUIRED" || code == "STORY_OUTLINE_SELECTION_IMMUTABLE" || code == "STORY_OUTLINE_SINGLE_STEP" {
 		status = http.StatusConflict
 	}
-	if code == "AUTH_REVOKED" || code == "DRAMA_PROFESSIONAL_DEVELOPER_REQUIRED" {
+	if code == "AUTH_REVOKED" || code == "DRAMA_PROFESSIONAL_DEVELOPER_REQUIRED" || code == "RUN_DIAGNOSTICS_DEVELOPER_REQUIRED" {
 		status = http.StatusForbidden
 	}
 	writeJSON(w, status, map[string]any{"error": map[string]any{"code": code, "message": e.Error()}})
@@ -188,6 +192,11 @@ func (s *Service) accessibleRun(r *http.Request) (Run, error) {
 		return Run{}, pgx.ErrNoRows
 	}
 	if run.PersonalAgent != nil {
+		if run.PersonalAgent.MemberPersonaID != "" {
+			if e = s.requireProfessionalDeveloperHTTP(r); e != nil {
+				return Run{}, e
+			}
+		}
 		workspace, actor, e := s.identity(r)
 		if e != nil {
 			return Run{}, e
@@ -195,6 +204,9 @@ func (s *Service) accessibleRun(r *http.Request) (Run, error) {
 		return run, s.Repo.personalRunOwner(r.Context(), Scope{WorkspaceID: workspace, ActorID: actor}, run)
 	}
 	if e := s.personalChildAccess(r, run); e != nil {
+		return Run{}, e
+	}
+	if e := s.authorizeMemberChildHTTP(r, run); e != nil {
 		return Run{}, e
 	}
 	workspace, _, e := s.access(r, run.Scope.ProjectID)
@@ -248,6 +260,7 @@ func (s *Service) Handler() http.Handler {
 	s.canvasAgentRoutes(router)
 	s.nodeConversationRoutes(router)
 	s.runTraceRoutes(router)
+	s.runDiagnosticsRoutes(router)
 	s.sandboxRoutes(router)
 	s.executionWorkspaceRoutes(router)
 	s.webReadRoutes(router)

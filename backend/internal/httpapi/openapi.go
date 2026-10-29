@@ -421,6 +421,7 @@ func OpenAPI() domain.Row {
 	registerRuntimeCoreOpenAPI(paths, schemas)
 	registerRuntimeNodeConversationOpenAPI(paths, schemas)
 	registerRunTraceOpenAPI(paths, schemas)
+	registerRunDiagnosticsOpenAPI(paths, schemas)
 	registerRuntimeReferenceFenceOpenAPI(paths, schemas)
 	registerRuntimeWorkflowOpenAPI(paths, schemas)
 	registerDramaProductionOpenAPI(paths, schemas)

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CreativeTeamClient, CREATIVE_TEAM_BASE, parseTeamDocument, parseTeamPreview, teamJSON, teamKnowledgePolicySchema, type TeamIdentity } from './creative-team-center';
+import { CreativeTeamClient, CREATIVE_TEAM_BASE, MEMBER_CONVERSATION_TOOLS, parseTeamDocument, parseTeamPreview, teamConversationPolicySchema, teamJSON, teamKnowledgePolicySchema, type TeamIdentity } from './creative-team-center';
 import { OrafoApiError } from './http';
 
 const identity: TeamIdentity = { userId: 'maintainer-A', workspaceId: 'studio-A' };
@@ -8,6 +8,22 @@ const store = { getItem: (key: string) => memory.get(key) ?? null, setItem: (key
 const deferred = <T>() => { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; };
 function receipt(request: Record<string, unknown>, patch: Record<string, unknown> = {}) { return { commandId: request.commandId, kind: 'definition', key: 'episode_writer', action: request.action ?? 'save', ref: { kind: 'definition', id: 'episode_writer', revision: request.revision ?? 1, digest: request.digest ?? 'a'.repeat(64) }, state: 'draft', headRevision: 1, activationRevision: 0, enabled: false, ...patch }; }
 beforeEach(() => { current = { ...identity }; memory = new Map(); });
+describe('member conversation tool configuration', () => {
+  it('preserves an explicit empty tool list and bounded step limit', () => {
+    expect(teamConversationPolicySchema.parse({ toolIds: [], maxSteps: 1 })).toEqual({ toolIds: [], maxSteps: 1 });
+    const allowed = MEMBER_CONVERSATION_TOOLS.map(tool => tool.id);
+    expect(teamConversationPolicySchema.parse({ toolIds: allowed, maxSteps: 6 }).toolIds).toEqual(allowed);
+  });
+  it('rejects arbitrary production operations, repeated tools and attempts to extend the execution limit', () => {
+    for (const value of [
+      { toolIds: ['drama.media.image.create'], maxSteps: 6 },
+      { toolIds: ['current_object_read', 'current_object_read'], maxSteps: 6 },
+      { toolIds: [], maxSteps: 0 }, { toolIds: [], maxSteps: 7 }, { toolIds: [], maxSteps: 2.5 },
+      { toolIds: [], maxSteps: 6, allResources: true },
+    ]) expect(teamConversationPolicySchema.safeParse(value).success).toBe(false);
+  });
+});
+
 describe('workspace knowledge policy limits', () => {
   it('keeps legacy disabled and only accepts bounded explicit workspace references', () => {
     expect(teamKnowledgePolicySchema.parse({ mode: 'disabled' })).toEqual({ mode: 'disabled' });

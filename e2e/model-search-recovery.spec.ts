@@ -1,0 +1,56 @@
+import { expect, test, type Page } from '@playwright/test';
+
+type Fixture = { calls: { method: string; path: string }[]; key: string };
+const fixture = (page: Page) => page.evaluate(() => (window as unknown as { modelManagementFixture: Fixture }).modelManagementFixture);
+
+test.beforeEach(async ({ context, page }) => {
+  await context.route(url => ['http:', 'https:'].includes(url.protocol) && url.origin !== 'http://127.0.0.1:5537', route => route.abort('blockedbyclient'));
+  const errors: string[] = [], foreign: string[] = [], httpAPI: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (['http:', 'https:'].includes(url.protocol) && url.origin !== 'http://127.0.0.1:5537') foreign.push(url.origin);
+    if (url.pathname.startsWith('/api/')) httpAPI.push(url.pathname);
+  });
+  Object.assign(page, { modelFixtureErrors: { errors, foreign, httpAPI } });
+});
+test.afterEach(async ({ page }) => {
+  const { errors, foreign, httpAPI } = (page as Page & { modelFixtureErrors: { errors: string[]; foreign: string[]; httpAPI: string[] } }).modelFixtureErrors;
+  expect(errors).toEqual([]); expect(foreign).toEqual([]); expect(httpAPI).toEqual([]);
+});
+
+test('clearing a zero-match query retains the exact pending save and keeps editing blocked', async ({ page }) => {
+  await page.goto('/?pending=1');
+  await expect(page.getByRole('heading', { name: '隔离模型', exact: false })).toBeVisible();
+  const { key } = await fixture(page);
+  const original = await page.evaluate(key => localStorage.getItem(key), key);
+  const stateFilter = page.getByRole('group', { name: '接入状态', exact: true }).getByRole('button', { name: /^已接入/ });
+  await stateFilter.click();
+  await page.getByRole('searchbox', { name: '搜索模型' }).fill('没有这种模型的查询');
+  await expect(page.getByText('没有找到匹配的模型。可以换个关键词，或清除搜索后调整筛选。')).toBeVisible();
+  await expect(page.getByText('d694399e-a0e2-49a9-978f-f73c6ad040fa')).toBeVisible();
+  await page.getByRole('button', { name: '清除搜索', exact: true }).click();
+  await expect(page.getByRole('searchbox', { name: '搜索模型' })).toHaveValue('');
+  await expect(page.getByRole('heading', { name: '隔离模型', exact: false })).toBeVisible();
+  await expect(stateFilter).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: '编辑', exact: true })).toBeDisabled();
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(original);
+  expect((await fixture(page)).calls).toEqual([{ method: 'GET', path: '/developer/models' }]);
+});
+
+test('clearing a zero-match query preserves the successful save receipt without another submission', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: '隔离模型', exact: false })).toBeVisible();
+  await page.getByRole('button', { name: '编辑', exact: true }).click();
+  await page.locator('.model-management form textarea').fill('本次明确编辑后的说明');
+  await page.getByRole('button', { name: '保存资料', exact: true }).click();
+  const receipt = '已保存「隔离模型」第 4 版。';
+  await expect(page.getByText(receipt, { exact: true })).toBeVisible();
+  await page.getByRole('searchbox', { name: '搜索模型' }).fill('另一个没有结果的查询');
+  await page.getByRole('button', { name: '清除搜索', exact: true }).click();
+  await expect(page.getByText(receipt, { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '隔离模型', exact: false })).toBeVisible();
+  const state = await fixture(page);
+  expect(state.calls).toEqual([{ method: 'GET', path: '/developer/models' }, { method: 'POST', path: '/developer/models' }, { method: 'GET', path: '/developer/models' }]);
+  expect(await page.evaluate(key => localStorage.getItem(key), state.key)).toBeNull();
+});

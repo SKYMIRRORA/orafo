@@ -1,6 +1,19 @@
 # R-1026-09 邮箱与手机登录交接
 
-## 2026-10-28 个人中心登录绑定404已恢复主页面（主线交付已回读）
+## 2026-10-28 19:10–19:12 SGT 静态切换后复验（现行读取结果）
+
+用户原话：“切换好后再验证一下个人中心，打开主页面我看看”。沿R-1026-09同号继续并进度前进。唯一CLI维护方给出正式frontend-ready后，本任务只读复验本人原本地工作室的个人中心，并已在IAB新标签打开、显示及保留`http://localhost:5173/#home`。本次不写产品源码或共享源，不启停服务、不迁移、不执行绑定、发码、配置、注册、退出或模型调用。先前833/Vite与隔离回归是下节注明时点的历史证据。
+
+| 本次复验 | 实际结果与边界 |
+| --- | --- |
+| 当前静态版本 | 根直接读取`/__orafo/frontend-delivery`为200：release=`f680b9e1231edf823bed01ca350e538f04c3036f0f8972f3cd08d24af8a05ba7`，source=`b86af5fcd66fb575c44a75cdf113b2a937956bd296cc945ac85f64abae929e50`，currentDigest=`b106e9db5a2e25f051b2b198a04551eab961e0e09e7c96c562c0f0025740e2cc`；原`frontend-delivery.json`不作现行权威。根保存`.local/contact-auth/static-serving-metadata.json`。 |
+| API与匿名接口 | 根于11:14:50Z直接核同源及8790的`/health/version`，两端200、commit=`6d61511698ed`、dirty=false、head140。两端canary均退出0：methods200、password=true/email=false/phone=false；匿名contacts401而非404。`authenticatedContacts`与`codeSending`仍not_checked，不伪认证HTTP记录。根误试`/api/v1/health/version`的404属于探针路径错误，正确路径为`/health/version`。私有证据`static-api-version-{web,direct}.json`、`static-canary-{web,direct}.json`。 |
+| 本人个人中心 | `#account`于11:10:35.089Z fresh reload，并仅点击原“刷新”；两行尚未绑定、两行管理员暂未开放、两个绑定按钮禁用，has404=false、reading=false、overflow=false，fresh errors[]。本人读取依真实DOM验收，未抓认证HTTP、提取Cookie或把匿名401当本人成功状态。截图与安全摘要`static-after-account.png/json`。 |
+| 已打开首页 | 新IAB标签6可见并保留，首页标题、创作输入与卡片正常显示，实际生产脚本`/assets/index-D5S_ug_I.js`，overflow=false、errors[]；截图与摘要`static-home.png/json`。原home标签1仍是此前网络错误的data页，CUA绑定被URL策略拦下，未绕过，改为打开同origin新标签；该旧页不作当前连通失败。原Chrome导入dialog未动。 |
+| 维护窗口与范围 | 本人GET/导航窗为11:10:24–11:12:18 UTC，已告CLI维护方用于原会话TTL/Touch归因；其静态稳定报告与本任务实页验收分列，本任务未另跑稳定窗口。这里只确认当前个人中心读取和首页显示，不冒R09真实投递/绑定写、其他新交互、整个平台或R25商业验收通过。 |
+| 源码与后续交付 | 根先正常快进main`a8b5d33a`，保后到R09合成投递与其他任务源码、active排程及原source/delivery来源；本次仅补实际读取回执，不将更大任务改成completed或冒另一机ACK。先前本任务最后主线回执`2b5ef9ea9c959529369f640fa2260980719ebc92`已双ref回读；本次记录沿正常Git历史交付，不预填自身SHA。 |
+
+## 2026-10-28 08:37 UTC 首轮404恢复（历史，主线交付已回读）
 
 用户本轮逐字原话：“把个人中心登录绑定接口的404也修好，验证后更新到主页面并提交主分支”。沿原R-1026-09同号继续，不新编号或标被改口。当前GET404已恢复并在本人原工作室主页面验证，解除R-1026-05摘要中的该404边界；旧错误时点和下文10-26源码/隔离验证仍保历史，不倒写旧通过或扩大成全部平台已验。本轮主线交付9ebc84e7已实际推送并双ref回读，后续回执沿正常Git历史。
 

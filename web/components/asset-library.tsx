@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ArrowDownToLine, ArrowUpRight, AudioLines, Check, SlidersHorizontal, FileText, FolderOpen, Image as ImageIcon, ImageOff, LayoutGrid, Layers, List, LoaderCircle, Pause, Play, RefreshCw, Search, Upload, Video, X } from "lucide-react";
 import { toast } from "sonner";
 import { useSession } from "@/components/auth-gate";
@@ -9,6 +9,7 @@ import { loadAssetCatalog, selectCatalogEntries, type CatalogEntry, type Catalog
 import { cancelLibraryUpload, libraryError, libraryFileUrl, libraryMedia, listLibraryUploads, loadLibraryUsage, readLibraryText, uploadLibraryFile, type LibraryUpload, type LibraryUploadListing, type LibraryUploadProgress, type LibraryUsage } from "@/lib/orafo/media-library";
 import type { StorageFile } from "@/lib/orafo/storage-space";
 import type { WorkspaceAsset } from "@/lib/orafo/workspace-assets";
+import { DEFAULT_ACCOUNT_CONTROLS, readAccountControls, subscribeAccountControls } from '@/lib/orafo/account-controls';
 import { recordDownloadHandoff } from '@/lib/orafo/transfers';
 import "./asset-library.css";
 
@@ -40,10 +41,13 @@ function dimensions(item: DetailEntry) {
 type DetailEntry = Omit<CatalogEntry, "adopted" | "media"> & { adopted?: boolean; media: WorkspaceAsset["media"] | "other" };
 function AssetArtwork({ item, large = false }: { item: DetailEntry; large?: boolean }) {
   const [failed, setFailed] = useState(false);
+  const controls = useSyncExternalStore(subscribeAccountControls, readAccountControls, () => DEFAULT_ACCOUNT_CONTROLS);
   const Icon = item.media === "audio" ? AudioLines : item.media === "video" ? Video : item.media === "text" ? FileText : ImageOff;
+  const mark = large && controls.watermark.show && (item.media === "image" || item.media === "video") ? <span className="asset-ai-mark">{controls.watermark.text}</span> : null;
+  const framed = (node: ReactNode) => mark ? <div className="asset-artwork-frame">{node}{mark}</div> : node;
   if (large && failed) return <div className="asset-preview-failure" role="status"><ImageOff size={36} strokeWidth={1.2} /><p>原件暂时无法预览</p><button type="button" className="secondary-button" onClick={() => setFailed(false)}>重新加载原件</button></div>;
-  if (item.media === "image" && item.url && !failed) return <img loading="lazy" src={item.url} alt={item.title} onError={() => setFailed(true)} />;
-  if (large && item.media === "video" && item.url) return <video controls preload="metadata" src={item.url} onError={() => setFailed(true)} />;
+  if (item.media === "image" && item.url && !failed) return framed(<img loading="lazy" src={item.url} alt={item.title} onError={() => setFailed(true)} />);
+  if (large && item.media === "video" && item.url) return framed(<video controls preload="metadata" src={item.url} onError={() => setFailed(true)} />);
   if (large && item.media === "audio" && item.url) return <div className="asset-audio-player"><AudioLines size={64} strokeWidth={1} /><audio controls preload="metadata" src={item.url} onError={() => setFailed(true)} />{failed && <p>原件暂时无法播放，请检查文件或稍后重试。</p>}</div>;
   return <div className={`asset-art-placeholder asset-art-${item.media}`}><Icon size={large ? 56 : 36} strokeWidth={1.15} />{item.media === "text" ? item.prompt ? <p>{item.prompt.slice(0, 150)}</p> : null : <span>{failed ? "原件暂时无法预览" : item.media === "audio" ? "声音素材" : item.media === "video" ? "视频素材" : "预览不可用"}</span>}</div>;
 }

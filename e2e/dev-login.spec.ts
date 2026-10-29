@@ -32,7 +32,7 @@ test('开发账户自动进入，Cookie失效后续登并保存当前修改', as
   await expect(page.locator('.auth-card')).toHaveCount(0);
   const privateFile = await page.request.get(`/@fs/${encodeURI(resolve('.local/deployment-login.json').replaceAll('\\', '/'))}`);
   expect(privateFile.status()).toBe(403);
-  await page.getByRole('button', { name: '画布工作台', exact: true }).click();
+  await page.getByRole('button', { name: '画布工作台：打开空白画布开始创作', exact: true }).click();
   await page.getByRole('tab', { name: '工作流', exact: true }).click();
   await expect(page.locator('article.graph-shot')).toHaveCount(1);
   const projectId = await page.evaluate(() => location.hash.slice('#editor/'.length));

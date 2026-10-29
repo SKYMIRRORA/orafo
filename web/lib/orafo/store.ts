@@ -274,8 +274,8 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
     const sync: ProjectSync = new ProjectSync({
       initial: mapped,
       editJournal: new ProjectEditDraftJournal({ workspaceId: deps.session.workspace.id, userId: deps.session.user.id, projectId: id, branchId: mapped.index.branchId }),
-      transport: async (command, index) => {
-        try { return await sendCommand(deps.session, index, command); }
+      transport: async (command, index, assertViewCurrent) => {
+        try { return await (assertViewCurrent ? sendCommand(deps.session, index, command, assertViewCurrent) : sendCommand(deps.session, index, command)); }
         catch (error) {
           // ProjectSync retains edits after an authentication refusal without
           // calling onError. A save receipt must not treat that as an ACK.
@@ -527,12 +527,16 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
       }
       return production;
     },
-    async uploadToCard(projectId: string, cardId: string, file: File) {
+    async uploadToCard(projectId: string, cardId: string, file: File, assertCurrent?: () => void) {
+      assertCurrent?.();
       const sync = syncOf(projectId);
-      await sync.ensureEntity(cardId);
-      const { asset, take } = await uploadAsset(projectId, { branchId: sync.index.branchId, entityId: cardId, file, name: file.name });
+      await sync.ensureEntity(cardId, assertCurrent);
+      assertCurrent?.();
+      const { asset, take } = await uploadAsset(projectId, { branchId: sync.index.branchId, entityId: cardId, file, name: file.name, ...(assertCurrent ? { assertCurrent } : {}) });
+      assertCurrent?.();
       if (!take) throw new Error("上传完成但没有生成候选");
       await sync.refresh();
+      assertCurrent?.();
       return { takeId: take.id, url: assetUrl(asset.id) };
     },
     async uploadMask(projectId: string, sourceAssetId: string, file: File) {

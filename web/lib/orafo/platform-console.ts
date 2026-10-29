@@ -56,6 +56,9 @@ export type ParameterBudget = {
 export type ParameterExecution = {
   id: string;
   projectId: string;
+  workspaceId?: string;
+  actorId?: string;
+  branchId?: string;
   projectName: string;
   objectId?: string;
   modality: string;
@@ -312,6 +315,10 @@ export function projectParameterRun(raw: unknown, projectName: string): Paramete
   return {
     id,
     projectId,
+    ...Object.fromEntries(['workspaceId', 'actorId', 'branchId'].flatMap(key => {
+      const value = recordedString(own(raw, 'scope'), key);
+      return value && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value) ? [[key, value]] : [];
+    })),
     projectName: Array.from(projectName.trim() || "未命名项目").slice(0, 40).join(""),
     ...(objectId ? { objectId } : {}),
     modality,
@@ -353,10 +360,10 @@ export function previewLines(run: ParameterExecution, depth: ConsoleDepth): Prev
     { label: "对象", value: run.objectId ?? "未绑定单个对象" },
     { label: "能力", value: run.modalityLabel },
     { label: "参数档", value: run.grade },
-    { label: "参数来源", value: "未分列。这里只显示提交时记下的档位。" },
+    { label: "参数来源", value: "此处为原 Run 快照；开发人员视图可读取原尝试的冻结请求。默认与覆盖层未分别记录。" },
     { label: "状态", value: `${run.stateLabel} · ${run.reasonLabel}` },
     { label: "结果", value: `${result}。是否采用要回项目里看。` },
-    { label: "费用", value: "单次费用未分录。" },
+    { label: "费用", value: "开发人员视图按原操作号读取账本，不按当前价格估算。" },
     { label: "运行号", value: run.id },
     { label: "更新", value: formatConsoleTime(run.updatedAt) },
     { label: "下一步", value: run.nextAction },

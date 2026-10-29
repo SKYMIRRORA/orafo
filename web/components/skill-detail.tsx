@@ -67,6 +67,18 @@ export function SkillMarkdown({ text }: { text: string }) {
  return <MarkdownContent text={text} linkMode="inert" />;
 }
 
+/** Keep the full detail unmounted until its original local draft is verified. */
+export function SkillDetailLoading({ skill, onBack }: Pick<SkillDetailProps, 'skill' | 'onBack'>) {
+ return <section className="skill-detail skill-redesign skill-detail-loading" aria-label={`${skill.name}详情加载`}>
+  <div className="skill-detail-topline"><button type="button" className="skill-back" aria-label="全部技能" title="全部技能" onClick={onBack}><ArrowLeft size={16} /></button></div>
+  <header className="skill-head"><div className="skill-head-copy"><h1>{skill.name}</h1><p className="skill-outcome" role="status">正在核对本机原创建记录…</p></div></header>
+  <div className="skill-showcase skill-loading-body" role="region" aria-label="技能内容" aria-busy="true">
+   <div className="skill-loading-lines" aria-hidden="true"><span /><span /><span /></div>
+   <div className="skill-sample-manuscript skill-loading-sample" aria-hidden="true"><div className="skill-loading-lines"><span /><span /><span /><span /></div></div>
+  </div>
+ </section>;
+}
+
 export default function SkillDetail(props: SkillDetailProps) {
  const [view, setView] = useState<'guide' | 'document' | 'standard'>('guide');
  const [idea, setIdea] = useState(props.initialIdea ?? '');

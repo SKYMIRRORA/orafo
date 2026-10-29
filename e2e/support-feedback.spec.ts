@@ -26,7 +26,7 @@ for (const width of [1280, 390, 320]) test(`ordinary App accepts viewer feedback
 test('plain help has zero support API reads/writes; configured and absent contacts are explicit', async ({ page, support }) => {
   await support.goto(page); await page.getByRole('button', { name: '打开个人中心', exact: true }).click(); await page.getByRole('dialog', { name: '个人中心菜单', exact: true }).getByRole('button', { name: '帮助与反馈', exact: true }).click();
   await expect(page.getByRole('dialog', { name: '帮助中心', exact: true })).toBeVisible(); expect(support.reads.filter(path => path.includes('/support/'))).toEqual([]); expect(support.writes).toEqual([]);
-  let dialog = await openSupport(page, '联系我们'); await expect(dialog).toContainText('暂未配置支持邮箱'); await expect(dialog.locator('a[href^="mailto:"]')).toHaveCount(0);
+  let dialog = await openSupport(page, '联系我们'); await expect(dialog).toContainText('还没有支持邮箱'); await expect(dialog).toContainText('ORAFO_SUPPORT_EMAIL'); await expect(dialog.locator('a[href^="mailto:"]')).toHaveCount(0);
   support.contacts({ email: 'support@example.com', businessEmail: 'business@example.com' }); await dialog.getByRole('button', { name: '重新读取联系渠道', exact: true }).click();
   await expect(dialog.getByRole('link', { name: 'support@example.com', exact: true })).toHaveAttribute('href', 'mailto:support@example.com'); await expect(dialog.getByRole('link', { name: 'business@example.com', exact: true })).toHaveAttribute('href', 'mailto:business@example.com'); expect(support.writes).toEqual([]);
 });

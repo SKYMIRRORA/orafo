@@ -38,6 +38,13 @@ func (s *Service) personalChildAccess(r *http.Request, run Run) error {
 	if current != run.Scope.WorkspaceID || actor != run.Scope.ActorID {
 		return pgx.ErrNoRows
 	}
+	var persona string
+	if e = s.Repo.Pool.QueryRow(r.Context(), `SELECT c.persona_id FROM personal_agent_proposals p JOIN personal_agent_conversations c ON c.id=p.conversation_id WHERE p.id=$1`, run.PersonalImageProposalID).Scan(&persona); e != nil {
+		return e
+	}
+	if persona != "" {
+		return s.requireProfessionalDeveloperHTTP(r)
+	}
 	return nil
 }
 func (s *Service) personalRoutes(router chi.Router) {
@@ -51,6 +58,13 @@ func (s *Service) personalRoutes(router chi.Router) {
 		if e != nil {
 			writeError(w, e)
 			return
+		}
+		scope.conversationPersonaID = r.URL.Query().Get("personaId")
+		if scope.conversationPersonaID != "" {
+			if e = s.requireProfessionalDeveloperHTTP(r); e != nil {
+				writeError(w, e)
+				return
+			}
 		}
 		page, e := s.Repo.PersonalConversationsPage(r.Context(), scope, cursor, limit, r.URL.Query().Get("q"))
 		if e != nil {
@@ -66,8 +80,9 @@ func (s *Service) personalRoutes(router chi.Router) {
 			return
 		}
 		var in struct {
-			ID    string `json:"id"`
-			Title string `json:"title,omitempty"`
+			ID        string `json:"id"`
+			Title     string `json:"title,omitempty"`
+			PersonaID string `json:"personaId,omitempty"`
 		}
 		if e = decodePersonalJSON(w, r, &in, []string{"id"}); e != nil {
 			writeError(w, e)
@@ -76,7 +91,13 @@ func (s *Service) personalRoutes(router chi.Router) {
 		if in.Title == "" {
 			in.Title = "新对话"
 		}
-		conversation, created, e := s.Repo.CreatePersonalConversation(r.Context(), scope, in.ID, in.Title)
+		if in.PersonaID != "" {
+			if e = s.requireProfessionalDeveloperHTTP(r); e != nil {
+				writeError(w, e)
+				return
+			}
+		}
+		conversation, created, e := s.Repo.CreatePersonalConversation(r.Context(), scope, in.ID, in.Title, in.PersonaID)
 		if e != nil {
 			writeError(w, e)
 			return
@@ -96,6 +117,10 @@ func (s *Service) personalRoutes(router chi.Router) {
 		id := chi.URLParam(r, "conversationID")
 		cursor, limit, e := personalHistoryQuery(r, 50)
 		if e != nil {
+			writeError(w, e)
+			return
+		}
+		if e = s.authorizeMemberConversationHTTP(r, scope, id); e != nil {
 			writeError(w, e)
 			return
 		}
@@ -123,6 +148,10 @@ func (s *Service) personalRoutes(router chi.Router) {
 			writeError(w, e)
 			return
 		}
+		if e = s.authorizeMemberConversationHTTP(r, scope, chi.URLParam(r, "conversationID")); e != nil {
+			writeError(w, e)
+			return
+		}
 		_, _, e = s.Repo.CreatePersonalTurn(r.Context(), scope, chi.URLParam(r, "conversationID"), in)
 		if e != nil {
 			writeError(w, e)
@@ -147,6 +176,10 @@ func (s *Service) personalHistoryTurnRead(w http.ResponseWriter, r *http.Request
 	}
 	if r.URL.RawQuery != "" {
 		writeError(w, personalError("PERSONAL_HISTORY_PAGE_INVALID", "原记录读取不接受额外查询参数"))
+		return
+	}
+	if err = s.authorizeMemberConversationHTTP(r, scope, chi.URLParam(r, "conversationID")); err != nil {
+		writeError(w, err)
 		return
 	}
 	var turn PersonalTurn
@@ -182,6 +215,10 @@ func (s *Service) personalProposalInput(w http.ResponseWriter, r *http.Request, 
 		return
 	}
 	conversation := chi.URLParam(r, "conversationID")
+	if e = s.authorizeMemberConversationHTTP(r, scope, conversation); e != nil {
+		writeError(w, e)
+		return
+	}
 	if _, e = s.Repo.PersonalConversation(r.Context(), scope, conversation); e != nil {
 		writeError(w, e)
 		return
@@ -257,6 +294,10 @@ func (s *Service) personalProposalInput(w http.ResponseWriter, r *http.Request, 
 			return
 		}
 		if kind == "confirm" {
+			if e = checkMemberConfigurationTx(r.Context(), tx, parent); e != nil {
+				writeError(w, e)
+				return
+			}
 			if in.QuoteToken == "" || in.QuoteToken != p.QuoteToken || checkPersonalFrozenQuote(s.Gateway, f, gateway.Request{Modality: "image", Count: 1, Size: p.Size, MaxOutputTokens: 4000}) != nil {
 				writeError(w, personalQuoteConflict())
 				return

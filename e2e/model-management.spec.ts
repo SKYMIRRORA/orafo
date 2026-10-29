@@ -1,19 +1,36 @@
 import { expect, test, type Page } from '@playwright/test';
 import { prepare } from './help-test-fixtures';
 import type { ModelMetadata, ModelMetadataSave } from '../web/lib/orafo/model-management';
+import type { ManagedModel } from '../web/lib/orafo/model-catalog';
 
 const section = (page: Page) => page.getByRole('region', { name: '模型管理', exact: true });
-async function fixture(page: Page, loseFirstSave = false) {
+async function fixture(page: Page, loseFirstSave = false, decision = false, options: Pick<ManagedModel, 'wait' | 'billingModes' | 'activeBilling'> & { status?: 0 | 1; items?: ManagedModel[] } = {}) {
   const setup = await prepare(page, { developer: true });
-  let row = { id: 'image-01', revision: 0, modality: 'image', name: 'image-01', summary: '原说明', tags: 'image', status: 1, vendor: 'minimax', endpoint: '', upstream: '' } satisfies ModelMetadata;
+  let row: ModelMetadata = decision
+    ? { id: 'decision-model-preview', revision: 0, modality: 'decision', name: '百炼决策模型', summary: '决策SDK资料；生产决策调用尚未开放。', tags: 'decision', status: 1, vendor: 'aliyun', endpoint: '', upstream: '' }
+    : { id: 'image-01', revision: 0, modality: 'image', name: 'image-01', summary: '原说明', tags: 'image', status: 1, vendor: 'minimax', endpoint: '', upstream: '' };
+  if (options.status !== undefined) row.status = options.status;
   const receipts = new Map<string, ModelMetadata>(), posts: ModelMetadataSave[] = [];
+  const reads: string[] = [];
+  const models: ManagedModel[] = [];
   await page.route('**/api/v1/developer/models**', async route => {
     const url = new URL(route.request().url());
+    expect(url.search).toBe('');
+    if (route.request().method() === 'GET') reads.push(url.pathname);
     if (route.request().method() === 'GET' && url.pathname.includes('/commands/')) {
       const receipt = receipts.get(url.pathname.split('/').at(-1)!);
       return route.fulfill({ status: receipt ? 200 : 404, json: receipt ?? { code: 'not_found', message: '原命令未找到' } });
     }
-    if (route.request().method() === 'GET') return route.fulfill({ json: { desk: { vendors: [{ id: 'minimax', name: 'MiniMax', count: 1 }], models: [{ ...row, ready: row.status === 1, recordedOn: '2026-10-18', wait: '', syncOfficial: row.revision === 0 ? 1 : 0, endpoints: ['image.generate'], patterns: ['image-01'], boundChannels: [], nameRule: 0, missing: false }], missing: [] }, missingMetadata: [] } });
+    if (route.request().method() === 'GET') {
+      // Exact Gateway.ManagedModel projection: wait/recordedOn are not fields
+      // of the ordinary management response. Do not inherit CatalogModel's
+      // extra fields or spread writable metadata into this read-only DTO.
+      const model: ManagedModel = { id: row.id, revision: row.revision, modality: decision ? 'decision' : 'image', name: row.name, summary: row.summary, tags: row.tags, status: row.status, vendor: row.vendor, ready: !decision && row.status === 1, syncOfficial: row.revision === 0 ? 1 : 0, endpoints: decision ? ['decision.systemone', 'decision.choose', 'decision.score'] : ['image.generate'], patterns: [row.id], boundChannels: [], nameRule: 0, missing: false, ...(options.wait === undefined ? {} : { wait: options.wait }), ...(options.billingModes ? { billingModes: options.billingModes } : {}), ...(options.activeBilling ? { activeBilling: options.activeBilling } : {}) };
+      const items=options.items??[model];models.push(...structuredClone(items));
+      const vendorNames:Record<string,string>={minimax:'MiniMax',aliyun:'阿里云百炼',volcengine:'火山引擎'};
+      const vendors=[...new Set(items.map(item=>item.vendor))].map(id=>({id,name:vendorNames[id]??id,count:items.filter(item=>item.vendor===id).length}));
+      return route.fulfill({ json: { desk: { vendors, models: items, missing: [] }, missingMetadata: [] } });
+    }
     const request = route.request().postDataJSON() as ModelMetadataSave;
     posts.push(request);
     expect(request.metadata.id).toBe(row.id);
@@ -26,8 +43,8 @@ async function fixture(page: Page, loseFirstSave = false) {
   });
   await page.goto('/#developer/models');
   await expect(section(page).getByRole('heading', { name: '模型管理', exact: true })).toBeVisible();
-  await expect(section(page).getByRole('button', { name: '编辑', exact: true })).toBeEnabled();
-  return { ...setup, posts, receipts };
+  await expect(section(page).getByRole('button', { name: '编辑', exact: true }).first()).toBeEnabled();
+  return { ...setup, posts, receipts, reads, models };
 }
 
 test('model metadata edit, stop and refreshed readback fit desktop and narrow screens', async ({ page }, info) => {
@@ -48,6 +65,10 @@ test('model metadata edit, stop and refreshed readback fit desktop and narrow sc
   await section(page).getByRole('button', { name: '保存资料', exact: true }).click();
   await expect(section(page).locator('.model-management-list')).toContainText(name);
   await expect(section(page).locator('.model-management-list')).toContainText('已停用');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(section(page).getByRole('group', { name: '供应商', exact: true })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('list-1280.png') });
+  await page.setViewportSize({ width: 320, height: 568 });
   expect(f.posts).toHaveLength(1);
   expect(f.posts[0].metadata).toMatchObject({ name, summary: '保留说明和标签，停用只阻止新的发送。', tags: '人物,角色,插画', status: 0 });
   await page.reload();
@@ -75,4 +96,155 @@ test('a lost save response survives reload and recovers only the original receip
   await expect(section(page).locator('.model-management-pending')).toHaveCount(0);
   await expect(section(page).locator('.model-management-list')).toContainText('已保存但丢回执');
   expect(f.posts).toHaveLength(1); expect(f.receipts.has(originalID)).toBe(true); expect(f.ledger.pageErrors).toEqual([]);
+});
+
+test('clicking a model card opens its recorded detail', async ({ page }, info) => {
+  await fixture(page);
+  await section(page).getByRole('button', { name: '查看 image-01 的详情', exact: true }).click();
+  const detail = section(page).getByRole('article', { name: 'image-01 的详情', exact: true });
+  for (const name of ['供应商', '接入状态', '能力与通道', '配置信息', '模型参数', '输入输出']) {
+    await expect(detail.getByRole('heading', { name, exact: true })).toBeVisible();
+  }
+  await expect(detail).toContainText('MiniMax');
+  await expect(detail).toContainText('image.generate');
+  await expect(detail).toContainText('文字。这条端点不接收参考图。');
+  await expect(detail).toContainText('候选图片。');
+  await expect(detail).toContainText('已接入');
+  await expect(detail).toContainText('精确');
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: width === 1280 ? 900 : 568 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    if (width < 600) expect((await detail.getByRole('button', { name: '返回列表', exact: true }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await page.screenshot({ path: info.outputPath(`detail-${width}.png`) });
+  }
+  await detail.getByRole('button', { name: '返回列表', exact: true }).click();
+  await expect(section(page).getByRole('button', { name: '编辑', exact: true })).toBeVisible();
+  await section(page).getByRole('button', { name: '编辑', exact: true }).click();
+  await expect(section(page).getByRole('textbox', { name: '显示名称', exact: true })).toBeVisible();
+});
+
+test('a recorded decision model filters read-only and recovers a lost metadata receipt by its original ID without Runtime writes', async ({ page }, info) => {
+  const f = await fixture(page, true, true);
+  const types = section(page).getByRole('group', { name: '类型', exact: true });
+  await types.getByRole('button', { name: /^决策\s*1$/ }).click();
+  await expect(section(page).getByRole('button', { name: '查看 百炼决策模型 的详情', exact: true })).toBeVisible();
+  await expect(section(page).locator('.model-management-list')).toContainText('已记录');
+  await expect(section(page).locator('.model-management-list')).not.toContainText('已接入');
+  expect(f.posts).toEqual([]); expect(f.ledger.writes).toEqual([]);
+  await section(page).getByRole('button', { name: '查看 百炼决策模型 的详情', exact: true }).click();
+  const detail = section(page).getByRole('article', { name: '百炼决策模型 的详情', exact: true });
+  await expect(detail).toContainText('决策');
+  expect(Object.hasOwn(f.models[0], 'wait')).toBe(false); expect(Object.hasOwn(f.models[0], 'recordedOn')).toBe(false);
+  await expect(detail.getByText('决策 SDK 已在库里；生产调用尚未开放。', { exact: true })).toBeVisible();
+  await expect(detail).not.toContainText('当前通道没有接住这个上游名字');
+  for (const endpoint of ['decision.systemone', 'decision.choose', 'decision.score']) await expect(detail.getByText(endpoint, { exact: true }).first()).toBeVisible();
+  await expect(detail.getByText('概率/置信度答案（不生成文本）', { exact: true })).toBeVisible();
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: width === 1280 ? 900 : 568 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    await page.screenshot({ path: info.outputPath(`recorded-decision-${width}.png`) });
+  }
+  await detail.getByRole('button', { name: '编辑资料', exact: true }).click();
+  await section(page).getByRole('textbox', { name: '说明', exact: true }).fill('只修改记录说明，生产决策调用继续未开放。');
+  await section(page).getByRole('button', { name: '保存资料', exact: true }).click();
+  await expect(section(page)).toContainText('有一笔保存结果待核对');
+  expect(f.posts).toHaveLength(1);
+  const original = f.posts[0];
+  expect(original.metadata).toMatchObject({ id: 'decision-model-preview', modality: 'decision', status: 1, endpoint: '', upstream: '' });
+  await page.reload();
+  await expect(section(page)).toContainText(original.commandId);
+  await expect(section(page).getByRole('button', { name: '编辑', exact: true })).toBeDisabled();
+  const before = f.reads.length;
+  await section(page).getByRole('button', { name: '查询原保存结果', exact: true }).click();
+  await expect(section(page).locator('.model-management-pending')).toHaveCount(0);
+  expect(f.reads.slice(before)).toEqual([`/api/v1/developer/models/commands/${original.commandId}`, '/api/v1/developer/models']);
+  expect(f.posts).toEqual([original]);
+  expect(f.ledger.writes).toEqual([]); expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
+  expect(f.ledger.popups).toBe(0); expect(f.ledger.externalNavigation).toEqual([]);
+});
+
+for (const example of [
+  { label: 'explicit public wait', wait: '决策 SDK 资料已登记；原 Run、费用和未知结果保护完成前不开放生产调用。', status: 1, expected: '决策 SDK 资料已登记；原 Run、费用和未知结果保护完成前不开放生产调用。' },
+  { label: 'empty public wait', wait: '  ', status: 1, expected: '决策 SDK 已在库里；生产调用尚未开放。' },
+  { label: 'stopped status before public wait', wait: '这条可选说明不能覆盖停用状态。', status: 0, expected: '资料已停用。新的发送会被拦住。已经发出的任务和未知结果仍按原编号查询。' },
+] as const) test(`decision detail preserves ${example.label} without a metadata or Runtime write`, async ({ page }) => {
+  const f = await fixture(page, false, true, { wait: example.wait, status: example.status });
+  await section(page).getByRole('button', { name: '查看 百炼决策模型 的详情', exact: true }).click();
+  const detail = section(page).getByRole('article', { name: '百炼决策模型 的详情', exact: true });
+  await expect(detail.getByText(example.expected, { exact: true })).toBeVisible();
+  await expect(detail).toContainText(example.status === 0 ? '已停用' : '已记录');
+  expect(f.posts).toEqual([]); expect(f.ledger.writes).toEqual([]); expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
+});
+
+test('billing classification is read-only at three widths and never grants readiness or selects a billing route', async ({ page }, info) => {
+  const options: Pick<ManagedModel, 'billingModes' | 'activeBilling'> = {};
+  const f = await fixture(page, false, true, options);
+  const cases = [
+    { billingModes: undefined, activeBilling: undefined, label: '' },
+    { billingModes: ['subscription', 'paygo'], activeBilling: 'subscription', label: '订阅优先' },
+    { billingModes: ['subscription', 'paygo'], activeBilling: 'paygo', label: '按量优先' },
+    { billingModes: ['subscription', 'paygo'], activeBilling: undefined, label: '双计费' },
+    { billingModes: ['subscription'], activeBilling: undefined, label: '订阅' },
+    { billingModes: ['paygo'], activeBilling: undefined, label: '按量' },
+  ];
+  for (const [index, example] of cases.entries()) {
+    options.billingModes = example.billingModes; options.activeBilling = example.activeBilling;
+    if (index) await page.reload();
+    const card = section(page).locator('.model-management-list > li');
+    await expect(card).toHaveCount(1); await expect(card).toContainText('已记录'); await expect(card).not.toContainText('已接入');
+    if (example.label) await expect(card.locator('.model-management-billing')).toHaveText(example.label);
+    else await expect(card.locator('.model-management-billing')).toHaveCount(0);
+    for (const width of [1280, 390, 320]) {
+      await page.setViewportSize({ width, height: width === 1280 ? 900 : 568 });
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+      const footer = card.locator('.model-management-card-foot');
+      await footer.scrollIntoViewIfNeeded();
+      await expect.poll(() => footer.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+      await expect(footer.getByRole('button', { name: '编辑', exact: true })).toBeEnabled();
+      await page.screenshot({ path: info.outputPath(`billing-${index}-${width}.png`) });
+    }
+  }
+  expect(f.posts).toEqual([]); expect(f.ledger.writes).toEqual([]); expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
+  expect(f.ledger.popups).toBe(0); expect(f.ledger.externalNavigation).toEqual([]);
+});
+
+test('vendor and modality groups intersect all five filters and recover an empty query without any mutation',async({page},info)=>{
+ const items:ManagedModel[]=[
+  {id:'filter-image-a',revision:1,modality:'image',name:'图片 Alpha',summary:'只读筛选图像',tags:'fast,pro',status:1,vendor:'minimax',ready:true,syncOfficial:1,endpoints:['image.generate'],patterns:['mini-image-a'],upstream:'mini-image-a',boundChannels:[{name:'图像通道',type:'image'}],nameRule:0,missing:false,billingModes:['subscription','paygo'],activeBilling:'subscription'},
+  {id:'filter-audio-b',revision:1,modality:'audio',name:'音频 Beta',summary:'只读筛选音频',tags:'draft',status:1,vendor:'minimax',ready:false,syncOfficial:1,endpoints:['audio.minimax-hd'],patterns:['-audio-b'],upstream:'mini-audio-b',boundChannels:[],nameRule:3,missing:false,billingModes:['paygo']},
+  {id:'filter-decision-c',revision:1,modality:'decision',name:'决策 Gamma',summary:'SDK资料，生产未开放',tags:'decision,pro',status:1,vendor:'aliyun',ready:false,syncOfficial:1,endpoints:['decision.choose'],patterns:['decision-c'],upstream:'decision-c',boundChannels:[],nameRule:0,missing:false,billingModes:['subscription','paygo'],activeBilling:'paygo'},
+  {id:'filter-video-d',revision:1,modality:'video',name:'视频 Delta',summary:'已停用的资料',tags:'archive',status:0,vendor:'volcengine',ready:false,syncOfficial:1,endpoints:['video.generate'],patterns:['video-d'],upstream:'video-d',boundChannels:[],nameRule:0,missing:false,billingModes:['subscription']},
+ ];
+ const f=await fixture(page,false,false,{items}),root=section(page),cards=root.locator('.model-management-list > li');
+ await expect(cards).toHaveCount(4);
+ await expect(root.getByRole('region',{name:'MiniMax',exact:true}).getByRole('heading',{name:/^图片\s*1$/})).toBeVisible();
+ await expect(root.getByRole('region',{name:'MiniMax',exact:true}).getByRole('heading',{name:/^音频\s*1$/})).toBeVisible();
+ await expect(root.locator('.model-management-stats li').filter({hasText:'已接入'}).locator('strong')).toHaveText('1');
+ await expect(root.locator('.model-management-stats li').filter({hasText:'已记录'}).locator('strong')).toHaveText('2');
+ await expect(root.locator('.model-management-stats li').filter({hasText:'已停用'}).locator('strong')).toHaveText('1');
+ await expect(root.locator('.model-management-stats li').filter({hasText:'双计费'}).locator('strong')).toHaveText('2');
+ for(const width of [1280,390,320]){
+  await page.setViewportSize({width,height:width===1280?900:568});
+  const panel=root.locator('.model-management-filters');
+  await expect.poll(()=>panel.evaluate(element=>element.tagName)).toBe(width<=860?'DETAILS':'DIV');
+  if(await panel.evaluate(element=>element instanceof HTMLDetailsElement&&!element.open))await panel.locator(':scope > summary').click();
+  const choose=async(group:string,label:string)=>{await root.getByRole('group',{name:group,exact:true}).getByRole('button',{name:new RegExp(`^${label}\\s+\\d+$`)}).click();};
+  await choose('供应商','MiniMax');await choose('类型','音频');await choose('接入状态','已记录');await choose('计费','按量');await choose('标签','draft');
+  const search=root.getByRole('searchbox',{name:'搜索模型',exact:true});await search.fill('mini-audio-b');
+  await expect(cards).toHaveCount(1);await expect(cards).toContainText('音频 Beta');await expect(cards).toContainText('已记录');
+  await page.screenshot({path:info.outputPath(`filters-intersection-${width}.png`)});
+  await choose('计费','双计费');await expect(cards).toHaveCount(0);
+  await expect(root.getByText('没有找到匹配的模型。可以换个关键词，或清除搜索后调整筛选。',{exact:true})).toBeVisible();
+  await root.getByRole('button',{name:'重置筛选',exact:true}).click();
+  await expect(search).toHaveValue('mini-audio-b');await expect(cards).toHaveCount(1);
+  await expect(root.getByRole('group',{name:'计费',exact:true}).getByRole('button',{name:/^全部\s+4$/})).toHaveAttribute('aria-pressed','true');
+  await root.getByRole('button',{name:'清除搜索',exact:true}).click();await expect(search).toHaveValue('');await expect(cards).toHaveCount(4);
+  await expect.poll(()=>root.evaluate(element=>element.scrollWidth<=element.clientWidth+1)).toBe(true);
+  await root.getByRole('button',{name:'查看 音频 Beta 的详情',exact:true}).click();
+  const detail=root.getByRole('article',{name:'音频 Beta 的详情',exact:true});await expect(detail).toContainText('后缀');
+  await expect(detail).toContainText('不选择通道或触发计费');await expect(detail).not.toContainText('会按网关策略切换');
+  await detail.getByRole('button',{name:'返回列表',exact:true}).click();
+ }
+ expect(f.posts).toEqual([]);expect(f.reads).toEqual(['/api/v1/developer/models']);
+ expect(f.ledger.writes).toEqual([]);expect(f.ledger.unhandled).toEqual([]);expect(f.ledger.pageErrors).toEqual([]);expect(f.ledger.popups).toBe(0);expect(f.ledger.externalNavigation).toEqual([]);
 });

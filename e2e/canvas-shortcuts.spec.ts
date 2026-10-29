@@ -28,7 +28,7 @@ for (const size of [
       });
       await page.setViewportSize({ width: 1440, height: 900 });
       await signIn(page);
-      await page.getByRole('button', { name: '画布工作台', exact: true }).click();
+      await page.getByRole('button', { name: '画布工作台：打开空白画布开始创作', exact: true }).click();
       await expect(page.locator('.free-workspace')).toHaveClass(/workspace-start/);
       await page.getByRole('tab', { name: '工作流', exact: true }).click();
       await page.setViewportSize(size);

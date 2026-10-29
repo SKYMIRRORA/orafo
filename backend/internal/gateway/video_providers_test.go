@@ -102,4 +102,22 @@ func TestVideoChannelServesEveryModelTheAdapterKnows(t *testing.T) {
 	if err := wan.Validate(request); err == nil {
 		t.Fatal("foreign video model was accepted")
 	}
+	minimax := &Gateway{Video: Channel{Endpoint: "https://example.test", Model: "MiniMax-H3", APIKey: "k"}, VideoProtocol: "minimax"}
+	for _, tc := range []struct {
+		model              string
+		accepted, rejected string
+	}{{"MiniMax-H3-Highspeed", "768P", "480P"}, {"MiniMax-H3-Lite", "480P", "2K"}} {
+		request.Video.Model, request.Video.Resolution = tc.model, tc.accepted
+		if err := minimax.Validate(request); err != nil {
+			t.Fatal("new exact model not on original channel", tc.model, err)
+		}
+		model, err := minimax.SelectedVideoModel(request)
+		if err != nil || model != tc.model {
+			t.Fatal(model, err)
+		}
+		request.Video.Resolution = tc.rejected
+		if err := minimax.Validate(request); err == nil {
+			t.Fatal("unsupported resolution accepted", tc.model, tc.rejected)
+		}
+	}
 }

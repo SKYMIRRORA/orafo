@@ -110,3 +110,9 @@
 真实HTTP原Run4项先红（同actor切工程/节点，原POST被补发成两次）；draft6项先红（含同client销毁后重启使旧dispatch复活）。修后scope21、原v2合计132与原普通72合包204/204，draft25/25，类型通过；同范围401/CSRF合法keepalive恢复正控保持。只为setter的新HTTP参数准确更新Runtime options断言，不放宽body/夹具权限/unknown或写路由。新冻结源11项Workspace/StrictMode页面40.5s全绿、46直接输入前后零漂移；整个Web4839/3原skip与Studio、类型/2850构建通过。
 
 旧51a完整静态App两Run是该冻结业务链的真实证据，不能冒覆盖这轮新增认证交错；本轮以实际HTTP挂起/恢复反例与新UI验证补充。没有新共享API/worker/DB或页面发布动作，仍按用户“先完成当前维护”的优先级，后续取最终不可变source再141上线。
+
+## 本轮原稿恢复保稿窄修
+
+来源C7e4040（完整实际对象见plan）继承676/6338并仅补手动恢复的正文fresh围栏。原scope guard已在，但native另一页锁使第一次sourceHash后用户能改尚未入库正文，旧包依旧发apply。现在同一原稿指纹在hash返回后/获锁后/认证重派前核对；改稿保新正文和原Run/command/accepted，不发旧apply，不靠服务端CAS替本机检查。原稿没变仍正常一次恢复。
+
+受管e2e/script-setter-recovery两case真实App/native双Page锁+严格合成HTTP：旧r4一正通过/改稿反例0→1POST红；新r5两绿7.6秒。编辑本身一笔原project command失败如实计数，其他未知/错误/外部导航0；恢复没有新Run/brief。完整4843Web+Studio、213邻近、类型/2850构建通过。真实后端/Attempt/provider/共享发布与作品品质不由该用例冒验，仍遵守用户先当前维护再独立141与新页面。
