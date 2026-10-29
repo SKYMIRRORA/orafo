@@ -1,3 +1,5 @@
+2026-10-29 R01组合Git实收：C8cb4b8ae/Dcf0549a36e91a86731b552b25aed6939c569c002已normal atomic交master+任务ref并exact双ref回读，合保954所有incoming源码；805docs/889细项/37计划结构等通过，私有a0e637未变，0runtime发布。当前E仅登记C/D；主站切换仍soleCLI下一独立窗口。
+
 2026-10-29 R01离线组合已验：以actual durable7fc的1047源只叠最终488两源2ab7/5912，保1045含全部3auth，new sourcea0e63761。新strict旧生产type47.184s/build2841模块34.13s均exit0，dist486e0111/224保current222非HTML/115assets/q6 CSS，source构建后0漂移；private FINAL2ebf229f，tracked组合清单可交soleCLI下一独立窄窗。0main HTTP/GUI/业务/控制/SQL/模型/发布，qv3不打扰；488/141未部署，普通有效发送/付费品质未验。R2仅durable证据保持如下，不把旧10:30GUI当本轮新验。
 
 2026-10-29 R01现行R2：新control-legacy-auth-v8-r2组持久证据独核通过，10:58及根11:00再读fresh running/attempt1/r0，API95064/worker99516/Web5996归Sup89316；plan eec5/state/lock/run73ca/report8cb3一致，strictfe303/635B、current723/7fc/d2ed/08b/CFhead140匹配。报告14samples60.4175482+60.2293458/r0，仅独核原件不冒自跑/冷启。本轮按soleCLI限制0新GUI/HTTP/主站写/控制，旧10:30GUI仅前组历史、3tab保留；488/141/普通有效发送与付费品质未验，入口衔接待其跟进。旧failed/18:36手启替换及f559真通过都保历史。详R01顶节和private R2核验JSON。
