@@ -105,3 +105,9 @@ CLI 目录检查实际出现 stale 红，逐项比对 833 操作、2244 schemas 
 本轮同时复现并窄修原R-1028-10音频控件：原码保留audio节点，仅清failed状态不触发原生重读。精确2905原blob加一行named export，在同Chrome的两个真实音频点击用例均红（GET不增长）；修复只在显式音频重试时递增元素key，同Chrome真实组件5/5通过。验证覆盖同可信src重取、metadata恢复、再次失败仍可重试、无自动播放、图片/视频原重建与切换素材key边界，全部0业务POST/外发。Chromium缺包、Edge原2业务红加3正控及独立teardown错误均保留，不混作同环境红绿或主站验收；唯一buglog为 `asset-preview-audio-reread-does-not-reload-20261029`，不新造需求号。
 
 本机ignored机器证据为 `.local/r1026-02-integration/newmain-2905/web-validation/summary.json`（SHA256 76c65b68bc42aa68f0f096b07d0c44fa2adb17d7f4ef745db353ce055eeca149）及 `production-build/summary.json`（SHA256 f01a14910d08d9d66ad2ac8a5fd45907316df6dca496ea53e4c2c593978df0e6）；原码/现码浏览器证据分别在 `phase11-main-2905/audio-retry-chrome-baseline`、`audio-retry-green`。之后只追加本段和元数据投影，不修改本已测可执行源码；最终交付SHA与本冻结源码分列。该Git组合未部署，原主站6d615/124与固定静态源保持；本轮0共享生命周期/主库/模型操作，原R02 actual canonical与QA条件、paid0/定义0、unknown和费用批准按前文及唯一CLI回执保持。
+
+## 本轮源码 Git 交付回执
+
+2026-10-29T04:48:35.271Z：正常 atomic push 成功，随后 `git ls-remote` 独立读取 `refs/heads/master` 与 `refs/heads/codex/integrate-writing-main-20261028`，两者均为 `36c9354fdda43d83813ef0cc6c54fd3ea3f8384c`。该交付包含所有作者与固定主线 2905；最后执行源码为 `3c334333a2392ef8e01134548e9c4206ea76d21d`，delivery 相对它仅三份 Markdown。独立 R07 也已 fetch/核祖先及双 ref，不冒另一实体电脑已接收。
+
+作者短发布窗口已经解除，后续主线可正常前进；此处记录固定交付，不把未来提交包含进本轮验证数字。实际主站产品仍 `6d615116…`/124，真实 MiniMax 与主站采用未完成，原费用批准继续有效。本机没有 gh CLI，当前 Actions 未在本机重新确认，原作者记录的 CI 账户启动限制不写成绿色。

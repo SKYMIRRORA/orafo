@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-29T04:10:30.497Z",
+  "updatedAt": "2026-10-29T04:48:35.271Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2297,8 +2297,8 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/deploy-writing-bridge-20261028",
       "handoff": "docs/handoffs/R-1026-02-agent-harness-design.md",
-      "nextAction": "主站6d615/124+固定静态V7新稳定通过；人类正规导入e6f2/原cd926，GET完整canonical与f960独审同，旧钟case与转义误读在收费前校正，目标仅55db首action。原d004专业activeNull无reset-null，定义0改/paid0；优先待R25原两零模型链完成，在合法空余editor席位/隔离新session/原q权限/正常余额成立的新QA workspace独立启用2岗、重导f960并原6Run/25请求/4096/7800真实验收，不增grant/充值/owner/allowlist，unknown只原IDGET。源码f9ea组合type/Web4968/Go67及833 catalog+CLI387已绿，原skip/首红保持；root统一正常main push/readback，真实M3/主站采用和另一机ACK仍待。",
-      "updatedAt": "2026-10-29T04:10:30.497Z",
+      "nextAction": "源码已normal atomic交付master与codex/integrate-writing-main-20261028并双ref回读36c9354f，最后source3c334333完整type/Web5062/Studio/build实际绿；Go/CLI源码不变沿原67/387独立证据，原skip/首红保。主站仍固定6d615/124与V7/静态，不因Git部署141142143。R02人类导入GET已独审，原d004 activeNull不动/新定义0/paid0；等待R25原两零模型链完成，在合法空余editor席位/独立新session/原q权限/QA正常余额成立后只在一个新QA workspace启用两岗、重导f960并沿原6Run/25请求/4096/7800真实整链，余额不足/失败停，不加币/换scope续链。真实M3/主站采用和另一机ACK仍待，保持active。",
+      "updatedAt": "2026-10-29T04:48:35.271Z",
       "sourceCommit": "9b135bc3b89ff34cebdd237b6a7c46c3724e0b81",
       "visibility": {
         "required": true
@@ -2306,7 +2306,8 @@
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
-      ]
+      ],
+      "deliveryCommit": "36c9354fdda43d83813ef0cc6c54fd3ea3f8384c"
     },
     {
       "id": "g5-process-revocation",
