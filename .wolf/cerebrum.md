@@ -1543,3 +1543,5 @@ budget_tokens: 2000
 - [2026-10-28，R-1023-07会话防丢接续] 全局HTTP会话门在send时抓取身份仍不足以保护先前创建的client：异步digest后可能已换人，必须绑定原namespace身份；auth_scope_changed不证明原POST未受理，journal保持原pending，回原身份仅GET。旧682兼容包不能覆盖后来正常合入的源码与WIP。
 
 - [2026-10-29 R14] A bounded stable window is historical once live health refuses. Preserve later completed-exit1/native cleanup failure instead of reusing old ready or clearing locks. Reestablish full native absence and fresh full DB baseline before explicit recovery. Native UI URL safety stop is not released by repeated generic permission; API and UI proof must remain separate.
+
+- 08:30Z既有账号兼容与手动恢复接续：existing账号邀请复用已有密码，不能用新注册10字节最小值阻挡正常已有登录；JSON Schema长度按codepoint而Go/Web按UTF-8字节，长度边界须分列。masked终端退出不证明密码错误；root新增-NoExit可能留下无子进程普通shell，下一正常密码窗不加。用户可自行恢复服务；当前HTTP200不代表旧supervisor重新管理，必须核新PID身份并新封现行静态HTML，保原失败。

@@ -224,6 +224,16 @@ export function accountFormError(name: string, password: string, confirm: string
   return "";
 }
 
+export function invitationAccountFormError(name: string, password: string, confirm: string, accountMode?: 'existing' | 'new'): string {
+  if (accountMode !== 'existing') return accountFormError(name, password, confirm);
+  const trimmed = name.trim();
+  if (!trimmed) return "先写下名称";
+  if (accountBytes(trimmed) > 100) return "名称太长了";
+  const size = accountBytes(password);
+  if (size === 0 || size > 72) return "密码需要 1 到 72 字节";
+  return "";
+}
+
 export function accessKeyNameError(name: string): string {
   const trimmed = name.trim();
   if (!trimmed) return "先给密钥起个名字";
@@ -300,7 +310,7 @@ export async function inspectInvitation(token: string): Promise<InvitationPrevie
 }
 
 export async function acceptInvitation(input: { token: string; name: string; password: string; accountMode?: 'existing' | 'new' }, isCurrent: () => boolean = () => true): Promise<Session> {
-  const error = accountFormError(input.name, input.password, input.password);
+  const error = invitationAccountFormError(input.name, input.password, input.password, input.accountMode);
   if (error) throw new Error(error);
   const session = await api.request<Session>("POST", "/invitations/accept", { token: input.token, name: input.name.trim(), password: input.password, ...(input.accountMode ? { accountMode: input.accountMode } : {}) });
   if (!session?.csrfToken || !session.user?.id) throw new Error("登录没有完成");

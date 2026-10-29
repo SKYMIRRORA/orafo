@@ -23310,6 +23310,128 @@
       "timestamp": "2026-10-29T05:23:45.002Z",
       "occurrences": 1,
       "last_seen": "2026-10-29T05:23:45.002Z"
+    },
+    {
+      "timestamp": "2026-10-29T07:58:00Z",
+      "tags": [
+        "R-1018-14",
+        "CLI",
+        "authentication",
+        "legacy-compatibility"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:58:00Z",
+      "id": "r14-cli-legacy-auth-contract-20261029",
+      "error_message": "Old bundled generic login/invitation schemas imposed new-account minimums on original existing-account passwords and omitted the existing72 bound.",
+      "file": "packages/cli/src/catalog.mjs; packages/cli/test/invitation-legacy-password.test.mjs",
+      "root_cause": "CLI correctly enforced the published old contract, but the contract did not represent actual LoginWorkspace1..72 or explicit existing invitation compatibility. Registration and omitted/new invitation rules must remain separate.",
+      "fix": "Preserved original old-catalog red logs. Used the root-authoritative two-source backend patch, actual Go1.26.10 contracts exporter and router inspector to regenerate817 catalog operations. Semantic diff is exactly post.auth.login and post.invitations.accept, no component or other operation changes. New targeted auth/CLI/SDK tests pass; no runtime, global session or package version changes."
+    },
+    {
+      "timestamp": "2026-10-29T07:58:00Z",
+      "tags": [
+        "R-1018-14",
+        "CLI",
+        "MCP",
+        "credential-redaction"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:58:00Z",
+      "id": "r14-cli-mcp-invitation-token-echo-20261029",
+      "error_message": "Synthetic CLI and actual MCP protocol tests exposed an input invitation token echoed under an unrelated response field. Token-valued fields themselves were hidden.",
+      "file": "packages/cli/src/main.mjs; packages/cli/src/mcp.mjs",
+      "root_cause": "Request secret trackers intentionally excluded generic bare token fields to keep caller-owned edit-lease proofs usable; they therefore missed auth/invitation credential tokens echoed under other keys.",
+      "fix": "Track bare input token fields only on decoded auth/invitations routes, in CLI and MCP response/error formatting. Preserve normal SDK raw/session behavior and existing lease-proof policy. Retain actual echo red and a discarded overly-broad candidate's lease-proof red. Final12 targeted cases pass0skip, including real MCP protocol invocation and lease-proof preservation. The test file was edited more than twice while extending scope to generic login, diagnosing the named echo and adding the proof/MCP guard; all earlier raw runs remain."
+    },
+    {
+      "timestamp": "2026-10-29T07:58:00Z",
+      "tags": [
+        "R-1018-14",
+        "verification",
+        "reporting"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:58:00Z",
+      "id": "r14-cli-private-tap-skip-parser-20261029",
+      "error_message": "Private final metadata reporter initially parsed0 skip entries while the unchanged real TAP reported4; it exited1 before emitting a report.",
+      "file": "private .local/legacy-invite-cli-20261029/final-report.mjs",
+      "root_cause": "A word boundary before non-word '#' prevented matching TAP '# SKIP' lines.",
+      "fix": "Match '# SKIP' directly and preserve all numeric assertions. Kept report-parser-first-red.txt. Final report correctly separates2 Windows/POSIX condition skips and2 opt-in live-profile cases. Product tests were not altered or rerun to repair this metadata failure: original full run remains403/399pass/0fail/4skip, exit0."
+    },
+    {
+      "timestamp": "2026-10-29T08:30:00Z",
+      "tags": [
+        "R-1018-14",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:30:00Z",
+      "id": "r14-existing-invitation-password-compatibility-20261029",
+      "error_message": "Explicit existing account with a valid legacy short password was rejected by the new account minimum before original authentication.",
+      "file": "backend/internal/data/members.go; backend/internal/httpapi/openapi.go; web/lib/orafo/account-access.ts",
+      "root_cause": "Invitation account intent was already explicit but shared password validation imposed registration minimum on existing bcrypt credentials.",
+      "fix": "Keep1..72 UTF-8 bytes only for explicit existing and original LoginWorkspace, retain10..72 for new/omitted. Preserve all original identity, rate, invitation transaction and seat checks. Original red cases and fixed real PG/HTTP42, Web38 are retained; actual q authentication is still pending."
+    },
+    {
+      "timestamp": "2026-10-29T08:30:00Z",
+      "tags": [
+        "R-1018-14",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:30:00Z",
+      "id": "r14-original-invitation-revoke-route-20261029",
+      "error_message": "Private operator guessed POST invitations/{id}/revoke and received an unconfirmed result.",
+      "file": "private original f55 invitation revoke helper",
+      "root_cause": "The bounded fixture client does not support DELETE; guessed action URL did not match actual OpenAPI delete.invitations.by-invitationID.",
+      "fix": "Preserve the original unsuccessful intent/outcome. Read formal route; fresh original solo owner normal SDK login and GET active, persist new explicit intent, one official DELETE, GET revoked/q absent. Do not repeat guessed POST or reuse lost token."
+    },
+    {
+      "timestamp": "2026-10-29T08:30:00Z",
+      "tags": [
+        "R-1018-14",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:30:00Z",
+      "id": "r14-v7-static-refresh-and-unknown-helper-20261029",
+      "error_message": "V7 native helper completion remained unknown; later restarts also refused new static HTML because the old strict pin remained1ff.",
+      "file": "private V7 supervisor and static control plan",
+      "root_cause": "The historical helper record observes execFile completion only, so actual OS exit cause remains unknown. Authorized later static publication changed HTML to49f without replacing the old startup plan.",
+      "fix": "Preserve original failure/state/events and all PID absence evidence. Keep independent reasons separate; user-confirmed manual restoration is availability only. Prepare fresh source-pinned controller on the next explicit window. Private v8 review does not retroactively upgrade old unknown facts."
+    },
+    {
+      "id": "legacy-invite-integration-candidate-crlf-guard-20261029",
+      "timestamp": "2026-10-29T08:22:05.747Z",
+      "error_message": "candidate-source-pin:web/lib/orafo/account-access.ts",
+      "file": ".local/legacy-invite-integration-20261029/integrate.mjs",
+      "root_cause": "The first strict preflight compared physical CRLF candidate bytes with the LF Git blob even though the author FINAL raw SHA was correct. It rejected during all-files preflight before any authorized source writes.",
+      "fix": "Require the exact author raw SHA, exact filtered Git blob and exact CRLF-to-LF equality with the committed source separately. Preserve destination EOL; final four destination raw SHAs and Git blobs match author pins exactly.",
+      "tags": [
+        "R-1018-14",
+        "integration",
+        "CRLF",
+        "preserved-refusal"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:22:05.747Z"
+    },
+    {
+      "id": "legacy-invite-integration-web-layer-zod-20261029",
+      "timestamp": "2026-10-29T08:24:56.049Z",
+      "error_message": "Complete typecheck exit2 with TS2307 Cannot find module zod and resulting inferred any errors",
+      "file": ".local/legacy-invite-integration-20261029/web-typecheck.stdout.log",
+      "root_cause": "The qualified candidate uses flattened root dependencies plus a web-local zod4.6.7. The first subtask-created web junction linked only the flattened directory, omitting the web-local layer. Root CLI-only dependency junction was preserved.",
+      "fix": "Keep failed logs. Verify exact owned web-junction target, then relink that junction to a private overlay of read-only per-package junctions from the same-lock candidate root dependencies plus its web-local zod4.6.7. No source dependency writes, install, product tsconfig changes, error suppression or timeout changes. Rerun the original repository typecheck and report actual exit separately.",
+      "tags": [
+        "R-1018-14",
+        "integration",
+        "dependency-layout",
+        "typecheck",
+        "preserved-red"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:24:56.049Z"
     }
   ]
 }
