@@ -1,13 +1,28 @@
 import type { ProfessionalArtifactRead } from '@/lib/orafo/drama-professional';
+import {
+  professionalWritingAdoptEvidenceWarning,
+  professionalWritingEvidenceLists,
+  professionalWritingResultCitesSources,
+  professionalWritingResultEvidenceNote,
+} from '@/lib/orafo/drama-professional';
 
 const outcomes: Record<string, string> = { supported: '有证据支持', needs_revision: '仍需修订', unverified: '尚未验证' };
+
+export function DramaProfessionalAdoptEvidenceNote({ cites }: { cites: boolean }) {
+  const warn = professionalWritingAdoptEvidenceWarning(cites);
+  if (!warn) return null;
+  return <p className="drama-note" role="status" data-testid="professional-adopt-evidence-warning">{warn}</p>;
+}
 
 export function DramaProfessionalWritingPreview({ read }: { read: ProfessionalArtifactRead }) {
   const report = read.report;
   const payload = report.payload;
+  const citesSources = professionalWritingResultCitesSources(read);
+  const evidenceLists = professionalWritingEvidenceLists(read);
   return <section className="drama-candidate drama-professional" aria-label="专业文字方案与报告">
     <header><h3>{report.taskType === 'professional.episode_writer' ? '专业写作方案' : '专业方案独审'} · 第 {read.artifact.generation} 代</h3><span>方案记录</span></header>
     <p className="drama-note">专业方案提供创作建议。要改动原稿，须另行准备正文修订、独立复验，再由作者明确采用。</p>
+    <section aria-label="professional-read-evidence" data-testid="professional-read-evidence"><h4>来源读取软校验</h4><p className="drama-note" role="status">{professionalWritingResultEvidenceNote(read, citesSources)}</p>{(evidenceLists.sourceRefIds.length > 0 || evidenceLists.readReceiptIds.length > 0) && <details className="drama-fulltext"><summary>来源与实际读取回执</summary><ul>{evidenceLists.sourceRefIds.map(id => <li key={`src-${id}`}>来源 {id}</li>)}</ul><ul>{evidenceLists.readReceiptIds.map(id => <li key={`read-${id}`}>读取回执 {id}</li>)}</ul><p className="drama-note">面板软校验不代替服务端 drama.professional.input.read 门禁；不扩媒体或 DAG。</p></details>}</section>
     <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{payload.summary}</p>
     {payload.kind === 'professional_episode_writing_plan' ? <>
       <h4>本集目标</h4><p style={{ whiteSpace: 'pre-wrap' }}>{payload.episodeObjective}</p>
@@ -21,6 +36,6 @@ export function DramaProfessionalWritingPreview({ read }: { read: ProfessionalAr
     </>}
     {payload.limitations.length > 0 && <section aria-label="专业方案局限"><h4>局限与待补材料</h4><ul>{payload.limitations.map((value, index) => <li key={index}>{value}</li>)}</ul></section>}
     {report.unresolved.length > 0 && <section aria-label="专业方案未决问题"><h4>未决问题</h4><ul>{report.unresolved.map((value, index) => <li key={index}>{value}</li>)}</ul></section>}
-    <details className="drama-fulltext"><summary>来源与实际读取回执</summary><p>原候选 {read.artifact.id} · 原 Run {read.artifact.runId}</p><p>固定输入 {report.inputDigest}</p><ul>{payload.evidence.sourceRefIds.map(id => <li key={id}>来源 {id}</li>)}</ul><ul>{payload.evidence.readReceiptIds.map(id => <li key={id}>读取回执 {id}</li>)}</ul><p className="drama-note">字段路径只定位专业方案，不作为正文块或场景身份。</p></details>
+    <details className="drama-fulltext"><summary>产物身份与输入摘要</summary><p>原候选 {read.artifact.id} · 原 Run {read.artifact.runId}</p><p>固定输入 {report.inputDigest}</p><p className="drama-note">字段路径只定位专业方案，不作为正文块或场景身份。</p></details>
   </section>;
 }
