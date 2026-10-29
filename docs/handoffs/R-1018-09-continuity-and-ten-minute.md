@@ -70,11 +70,11 @@ ZIP建立新lineage，原snapshot/audit只作为import-source历史；不恢复�
 ## 接续与交付
 
 1. 本轮源码和限定验证已完成，后续保新journal字段的兼容合同：旧无父快照的子意图只GET，不给旧unknown补造可重派证据。实际共享页面与多端服务端事务冻结不由客户端单测签收。
-2. 整合本轮限定源码、更新原台账/模块/细项，运行相邻恢复、连续性、类型/构建与文档门禁。
-3. 本任务分支正常提交推送，集成最新GitHub master后回读；原共享窗口、另一实体ACK、浏览器实页与真实模型质量分列。
+2. 本轮限定源码、台账/模块/细项与最终合包门禁已完成；后续仅新改动或新失败才复跑对应检查，原历史skip保留。
+3. 本任务分支D及主线M已正常推送回读；接续原共享窗口、另一实体ACK、浏览器实页与真实模型质量各自验收。
 4. 完整30秒仍需C1/C2取得可信新回执；不自动新派、换模型或改动作。真实10分钟另需逐批报价批准和质量验收。
 
-源码C=d84cf16731d726c31b4cae55f4b423113931a5bf已本地提交（6文件，提交hook实际通过）；文档交付D与主线整合/推送回读待真实完成后登记，不预填未来SHA。
+源码C=d84cf16731d726c31b4cae55f4b423113931a5bf（6文件），文档D=2e159b791f3dd2b99c200a246d29ca787e236036，主线整合M=61ffc84ad0c93ec511b738ede8bf8a35ac3623c4均已真实产生。M及整合分支正常atomic推送并远端回读同SHA，原任务分支仍D；这只签Git交付，不签共享页面、商业质量或另一实体ACK。
 
 本机可分享的无凭据证据与回开后ZIP另存原工作区evidence/continuity-reopen-20261029/（仍不随Git传送）；原私有运行身份与本地数据库配置未复制到该目录。
 
@@ -89,3 +89,11 @@ ZIP建立新lineage，原snapshot/audit只作为import-source历史；不恢复�
 合后同6源码Git blob仍与C逐一相同（检出换行单独看），再次13文件258项=257通过/1原历史回执skip；类型exit0（86.734秒）、Vite2874模块构建exit0（24.25秒）。原有大chunk及novel-workflow混合静态/动态import告警保留，未称性能问题已解决。进度投影127记录/140需求/887细项/392关系通过；docs/plan/data和最终Git回读按随后实际命令收口。
 
 本轮隔离回开API基于efeabcf5产品core、无模型适配器；最终源码合包与该HTTP证据按来源分列，不将后到账号控件主线变更冒同一部署。CUA未实页验，shared/另一实体ACK/真实10分钟仍未签收。主线合并提交在完成后产生，后续实际回读保存在本机交付proof，不自引未来SHA。
+
+## 主线M远端回读与CI实际结果
+
+2026-10-29T03:55:45.451Z实际GitHub回读：master与codex/integrate-continuity-reopen-20261029均61ffc84ad0c93ec511b738ede8bf8a35ac3623c4，原任务codex/continuity-reopen-20261029为2e159b791f3dd2b99c200a246d29ca787e236036。未改写历史或向Gitee推送。此节是M后的收据，不自引随后记录提交。
+
+精确M的GitHub检查已查询：Source运行40814235564、Feature validate运行40814235567、Plan inspect运行40814235818的代表任务均明确未启动，GitHub annotation说明最近账户付款失败或支出限额需处理。CI不能记通过，也不是代码测试已执行失败；未改付款/额度或自动重复启动。实际检查URL分别为https://github.com/SKYMIRRORA/orafo/actions/runs/40814235564 、https://github.com/SKYMIRRORA/orafo/actions/runs/40814235567 、https://github.com/SKYMIRRORA/orafo/actions/runs/40814235818 。本地257过/1skip、类型与2874构建独立保留，不用本地结果冒CI绿。
+
+下一步是账号侧解除CI启动阻碍后核对应确切源码检查，并由原维护窗口接当前兼容页面；完整30秒C1/C2、旧三unknown、视听品质、另一实体和真实10分钟仍保各自停点。本轮没有新模型调用。
