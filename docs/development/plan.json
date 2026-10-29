@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-29T02:46:48.220Z",
+  "updatedAt": "2026-10-29T02:49:55.281Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2750,14 +2750,15 @@
     {
       "id": "canvas-agent-main-acceptance",
       "requirement": "R-1020-15",
-      "state": "active",
+      "state": "completed",
       "owner": "Codex本轮验收与文档收口",
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/canvas-agent-acceptance-20261029",
       "handoff": "docs/handoffs/R-1020-15-canvas-agent-wave2.md",
-      "nextAction": "真实回复/刷新/原任务只读回读已核，本轮0新调用。当前只补文档交付与真实Git回读；不再调用已用完的唯一补充M3，不接管CLI部署，不导入旧版会话。",
-      "updatedAt": "2026-10-29T02:46:48.220Z",
-      "reviewBy": "2026-10-30T02:00:00.000Z"
+      "nextAction": "本轮只读验收与文档成果C已完成：刷新回复1090字符逐字同，13集合0改0增、188积分及旧held340保持，今日0新收费。仅待真实文档交付与原集成人合入；另一实体接收未代签，不再派发已用完的唯一补充M3。",
+      "updatedAt": "2026-10-29T02:49:55.281Z",
+      "reviewBy": "2026-10-30T02:00:00.000Z",
+      "sourceCommit": "89f4499df2964aad8eef1ca709e84466cedfdba4"
     }
   ]
 }
