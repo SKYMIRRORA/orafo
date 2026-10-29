@@ -114,6 +114,12 @@ func (a *Activities) executeDramaAgentTool(ctx context.Context, run Run, step in
 			if e != nil {
 				return nil, e
 			}
+		} else if operation == drama.DirectorInputReadOperation {
+			var e error
+			result, e = dramaDirectorInputRead(current, args, call.ID)
+			if e != nil {
+				return nil, e
+			}
 		} else {
 			var request struct {
 				ExpectedInputDigest string          `json:"expectedInputDigest"`

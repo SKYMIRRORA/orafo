@@ -33,6 +33,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 - 2026-10-29，R-1028-01确认反馈修复接续：用户原话“点击这个确认 一点响应都没有 功能还没开发完整”。已证actual immutable b86/v1确认只有disabled/title busy，缺弹层内error/status；node-prompt以void调用onScriptAsk，parent scriptError仅在后方composer/editor，启动/拒绝反馈被modal遮住。不能据此推断本次具体后端码，也不能以未部署v2合理化无反馈。main已有v2/40ae来源，actual仍6d/head140/b86且未141，分列记录；三源反馈候选真实反例及最终6UI/5前置已通过，旧生产strict类型和完整构建通过，actual窄发布仍待唯一CLI窗口。根实页调查0确认点击/0私有业务写/0费用，保原草稿、语义/审核/apply、费用/unknown及先维护后fresh141/v2顺序，不新号或标被改口。
 
+- 2026-10-29，R-1028-01旧v1反馈已实际发布：用户明确选择“授权这次静态发布（推荐）”，仅本次静态补丁为soleCLI规则单次例外，已通知CLI且获接受，不扩后续权限。15:18:52 SGT fresh b106 CAS成功，release6cbe33dd/source0cfb72a3/current3b9ab6e0，该次发布API6d/head140与Web68660/API91356保持，0共享源/controller/SQL/模型费用。实页只点自定义留空确认，同modal立即alert“选了其他或自定义，再补一句”、无溢出/errors[]，本地return不进onScriptAsk；新标签选项逐字段恢复，原tab未reload/改选。候选6UI13.3秒+5前置166ms与实际local validation分列，未验收费生成质量；main/task已双回读d4dfcdb6，本次回执后续Git不预填。15:37中断及旧e345 pin1ff5保历史；08:10Z窗口连续60.312s/13样本metadata、API health/version、rawHTML全200，0cf/6cbe/3b9ab/6d/head140/HTML49f一致；08:15:43Z全新IABtab3加载DLjb/editor正常、无溢出/errors[]，08:12后tab2本地空输入alert通过，原tab/选项保持、无模型。据CLI随后回报，用户确认16:00本人手动启动；正式new plan严格49f证明及监督重封仍待CLI，不称新监督ready或整体控制合同闭合。原语义/审核/apply/草稿/费用unknown、先维护后canonical141/v2保持，同号继续。
+
 - 2026-10-29，R-1028-08发布接续：用户明确当前维护完成后更新创作团队/智能体主站，验证好再打开页面。唯一CLI执行fresh兼容/备份/迁移/发布，本聊天真实验收后展示；保原配置数据与费用/采用/unknown，旧Git和c8f19预览不得当actual。
 
 - 2026-10-29，R-1028-01全面复核接续：语义组合、草稿/锁/延迟写回及原Run/Attempt严格输出须可证伪反例后修验；不得以旧绿色代新组合。保当前本机稿与原回执，异常输出不落正文；用户选定先当前维护再141/v2顺序保持。
