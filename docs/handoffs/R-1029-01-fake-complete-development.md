@@ -34,7 +34,7 @@
 
 ### 分层证据
 
-- 合入69048主线dense模型表、专业返工UI后，全Web 5148通过、3原条件跳过；Studio检查通过；完整类型及生产构建通过。首轮并发编译期间7项超时/连带断言失败已保留，复验未放宽断言或超时。
+- 合入69048主线dense模型表、专业返工UI后，全Web 5148通过、3原条件跳过；Studio检查通过；完整类型及生产构建通过。随后正常接入技能式模型/团队胶囊的f570来源，全Web5154通过、3原条件跳过。首轮并发编译期间7项超时/连带断言失败已保留，复验未放宽断言或超时。
 - CLI全套394项：390通过、4原条件跳过、0失败。新增能力端点使广义搜索误把layer能力排在runtime之前的首红已保留；修复身份字段优先排序，精确寻址和广义结果都保持。
 - 完整Go编译通过；Gateway/价目全包、纯报价与公开DTO契约专项通过。根最终隔离PG用量包40.131s、文件ASR包25.716s通过，原operation回放不重复记账或识别。
 - 顺序图片PG/loopback组合217.668s通过，包括原准入、worker最后派发权限、unknown单连接及旧批次兼容；真实决策PG六场最终通过，普通页面2/2通过。
@@ -43,9 +43,9 @@
 
 ### Git整合与共享运行边界
 
-最终实现来源C：`58a84ae694bc6e1aa04b2c7ed14f622c780ac3df`。新主线15fab的导演候选读取有三条真实PG红：Prepare摘要漏实际Resources、旧custom定义缺读取许可仍可准备、旧prepared在Admit静默获得新工具。仅在原admission补20增1删，收费前拒绝未许可/摘要不一致；旧记录不改。五项PG最终65.101s全过、0skip，既有工具/evidence与WritingAdvisory回归同包通过。第五项证伪了额外风险假设：已有checkDramaRunTx会拦旧已admitted缺工具Scope，0provider/0新Attempt，因此没有再加compiler守卫或升级旧Scope。日志与原红留`.local/audit-final/director-candidate-incoming-pg-final.log`等。
+后端实现来源C：`58a84ae694bc6e1aa04b2c7ed14f622c780ac3df`。新主线15fab的导演候选读取有三条真实PG红：Prepare摘要漏实际Resources、旧custom定义缺读取许可仍可准备、旧prepared在Admit静默获得新工具。仅在原admission补20增1删，收费前拒绝未许可/摘要不一致；旧记录不改。五项PG最终65.101s全过、0skip，既有工具/evidence与WritingAdvisory回归同包通过。第五项证伪了额外风险假设：已有checkDramaRunTx会拦旧已admitted缺工具Scope，0provider/0新Attempt，因此没有再加compiler守卫或升级旧Scope。日志与原红留`.local/audit-final/director-candidate-incoming-pg-final.log`等。
 
-最终CLI目录仍843实际路由/765path/2274schema/0未注册，OpenAPI来源摘要`2bcd1476…`与390项CLI全套时相同；仅Go运行源码指纹更新为`a425e73d…`，随后重新检查目录与定向客户端，不借旧指纹冒签新后端。最后完整Go编译已通过，Web生产树相对fe41零差异，故前述5148项与最终App证据保持各自准确来源。
+最终CLI目录仍843实际路由/765path/2274schema/0未注册，OpenAPI来源摘要`2bcd1476…`与390项CLI全套时相同；仅Go运行源码指纹更新为`a425e73d…`，随后重新检查目录与定向客户端49/49，不借旧指纹冒签新后端。最后完整Go编译已通过。在58a时Web生产树相对fe41零差异，5148项与当时App证据保留各自来源；后到Web合包的独立复验不回写此前结果。
 
 实现检查点548b89a6正常合入当次69048主线为fe41c3f1，保新dense表结构并接回网络检查、验证范围和决策入口。其后正常接入15fab8a9导演候选读取证据更新，Web生产源与fe41相同；新后端兼容复核单独记录，不借之前Web或mock绿色签新PG链。冲突的原Git三阶段保在本机`.local/audit-final/merge-stages`和`merge-15fab-stages`；公共JSON逐stable ID三向保双方，四份进度投影从合后来源重生。
 

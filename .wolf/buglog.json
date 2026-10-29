@@ -25916,6 +25916,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T09:04:34.331Z"
+    },
+    {
+      "id": "r1029-shot-revise-open-decisions-narrowing",
+      "timestamp": "2026-10-29T09:13:46Z",
+      "error_message": "TS2352 in drama-shot-revise.ts: asserting a passthrough shot-plan payload as a required openDecisions array fails full typecheck.",
+      "file": "web/lib/orafo/drama-shot-revise.ts",
+      "root_cause": "Array.isArray checked one optional-property assertion, then a separate required-property assertion discarded that narrowing and claimed the unknown field was always present.",
+      "fix": "Read the passthrough field once and narrow that same value with Array.isArray before counting it; preserve zero for absent or non-array values without type assertions. Existing five tests and complete Web typecheck passed.",
+      "tags": [
+        "R-1029-01",
+        "typescript",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T09:13:46Z"
     }
   ]
 }

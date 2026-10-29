@@ -21,7 +21,7 @@ test.afterEach(async ({ page }) => {
 
 test('clearing a zero-match query retains the exact pending save and keeps editing blocked', async ({ page }) => {
   await page.goto('/?pending=1');
-  await expect(page.getByRole('button', { name: '隔离模型', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '隔离模型，查看模型详情', exact: true })).toBeVisible();
   const { key } = await fixture(page);
   const original = await page.evaluate(key => localStorage.getItem(key), key);
   const stateFilter = page.locator('.model-management-filters-inline').getByRole('combobox', { name: '状态', exact: true });
@@ -31,7 +31,7 @@ test('clearing a zero-match query retains the exact pending save and keeps editi
   await expect(page.getByText('d694399e-a0e2-49a9-978f-f73c6ad040fa')).toBeVisible();
   await page.locator('.model-management-search').getByRole('button', { name: '清除搜索', exact: true }).click();
   await expect(page.getByRole('searchbox', { name: '搜索模型' })).toHaveValue('');
-  await expect(page.getByRole('button', { name: '隔离模型', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '隔离模型，查看模型详情', exact: true })).toBeVisible();
   await expect(stateFilter).toHaveValue('ready');
   await expect(page.getByRole('button', { name: '编辑', exact: true })).toBeDisabled();
   expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(original);
@@ -40,7 +40,7 @@ test('clearing a zero-match query retains the exact pending save and keeps editi
 
 test('clearing a zero-match query preserves the successful save receipt without another submission', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('button', { name: '隔离模型', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '隔离模型，查看模型详情', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '编辑', exact: true }).click();
   await page.locator('.model-management form textarea').fill('本次明确编辑后的说明');
   await page.getByRole('button', { name: '保存资料', exact: true }).click();
@@ -49,7 +49,7 @@ test('clearing a zero-match query preserves the successful save receipt without 
   await page.getByRole('searchbox', { name: '搜索模型' }).fill('另一个没有结果的查询');
   await page.locator('.model-management-search').getByRole('button', { name: '清除搜索', exact: true }).click();
   await expect(page.getByText(receipt, { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: '隔离模型', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '隔离模型，查看模型详情', exact: true })).toBeVisible();
   const state = await fixture(page);
   expect(state.calls).toEqual([{ method: 'GET', path: '/developer/models' }, { method: 'POST', path: '/developer/models' }, { method: 'GET', path: '/developer/models' }]);
   expect(await page.evaluate(key => localStorage.getItem(key), state.key)).toBeNull();

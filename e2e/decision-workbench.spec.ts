@@ -31,7 +31,8 @@ test('explicit decision quote, original Run recovery and structured result fit t
   });
   const open = async () => {
     await page.goto('/#developer/models');
-    await page.getByRole('row').filter({ hasText: 'decision-model-preview' }).getByRole('button', { name: '百炼决策模型', exact: true }).click();
+    await page.getByRole('button', { name: '百炼决策模型，查看模型详情', exact: true }).click();
+    await expect(page).toHaveURL(/#developer\/models\/decision-model-preview$/);
     await expect(page.getByRole('region', { name: '独立决策工作台', exact: true })).toBeVisible();
   };
   await open();
@@ -53,7 +54,8 @@ test('explicit decision quote, original Run recovery and structured result fit t
   await expect(work).toContainText(originalId);
   finished = true;
   await page.reload();
-  await page.getByRole('row').filter({ hasText: 'decision-model-preview' }).getByRole('button', { name: '百炼决策模型', exact: true }).click();
+  await expect(page).toHaveURL(/#developer\/models\/decision-model-preview$/);
+  await expect(work).toBeVisible();
   await expect(work).toContainText('原始结构化答案');
   await expect(work).toContainText(`${originalId}-step-0001`);
   await expect(work).toContainText('0.75'); expect(posts).toBe(1);
@@ -68,7 +70,7 @@ test('an undeployed decision route gives a clear boundary without generating', a
   const model = { id: 'decision-model-preview', name: '百炼决策模型', modality: 'decision', vendor: 'aliyun', summary: '', tags: 'decision', status: 1, ready: false, syncOfficial: 1, endpoints: ['decision.systemone'], patterns: ['decision-model-preview'], boundChannels: [], nameRule: 0, missing: false };
   await page.route('**/api/v1/developer/models', route => route.fulfill({ json: { desk: { vendors: [{ id: 'aliyun', name: '阿里云', count: 1 }], models: [model], missing: [] }, capabilities: [], official: [], missingMetadata: [] } }));
   await page.route('**/api/v1/runtime/decision-quotes', route => route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: '接口未部署' } } }));
-  await page.goto('/#developer/models'); await page.getByRole('row').filter({ hasText: 'decision-model-preview' }).getByRole('button', { name: '百炼决策模型', exact: true }).click();
+  await page.goto('/#developer/models'); await page.getByRole('button', { name: '百炼决策模型，查看模型详情', exact: true }).click();
   const work = page.getByRole('region', { name: '独立决策工作台', exact: true });
   await work.getByRole('combobox', { name: '所属工程', exact: true }).selectOption(ids.project);
   await work.getByRole('button', { name: '查看本次报价', exact: true }).click();

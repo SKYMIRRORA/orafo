@@ -60,6 +60,12 @@
 
 合后模型管理组件4/4也由本人运行通过，29.5秒、exit 0，证据 `.local/audit-models-merged-final-msedge`，两宽传输检查截图实看。原pending字节与编辑锁、原保存回执且不重POST、两宽只有原三个GET的断言未减。首轮测试宿主缺Playwright预下载Chromium可执行文件，4项均未启动浏览器，保留 `.local/audit-models-merged-final`；后续使用本机已有Edge通道完成，没有下载安装或真实供应商请求。
 
+## 远端胶囊布局接续
+
+原子推送被远端后到Web提交拒绝后，根正常合入模型/团队胶囊布局与shot source界面，UI实施者只读确认probe、verification与DecisionWorkbench三条接线保留。模型管理源SHA为 `84e263aaa41bcb848d0741ce012d8719088d53a18b95e235a82a643fb2eb6a7a`；本轮仅改两个e2e文件，按实际“模型名，查看模型详情”按钮和新的 `#developer/models/{modelId}` hash定位，reload还新增同URL与工作台自动恢复断言。未改产品布局或样式，原POST/GET/44px断言未减。
+
+新源码Vite合包2885模块、exit 0，冻结 `.local/audit-final-capsule-build`；模型4/4通过11.6秒，决策2/2通过11.8秒，均exit 0，证据分别为 `.local/audit-models-capsule-final` 与 `.local/audit-decisions-capsule-final`。新包320px输入/原结果与390px通道检查截图已亲自实看，材料换行、原ID、明确读取与操作高度保持。相关源receipt在 `.local/audit-final-capsule-source.json`。类型与全Web最终检查由根同步执行；动画组件及相关父源未变化，沿前述v2的8/8来源，不冒称本次2885新包又重跑动画八项。Git最终推送与回读仍由根真实记录。
+
 ## 当前边界与交付
 
 新 API/OpenAPI 投影、最终同包验证、集中需求/模块记录与 Git 交付由根集成人串行维护。尚无本轮共享部署、真实商用价格、真实供应商请求或商业答案品质验证；`DecisionEnabled` 默认off保持。该实现已从SDK推进为完整独立 Runtime 和普通页面，但实际主站是否具备此源、通道及价格须由原唯一维护方的 fresh 兼容窗口另核。

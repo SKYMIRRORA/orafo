@@ -29,8 +29,9 @@ export function dramaShotReviseCandidateSummary(candidate: DramaShotCandidate): 
         return count + list.length;
       }, 0)
     : 0;
-  const openDecisions = Array.isArray((candidate.payload as { openDecisions?: unknown }).openDecisions)
-    ? (candidate.payload as { openDecisions: unknown[] }).openDecisions.length
+  const decisionValues = candidate.payload.openDecisions;
+  const openDecisions = Array.isArray(decisionValues)
+    ? decisionValues.length
     : 0;
   return {
     artifactId: candidate.artifactId,
