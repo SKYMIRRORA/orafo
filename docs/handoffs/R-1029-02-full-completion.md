@@ -26,4 +26,4 @@
 
 ## 交付记录
 
-（后续按 C→D→E 续记，不预填 SHA。）
+- 2026-10-29 第一批（G01/G02/G05）：提交 `21bbc9261429fc221dafd165055039108cfb7856` 已 atomic 推 GitHub master 与 `codex/full-completion-20261029`，两 ref ls-remote 精确回读同 SHA。合包验证：web typecheck 绿、vitest 5218 通过/1 原 skip、features:check 通过（143 现行需求）、plan:validate 0 阻断；docs:check 断链 5 条全部指向并行会话 R-1029-03 尚未入库的[智能体模块全面分析](../design/2026-10-29-智能体模块全面分析.md)，与本批无关，随其登记入库后消除。并行会话在共享清单/台账/README 的 R-1029-03 行按原文保留，未接管其三个新文档。
