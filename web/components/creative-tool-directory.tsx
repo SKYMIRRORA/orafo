@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { ArrowLeft, ArrowRight, AudioLines, BookOpen, Box, Braces, Calculator, ChartColumn, Check, ChevronRight, Clapperboard, Film, Grid2X2, Image, Layers, Megaphone, Plug, QrCode, RefreshCw, Regex, ScanLine, Search, SlidersHorizontal, Sparkles, TextSelect, UserRound, WandSparkles, X, type LucideIcon } from 'lucide-react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { FunctionHelp } from './function-help';
-import { BUILTIN_PLUGINS, pluginEnabled } from '@/lib/orafo/account-controls';
+import { builtinDirectoryLabel } from '@/lib/orafo/account-controls';
 import { useAccountControls } from '@/lib/orafo/use-account-controls';
 import { connectionState, directoryMatches, directoryTags, type DirectoryEngine, type DirectoryTool } from '@/lib/orafo/tool-directory';
 import { resourceTagOptions } from '@/lib/orafo/resource-tags';
@@ -61,12 +61,13 @@ function ToolIcon({ tool, large = false }: { tool: DirectoryTool; large?: boolea
   return <span className={`ctd-icon${large ? ' is-large' : ''}`} data-tool={tool.id} data-group={tool.group}><Icon size={large ? 24 : 21} strokeWidth={1.8} aria-hidden="true" /></span>;
 }
 
-function ConnectionDetailContent({ tool, engine, state, onRefresh, onPrepare }: {
+function ConnectionDetailContent({ tool, engine, state, onRefresh, onPrepare, preferenceOff = false }: {
   tool: DirectoryTool;
   engine?: DirectoryEngine;
   state: ReturnType<typeof connectionState>;
   onRefresh?: () => void;
   onPrepare: () => void;
+  preferenceOff?: boolean;
 }) {
   const profile = connectionProfiles[tool.id];
   const material = 'promptHint' in tool && typeof tool.promptHint === 'string' ? tool.promptHint : tool.steps[0];
@@ -92,6 +93,7 @@ function ConnectionDetailContent({ tool, engine, state, onRefresh, onPrepare }: 
           <section className="cpd-state" data-state={state.kind}><h3>连接状态</h3><span className="cpd-state-label"><span aria-hidden="true" />{state.label}</span><p>{state.description}</p>{onRefresh && <button type="button" onClick={onRefresh}><RefreshCw size={13} aria-hidden="true" />刷新状态</button>}</section>
           <section className="cpd-facts"><h3>配置范围</h3><p>当前工作室</p>{modelName && <><h3>{state.kind === 'unknown' ? '上次读取的配置' : modelConnection ? '当前模型' : '处理引擎'}</h3><p className="cpd-model-name">{modelName}</p></>}<h3>接入方式</h3><p>{modelConnection ? '工作室模型配置' : '本地视频处理引擎'}</p></section>
           <p className="cpd-side-note">{tool.disabledReason || tool.entryHint || '先准备材料，再在工程中确认模型、报价与生成。'}</p>
+          {preferenceOff && <p className="cpd-side-note">此内置连接在个人偏好里标为未启用。仍可查看详情，不表示已安装第三方插件。</p>}
         </aside>
       </div>
     </div>
@@ -192,8 +194,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
               {isEngine && <span className="ctd-connection-type">{isModelConnection(tool) ? '模型' : '引擎'}</span>}
               <div className="ctd-card-top">{isEngine ? <ConnectionIcon tool={tool} /> : <ToolIcon tool={tool} />}<div className="ctd-card-identity"><span className="ctd-card-name"><h3>{isEngine ? engineName(tool) : tool.name}</h3>{embedded && <ResourceTags tags={directoryTags(tool)} />}{embedded && <span className="crh-card-action" aria-hidden="true">详情</span>}</span><span className="ctd-card-publisher">{tool.englishName}</span></div>{!isEngine && <span className="ctd-card-kind" title="ORAFO 内置工具"><Box size={15} aria-hidden="true" /></span>}</div>
               <p>{profile?.description || tool.summary}</p>
-              {BUILTIN_PLUGINS.some(item => item.id === tool.id) && pluginEnabled(pluginPreferences,tool.id) && <span className="ctd-status" data-state="ready">偏好已选</span>}
-              {BUILTIN_PLUGINS.some(item => item.id === tool.id) && !pluginEnabled(pluginPreferences,tool.id) && <span className="ctd-status" data-state="unavailable">偏好未选</span>}
+              {builtinDirectoryLabel(pluginPreferences, tool.id) && <span className="ctd-status" data-state="unavailable">未启用</span>}
               {embedded ? <>
                 {isEngine ? <><span className="sr-only">{isModelConnection(tool) ? '工作室模型' : '本地视频处理'}</span><span className="ctd-status" data-state={state.kind}>{state.label}</span></> : <span className={tool.group === 'video' || tool.disabledReason ? 'ctd-status' : 'ctd-builtin'} data-state={tool.disabledReason ? 'unavailable' : state.kind}>{tool.disabledReason ? '条件未满足' : tool.group === 'video' ? state.label : '内置'}</span>}
               </> : <>
@@ -209,7 +210,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
     </div>
     <Dialog open={!!detail} onOpenChange={open => { if (!open) setDetail(undefined); }}>
       <DialogContent className={`ctd-detail${pane === 'connections' ? ' ctd-plugin-detail' : ''}${embedded ? ' resource-theme' : ''}`} showCloseButton={false} onCloseAutoFocus={event => { event.preventDefault(); restoreFocus(); }}>
-        {detail && (pane === 'connections' ? <ConnectionDetailContent tool={detail} engine={detailEngine} state={detailState} onRefresh={onRefresh} onPrepare={() => { if (detail.disabledReason) return; const next = detail; setDetail(undefined); onOpen(next); }} /> : <>
+        {detail && (pane === 'connections' ? <ConnectionDetailContent tool={detail} engine={detailEngine} state={detailState} preferenceOff={builtinDirectoryLabel(pluginPreferences, detail.id) === '未启用'} onRefresh={onRefresh} onPrepare={() => { if (detail.disabledReason) return; const next = detail; setDetail(undefined); onOpen(next); }} /> : <>
           <div className="ctd-detail-top"><span>工具详情</span><FunctionHelp topic={detail.group === 'utilities' ? 'local-utility' : 'tool-detail'} /><DialogClose className="ctd-close" aria-label="关闭详情"><X size={19} /></DialogClose></div>
           <div className="ctd-detail-scroll">
             <div className="ctd-detail-identity"><ToolIcon tool={detail} large /><div><DialogTitle className="ctd-detail-title">{detail.name}</DialogTitle><span className="ctd-detail-subtitle">{detail.englishName}</span></div></div>

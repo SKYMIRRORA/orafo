@@ -40,6 +40,13 @@ export function createKnowledgeClient(http: Http = api) {
 }
 export const knowledge = createKnowledgeClient();
 
+export function knowledgeSourceStatus(data: Pick<KnowledgeLibrary, "refresh" | "sources"> | null, notice: string) {
+  const refreshFailed = data?.refresh.state === "failed";
+  const partial = !!data?.sources.some(source => source.lastError);
+  const text = notice || (refreshFailed ? "来源检查暂未成功，保留原有记录与时间。" : partial ? "部分来源暂时未读到，已有记录保留。" : "");
+  return { text, reread: Boolean(text) };
+}
+
 export function effectiveMemeStatus(meme: Pick<KnowledgeMeme, 'status' | 'expiresAt'>, now = Date.now()): MemeStatus {
  if (meme.status === 'archived') return 'archived';
  const expiry = Date.parse(meme.expiresAt);
