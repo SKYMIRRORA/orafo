@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-29T03:31:15.390Z",
+  "generatedAt": "2026-10-29T03:57:42.778Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "bbf72d6c66b8b45a5a3a9a8210822dff52f5caf7384f391030f3265f5e8e8f22"
+      "sha256": "292917daceaf3f30be060ae71aa1928adcc1b4f2c96fa929a557638f1cefb23f"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "c8243856115bee6979facde62757e085e48cb564f5110c90477df382afbea6b8"
+      "sha256": "a4a75fd373d9e7d8473d65a4a8608188549b220564678fab1436b7431b61713d"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "5afda5ea9352aeb4bc57b756ed8ae0029ccac3e8435a90a2729172602535b2d3"
+      "sha256": "8b98380f661a2b65d1f39c8ed0d7edc6352de134027cc8befc064426b0b6b304"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "bb6246e2c9c822a189764c85c9931c3ff96120a8e42438a02e4a43aea6627604"
+      "sha256": "e17040343cdf493e9aa1c31ba57154323497295fba1afbbe057c6b7c85f4f81c"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -4206,12 +4206,12 @@
     },
     {
       "id": "R-1018-14",
-      "date": "10-18，10-26继续",
+      "date": "10-18，10-29继续",
       "group": "助手、社区、知识和调用",
-      "requirement": "平台功能经CLI/MCP供Claude、Codex、自有助手调用生成；深入真实项目补全设计与余项，用户明确全部做完再结束。CLI复用原平台生成，候选与采用分开",
+      "requirement": "平台功能经CLI/MCP供Claude、Codex、自有助手调用生成；深入真实项目补全设计与余项，用户明确全部做完再结束并要求部署。CLI复用原平台生成，候选与采用分开",
       "progress": "有边界",
       "review": null,
-      "boundary": "已接共同发现/契约、持久原意图与单次发送、全批精确报价、专业岗准备/准入、上传/原文件交付、固定render与有限SSE；Windows/Linux完整CLI、两live与138Go后端及独立offline包均已实际通过。普通Run预览不锁价，原权限/来源/费用/采用/unknown保持；隔离验证不当真实付费品质、实体跨机或共享部署。见设计、交接",
+      "boundary": "已接共同发现/契约、持久原意图与单次发送、全批精确报价、专业岗准备/准入、上传/原文件交付、固定render与有限SSE；10-28本机API/worker6d615与V6实际启动，124/head140及原数据保护、独立稳定通过。最终CLI832e已全局更新，817操作/57工作流/9工具与实际保存配置launcher、22字节/原会话已核；Windows387PASS/4原skip、Linux384PASS/7原skip及2隔离live分别留证。FFmpeg原两失败实过、双平台Canvas四门零skip。固定静态前端已实际发布；10-29保昨晚监督器故障并以同产品源恢复、新60+60稳定通过，359/124新快照及原194/14未决和Run/费用整表原样。真实专业采用和协作仍待，浏览器技术安全门未冒通过；普通Run预览不锁价，原权限/来源/费用/采用/unknown保持，隔离验证不当真实付费品质或实体跨机。见设计、交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 183
@@ -7459,7 +7459,7 @@
         "dates": [
           {
             "id": "R-1018-14",
-            "date": "2026-10-18，10-26继续",
+            "date": "2026-10-18，10-29继续",
             "source": {
               "path": "docs/design/2026-10-需求台账.md",
               "line": 183
@@ -8344,7 +8344,7 @@
         ]
       },
       {
-        "date": "2026-10-18，10-26继续",
+        "date": "2026-10-18，10-29继续",
         "requirementIds": [
           "R-1018-14"
         ]

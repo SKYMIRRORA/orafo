@@ -1,6 +1,56 @@
 # R-1018-14 CLI / MCP 工作流接续
 
+## 2026-10-29 恢复与业务验收继续
+
+10-28的R2稳定属于当时证据。该组随后在13:54:45发生native process-snapshot已完成exit1、stderr431字节，15秒未超时；只有stderr哈希，根因保持unknown。13:55:00监督器报cleanupFailed。10-29 03:04实际5173/8790拒连，未沿昨晚ready放行业务。原R2 state `cef766a77cb5c29f516702a4a60ab484682e0496d0ec16c36b05d13ba2acd970`、lock `bd7dbd9f6bf62cad98501acf8bcbaca3f130ed4a139bbe04776e89a27ecd85d2`、events `62877556eaa2ba038e719681ecf607e1df948bd5b911a2429319f8898b84d5c1`保原目录且逐字另存；未清锁、自动恢复或SQL。
+
+03:08:24新原生全枚举746进程、8个PowerShell命令可读，旧五PID及递归子树、监督器helper、5173/5174/8790全部空；`audit/recovery-absence-20261029.json` SHA `4b466f9003079421da1b7843f9928b9d0d6d09de43205fa87af22a0da13d2ad1`。03:06:55官方359表/124账本/17426行只读快照capture SHA `e6aedc8ab54d6df71dfdff542461347a64e4b5d33ffdecfa09168d1fa4589dd2`；逐键离线复核原194本人记录与14未决完整字段不变，Run164/Attempt204/Hold182/HoldSlice190/ProviderUsage193整表相同。相较昨17280净增146（163新增、17派生snapshot删除），另3行仅两session到期和原worker观测；新增3项目、19命令及1grant全部保留，账号绑定不能证明实际操作者或用途，不冒认测试或套用昨日本人确认。复核完整报告SHA `087f4119a1dab3097ff60314bdd42fc60454d9878dfed92ff3cb42a52abff17c`。
+
+V7监督器SHA `e37c79870dc8d40bb891c0936d1a93066d58e9f04209418ce173267680cf0b2f`仅增加有界dense数值向量、provider精确数值过滤与helper PID诊断；15秒+1秒、unknown完成和安全终止规则不变。原87加新增24共111测试实际退出0、无失败/跳过，报告SHA `b4a615e378876ce151a343672221df14cde2320752d65509b89eca8a024af9dc`，R02另做源码/原件peer。它不证明旧exit1根因已修或CIM永不失败。
+
+一次显式新control-static-v7-20261029启动于03:09:29，plan `e3453d1af8acd1df52083e614b21fe7e7855be812b76e72a3c7de0f69800fb92`，仅UUID与gone追加旧R2 Sup/三child；产品6d615116/API7c489/worker3e99、Node、env7ca、静态b86/source及release f680/current b106/API digest0e55/rawHTML1ff全部原样。当前Sup10984/run678bf445/API91356/worker81244/Web68660。03:12:31实完60.583秒暖机加独立60.343秒稳定，14样本、attempt1/restart0，报告SHA `240a7b30c6dcc47ddcc2774cbd02bb722c1b3671ea20284cb5561f803c119dab`。旧R2故障不被新窗口0restart抹除。
+
+当前顺序R25先、R02后，全部业务仍待。R25工具因无法可靠识别原生窗口URL而安全停止，用户现已亲自在无痕窗口打开主站匿名登录页，须其工具fresh确认后root取新的359/124 before再准两新owner注册，seat仍唯一root操作。原会话不logout、不复制Cookie。R02普通Chrome上传仍报fileURL权限技术门；源码已只读确认旧JSON导入也选文件且创建text，不能冒替四typed块canonical。0导入/定义/收费，不改扩展设置或借另一自动化绕安全停点。
+
+本轮六项只读checks（features/docs/catalog/data-home/help-apifox/diff）实际exit0：817操作/744路径/2159schemas、778 Markdown/6443目标0断链。plan:check实际exit1：7未审分支阻断、23提醒，保现况不冒工程治理全绿。当前真正绑定的MCP宿主另做9页离线发现，817唯一操作均openapi/registered，工作流57；不据此声称账号权限或真实生成通过。catalog只有info.runtimeSourcesSha256从06cca更新36a68，817操作/2159schema及生成块外代码完全相同，物理SHA0f36e743与实际安装包一致。全局CLI包/原启动器和会话未改，141/142与后续界面不混本次运行。
+
+后续人类回复已选好ZIP，工具实际发现正常Chrome新页已在工程`e6f2e37b-c121-52ff-bbda-b6a2eceec708`，素材卡为「雨夜钥匙·自有虚构验收稿」，项目名当前是默认ZIP文件名。root没有发import POST，将读回真实canonical及来源，不重复导入；03:22 capturefe3ab仍为此前17426行，仅只读准备，不冒新业务已核。R25随后用文档支持的Chrome3 Tab API已恢复可靠URL识别，incognito=true页实际为qianye原账号、并非guest；仍0注册/seat，原生失败不被抹除，须继续证明隔离再fresh before。收费和专业定义仍0。
+
 ## 2026-10-28 统一部署继续中
+
+### 11:05Z固定主站恢复、完整稳定及业务前保护通过
+
+最终静态source1047/Web998、dist221及三support已按sealed manifest8aa6d1b9/source b86af5fc/dist46707baf持久化，15授权差分及第三model2/home2完整保持。通过真实6d API身份prepare/publish，release f680b9e1/current b106e9db/API digest0e55c7b8/raw HTML1ff5eaaf；5350独立预览全部221文件逐字节及5额外GET=226项通过，服务关闭。原WIP目录零源码覆盖，后续源码冻结已解除。
+
+StageB首次启动失败如实保留：10:33:32精确停原2c74组，10:35:26按独立句柄原生FILETIME .7681546Z（CIM .7681540Z）只停Web48500；10:35:44新static Sup28684/runb57首启，在API6084身份捕获时native process-snapshot15秒加1秒未见完成，10:37:08最终failed，原state315dad2a/lock89a03e90/events8f9b944f及spawnPending仍完整保留。没有将它当已完成timeout自动重读或清锁；只有stopOwned后补证的6084为本次唯一API，未派worker或Web。后续真实全进程枚举与CommandLineToArgvW精确script399f匹配证明helper、所有相关子树与两端口均无残留，报告e8167d1f；原14整行/全部RunAttemptHold计数仍原值。独审许可后在新control-static-v6-r2以同b465/6d/7ca/static原字节、仅新UUID及gone追加28684/6084作一次显式手动部署，旧失败记录一字不改，没有unsafe stale recovery或SQL。
+
+当前实际组Sup61412/runbd12cc2e、API84720/worker70972/Web59928，plan71d1de70/controllerfdc325b1；Web是owned静态服务，rawStrictMatch=true/去时间戳数0，仍原localhost:5173与API8790。10:53:23完成60244ms预热加独立60188ms稳定、14样本、attempt1/restart0，报告SHA`c48d0e7a6a9fb480338a8c741fc88defb4726b0aa2ec7e8580e5e659611104a0`。首次失败不被该新运行的0restart抹除。
+
+10:54:33业务前fresh capture为359表/124账本/17280行，capture SHA`c0b2200ac317f78b3fa7615178c507523a17124aa4b138f5d3e8d37faf8f5887`。保护报告SHA`f09d51adcb601ca09d6197ca57a45cb8b3fe0a695ad67500c5cfb376cce881cc`具名闭合原canonical/费用/194条本人新记录/14原未决、245素材实际一次全字节SHA/角色权限；worker两新登记和TTL3删1增逐ID/时间/来源另证。domain_events/outbox两个序列各比原fresh增加21且均为1659，对应本人21命令，其余四值/OID保持。原严格对账红仍为rawStrictRowsEqual=false，scopedProtectionPass=true不伪作全零差。
+
+全局CLI最终832e实际安装后，22文件、555依赖文件、6依赖版本及7个shim/配置/会话/启动器与应有原字节逐核通过，报告ee06e55c、补充f515b7da；实际保存配置启动器9工具/57工作流/817操作/写作桥正反例/ping/EOF和0网络尝试独立真过。原安装1attempted/1blocked/0actual保持，受控npm notifier差分强支持其来源但不伪造原未捕获的调用栈。现有宿主缓存连接不冒热加载，新连接使用已装版本。
+
+当前Chrome3正常刷新固定主站，qianye工作室、36岗/8配方及原32项目真实可见。真实专业链前置为全新无媒体虚构ZIP f960cf67（2137B/4typed块含1空raw/1scene、生产纯validator通过），采用正规完整工程导入；尚无导入提交/定义修改/收费Run。Chrome工具明确要求扩展“允许访问文件网址”才能fileChooser.setFiles，正常系统选择器也未出现，根已异步请人类临时开启或手动选择该原ZIP，不擅改安全权限、抽Chrome cookie或替换原MCP860身份。两类业务链继续串行待完成，用户原6/25/4096/7800批准不扩大。
+
+### 10:20Z实际StageA切换及最终包安装
+
+10:13:22.160Z再次真实只读核原14未决整行/逐字段/全部状态计数后，唯一root按44216/c1b精确stop marker停旧组；10:14:05.387Z已核V5锁释放、44216/79648/16728原生进程消失、8790空、原Web48500完整身份及5173保持。V5最终状态在进程gone后重读，避免停止末尾updatedAt收据竞态；不把主动终止的child code1或无法取得的Sup退出码说成异常崩溃或exit0。阶段2重新真实执行同718e只读硬门，完整控制器从b1346dd2 CAS到e5808f83，10:14:44.240Z启动Sup29448/V6 b46573b1/新r2计划7e275f64。没有再跑SQL。
+
+当前真实API72932、worker94948均为6d615116；health/version为6d61511698ed、dirty=false、head140。60512ms预热后另60156ms独立稳定、14样本、attempt1/restart0，报告SHA`9d3c4df048b6ca84834be3bcc0b33497924c5c53ea679c76cbc1254829d65008`。旧V5两次观测故障与restart2独立保留。最终static清单8aa6d1b9/source b86af5fc/dist46707baf已冻结，998个Web输入与15条授权差分，第三model2/home2均保留；正在私有持久staging，尚未切5173。
+
+最终CLI归档SHA`832e2d214e1c780f36dc651d4e3e7115d51f33a43c14924ca7cd9872eb59b8e2`已实际全局npm更新（changed7 packages/5秒），global catalog已0f36e743。安装网络guard真实记录1次尝试被阻、actualNetworkCalls=0，root的0attempt断言失败保留，不能把此前独立offline安装的0attempt冒为本次全局结果。root随后误判失败行后重试，被原584文件baseline SHA前置拒绝，没有第二次安装/回滚。原Codex/Claude/launcher/session四份SHA已再次实核保持；装后全部22文件及实际配置launcher的9/57/817/写作桥探针正在独立验证。所有原证据留私有audit，不把工具检查脚本失败改成产品失败或掩成首次全绿。
+
+实际切换用两段最小脚本，独审只查必要native/marker/锁/CAS及数据硬门；前一大脚本设计过度及同路径草稿碰撞已保来源，未用未审草稿执行。当前本轮主站模型仍0调用/0新业务验收写入，待最终static/stable后专业真实链与R25两链继续串行。
+
+### 09:57Z检查点：最终版本已封，实际切换与业务验收继续
+
+当前主站仍83333f4b/124/head140。V5同run的首次0重启仅指下段08:29–08:31独立窗口；08:45及09:44附近后续观测故障触发两次有界重启，当前Sup44216、API79648、worker16728，attempt3/restartCount2。首次可核失败命令是Windows进程观测，旧诊断缺字段，不能断言超时或子服务先崩溃；第二次须按原事件另核。原5ec计划的gone进程清单97084/13804已过时，尚未执行，正按fresh同run原生身份仅重新封清单。V6源码b46573b1、87项零跳过及独审均已冻结，API/worker最终6d615116的2846源/124 SQL闭包已持久化，二进制分别7c489a54/3e99b5c2；无新增迁移，设定器v2/141明确后续独立窗口。
+
+用户直接确认17:06–17:07智囊团请求与两个项目为本人操作。新增194行业务记录按精确PK、父链与字段MD5归属，原项目3962546d/f8671e27及Council e675a8ce全部保留，不恢复旧dump覆盖。09:09命名对账539b22d2保strictPass=false原红与namedEvidenceComplete=true；派生TTL按实际原key/15分钟TTL及“过期超过1天”清理条件分列，不能把其它工作室08:38读取或本人17:01读取泛称已由17:06答复认领。09:46:37Z fresh capture6d4a78af为359表/124账本/17280行；比09:09净+1实际为4增/3删/1改（worker/个人历史派生快照），Run/Attempt/费用/usage/users/entities无变化，未决原ID仍只读逐项核对。
+
+CLI最终catalog已在6d源码重建并check通过817操作/744路径/2159 schema，raw SHA0f36e743，runtimeSources36a68d81；相对旧358 operations/components/schemaRegistry逐项相同，仅元数据绑定源码变。Linux首轮391为382PASS/2FAIL/7条件skip，分别是真实旧catalog水位与无Docker init导致的已退出僵尸PID；原测试不改，--init独占runner精确超时用例1/1通过，最终完整391与新离线包正在执行。Windows387PASS/4原skip、两实际隔离live PASS与Linux各条件需按源码/平台分列，不将skip算通过。Canvas依赖producer/P2修复已随358正常提交并入6d；Windows/Linux四门实过不等于所有Canvas family启用或商业图像品质已验。
+
+R07追加caller9fb6329d已完成4658 Web/3原skip、完整type/build和原3红→4绿；R16负责保actual997/v1及后到model-management当前作者源，构建独立静态发布。root已直接read_thread核人类费用答复01a1814c-bff1-7633-b8b6-2a2de46ed976，限定MiniMax-M3/新虚构剧本/最多6收费Run与25请求/每次4096输出/7800积分，失败或余额不足即停，不充值；当前本轮0主站收费。Chrome3正常，仅root操作已授权付费窗口，最终API/静态稳定后再执行专业方案到原稿采用，R25两新工作室零provider链串行随后。全局CLI/MCP最终重装、主站业务链及最终Git交付尚未完成。
 
 ### 基础API实际切换完成（08:35Z，前端/最终CLI仍待）
 
