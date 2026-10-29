@@ -105,4 +105,5 @@ func (s *Server) registerModelMetadata(r chi.Router) {
 		}
 		respond(w, 200, out)
 	})
+	s.registerChannelKeys(r)
 }
