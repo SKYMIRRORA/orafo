@@ -14,6 +14,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-29 R-1028-10] 内置连接 `pluginIds=[]` 表示全部可用，目录不要写成「偏好已选」。只有明确关掉的连接标「未启用」，详情仍可打开。知识库来源失败和大图预览失败要给「重新读取」；音频失败保留播放器。不把已接通的兑换、水印、浅色、预算提醒再写成暂未开放。
+
 - [2026-10-28 R-1026-09复验] 用户要求“切换好后再验证一下个人中心，打开主页面我看看”。须等正式frontend-ready，再fresh读取本人页面并打开可见首页；静态版本以`/__orafo/frontend-delivery`为准，旧JSON标记和旧拒连data标签不能代表当前主站。读状态不执行绑定、发码、配置或费用；本人GET时间回给唯一维护方归因TTL/Touch，实页证据不扩大为其他新交互或商业验收。
 
 - [2026-10-28] R-1028-08：用户要求团队页参考智能体页整体重做，每个成员有参考 Dify App 的详情，能配置提示词/工具/参数、保留历史多轮对话并主动逐步调用资源，智能体页同步优化。须绑定真实 persona/配置和原 Harness，不能把所有岗位共用小拍聊天框当成员智能体；仍保授权、报价、人工采用和 unknown 原 ID。
@@ -1049,6 +1051,8 @@ budget_tokens: 2000
 - **页面入口（2026-10-18）：** 侧栏「素材」和个人中心「管理资产」都进 `#explore` 的「我的」。那是本次会话的 data URL，刷新就没了，顶栏仍写「灵感」。设置里的素材数量用的是同一个内存数组。项目素材库在画布里，读项目快照和 `/uploads`。允许来源只有 `localhost` 和 `127.0.0.1` 的 5173/5174；用 `http://[::1]:5173` 打开时，自动登录的状态检查会 403，页面只显示「开发账户暂时无法连接」。画布「导出」下载当前草稿 JSON，导入时才 `POST /projects` 并用命令重放。复制项目才走 zip 导出再导入。
 
 ## Do-Not-Repeat
+
+- [2026-10-29 R-1018-09/10] 十分钟下一段不能只信旧plan边界或对白；须核当前已应用镜头typed状态/关联，并在能力、原回执GET、journal锁等待后紧邻首派同步再核。父source/goal/range/shotIds必须在原GET前冻结，锁内及claim后仍核同份；不得用child.source代替父输入。明确本地0POST许可须先持久清除再同原意图首派，旧prepared/unknown/404不获许可，丢响应只GET。camera-only仍由独立媒体新鲜度守门。
 
 - [2026-10-27 R-1026-02] 专业方案落实正文须沿新native修稿/独审/原CAS，不伪造native finding迎合旧返工采用门。ProductionTask完成是delivered/accepted，Run才succeeded；DependsOn存producer.spec.localId，mock必须消费真实PG DTO作正控。旧专业普通标记缺失为SQL NULL，必须coalesce为旧0；generic list/detail/control/Run与旧POST prepare原snapshot重放同守旧门，确定需developer与全局撤权/SQL分开。精确PG JSON字符串中的大数/小数不经safeInteger摘要，不能比较两个失败空digest；新bridge submit/final/adopt必须有本代两份真实建议读取。完整Web与重Go/浏览器并行可触既有5秒journal测试超时，保原红、限制worker再以原阈值实跑，不扩超时或skip。
 

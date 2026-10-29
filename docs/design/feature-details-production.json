@@ -9169,7 +9169,7 @@
         "0网络/供应商调用，不改原包，不将私有脚本当产品普通核查入口",
         "明确importExecuted=false、不恢复原Runtime/Render jobs；实际回开另验"
       ],
-      "boundary": "仅本轮私有QA动作有边界，普通入口未接，非产品库里有或常驻自动恢复。v2局部ZIP离线通过，未实际import，不代替完整30秒终包或全库恢复。",
+      "boundary": "本项记录10-21私有离线核查，0网络/不改原包；当时未实际import。10-29这份包的真实API回开与再导出另见D-PROD-189，仍不当全库恢复、原Run/费用恢复或完整30秒/10分钟通过。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
         "anchor": "| 专项离线核对产品工程ZIP | 本轮私有核查脚本、原产品ZIP、26媒体、七类图对象与资产元数据 | CRC及SHA/size/credential扫描分开核，包未改；ZIP不恢复原Runtime/Render | v2局部ZIP离线通过，未实际import/回开；普通核查入口未接，不当全库恢复或完整30秒终包 |",
@@ -13172,6 +13172,117 @@
         "line": 62,
         "anchor": "## 本轮集成验收与权限边界"
       }
+    },
+    {
+      "id": "D-PROD-189",
+      "parentName": "成片导出",
+      "title": "回开连续性专项工程并核对原件",
+      "progress": "有边界",
+      "intent": "证明本轮局部工程包在实际产品导入后仍可读取和再导出，区别于旧单纯离线核查",
+      "inputs": [
+        "原114MB产品ZIP、对应快照、唯一新导入operation与新工作室"
+      ],
+      "outputs": [
+        "新工程/分支、import-source、26媒体GET校验、时间线/typed约束映射与再导出证明"
+      ],
+      "preconditions": [
+        "原ZIP字节已核",
+        "使用独立新数据库和工作室，保旧卷与原任务"
+      ],
+      "acceptance": [
+        "正式POST一次、原operation GET可恢复、新身份与原source可追踪",
+        "26媒体与人物/场景/fixture起终态、时间线、字幕按原图核对，刷新不改图",
+        "新绑定/brief不自动确认，不恢复原Run、费用或渲染任务",
+        "API回开、浏览器实页和完整作品质量分别验收"
+      ],
+      "boundary": "本轮原20秒局部包已实际HTTP/PG回开与再导出，26媒体GET与图比较通过；CUA超时未实页验，不当原全库恢复或完整30秒/10分钟通过。原卷和unknown不改判。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 837,
+        "anchor": "| 回开连续性专项工程并核对原件 | 原20秒局部ZIP、唯一导入operation、新工程/分支和原快照 | 新lineage；人物/场景/动作/固定首帧typed映射，brief/绑定不自动确认；原Run/费用不复活 | 真HTTP/PG导入、26媒体GET SHA、169映射与再导出图通过；CUA未实页验，不当完整30秒或真实10分钟通过 |"
+      },
+      "basis": "R-1018-09/10，2026-10-29本轮真实API/PG与原件回读",
+      "relations": [
+        {
+          "targetId": "D-PROD-181",
+          "type": "required",
+          "reason": "固定所用原ZIP及SHA后才进入正式导入，离线核查不替代实际回开。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-190",
+      "parentName": "分镜与连续性",
+      "title": "继续十分钟分段前核对当前来源",
+      "progress": "有边界",
+      "intent": "防已应用镜头人工改变后下一段仍消费冻结旧状态，并守住实际首派的异步等待窗口",
+      "inputs": [
+        "当前Project与已应用段不可变plan/journal",
+        "固定六镜范围、角色/场景实际ID、typed起终态/动作/方向/镜长及原父子意图"
+      ],
+      "outputs": [
+        "可继续的原范围或明确停止，原稿与历史保留"
+      ],
+      "preconditions": [
+        "既有600秒十段流程与当前账户/工程/分支可核",
+        "原分段job及父子review链完整"
+      ],
+      "acceptance": [
+        "状态/关联漂移在下一段与实际createRun前拒绝，能力/原GET/锁等待后重核",
+        "camera-only允许，素材新鲜度独立校验",
+        "父输入在原GET前冻结并在prepare锁内、claim后再核，不把父source等同子source"
+      ],
+      "boundary": "257项通过/1原历史skip、74真实film-run首派反例/正控与类型独审已核。只证明当前客户端/journal接线，不当服务端多端事务冻结、共享部署或真实10分钟创作通过。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 843,
+        "anchor": "| 继续十分钟分段前核对当前来源 | 当前Project、已应用六镜plan、固定范围、实际角色场景关联与原候选父链 | 状态/动作/方向/时长漂移停住，camera-only允许；能力/原GET/锁等待后在实际createRun前同步重核 | 257项通过、1原历史skip，含74真实首派反例/正控；共享页面与真实600秒创作未验 |"
+      },
+      "basis": "R-1018-09/10，2026-10-29源码与限定回归，旧反例保留",
+      "relations": [
+        {
+          "targetId": "D-PROD-058",
+          "type": "required",
+          "reason": "继续前按同一typed连续性合同读取当前起终态与动作，不接受摘要代替。"
+        }
+      ]
+    },
+    {
+      "id": "D-PROD-191",
+      "parentName": "分镜与连续性",
+      "title": "恢复因状态变化而未发送的原意图",
+      "progress": "有边界",
+      "intent": "区分明确本地0发送和真正未知响应，保同原编号恢复且避免重复收费调用",
+      "inputs": [
+        "prepared本地0POST记录、原Run/完整goal/range与新子父快照",
+        "当前状态和同scope单一review/双向替代链"
+      ],
+      "outputs": [
+        "同原意图的首次调用或原ID只读核对，许可消费可恢复"
+      ],
+      "preconditions": [
+        "只由真正createRun调用前同步fresh失败产生本地证明",
+        "旧prepared/unknown/失败/404不推定为0发送"
+      ],
+      "acceptance": [
+        "同键锁内持久清许可后再fresh与首次调用，不改原输入、不新造第三Run",
+        "丢响应无许可，仅GET原ID；只读恢复不派发",
+        "缺父快照旧子只清许可后GET，畸形快照拒绝"
+      ],
+      "boundary": "真实film-run正负控与父本体P1反例已核；原unknown、费用与批准规则不变，实际模型/浏览器/共享窗口另验。",
+      "source": {
+        "path": "docs/design/2026-10-19-features-and-progress.md",
+        "line": 844,
+        "anchor": "| 恢复因状态变化而未发送的原意图 | 新prepared本地0POST回执、同Run/完整goal/range及已冻结父输入 | 同键锁内持久清许可后首次同ID发送；旧prepared/unknown/404不获许可，缺父快照只原GET | 继续与三类新候选均核同子恢复、丢响应后仅GET；原稿/父子历史不覆盖，不新造第三Run |"
+      },
+      "basis": "R-1018-09/10，2026-10-29新本地恢复合同与实际调用层测试",
+      "relations": [
+        {
+          "targetId": "D-PROD-190",
+          "type": "required",
+          "reason": "首次调用前仍须核当前已应用段及原冻结父子来源。"
+        }
+      ]
     }
   ]
 }

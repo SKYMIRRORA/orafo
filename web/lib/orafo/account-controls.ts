@@ -218,3 +218,8 @@ export function saveAccountControls(value:AccountControls){try{return activeClie
 export function pullAccountPreferences(){if(!activeClient)return Promise.reject(new Error('当前偏好范围尚未核对。'));return activeClient.load();}
 export function persistAccountControls(value:AccountControls){return activeClient?.save(value)??Promise.resolve(false);}
 export function pluginEnabled(value:AccountControls,id:string){return !value.pluginsAllDisabled&&(value.pluginIds.length===0||value.pluginIds.includes(id));}
+/** Empty pluginIds still means every built-in connection is available. Only an explicit opt-out is labeled. */
+export function builtinDirectoryLabel(value: AccountControls, id: string): "未启用" | null {
+  if (!PLUGIN_IDS.has(id) || pluginEnabled(value, id)) return null;
+  return "未启用";
+}
