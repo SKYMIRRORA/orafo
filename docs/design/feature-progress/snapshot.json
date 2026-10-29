@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-29T08:31:53.974Z",
+  "generatedAt": "2026-10-29T11:10:44.859Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "ccf917099e0a0ff3bd3a8567b74ff74f6e6c384bfcee0dee406bdb207eada867"
+      "sha256": "4df3fbd74210d369a27f1afd49060a92f9c5f29a0ec3ba37c65949fe876e30dd"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "7dc33d4e126ba8da0b8409a4f0c9f7702aac035174023ed245a82b166b49c9f6"
+      "sha256": "d5a9488360061f4caa0dae4bf5a1a91d64916cc371e6257df46d4afcd0d7e491"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "3c2bf6adae3052bd7633eb159572a956597a9bf73024ed0bb0ec8941459fc3ea"
+      "sha256": "b613aebfc6e08da85cc97796f94c50d127e09799501694fedc8e4fa080524114"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "1230ee6e71641e7440e192e95aebfa81b94cdf856f6567ca86524783dbd4dd58"
+      "sha256": "d7bf94f742155bd5bad013ec5f0058e34dabae19608dc55e69788a1a236ff7cd"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -3999,7 +3999,7 @@
       "requirement": "平台功能经CLI/MCP供Claude、Codex、自有助手调用生成；深入真实项目补全设计与余项，用户明确全部做完再结束并要求部署。CLI复用原平台生成，候选与采用分开",
       "progress": "有边界",
       "review": null,
-      "boundary": "已接共同发现/契约、持久原意图与单次发送、全批精确报价、专业岗准备/准入、上传/原文件交付、固定render与有限SSE；10-28本机API/worker6d615与V6实际启动，124/head140及原数据保护、独立稳定通过。最终CLI832e已全局更新，817操作/57工作流/9工具与实际保存配置launcher、22字节/原会话已核；Windows387PASS/4原skip、Linux384PASS/7原skip及2隔离live分别留证。FFmpeg原两失败实过、双平台Canvas四门零skip。固定静态前端已实际发布；10-29保昨晚监督器故障并以同产品源恢复、新60+60稳定通过，359/124新快照及原194/14未决和Run/费用整表原样。真实专业采用和协作仍待，浏览器技术安全门未冒通过；普通Run预览不锁价，原权限/来源/费用/采用/unknown保持，隔离验证不当真实付费品质或实体跨机。见设计、交接",
+      "boundary": "817操作/57工作流/9工具、原意图单次发送、精确准入/文件交付/有限SSE已接；94749c全局认证兼容包实际安装并核原配置会话，Windows403项399 PASS/4原条件skip，后2项owned live另实跑2/2零skip，FFmpeg两失败及双平台Canvas四门旧回归分列。359表/124账本原bootstrap所有角色及成员不滤项的owned全还原、1116源/248媒体备份已过。cfcb/124+7fc静态曾于10:27完成60.808+60.315秒/14样本零重启；10:36 owned API/worker异常退出，10:37 V8 failed/restart2并清Web、5173空，18:36新进程已由用户确认手启、health旧main6b0baa02cbaa dirty/head140，Web仍空；新r2已于10:53实际恢复cfcb/124+固定7fc并独立60.4175+60.2293秒/14样本零重启（8cb3），旧故障及退出机制不冒已修因果。root当前MCP旧min10/source4545缓存已实测，新全局CLI不受影响。原14/unknown保原ID，paid0，qv3已FREEZE并唯一启动到正常密码提示、accept暂无；R25两条零provider链已完成，真实qQA会话、专业生成/独审/原生修稿/完整复验/原canonical CAS仍待。预览不锁价，原权限/来源/费用/采用边界保持，不冒商业质量或实体跨机。见设计、交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 170

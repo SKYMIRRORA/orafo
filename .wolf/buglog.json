@@ -23432,6 +23432,360 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T08:24:56.049Z"
+    },
+    {
+      "id": "legacy-auth-static-manifest-size-format-20261029",
+      "timestamp": "2026-10-29T08:41:18.000Z",
+      "error_message": "First preflight: sealed-input-drift:assets/index-B80d_lgX.js",
+      "file": ".local/legacy-auth-static-20261029/prepare.mjs",
+      "root_cause": "The private checker assumed source-seal item.bytes for delivery-manifest items, which instead use size. Actual current asset SHA and size matched exactly; the strict checker rejected before any candidate-source writes.",
+      "fix": "Explicitly distinguish bytes and size manifest formats, require a nonnegative safe integer and the exact raw SHA for either. Full current222/source1047/support3 preflight then passed; current3b9 unchanged before and after.",
+      "tags": [
+        "R-1018-14",
+        "private-static-preparation",
+        "manifest-shape",
+        "preserved-refusal"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:41:18.000Z"
+    },
+    {
+      "id": "legacy-auth-static-validation-ancestor-dependencies-20261029",
+      "timestamp": "2026-10-29T08:36:30.145Z",
+      "error_message": "Private production validation exit2: TS2688 Cannot find type definition file for node and vite/client",
+      "file": ".local/legacy-auth-static-20261029/production-typecheck.stdout.log",
+      "root_cause": "The validation tsconfig sits outside the source/web folder. Its inherited types resolve through the validation-config ancestor, whose root checkout deliberately has CLI-only dependencies; the source/web-only junction did not cover this lookup.",
+      "fix": "Keep initial failed logs. Add only the private output directory's node_modules junction to the already-qualified lock-matched read-only dependency overlay. Preserve source files, original production validation options and exclusions; rerun exit0 at08:38:40.787Z. Full product typecheck separately passed in integration FINAL804.",
+      "tags": [
+        "R-1018-14",
+        "private-static-preparation",
+        "typecheck",
+        "dependency-resolution",
+        "preserved-red"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:36:30.145Z"
+    },
+    {
+      "id": "legacy-global-verify-path-injection-20261029",
+      "timestamp": "2026-10-29",
+      "error_message": "Expected values to be strictly equal: true !== false (startupEnvironment.hasPath)",
+      "file": ".local/legacy-invite-global-verify-20261029/verify.mjs",
+      "root_cause": "The private verifier removed PATH from its env object, but Windows child process startup inserted a PATH key. All public-file hashes, protected-file hashes, CLI dry-run and 24 MCP boundary cases had already passed. This was a verifier environment assumption, not a product or installation failure.",
+      "fix": "Set env.PATH to an explicit empty string to prevent fallback inheritance, record whether its value is non-empty, and assert nonEmptyPath=false. Re-ran complete independent verification in a fresh attempt directory; actual Node exit0, all checks passed and both child network receipts attempted0/actual0.",
+      "original_failure_report": "attempt-a6690510-bc6d-4c15-addd-1f009f62e3b5/report.json",
+      "original_failure_report_sha256": "bf09e20383a0fb8ce5ada3589620a1f6e7718c22643ef0646aed5eeac7c0ce33",
+      "final_report": "attempt-13357733-226c-4c31-ad72-b342b6ad26ec/report.json",
+      "final_report_sha256": "e9c2e178316c582197ab9ea09956f383c8770779acb9aaeb22d9875c771d45e7",
+      "tags": [
+        "private-verifier",
+        "windows",
+        "environment",
+        "path",
+        "offline",
+        "mcp"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29",
+      "product_source_changed": false,
+      "root_canonical_document_owner": "root"
+    },
+    {
+      "id": "legacy-auth-package-private-preparation-0-20261029",
+      "timestamp": "2026-10-29T08:44:29.189Z",
+      "error_message": "Original helper assumed dependency realpath stays under repository. Actual same-lock node_modules junction targets a previously qualified offline directory.",
+      "file": ".local/legacy-invite-package-20261029/package-report.json",
+      "root_cause": "Original helper assumed dependency realpath stays under repository. Actual same-lock node_modules junction targets a previously qualified offline directory.",
+      "fix": "Retained failed report; matched dependency names/versions in actual lock and pinned every copied dependency byte. New attempt passed.",
+      "tags": [
+        "R-1018-14",
+        "private-package-preparation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:44:29.189Z"
+    },
+    {
+      "id": "legacy-auth-package-private-preparation-1-20261029",
+      "timestamp": "2026-10-29T08:44:29.189Z",
+      "error_message": "A private offline assertion had one extra closing parenthesis.",
+      "file": ".local/legacy-invite-package-20261029/preparation.test.mjs",
+      "root_cause": "A private offline assertion had one extra closing parenthesis.",
+      "fix": "Removed extra parenthesis, ran node --check, then actual Node tests7passed0failed0skip/exit0; original red retained in preparation.tap.",
+      "tags": [
+        "R-1018-14",
+        "private-package-preparation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:44:29.189Z"
+    },
+    {
+      "id": "r14-v7-late-success-deadline-20261029",
+      "timestamp": "2026-10-29T09:02:15.174Z",
+      "error_message": "Exact V7 accepts a late successful execFile callback after the native read deadline.",
+      "file": "private supervisor powershell helper",
+      "root_cause": "V7 relied on callback completion only and did not permanently reject output after deadline; this is independent of the historical51332 unknown completion.",
+      "fix": "Preserve exact original expected-red. V8 observes exit/close/callback independently; deadline latches, only own confirmed null/SIGTERM plus successfulkill allows original bounded readonly retry. Same-source137/137 including original24 assertions, owned native and bounded output tests pass; root staged34 files and independently reviewed, not activated yet.",
+      "tags": [
+        "R-1018-14",
+        "runtime",
+        "deadline",
+        "preserved-red"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T09:02:15.174Z"
+    },
+    {
+      "id": "r14-authfix-owned-restore-database-toc-20261029",
+      "timestamp": "2026-10-29T08:55:00Z",
+      "error_message": "custom-dump-toc-must-have-database-and-data",
+      "file": "private .local/authfix-backup-restore-20261029/operator.mjs",
+      "root_cause": "Default pg_restore --list prints selected TOC entries and omits DATABASE without --create. The original custom archive contains database creation metadata; pg_dump --create is ignored for custom archives. The first explanation about missing --create in pg_dump was incorrect and is explicitly retracted. Both real runs correctly refused at this mistaken list preflight before any globals/data restore, then exactly stopped only their new owned clones.",
+      "fix": "Keep both backup/FAILED artifacts and exact executed source bytes. Verified the same second archive in a new network-none container with readonly input: pg_restore --create --list includes DATABASE - orafo orafo. Independently extracted pg_restore --create --schema-only --file SQL without a database connection, proving CREATE DATABASE orafo and ALTER DATABASE orafo OWNER TO orafo. The new restore-existing operator uses the existing hash-pinned08:55:42 backup, selects TOC with --create to match actual restore, and does not take another main snapshot/dump. Full359/124/all-field/multiplicity/schema owner ACL/default privileges/sequences/roles checks stay unchanged. Private operator source edits and original false explanation are preserved.",
+      "tags": [
+        "R-1018-14",
+        "backup",
+        "owned-restore",
+        "preserved-refusal"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-29T09:02:34.691Z",
+      "sources": [
+        "https://www.postgresql.org/docs/18/app-pgdump.html",
+        "https://www.postgresql.org/docs/18/app-pgrestore.html"
+      ]
+    },
+    {
+      "id": "r14-authfix-toc-probe-windows-esm-20261029",
+      "timestamp": "2026-10-29T09:02:34.692Z",
+      "error_message": "ERR_UNSUPPORTED_ESM_URL_SCHEME received protocol c:",
+      "file": "private .local/authfix-backup-restore-20261029/probe-custom-toc.mjs",
+      "root_cause": "The first private offline probe used a bare Windows C:/ path in a static ESM import. The loader refused before any Docker, SQL or file operation ran.",
+      "fix": "Use the valid file:///C:/ URL. The subsequent readonly network-none probe exited0 and proved the selected DATABASE TOC entry. Preserve this first loader failure as metadata; no product or platform source changed.",
+      "tags": [
+        "R-1018-14",
+        "diagnostics",
+        "Windows",
+        "ESM"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T09:02:34.692Z"
+    },
+    {
+      "id": "r14-owned-restore-original-bootstrap-grantor-20261029",
+      "timestamp": "2026-10-29T09:15:37.629Z",
+      "error_message": "original-role-memberships-differ; subsequent explicit GRANTED BY repair attempt exited3",
+      "file": "private owned PostgreSQL restore helpers",
+      "root_cause": "A differently named initdb bootstrap role creates the three builtin pg_monitor memberships with a different grantor. The original globals dump omits these builtin defaults. The first full restore correctly failed exact membership comparison; a single owned repair transaction later exited3. That exact server message was not retained, only142-byte SHA545fab7f..., so its specific cause remains unproven. OfficialPG18 membership rules require ADMIN on the target for a non-bootstrap grantor; source-equivalent original bootstrap avoids creating a different initial relationship graph.",
+      "fix": "Keep every failed report, stopped container and volume. Do not filter grantor, add ADMIN memberships, or modify main. Start a fresh owned clone with the original orafo bootstrap, verify all initial role metadata exactly equals source, skip only the unique19-byte CREATE ROLE orafo line from pinned667-byte globals, and apply all other648 bytes including original ALTER ROLE/password verbatim. Real restore and full359/124/all-row fields/schema ownerACL/default/DB metadata/6 sequences/ALL roles and memberships without filtering then passed and the owned clone stopped. Original four NOT NULL name repairs were exact source-definition changes only in owned clone.",
+      "tags": [
+        "R-1018-14",
+        "owned-restore",
+        "bootstrap-identity",
+        "strict-role-checks"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T09:15:37.629Z",
+      "sources": [
+        "https://www.postgresql.org/docs/18/sql-grant.html"
+      ]
+    },
+    {
+      "id": "r14-backup-finalizer-owned-state-shape-20261029",
+      "timestamp": "2026-10-29T09:16:24.783883+00:00",
+      "error_message": "final-report-must-have-all-strict-checks",
+      "file": "private backup finalize.mjs",
+      "root_cause": "The first metadata finalizer required a nonexistent top-level ownedStopped field. The executed positive restore report correctly represents this fact as owned.running=false with extraRoles=0 and an independent owned-stop.json. It failed before writing any summary, copying sources or performing any Docker action.",
+      "fix": "Require the actual nested running=false, extraRoles=0, all nine strict check flags true, and all-role/membership no-filter flag; independently inspect every exact owned container to verify stopped exit0, labels/image/volume unchanged. Keep the metadata failure distinct from the already successful real restore. Finalizer then exited0 and froze17files; no product assertion, backup, restore, data or permission policy was relaxed.",
+      "tags": [
+        "R-1018-14",
+        "verification",
+        "metadata-schema"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T09:16:24.783883+00:00"
+    },
+    {
+      "id": "r14-owned-live-schema2-inspector-20261029",
+      "timestamp": "2026-10-29T09:46:33.153Z",
+      "error_message": "Old frozen inspector exited2 on authoritative schema2 candidate.",
+      "file": ".local/legacy-invite-owned-live-cfcb-20261029/snapshot.mjs",
+      "root_cause": "Schema1 reader expected sourceCommitFromRecordedBuildFlags, while actual pinned candidate uses schemaVersion2 binary commit/dirty/tagged/goos/goarch/cgo/modulePath.",
+      "fix": "Only new-suffix snapshot adapted exact schema2 fields, preserving SHA and runtime124/head140 constraints; inspect exit0. Preserve both original failures and first7114 control source; final source09ece and c157 controls/peer guards are separately pinned. No product/global/main changes.",
+      "tags": [
+        "R-1018-14",
+        "owned-live",
+        "preserved-red",
+        "schema2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T09:46:33.153Z"
+    },
+    {
+      "id": "r14-owned-live-temporal-volume-20261029",
+      "timestamp": "2026-10-29T09:46:33.153Z",
+      "error_message": "Owned Temporal did not become ready; actual controller exit1 before API/worker/migrate/tests.",
+      "file": ".local/legacy-invite-owned-live-cfcb-20261029/run.mjs",
+      "root_cause": "Image original User=temporal could not create SQLite DB in fresh root-owned named volume.",
+      "fix": "Fresh next nonce uses a separately owned pinned-image initialization container with network none/read-only rootfs/no-new-privileges, only CHOWN capability and only that named-volume mount. Original service remains temporal user; initializer fullID/owner/exit0 and cleanup audited. Two actual live tests then pass with final Node exit0. Preserve both original failures and first7114 control source; final source09ece and c157 controls/peer guards are separately pinned. No product/global/main changes.",
+      "tags": [
+        "R-1018-14",
+        "owned-live",
+        "preserved-red",
+        "volume-permissions"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T09:46:33.153Z"
+    },
+    {
+      "id": "r14-v8-unrequested-cohort-exit-20261029",
+      "timestamp": "2026-10-29T10:36:22Z",
+      "error_message": "Owned API34744/worker64472 exited4294967295 with stopRequested=false; V8 later failed/restartCount2 and cleaned Web.",
+      "file": "private control-legacy-auth-v8-20261029/supervisor-state.json",
+      "root_cause": "The exact owned-exit mechanism remains unproven, and this is not an established spontaneous V8 defect. After the initial provenance-unknown checkpoint, the human directly answered call_92a1b3b1abf34f1ab4e5ef23024faa11 with confirmation that they manually started the18:36 main processes. The later API67032/worker102672 source is old main.local/sse-bin6b0baa02cbaa dirty/head140, sharing vanished parent63012. Preserve both that human attribution and all observed non-requested exits/restarts.",
+      "fix": "Preserve failed statecd1dbfa9/events and10:27 f559 historical zero-restart proof separately. Root captured fresh359/124/17980 rows at10:41:51, then staged same34-file V8r2 with pendingde637 checked; no new spawn is recorded here. Web5173 remains empty, paid0 and qv3 has no FREEZE. No blind process-name kill, old-state reuse, shared DB restoration or self-bug claim. New same-source V8r2 later truly passed8cb3 at10:53:26 with60.4175s warmup/60.2293s independent stability/14samples/restart0. This restores controlled availability but does not prove the old exit mechanism or erase the human manual-start attribution.",
+      "tags": [
+        "R-1018-14",
+        "runtime",
+        "unresolved",
+        "preserved-failure"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T10:53:26.573Z"
+    },
+    {
+      "id": "r14-doc-check-package-vs-receipt-id-20261029",
+      "timestamp": "2026-10-29T10:54:23.763Z",
+      "error_message": "Private docs oracle first required94749 in README (which used15c485); later required literal10:53 in compact AGENTS/CLAUDE summary rules.",
+      "file": "inline read-only R14 document checker",
+      "root_cause": "The read-only metadata checker overrequired exact textual identifiers/timestamps across documents with different purposes. Installed archive15c485 and report94749 identify different valid evidence, and compact rule lists already link the new8cb3 runtime by run/PIDs without repeating a clock string. These private check failures did not indicate missing product state or failed deployment.",
+      "fix": "Validate real report hashes, current entry semantics, Markdown whitespace and canonical JSON/unique IDs instead of forcing every entry file to mirror a single sentence. Preserve both original inline Node exit1 outputs in tool history; no product assertion or source evidence was changed to satisfy the oracle.",
+      "tags": [
+        "R-1018-14",
+        "documentation",
+        "private-checker",
+        "preserved-failure"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-29T11:03:33.024Z"
+    },
+    {
+      "id": "r14-existing-mcp-host-stale-auth-schema-20261029",
+      "timestamp": "2026-10-29T10:53:26.573Z",
+      "error_message": "Existing root mcp__orafo offline post.auth.login schema still has inline password.minLength10 and catalogSourceSHA2564545eab9...",
+      "file": "existing configured MCP host connection; offline orafo_operation_schema observation",
+      "root_cause": "The current host is still serving the old offline contract after global package replacement. Full and compact formal tool observations establish stale catalog content; exact host process/loading internals were not inspected here. This is distinct from the current cfcb API and the already qualified fresh global-launcher process.",
+      "fix": "Keep actual existing-host evidence separate from e9c2 fresh-launcher9/57/817/24-boundary proof. Root continues normal login using the new global CLI and independent saved session; no host reconnection/termination is performed or claimed, and other existing hosts are not inferred from this one.",
+      "tags": [
+        "R-1018-14",
+        "MCP",
+        "existing-host",
+        "offline-catalog",
+        "current-boundary"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T10:53:26.573Z"
+    },
+    {
+      "id": "r14-qv3-outer-launch-intent-literal-newline-20261029",
+      "timestamp": "2026-10-29T10:59:34.4567540Z",
+      "error_message": "Outer launch-intent.json ended with two literal backtick+n characters instead of a JSON newline.",
+      "file": "private qv3 outer launch-intent.json",
+      "root_cause": "PowerShell single-quoted backtick-n is literal text. The outer wrapper metadata file therefore had invalid trailing characters. The operator own root-authorized-intent remained normal JSON and the single qv3 process had already started correctly.",
+      "fix": "Preserve the original wx launch-intent file; create separate same-directory launch-intent-format-correction.json carrying its original SHA and explicit correctedMetadata. Do not re-launch, rewrite the original marker or alter auth body. Actual PS7 PID86200/run47190ae1 remains at credential_prompt/awaiting_password with no accept.",
+      "tags": [
+        "R-1018-14",
+        "qv3",
+        "private-metadata",
+        "single-dispatch"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T10:59:41Z"
+    },
+    {
+      "id": "r14-qv3-safe-log-powershell-empty-pipeline-20261029",
+      "timestamp": "2026-10-29T10:59:41Z",
+      "error_message": "Read-only safe log command had PowerShell foreach followed by an empty pipeline; ParserError and actual tool exit1.",
+      "file": "private qv3 safe metadata log reader",
+      "root_cause": "A PowerShell parsing error in a metadata-only observer, separate from the running credential operator.",
+      "fix": "Keep the original failed tool output and use Python to read only safe metadata. No authentication body, credential, running-process lifecycle or actual qv3 dispatch was touched.",
+      "tags": [
+        "R-1018-14",
+        "qv3",
+        "diagnostics",
+        "metadata-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T10:59:41Z"
+    },
+    {
+      "id": "r14-backup-media-layout-assumption-20261029",
+      "timestamp": "2026-10-29T11:13:15.917772+00:00",
+      "error_message": "Legacy exports/runtime-spool media keys failed an assumed content-addressed layout.",
+      "file": "backup-live-web-and-media-20261029.mjs",
+      "root_cause": "Root assumed every original asset key used the same two-level layout.",
+      "fix": "Preserved the first partial copy, then backed up all safe regular nested keys; final e0ef has248 media and original245 exact. No main data changed.",
+      "tags": [
+        "R-1018-14",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:13:15.917772+00:00"
+    },
+    {
+      "id": "r14-migration139-raw-projection-20261029",
+      "timestamp": "2026-10-29T11:13:15.917772+00:00",
+      "error_message": "Actual and qualified migration139 raw bytes differed during first staging.",
+      "file": "authfix durable staging",
+      "root_cause": "Published CRLF df92e072 and qualified LF c20581a7 have equal normalized SQL.",
+      "fix": "Bound this exact raw pair and normalized hash; kept actual124 SQL and environment unchanged. Original refusal retained; no SQL rewrite.",
+      "tags": [
+        "R-1018-14",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:13:15.917772+00:00"
+    },
+    {
+      "id": "r14-pending-historical-global-count-20261029",
+      "timestamp": "2026-10-29T11:13:15.917772+00:00",
+      "error_message": "Historical checker expected155 succeeded but found161 after authorized R25 local Runs.",
+      "file": "check-original-pending-scoped.mjs",
+      "root_cause": "Root reused a count baseline from before six separately audited R25 zero-provider local Runs.",
+      "fix": "Preserved refusal; de637 binds original14 and audited e09 row keys/fields/multiplicity, rejects unknown new Run/fee keys. Seven tests and actual read-only checks passed.",
+      "tags": [
+        "R-1018-14",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:13:15.917772+00:00"
+    },
+    {
+      "id": "r14-static-api-reconciliation-bootstrap-20261029",
+      "timestamp": "2026-10-29T11:13:15.917772+00:00",
+      "error_message": "API_IDENTITY_CHANGED refused first static publish; original bootstrap lease later expired.",
+      "file": "bootstrap-authfix-api-20261029.mjs",
+      "root_cause": "Root had not yet explicitly reconciled old current pointer API identity, then exceeded the first bootstrap lease.",
+      "fix": "Preserved old pointer, all114 retained assets and failure. Explicit locked reconciliation followed by r2 unique publication against actual CF and own bootstrap stop. No migration/restore.",
+      "tags": [
+        "R-1018-14",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:13:15.917772+00:00"
+    },
+    {
+      "id": "r14-post-capture-heartbeat-expectation-20261029",
+      "timestamp": "2026-10-29T11:13:15.917772+00:00",
+      "error_message": "Round3 strict only-new-row expectation exited1 on an existing heartbeat observed_at change.",
+      "file": "REPORT-round3.json",
+      "root_cause": "Previous worker updated its observation between before capture and stop.",
+      "fix": "Recorded actual changed field plus one new heartbeat.358 tables and57 Run/fee/asset/Production plus9 identity tables remain strict; no guard relaxed.",
+      "tags": [
+        "R-1018-14",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:13:15.917772+00:00"
     }
   ]
 }

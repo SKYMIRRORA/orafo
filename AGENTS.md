@@ -29,6 +29,16 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-29，R-1018-14进度前进：10:59真实qv3唯一start为PowerShell 7 PID86200/run47190ae1，FREEZE6c200a05/41pins24files，已到credential_prompt/awaiting_password但accept暂无、paid0；保原4592/c102及外层wx意图格式纠正记录，不重launch、不读authbody、不把提示当登录成功。R2在线8cb3与旧宿主缓存分列，专业及原稿CAS待实际。
+
+- 2026-10-29，R-1018-14进度前进：新V8 r2（run73ca/sup89316/API95064/worker99516/Web5996）cfcb/124+固定7fc已真实60.4175+60.2293秒/14样本零重启，物理回执8cb3；旧故障/人类手启与具体退出机制分列，不回写f559。root现有MCP已实测旧login min10/source4545缓存，新全局CLI/e9c2仍有效；paid0/qQA及专业CAS继续，不增等待闸。
+
+- 2026-10-29，R-1018-14归因前进：18:36新main已由用户本人直接确认手动启动，解除下条10:37的来源待核；原owned退出/failed/restart2不当V8自发缺陷，具体退出机制仍未证。旧main health6b0baa02cbaa dirty/head140、Web空；新V8 r2原34文件仅暂存0spawn，paid0/qv3未FREEZE，不提前报恢复在线。
+
+- 2026-10-29，R-1018-14进度前进：10:27 cfcb/124+7fc静态的60.808+60.315秒/14样本零重启只属该窗口；10:36 owned API/worker非请求退出、10:37 V8 failed/restart2并清Web，5173空，后来8790进程来源待核，不接管或冒在线。359/124原bootstrap全角色还原、1116源/248媒体备份和2/2零skip owned live已实过；保原94749c配置会话与原14/unknown，paid0/qv3未FREEZE，真实专业链及原稿CAS另验。
+
+- 2026-10-29，R-1018-14，全局认证兼容包94749c已实际安装：原配置/会话哈希保持，实际新launcher9/57/817通过；已有宿主缓存、API切换和真实专业链分列，当前原模型0调用。固定cfcb/124+7fc三源静态+137资格V8窗口，不以新增UI候选延后原专业链，原unknown/费用与采用保持。
+
 - 08:30Z既有账号兼容与手动恢复接续，2026-10-29，R-1018-14进度前进：用户确认既有qianye密码少于10字符，已有账号邀请兼容缺陷已由原红例证实；existing明确模式允许原1..72 UTF-8字节，新账号及省略模式仍10..72，原bcrypt/限流/事务/席位保持。cfcb候选真实HTTP/PG42与Web38零skip，CLI12专项及399普通通过/4条件skip，817合同仅login/accept两项语义变化；新增auth/invitations token回显防护保业务lease proof。以上尚为源码验收，未冒新全局包/API已上线。原f55邀请已唯一正规DELETE并GET核revoked/q未加入，旧安全终端关闭；实际v2提前退出原因未知，v3合成22项不当真实登录成功。用户另确认16:00由本人手动启动59252/32908/45080，现6d/head140和R09静态49f响应，旧V7 failed仍保；下一新控制窗口重新绑定现行静态，不重启旧HTML1ff计划。原14/费用/人类14:05节点改删保留，专业付费/原稿CAS和新团队UI另验，仍有边界。
 
 - 2026-10-29，R-1018-14继续：昨晚R2运行失败保原state/lock，不当今天在线。fresh原生闭合与359/124快照后，新V7e37c/plan e345以同6d/staticb86恢复并实际60+60稳定。原194/14未决及Run/费用整表保持，新3项目19命令1grant全保、不冒认测试。R25匿名身份→fresh before→唯一seat后先验，R02后；浏览器技术安全停点不靠聊天授权或换工具绕过，不混141/142。
