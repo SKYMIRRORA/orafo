@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-29，R-1023-07合包收口：故事状态只附唯一原稿，完成证据只认原任务实际回执；virtual节点仅本机保稿，不伪造服务器来源或提交权。原登录代际变化须立即挡旧草稿回调，真实节点撤权/冲突/unknown仍走原链。源码、普通App隔离、主站和商业品质分列。
+
 - 2026-10-29，R-1023-07全面实施：先核最新专业桥/知识/协作与原验收，再补真实缺口。故事事实/认知/伏笔沿原稿锚与CAS，完成证据只投影原记录；旧客户端不丢新元数据。八域源码、隔离、主站和商业质量分列，保原WIP及费用/采用/unknown。
 
 - 2026-10-29，R-1028-01确认反馈修复接续：用户原话“点击这个确认 一点响应都没有 功能还没开发完整”。已证actual immutable b86/v1确认只有disabled/title busy，缺弹层内error/status；node-prompt以void调用onScriptAsk，parent scriptError仅在后方composer/editor，启动/拒绝反馈被modal遮住。不能据此推断本次具体后端码，也不能以未部署v2合理化无反馈。main已有v2/40ae来源，actual仍6d/head140/b86且未141，分列记录；三源反馈候选真实反例及最终6UI/5前置已通过，旧生产strict类型和完整构建通过，actual窄发布仍待唯一CLI窗口。根实页调查0确认点击/0私有业务写/0费用，保原草稿、语义/审核/apply、费用/unknown及先维护后fresh141/v2顺序，不新号或标被改口。

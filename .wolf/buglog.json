@@ -26159,6 +26159,51 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T08:23:15.577Z"
+    },
+    {
+      "id": "r1023-07-team-completion-catalog-handwritten-helper",
+      "error_message": "Full merged CLI failed two ranking checks after a new capabilities endpoint.",
+      "file": "packages/cli/src/catalog.mjs",
+      "root_cause": "Resolving a mixed generated/handwritten catalog as one artifact lost the incoming listOperations ranking helper.",
+      "fix": "Preserve incoming non-generated functions and rebuild only the bundle from merged OpenAPI. Original 845 routes retained; targeted36 and full390/4 original skips passed.",
+      "timestamp": "2026-10-29T10:10:14.530Z",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T10:10:14.530Z"
+    },
+    {
+      "id": "r1023-07-team-completion-virtual-draft-identity",
+      "error_message": "An empty-shot project requested a server draft for its unpersisted virtual node and left local input disabled.",
+      "file": "web/lib/orafo/cache/use-synced-conversation-draft.ts",
+      "root_cause": "A UUID-shaped local placeholder was mistaken for a real entity despite targetAvailable=false.",
+      "fix": "Keep only explicitly verified local node drafts editable without a remote target or submit right; preserve real-node gates. Unit65 and actual old-red/new-green App6, fullWeb5179/3 original skips passed.",
+      "timestamp": "2026-10-29T10:10:14.530Z",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T10:10:14.530Z"
+    },
+    {
+      "id": "r1023-07-team-completion-local-draft-generation",
+      "error_message": "A newly introduced local-only bridge initially retained visible text after its login generation ended; unit counterexample failed before delivery.",
+      "file": "web/lib/orafo/cache/conversation-draft-sync.ts",
+      "root_cause": "The absent remote client no longer supplied session-change notifications and the old local store had no session gate.",
+      "fix": "For local-only bridges subscribe to session scope and bind original active identity/generation. Old callbacks cannot write and the old bridge cannot reactivate after relogin. Original remote and ACK semantics remain unchanged; targeted65 passed.",
+      "timestamp": "2026-10-29T10:10:14.530Z",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T10:10:14.530Z"
     }
   ]
 }
