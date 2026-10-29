@@ -157,3 +157,10 @@
 
 
 临门主线接收：首次atomic发布前fresh发现adba6076新增R08八UI文件与纯文档回执，已安全停止发布并正常合为40ae310201f5dd200a28552ead224cb9c6b86753。保留其新成员/目录界面；全局CSS新增仅.is-developer窄屏，不影响画布。backend/CLI/scripts/R01生产源码与72f合包逐路径0差，例外仅另一任务的member-agent浏览器spec；不重复冒新后端证明。完整Web再5114/3原skip，类型/2875构建再过；最后同一新包8时序44.2秒全过。当前发布source为40ae310201f5dd200a28552ead224cb9c6b86753，实际D与master/任务ref精确回读另记；所有私有QA服务已停，live仍原CLI窗口。
+
+
+### 实际Git交付收据
+
+2026-10-29T05:05:33.449Z：source 40ae310201f5dd200a28552ead224cb9c6b86753与匹配交接/任务记录已由D 9ee508b75c0be62fdc5be8a296df78859f51fcb9真实atomic交GitHub master和任务ref，随后ls-remote两个完整ref精确同D；本段为之后E登记，不反写自身SHA。已保36c/R08 adba及此前全部主线，不force、不改原主目录WIP/index。后端/CLI/前端分切片验证口径同上，准确云CI终态尚未回读，另一实体接收和用户视觉不预签。
+
+登记前再次经实际连接账号只读GET v2catalog仍404；当前仅源码交付，整体任务保持active/有边界。唯一CLI已收到准确D与源/验收范围，当前维护后再取fresh不可变API/Web源、保所有新WIP与用户数据、核141/兼容/稳定，再串行更新本机并核可见性。原发布授权有效，不重复问同一许可，也不借Git合入派发新收费或重派unknown。
