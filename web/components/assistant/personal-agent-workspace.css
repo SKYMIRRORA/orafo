@@ -49,6 +49,22 @@
 
 .paw-history .paw-subtle{overflow-wrap:anywhere}@media(max-width:760px){.paw-history-search input{min-height:44px;font-size:16px}}
 
-.paw-history-list > button.paw-history-capsule{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:10px 12px;border:1px solid transparent;border-radius:12px;background:transparent;text-align:left}
-.paw-history-list > button.paw-history-capsule.is-current{border-color:#94a99e55;background:#ffffff0f}
-.paw-history-list > button.paw-history-capsule:hover{background:#ffffff0a}
+/* superseded by Wave B skill-row */
+
+
+
+/* Wave B personal skill-row */
+.paw-history-list.skill-capsules{display:flex;flex-direction:column;gap:8px}
+.paw-history-capsule.skill-row{position:relative;display:block;min-height:64px;padding:10px 10px 10px 72px;border:1px solid #ffffff14;border-radius:14px;background:linear-gradient(160deg,#1c2224,#161a1b)}
+.paw-history-capsule.skill-row:hover{border-color:#a9f3d54a;background:#202726}
+.paw-history-capsule.skill-row.is-current{border-color:#94a99e66;background:#242b29}
+.paw-history-capsule .skill-row-open{display:flex;width:100%;min-width:0;flex-direction:column;align-items:flex-start;gap:4px;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.paw-history-capsule .skill-row-open:disabled{opacity:.5;cursor:wait}
+.paw-history-capsule .skill-row-open:focus-visible{outline:2px solid #94a99e;outline-offset:2px}
+.paw-history-capsule .skill-row-art{position:absolute;top:12px;left:10px;display:grid;place-items:center;width:50px;height:42px;border-radius:12px;background:#101213;color:#b8d8ca;font-size:14px;font-weight:650}
+.paw-history-capsule .skill-row-copy{display:flex;width:100%;min-width:0;flex-direction:column;gap:4px}
+.paw-history-capsule .skill-row-copy strong{overflow:hidden;max-width:100%;color:#f0f0f0;font-size:13px;font-weight:560;text-overflow:ellipsis;white-space:nowrap}
+.paw-history-capsule .skill-row-copy small{color:#9a9a9a;font-size:11px;line-height:1.45}
+.paw-history-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.paw-history-tags>span{padding:1px 6px;border-radius:999px;background:#ffffff10;color:#c8d6cf;font-size:11px;line-height:16px}
+.paw-history nav>div.paw-history-list{min-height:0}

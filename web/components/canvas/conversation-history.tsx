@@ -5,7 +5,7 @@ import { Clock3, LoaderCircle, Search } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { ChatTurn, ConversationEntry } from '@/lib/studio';
 import type { NodeConversationTurn } from '@/lib/orafo/node-conversation-history';
-import { buildTrajectoryView } from '@/lib/orafo/node-conversation-views';
+import { buildTrajectoryView, filterTrajectoryView, modalityLabel, runStateLabel, trajectoryFilterOptions, type TrajectoryFilter } from '@/lib/orafo/node-conversation-views';
 import { ConversationDraftStatus, type ConversationDraftStatusProps } from './conversation-draft-status';
 import './conversation-history.css';
 
@@ -131,33 +131,76 @@ function formatTrajectoryTime(value: string) {
  return `${date.getMonth() + 1}/${date.getDate()} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
-export function NodeTrajectoryList({ turns, focusRunId, onReadRun }: {
+export function NodeTrajectoryList({ turns, focusRunId, onReadRun, onFocusRun, onShowChat }: {
  turns?: NodeConversationTurn[] | null;
  focusRunId?: string | null;
  onReadRun?: (runId: string) => void | Promise<void>;
+ onFocusRun?: (runId: string | null) => void;
+ onShowChat?: (runId: string) => void;
 }) {
  const rows = buildTrajectoryView(turns);
+ const options = trajectoryFilterOptions(rows);
+ const [filter, setFilter] = useState<TrajectoryFilter>({});
+ const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+ const filtered = filterTrajectoryView(rows, filter);
  const focusRef = useRef<HTMLElement | null>(null);
  useEffect(() => {
   if (!focusRunId || !focusRef.current) return;
   focusRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
- }, [focusRunId, rows.length]);
- if (!rows.length) return <p className="node-trajectory-empty" role="status">本话题暂无节点运行记录。发送后，步骤会按轨迹列在这里。</p>;
- return <div className="node-trajectory-list" role="list" aria-label="节点记录">
-  {rows.map(row => {
+ }, [focusRunId, filtered.length]);
+ const rowKeys = rows.map(row => row.key).join('|');
+ useEffect(() => {
+  if (!focusRunId) return;
+  const match = rows.find(row => row.runId === focusRunId);
+  if (match) setExpanded(prev => (prev[match.key] ? prev : { ...prev, [match.key]: true }));
+ }, [focusRunId, rowKeys]);
+ const hasFilters = !!(filter.state || filter.modality || filter.kind || filter.query?.trim() || filter.nodeId || filter.threadId);
+ const setPart = (part: Partial<TrajectoryFilter>) => setFilter(prev => ({ ...prev, ...part }));
+ return <div className="node-trajectory-panel">
+  {rows.length > 0 && <div className="node-trajectory-filters" aria-label="节点记录筛选">
+   <label className="node-trajectory-filter"><span>状态</span><select aria-label="按状态筛选" value={filter.state ?? ''} onChange={event => setPart({ state: event.target.value || undefined })}><option value="">全部状态</option>{options.states.map(state => <option key={state} value={state}>{runStateLabel(state) || state}</option>)}</select></label>
+   <label className="node-trajectory-filter"><span>模态</span><select aria-label="按模态筛选" value={filter.modality ?? ''} onChange={event => setPart({ modality: event.target.value || undefined })}><option value="">全部模态</option>{options.modalities.map(modality => <option key={modality} value={modality}>{modalityLabel(modality) || modality}</option>)}</select></label>
+   <label className="node-trajectory-filter"><span>类型</span><select aria-label="按类型筛选" value={filter.kind ?? ''} onChange={event => setPart({ kind: (event.target.value || undefined) as TrajectoryFilter['kind'] })}><option value="">全部类型</option>{options.kinds.map(kind => <option key={kind} value={kind}>{kind === 'run' ? '运行' : kind === 'notice' ? '提示' : '旧版'}</option>)}</select></label>
+   {options.nodes.length > 1 && <label className="node-trajectory-filter"><span>节点</span><select aria-label="按节点筛选" value={filter.nodeId ?? ''} onChange={event => setPart({ nodeId: event.target.value || undefined })}><option value="">全部节点</option>{options.nodes.map(nodeId => <option key={nodeId} value={nodeId}>{nodeId.slice(0, 8)}</option>)}</select></label>}
+   {options.threads.length > 1 && <label className="node-trajectory-filter"><span>话题</span><select aria-label="按话题筛选" value={filter.threadId ?? ''} onChange={event => setPart({ threadId: event.target.value || undefined })}><option value="">全部话题</option>{options.threads.map(threadId => <option key={threadId} value={threadId}>{threadId.slice(0, 8)}</option>)}</select></label>}
+   <label className="node-trajectory-filter is-search"><span>搜索</span><input type="search" aria-label="搜索节点记录" placeholder="步骤、输入输出、原因" value={filter.query ?? ''} onChange={event => setPart({ query: event.target.value })} /></label>
+   {hasFilters && <button type="button" className="node-trajectory-filter-clear" onClick={() => setFilter({})}>清除筛选</button>}
+  </div>}
+  {!rows.length ? <p className="node-trajectory-empty" role="status">本话题暂无节点运行记录。发送后，步骤会按轨迹列在这里。</p>
+   : !filtered.length ? <p className="node-trajectory-empty" role="status">没有匹配当前筛选的节点记录。</p>
+   : <div className="node-trajectory-list" role="list" aria-label="节点记录">
+  {filtered.map(row => {
    const focused = !!(focusRunId && row.runId && row.runId === focusRunId);
-   return <article key={row.key} role="listitem" className={`node-trajectory-row${focused ? ' is-focused' : ''}`} data-trajectory-key={row.key} ref={focused ? (node => { focusRef.current = node; }) : undefined}>
-    <div className="node-trajectory-copy">
-     <strong>{row.title}</strong>
-     <small>{row.summary}</small>
-     <div className="node-trajectory-meta">
-      {row.statusLabel && <span data-status={row.status || row.kind}>{row.statusLabel}</span>}
-      <time dateTime={row.createdAt}>{formatTrajectoryTime(row.createdAt)}</time>
+   const open = !!expanded[row.key] || focused;
+   const childCount = row.children.length;
+   return <article key={row.key} role="listitem" className={`node-trajectory-row${focused ? ' is-focused' : ''}${open ? ' is-expanded' : ''}`} data-trajectory-key={row.key} ref={focused ? (node => { focusRef.current = node; }) : undefined}>
+    <button type="button" className="node-trajectory-main" aria-pressed={focused} onClick={() => {
+     if (row.runId) onFocusRun?.(row.runId);
+     setExpanded(prev => ({ ...prev, [row.key]: !open }));
+    }}>
+     <div className="node-trajectory-copy">
+      <strong>{row.title}</strong>
+      <small>{row.summary}</small>
+      <div className="node-trajectory-meta">
+       {row.statusLabel && <span data-status={row.status || row.kind}>{row.statusLabel}</span>}
+       {row.modalityLabel && <span data-modality={row.modality}>{row.modalityLabel}</span>}
+       {row.latencyLabel && <span data-latency="">{row.latencyLabel}</span>}
+       {typeof row.step === 'number' && <span>步骤 {row.step}</span>}
+       <time dateTime={row.createdAt}>{formatTrajectoryTime(row.createdAt)}</time>
+       {childCount > 0 && <span className="node-trajectory-child-count">{open ? '收起' : '展开'} {childCount} 项</span>}
+      </div>
      </div>
+    </button>
+    <div className="node-trajectory-actions">
+     {row.runId && onShowChat && <button type="button" className="node-trajectory-chat" onClick={() => onShowChat(row.runId!)}>对话</button>}
+     {row.runId && onReadRun && <button type="button" className="node-trajectory-proof" onClick={() => { void Promise.resolve(onReadRun(row.runId!)).catch(() => undefined); }}>查看证明</button>}
     </div>
-    {row.runId && onReadRun && <button type="button" className="node-trajectory-proof" onClick={() => { void Promise.resolve(onReadRun(row.runId!)).catch(() => undefined); }}>查看证明</button>}
+    {open && childCount > 0 && <ul className="node-trajectory-children" aria-label="步骤与工具轨迹">
+     {row.children.map(child => <li key={child.key} data-child-kind={child.kind}><strong>{child.title}</strong><span>{child.summary}</span>{child.statusLabel && <em>{child.statusLabel}</em>}</li>)}
+    </ul>}
    </article>;
   })}
+ </div>}
  </div>;
 }
 
@@ -166,7 +209,9 @@ export function useNodeRecordView(activeConversationId?: string) {
  const [focusRunId, setFocusRunId] = useState<string | null>(null);
  useEffect(() => { setView('chat'); setFocusRunId(null); }, [activeConversationId]);
  const showNodeRecord = (runId: string) => { setFocusRunId(runId); setView('nodes'); };
- return { view, setView, focusRunId, showNodeRecord };
+ const showChatRecord = (runId: string) => { setFocusRunId(runId); setView('chat'); };
+ const focusRun = (runId: string | null) => { setFocusRunId(runId); };
+ return { view, setView, focusRunId, showNodeRecord, showChatRecord, focusRun };
 }
 
 const KIND_MARK: Record<string, string> = { script: '剧', actor: '角', character: '角', scene: '场', shot: '镜', reference: '参', legacy: '旧' };
@@ -195,12 +240,12 @@ export function ReadOnlyNodeConversation({ title, kind, messages, turns, history
  onSelect: (id: string) => boolean | Promise<boolean>; onReadRun?: (runId: string) => void | Promise<void>;
 }) {
  const labels: Record<string, string> = { script: '剧本', actor: '角色', character: '角色', scene: '场景', shot: '镜头', reference: '参考' };
- const { view, setView, focusRunId, showNodeRecord } = useNodeRecordView(activeId);
+ const { view, setView, focusRunId, showNodeRecord, showChatRecord, focusRun } = useNodeRecordView(activeId);
  return <section className="node-conversation-readonly" aria-label="原节点只读对话">
   <header><div><small>{labels[kind] ?? '原节点'} · 对话记录</small><h2>{title || '原节点'}</h2></div><ConversationHistory entries={entries} activeId={activeId} scriptId={scriptId} blockedCardIds={blockedCardIds} onSelect={onSelect} history={history} /></header>
   <ConversationRecordControls history={history} />
   <NodeConversationViewTabs value={view} onChange={setView} />
-  {view === 'chat' ? <div className="node-conversation-readonly-messages" role="tabpanel" aria-label="对话记录">{messages.map((message, index) => <article key={message.id ?? index} data-message-id={message.id}><small>{message.role === 'user' ? '你' : '助手'}</small><ConversationMessageOrigin message={message} onReadRun={onReadRun} onShowNodeRecord={showNodeRecord} /><p>{message.text}</p></article>)}</div> : <div role="tabpanel" aria-label="节点记录"><NodeTrajectoryList turns={turns} focusRunId={focusRunId} onReadRun={onReadRun} /></div>}
+  {view === 'chat' ? <div className="node-conversation-readonly-messages" role="tabpanel" aria-label="对话记录">{messages.map((message, index) => <article key={message.id ?? index} data-message-id={message.id} className={focusRunId && message.runId === focusRunId ? 'is-focused' : undefined}><small>{message.role === 'user' ? '你' : '助手'}</small><ConversationMessageOrigin message={message} onReadRun={onReadRun} onShowNodeRecord={showNodeRecord} /><p>{message.text}</p></article>)}</div> : <div role="tabpanel" aria-label="节点记录"><NodeTrajectoryList turns={turns} focusRunId={focusRunId} onReadRun={onReadRun} onFocusRun={focusRun} onShowChat={showChatRecord} /></div>}
   {history.draft?.snapshot.text && <details><summary>本话题未发送的本机草稿</summary><pre>{history.draft.snapshot.text}</pre></details>}
  </section>;
 }
