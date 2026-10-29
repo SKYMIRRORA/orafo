@@ -10,6 +10,10 @@ import {
   dramaShotRevisePrepareNote,
   dramaShotReviseReportCitesCandidateRead,
   dramaShotReviseRequiresDirectorInputRead,
+  dramaShotReviseResultCitesCandidateRead,
+  dramaShotReviseResultEvidenceLists,
+  dramaShotReviseResultEvidenceNote,
+  dramaShotReviseAdoptEvidenceWarning,
 } from "./drama-shot-revise";
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -103,5 +107,33 @@ describe("drama shot.revise candidate-source helpers", () => {
       payload: { evidence: { sourceRefIds: ["script-source"], readReceiptIds: ["read-1"] } },
     })).toBe(false);
     expect(dramaShotReviseReportCitesCandidateRead({ payload: { kind: "shot_plan" } })).toBe(false);
+  });
+
+  it("soft-checks completed revise results for candidate-source read receipts", () => {
+    const report = {
+      payload: { evidence: { sourceRefIds: ["candidate-source"], readReceiptIds: ["read-1"] } },
+    };
+    expect(dramaShotReviseResultCitesCandidateRead(report)).toBe(true);
+    expect(dramaShotReviseResultCitesCandidateRead({ payload: { kind: "shot_plan" } }, {
+      evidence: { sourceRefIds: ["candidate-source"], readReceiptIds: ["read-2"] },
+    })).toBe(true);
+    expect(dramaShotReviseResultCitesCandidateRead({ payload: { kind: "shot_plan" } })).toBe(false);
+    expect(dramaShotReviseResultEvidenceLists(report)).toEqual({
+      sourceRefIds: ["candidate-source"],
+      readReceiptIds: ["read-1"],
+    });
+    expect(dramaShotReviseResultEvidenceNote(true)).toContain(DRAMA_DIRECTOR_INPUT_READ);
+    expect(dramaShotReviseResultEvidenceNote(false)).toContain("不是已读");
+    expect(dramaShotReviseResultEvidenceNote(false)).toContain("不扩媒体");
+  });
+
+  it("reminds at adopt time when soft-check failed without blocking", () => {
+    expect(dramaShotReviseAdoptEvidenceWarning(true)).toBeNull();
+    const warn = dramaShotReviseAdoptEvidenceWarning(false);
+    expect(warn).toContain("采用前提示");
+    expect(warn).toContain("candidate-source");
+    expect(warn).toContain("不是服务端门禁");
+    expect(warn).toContain(DRAMA_DIRECTOR_INPUT_READ);
+    expect(warn).toContain("不扩媒体");
   });
 });

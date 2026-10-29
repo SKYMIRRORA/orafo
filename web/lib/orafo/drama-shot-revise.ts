@@ -95,3 +95,62 @@ export function dramaShotReviseReportCitesCandidateRead(report: Record<string, u
   if (!Array.isArray(sources) || !Array.isArray(receipts)) return false;
   return sources.includes(DRAMA_CANDIDATE_SOURCE_REF) && receipts.some(value => typeof value === 'string' && value.length > 0);
 }
+
+
+/** Prefer RoleResult-shaped report; fall back to shot_plan payload.evidence. */
+export function dramaShotReviseResultCitesCandidateRead(
+  report: Record<string, unknown> | null | undefined,
+  payload?: unknown,
+): boolean {
+  if (dramaShotReviseReportCitesCandidateRead(report)) return true;
+  if (payload && typeof payload === "object") {
+    return dramaShotReviseReportCitesCandidateRead({ payload: payload as Record<string, unknown> });
+  }
+  return false;
+}
+
+export type DramaShotReviseEvidenceLists = {
+  sourceRefIds: string[];
+  readReceiptIds: string[];
+};
+
+function stringIds(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string" && entry.length > 0) : [];
+}
+
+function evidenceFrom(report: Record<string, unknown> | null | undefined): DramaShotReviseEvidenceLists {
+  if (!report || typeof report !== "object") return { sourceRefIds: [], readReceiptIds: [] };
+  const payload = report.payload;
+  const root = payload && typeof payload === "object" ? (payload as { evidence?: unknown }).evidence : (report as { evidence?: unknown }).evidence;
+  if (!root || typeof root !== "object") return { sourceRefIds: [], readReceiptIds: [] };
+  return {
+    sourceRefIds: stringIds((root as { sourceRefIds?: unknown }).sourceRefIds),
+    readReceiptIds: stringIds((root as { readReceiptIds?: unknown }).readReceiptIds),
+  };
+}
+
+/** Soft lists for panel display; empty when the result omitted evidence. */
+export function dramaShotReviseResultEvidenceLists(
+  report: Record<string, unknown> | null | undefined,
+  payload?: unknown,
+): DramaShotReviseEvidenceLists {
+  const fromReport = evidenceFrom(report);
+  if (fromReport.sourceRefIds.length || fromReport.readReceiptIds.length) return fromReport;
+  if (payload && typeof payload === "object") return evidenceFrom({ payload: payload as Record<string, unknown> });
+  return fromReport;
+}
+
+/** Soft panel note: binding ≠ read; server tool receipts remain authoritative. */
+export function dramaShotReviseResultEvidenceNote(cites: boolean): string {
+  if (cites) {
+    return `面板软校验：结果已引用 ${DRAMA_CANDIDATE_SOURCE_REF} 与读取回执。正式门禁仍以服务端 ${DRAMA_DIRECTOR_INPUT_READ} 收据为准；不扩媒体或 DAG。`;
+  }
+  return `面板软校验：结果未同时引用 ${DRAMA_CANDIDATE_SOURCE_REF} 与 readReceiptIds。准备绑定不是已读；正式门禁仍以服务端实际 ${DRAMA_DIRECTOR_INPUT_READ} 为准。不扩媒体或 DAG。`;
+}
+
+/** Adopt-time UX reminder when soft-check failed; never blocks the server gate. */
+export function dramaShotReviseAdoptEvidenceWarning(cites: boolean): string | null {
+  if (cites) return null;
+  return `采用前提示：面板软校验未同时引用 ${DRAMA_CANDIDATE_SOURCE_REF} 与 readReceiptIds。这不是服务端门禁，仍可继续采用；正式结果以实际 ${DRAMA_DIRECTOR_INPUT_READ} 为准。不扩媒体或 DAG。`;
+}
+
