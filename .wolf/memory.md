@@ -1746,3 +1746,5 @@ description: chronological action log per session, consolidated weekly
 | 15:42 | R-1029审计子切片：通道网络检查/模型偏好CAS与画板关键帧动画真实隔离实现，6项动画PG/MP4/像素和发布拒绝反例通过；原主站保持、最终整合待接 | docs/handoffs/R-1029-audit-ui-implementation.md; docs/handoffs/R-1029-audit-layer-animation.md | candidate verified; no shared rollout | ~25000 |
 
 | 2026-10-29T09:04:34.331Z | R-1029-01 audited runtime, capped sequential image batch, receipt usage, preference CAS and actual layer-keyframe MP4 implemented; latest main preserved; Web5148/CLI390 plus final49 and real PG/App passed; payment/deployment/HTTP failover boundaries retained | docs/handoffs/R-1029-01-fake-complete-development.md | source58a84ae6; delivery pending actual readback | ~scope |
+
+| 2026-10-29T09:20:47.924Z | R-1029-01 final source C a5cc26c5 normally delivered as D b5eaef1c to master/task with exact dual-ref readback; Web5158/type/build2885, CLI390 and final49, PG/App/MP4 and docs gates passed; shared release and merchant/commercial boundaries remain | docs/handoffs/R-1029-01-fake-complete-development.md | current source ACK only; no other-machine or shared deployment claim | ~scope |

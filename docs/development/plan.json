@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-29T09:17:02.294Z",
+  "updatedAt": "2026-10-29T09:20:47.924Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2652,10 +2652,26 @@
       "machine": "接续运行维护方",
       "branch": "refs/heads/codex/fake-complete-20261029",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
-      "updatedAt": "2026-10-29T09:17:10.082Z",
+      "updatedAt": "2026-10-29T09:20:47.924Z",
       "reviewBy": "2026-10-30T09:17:10.082Z",
       "sourceCommit": "a5cc26c5f3936306d76ece71e2fe011bc9763672",
-      "nextAction": "R-1029-01 adds the explicit decision Run/quote/Meter/original-ID recovery workbench, with real PG and ordinary App evidence. Existing automatic canvas/Council helpers remain closed; shared deployment and commercial quality await separate acceptance. See docs/handoffs/R-1029-01-fake-complete-development.md; prior D81bc receipt remains historical."
+      "nextAction": "R-1029-01 adds the explicit decision Run/quote/Meter/original-ID recovery workbench, with real PG and ordinary App evidence. Existing automatic canvas/Council helpers remain closed; shared deployment and commercial quality await separate acceptance. See docs/handoffs/R-1029-01-fake-complete-development.md; prior D81bc receipt remains historical.",
+      "deliveryCommit": "b5eaef1c67acf8acc40403412c58dc6acb2dd22d",
+      "acknowledgements": [
+        {
+          "kind": "source",
+          "machine": "current",
+          "commit": "b5eaef1c67acf8acc40403412c58dc6acb2dd22d",
+          "receivedAt": "2026-10-29T09:20:47.924Z"
+        }
+      ],
+      "requiredReceivers": [
+        "current",
+        "other-computer"
+      ],
+      "visibility": {
+        "required": true
+      }
     },
     {
       "id": "controls-source-20261028",
@@ -2754,9 +2770,18 @@
         "other-computer"
       ],
       "sourceCommit": "a5cc26c5f3936306d76ece71e2fe011bc9763672",
-      "updatedAt": "2026-10-29T09:17:10.082Z",
+      "updatedAt": "2026-10-29T09:20:47.924Z",
       "reviewBy": "2026-10-30T09:17:10.082Z",
-      "nextAction": "R-1029-01 connects explicit same-model tracks before quotation/admission, real secondary-key dispatch and original-account GET recovery. HTTP post-dispatch automatic failover is still queued and must not bypass per-attempt Meter, quotes or unknown receipts. See docs/handoffs/R-1029-01-fake-complete-development.md; prior D81bc receipt remains historical."
+      "nextAction": "R-1029-01 connects explicit same-model tracks before quotation/admission, real secondary-key dispatch and original-account GET recovery. HTTP post-dispatch automatic failover is still queued and must not bypass per-attempt Meter, quotes or unknown receipts. See docs/handoffs/R-1029-01-fake-complete-development.md; prior D81bc receipt remains historical.",
+      "deliveryCommit": "b5eaef1c67acf8acc40403412c58dc6acb2dd22d",
+      "acknowledgements": [
+        {
+          "kind": "source",
+          "machine": "current",
+          "commit": "b5eaef1c67acf8acc40403412c58dc6acb2dd22d",
+          "receivedAt": "2026-10-29T09:20:47.924Z"
+        }
+      ]
     },
     {
       "id": "film-continuity-reopen-20261029",
@@ -2790,10 +2815,19 @@
       "visibility": {
         "required": true
       },
-      "updatedAt": "2026-10-29T09:17:10.082Z",
+      "updatedAt": "2026-10-29T09:20:47.924Z",
       "reviewBy": "2026-10-30T09:17:10.082Z",
-      "nextAction": "Source C implemented and validated: final Web5158+3 original skips, typecheck/build2885, CLI390+4 original skips and final49 contracts, full Go build and real PG/App/MP4 receipts. Latest capsule UI and shot source soft checks preserved by normal merges. Await normal GitHub delivery/readback, sole-maintainer compatible deployment and other physical-machine ACK. Merchant channel, commercial quality and HTTP post-dispatch automatic failover remain open boundaries.",
-      "sourceCommit": "a5cc26c5f3936306d76ece71e2fe011bc9763672"
+      "nextAction": "Source C and D b5eaef1c normally pushed to GitHub master/task branch and exact dual-ref read back; current isolated worktree source ACK recorded. Final Web5158+3 original skips, typecheck/build2885, CLI390+4 original skips and final49 contracts, full Go build and real PG/App/MP4 receipts passed. Sole-maintainer compatible shared deployment, other physical-machine ACK, merchant channel and commercial quality remain pending; HTTP post-dispatch automatic failover remains closed.",
+      "sourceCommit": "a5cc26c5f3936306d76ece71e2fe011bc9763672",
+      "deliveryCommit": "b5eaef1c67acf8acc40403412c58dc6acb2dd22d",
+      "acknowledgements": [
+        {
+          "kind": "source",
+          "machine": "current",
+          "commit": "b5eaef1c67acf8acc40403412c58dc6acb2dd22d",
+          "receivedAt": "2026-10-29T09:20:47.924Z"
+        }
+      ]
     }
   ]
 }
