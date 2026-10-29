@@ -1,3 +1,5 @@
+2026-10-29 R05实际交付续收：C209e91300e8a98e53734effd2cbf46a23de28acf已正常taskref pub/exact读回交root→R16，本聊天master未推。获明确单次copy授权后durablebase新frontend-layer286payload/289总exit0，manifestfd2a/receiptc06e/intent3920；独审9540872d实际逐289及原5003后raw全核/零改/nlink1/父子私有ACL3trusted。首WinPS5失败beforemkdir copy0保原，固定PS7 362a/helper6ed4后获准一次执行0；0global权限/modulePath改动。只私有file-stage，publishedfalse/deploymentReadyfalse，0prepare/HTTP/API/bin/SQL/control/model。官方source仅opaque209，full4857不是官方front closure；future actualC2外门与发布归soleCLI。原source/binary/sql/support不改，详R05顶节。
+
 2026-10-29 R05最终窄层已验：仅projects2产品源，qualified父raw4857保4855/2LF，sourceffa660；实际2898模块27.80s与交付226/119assets的同7case绿25.154325s/0retry通过，原C2全7红/WIP长label差异保留。1280/短屏/320图已目视，用户视觉另评；保护223路径全原bytes/retention18，distb4009f/HTML8db/FINALb998/独审2ff。master hold不推，仅任务ref交source integrator/soleCLI，0actual/父源/WIP/服务/SQL/模型/账号/发布，R08旧包不改。
 
 # R-1026-02 2026-10-29 12:02Z运行更新：R3的11:49 c3a1稳定后，11:59:21子进程-1、12:00进入failed/r2，该稳定仍只属旧窗口；CLI报告actual已是82017 dirty/head145、364表/129迁移账本（新增5表），CLI未执行这次迁移，原359严格门已拒绝且零主站写，正保现场fresh核原14及费用，不能回滚140或宣称旧基线无变化。原q安全窗已关、邀请已撤、口令不可用，账户恢复仅方案未授权重置，本轮收费仍0；本次C2只有源码正常整合/验证，无共享HTTP、数据库、迁移、控制或发布操作，后续运行以唯一CLI最新回执为准。

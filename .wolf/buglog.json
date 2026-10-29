@@ -26973,6 +26973,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T14:00:18.540Z"
+    },
+    {
+      "id": "project-toolbar-private-acl-legacy-powershell-20261029",
+      "timestamp": "2026-10-29T14:32:40.460Z",
+      "error_message": "Get-Acl module autoload fails under legacy powershell.exe before private staging directory creation",
+      "file": ".local/project-toolbar/stage-durable.mjs",
+      "root_cause": "The script selected Windows PowerShell5 while this tool environment uses bundled PowerShell7 modules.",
+      "fix": "Preserve original helper/log/exit1 and verify beforemkdir/copy0/base unchanged. Read-only approved PS7 ACL succeeded; sole operator explicitly authorized one corrected run, pinning executable362a/helper6ed4. Single copy exit0 then independent289/5003 raw+ACL review passed; no global modulePath/permissions or actual operations.",
+      "tags": [
+        "R-1026-05",
+        "private-staging",
+        "metadata-environment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:32:40.460Z"
     }
   ]
 }

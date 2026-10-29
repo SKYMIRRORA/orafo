@@ -1,5 +1,20 @@
 # R-1026-05 / R-1026-06 页面整理与主页面交付
 
+## 2026-10-29 源码任务ref实收与私有file staging完成（不当实际发布）
+
+源码C=209e91300e8a98e53734effd2cbf46a23de28acf已正常commit经data-home钩子、push origin refs/heads/codex/project-toolbar-c2-20261029并exact ls-remote回读。产品恰2源，另有必要2测试/patch/索引/文档；Git两产品blob LF与b913/68b8、patch257原pins已核。已交唯一CLI/source integrator→R16正常审合；本聊天没推master，不推测其它聊天后续是否已合。后续主线及实际发布以维护方另回执为准。
+
+根获维护方明确可逆copy授权，仅在私有base C:/Users/qianye/.orafo/platform/20261028-cli-mcp-eec2d815/c2-e91da7f8-145-5dbdd03e-3ffe-4abb-af9d-c4f84cde31c9 的新frontend-layer执行file staging，actual exit0。286载荷=two-source-overlay2＋delivery-dist226＋58小证据，连3控制文件共289。payload-manifest rawfd2a9ff5e9b685235ebd4bc27bab41753ec1f57b7f1214929a2b842b40034b99，staging-receipt rawc06e1884dd12c1d44a5c610666d073c569f45740e63f31a41c9eb7fcfe994c57，intent3920bd285fc324e53a69bcb314c8894937151dd3ff49f3ab3e8ac78a8ebd95f0。不把layer-source4857整树复制覆盖base/source；原source/bin/runtime-migrations/support和所有复制源保持。
+
+首WinPS5 Get-Acl模块autoload失败在mkdir前、copy0，原log2716341367f619cd51397320327a087e4862a01f6bfedba6dde1dd23ad6f55c0和首helper保原。仅只读诊断当前PS7 ACL成功后，维护方再次明确单次继续；固定pwsh入口raw362a356ce7f0940ec74f73a8fc2c990a2cc24a38a11c90bbd8eca947110ad139，修后helper raw6ed44bf85c193d356bef1ac8a9a5c1caabc33d4d1b644c25752790e4912bbf39，重核子dir不存在/父私有ACL/原5003完整bytes再单次执行，未改global modulePath/权限，不是盲重试。父/子owner=current、Allow仅current/SYSTEM/Admin三条FullControl（继承true、Protectedfalse）。
+
+独立后审实际重核289全部path/bytes/SHA，0extra/symlink/hardlink、所有nlink1；另对原base5003/5003全部payload实际重hash，与原copy-manifest raw1ebd095fd477568bec6cb72465f340816b771df90c7fc7b4b355f5af6e3d6a01一致、零变化，原staging-receipt9908bb1deaa2f4bb312e9882b2f55bb8519847cf0724a890e9a488bb8d844258及intent0e0f5e55…亦不变。新阶段控制件fd2a/c06e/3920仍原bytes；owned后审回执.local/project-toolbar/durable-staging-independent-verification.json raw9540872d26148d3be4fccb08d4d4941a9682f73f78fd9a3612a00910b34ba199。审计比较器首轮误比数组顺序、改按唯一path完整行集合后通过，原错误如实留回执，不是文件/hash错误，不改旧件。
+
+额外source mapping将不可变base/source的4855路径＋两newLF overlay重建完整4857输入ffa660；combined build sourceRoot仍本树.local/project-toolbar/layer-source未拷入base。source身份用完整Git209e，officialFrontendClosureDigest明确null：精确C2 support旧frontend-delivery只支持root/dist/api/source/label，--source仅不验证的字符串，不接sourceRoot/源manifest或计算官方frontend closure；也不会拒dirtytrue/错误API commit。不可把全4857摘要、distDigest或planLiveSource CAS摘要当官方frontend闭包。若将来指定实现该合同的新工具，才映射实际组合sourceRoot/manifest。
+
+后续只有soleCLI在独立外门fresh确认actual8790=e91dirtyfalse/head145后，才可使用新独立deliveryroot、--dist <本frontend-layer/delivery-dist> --api http://127.0.0.1:8790 --source 209e91300e8a98e53734effd2cbf46a23de28acf --label <C2 e91+R05 toolbar> 进行prepare/publish；本次未执行这些参数，绝不拿820dirty目标prepare。保持published=false/deploymentReady=false，本聊天0prepare/publish/HTTP/API/candidate-bin执行/共享启停/SQL/model/账号，原费用/采用/unknown不变。以下最终包验收与更早准备期各按其时点保留。
+
+
 ## 2026-10-29 项目工具栏最终窄层：隔离验收通过，未合master或共享发布
 
 原C2 e91da7f826ee0ac2597ddc39667e32c142e0517b的最终同7case全红，候选最终交付目录7PASS/0skip/0retry（25.154325s）：1280/短屏原搜索宽0，1220原归档/导入box重叠32.625px，1440/1600原导入文字超44px按钮14.5px，390/320原侧栏触点被筛选盖。原C2的1280 box重叠仍为0，临时mainWIP长支付label才是27.825px，不混写。最终7tabs End/Home/Arrow、必有动作完整露出/hit、桌面搜索、导入打开/Escape不选文件和strict writes/unhandled/pageErrors[]全通过。根目视最终1280×720、1280×480、320×600图，手机新建已收标题右侧44px；用户视觉仍单列。

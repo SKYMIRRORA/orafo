@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-29T14:03:08.753Z",
+  "updatedAt": "2026-10-29T14:32:40.473Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2929,12 +2929,13 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/project-toolbar-c2-20261029",
       "handoff": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
-      "nextAction": "固定C2e91两产品源局部修，qualified父raw4857保4855，sourceffa660/delivery226(b4009f)保223旧路径；实际最终构建2898/27.80s与同7case绿25.154325s/0retry、69项独核通过，原7红/中间版均保留。仅正常推任务ref后精确回读，给soleCLI/source integrator独立合C2及fresh兼容发布；master source hold仍不推，未实际部署/用户视觉或另一机ACK。0原父/mainWIP/服务/SQL/模型/账号/费用/采用/unknown改变，不带WIPbilling语义或覆盖R08封技术包。",
-      "updatedAt": "2026-10-29T14:03:08.753Z",
+      "nextAction": "源码209e9130任务ref已正常pub/exact回读并交root→R16审合；仅两产品源与必要测试/索引，不推本聊天master。final2898构建27.80s/同7case绿25.154325s/226层与69项独核有效；另私有frontend-layer286payload/289总单次copy exit0，manifestfd2a/receiptc06e/intent3920/后审9540872d已实际核289及原5003全部raw不变、私有ACL三trusted/nlink1。首WinPS5前置失败copy0保原，固定PS7获明确单次继续后0，不改全局modulePath/权限。仅file-stage/publishedfalse/deploymentReadyfalse、无prepare/HTTP/API/bin/SQL/控制/model；旧frontend-delivery source为opaque209，不把full4857作官方front closure。等soleCLI fresh actual8790e91dirtyfalse/head145外门后新store兼容发布；主线/视觉/实体ACK分别看后续回执，不覆盖R08/base/WIP。",
+      "updatedAt": "2026-10-29T14:32:40.473Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
-      ]
+      ],
+      "sourceCommit": "209e91300e8a98e53734effd2cbf46a23de28acf"
     }
   ]
 }
