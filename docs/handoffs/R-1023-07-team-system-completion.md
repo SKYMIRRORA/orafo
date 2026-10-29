@@ -123,3 +123,7 @@
 同一合包新跑：完整Web5196通过/3原skip，完整类型与2896模块生产构建退出0；该生产包普通App6项（原证据3宽、两项自述/原读取对照、空项目两次reload保稿）30.3秒通过，配方实际保存/reload与三宽18.1秒通过。0fixture写/未知URL/页面错/外跳边界保留，配方唯一保存按其原专用断言；不把目录GET的fixture ECONNREFUSED127.0.0.1:1当主站故障。backend Git树0de806049bdd80769fccc86026d5f850083fb254且CLI整个树逐Git对象仍同469102b8，原Go31/97/1opt-in skip与全build、CLI390/4原skip/845发现/独立包证据可归同一后端及CLI源，没有混用已变化代码的旧绿。
 
 功能、源输入与隔离验证已经可审；本批源码下一步正常atomic推GitHub master与任务ref、精确回读后登记D/E。云CI、另一实体ACK、主站新接口和真实商业品质均未冒通过。整包八域仍active，剩余开发及持续规则仍按上表。
+
+### 推送竞争后的同源补验 2026-10-29T10:20:29.008Z
+
+首次atomic推送因主线并行前进而non-fast-forward，两ref均未更新，不写成成功。当前已正常合入精确ef420cf3773d3af25c57cc996b0e7daf0e3f3b52（原script.audit/recheck读取提示）到577512acc0f1f5dede2347d27afb79553855332c，没有改写或舍弃主线。新同源完整Web5198/3原skip、完整类型及2896模块生产构建退出0；该包普通App6项和配方实际保存/reload/三宽再验均退出0。backend仍0de806049bdd80769fccc86026d5f850083fb254且CLI树逐Git对象同469102b8，原已验Go/CLI证据保持明确适用范围。实际交付SHA、双ref和时间仅在成功后补记；共享部署、云CI、实体ACK与商业品质仍未冒通过，整包active。

@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-29T10:16:11.750Z",
+  "generatedAt": "2026-10-29T10:20:29.462Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "fa48c4843c27e314186602ab9d5a8bc04560d03e424f59c54a50e86111c28f72"
+      "sha256": "55765fff0700ad4c48d34368ff343289de7d6bd2e25c6159beb6e3372479bf5c"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "c2eeeba1eb7b02a31dda7a5a1e80a4a6f3e6ed5ad5f2fec98847607638b922c8"
+      "sha256": "8dd18a8d0dfc01d9ac0b8154ddd1a4518afffdfd67bdba4b681f050e91104a07"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,7 +30,7 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "d7bb47a54b803dbfd6e7ddf8d7d891a03d900473524a77ba719ac5584ec59281"
+      "sha256": "e9798bb19b911719ecbea2b9949772ff6c530a17b228146b6f5ba81e0ab33a84"
     },
     {
       "path": "CLAUDE.md",
@@ -520,7 +520,7 @@
     {
       "path": "docs/handoffs/R-1023-07-team-system-completion.md",
       "label": "操作细项引用依据",
-      "sha256": "4ee655239f2262ee5a98c47dd532f60a6f54376165f23b422e5ffdbe10b2b51b"
+      "sha256": "d51059e56086ab6e50d56cb301cad754175ad3d629d403deee406e659c502198"
     }
   ],
   "templateSha256": "ed5f6c02a435c3887684934b05866e4b87245a90c67b3479d233fc476e7acb0a",
