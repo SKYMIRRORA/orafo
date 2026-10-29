@@ -4,6 +4,7 @@ import { ConversationDraftStatus, type ConversationDraftStatusProps } from '@/co
 import { ArrowUp, Brain, Check, ChevronLeft, Expand, ExternalLink, FileCheck2, History, LoaderCircle, MessageSquare, Pause, Play, Plus, RefreshCw, Square, Workflow, X } from 'lucide-react';
 import { personalImageQuote, personalRunActive, personalRunLabels, personalTurnActive, type PersonalImageProposal, type PersonalRun, type PersonalRuntimeScope, type PersonalTurn } from '@/lib/orafo/personal-agent-runtime';
 import { inspectionEventLabel } from '@/lib/orafo/sandbox-inspection';
+import { assemblePersonalTrajectoryChildren } from '@/lib/orafo/node-trajectory-harness';
 import { turnMemoryNote } from '@/lib/orafo/personal-archive';
 import { compileWorkSheet } from '@/lib/orafo/work-details';
 import type { PersonalAgentRuntimeController } from '@/lib/orafo/use-personal-agent-runtime';
@@ -123,12 +124,21 @@ function Turn({ turn, controller, projects, taskView, onOpenProject, member }: {
   const active = personalTurnActive(turn), events = controller.events[turn.run.id] ?? [];
   const delivered = turn.proposals.find(proposal => proposal.deliveryState === 'producing' || proposal.deliveryState === 'unknown' || proposal.deliveryState === 'waiting_approval') ?? turn.proposals.at(-1);
   const statusLabel = delivered ? proposalStatus(delivered) : turn.run.control === 'cancel' && personalRunActive(turn.run) ? '正在停止' : personalRunLabels[turn.run.state] ?? '状态待核对';
+  const trajectoryChildren = assemblePersonalTrajectoryChildren({
+    turnId: turn.id,
+    step: turn.run.step,
+    state: turn.run.state,
+    stateLabel: delivered ? proposalStatus(delivered) : turn.run.control === 'cancel' && personalRunActive(turn.run) ? '正在停止' : personalRunLabels[turn.run.state] ?? '状态待核对',
+    reason: turn.run.reason,
+    events: events.map(event => ({ eventId: event.eventId, eventType: event.eventType, runId: event.runId, seq: event.seq, occurredAt: event.occurredAt, payload: event.payload })),
+  });
   return <article className={`paw-turn${taskView ? ' is-task' : ''}`} aria-label="智能体请求">
     <div className="paw-turn-meta"><span>{projectTitle}{turn.run.personalAgent?.targetObjectId || turn.run.scope.objectIds?.length ? ' · 指定对象' : ''}</span><time dateTime={turn.createdAt}>{time(turn.createdAt)}</time></div>
     <div className="paw-user-message">{turn.text}</div>
     {!member && <WorkSheetNote text={turn.text} />}
     <div className="paw-reply">
       <div className="paw-task-status" role={active ? 'status' : undefined}>{active ? <LoaderCircle className="paw-spin" size={14} /> : (delivered?.deliveryState === 'candidate_ready' || !delivered && turn.run.state === 'succeeded') ? <Check size={14} /> : <span className="paw-state-dot" />}<span>{statusLabel}</span>{turn.run.step ? <small>执行步骤 {turn.run.step}</small> : null}</div>
+      {taskView && trajectoryChildren.length > 0 && <ul className="paw-trajectory-children" aria-label="步骤与工具轨迹">{trajectoryChildren.map(child => <li key={child.key} data-child-kind={child.kind}><strong>{child.title}</strong><span>{child.summary}</span>{child.statusLabel && <em>{child.statusLabel}</em>}{child.error && <em className="is-error">{child.error}</em>}</li>)}</ul>}
       {member && turn.run.personalAgent?.memberDefinitionRef && <p className="paw-subtle">本轮使用配置 v{turn.run.personalAgent.memberDefinitionRef.revision}{turn.run.personalAgent.memberPolicy ? `，最多 ${turn.run.personalAgent.memberPolicy.maxSteps} 步` : ''}。</p>}
       {turn.run.result?.text && <p className="paw-reply-text">{turn.run.result.text}</p>}
       {!turn.run.result?.text && ['queued', 'running'].includes(turn.run.state) && <p className="paw-subtle">正在整理上下文并处理请求，离开页面后仍可回来看进度。</p>}
@@ -139,7 +149,7 @@ function Turn({ turn, controller, projects, taskView, onOpenProject, member }: {
       {controller.pendingRunIds.includes(turn.run.id) && <p className="paw-subtle" role="status">正在核对原操作回执，执行状态以服务端为准。</p>}
       {turn.proposals.map(proposal => <ImageProposal key={proposal.id} proposal={proposal} turn={turn} controller={controller} projectTitle={projects.find(project => project.id === proposal.projectId)?.title || '原项目'} onOpenProject={onOpenProject} />)}
       <button type="button" className="paw-details-toggle" aria-expanded={detailsOpen} onClick={() => { setDetailsOpen(open => !open); if (!detailsOpen) void controller.loadEvents(turn.run.id); }}>{detailsOpen ? '收起执行经过' : '查看执行经过'}</button>
-      {detailsOpen && <div className="paw-execution"><p>来自原运行的执行记录</p>{events.length ? <ol>{events.map(event => <li key={event.seq}><span>{inspectionEventLabel(event) ?? eventLabel(event.eventType)}{eventEvidence(event) && <small className="paw-evidence">{eventEvidence(event)}</small>}</span><time>{time(event.occurredAt)}</time></li>)}</ol> : <p className="paw-subtle">暂时没有更多记录，可重新读取。</p>}<button type="button" onClick={() => void controller.loadEvents(turn.run.id)}><RefreshCw size={12} />读取最新经过</button></div>}
+      {detailsOpen && <div className="paw-execution"><p>来自原运行的执行记录</p>{trajectoryChildren.some(child => child.kind === 'event' || child.kind === 'tool' || child.kind === 'attempt') ? <ul className="paw-trajectory-children" aria-label="步骤与工具轨迹">{trajectoryChildren.map(child => <li key={child.key} data-child-kind={child.kind}><strong>{child.title}</strong><span>{child.summary}</span>{child.statusLabel && <em>{child.statusLabel}</em>}{child.error && <em className="is-error">{child.error}</em>}</li>)}</ul> : events.length ? <ol>{events.map(event => <li key={event.seq}><span>{inspectionEventLabel(event) ?? eventLabel(event.eventType)}{eventEvidence(event) && <small className="paw-evidence">{eventEvidence(event)}</small>}</span><time>{time(event.occurredAt)}</time></li>)}</ol> : <p className="paw-subtle">暂时没有更多记录，可重新读取。</p>}<button type="button" onClick={() => void controller.loadEvents(turn.run.id)}><RefreshCw size={12} />读取最新经过</button></div>}
     </div>
   </article>;
 }

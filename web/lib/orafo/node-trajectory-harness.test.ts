@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest';
+import {
+  TrajectoryEventAssembler,
+  assembleTrajectoryChildren,
+  buildViewNode,
+  parseTrajectoryAttempts,
+  parseTrajectoryEvents,
+  type EventDefinition,
+} from './node-trajectory-harness';
+import { buildTrajectoryView } from './node-conversation-views';
+import type { NodeConversationTurn } from './node-conversation-history';
+
+describe('node-trajectory-harness', () => {
+  it('matches by stable (kind,id) and updates in place', () => {
+    const def: EventDefinition<{ id: string; title: string; summary: string }> = {
+      kind: 'tool',
+      idOf: item => item.id,
+      start: item => ({ title: item.title, summary: item.summary, status: 'pending', statusLabel: '进行中', source: 'attempt' }),
+      update: (prev, item) => ({ ...prev, title: item.title, summary: item.summary, status: 'succeeded', statusLabel: '已完成', source: 'attempt' }),
+    };
+    const assembler = new TrajectoryEventAssembler();
+    assembler.apply(def, [{ id: 'canvas.project.read', title: '读取项目', summary: 'start' }]);
+    assembler.apply(def, [{ id: 'canvas.project.read', title: '读取项目要求', summary: 'done' }]);
+    const nodes = assembler.buildViewNodes();
+    expect(nodes).toHaveLength(1);
+    expect(nodes[0]?.key).toBe('tool:canvas.project.read');
+    expect(nodes[0]?.title).toBe('读取项目要求');
+    expect(nodes[0]?.status).toBe('succeeded');
+    expect(buildViewNode({ kind: 'tool', id: 'x', title: 't', summary: 's', source: 'turn', order: 0 }).key).toBe('tool:x');
+  });
+
+  it('folds canvasToolProgress into named tool rows with outcome', () => {
+    const children = assembleTrajectoryChildren({
+      turn: { turnId: 't1', step: 2, state: 'succeeded', stateLabel: '已完成', instruction: '改镜头', reply: '好了' },
+      run: {
+        canvasToolProgress: {
+          calls: [
+            { step: 1, name: 'canvas.project.read', label: '读取项目要求', outcome: 'succeeded' },
+            { step: 2, name: 'canvas.object.propose', label: '准备当前节点修改', outcome: 'denied' },
+          ],
+          completedSteps: 2,
+          visionAvailable: false,
+        },
+      },
+    });
+    expect(children.some(child => child.kind === 'step' && child.title.includes('2'))).toBe(true);
+    const tools = children.filter(child => child.kind === 'tool' && child.key.includes('canvas.'));
+    expect(tools.map(child => child.title)).toEqual(['读取项目要求', '准备当前节点修改']);
+    expect(tools[1]?.status).toBe('denied');
+    expect(tools[1]?.statusLabel).toBe('未通过');
+  });
+
+  it('folds attempts and events when canvasToolProgress is absent', () => {
+    const attempts = parseTrajectoryAttempts({
+      attempts: [{
+        operationId: 'op-1',
+        runId: 'r1',
+        step: 1,
+        status: 'succeeded',
+        result: {
+          toolCalls: [{ id: 'tc1', type: 'function', function: { name: 'project_list' } }],
+          toolMessages: [{ role: 'tool', tool_call_id: 'tc1', content: '{"ok":true}' }],
+        },
+      }],
+    });
+    const events = parseTrajectoryEvents({
+      events: [
+        { eventId: 'e1', eventType: 'tool.started', runId: 'r1', seq: 1, occurredAt: '2026-01-01T00:00:00.000Z', payload: { toolName: 'project_list' } },
+        { eventId: 'e2', eventType: 'tool.completed', runId: 'r1', seq: 2, occurredAt: '2026-01-01T00:00:01.000Z', payload: { toolName: 'project_list' } },
+      ],
+    });
+    const children = assembleTrajectoryChildren({
+      turn: { turnId: 't-personal', step: 1, state: 'succeeded', stateLabel: '已完成' },
+      attempts,
+      events,
+    });
+    expect(children.some(child => child.kind === 'attempt')).toBe(true);
+    expect(children.some(child => child.kind === 'tool' && child.title.includes('project'))).toBe(true);
+    expect(children.some(child => child.kind === 'event' && child.title.includes('project_list'))).toBe(true);
+  });
+
+  it('buildTrajectoryView enrichment merges attempt tools without dropping field children', () => {
+    const turn = {
+      id: 't-enrich',
+      conversationId: 'c1',
+      historyOrder: 't-enrich',
+      kind: 'run',
+      instruction: '做一个镜头',
+      instructionSource: 'submitted',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      runId: 'run-enrich',
+      run: {
+        id: 'run-enrich',
+        state: 'succeeded',
+        step: 1,
+        modality: 'text',
+        goal: '镜头',
+        planRevision: 1,
+        scope: { projectId: 'p', branchId: 'b', objectIds: ['n1'] },
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:01.200Z',
+        result: { text: JSON.stringify({ reply: '写好了' }) },
+      },
+    } as NodeConversationTurn;
+    const [row] = buildTrajectoryView([turn], {
+      attemptsByRunId: {
+        'run-enrich': parseTrajectoryAttempts({
+          attempts: [{
+            operationId: 'op-9',
+            step: 1,
+            status: 'failed',
+            error: { code: 'TOOL_DENIED', message: '工具未授权' },
+            result: { toolCalls: [{ id: 'c1', function: { name: 'sandbox_inspect' } }], toolMessages: [] },
+          }],
+        }),
+      },
+      eventsByRunId: {
+        'run-enrich': parseTrajectoryEvents({
+          events: [{ eventId: 'ev1', eventType: 'attempt.failed', seq: 3, payload: { reason: 'denied' } }],
+        }),
+      },
+    });
+    expect(row?.children.some(child => child.kind === 'io')).toBe(true);
+    expect(row?.children.some(child => child.kind === 'attempt' && child.error === '工具未授权')).toBe(true);
+    expect(row?.children.some(child => child.kind === 'tool' && child.title.includes('sandbox'))).toBe(true);
+    expect(row?.children.some(child => child.kind === 'event')).toBe(true);
+  });
+});
