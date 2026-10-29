@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   TrajectoryEventAssembler,
   assembleTrajectoryChildren,
@@ -9,6 +9,7 @@ import {
   parseTrajectoryAttempts,
   parseTrajectoryEvents,
   assemblePersonalTrajectoryChildren,
+  subscribeRunEvents,
   type EventDefinition,
 } from './node-trajectory-harness';
 import { buildTrajectoryView } from './node-conversation-views';
@@ -175,6 +176,141 @@ describe('node-trajectory-harness', () => {
       events: [{ eventId: 'e1', eventType: 'attempt.completed', seq: 2, runId: 'run-p' }],
     });
     expect(children.some(child => child.kind === 'attempt' || child.kind === 'tool')).toBe(true);
+  });
+
+
+  it('mergeTrajectoryEvents is idempotent on duplicate seq (incoming wins)', () => {
+    const merged = mergeTrajectoryEvents(
+      [
+        { eventId: 'e1', eventType: 'attempt.started', seq: 1, runId: 'r1', payload: { v: 1 } },
+        { eventId: 'e2', eventType: 'tool.started', seq: 2, runId: 'r1' },
+      ],
+      [
+        { eventId: 'e1b', eventType: 'attempt.started', seq: 1, runId: 'r1', payload: { v: 2 } },
+        { eventId: 'e3', eventType: 'attempt.completed', seq: 3, runId: 'r1' },
+        { eventId: 'e2', eventType: 'tool.started', seq: 2, runId: 'r1' },
+      ],
+    );
+    expect(merged.map(event => event.seq)).toEqual([1, 2, 3]);
+    expect(merged[0]?.eventId).toBe('e1b');
+    expect((merged[0]?.payload as { v: number }).v).toBe(2);
+  });
+
+  describe('subscribeRunEvents live reconnect', () => {
+    const originalFetch = globalThis.fetch;
+
+    afterEach(() => {
+      globalThis.fetch = originalFetch;
+      vi.useRealTimers();
+    });
+
+    function sseStream(chunks: string[]): ReadableStream<Uint8Array> {
+      const encoder = new TextEncoder();
+      let i = 0;
+      return new ReadableStream({
+        pull(controller) {
+          if (i >= chunks.length) {
+            controller.close();
+            return;
+          }
+          controller.enqueue(encoder.encode(chunks[i]!));
+          i += 1;
+        },
+      });
+    }
+
+    it('reconnects with after cursor, merges duplicates, and tears down cleanly', async () => {
+      vi.useFakeTimers();
+      const statuses: string[] = [];
+      const batches: number[][] = [];
+      let fetchCount = 0;
+
+      globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        fetchCount += 1;
+        const url = String(input);
+        const signal = init?.signal;
+        if (fetchCount === 1) {
+          expect(url).toContain('stream=1');
+          expect(url).not.toContain('after=');
+          return {
+            ok: true,
+            body: sseStream([
+              'id: 1\nevent: runtime\ndata: {"eventId":"e1","eventType":"attempt.started","seq":1,"runId":"run-live"}\n\n',
+              'id: 2\nevent: runtime\ndata: {"eventId":"e2","eventType":"tool.started","seq":2,"runId":"run-live"}\n\n',
+            ]),
+            headers: new Headers({ 'content-type': 'text/event-stream' }),
+          } as Response;
+        }
+        if (fetchCount === 2) {
+          expect(url).toContain('after=2');
+          expect((init?.headers as Record<string, string>)['Last-Event-ID']).toBe('2');
+          // simulate hang until aborted after open+one duplicate+new event
+          return {
+            ok: true,
+            body: sseStream([
+              'id: 2\nevent: runtime\ndata: {"eventId":"e2-dup","eventType":"tool.started","seq":2,"runId":"run-live"}\n\n',
+              'id: 3\nevent: runtime\ndata: {"eventId":"e3","eventType":"attempt.completed","seq":3,"runId":"run-live"}\n\n',
+              'event: done\ndata: {}\n\n',
+            ]),
+            headers: new Headers({ 'content-type': 'text/event-stream' }),
+          } as Response;
+        }
+        // should not reach; if teardown races, abort
+        if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
+        throw new Error(`unexpected fetch #${fetchCount}`);
+      }) as typeof fetch;
+
+      const stop = subscribeRunEvents('run-live', {
+        backoffMs: 10,
+        onStatus: status => statuses.push(status),
+        onEvents: batch => batches.push(batch.map(event => event.seq)),
+      });
+
+      // first connection delivers 1,2 then ends -> reconnect
+      await vi.advanceTimersByTimeAsync(0);
+      await Promise.resolve();
+      await Promise.resolve();
+      await vi.advanceTimersByTimeAsync(50);
+      await Promise.resolve();
+      await Promise.resolve();
+      await vi.advanceTimersByTimeAsync(50);
+      await Promise.resolve();
+      await Promise.resolve();
+
+      // allow second stream to finish (done closes)
+      await vi.advanceTimersByTimeAsync(0);
+      await Promise.resolve();
+      await Promise.resolve();
+
+      const flat = batches.flat();
+      expect(flat).toContain(1);
+      expect(flat).toContain(2);
+      expect(flat).toContain(3);
+      expect(statuses).toContain('connecting');
+      expect(statuses).toContain('open');
+      expect(statuses).toContain('reconnecting');
+
+      // merged view stays idempotent across reconnect duplicates
+      const merged = mergeTrajectoryEvents(
+        batches.flatMap((seqs, index) =>
+          seqs.map(seq => ({
+            eventId: `b${index}-${seq}`,
+            eventType: 'x',
+            seq,
+            runId: 'run-live',
+          })),
+        ),
+        [],
+      );
+      expect(merged.map(event => event.seq)).toEqual([1, 2, 3]);
+
+      stop();
+      await Promise.resolve();
+      expect(statuses.at(-1)).toBe('closed');
+      const fetchesAfterStop = fetchCount;
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(fetchCount).toBe(fetchesAfterStop);
+    });
   });
 
 });
