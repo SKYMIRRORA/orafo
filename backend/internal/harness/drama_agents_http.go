@@ -155,6 +155,7 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 		s.dramaMemoryCommandRoutes(r)
 		s.dramaKnowledgeRoutes(r)
 		s.dramaTaskPlanRoutes(r)
+			s.dramaCompletionRoutes(r)
 		r.Post("/plans/prepare", func(w http.ResponseWriter, r *http.Request) {
 			var input dramaPrepareHTTP
 			if err := decodeDramaHTTP(w, r, &input); err != nil {

@@ -2,6 +2,28 @@ package data
 
 import "orafo/internal/domain"
 
+// Story record IDs and every original ScriptAnchor are immutable document-local
+// evidence. Only the live character relation follows an archive/branch copy.
+// Keeping the old anchor scope makes the receiving projection require review;
+// a copy must not renew a completed payoff or claim a new original read.
+func remapStoryStateSubjects(value any, ids map[string]string) any {
+	if value == nil {
+		return nil
+	}
+	out := domain.DecodeRow(value)
+	knowledge, _ := out["knowledge"].([]any)
+	for _, raw := range knowledge {
+		row, ok := raw.(map[string]any)
+		if !ok || row["subjectKind"] != "character" {
+			continue
+		}
+		if replacement := ids[domain.String(row, "subjectId")]; replacement != "" {
+			row["subjectId"] = replacement
+		}
+	}
+	return out
+}
+
 func validateScriptArchive(v domain.Snapshot, kinds map[string]string) error {
 	for _, r := range v.Scripts {
 		d, e := decodeScript(fromAPI(r))

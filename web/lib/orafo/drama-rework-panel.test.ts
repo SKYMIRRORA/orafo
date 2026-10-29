@@ -39,7 +39,7 @@ describe("ordinary drama rework panel", () => {
     for (const value of ["本次冻结团队", "林墨&lt;script&gt;私有&lt;/script&gt;", "合同修订 2", "episode_writer v3", "short_drama v4", "4,000", "600 秒", "131,072", "original-gateway", "准备不派发模型"]) expect(html).toContain(value);
     expect(html).not.toContain("不得渲染的私有专业提示词"); expect(html).not.toContain("<script>"); expect(html).not.toContain("4,096"); expect(html).toContain("overflow-wrap:anywhere");
   });
-  
+
   it("shows frozen candidate-source summary and input.read guidance for shot.revise prepare", () => {
     const artifactId = id(2);
     const digest = "c".repeat(64);

@@ -338,6 +338,14 @@ func (r *Repository) validateDramaTaskPlanTx(ctx context.Context, tx pgx.Tx, sco
 				return out, err
 			}
 			row.CandidateArtifactID = producer.OutputRef.ArtifactID
+		case "shot.plan":
+			// Current policy resolution already proves a real structured script
+			// and freezes the same director capability/source as the dedicated
+			// entry. A proposed upstream candidate is never adopted implicitly.
+			if len(step.DependsOn) > 0 {
+				row.Status = "needs_input"
+				row.Issues = append(row.Issues, DramaTaskPlanIssue{"DRAMA_PLAN_ADOPTED_SOURCE_REQUIRED", "导演规划只读取当前结构化原稿；请先从原入口审核并明确采用上游结果，再重新核对计划"})
+			}
 		default:
 			row.Status = "needs_input"
 			row.Issues = append(row.Issues, DramaTaskPlanIssue{"DRAMA_PLAN_DEDICATED_INPUT_REQUIRED", "此工序还需原复验问题或已采用来源，请从对应原入口继续"})

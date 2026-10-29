@@ -8924,6 +8924,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/developer/models/channel-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List masked channel API key slots (explicit developer session only)
+         * @description Current server-allowlisted developer browser session required. Keys remain in backend/.env.local and process environment. Responses expose masks only. Connectivity tests stay off the model desk.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Masked channel key slots; raw secrets never appear */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            slots: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_ChannelKeySlot"][] | null;
+                        };
+                    };
+                };
+                /** @description Unknown slot, wrong key prefix, or env file conflict */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current developer browser authority is required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        /**
+         * Update channel API keys in backend/.env.local and process env (explicit developer session only)
+         * @description Current server-allowlisted developer browser session required. Keys remain in backend/.env.local and process environment. Responses expose masks only. Connectivity tests stay off the model desk.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        updates: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_ChannelKeyUpdate"][] | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Updated masked slots */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            slots: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_ChannelKeySlot"][] | null;
+                        };
+                    };
+                };
+                /** @description Unknown slot, wrong key prefix, or env file conflict */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current developer browser authority is required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/developer/models/commands/{commandID}": {
         parameters: {
             query?: never;
@@ -37269,6 +37369,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{projectID}/scripts/{scriptID}/story-state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read current canonical story facts, knowledge and obligations with version-derived stale and premature-knowledge issues; never dispatch or adopt */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                    scriptID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current original script and derived story-state projection */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StoryStateContext"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{projectID}/series-adaptations": {
         parameters: {
             query?: never;
@@ -48422,6 +48563,92 @@ export interface paths {
                 };
                 /** @description Dedicated capability/operation unavailable; no substitute provider is selected. */
                 424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/plans/{planID}/completion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read original drama completion evidence and gaps
+         * @description Same original author and professional access as the plan. Repeatable-read, read-only projection of current task generations, exact Runs, artifacts, independent review records, finding closures, original adoption commands and context/read receipts. Historical records do not establish current adoption eligibility, professional quality, full project approval or use in a timeline. Context acceptance is separate from actual complete read receipts. No dispatch, commands, state changes, costs or new ledger.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    planID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Read-only original evidence index. No private report, prompt, manuscript, price or approval body. Empty arrays mean no recorded evidence in this coverage, never a passed quality check. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaCompletion"];
+                    };
+                };
+                /** @description Original actor/scope/plan access is not available. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Original actor/scope/plan access is not available. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Original actor/scope/plan access is not available. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Original actor/scope/plan access is not available. */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -78675,6 +78902,160 @@ export interface components {
             payload: {
                 /** Format: uuid */
                 id: string;
+                state: {
+                    facts: {
+                        claim: string;
+                        evidence: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                        id: string;
+                    }[];
+                    knowledge: {
+                        acquiredAt: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        };
+                        acquiredOrder?: number | null;
+                        factId: string;
+                        id: string;
+                        state: string;
+                        subjectId?: string;
+                        subjectKind: string;
+                        useOrders?: number[];
+                        uses: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                    }[];
+                    obligations: {
+                        disposition: string;
+                        id: string;
+                        payoff: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                        payoffPlan: string;
+                        promise: string;
+                        reason: string;
+                        setup: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                    }[];
+                    /** Format: int64 */
+                    schemaVersion: number;
+                };
+            };
+            /** Format: uuid */
+            projectId: string;
+            /** @constant */
+            schemaVersion: 1;
+            scope: {
+                assetIds?: string[];
+                boardItemIds?: string[];
+                entityIds: string[];
+                usageIds?: string[];
+            };
+            /** @constant */
+            type: "script.story-state.save";
+            /** Format: uuid */
+            workspaceId: string;
+        } | {
+            actor: {
+                /** Format: uuid */
+                id: string;
+                /** @constant */
+                kind: "user";
+            };
+            /** Format: uuid */
+            branchId: string;
+            causationId?: string;
+            /** Format: uuid */
+            commandId: string;
+            correlationId: string;
+            editLeases?: {
+                /** Format: uuid */
+                clientId: string;
+                generation: number;
+                /** Format: uuid */
+                resourceId: string;
+                /** @enum {string} */
+                resourceKind: "timeline" | "mask" | "document";
+                /** @description Credential for this authenticated window only; omitted from shared snapshots and audit. */
+                token: string;
+            }[];
+            expectedRevisions: {
+                [key: string]: number;
+            };
+            payload: {
+                /** Format: uuid */
+                id: string;
                 /** Format: uuid */
                 segmentId: string;
                 /** Format: uuid */
@@ -82009,6 +82390,67 @@ export interface components {
                 [key: string]: unknown;
             };
             stateVersionIds: string[];
+        };
+        DramaCompletion: {
+            /** @enum {string} */
+            coverage: "current_generations";
+            /** Format: uuid */
+            planId: string;
+            planRevision: number;
+            /** @constant */
+            schemaVersion: 1;
+            tasks: components["schemas"]["DramaCompletionTask"][];
+        };
+        DramaCompletionAdoption: {
+            /** Format: uuid */
+            commandId: string;
+            /** @enum {string} */
+            kind: "script" | "shots";
+            /** @enum {string} */
+            state: "applied" | "pending";
+        };
+        DramaCompletionArtifact: {
+            adoptions: components["schemas"]["DramaCompletionAdoption"][];
+            /** Format: uuid */
+            artifactId: string;
+            consumers: components["schemas"]["DramaCompletionConsumer"][];
+            contractPassed: boolean;
+            disposition: string;
+            reviews: components["schemas"]["DramaCompletionReview"][];
+        };
+        DramaCompletionConsumer: {
+            generation: number;
+            /** @enum {string} */
+            kind: "context_accepted" | "read";
+            receiptId: string;
+            /** Format: uuid */
+            taskId: string;
+        };
+        DramaCompletionReview: {
+            /** Format: uuid */
+            artifactId: string;
+            closedFindingIds: string[];
+            contractPassed: boolean;
+            generation: number;
+            openFindingIds: string[];
+            /** Format: uuid */
+            runId: string;
+            runState: string | null;
+            /** Format: uuid */
+            taskId: string;
+            taskType: string;
+        };
+        DramaCompletionTask: {
+            artifacts: components["schemas"]["DramaCompletionArtifact"][];
+            gaps: ("run_not_recorded" | "run_not_succeeded" | "artifact_not_recorded" | "artifact_contract_not_passed" | "independent_review_not_recorded" | "review_has_open_findings" | "review_run_not_succeeded" | "review_contract_not_passed" | "review_eligibility_not_checked" | "adoption_not_recorded" | "downstream_read_not_recorded")[];
+            generation: number;
+            /** Format: uuid */
+            runId: string;
+            runState: string | null;
+            /** Format: uuid */
+            taskId: string;
+            taskState: string;
+            taskType: string;
         };
         DramaKnowledgeAttemptUsage: {
             attemptStatus: string;
@@ -108613,6 +109055,115 @@ export interface components {
                                     }[] | null;
                                     /** Format: int64 */
                                     schemaVersion: number;
+                                    storyState?: {
+                                        facts: {
+                                            claim: string;
+                                            evidence: {
+                                                /** Format: int64 */
+                                                blockContentRevision: number;
+                                                blockId: string;
+                                                blockSha256?: string;
+                                                /** Format: int64 */
+                                                end: number;
+                                                offsetUnit: string;
+                                                quote: string;
+                                                /** Format: int64 */
+                                                scriptRevision: number;
+                                                sha256: string;
+                                                sourceBranchId?: string;
+                                                sourceScriptId?: string;
+                                                /** Format: int64 */
+                                                start: number;
+                                            }[] | null;
+                                            id: string;
+                                        }[] | null;
+                                        knowledge: {
+                                            acquiredAt: {
+                                                /** Format: int64 */
+                                                blockContentRevision: number;
+                                                blockId: string;
+                                                blockSha256?: string;
+                                                /** Format: int64 */
+                                                end: number;
+                                                offsetUnit: string;
+                                                quote: string;
+                                                /** Format: int64 */
+                                                scriptRevision: number;
+                                                sha256: string;
+                                                sourceBranchId?: string;
+                                                sourceScriptId?: string;
+                                                /** Format: int64 */
+                                                start: number;
+                                            };
+                                            acquiredOrder?: number | null;
+                                            factId: string;
+                                            id: string;
+                                            state: string;
+                                            subjectId?: string;
+                                            subjectKind: string;
+                                            useOrders?: number[] | null;
+                                            uses: {
+                                                /** Format: int64 */
+                                                blockContentRevision: number;
+                                                blockId: string;
+                                                blockSha256?: string;
+                                                /** Format: int64 */
+                                                end: number;
+                                                offsetUnit: string;
+                                                quote: string;
+                                                /** Format: int64 */
+                                                scriptRevision: number;
+                                                sha256: string;
+                                                sourceBranchId?: string;
+                                                sourceScriptId?: string;
+                                                /** Format: int64 */
+                                                start: number;
+                                            }[] | null;
+                                        }[] | null;
+                                        obligations: {
+                                            disposition: string;
+                                            id: string;
+                                            payoff: {
+                                                /** Format: int64 */
+                                                blockContentRevision: number;
+                                                blockId: string;
+                                                blockSha256?: string;
+                                                /** Format: int64 */
+                                                end: number;
+                                                offsetUnit: string;
+                                                quote: string;
+                                                /** Format: int64 */
+                                                scriptRevision: number;
+                                                sha256: string;
+                                                sourceBranchId?: string;
+                                                sourceScriptId?: string;
+                                                /** Format: int64 */
+                                                start: number;
+                                            }[] | null;
+                                            payoffPlan: string;
+                                            promise: string;
+                                            reason: string;
+                                            setup: {
+                                                /** Format: int64 */
+                                                blockContentRevision: number;
+                                                blockId: string;
+                                                blockSha256?: string;
+                                                /** Format: int64 */
+                                                end: number;
+                                                offsetUnit: string;
+                                                quote: string;
+                                                /** Format: int64 */
+                                                scriptRevision: number;
+                                                sha256: string;
+                                                sourceBranchId?: string;
+                                                sourceScriptId?: string;
+                                                /** Format: int64 */
+                                                start: number;
+                                            }[] | null;
+                                        }[] | null;
+                                        /** Format: int64 */
+                                        schemaVersion: number;
+                                    } | null;
                                     subjectReferences?: {
                                         entityId: string;
                                         id: string;
@@ -109038,6 +109589,115 @@ export interface components {
                                     }[] | null;
                                     /** Format: int64 */
                                     schemaVersion: number;
+                                    storyState?: {
+                                        facts: {
+                                            claim: string;
+                                            evidence: {
+                                                /** Format: int64 */
+                                                blockContentRevision: number;
+                                                blockId: string;
+                                                blockSha256?: string;
+                                                /** Format: int64 */
+                                                end: number;
+                                                offsetUnit: string;
+                                                quote: string;
+                                                /** Format: int64 */
+                                                scriptRevision: number;
+                                                sha256: string;
+                                                sourceBranchId?: string;
+                                                sourceScriptId?: string;
+                                                /** Format: int64 */
+                                                start: number;
+                                            }[] | null;
+                                            id: string;
+                                        }[] | null;
+                                        knowledge: {
+                                            acquiredAt: {
+                                                /** Format: int64 */
+                                                blockContentRevision: number;
+                                                blockId: string;
+                                                blockSha256?: string;
+                                                /** Format: int64 */
+                                                end: number;
+                                                offsetUnit: string;
+                                                quote: string;
+                                                /** Format: int64 */
+                                                scriptRevision: number;
+                                                sha256: string;
+                                                sourceBranchId?: string;
+                                                sourceScriptId?: string;
+                                                /** Format: int64 */
+                                                start: number;
+                                            };
+                                            acquiredOrder?: number | null;
+                                            factId: string;
+                                            id: string;
+                                            state: string;
+                                            subjectId?: string;
+                                            subjectKind: string;
+                                            useOrders?: number[] | null;
+                                            uses: {
+                                                /** Format: int64 */
+                                                blockContentRevision: number;
+                                                blockId: string;
+                                                blockSha256?: string;
+                                                /** Format: int64 */
+                                                end: number;
+                                                offsetUnit: string;
+                                                quote: string;
+                                                /** Format: int64 */
+                                                scriptRevision: number;
+                                                sha256: string;
+                                                sourceBranchId?: string;
+                                                sourceScriptId?: string;
+                                                /** Format: int64 */
+                                                start: number;
+                                            }[] | null;
+                                        }[] | null;
+                                        obligations: {
+                                            disposition: string;
+                                            id: string;
+                                            payoff: {
+                                                /** Format: int64 */
+                                                blockContentRevision: number;
+                                                blockId: string;
+                                                blockSha256?: string;
+                                                /** Format: int64 */
+                                                end: number;
+                                                offsetUnit: string;
+                                                quote: string;
+                                                /** Format: int64 */
+                                                scriptRevision: number;
+                                                sha256: string;
+                                                sourceBranchId?: string;
+                                                sourceScriptId?: string;
+                                                /** Format: int64 */
+                                                start: number;
+                                            }[] | null;
+                                            payoffPlan: string;
+                                            promise: string;
+                                            reason: string;
+                                            setup: {
+                                                /** Format: int64 */
+                                                blockContentRevision: number;
+                                                blockId: string;
+                                                blockSha256?: string;
+                                                /** Format: int64 */
+                                                end: number;
+                                                offsetUnit: string;
+                                                quote: string;
+                                                /** Format: int64 */
+                                                scriptRevision: number;
+                                                sha256: string;
+                                                sourceBranchId?: string;
+                                                sourceScriptId?: string;
+                                                /** Format: int64 */
+                                                start: number;
+                                            }[] | null;
+                                        }[] | null;
+                                        /** Format: int64 */
+                                        schemaVersion: number;
+                                    } | null;
                                     subjectReferences?: {
                                         entityId: string;
                                         id: string;
@@ -109226,6 +109886,115 @@ export interface components {
                                     }[] | null;
                                     /** Format: int64 */
                                     schemaVersion: number;
+                                    storyState?: {
+                                        facts: {
+                                            claim: string;
+                                            evidence: {
+                                                /** Format: int64 */
+                                                blockContentRevision: number;
+                                                blockId: string;
+                                                blockSha256?: string;
+                                                /** Format: int64 */
+                                                end: number;
+                                                offsetUnit: string;
+                                                quote: string;
+                                                /** Format: int64 */
+                                                scriptRevision: number;
+                                                sha256: string;
+                                                sourceBranchId?: string;
+                                                sourceScriptId?: string;
+                                                /** Format: int64 */
+                                                start: number;
+                                            }[] | null;
+                                            id: string;
+                                        }[] | null;
+                                        knowledge: {
+                                            acquiredAt: {
+                                                /** Format: int64 */
+                                                blockContentRevision: number;
+                                                blockId: string;
+                                                blockSha256?: string;
+                                                /** Format: int64 */
+                                                end: number;
+                                                offsetUnit: string;
+                                                quote: string;
+                                                /** Format: int64 */
+                                                scriptRevision: number;
+                                                sha256: string;
+                                                sourceBranchId?: string;
+                                                sourceScriptId?: string;
+                                                /** Format: int64 */
+                                                start: number;
+                                            };
+                                            acquiredOrder?: number | null;
+                                            factId: string;
+                                            id: string;
+                                            state: string;
+                                            subjectId?: string;
+                                            subjectKind: string;
+                                            useOrders?: number[] | null;
+                                            uses: {
+                                                /** Format: int64 */
+                                                blockContentRevision: number;
+                                                blockId: string;
+                                                blockSha256?: string;
+                                                /** Format: int64 */
+                                                end: number;
+                                                offsetUnit: string;
+                                                quote: string;
+                                                /** Format: int64 */
+                                                scriptRevision: number;
+                                                sha256: string;
+                                                sourceBranchId?: string;
+                                                sourceScriptId?: string;
+                                                /** Format: int64 */
+                                                start: number;
+                                            }[] | null;
+                                        }[] | null;
+                                        obligations: {
+                                            disposition: string;
+                                            id: string;
+                                            payoff: {
+                                                /** Format: int64 */
+                                                blockContentRevision: number;
+                                                blockId: string;
+                                                blockSha256?: string;
+                                                /** Format: int64 */
+                                                end: number;
+                                                offsetUnit: string;
+                                                quote: string;
+                                                /** Format: int64 */
+                                                scriptRevision: number;
+                                                sha256: string;
+                                                sourceBranchId?: string;
+                                                sourceScriptId?: string;
+                                                /** Format: int64 */
+                                                start: number;
+                                            }[] | null;
+                                            payoffPlan: string;
+                                            promise: string;
+                                            reason: string;
+                                            setup: {
+                                                /** Format: int64 */
+                                                blockContentRevision: number;
+                                                blockId: string;
+                                                blockSha256?: string;
+                                                /** Format: int64 */
+                                                end: number;
+                                                offsetUnit: string;
+                                                quote: string;
+                                                /** Format: int64 */
+                                                scriptRevision: number;
+                                                sha256: string;
+                                                sourceBranchId?: string;
+                                                sourceScriptId?: string;
+                                                /** Format: int64 */
+                                                start: number;
+                                            }[] | null;
+                                        }[] | null;
+                                        /** Format: int64 */
+                                        schemaVersion: number;
+                                    } | null;
                                     subjectReferences?: {
                                         entityId: string;
                                         id: string;
@@ -114616,6 +115385,116 @@ export interface components {
                 }[];
                 /** Format: int64 */
                 schemaVersion: number;
+                storyState?: {
+                    facts: {
+                        claim: string;
+                        evidence: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                        id: string;
+                    }[];
+                    knowledge: {
+                        acquiredAt: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        };
+                        /** Format: int64 */
+                        acquiredOrder?: number;
+                        factId: string;
+                        id: string;
+                        state: string;
+                        subjectId?: string;
+                        subjectKind: string;
+                        useOrders?: number[];
+                        uses: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                    }[];
+                    obligations: {
+                        disposition: string;
+                        id: string;
+                        payoff: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                        payoffPlan: string;
+                        promise: string;
+                        reason: string;
+                        setup: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                    }[];
+                    /** Format: int64 */
+                    schemaVersion: number;
+                };
                 subjectReferences?: {
                     entityId: string;
                     id: string;
@@ -122385,6 +123264,115 @@ export interface components {
                                 }[];
                                 /** Format: int64 */
                                 schemaVersion: number;
+                                storyState?: {
+                                    facts: {
+                                        claim: string;
+                                        evidence: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                        id: string;
+                                    }[];
+                                    knowledge: {
+                                        acquiredAt: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        };
+                                        acquiredOrder?: number | null;
+                                        factId: string;
+                                        id: string;
+                                        state: string;
+                                        subjectId?: string;
+                                        subjectKind: string;
+                                        useOrders?: number[];
+                                        uses: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                    }[];
+                                    obligations: {
+                                        disposition: string;
+                                        id: string;
+                                        payoff: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                        payoffPlan: string;
+                                        promise: string;
+                                        reason: string;
+                                        setup: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                    }[];
+                                    /** Format: int64 */
+                                    schemaVersion: number;
+                                } | null;
                                 subjectReferences?: {
                                     entityId: string;
                                     id: string;
@@ -122810,6 +123798,115 @@ export interface components {
                                 }[];
                                 /** Format: int64 */
                                 schemaVersion: number;
+                                storyState?: {
+                                    facts: {
+                                        claim: string;
+                                        evidence: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                        id: string;
+                                    }[];
+                                    knowledge: {
+                                        acquiredAt: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        };
+                                        acquiredOrder?: number | null;
+                                        factId: string;
+                                        id: string;
+                                        state: string;
+                                        subjectId?: string;
+                                        subjectKind: string;
+                                        useOrders?: number[];
+                                        uses: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                    }[];
+                                    obligations: {
+                                        disposition: string;
+                                        id: string;
+                                        payoff: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                        payoffPlan: string;
+                                        promise: string;
+                                        reason: string;
+                                        setup: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                    }[];
+                                    /** Format: int64 */
+                                    schemaVersion: number;
+                                } | null;
                                 subjectReferences?: {
                                     entityId: string;
                                     id: string;
@@ -122998,6 +124095,115 @@ export interface components {
                                 }[];
                                 /** Format: int64 */
                                 schemaVersion: number;
+                                storyState?: {
+                                    facts: {
+                                        claim: string;
+                                        evidence: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                        id: string;
+                                    }[];
+                                    knowledge: {
+                                        acquiredAt: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        };
+                                        acquiredOrder?: number | null;
+                                        factId: string;
+                                        id: string;
+                                        state: string;
+                                        subjectId?: string;
+                                        subjectKind: string;
+                                        useOrders?: number[];
+                                        uses: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                    }[];
+                                    obligations: {
+                                        disposition: string;
+                                        id: string;
+                                        payoff: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                        payoffPlan: string;
+                                        promise: string;
+                                        reason: string;
+                                        setup: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                    }[];
+                                    /** Format: int64 */
+                                    schemaVersion: number;
+                                } | null;
                                 subjectReferences?: {
                                     entityId: string;
                                     id: string;
@@ -128488,6 +129694,115 @@ export interface components {
                                 }[];
                                 /** Format: int64 */
                                 schemaVersion: number;
+                                storyState?: {
+                                    facts: {
+                                        claim: string;
+                                        evidence: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                        id: string;
+                                    }[];
+                                    knowledge: {
+                                        acquiredAt: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        };
+                                        acquiredOrder?: number | null;
+                                        factId: string;
+                                        id: string;
+                                        state: string;
+                                        subjectId?: string;
+                                        subjectKind: string;
+                                        useOrders?: number[];
+                                        uses: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                    }[];
+                                    obligations: {
+                                        disposition: string;
+                                        id: string;
+                                        payoff: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                        payoffPlan: string;
+                                        promise: string;
+                                        reason: string;
+                                        setup: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                    }[];
+                                    /** Format: int64 */
+                                    schemaVersion: number;
+                                } | null;
                                 subjectReferences?: {
                                     entityId: string;
                                     id: string;
@@ -128913,6 +130228,115 @@ export interface components {
                                 }[];
                                 /** Format: int64 */
                                 schemaVersion: number;
+                                storyState?: {
+                                    facts: {
+                                        claim: string;
+                                        evidence: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                        id: string;
+                                    }[];
+                                    knowledge: {
+                                        acquiredAt: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        };
+                                        acquiredOrder?: number | null;
+                                        factId: string;
+                                        id: string;
+                                        state: string;
+                                        subjectId?: string;
+                                        subjectKind: string;
+                                        useOrders?: number[];
+                                        uses: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                    }[];
+                                    obligations: {
+                                        disposition: string;
+                                        id: string;
+                                        payoff: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                        payoffPlan: string;
+                                        promise: string;
+                                        reason: string;
+                                        setup: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                    }[];
+                                    /** Format: int64 */
+                                    schemaVersion: number;
+                                } | null;
                                 subjectReferences?: {
                                     entityId: string;
                                     id: string;
@@ -129101,6 +130525,115 @@ export interface components {
                                 }[];
                                 /** Format: int64 */
                                 schemaVersion: number;
+                                storyState?: {
+                                    facts: {
+                                        claim: string;
+                                        evidence: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                        id: string;
+                                    }[];
+                                    knowledge: {
+                                        acquiredAt: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        };
+                                        acquiredOrder?: number | null;
+                                        factId: string;
+                                        id: string;
+                                        state: string;
+                                        subjectId?: string;
+                                        subjectKind: string;
+                                        useOrders?: number[];
+                                        uses: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                    }[];
+                                    obligations: {
+                                        disposition: string;
+                                        id: string;
+                                        payoff: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                        payoffPlan: string;
+                                        promise: string;
+                                        reason: string;
+                                        setup: {
+                                            /** Format: int64 */
+                                            blockContentRevision: number;
+                                            blockId: string;
+                                            blockSha256?: string;
+                                            /** Format: int64 */
+                                            end: number;
+                                            offsetUnit: string;
+                                            quote: string;
+                                            /** Format: int64 */
+                                            scriptRevision: number;
+                                            sha256: string;
+                                            sourceBranchId?: string;
+                                            sourceScriptId?: string;
+                                            /** Format: int64 */
+                                            start: number;
+                                        }[];
+                                    }[];
+                                    /** Format: int64 */
+                                    schemaVersion: number;
+                                } | null;
                                 subjectReferences?: {
                                     entityId: string;
                                     id: string;
@@ -133807,6 +135340,7 @@ export interface components {
             scenes: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_ScriptScene"][] | null;
             /** Format: int64 */
             schemaVersion: number;
+            storyState?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StoryState"] | null;
             subjectReferences?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_ScriptSubjectReferenceV1"][] | null;
         };
         RuntimeWorkflowSource_orafo_internal_domain_ScriptLink: {
@@ -134031,6 +135565,22 @@ export interface components {
             text: string;
             voiceVersionId: string;
         };
+        RuntimeWorkflowSource_orafo_internal_domain_StoryFact: {
+            claim: string;
+            evidence: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_ScriptAnchor"][] | null;
+            id: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_domain_StoryKnowledge: {
+            acquiredAt: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_ScriptAnchor"];
+            acquiredOrder?: number | null;
+            factId: string;
+            id: string;
+            state: string;
+            subjectId?: string;
+            subjectKind: string;
+            useOrders?: number[] | null;
+            uses: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_ScriptAnchor"][] | null;
+        };
         RuntimeWorkflowSource_orafo_internal_domain_StoryMethodActionIdentityV1: {
             branchId: string;
             /** Format: int64 */
@@ -134112,6 +135662,15 @@ export interface components {
             requiresReview: boolean;
             title: string;
         };
+        RuntimeWorkflowSource_orafo_internal_domain_StoryObligation: {
+            disposition: string;
+            id: string;
+            payoff: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_ScriptAnchor"][] | null;
+            payoffPlan: string;
+            promise: string;
+            reason: string;
+            setup: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_ScriptAnchor"][] | null;
+        };
         RuntimeWorkflowSource_orafo_internal_domain_StoryOutlineBudget: {
             /** Format: int64 */
             maxAudio: number;
@@ -134156,6 +135715,29 @@ export interface components {
             images: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StoryReferenceImageV1"][] | null;
             /** Format: int64 */
             schemaVersion: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_domain_StoryState: {
+            facts: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StoryFact"][] | null;
+            knowledge: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StoryKnowledge"][] | null;
+            obligations: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StoryObligation"][] | null;
+            /** Format: int64 */
+            schemaVersion: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_domain_StoryStateIssue: {
+            blockId?: string;
+            code: string;
+            message: string;
+            recordId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_domain_StoryStateProjection: {
+            facts: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StoryStateRecordStatus"][] | null;
+            issues: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StoryStateIssue"][] | null;
+            knowledge: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StoryStateRecordStatus"][] | null;
+            obligations: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StoryStateRecordStatus"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_domain_StoryStateRecordStatus: {
+            id: string;
+            state: string;
         };
         RuntimeWorkflowSource_orafo_internal_domain_TextRevisionIdentity: {
             actorId: string;
@@ -134302,6 +135884,22 @@ export interface components {
             count: number;
             id: string;
             name: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_gateway_ChannelKeySlot: {
+            billingMode?: string;
+            channel: string;
+            configured: boolean;
+            envVar: string;
+            id: string;
+            label: string;
+            mask?: string;
+            prefixHint: string;
+            side: string;
+            vendor: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_gateway_ChannelKeyUpdate: {
+            envVar: string;
+            value: string;
         };
         RuntimeWorkflowSource_orafo_internal_gateway_Error: {
             certainty: string;
@@ -136964,6 +138562,7 @@ export interface components {
             scriptRefId: string;
             /** Format: int64 */
             scriptRevision: number;
+            storyStateContext?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_dramaStoryContext"] | null;
         };
         RuntimeWorkflowSource_orafo_internal_harness_dramaReadCoverage: {
             complete: boolean;
@@ -136977,6 +138576,13 @@ export interface components {
             sceneId: string;
             speakerId: string | null;
             text: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_dramaStoryContext: {
+            checks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StoryStateProjection"];
+            interpretation: string;
+            /** Format: int64 */
+            schemaVersion: number;
+            stateJson: string;
         };
         RuntimeWorkflowSource_orafo_internal_harness_filmReviewedImageV1: {
             assetId: string;
@@ -137005,6 +138611,12 @@ export interface components {
         RuntimeWorkflowSource_orafo_internal_httpapi_ModelManagementView: {
             desk: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_ModelDesk"];
             missingMetadata: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_ModelMetadata"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_httpapi_channelKeysPutBody: {
+            updates: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_ChannelKeyUpdate"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_httpapi_channelKeysView: {
+            slots: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_ChannelKeySlot"][] | null;
         };
         RuntimeWorkflowSource_orafo_internal_pricelist_Quote: {
             /** Format: int64 */
@@ -137152,6 +138764,115 @@ export interface components {
             }[];
             /** Format: int64 */
             schemaVersion: number;
+            storyState?: {
+                facts: {
+                    claim: string;
+                    evidence: {
+                        /** Format: int64 */
+                        blockContentRevision: number;
+                        blockId: string;
+                        blockSha256?: string;
+                        /** Format: int64 */
+                        end: number;
+                        offsetUnit: string;
+                        quote: string;
+                        /** Format: int64 */
+                        scriptRevision: number;
+                        sha256: string;
+                        sourceBranchId?: string;
+                        sourceScriptId?: string;
+                        /** Format: int64 */
+                        start: number;
+                    }[];
+                    id: string;
+                }[];
+                knowledge: {
+                    acquiredAt: {
+                        /** Format: int64 */
+                        blockContentRevision: number;
+                        blockId: string;
+                        blockSha256?: string;
+                        /** Format: int64 */
+                        end: number;
+                        offsetUnit: string;
+                        quote: string;
+                        /** Format: int64 */
+                        scriptRevision: number;
+                        sha256: string;
+                        sourceBranchId?: string;
+                        sourceScriptId?: string;
+                        /** Format: int64 */
+                        start: number;
+                    };
+                    acquiredOrder?: number | null;
+                    factId: string;
+                    id: string;
+                    state: string;
+                    subjectId?: string;
+                    subjectKind: string;
+                    useOrders?: number[];
+                    uses: {
+                        /** Format: int64 */
+                        blockContentRevision: number;
+                        blockId: string;
+                        blockSha256?: string;
+                        /** Format: int64 */
+                        end: number;
+                        offsetUnit: string;
+                        quote: string;
+                        /** Format: int64 */
+                        scriptRevision: number;
+                        sha256: string;
+                        sourceBranchId?: string;
+                        sourceScriptId?: string;
+                        /** Format: int64 */
+                        start: number;
+                    }[];
+                }[];
+                obligations: {
+                    disposition: string;
+                    id: string;
+                    payoff: {
+                        /** Format: int64 */
+                        blockContentRevision: number;
+                        blockId: string;
+                        blockSha256?: string;
+                        /** Format: int64 */
+                        end: number;
+                        offsetUnit: string;
+                        quote: string;
+                        /** Format: int64 */
+                        scriptRevision: number;
+                        sha256: string;
+                        sourceBranchId?: string;
+                        sourceScriptId?: string;
+                        /** Format: int64 */
+                        start: number;
+                    }[];
+                    payoffPlan: string;
+                    promise: string;
+                    reason: string;
+                    setup: {
+                        /** Format: int64 */
+                        blockContentRevision: number;
+                        blockId: string;
+                        blockSha256?: string;
+                        /** Format: int64 */
+                        end: number;
+                        offsetUnit: string;
+                        quote: string;
+                        /** Format: int64 */
+                        scriptRevision: number;
+                        sha256: string;
+                        sourceBranchId?: string;
+                        sourceScriptId?: string;
+                        /** Format: int64 */
+                        start: number;
+                    }[];
+                }[];
+                /** Format: int64 */
+                schemaVersion: number;
+            } | null;
             subjectReferences?: {
                 entityId: string;
                 id: string;
@@ -137282,6 +139003,115 @@ export interface components {
                 }[];
                 /** Format: int64 */
                 schemaVersion: number;
+                storyState?: {
+                    facts: {
+                        claim: string;
+                        evidence: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                        id: string;
+                    }[];
+                    knowledge: {
+                        acquiredAt: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        };
+                        acquiredOrder?: number | null;
+                        factId: string;
+                        id: string;
+                        state: string;
+                        subjectId?: string;
+                        subjectKind: string;
+                        useOrders?: number[];
+                        uses: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                    }[];
+                    obligations: {
+                        disposition: string;
+                        id: string;
+                        payoff: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                        payoffPlan: string;
+                        promise: string;
+                        reason: string;
+                        setup: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                    }[];
+                    /** Format: int64 */
+                    schemaVersion: number;
+                } | null;
                 subjectReferences?: {
                     entityId: string;
                     id: string;
@@ -145303,6 +147133,115 @@ export interface components {
                 }[] | null;
                 /** Format: int64 */
                 schemaVersion: number;
+                storyState?: {
+                    facts: {
+                        claim: string;
+                        evidence: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[] | null;
+                        id: string;
+                    }[] | null;
+                    knowledge: {
+                        acquiredAt: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        };
+                        acquiredOrder?: number | null;
+                        factId: string;
+                        id: string;
+                        state: string;
+                        subjectId?: string;
+                        subjectKind: string;
+                        useOrders?: number[] | null;
+                        uses: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[] | null;
+                    }[] | null;
+                    obligations: {
+                        disposition: string;
+                        id: string;
+                        payoff: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[] | null;
+                        payoffPlan: string;
+                        promise: string;
+                        reason: string;
+                        setup: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[] | null;
+                    }[] | null;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                } | null;
                 subjectReferences?: {
                     entityId: string;
                     id: string;
@@ -146140,6 +148079,115 @@ export interface components {
                 }[];
                 /** Format: int64 */
                 schemaVersion: number;
+                storyState?: {
+                    facts: {
+                        claim: string;
+                        evidence: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                        id: string;
+                    }[];
+                    knowledge: {
+                        acquiredAt: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        };
+                        acquiredOrder?: number | null;
+                        factId: string;
+                        id: string;
+                        state: string;
+                        subjectId?: string;
+                        subjectKind: string;
+                        useOrders?: number[];
+                        uses: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                    }[];
+                    obligations: {
+                        disposition: string;
+                        id: string;
+                        payoff: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                        payoffPlan: string;
+                        promise: string;
+                        reason: string;
+                        setup: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                    }[];
+                    /** Format: int64 */
+                    schemaVersion: number;
+                } | null;
                 subjectReferences?: {
                     entityId: string;
                     id: string;
@@ -146425,6 +148473,272 @@ export interface components {
             images: components["schemas"]["StoryReferenceImageV1"][];
             /** @constant */
             schemaVersion: 1;
+        };
+        StoryStateContext: {
+            branchId: string;
+            characters: {
+                [key: string]: unknown;
+            }[];
+            document: {
+                blocks: {
+                    /** Format: int64 */
+                    contentRevision: number;
+                    cueBlockId?: string;
+                    id: string;
+                    kind: string;
+                    lineage?: string[];
+                    sceneId?: string;
+                    speakerEntityId?: string;
+                    text: string;
+                }[];
+                confirmations: {
+                    actorId: string;
+                    adoptedTakeId: string;
+                    anchor: {
+                        /** Format: int64 */
+                        blockContentRevision: number;
+                        blockId: string;
+                        blockSha256?: string;
+                        /** Format: int64 */
+                        end: number;
+                        offsetUnit: string;
+                        quote: string;
+                        /** Format: int64 */
+                        scriptRevision: number;
+                        sha256: string;
+                        sourceBranchId?: string;
+                        sourceScriptId?: string;
+                        /** Format: int64 */
+                        start: number;
+                    };
+                    assetId: string;
+                    id: string;
+                    linkId: string;
+                    /** Format: int64 */
+                    linkRevision: number;
+                    needsReview?: boolean;
+                    reason: string;
+                    requirementId: string;
+                    /** Format: int64 */
+                    requirementRevision: number;
+                    sha256: string;
+                    takeId: string;
+                }[];
+                links: {
+                    deleted?: boolean;
+                    id: string;
+                    requirementId: string;
+                    /** Format: int64 */
+                    revision: number;
+                    takeId?: string;
+                    targetEntityId: string;
+                    targetTitle: string;
+                }[];
+                proposals: {
+                    anchor: {
+                        /** Format: int64 */
+                        blockContentRevision: number;
+                        blockId: string;
+                        blockSha256?: string;
+                        /** Format: int64 */
+                        end: number;
+                        offsetUnit: string;
+                        quote: string;
+                        /** Format: int64 */
+                        scriptRevision: number;
+                        sha256: string;
+                        sourceBranchId?: string;
+                        sourceScriptId?: string;
+                        /** Format: int64 */
+                        start: number;
+                    };
+                    appliedCommandId?: string;
+                    description: string;
+                    durationSeconds: number;
+                    id: string;
+                    linkId: string;
+                    requirementId: string;
+                    /** Format: int64 */
+                    requirementRevision: number;
+                    state: string;
+                    targetEntityId: string;
+                    title: string;
+                }[];
+                requirements: {
+                    anchor: {
+                        /** Format: int64 */
+                        blockContentRevision: number;
+                        blockId: string;
+                        blockSha256?: string;
+                        /** Format: int64 */
+                        end: number;
+                        offsetUnit: string;
+                        quote: string;
+                        /** Format: int64 */
+                        scriptRevision: number;
+                        sha256: string;
+                        sourceBranchId?: string;
+                        sourceScriptId?: string;
+                        /** Format: int64 */
+                        start: number;
+                    };
+                    disposition: string;
+                    id: string;
+                    reason?: string;
+                    /** Format: int64 */
+                    revision: number;
+                    text: string;
+                }[];
+                retiredBlockIds?: string[];
+                scenes: {
+                    headingBlockId: string;
+                    id: string;
+                    locationEntityId?: string;
+                    number: string;
+                }[];
+                /** Format: int64 */
+                schemaVersion: number;
+                storyState?: {
+                    facts: {
+                        claim: string;
+                        evidence: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                        id: string;
+                    }[];
+                    knowledge: {
+                        acquiredAt: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        };
+                        acquiredOrder?: number | null;
+                        factId: string;
+                        id: string;
+                        state: string;
+                        subjectId?: string;
+                        subjectKind: string;
+                        useOrders?: number[];
+                        uses: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                    }[];
+                    obligations: {
+                        disposition: string;
+                        id: string;
+                        payoff: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                        payoffPlan: string;
+                        promise: string;
+                        reason: string;
+                        setup: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                    }[];
+                    /** Format: int64 */
+                    schemaVersion: number;
+                } | null;
+                subjectReferences?: {
+                    entityId: string;
+                    id: string;
+                    kind: string;
+                    requirementIds: string[];
+                }[];
+            };
+            entityId: string;
+            projectId: string;
+            projection: {
+                facts: {
+                    id: string;
+                    state: string;
+                }[];
+                issues: {
+                    blockId?: string;
+                    code: string;
+                    message: string;
+                    recordId: string;
+                }[];
+                knowledge: {
+                    id: string;
+                    state: string;
+                }[];
+                obligations: {
+                    id: string;
+                    state: string;
+                }[];
+            };
+            /** Format: int64 */
+            revision: number;
+            scriptId: string;
         };
         SupplementalJSONValue: null | boolean | number | string | components["schemas"]["SupplementalJSONValue"][] | {
             [key: string]: components["schemas"]["SupplementalJSONValue"];

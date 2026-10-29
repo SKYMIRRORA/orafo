@@ -21,6 +21,7 @@ import type { CreativeMode, ScriptTask } from '@/lib/orafo/script-assistant';
 import { creationLabel } from '@/lib/orafo/creation-brief';
 import { skills, type ConversationEntry, type Project } from '@/lib/studio';
 import './script-editor.css';
+import { StoryStateLauncher } from './story-state';
 
 const DOCUMENT_LIMIT = 24000;
 const SECTIONS = [
@@ -39,6 +40,7 @@ const MODES: { key: CreativeMode; label: string; description: string; Icon: type
 ];
 
 type ScriptEditorProps = {
+	storyStateScope?: {branchId:string;beforeSave:()=>Promise<unknown>};
  draftScope?: readonly string[];
  open: boolean;
  project: Project;
@@ -346,7 +348,7 @@ export function ScriptEditor(props: ScriptEditorProps) {
      <button type="button" aria-label="斜体" title="倾斜所选文字" disabled={!editing} onMouseDown={event => event.preventDefault()} onClick={() => format('italic')}><Italic size={16} /></button>
      <button type="button" aria-label="项目列表" title="切换所选段落为列表" disabled={!editing} onMouseDown={event => event.preventDefault()} onClick={() => format('list')}><List size={17} /></button>
     </div>
-    <div className="script-editor-toolbar-end"><FunctionHelp topic="script" compact onOpen={props.onHelp} />{props.onDramaRework && <button type="button" className="script-preparation-trigger" onClick={props.onDramaRework}>文字返工</button>}{props.onEmotion && <button type="button" className="script-preparation-trigger" onClick={props.onEmotion} disabled={props.emotionOpening}>{props.emotionOpening ? '正在保存…' : '创作意图'}</button>}{props.onNovel && <button type="button" className="script-preparation-trigger" onClick={props.onNovel}><BookOpen size={14} />小说改编</button>}{props.onPreparation && <button type="button" className="script-preparation-trigger" onClick={props.onPreparation}><Clapperboard size={14} />制作准备</button>}<button type="button" className={`script-edit-toggle${editing ? ' is-active' : ''}`} aria-pressed={editing} onClick={() => { setEditing(value => !value); if (!editing) requestAnimationFrame(() => editor.current?.focus()); }}><Pencil size={14} />{editing ? '阅读文稿' : '编辑文稿'}</button><button type="button" className="script-editor-back" onClick={props.onClose}><ArrowLeft size={15} />返回画布</button></div>
+    <div className="script-editor-toolbar-end">{props.storyStateScope && props.draftScope && <StoryStateLauncher projectId={project.id} entityId={project.script.id} branchId={props.storyStateScope.branchId} beforeSave={props.storyStateScope.beforeSave} draftScope={props.draftScope} />}<FunctionHelp topic="script" compact onOpen={props.onHelp} />{props.onDramaRework && <button type="button" className="script-preparation-trigger" onClick={props.onDramaRework}>文字返工</button>}{props.onEmotion && <button type="button" className="script-preparation-trigger" onClick={props.onEmotion} disabled={props.emotionOpening}>{props.emotionOpening ? '正在保存…' : '创作意图'}</button>}{props.onNovel && <button type="button" className="script-preparation-trigger" onClick={props.onNovel}><BookOpen size={14} />小说改编</button>}{props.onPreparation && <button type="button" className="script-preparation-trigger" onClick={props.onPreparation}><Clapperboard size={14} />制作准备</button>}<button type="button" className={`script-edit-toggle${editing ? ' is-active' : ''}`} aria-pressed={editing} onClick={() => { setEditing(value => !value); if (!editing) requestAnimationFrame(() => editor.current?.focus()); }}><Pencil size={14} />{editing ? '阅读文稿' : '编辑文稿'}</button><button type="button" className="script-editor-back" onClick={props.onClose}><ArrowLeft size={15} />返回画布</button></div>
    </header>
    {title !== project.script.title && titleBaseline !== project.script.title && <p role="alert">标题已有新版，本机填写仍保留。当前标题：{project.script.title}。<button type="button" onClick={() => { setTitle(project.script.title); setTitleBaseline(project.script.title); }}>使用当前标题</button></p>}
    {props.draftScope && <EditorDraftStatus snapshot={localDraft.snapshot} onRestore={id => { localDraft.client.restore(id); const value = localDraft.client.getSnapshot().value; if (!value) return; const next = restoreScriptEditorDraft(value, project.script.title); setTitle(next.title); setTitleBaseline(next.baselineTitle); setEditing(next.editing); setZoom(next.zoom); setChatCollapsed(next.chatCollapsed); }} />}

@@ -1,0 +1,9 @@
+.drama-completion { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 16px; overflow-wrap: anywhere; }
+.drama-completion > summary { cursor: pointer; min-height: 44px; display: list-item; align-content: center; }
+.drama-completion button { min-height: 44px; }
+.drama-completion-evidence article { margin-top: 24px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; }
+.drama-completion-evidence h4 { margin: 0 0 12px; font-size: 16px; line-height: 24px; font-weight: 500; text-wrap: balance; }
+.drama-completion-evidence p { margin: 8px 0; line-height: 24px; text-wrap: pretty; }
+.drama-completion-evidence details { margin: 8px 0; font-size: 14px; line-height: 20px; }
+.drama-completion-evidence summary { min-height: 44px; align-content: center; cursor: pointer; }
+.drama-completion-evidence section { margin: 24px 0; }

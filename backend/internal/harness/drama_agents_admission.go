@@ -229,6 +229,13 @@ func dramaSourceResourcesTx(ctx context.Context, tx pgx.Tx, scope Scope, target 
 		return frozen, nil, invocationError("DRAMA_SOURCE_RANGE_UNSUPPORTED", "首批需要一至二百个非空正文块；不截断后声称完整")
 	}
 	view := map[string]any{"scriptRefId": "script-source", "scriptRevision": revision, "documentDigest": textRevisionHash(json.RawMessage(raw)), "blocks": blocks, "sceneIds": scenes, "coverage": map[string]any{"readReceiptId": "source-read", "complete": true, "coveredIds": ids, "omittedIds": []string{}}, "nextCursor": nil}
+	storyContext, contextErr := dramaStoryContextTx(ctx, tx, scope, doc, scriptID)
+	if contextErr != nil {
+		return frozen, nil, contextErr
+	}
+	if storyContext != nil {
+		view["storyStateContext"] = storyContext
+	}
 	data := marshal(view)
 	if e = drama.ValidateResult("drama.script.revision.read", data); e != nil {
 		return frozen, nil, e
