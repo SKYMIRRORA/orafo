@@ -128,7 +128,7 @@ test('a recorded decision model filters read-only and recovers a lost metadata r
   const types = section(page).getByRole('group', { name: '类型', exact: true });
   await types.getByRole('button', { name: /^决策\s*1$/ }).click();
   await expect(section(page).getByRole('button', { name: '查看 百炼决策模型 的详情', exact: true })).toBeVisible();
-  await expect(section(page).locator('.model-management-list')).toContainText('已记录');
+  await expect(section(page).locator('.model-management-list')).toContainText('部分就绪');
   await expect(section(page).locator('.model-management-list')).not.toContainText('已接入');
   expect(f.posts).toEqual([]); expect(f.ledger.writes).toEqual([]);
   await section(page).getByRole('button', { name: '查看 百炼决策模型 的详情', exact: true }).click();
@@ -172,7 +172,7 @@ for (const example of [
   await section(page).getByRole('button', { name: '查看 百炼决策模型 的详情', exact: true }).click();
   const detail = section(page).getByRole('article', { name: '百炼决策模型 的详情', exact: true });
   await expect(detail.getByText(example.expected, { exact: true })).toBeVisible();
-  await expect(detail).toContainText(example.status === 0 ? '已停用' : '已记录');
+  await expect(detail).toContainText(example.status === 0 ? '已停用' : '部分就绪');
   expect(f.posts).toEqual([]); expect(f.ledger.writes).toEqual([]); expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
 });
 
@@ -191,7 +191,7 @@ test('billing classification is read-only at three widths and never grants readi
     options.billingModes = example.billingModes; options.activeBilling = example.activeBilling;
     if (index) await page.reload();
     const card = section(page).locator('.model-management-list > li');
-    await expect(card).toHaveCount(1); await expect(card).toContainText('已记录'); await expect(card).not.toContainText('已接入');
+    await expect(card).toHaveCount(1); await expect(card).toContainText('部分就绪'); await expect(card).not.toContainText('已接入');
     if (example.label) await expect(card.locator('.model-management-billing')).toHaveText(example.label);
     else await expect(card.locator('.model-management-billing')).toHaveCount(0);
     for (const width of [1280, 390, 320]) {
@@ -220,7 +220,8 @@ test('vendor and modality groups intersect all five filters and recover an empty
  await expect(root.getByRole('region',{name:'MiniMax',exact:true}).getByRole('heading',{name:/^图片\s*1$/})).toBeVisible();
  await expect(root.getByRole('region',{name:'MiniMax',exact:true}).getByRole('heading',{name:/^音频\s*1$/})).toBeVisible();
  await expect(root.locator('.model-management-stats li').filter({hasText:'已接入'}).locator('strong')).toHaveText('1');
- await expect(root.locator('.model-management-stats li').filter({hasText:'已记录'}).locator('strong')).toHaveText('2');
+ await expect(root.locator('.model-management-stats li').filter({hasText:'部分就绪'}).locator('strong')).toHaveText('2');
+ await expect(root.locator('.model-management-stats li').filter({hasText:'已记录'}).locator('strong')).toHaveText('0');
  await expect(root.locator('.model-management-stats li').filter({hasText:'已停用'}).locator('strong')).toHaveText('1');
  await expect(root.locator('.model-management-stats li').filter({hasText:'双计费'}).locator('strong')).toHaveText('2');
  for(const width of [1280,390,320]){
@@ -229,9 +230,9 @@ test('vendor and modality groups intersect all five filters and recover an empty
   await expect.poll(()=>panel.evaluate(element=>element.tagName)).toBe(width<=860?'DETAILS':'DIV');
   if(await panel.evaluate(element=>element instanceof HTMLDetailsElement&&!element.open))await panel.locator(':scope > summary').click();
   const choose=async(group:string,label:string)=>{await root.getByRole('group',{name:group,exact:true}).getByRole('button',{name:new RegExp(`^${label}\\s+\\d+$`)}).click();};
-  await choose('供应商','MiniMax');await choose('类型','音频');await choose('接入状态','已记录');await choose('计费','按量');await choose('标签','draft');
+  await choose('供应商','MiniMax');await choose('类型','音频');await choose('接入状态','部分就绪');await choose('计费','按量');await choose('标签','draft');
   const search=root.getByRole('searchbox',{name:'搜索模型',exact:true});await search.fill('mini-audio-b');
-  await expect(cards).toHaveCount(1);await expect(cards).toContainText('音频 Beta');await expect(cards).toContainText('已记录');
+  await expect(cards).toHaveCount(1);await expect(cards).toContainText('音频 Beta');await expect(cards).toContainText('部分就绪');
   await page.screenshot({path:info.outputPath(`filters-intersection-${width}.png`)});
   await choose('计费','双计费');await expect(cards).toHaveCount(0);
   await expect(root.getByText('没有找到匹配的模型。可以换个关键词，或清除搜索后调整筛选。',{exact:true})).toBeVisible();

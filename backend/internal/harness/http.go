@@ -278,6 +278,7 @@ func (s *Service) Handler() http.Handler {
 	s.scriptSetterRoutes(router)
 	s.agentMediaRoutes(router)
 	s.creativeDecisionRoutes(router)
+	s.systemOneRoutes(router)
 	s.skillInvocationRoutes(router)
 	s.authoringRoutes(router)
 	s.promptAuthoringRoutes(router)
@@ -452,12 +453,22 @@ func (s *Service) Handler() http.Handler {
 			return
 		}
 		after, _ := strconv.ParseInt(r.URL.Query().Get("after"), 10, 64)
-		events, e := s.Repo.Events(r.Context(), run.ID, after)
-		if e != nil {
-			writeError(w, e)
+		if last := strings.TrimSpace(r.Header.Get("Last-Event-ID")); last != "" {
+			if n, err := strconv.ParseInt(last, 10, 64); err == nil && n >= 0 {
+				after = n
+			}
+		}
+		stream := strings.Contains(r.Header.Get("Accept"), "text/event-stream") || r.URL.Query().Get("stream") == "1"
+		if !stream {
+			events, e := s.Repo.Events(r.Context(), run.ID, after)
+			if e != nil {
+				writeError(w, e)
+				return
+			}
+			writeJSON(w, 200, map[string]any{"events": events, "after": after})
 			return
 		}
-		writeJSON(w, 200, map[string]any{"events": events, "after": after})
+		s.streamRunEvents(w, r, run.ID, after)
 	})
 	router.Get("/runs/{runID}/inputs", func(w http.ResponseWriter, r *http.Request) {
 		run, e := s.accessibleRun(r)
@@ -626,39 +637,109 @@ func (s *Service) Handler() http.Handler {
 }
 
 type CreateRunRequest struct {
-	ScriptSetter           *ScriptSetterRunSelection  `json:"scriptSetter,omitempty"`
-	AgentMedia             *AgentMediaBindingV1       `json:"-"`
-	NodeConversation       *NodeConversationSelection `json:"nodeConversation,omitempty"`
-	CanvasAgent            *CanvasAgentBindingV1      `json:"-"`
-	CanvasGeneration       *CanvasGenerationBindingV1 `json:"-"`
-	ContextPolicy          *ContextPolicyV1           `json:"contextPolicy,omitempty"`
-	MethodSelection        *MethodSelection           `json:"methodSelection,omitempty"`
-	PromptSelection        *PromptSelection           `json:"promptSelection,omitempty"`
-	PromptPreviewID        string                     `json:"promptPreviewId,omitempty"`
-	SpeechSegment          *SpeechSegmentSelection    `json:"speechSegment,omitempty"`
-	ReferenceInputs        []ReferenceInputSelection  `json:"referenceInputs,omitempty"`
-	ReferenceAssetIDs      []string                   `json:"referenceAssetIds,omitempty"`
-	ReferenceFence         *ReferenceFence            `json:"referenceFence,omitempty"`
-	ImageCapabilityID      ImageCapabilityID          `json:"imageCapabilityId,omitempty"`
-	ImageProvider          string                     `json:"imageProvider,omitempty"`
-	ExpectedBriefDigest    string                     `json:"expectedBriefDigest,omitempty"`
-	ExpectedReferenceModel string                     `json:"expectedReferenceModel,omitempty"`
-	ID                     string                     `json:"id"`
-	SessionID              string                     `json:"sessionId"`
-	ProjectID              string                     `json:"projectId"`
-	BranchID               string                     `json:"branchId,omitempty"`
-	TargetObjectID         string                     `json:"targetObjectId"`
-	Goal                   string                     `json:"goal"`
-	Modality               string                     `json:"modality"`
-	Mode                   string                     `json:"mode"`
-	Budget                 Budget                     `json:"budget"`
-	Prompt                 PromptDefinition           `json:"prompt"`
-	SkillRef               string                     `json:"skillRef"`
-	Size                   string                     `json:"size"`
-	ImageEdit              *ImageEditRequest          `json:"imageEdit,omitempty"`
-	Text                   *gateway.TextInput         `json:"text,omitempty"`
-	Speech                 *gateway.SpeechInput       `json:"speech,omitempty"`
-	Video                  *gateway.VideoInput        `json:"video,omitempty"`
+	Decision               *gateway.DecisionRuntimeInput `json:"decision,omitempty"`
+	ScriptSetter           *ScriptSetterRunSelection     `json:"scriptSetter,omitempty"`
+	AgentMedia             *AgentMediaBindingV1          `json:"-"`
+	NodeConversation       *NodeConversationSelection    `json:"nodeConversation,omitempty"`
+	CanvasAgent            *CanvasAgentBindingV1         `json:"-"`
+	CanvasGeneration       *CanvasGenerationBindingV1    `json:"-"`
+	ContextPolicy          *ContextPolicyV1              `json:"contextPolicy,omitempty"`
+	MethodSelection        *MethodSelection              `json:"methodSelection,omitempty"`
+	PromptSelection        *PromptSelection              `json:"promptSelection,omitempty"`
+	PromptPreviewID        string                        `json:"promptPreviewId,omitempty"`
+	SpeechSegment          *SpeechSegmentSelection       `json:"speechSegment,omitempty"`
+	ReferenceInputs        []ReferenceInputSelection     `json:"referenceInputs,omitempty"`
+	ReferenceAssetIDs      []string                      `json:"referenceAssetIds,omitempty"`
+	ReferenceFence         *ReferenceFence               `json:"referenceFence,omitempty"`
+	ImageCapabilityID      ImageCapabilityID             `json:"imageCapabilityId,omitempty"`
+	ImageProvider          string                        `json:"imageProvider,omitempty"`
+	ExpectedBriefDigest    string                        `json:"expectedBriefDigest,omitempty"`
+	ExpectedReferenceModel string                        `json:"expectedReferenceModel,omitempty"`
+	ID                     string                        `json:"id"`
+	SessionID              string                        `json:"sessionId"`
+	ProjectID              string                        `json:"projectId"`
+	BranchID               string                        `json:"branchId,omitempty"`
+	TargetObjectID         string                        `json:"targetObjectId"`
+	Goal                   string                        `json:"goal"`
+	Modality               string                        `json:"modality"`
+	Mode                   string                        `json:"mode"`
+	Budget                 Budget                        `json:"budget"`
+	Prompt                 PromptDefinition              `json:"prompt"`
+	SkillRef               string                        `json:"skillRef"`
+	Size                   string                        `json:"size"`
+	ImageEdit              *ImageEditRequest             `json:"imageEdit,omitempty"`
+	Text                   *gateway.TextInput            `json:"text,omitempty"`
+	Speech                 *gateway.SpeechInput          `json:"speech,omitempty"`
+	Video                  *gateway.VideoInput           `json:"video,omitempty"`
+}
+
+
+func (s *Service) streamRunEvents(w http.ResponseWriter, r *http.Request, runID string, after int64) {
+	flusher, ok := w.(http.Flusher)
+	if !ok {
+		writeError(w, &RuntimeError{"INTERNAL_ERROR", "SSE is not supported"})
+		return
+	}
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "private, no-store")
+	w.Header().Set("Connection", "keep-alive")
+	w.Header().Set("X-Accel-Buffering", "no")
+	w.WriteHeader(200)
+	if _, e := fmt.Fprint(w, ": connected\n\n"); e != nil {
+		return
+	}
+	flusher.Flush()
+	seq := after
+	wake, cancelWake := s.Repo.SubscribeRunEvents(runID)
+	defer cancelWake()
+	// Safety poll covers missed notifies / listener reconnect gaps; writer-side
+	// pg_notify + in-process broker wake the loop immediately on new events.
+	fallback := time.NewTicker(5 * time.Second)
+	defer fallback.Stop()
+	heartbeat := time.NewTicker(15 * time.Second)
+	defer heartbeat.Stop()
+	for {
+		run, e := s.accessibleRun(r)
+		if e != nil {
+			return
+		}
+		events, e := s.Repo.Events(r.Context(), runID, seq)
+		if e != nil {
+			return
+		}
+		for _, event := range events {
+			raw, e := json.Marshal(publicRuntimeValue(event))
+			if e != nil {
+				return
+			}
+			if _, e = fmt.Fprintf(w, "id: %d\nevent: runtime\ndata: %s\n\n", event.Seq, raw); e != nil {
+				return
+			}
+			seq = event.Seq
+		}
+		flusher.Flush()
+		if len(events) > 0 {
+			continue
+		}
+		if run.State.Terminal() {
+			if _, e := fmt.Fprint(w, "event: done\ndata: {\"reason\":\"terminal\"}\n\n"); e != nil {
+				return
+			}
+			flusher.Flush()
+			return
+		}
+		select {
+		case <-r.Context().Done():
+			return
+		case <-wake:
+		case <-fallback.C:
+		case <-heartbeat.C:
+			if _, e := fmt.Fprint(w, ": heartbeat\n\n"); e != nil {
+				return
+			}
+			flusher.Flush()
+		}
+	}
 }
 
 func (s *Service) createRun(w http.ResponseWriter, r *http.Request) {
@@ -708,7 +789,7 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		writeError(w, &RuntimeError{"MODE_INVALID", "Choose discuss or delegate"})
 		return
 	}
-	if in.Modality != "text" && in.Modality != "image" && in.Modality != "speech" && in.Modality != "video" {
+	if in.Modality != "text" && in.Modality != "image" && in.Modality != "speech" && in.Modality != "video" && in.Modality != "decision" {
 		writeError(w, &RuntimeError{"CAPABILITY_UNSUPPORTED", "Unsupported generation modality"})
 		return
 	}
@@ -722,6 +803,10 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 	}
 	in.Budget.Defaults()
 	if e = in.Budget.Validate(); e != nil {
+		writeError(w, e)
+		return
+	}
+	if e = validateDecisionCreate(in); e != nil {
 		writeError(w, e)
 		return
 	}
@@ -860,6 +945,10 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		}
 	}
 	run := Run{ID: in.ID, SessionID: in.SessionID, Scope: Scope{WorkspaceID: workspace, ProjectID: in.ProjectID, BranchID: in.BranchID, ActorID: actor, ObjectIDs: objects, AllowedTools: allowedTools, AllowGeneration: in.Mode == "delegate"}, Goal: in.Goal, Modality: in.Modality, Mode: in.Mode, Budget: in.Budget, State: Queued, Revision: 1, PlanRevision: 1, Prompt: in.Prompt, SkillRef: in.SkillRef, Size: in.Size}
+	run.Decision = in.Decision
+	if run.Decision != nil {
+		run.Scope.AllowedTools = nil
+	}
 	run.AgentMedia = in.AgentMedia
 	run.ContextPolicy = in.ContextPolicy
 	run.TargetSnapshot = targetSnapshot
@@ -974,7 +1063,7 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		if old.ImageEdit != nil {
 			oldEdit = &old.ImageEdit.ImageEditRequest
 		}
-		if old.ImageCapabilityID == string(in.ImageCapabilityID) && old.ImageProvider == in.ImageProvider && string(marshal(old.ContextPolicy)) == string(marshal(in.ContextPolicy)) && sameMethodRunRequest(old, in) && sameSpeechSegmentRequest(old, in) && (in.PromptSelection != nil || sameReferenceRequest(old, in)) && old.Scope.WorkspaceID == workspace && old.Scope.ActorID == actor && old.Scope.ProjectID == in.ProjectID && old.Scope.BranchID == in.BranchID && old.Goal == in.Goal && old.Modality == in.Modality && old.Mode == in.Mode && old.SkillRef == in.SkillRef && old.Size == in.Size && sameReferenceAssetRequest(old, in) && string(marshal(old.ReferenceFence)) == string(marshal(in.ReferenceFence)) && string(marshal(old.Scope.ObjectIDs)) == string(marshal(objects)) && samePromptRunRequest(old, in) && string(marshal(old.Budget)) == string(marshal(in.Budget)) && string(marshal(oldEdit)) == string(marshal(in.ImageEdit)) && string(marshal(old.Speech)) == string(marshal(in.Speech)) && string(marshal(old.Video)) == string(marshal(in.Video)) && string(marshal(old.Text)) == string(marshal(in.Text)) {
+		if string(marshal(old.Decision)) == string(marshal(in.Decision)) && old.ImageCapabilityID == string(in.ImageCapabilityID) && old.ImageProvider == in.ImageProvider && string(marshal(old.ContextPolicy)) == string(marshal(in.ContextPolicy)) && sameMethodRunRequest(old, in) && sameSpeechSegmentRequest(old, in) && (in.PromptSelection != nil || sameReferenceRequest(old, in)) && old.Scope.WorkspaceID == workspace && old.Scope.ActorID == actor && old.Scope.ProjectID == in.ProjectID && old.Scope.BranchID == in.BranchID && old.Goal == in.Goal && old.Modality == in.Modality && old.Mode == in.Mode && old.SkillRef == in.SkillRef && old.Size == in.Size && sameReferenceAssetRequest(old, in) && string(marshal(old.ReferenceFence)) == string(marshal(in.ReferenceFence)) && string(marshal(old.Scope.ObjectIDs)) == string(marshal(objects)) && samePromptRunRequest(old, in) && string(marshal(old.Budget)) == string(marshal(in.Budget)) && string(marshal(oldEdit)) == string(marshal(in.ImageEdit)) && string(marshal(old.Speech)) == string(marshal(in.Speech)) && string(marshal(old.Video)) == string(marshal(in.Video)) && string(marshal(old.Text)) == string(marshal(in.Text)) {
 			writeJSON(w, 202, old)
 			return
 		}
@@ -993,7 +1082,7 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 			return
 		}
 	}
-	if run.CanvasAgent != nil || !strings.Contains(run.Goal, "[[xiaopai-assistant:v1]]") {
+	if run.Decision == nil && (run.CanvasAgent != nil || !strings.Contains(run.Goal, "[[xiaopai-assistant:v1]]")) {
 		run.Brief, e = s.Repo.freezeBrief(r.Context(), run.Scope)
 	}
 	if e != nil {
@@ -1033,6 +1122,18 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 	if e = s.freezeCharacterIdentity(r.Context(), &run); e != nil {
 		writeError(w, e)
 		return
+	}
+	if run.Decision != nil {
+		q, err := s.Gateway.DecisionQuote(*run.Decision)
+		if err != nil {
+			writeError(w, err)
+			return
+		}
+		if run.Decision.ConfigurationID != q.ConfigurationID || run.Decision.QuoteCredits != q.Credits {
+			writeError(w, &RuntimeError{"DECISION_QUOTE_CONFLICT", "决策报价已变化，请核对原报价。"})
+			return
+		}
+		run.DecisionQuote = &q
 	}
 	if e = s.Repo.Create(r.Context(), run); e != nil {
 		if run.AgentMedia != nil && s.recoverAgentMediaAdmission(w, r, run) {
@@ -1121,6 +1222,9 @@ func closedResumeNeedsStart(ctx context.Context, tx pgx.Tx, runID, messageID str
 
 // DispatchOnce transports committed intent only. Temporal owns execution scheduling.
 func (s *Service) DispatchOnce(ctx context.Context) error {
+	if err := s.Repo.stopSequentialImageBatchTails(ctx); err != nil {
+		return err
+	}
 	if s.Temporal == nil {
 		return nil
 	}
@@ -1131,7 +1235,7 @@ func (s *Service) DispatchOnce(ctx context.Context) error {
 	defer tx.Rollback(ctx)
 	var id int64
 	var run, kind, message string
-	e = tx.QueryRow(ctx, `SELECT id,run_id,kind,message_id FROM runtime_outbox WHERE delivered_at IS NULL ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1`).Scan(&id, &run, &kind, &message)
+	e = tx.QueryRow(ctx, `SELECT o.id,o.run_id,o.kind,o.message_id FROM runtime_outbox o WHERE o.delivered_at IS NULL AND (o.kind<>'start' OR `+sequentialImageBatchOutboxSQL+`) ORDER BY o.id FOR UPDATE OF o SKIP LOCKED LIMIT 1`).Scan(&id, &run, &kind, &message)
 	if errors.Is(e, pgx.ErrNoRows) {
 		return nil
 	}

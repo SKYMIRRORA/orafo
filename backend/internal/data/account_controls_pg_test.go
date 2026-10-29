@@ -97,11 +97,16 @@ func TestAccountControlsPGPreferencesCASAndIsolation(t *testing.T) {
 		t.Fatal(defaults, err)
 	}
 	prefs := DefaultAccountPreferences()
+	prefs.ComposerModels = &ComposerModelPreferences{Image: "qwen-image-2.0", Video: "wan-3.0", Audio: "seed-audio-1.0"}
 	prefs.Appearance, prefs.WatermarkText, prefs.BudgetEnabled, prefs.BudgetThreshold, prefs.Generation = "light", " 原稿 ", true, 2500, "automatic"
 	prefs.PluginIDs = []string{"service-video", "service-text", "service-text"}
 	saved, err := s.SaveAccountPreferences(ctx, owner, 0, prefs)
 	if err != nil || saved.Revision != 1 || saved.WatermarkText != "原稿" || !reflect.DeepEqual(saved.PluginIDs, []string{"service-text", "service-video"}) {
 		t.Fatal(saved, err)
+	}
+	loaded, err := s.AccountPreferences(ctx, owner)
+	if err != nil || !reflect.DeepEqual(loaded.ComposerModels, prefs.ComposerModels) {
+		t.Fatal("model choices were not persisted", loaded, err)
 	}
 	var beforeXmin, afterXmin string
 	if err = s.Pool.QueryRow(ctx, `SELECT xmin::text FROM account_preferences WHERE workspace_id=$1 AND user_id=$2`, owner.WorkspaceID, owner.UserID).Scan(&beforeXmin); err != nil {

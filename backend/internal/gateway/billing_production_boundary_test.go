@@ -252,8 +252,8 @@ func TestSingleBillingCatalogReportsOnlyReadyLegacyChannel(t *testing.T) {
 	t.Setenv("ORAFO_IMAGE_SUBSCRIPTION_API_KEY", "sk-cp-second-fixture")
 	g := FromEnv()
 	row := findManaged(t, g.ModelDesk(), "image-01")
-	if !row.Ready || !reflect.DeepEqual(row.BillingModes, []string{"paygo"}) || row.ActiveBilling != "paygo" {
-		t.Fatal("catalog did not project only the original channel")
+	if !row.Ready || !reflect.DeepEqual(row.BillingModes, []string{"subscription", "paygo"}) || row.ActiveBilling != "paygo" {
+		t.Fatal("catalog did not project the same-model configured tracks and original active channel")
 	}
 	menu := findCatalog(t, g.ModelCatalog(), "image-01")
 	if !reflect.DeepEqual(menu.BillingModes, row.BillingModes) || menu.ActiveBilling != row.ActiveBilling {
@@ -325,9 +325,9 @@ func TestSingleBillingCatalogReportsOnlyReadyLegacyChannel(t *testing.T) {
 	}
 }
 
-func TestSingleBillingProductionDoesNotCallDualTrackHelpers(t *testing.T) {
-	blocked := map[string]bool{"DualTrack": true, "ChannelAttempt": true, "runBillingFailover": true, "resolveMiniMaxTrack": true, "resolveDashScopeSpeechTrack": true, "resolveDashScopeDictationTrack": true, "resolveDashScopeQwenImageTrack": true, "TextTrack": true, "ImageTrack": true, "ASRTrack": true, "VideoTrack": true, "SpeechTrack": true, "DictationTrack": true, "AudioMinimaxTrack": true, "QwenImageTrack": true}
-	for _, file := range []string{"audio_providers.go", "dictation.go", "gateway.go", "image_providers.go", "media_provider.go", "model_catalog.go", "transcription.go", "video_providers.go"} {
+func TestProductionDoesNotRetryDispatchedRequestsAcrossBillingTracks(t *testing.T) {
+	blocked := map[string]bool{"runBillingFailover": true, "resolveMiniMaxTrack": true, "resolveDashScopeSpeechTrack": true, "resolveDashScopeDictationTrack": true, "resolveDashScopeQwenImageTrack": true}
+	for _, file := range []string{"audio_providers.go", "dictation.go", "gateway.go", "image_providers.go", "media_provider.go", "model_catalog.go", "transcription.go", "video_providers.go", "billing_selection.go"} {
 		fset := token.NewFileSet()
 		root, err := parser.ParseFile(fset, file, nil, 0)
 		if err != nil {

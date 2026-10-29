@@ -1,9 +1,9 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { DramaProfessionalWritingPreview } from '@/components/canvas/drama-professional-writing';
+import { DramaProfessionalAdoptEvidenceNote, DramaProfessionalWritingPreview } from '@/components/canvas/drama-professional-writing';
 import { DramaProductionClient, dramaLimits, type DramaArtifact, type DramaPlan, type DramaPrepared, type DramaScope } from './drama-production';
-import { parseProfessionalWritingArtifact, professionalArtifactCurrent, professionalReviewChoices, type WritingPlanContext } from './drama-professional';
+import { parseProfessionalWritingArtifact, professionalArtifactCurrent, professionalReviewChoices, professionalWritingAdoptEvidenceWarning, professionalWritingInputReadGuidance, professionalWritingPrepareNote, professionalWritingRequiredSources, professionalWritingRequiresInputRead, professionalWritingResultCitesSources, professionalWritingResultEvidenceNote, DRAMA_PROFESSIONAL_CANDIDATE_SOURCE_REF, DRAMA_PROFESSIONAL_INPUT_READ, DRAMA_PROFESSIONAL_SOURCE_REF, type WritingPlanContext } from './drama-professional';
 import { parseDramaEditorDraft } from './drama-editor-draft';
 import { ids, snapshotFixture } from './fixtures';
 import { OrafoApiError } from './http';
@@ -67,8 +67,59 @@ describe('professional writing workflow boundaries', () => {
   it('renders every typed plan field, evidence and unresolved issue safely', () => {
     const f = fixture(), read = parseProfessionalWritingArtifact(f.plan, f.artifact.id);
     const html = renderToStaticMarkup(createElement(DramaProfessionalWritingPreview, { read }));
-    for (const value of ['保留原稿目标', '核对钥匙', '可见刻痕', '确认钥匙来源', '这道刻痕', 'actual-read-1', '原文之外', '一项原文待作者核对', '&lt;script&gt;']) expect(html).toContain(value);
+    for (const value of ['保留原稿目标', '核对钥匙', '可见刻痕', '确认钥匙来源', '这道刻痕', 'actual-read-1', '原文之外', '一项原文待作者核对', '&lt;script&gt;', '来源读取软校验', 'professional-source', 'drama.professional.input.read']) expect(html).toContain(value);
     expect(html).not.toContain('<script>'); expect(html).not.toContain('已人工采用');
+  });
+
+  it('soft-checks professional writing and review results for required sources', () => {
+    const f = fixture();
+    const writer = parseProfessionalWritingArtifact(f.plan, f.artifact.id);
+    const review = parseProfessionalWritingArtifact(f.plan, f.reviewArtifact.id);
+    expect(professionalWritingRequiredSources('professional.episode_writer')).toEqual([DRAMA_PROFESSIONAL_SOURCE_REF]);
+    expect(professionalWritingRequiredSources('professional.script_reviewer')).toEqual([DRAMA_PROFESSIONAL_SOURCE_REF, 'candidate-source']);
+    expect(professionalWritingResultCitesSources(writer)).toBe(true);
+    expect(professionalWritingResultCitesSources(review)).toBe(true);
+    expect(professionalWritingResultEvidenceNote(writer, true)).toContain(DRAMA_PROFESSIONAL_INPUT_READ);
+    const missingWriter = {
+      ...writer,
+      report: {
+        ...writer.report,
+        payload: { ...writer.report.payload, evidence: { sourceRefIds: [], readReceiptIds: [] } },
+      },
+    };
+    expect(professionalWritingResultCitesSources(missingWriter as typeof writer)).toBe(false);
+    const note = professionalWritingResultEvidenceNote(missingWriter as typeof writer, false);
+    expect(note).toContain('未同时引用');
+    expect(note).toContain('不是已读');
+    expect(note).toContain('不扩媒体');
+    const missingReview = {
+      ...review,
+      report: {
+        ...review.report,
+        payload: {
+          ...review.report.payload,
+          evidence: { sourceRefIds: [DRAMA_PROFESSIONAL_SOURCE_REF], readReceiptIds: ['only-one'] },
+        },
+      },
+    };
+    expect(professionalWritingResultCitesSources(missingReview as typeof review)).toBe(false);
+    const missingHtml = renderToStaticMarkup(createElement(DramaProfessionalWritingPreview, { read: missingWriter as typeof writer }));
+    expect(missingHtml).toContain('professional-read-evidence');
+    expect(missingHtml).toContain('未同时引用');
+  });
+
+  it('reminds before selecting into manuscript revise when soft-check failed without blocking', () => {
+    expect(professionalWritingAdoptEvidenceWarning(true)).toBeNull();
+    const warn = professionalWritingAdoptEvidenceWarning(false);
+    expect(warn).toContain('选入前提示');
+    expect(warn).toContain('不是服务端门禁');
+    expect(warn).toContain(DRAMA_PROFESSIONAL_INPUT_READ);
+    expect(warn).toContain('不扩媒体');
+    const missing = renderToStaticMarkup(createElement(DramaProfessionalAdoptEvidenceNote, { cites: false }));
+    expect(missing).toContain('professional-adopt-evidence-warning');
+    expect(missing).toContain('选入前提示');
+    const ok = renderToStaticMarkup(createElement(DramaProfessionalAdoptEvidenceNote, { cites: true }));
+    expect(ok).toBe('');
   });
   it('renders original field pointers and genuine nonpass resolution outcomes', () => {
     const f = fixture();
@@ -168,4 +219,16 @@ describe('professional writing workflow boundaries', () => {
     const handoffs = f.requests.filter(request => request.path.endsWith('/handoffs'));
     expect(handoffs).toHaveLength(6); expect(handoffs.every(request => request.body?.purpose === 'reviewed_writing_plan_v1')).toBe(true);
   });
+
+  it('guides professional prepare that freeze is not yet an input read', () => {
+    expect(professionalWritingPrepareNote('professional.episode_writer')).toContain(DRAMA_PROFESSIONAL_SOURCE_REF);
+    expect(professionalWritingPrepareNote('professional.episode_writer')).toContain(DRAMA_PROFESSIONAL_INPUT_READ);
+    expect(professionalWritingPrepareNote('professional.episode_writer')).toContain('不等于实际读取');
+    expect(professionalWritingPrepareNote('professional.script_reviewer')).toContain(DRAMA_PROFESSIONAL_CANDIDATE_SOURCE_REF);
+    expect(professionalWritingInputReadGuidance('professional.episode_writer')).toContain(DRAMA_PROFESSIONAL_INPUT_READ);
+    expect(professionalWritingInputReadGuidance('professional.script_reviewer')).toContain(DRAMA_PROFESSIONAL_CANDIDATE_SOURCE_REF);
+    expect(professionalWritingRequiresInputRead({ request: { taskType: 'professional.episode_writer' } })).toBe(true);
+    expect(professionalWritingRequiresInputRead({ request: { taskType: 'shot.plan' } })).toBe(false);
+  });
+
 });

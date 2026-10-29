@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "requirementIds": [
+    "R-1028-01"
+  ],
+  "refinementDate": "2026-10-29",
+  "scope": "Current legacy v1 confirmation feedback only; canonical typed v2 is preserved separately.",
+  "baseline": {
+    "sourceDigest": "b86af5fcd66fb575c44a75cdf113b2a937956bd296cc945ac85f64abae929e50",
+    "liveRelease": "f680b9e1231edf823bed01ca350e538f04c3036f0f8972f3cd08d24af8a05ba7",
+    "expectedCurrentDigest": "b106e9db5a2e25f051b2b198a04551eab961e0e09e7c96c562c0f0025740e2cc",
+    "apiCommit": "6d61511698ed",
+    "migrationHead": "140_contact_auth.sql",
+    "sealedManifestSHA256": "8aa6d1b9807013031cfbd84826e7f9d363ff0665ff525ec122038abbe20f8c6b"
+  },
+  "patch": "R-1028-01-legacy-confirm-feedback.patch",
+  "patchSHA256": "2dfbd67c4b907d72c93dc4f12b1da1fa801d85976aa5db1390541bda68f2f494",
+  "patchLineEndings": "LF",
+  "patchContext": 0,
+  "application": "Copy the exact baseline into an owned private directory. Verify old raw SHA256, normalize only these files to LF, git apply --unidiff-zero --check then apply this patch with --unidiff-zero, restore CRLF and verify each new raw SHA256. Never apply directly to mutable shared source. A fresh actual API and currentDigest CAS remain mandatory for the sole publisher.",
+  "files": [
+    {
+      "path": "web/components/canvas/script-setter.tsx",
+      "oldSHA256": "dd8dde0b55c700a169d51e960032a0b33a5df701318f9aaa33e3ff9de55d4c42",
+      "newSHA256": "e9a6ac4e9b42a64c6b61b5d28a0986bec87e4802b1a592e25731f1a7e56aecb2",
+      "newBytes": 11901,
+      "lineEndings": "CRLF"
+    },
+    {
+      "path": "web/components/canvas/node-prompt.tsx",
+      "oldSHA256": "f7f23520f53b7e6ffe77525e45d66c2746d12a321964cfe2dd2f34ff985749d0",
+      "newSHA256": "e7e951b85514867caabc0ae2299a99d65731577ccf3c58068c6dcae7d09ce0e5",
+      "newBytes": 45287,
+      "lineEndings": "CRLF"
+    },
+    {
+      "path": "web/components/workbench.tsx",
+      "oldSHA256": "17349b4863fe90933af98c8b8bfbf22feb236195647a656597baa4b7e3bd24ec",
+      "newSHA256": "17bcff6bcc0a66f9919c4897be22da83189c237922c054c2f9491089da44f23a",
+      "newBytes": 276862,
+      "lineEndings": "CRLF"
+    }
+  ],
+  "closure": {
+    "sourceFiles": 1047,
+    "preservedSourceFiles": 1044,
+    "changedSourceFiles": 3,
+    "sourceDigest": "0cfb72a3205b4983071eb441d4a90fa325cef077332cff64c120218ebe4310eb",
+    "supportFiles": 3,
+    "support": [
+      {
+        "path": "frontend-delivery.mjs",
+        "sha256": "6692713ff8d2f5b87bc7ba75743f2c85ef8bd5715480cb4a58ad71023a05d6a9",
+        "bytes": 4366
+      },
+      {
+        "path": "lib/dev-session.mjs",
+        "sha256": "9fd30c78c51b83313900bdd8b80a1bd2baf3a0ee4df1e80722a09a03f96d98af",
+        "bytes": 7744
+      },
+      {
+        "path": "lib/frontend-delivery.mjs",
+        "sha256": "d949e4acdc0f020743ee58791508289ba46f14f6fcdd4a1a00fad039d24c8b90",
+        "bytes": 33042
+      }
+    ]
+  },
+  "behavior": [
+    "Expose existing scriptError inside the same legacy modal.",
+    "Show an accessible real busy status and disable repeat confirmation.",
+    "Keep local validation inside the modal and retain selections and authored text.",
+    "Make existing no-send preflight guards visible without changing their return, original task or dispatch behavior."
+  ],
+  "boundaries": [
+    "No canonical typed-v2 product source replacement.",
+    "No generation, quote, admission, Run, fee or unknown recovery changes.",
+    "No new endpoint, migration, provider, role or database setting.",
+    "Source candidate and isolated UI evidence are not proof of a live publication or real paid generation."
+  ],
+  "validation": {
+    "originalUI": "3 real failures plus 1 passing cancel/reopen control",
+    "preflight": "4 real failures to 5 passing probes including the ordinary controller boundary",
+    "browser": "Final tracked 6 UI tests passed in 13.3 seconds with no retries/skips; 5 actual preflight probes passed in 166 ms. Earlier 4 desktop and 2 narrow viewport runs retained separately.",
+    "type": "Strict production-source typecheck passed with the frozen lock-matched Zod copy; original all-files preparation failure retained for missing dependencies and absent external test/CLI supports.",
+    "build": "Complete legacy source build passed, 19.77 seconds; warnings retained."
+  }
+}

@@ -890,6 +890,8 @@ func (x *commandTx) apply() error {
 		return x.importScriptFile()
 	case "script.save":
 		return x.saveScript()
+	case "script.story-state.save":
+		return x.saveStoryState()
 	case "coverage.requirement.upsert":
 		return x.upsertScriptRequirement()
 	case "coverage.link.upsert":
@@ -1399,6 +1401,9 @@ func (x *commandTx) importAsset() error {
 	asset := domain.DecodeRow(r["asset"])
 	take := domain.DecodeRow(r["take"])
 	if e = x.guardUgcLipsyncPublication(take); e != nil {
+		return e
+	}
+	if e = x.guardLayerAnimationPublication(take); e != nil {
 		return e
 	}
 	if e = x.guardImportBatch(asset); e != nil {

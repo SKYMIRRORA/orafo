@@ -180,11 +180,37 @@ describe("original drama Production client", () => {
     expect(director.roleId).toBe("director"); expect(director.request.budget.maxSteps).toBe(6); expect(director.request.limits?.maxModelSteps).toBe(6);
     expect(h.calls.find(call => call.method === "POST")?.body).toMatchObject({ taskType: "shot.plan", expectedPolicyDigest: sha("f") });
     const small = harness(); small.policy.limits.maxModelSteps = 2;
-    expect((await small.client().prepare({ taskType: "shot.revise", goal: "核对后修订分镜", basis: small.basis })).request.budget.maxSteps).toBe(2);
+    small.artifact.report!.taskType = "shot.plan";
+    expect((await small.client().prepare({ taskType: "shot.revise", goal: "核对后修订分镜", basis: small.basis, plan: small.plan, shotCandidate: small.shotRead })).request.budget.maxSteps).toBe(2);
     const writer = harness(); writer.policy.limits.maxModelSteps = 8;
     expect((await writer.client().prepare({ taskType: "episode.revise", goal: "只改原句", basis: writer.basis })).request.budget.maxSteps).toBe(3);
   });
-  it("reads an actual director proposal as GET only and preserves local shot ids separately from deterministic proposal ids", async () => {
+  it("binds an opened shot.plan candidate as candidateArtifactId when preparing shot.revise", async () => {
+    const h = harness(); h.artifact.report!.taskType = "shot.plan";
+    const prepared = await h.client().prepare({ taskType: "shot.revise", goal: "按已打开规划修订分镜", basis: h.basis, plan: h.plan, shotCandidate: h.shotRead });
+    expect(prepared.request.candidateArtifactId).toBe(h.artifact.id);
+    expect(h.calls.find(call => call.method === "POST")?.body).toMatchObject({ taskType: "shot.revise", candidateArtifactId: h.artifact.id, planId: h.plan.id });
+  });
+  it("refuses shot.revise without a prior shot candidate and refuses non-shot producers", async () => {
+    const h = harness();
+    await expect(h.client().prepare({ taskType: "shot.revise", goal: "缺先验", basis: h.basis, plan: h.plan })).rejects.toMatchObject({ code: "invalid" });
+    expect(h.calls).toHaveLength(0);
+    h.artifact.report!.taskType = "episode.revise";
+    await expect(h.client().prepare({ taskType: "shot.revise", goal: "错类型", basis: h.basis, plan: h.plan, shotCandidate: h.shotRead })).rejects.toMatchObject({ code: "scope" });
+    expect(h.calls).toHaveLength(0);
+  });
+  it("refuses combining shotCandidate with script candidate, professional, writing plan or rework", async () => {
+    const h = harness(); h.artifact.report!.taskType = "shot.plan";
+    await expect(h.client().prepare({ taskType: "shot.revise", goal: "混用", basis: h.basis, plan: h.plan, shotCandidate: h.shotRead, candidate: h.read.candidate })).rejects.toMatchObject({ code: "scope" });
+    await expect(h.client().prepare({ taskType: "shot.plan", goal: "仅修订可绑", basis: h.basis, plan: h.plan, shotCandidate: h.shotRead })).rejects.toMatchObject({ code: "scope" });
+    expect(h.calls).toHaveLength(0);
+  });
+  it("blocks shot.revise prepare after original shot memory invalidation", async () => {
+    const h = harness(); h.artifact.report!.taskType = "shot.plan"; h.shotRead.memoryInvalidated = true;
+    await expect(h.client().prepare({ taskType: "shot.revise", goal: "失效", basis: h.basis, plan: h.plan, shotCandidate: h.shotRead })).rejects.toMatchObject({ code: "stale" });
+    expect(h.calls).toHaveLength(0);
+  });
+    it("reads an actual director proposal as GET only and preserves local shot ids separately from deterministic proposal ids", async () => {
     const h = harness(); h.artifact.report!.taskType = "shot.plan";
     const candidate = await h.client().readShotCandidate(h.plan, h.artifact);
     expect(candidate.shots[0]).toMatchObject({ shotId: "shot-local-a", proposalId: id(51) });

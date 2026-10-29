@@ -117,49 +117,83 @@ export function validateScriptSetterSelection(selection: ScriptSetterSelectionV2
   if (!selection.primaryDirection) add("primaryDirection", "先选一种创作方向");
   const duplicates = (list: string[], path: string) => { if (new Set(list).size !== list.length) add(path, "同一选项不能重复", "conflict"); };
   duplicates(selection.audience.tagIds, "audience.tagIds");
+  duplicates(selection.keywords, "keywords");
+  duplicates(selection.secondaryGenres.map(g => g.id), "secondaryGenres");
   duplicates(selection.characters.map(c => c.localId), "characters");
+  duplicates(selection.relationships.map(r => r.id), "relationships");
   duplicates(selection.world.tracks.map(t => t.id), "world.tracks");
   duplicates(selection.structure.scopes.map(s => s.scopeId), "structure.scopes");
   duplicates(selection.hooks.map(h => h.id), "hooks");
   if (selection.hooks.length && selection.hooks.filter(h => h.priority === "primary").length !== 1) add("hooks", "选一个主看点，其余作为辅助");
   const characterIds = new Set(selection.characters.map(c => c.localId));
+  const broadScope = new Set(["scene", "episode", "series"]);
   const roleCount = new Set([...selection.characters.flatMap(c => c.tagIds), ...selection.relationships.map(r => r.tagId)]).size;
   if (roleCount > 5) add("characters", "角色标签合计最多五项", "conflict");
   selection.characters.forEach((character, index) => {
     if (!character.localId || !character.displayName.trim()) add(`characters.${index}`, "给这位人物一个名字或称呼");
+    if (broadScope.has(character.localId)) add(`characters.${index}.localId`, "人物标识与场次、单集或全剧范围冲突，请更换人物标识", "conflict");
+    if (character.entityRef && (character.entityRef.entityId !== character.entityRef.entityId.toLowerCase() || character.entityRef.entityId === "00000000-0000-0000-0000-000000000000")) add(`characters.${index}.entityRef`, "请重新选择有效的正式人物", "conflict");
     duplicates(character.tagIds, `characters.${index}.tagIds`);
     if (character.tagIds.includes("pair")) add(`characters.${index}.tagIds`, "双强需要绑定两个人物关系", "conflict");
     if (character.tagIds.some(id => id === "dragon" || id === "other") && !selection.customNotes.some(n => n.field === `character:${character.localId}` && n.text.trim())) add(`characters.${index}`, "补充这位人物的其他设定或龙王含义");
   });
   selection.relationships.forEach((relationship, index) => {
     if (relationship.characterIds.length !== 2 || new Set(relationship.characterIds).size !== 2 || relationship.characterIds.some(c => !characterIds.has(c))) add(`relationships.${index}`, "关系标签需要绑定两位不同的已有草稿人物");
+    const bound = relationship.characterIds.map(id => selection.characters.find(c => c.localId === id)?.entityRef?.entityId.toLowerCase()).filter((id): id is string => !!id);
+    if (new Set(bound).size !== bound.length) add(`relationships.${index}`, "双强需要两位不同人物，不能重复绑定同一正式人物", "conflict");
   });
   const tracks = new Set(selection.world.tracks.map(t => t.id));
   if (selection.world.tracks.length === 2 && !selection.world.transitions.some(t => tracks.has(t.from) && tracks.has(t.to) && t.from !== t.to && t.mechanism.trim())) add("world.transitions", "说明两条时空线是穿越、回忆还是平行叙事");
   selection.world.transitions.forEach((transition, index) => {
     if (!tracks.has(transition.from) || !tracks.has(transition.to) || transition.from === transition.to) add(`world.transitions.${index}`, "时空关系必须连接两条不同的有效时空线", "conflict");
+    if (!transition.mechanism.trim()) add(`world.transitions.${index}.mechanism`, "说明两条时空线的关系或转换机制");
+    duplicates(transition.carryItems, `world.transitions.${index}.carryItems`);
+    duplicates(transition.retainedKnowledge, `world.transitions.${index}.retainedKnowledge`);
   });
   selection.world.tracks.forEach((track, index) => {
+    if (broadScope.has(track.id) || characterIds.has(track.id)) add(`world.tracks.${index}.id`, "时空轨不能与人物或保留范围同名", "conflict");
+    duplicates(track.attributes, `world.tracks.${index}.attributes`);
     if (track.eraId === "other" && !selection.customNotes.some(n => n.field === `world:${track.id}` && n.text.trim())) add(`world.tracks.${index}`, "补充这条时空线的其他时代设定");
   });
   selection.structure.scopes.forEach((scope, index) => {
     if (scope.characterArc && (!scope.characterArc.characterIds.length || scope.characterArc.characterIds.some(id => !characterIds.has(id)))) add(`structure.scopes.${index}.characterArc`, "英雄旅程需要绑定当前人物");
+    if (scope.characterArc) duplicates(scope.characterArc.characterIds, `structure.scopes.${index}.characterArc.characterIds`);
+  });
+  const checkScopes = (scopeIds: string[], path: string) => {
+    if (!scopeIds.length) add(path, "请选择作用范围");
+    duplicates(scopeIds, path);
+    if (scopeIds.some(id => !broadScope.has(id) && !characterIds.has(id) && !tracks.has(id) && id !== selection.outputScope.targetId)) add(path, "范围已不存在，请更换待修复的作用范围", "conflict");
+  };
+  selection.secondaryGenres.forEach((genre, index) => {
+    if (genre.id === selection.primaryDirection) add(`secondaryGenres.${index}.id`, "融合题材应与主方向不同", "conflict");
+    if (!genre.purpose.trim()) add(`secondaryGenres.${index}.purpose`, "说明融合题材在本次创作中的用途");
+    checkScopes(genre.scopeIds, `secondaryGenres.${index}.scopeIds`);
+  });
+  selection.hooks.forEach((hook, index) => checkScopes(hook.scopeIds, `hooks.${index}.scopeIds`));
+  duplicates(selection.look.accents.map(a => a.id), "look.accents");
+  selection.look.accents.forEach((accent, index) => {
+    if (accent.id === selection.look.primaryId) add(`look.accents.${index}.id`, "辅助画风应与主画风不同", "conflict");
+    checkScopes(accent.scopeIds, `look.accents.${index}.scopeIds`);
   });
   const market = selection.audience.market;
-  if (selection.audience.tagIds.includes("overseas") && (!market?.region.trim() || !market.language.trim())) add("audience.market", "出海需要明确目标地区和语言");
+  if ((market || selection.audience.tagIds.includes("overseas")) && (!market?.region.trim() || !market.language.trim())) add("audience.market", "出海需要明确目标地区和语言");
   if (selection.hooks.some(h => h.id === "homage") && !selection.customNotes.some(n => n.field === "ip-source" && n.text.trim())) add("customNotes.ip-source", "补充二创可用的原材料与改编边界");
   if (selection.look.accents.some(a => !a.dimension.trim())) add("look.accents", "说明辅助画风影响哪个视觉维度");
-  if (selection.look.primaryId === "custom" && !selection.customNotes.some(n => n.field === "look" && n.text.trim())) add("customNotes.look", "补充自定义画风的具体要求");
+  if ((selection.look.primaryId === "custom" || selection.look.accents.some(a => a.id === "custom")) && !selection.customNotes.some(n => n.field === "look" && n.text.trim())) add("customNotes.look", "补充自定义画风的具体要求");
   if (selection.audience.tagIds.includes("other") && !selection.customNotes.some(n => n.field === "audience" && n.text.trim())) add("customNotes.audience", "补充其他目标受众的具体要求");
-  const broadScope = new Set(["scene", "episode", "series"]);
   for (let i = 0; i < selection.look.accents.length; i++) for (let j = i + 1; j < selection.look.accents.length; j++) {
     const a = selection.look.accents[i], b = selection.look.accents[j];
-    if (a.dimension === b.dimension && a.scopeIds.some(s => b.scopeIds.includes(s) || broadScope.has(s) || b.scopeIds.some(t => broadScope.has(t)))) add("look.accents", "同一范围的同一视觉维度需要选定一种辅助处理，或拆开范围", "conflict");
+    const overlaps = a.scopeIds.some(s => b.scopeIds.some(t => s === t || broadScope.has(s) || broadScope.has(t) || characterIds.has(s) && tracks.has(t) || tracks.has(s) && characterIds.has(t)));
+    if (a.dimension === b.dimension && overlaps) add("look.accents", "同一范围的同一视觉维度需要选定一种辅助处理，或拆开范围", "conflict");
   }
   duplicates(selection.customNotes.map(n => n.field), "customNotes");
   if (catalog) {
     if (catalog.version !== selection.catalogVersion) add("catalogVersion", "设定目录已变更，请重新核对", "conflict");
     if (selection.primaryDirection && !catalog.directions.some(d => d.id === selection.primaryDirection)) add("primaryDirection", "创作方向不在当前目录中", "conflict");
+    const direction = catalog.directions.find(d => d.id === selection.primaryDirection);
+    if (direction && selection.keywords.some(keyword => !direction.keywords.includes(keyword))) add("keywords", "关键词不属于当前创作方向", "conflict");
+    if (selection.secondaryGenres.some(g => !catalog.directions.some(d => d.id === g.id))) add("secondaryGenres", "融合题材不在当前目录中", "conflict");
+    if (selection.presetRef && !catalog.presets.some(p => p.id === selection.presetRef!.id && p.revision === selection.presetRef!.revision)) add("presetRef", "配方版本不在当前目录中，请重新核对", "conflict");
     const group = (name: string) => catalog.groups.find(g => g.id === name)?.choices;
     const check = (names: string[], list: readonly string[], path: string) => {
       const choices = names.flatMap(name => group(name) ?? []);
@@ -168,6 +202,15 @@ export function validateScriptSetterSelection(selection: ScriptSetterSelectionV2
     check(["audience"], selection.audience.tagIds, "audience");
     check(["roles"], [...selection.characters.flatMap(c => c.tagIds), ...selection.relationships.map(r => r.tagId)], "characters");
     check(["era", "eras"], selection.world.tracks.map(t => t.eraId), "world");
+    const eras = [...(group("era") ?? []), ...(group("eras") ?? [])];
+    selection.world.tracks.forEach((track, index) => {
+      if (eras.find(era => era.id === track.eraId)?.dimension !== "era") add(`world.tracks.${index}.eraId`, "请选择时代，世界属性应单独设置", "conflict");
+      track.attributes.forEach(attribute => {
+        const dimension = eras.find(era => era.id === attribute)?.dimension;
+        if (dimension !== "world_attribute" && dimension !== "world_relation") add(`world.tracks.${index}.attributes`, "时代不能作为世界属性", "conflict");
+        if (dimension === "world_relation" && (selection.world.tracks.length !== 2 || !selection.world.transitions.length)) add("world.transitions", "世界关系需要两条时空线和明确的关系机制");
+      });
+    });
     check(["hooks"], selection.hooks.map(h => h.id), "hooks");
     check(["look", "looks"], [selection.look.primaryId, ...selection.look.accents.map(a => a.id)], "look");
   }

@@ -118,6 +118,9 @@ func validateDramaDirectorEvidenceTx(ctx context.Context, tx pgx.Tx, b DramaTask
 	if err = dramaDirectorCapabilityReadTx(ctx, tx, b); err != nil {
 		return err
 	}
+	if err = validateDramaDirectorCandidateReadTx(ctx, tx, b); err != nil {
+		return err
+	}
 	var scene data.DramaDirectorScene
 	var coverage data.DramaDirectorCoverage
 	var plan data.DramaDirectorShotPlan

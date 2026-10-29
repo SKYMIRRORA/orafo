@@ -8,6 +8,7 @@ import { generalNeedsScript, materialLines, readInspirations, scriptCanon } from
 import type { NodeConversationBinding, NodeNotice } from './node-conversation-history';
 import type { ScriptSetterBriefRef } from './script-setter-v2';
 import { isScriptSetterDefiniteRejection } from './script-setter-client';
+import { assertScriptSetterReplyJSON } from './script-setter-json';
 
 export type CreativeMode = "general" | "screenwriter" | "director";
 export type ScriptTask = "original" | "adaptation";
@@ -37,9 +38,22 @@ const replySchema = z.object({
 // Only the structured response can propose a document. Plain prose and Markdown
 // remain untrusted output; unresolved continuity problems always hold the draft.
 export function parseScriptReply(raw: string): ScriptReply {
+  return parseReply(raw, false);
+}
+function typedScriptSetterRun(run: Pick<RunRow, 'scriptSetter'>): boolean {
+  if (run.scriptSetter && run.scriptSetter.schemaVersion !== 2) throw new ScriptAssistantError(RESUME_MISMATCH);
+  return run.scriptSetter?.schemaVersion === 2;
+}
+/** Historical displays and generic history recovery use the admitted Run's
+ * actual contract, even when the caller has no new setter input. */
+export function parseScriptRunReply(run: Pick<RunRow, 'scriptSetter' | 'result'>): ScriptReply {
+  return parseReply(run.result?.text ?? '', typedScriptSetterRun(run));
+}
+function parseReply(raw: string, typedSetter: boolean): ScriptReply {
   try {
     if (typeof raw !== "string" || encoder.encode(raw).length > 128_000) throw new Error();
     const parsed = replySchema.parse(JSON.parse(raw));
+    if (typedSetter) assertScriptSetterReplyJSON(raw, parsed);
     return { ...parsed, document: parsed.issues.length ? null : parsed.document };
   } catch {
     throw new ScriptAssistantError(INVALID_REPLY);
@@ -341,8 +355,9 @@ export async function requestScriptReply(input: ScriptReplyInput): Promise<Scrip
       const code = /^([A-Z_0-9]+)(?::|$)/.exec(current.reason ?? "")?.[1] ?? "";
       throw failure(new OrafoApiError(400, { code, message: "" }));
     }
-    const reply = parseScriptReply(current.result?.text ?? "");
-    const guarded = input.scriptSetter ? reply : requestsDocumentEdit(instruction)
+    const typedSetter = typedScriptSetterRun(current);
+    const reply = parseReply(current.result?.text ?? "", typedSetter);
+    const guarded = typedSetter ? reply : requestsDocumentEdit(instruction)
       ? protectUnselectedSections(project.script.prompt, reply, section)
       : { ...reply, document: null };
     return { ...guarded, ...(current.scriptSetter?.schemaVersion === 2 ? { scriptSetterRef: current.scriptSetter.briefRef } : {}) };

@@ -365,6 +365,10 @@ func remapArchive(v any, ids map[string]string) any {
 		}
 		o := map[string]any{}
 		for k, v := range r {
+			if k == "storyState" {
+				o[k] = remapStoryStateSubjects(v, ids)
+				continue
+			}
 			if k == foreignArchiveKey {
 				o[k] = v
 				continue

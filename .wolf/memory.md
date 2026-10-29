@@ -1729,4 +1729,26 @@ description: chronological action log per session, consolidated weekly
 
 | 03:30 | R-1028-10 内置连接标未启用，知识库与大图失败给重新读取 | web/components/creative-tool-directory.tsx, knowledge-library.tsx, asset-library.tsx | 有边界 | ~4k |
 
+| 2026-10-29 | R-1028-01 全面复核：严格输出/语义/点击源/晚ACK/typed历史先红后修；完整App两Run/PG/最终8时序及5112Web通过，CLI主线窗后交付 | 原R01交接及script setter files | 源码复核有边界；shared/品质/另一机待验 | ~audit |
+
 | 2026-10-29T04:38:44.350Z | R02固定2905最终源码组合3c334333：audio同Chrome原码2红/现5绿，type/Web5062+3oldskip/Studio/生产2874模块均0 | R02-main-acceptance、STATUS、原R1028-10唯一buglog、owned receipts | 历史Go/CLI不重冒，新源未部署/0模型；原CI付款阻断及全部stages保留 | 未统计 |
+
+| 2026-10-29 12:40 SGT | R-1028-08 UI继续，两目录和成员工作台/顶部保存/窄屏导航及焦点 | 8UI源+严格App | 4861Web/3原skip、type/build/Studio与5App及三宽视觉通过，用户认可和shared另验 | ~n/a |
+
+| 2026-10-29 12:52 SGT | R08正常合fresh36主线，保7UI/全局拆分/两项新权限App和同号文档 | R08 UI+main36 | 5062Web/3原skip、type2874/build/Studio及7严格App/三宽真图过；shared另窗 | ~n/a |
+
+| 2026-10-29 12:55 SGT | R08新版UI已normal atomic合main/任务ref并双ref精确回读86a369c232a2b718b792772bfbbfa26238613406 | c647同源UI与69文档 | 5062Web/7App及三宽通过，actual仍soleCLI独立窗 | ~n/a |
+
+| 2026-10-29 R25 | shared/solo两事项v6、固定提交审核和原ID完整reload恢复实页通过；四项权限与原签收回读通过 | R25固定交接、today/ui-evidence、permission-checks | CLI逐表报告通过，359/124结构账本同、306新增已归因/0删，旧17451同且仅具名worker observed_at更新；原245媒体107377084B同，新3归4assets/4未selected Takes；非raw全库相等，验收记录已随D23924e27正常交付master与任务分支并双ref回读；合后投影过期的首红保留，当前修正重生投影并核features/docs/plan后沿正常历史补交，准确后续SHA以Git历史为准。 | ~n/a |
+
+| 2026-10-29 | R08明确维护后主站发布、先验证后打开两目录，CLI已接单；设置automation-2同聊天自动接续 | R08台账/交接/计划 | actual待soleCLI完成当前业务，0shared/model/原定义修改 | ~n/a |
+
+| 16:21:17 | R-1023-07本批实现故事状态/完成证据/配方保存/导演计划及ZIP保全，保main双方历史 | docs/handoffs/R-1023-07-team-system-completion.md | 代码与分层验收通过，整包active；共享/商业另验，GitD/E待真实续记 | ~18000 |
+
+| 15:42 | R-1029审计子切片：通道网络检查/模型偏好CAS与画板关键帧动画真实隔离实现，6项动画PG/MP4/像素和发布拒绝反例通过；原主站保持、最终整合待接 | docs/handoffs/R-1029-audit-ui-implementation.md; docs/handoffs/R-1029-audit-layer-animation.md | candidate verified; no shared rollout | ~25000 |
+
+| 2026-10-29T09:04:34.331Z | R-1029-01 audited runtime, capped sequential image batch, receipt usage, preference CAS and actual layer-keyframe MP4 implemented; latest main preserved; Web5148/CLI390 plus final49 and real PG/App passed; payment/deployment/HTTP failover boundaries retained | docs/handoffs/R-1029-01-fake-complete-development.md | source58a84ae6; delivery pending actual readback | ~scope |
+
+| 2026-10-29T09:20:47.924Z | R-1029-01 final source C a5cc26c5 normally delivered as D b5eaef1c to master/task with exact dual-ref readback; Web5158/type/build2885, CLI390 and final49, PG/App/MP4 and docs gates passed; shared release and merchant/commercial boundaries remain | docs/handoffs/R-1029-01-fake-complete-development.md | current source ACK only; no other-machine or shared deployment claim | ~scope |
+
+2026-10-29 创作团队整合接续：C=469102b8037276807748a60e2f7f2b3e741ef296；保最新b5ea主线。模型自述引用与服务端完整读取分开投影，新增普通App对照不禁用采用、0写。Web5179/3原skip、Go31/97/1原opt-in skip、CLI390/4原skip及845发现、类型/2893构建/全Go编译/独立包通过。整包active、主站API6d/head140尚未发布本批；见R-1023-07-team-system-completion固定交接。

@@ -279,8 +279,8 @@ test('真实图片审批到稳定子运行和未采用候选，390/320触控工�
     const mobile = await context.newPage(), mobileProof = await isolate(mobile), small = await openCompact(mobile);
     await small.getByRole('textbox', { name: '给个人智能体的请求', exact: true }).fill('还没发送的个人草稿'); await touchTarget(small.getByRole('button', { name: '打开个人智能体工作区', exact: true })); await small.getByRole('button', { name: '打开个人智能体工作区', exact: true }).click();
     const large = full(mobile); await expect(large.getByRole('tab', { name: '对话', exact: true })).toHaveAttribute('aria-selected', 'true'); await expect(large.getByRole('textbox', { name: '给个人智能体的请求', exact: true })).toHaveValue('还没发送的个人草稿'); await settleDialog(mobile); await bounds(mobile, dialog(mobile));
-    await touchTarget(large.getByRole('button', { name: '发送给个人智能体', exact: true })); await touchTarget(large.getByRole('button', { name: '打开对话历史', exact: true })); await touchTarget(large.locator('.paw-memory-toggle')); await touchTarget(large.getByRole('combobox', { name: '个人智能体本次范围', exact: true }));
-    await capture(mobile, `${width}-workspace-candidate-and-draft`, mobileProof); await large.getByRole('button', { name: '打开对话历史', exact: true }).click(); await expect(large.getByRole('navigation')).toBeVisible(); await bounds(mobile, dialog(mobile)); await touchTarget(large.getByRole('button', { name: '返回', exact: true })); await capture(mobile, `${width}-workspace-history`, mobileProof); await context.close();
+    await touchTarget(large.getByRole('button', { name: '发送给个人智能体', exact: true })); await touchTarget(large.getByRole('button', { name: '打开对话记录', exact: true })); await touchTarget(large.locator('.paw-memory-toggle')); await touchTarget(large.getByRole('combobox', { name: '个人智能体本次范围', exact: true }));
+    await capture(mobile, `${width}-workspace-candidate-and-draft`, mobileProof); await large.getByRole('button', { name: '打开对话记录', exact: true }).click(); await expect(large.getByRole('navigation')).toBeVisible(); await bounds(mobile, dialog(mobile)); await touchTarget(large.getByRole('button', { name: '返回', exact: true })); await capture(mobile, `${width}-workspace-history`, mobileProof); await context.close();
   }
 });
 

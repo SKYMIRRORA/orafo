@@ -39,7 +39,21 @@
 - 首帧首次准备阶段的[JPEG拒绝记录](../evidence/real-first-frame/result-initial-refusal.json)保留。修复了把任何EXIF都当旋转图拒绝的过严检查，当前校验真实方向标签、边界和完整解码；首次拒绝未创建Run或供应商任务。
 - 模型生成成功不等于所有参考、局部改图、声音目录、长稿分段或多模态路径已完成；这些仍需各自实现及独立验收。
 
-## 单通道计费分类与双轨协议库
+## 双轨派发前选择（R-1029-01）
+
+### 千问文字、海螺与ASR新增源码
+
+千问五个文字资料行已绑定 `text.generate`，复用显式配置的 `ORAFO_TEXT_ENDPOINT/MODEL/API_KEY`，同一时间仍只取实际文字通道模型。OpenAI兼容chat请求使用 `max_tokens` 与非流式 `enable_thinking=false`，不发送MiniMax专属thinking对象；原请求ID、完整结果与token回执保留。主/订阅/按量密钥按实际文字供应商识别。五模型定版价目为 `qwen-text-list-2026-10-29`，公开CNY北京/global定价只是ORAFO报价表，不冒充用户套餐余额或供应商账单。[官方协议](https://help.aliyun.com/en/model-studio/compatibility-of-openai-with-dashscope)、[价目来源](https://help.aliyun.com/en/model-studio/model-pricing)。
+
+海螺新增 `ORAFO_VIDEO_PROVIDER=minimax-hailuo`，配实际 `ORAFO_VIDEO_ENDPOINT/MODEL/API_KEY`，模型为 `MiniMax-Hailuo-2.3`、`MiniMax-Hailuo-02` 或须首帧的 `MiniMax-Hailuo-2.3-Fast`。v1提交后固定原task，查询原file再下载；不把H3 v2改名海螺。仅6/10秒，1080P仅6秒，比例沿模型/首帧自适应。价目 `hailuo-video-list-2026-10-29` 按整条视频计，恢复GET不重发生成，未知用量不拿请求秒数补齐。[任务协议](https://platform.minimax.io/docs/api-reference/video-generation-t2v)、[查询协议](https://platform.minimax.io/docs/api-reference/video-generation-query)、[文件协议](https://platform.minimax.io/docs/api-reference/video-generation-download)。环回请求/查询/重启恢复已验，真实商业出片未验。
+
+`asr-1.0` 新价目 `minimax-asr-list-2026-10-29` 按实际固定裁切音频时长向上取整秒报价，范围1–500秒，复用原Meter与只恢复原回执的转写流程。[MiniMax中文公开价目](https://platform.minimax.cn/docs/pricing/overview)所列2.50元/小时为本次来源。实际隔离PG/音频裁切/重复读取只一次识别已验；不据此启用缺价的千问浏览器听写。三张新价目不改旧M3/原Run冻结，不执行真实付费验收。
+
+副钥已接真实工厂与热重载。完整主通道保持优先；主通道缺失时，才从显式完整、相同模型、主机与密钥相容的轨道在报价前选定。目录可列两种实际配置计费模式，但一次原Run/Attempt仍只发送一条轨。恢复已接受媒体按原账户配置指纹读取原任务；不因密钥变化改用另一账户查票据。
+
+此功能没有开放HTTP失败后的自动跨轨重发。unknown/断线/5xx/401/429均不在Gateway内部多发第二个POST；需要另一次明确准入才能建立新的收费工作。副钥环回派发、热重载原主端点恢复与重启读取原票据已验，真实供应商余额与商业品质未验。见[双轨回执](../handoffs/R-1029-audit-dual-billing-implementation.md)。
+
+### 10-28来源时点（历史，不代表上述新源码）
 
 GitHub 的 f2c0e990 双轨实现已正常保留在提交历史；分类、主机匹配和选择规则保留为协议库。**当前生产保留原先单通道的配置和已有默认行为**：没有接入双轨的订阅优先、额外地址/模型补全或按量回退，也不因新增第二轨环境变量改变现有配置。原音频适配器本来已有的默认地址与模型仍保留，不能把本轮“未新增”说成全项目从无默认值。
 
@@ -57,7 +71,7 @@ GitHub 的 f2c0e990 双轨实现已正常保留在提交历史；分类、主机
 
 ## 决策模型（System One）
 
-库里保留 choice / noul / score 的独立协议 SDK 与只读模型资料。百炼使用 `POST /compatible-mode/v1/systemone`；`ORAFO_DECISION_PROVIDER=jev` 使用兼容的 `POST /v1/systemone`。当前没有生产 Runtime 入口：原画布提案、戏剧/协作工具顺序和 Council 路径保持原有 Run/Meter/权限行为，不额外调用决策模型；编排辅助函数明确 unavailable、零外发。模型目录中的 `decision` 资料不标成运行已就绪。
+choice / noul / score 已接入独立决策 Runtime，模型管理的决策详情提供实际工程选择、明确报价与确认、原 Run/Attempt 及答案读取。百炼使用 `POST /compatible-mode/v1/systemone`；`ORAFO_DECISION_PROVIDER=jev` 使用兼容的 `POST /v1/systemone`。原画布提案、戏剧/协作工具顺序和 Council 路径保持原有行为，不额外调用决策模型；旧自动编排辅助函数保持 unavailable。目录只有在明确启用、通道有效且具备版本化价格时才报配置可用；主站部署与真实商业答案品质另验。
 
 环境变量（秘钥仅环境，不入仓）：
 
@@ -66,7 +80,9 @@ GitHub 的 f2c0e990 双轨实现已正常保留在提交历史；分类、主机
 - `ORAFO_DECISION_API_KEY`：独立 SDK 凭据。仅在显式启用且已配置决策 endpoint 的百炼 SDK 中，空值可复用 `ORAFO_TTS_API_KEY`；Jev 必须有独立决策 key。已有 TTS key 不是调用授权。
 - `ORAFO_DECISION_PROVIDER`：`bailian`（默认）或 `jev`
 - `ORAFO_DECISION_ENABLED`：仅 `true` / `1` / `yes` / `on`（忽略大小写与首尾空格）允许显式 SDK 调用；未设、空值、未知值均关闭。本地环境初始化脚本总是生成 `false`，不因导入旧配置而启用。
+- `ORAFO_DECISION_PRICE_VERSION`：独立 Runtime 必须明确价格版本，最长128字节；空值拒发。
+- `ORAFO_DECISION_INPUT_CREDITS_PER_MILLION`：独立 Runtime 每百万输入 token 的积分，必须显式正整数，最大1000000000。未设、非法或0均拒发；本轮不填任何真实价目，不把限时免费材料当永久零费用。
 
-显式 SDK 调用仍受模型停用闸门约束。其本地环回协议测试只证明请求形状、错误分类、停用与默认关闭边界，不证明商业模型质量或生产授权。后续接入必须先保存原 operation/Run、报价与批准、Meter/调用限额、配置身份和 unknown 原ID恢复；当前配置开关不放开这些闸门，也不改变原 Council 调用额度。
+显式 SDK 和新独立 Runtime 均受模型停用约束。独立 Runtime 只接受一个有原身份、完整结构化输入与冻结报价的明确请求，必须经真实工作区 Meter；配置、权限或控制变化在发送前复查。失响及不可用的已确认响应保留原 unknown/held，页面重载只读取原 ID。只有材料/报价可核对且本人确认后才提交，不改变原 Council 调用额度。协议环回、真实隔离 PostgreSQL/Store Meter、普通 App UI 的回执及尚未部署/商业品质边界分别见 [F-004实施回执](../handoffs/R-1029-audit-decisions-implementation.md)。
 
 [百炼官方 API](https://www.alibabacloud.com/help/en/model-studio/decision-model-api)列出业务空间对应的北京、新加坡地址和 `usage.input_tokens`；[地区与 API key 配套要求](https://www.alibabacloud.com/help/en/model-studio/get-api-key)须按实际账户核对。[预览说明](https://www.alibabacloud.com/help/en/model-studio/decision-model-preview)的限时免费描述不构成永久零费用或本项目的新增调用授权。当前验收仅 fake-loopback，不外发真实供应商请求。

@@ -14,9 +14,29 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-29 R01目录404] catalog是新binary内置只读目录，不依赖SQL141；旧6d无route时不能靠单迁SQL修。匿名401不证明路由存在，需配置账号GET+实际binary/source核对。Vite SPA未知路径可回200 HTML，必须核content-type/body，不能当固定发布metadata。配套恢复仍soleCLI，保用户源码/草稿。
+
+- [2026-10-29 R01回归] 同scope复制可去重，不等于多个独立输入view的capture/ACK回执可直接去重；必须验证每个原view只清自己的已发送版本。候选先通过普通稿/来源/unknown正控再交付。CSS比较先看当前HTML选中的asset，不把保留历史CSS当current；换构建outDir时所有保留循环也要同目标，并以raw清单核零丢失。
+
+- [2026-10-29 R01旧v1提交] 设定器固定指令不能捕获或清掉普通聊天草稿；prepare新话题后current draft桥接可能尚未就绪，未派发错误不得吞成鼓励重试的通用provider失败。按原scope和真实零模型链验新话题/双store/保稿，不放宽来源/账号/原稿guard。
+
+- [2026-10-29 R01单次热发布] 人类仅授权这一次静态发布，不扩成后续生命周期/SQL权限。hotpublish当前PID正常不能代表immutable supervisor旧HTML pin仍匹配；旧pin未来restart拒新HTML必须明确交维护方重封，不掩盖。保原tab、用新tab本地拒绝验反馈后逐字段恢复选项；比较字段语义，不以对象JSON键序误判丢稿。
+
+- [2026-10-29 生成投影合并] features:build会先解析旧snapshot，不可带冲突标记直接重生。只用一方有效派生投影作种子，保双方已解决原正文后重新生成并检查；大投影git show需明确足够缓冲，验证失败不得继续提交/推送。
+
+- [2026-10-29 R-1028-01] “确认”必须在当前弹窗内显示真实忙态和拒绝原因；只disabled/title或把错误交给后方编辑器会呈现无响应。当前v1兼容修复与main-v2/141发布分列，不以新源码已交付代替actual可用，不为复现点击可能收费按钮或丢用户现有选择。
+
+- [2026-10-29 R-1028-08] 用户明确要求“维护完成后把创作团队和智能体新版更新到主站，验证好再打开页面我看看”。必须等唯一维护方正式frontend-ready和真实API能力，验证实际主站再打开可见两目录；不能用旧截图或Git合入代替。允许同聊天跟进/协调，不再重复问发布许可，仍不新增付费模型或改原定义。
+
+- [2026-10-29 R-1029-01] 用户要求按假完成审计补真实功能；明确连续批次先确认总额上限、当前无收款渠道、动画选画板逐层关键帧预览和视频。不能把React SSR snapshot恒空当假服务端API、图标档案当已承诺Provider，或把V6整板淡入当逐层动画。新本地媒体同样要沿quota→project→CAS发布，已知拒绝0正式文件；未知提交只恢复原ID。模型偏好跨设备用原账号/工作室CAS，旧客户端漏新字段保已存值。
+
+- [2026-10-29 R-1029-01] 用户要求把假完成审计功能开发完整，连续生成明确选择「同一批次先确认总额上限后运行」，支付渠道答「我还没有」。须接真实执行与持久恢复，不靠改文案结案；收款条件缺失、无真实出片/听审或分层动画引擎未实现须如实保留。
+
 - [2026-10-29 R-1028-10] 内置连接 `pluginIds=[]` 表示全部可用，目录不要写成「偏好已选」。只有明确关掉的连接标「未启用」，详情仍可打开。知识库来源失败和大图预览失败要给「重新读取」；音频失败保留播放器。不把已接通的兑换、水印、浅色、预算提醒再写成暂未开放。
 
 - [2026-10-28 R-1026-09复验] 用户要求“切换好后再验证一下个人中心，打开主页面我看看”。须等正式frontend-ready，再fresh读取本人页面并打开可见首页；静态版本以`/__orafo/frontend-delivery`为准，旧JSON标记和旧拒连data标签不能代表当前主站。读状态不执行绑定、发码、配置或费用；本人GET时间回给唯一维护方归因TTL/Touch，实页证据不扩大为其他新交互或商业验收。
+
+- [2026-10-28 R-1028-08] 用户在首轮成员详情交付后继续要求“好好优化一遍ui设计”。界面仍待评阅，不能把功能链路或类型测试通过当作视觉已认可；需实际检查目录、配置/对话空间、保存可达和窄屏层次。
 
 - [2026-10-28] R-1028-08：用户要求团队页参考智能体页整体重做，每个成员有参考 Dify App 的详情，能配置提示词/工具/参数、保留历史多轮对话并主动逐步调用资源，智能体页同步优化。须绑定真实 persona/配置和原 Harness，不能把所有岗位共用小拍聊天框当成员智能体；仍保授权、报价、人工采用和 unknown 原 ID。
 
@@ -572,6 +592,8 @@ budget_tokens: 2000
 - 2026-10-29，R-1026-02：normal LoginWorkspace允许非空至72 UTF8字节的原密码，explicit existing邀请必须沿该原凭据门，不能套新账号10字节下限；new/省略模式不放宽。OpenAPI login独立请求与邀请互斥oneOf须同步正规CLI，不能只改data。JSON Schema min/maxLength按Unicode码点，Go len与前端TextEncoder按UTF8字节，不能把两层称完全等价；保留服务端最终byte门，别据字符数或合成负例推断真人密码。
 
 - 2026-10-29，R-1026-02，6d主站QA认证：官方SDK saveSession允许覆盖普通目标，先exists不是原子仅新建。要求新会话隔离时，先核专属新父目录的canonical/逐级no-reparse/用户SID私有ACL，SDK只写私有staging，再以同卷NTFS link原子发布并拒EEXIST。接受响应与同新文件fresh status都须硬验developer===true；PS7 Get-Credential在控制台输入，父窗口必须可见。此私有helper通过不冒真实登录或模型通过，原会话不读不盖。
+
+- [2026-10-29 R-1029-01 integration] When a new tool depends on frozen Resources, Prepare's operation catalog digest must include those exact Resources and the fixed definition must permit the tool before any new preparation/admission. Old prepared snapshots cannot silently gain a tool at Admit. Test actual ExecuteStep before adding another old-Run guard: the existing checkDramaRunTx already blocked a missing-scope candidate with zero provider/new Attempt; preserve original unknown recovery and Scope.
 
 - [2026-10-28 R-1018-14] Windows私有意图长路径必须向原生ACL检查传Win32 namespace路径，不能通过缩短TEMP掩盖故障；保owner/DACL/link/单发门。npm bin首行可能仅删除hashbang的一个CR，source/tar与安装字节按精确变换分列。
 
@@ -1621,6 +1643,12 @@ budget_tokens: 2000
 
 - [2026-10-28 R-1028-10 integration] Preferences and plan intents freeze expectedRevision and original scope before writes; cancellation retains a monotonic tombstone. Matching current values never prove an earlier PUT executed. Redemption recovery uses the original workspace digest receipt even if the catalog changes. Environment examples must be inert in executable defaults; existing local bytes must not be auto-enabled on startup. New model names do not enroll dual dispatch or decision helpers into production.
 
+- [2026-10-29 R-1028-01] 晚到apply成功回执是历史事实，必须先持久applied再对当前本机稿fresh核；原ACK能查询不等于允许刷新新稿，guard不能落入确定拒绝catch。primary submit也须固定点击时正文，ensureEntity.flush不能替代用户确认源绑定。严格结果JSON须在解码前拒重复转义键/未配对surrogate，不能用map+DisallowUnknownFields当严格证据。草稿可不完整，正式语义验证和服务端一致；目录metadata修正不重编译旧Run。
+
+- [2026-10-29 R-1028-01验收] HTTP诊断不能按Run路径一概response.json，SSE须只记元信息，普通诊断body也有界；真实Run/apply回执另严格读取。局部编辑用network abort会触发原自动保存恢复，不能把第二POST归因setter；用精确403保存拒绝隔离时序，负控0刷新读取/0新Run，正控看实际候选和恢复发生，不假定一次refresh等于一个GET。旧新真实包对照保完整失败来源。
+
+- [2026-10-29 R-1028-01恢复] 原typed Run通过普通GET-only历史入口恢复时，输出合同取actual Run binding，不能取本次input是否带brief。raw普通parser保持；未知binding版本拒绝。历史reply显示和实际恢复用同一Run parser，但显示不当正文采用。已有services.json可能过期，就绪须核真实/owner与health端口，不能读旧sidecar冒新进程可用。
+
 - [2026-10-29 R07] 固定包昨日稳定不能替代跨日当前端口就绪；发现拒连后保留原上线证据与原ID，交唯一维护者重核保护并恢复。源码祖先/17路径blob核同只证明源码已交付，不签当前新版部署或真实创作业务。
 
 - [2026-10-29 R14] A bounded stable window is historical once live health refuses. Preserve later completed-exit1/native cleanup failure instead of reusing old ready or clearing locks. Reestablish full native absence and fresh full DB baseline before explicit recovery. Native UI URL safety stop is not released by repeated generic permission; API and UI proof must remain separate.
@@ -1630,3 +1658,16 @@ budget_tokens: 2000
 - [2026-10-29 R02实际验收] 不能凭旧摘要构造新虚构案例目标，收费前须GET原canonical并逐字段核源ZIP；JSON打印转义不能当字面反斜杠差异，应parse后核UTF8 bytes/LF/slash。workspace activeRef=null的专业任务不能legacy fallback，activate后没有reset-null时disable不等于恢复builtin；优先合法新QA workspace隔离，并实核席位/原cookiejar/余额，不用SQL/换身份补。合后catalog stale可能只有runtimeSources摘要，先逐项对照操作/schema/permission，保833来源，不把live817覆盖未来主线。
 
 - [2026-10-29 R-1028-10/R02整合] 媒体失败若保留原audio节点，仅清React错误状态不会重读；显式重试须同可信src触发原生load或新key，不自动播放。用真实组件/原生GET、metadata、paused与0业务写断言验收；切浏览器后须同浏览器原blob对照，启动/teardown错误与业务红分列。
+
+- [2026-10-29 R-1028-08] 浮动保存条即使所有按钮elementFromPoint可点，也可能覆盖窄屏正文。应同时核初始首屏至少100px提示词可读和首行命中，不能靠把bottom抬80px修另一个悬浮入口遮挡。最终字段前顶部操作栏，mobile次动作原生展开推动正文；全局小拍保持原功能。
+
+- [2026-10-29 R25] 冻结manifest的raw pin与DTO兼容是两项检查：原b46端口是JSON number，旧席位DTO string会在359/124/身份门之前严格拒绝。旧pin-proof仅缺文件/错pin负例且未读实件，不能冒实件解码通过。必须保原manifest/失败记录，在新候选按实际严格类型修复并加入实件正反例，不为通过更改manifest或保护门。
+
+- [2026-10-29 R25实际验收] 本轮主站两UI事项v6与原task/generation/Run/input恢复已验，单人本人自检不得写成另一位独立reviewer。本人执行摘要按actor过滤、同工作室普通Production plan GET允许200、reviewer inputs写403和跨工作室404是不同权限边界，不泛化成所有原计划私有。UI完成、媒体核对、DB after逐表报告与Git推送回读分别留证；本轮CLI报告已通过，但有306具名新增和固定worker observed_at例外，不能写全量raw DB相等。原245媒体与新增3文件归因已核，商业/实体ACK仍待；验收记录已随D23924e27正常交付master与任务分支并双ref回读；合后投影过期的首红保留，当前修正重生投影并核features/docs/plan后沿正常历史补交，准确后续SHA以Git历史为准。main源码合并不是新部署。
+
+- [2026-10-29 R25历史回执] 新验收通过后，旧恢复/浏览器修复段里的“当前”“未验”须就段明确历史时点并指向最终回执。跨表人工归属记录数不能写成commands条数；本次194行跨17表，其中commands21条，既不删历史停点，也不让它覆盖当前结果。
+
+- [2026-10-29 R-1023-07] 新故事元数据须贯通旧script.save保全、原稿锚/故事时点与人物失效、原任务冻结读取、完整ZIP/分支人物映射；接收方保原锚为历史，不自动重绑成当前绿色。完成证据中native正文分页按固定来源和全部块聚合，单页complete或交接签收不当全文已读；合包PG迁移与全Web不要重压并行，保失败后串行原阈值复验。
+
+2026-10-29 R-1023-07 integration: catalog.mjs contains both a generated bundle and handwritten helpers. Do not resolve the whole mixed file as an artifact: preserve both parents' non-generated functions before rebuilding from the merged OpenAPI. Full CLI caught loss of listOperations ranking after a new capabilities endpoint; restore the incoming 17-line helper, retain all 845 actual routes, then verify targeted36 and full390/4 original skips. Protocol probes need explicit JSON Accept: a Vite fallback can return200 HTML for nonexistent metadata paths. Cache authority is distinct from actor identity; local virtual graph nodes are not proof of server entity existence.
+2026-10-29 R-1023-07: A local graph UUID is not a server identity. Respect explicit targetAvailable=false without disabling the same verified namespace local input. Keep real remote restrictions and CAS; never use a synthetic GET fixture as an existence proof. A remote-free draft bridge needs its own original identity/generation subscription so old callbacks cannot revive after logout. Validate real empty-shot edit/reload and virtual-to-real conflict, not only target filtering.

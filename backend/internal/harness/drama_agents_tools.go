@@ -28,13 +28,14 @@ type dramaReadCoverage struct {
 	OmittedIDs    []string `json:"omittedIds"`
 }
 type dramaBlockRead struct {
-	ScriptRefID    string             `json:"scriptRefId"`
-	ScriptRevision int64              `json:"scriptRevision"`
-	DocumentDigest string             `json:"documentDigest"`
-	Blocks         []dramaScriptBlock `json:"blocks"`
-	SceneIDs       []string           `json:"sceneIds"`
-	Coverage       dramaReadCoverage  `json:"coverage"`
-	NextCursor     *string            `json:"nextCursor"`
+	StoryStateContext *dramaStoryContext `json:"storyStateContext,omitempty"`
+	ScriptRefID       string             `json:"scriptRefId"`
+	ScriptRevision    int64              `json:"scriptRevision"`
+	DocumentDigest    string             `json:"documentDigest"`
+	Blocks            []dramaScriptBlock `json:"blocks"`
+	SceneIDs          []string           `json:"sceneIds"`
+	Coverage          dramaReadCoverage  `json:"coverage"`
+	NextCursor        *string            `json:"nextCursor"`
 }
 type dramaReadArgs struct {
 	InputRefID string   `json:"inputRefId"`
@@ -110,6 +111,12 @@ func (a *Activities) executeDramaAgentTool(ctx context.Context, run Run, step in
 		} else if operation == "drama.capabilities.read" {
 			var e error
 			result, e = dramaDirectorReadCapabilities(current, args)
+			if e != nil {
+				return nil, e
+			}
+		} else if operation == drama.DirectorInputReadOperation {
+			var e error
+			result, e = dramaDirectorInputRead(current, args, call.ID)
 			if e != nil {
 				return nil, e
 			}

@@ -7,9 +7,9 @@ import (
 	"strings"
 )
 
-// Dual-track selection/failover below is a standalone library, not connected to
-// production factories or dispatch. Original Run/Meter/receipt contracts remain
-// single-channel; the catalogue uses only the vendor-specific key classifiers.
+// Production uses explicit channel selection before quotation and admission.
+// The HTTP failover helper remains a standalone library: a dispatched attempt
+// never changes account or sends a second POST without a new admitted attempt.
 
 // BillingMode is the commercial track a provider credential belongs to.
 // MiniMax Token Plan uses sk-cp-; MiniMax pay-as-you-go uses sk-api-.
@@ -168,17 +168,10 @@ func (d DualTrack) Ordered(model string) []ChannelAttempt {
 	if d.PreferPaygo {
 		pushPay()
 		pushSub()
-		// Last resort: subscription configured but model marked unsupported and no paygo.
-		if len(out) == 0 && subOK {
-			out = append(out, ChannelAttempt{Mode: BillingSubscription, Channel: d.Subscription})
-		}
 		return out
 	}
 	pushSub()
 	pushPay()
-	if len(out) == 0 && subOK {
-		out = append(out, ChannelAttempt{Mode: BillingSubscription, Channel: d.Subscription})
-	}
 	return out
 }
 

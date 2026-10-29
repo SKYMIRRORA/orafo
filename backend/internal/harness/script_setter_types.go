@@ -325,6 +325,7 @@ func normalizeSetter(in ScriptCreativeSelectionV2, draft bool) (ScriptCreativeSe
 		}
 	}
 	chars := map[string]bool{}
+	boundPeople := map[string]string{}
 	roleTags := map[string]bool{}
 	reservedScope := func(id string) bool { return id == "scene" || id == "episode" || id == "series" }
 	for i := range out.Characters {
@@ -344,6 +345,9 @@ func normalizeSetter(in ScriptCreativeSelectionV2, draft bool) (ScriptCreativeSe
 		}
 		if c.EntityRef != nil && (!personalID(c.EntityRef.EntityID) || c.EntityRef.Revision < 1 || c.EntityRef.Revision > 9007199254740991) {
 			return out, setterError("characters.entityRef", "正式人物引用无效")
+		}
+		if c.EntityRef != nil {
+			boundPeople[c.LocalID] = strings.ToLower(c.EntityRef.EntityID)
 		}
 		if c.TagIDs, err = setterStrings("characters.tagIds", c.TagIDs, 5, "roles"); err != nil {
 			return out, err
@@ -367,6 +371,9 @@ func normalizeSetter(in ScriptCreativeSelectionV2, draft bool) (ScriptCreativeSe
 		}
 		if !draft && len(v.CharacterIDs) != 2 {
 			return out, setterError("relationships.characterIds", "双强需明确两个人物")
+		}
+		if !draft && len(v.CharacterIDs) == 2 && boundPeople[v.CharacterIDs[0]] != "" && boundPeople[v.CharacterIDs[0]] == boundPeople[v.CharacterIDs[1]] {
+			return out, setterError("relationships.characterIds", "双强不能重复绑定同一正式人物")
 		}
 		for _, id := range v.CharacterIDs {
 			if !chars[id] && !draft {

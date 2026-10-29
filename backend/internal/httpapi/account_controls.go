@@ -99,14 +99,15 @@ func (s *Server) saveAccountPreferences(w http.ResponseWriter, r *http.Request) 
 	var in struct {
 		ExpectedRevision *int64 `json:"expectedRevision"`
 		Preferences      *struct {
-			Appearance         string   `json:"appearance"`
-			WatermarkShow      bool     `json:"watermarkShow"`
-			WatermarkText      string   `json:"watermarkText"`
-			PluginIDs          []string `json:"pluginIds"`
-			PluginsAllDisabled bool     `json:"pluginsAllDisabled"`
-			BudgetEnabled      bool     `json:"budgetEnabled"`
-			BudgetThreshold    int64    `json:"budgetThreshold"`
-			Generation         string   `json:"generation"`
+			ComposerModels     *data.ComposerModelPreferences `json:"composerModels"`
+			Appearance         string                         `json:"appearance"`
+			WatermarkShow      bool                           `json:"watermarkShow"`
+			WatermarkText      string                         `json:"watermarkText"`
+			PluginIDs          []string                       `json:"pluginIds"`
+			PluginsAllDisabled bool                           `json:"pluginsAllDisabled"`
+			BudgetEnabled      bool                           `json:"budgetEnabled"`
+			BudgetThreshold    int64                          `json:"budgetThreshold"`
+			Generation         string                         `json:"generation"`
 		} `json:"preferences"`
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 8192)
@@ -115,7 +116,7 @@ func (s *Server) saveAccountPreferences(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	v := in.Preferences
-	prefs, err := s.Store.SaveAccountPreferences(r.Context(), p, *in.ExpectedRevision, data.AccountPreferences{Appearance: v.Appearance, WatermarkShow: v.WatermarkShow, WatermarkText: v.WatermarkText, PluginIDs: v.PluginIDs, PluginsAllDisabled: v.PluginsAllDisabled, BudgetEnabled: v.BudgetEnabled, BudgetThreshold: v.BudgetThreshold, Generation: v.Generation})
+	prefs, err := s.Store.SaveAccountPreferences(r.Context(), p, *in.ExpectedRevision, data.AccountPreferences{ComposerModels: v.ComposerModels, Appearance: v.Appearance, WatermarkShow: v.WatermarkShow, WatermarkText: v.WatermarkText, PluginIDs: v.PluginIDs, PluginsAllDisabled: v.PluginsAllDisabled, BudgetEnabled: v.BudgetEnabled, BudgetThreshold: v.BudgetThreshold, Generation: v.Generation})
 	if err != nil {
 		fail(w, r, err)
 		return

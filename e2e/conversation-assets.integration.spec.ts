@@ -136,7 +136,7 @@ test('server transcript reads all 110 turns through the real history UI without 
   const writes: string[] = [];
   page.on('request', req => { if (req.method() === 'POST' && /runtime\/(runs|node-conversations)/.test(req.url())) writes.push(req.url()); });
   await page.goto(`/#editor/${p.project.id}`);
-  await page.getByRole('button', { name: '历史对话', exact: true }).last().click();
+  await page.getByRole('button', { name: '对话记录', exact: true }).last().click();
   await page.getByRole('button', { name: /真实持久会话-000/ }).click();
   await expect(page.getByText('真实持久会话-109', { exact: true })).toBeVisible();
   for (let i = 0; i < 2; i++) await page.getByRole('button', { name: '查看更早记录', exact: true }).click();
@@ -174,7 +174,7 @@ test('a deleted node transcript opens as its own read-only history with no curre
   const stored = await call(context.request, `/runtime/node-conversations/${id}`);
   expect(stored.conversation.sourceAvailable).toBe(false); expect(stored.conversation.readOnly).toBe(true);
   await page.goto(`/#editor/${p.project.id}`);
-  await page.getByRole('button', { name: '历史对话', exact: true }).last().click();
+  await page.getByRole('button', { name: '对话记录', exact: true }).last().click();
   await page.getByRole('button', { name: /B的原始会话/ }).click();
   const history = page.getByRole('region', { name: '原节点只读对话', exact: true });
   await expect(history).toBeVisible();

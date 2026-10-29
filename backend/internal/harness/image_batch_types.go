@@ -16,13 +16,14 @@ import (
 // ImageBatchCreateRequest admits only ordinary, identical, same-card image
 // calls. Every child keeps its original Run and provider operation identity.
 type ImageBatchCreateRequest struct {
-	SchemaVersion  int                `json:"schemaVersion"`
-	BatchID        string             `json:"batchId"`
-	ProjectID      string             `json:"projectId"`
-	BranchID       string             `json:"branchId"`
-	TargetObjectID string             `json:"targetObjectId"`
-	Items          []CreateRunRequest `json:"items"`
-	ExpectedQuote  QuotePreviewResult `json:"expectedQuote"`
+	SchemaVersion   int                `json:"schemaVersion"`
+	BatchID         string             `json:"batchId"`
+	ProjectID       string             `json:"projectId"`
+	BranchID        string             `json:"branchId"`
+	TargetObjectID  string             `json:"targetObjectId"`
+	Items           []CreateRunRequest `json:"items"`
+	ExpectedQuote   QuotePreviewResult `json:"expectedQuote"`
+	ExecutionPolicy string             `json:"executionPolicy,omitempty"`
 }
 
 type ImageBatchChildReceipt struct {
@@ -53,6 +54,8 @@ type ImageBatchBinding struct {
 	Quote                pricelist.Quote `json:"quote"`
 	RouteModel           string          `json:"routeModel"`
 	RouteConfigurationID string          `json:"routeConfigurationId"`
+	ExecutionPolicy      string          `json:"executionPolicy,omitempty"`
+	PreviousRunIDs       []string        `json:"previousRunIds,omitempty"`
 }
 
 func imageBatchError(code, message string) error { return &RuntimeError{code, message} }

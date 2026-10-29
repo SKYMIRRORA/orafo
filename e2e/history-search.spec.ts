@@ -80,7 +80,7 @@ test('ordinary editor history search preserves the default legacy conversation a
   await expect.poll(() => state(input)).toEqual(before);
   expect(await page.evaluate(() => (window as Window & { __historyFieldChanges?: unknown[] }).__historyFieldChanges)).toEqual([]);
  };
- await script.getByRole('button', { name: '历史对话', exact: true }).click();
+ await script.getByRole('button', { name: '对话记录', exact: true }).click();
  const popup = page.locator('.workspace-history'), search = popup.getByRole('searchbox', { name: '搜索对话全文', exact: true });
  await expect(popup.locator('[aria-current="true"]')).toHaveText(/原话题里的用户原文/);
  await search.fill('较慢关键词'); await search.press('Enter'); await started;

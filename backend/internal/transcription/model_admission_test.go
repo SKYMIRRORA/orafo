@@ -12,15 +12,30 @@ import (
 type modelAdmissionMeter struct {
 	reserve                             func() error
 	admitted, reserved, released, ended int
+	quote                               pricelist.Quote
 }
 
 func (m *modelAdmissionMeter) AdmitProvider(context.Context, string, string, string) error {
 	m.admitted++
 	return nil
 }
-func (m *modelAdmissionMeter) ReserveProvider(context.Context, string, string, pricelist.Quote) error {
+func (m *modelAdmissionMeter) ReserveProvider(_ context.Context, _, _ string, quote pricelist.Quote) error {
 	m.reserved++
+	m.quote = quote
 	return m.reserve()
+}
+
+func TestASRPriceUsesFrozenTrimAndOriginalReceipt(t *testing.T) {
+	a, j := setup(t)
+	ctx := context.Background()
+	provider := a.Gateway.(*fakeASR)
+	meter := &modelAdmissionMeter{reserve: func() error { return nil }}
+	a.Meter = meter
+	if err := a.Execute(ctx, j.ID); err != nil { t.Fatal(err) }
+	if err := a.Execute(ctx, j.ID); err != nil { t.Fatal(err) }
+	if provider.calls.Load() != 1 || meter.reserved != 1 || meter.quote.Credits != 2 || meter.quote.Version != "minimax-asr-list-2026-10-29" || provider.input.DurationMillis != 2000 {
+		t.Fatalf("quote must use frozen two-second trim, replay must not charge twice: calls=%d meter=%+v", provider.calls.Load(), meter)
+	}
 }
 func (m *modelAdmissionMeter) FinishProvider(_ context.Context, _, _, outcome string, _ int64) error {
 	if outcome == "released" {

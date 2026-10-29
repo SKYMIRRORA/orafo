@@ -48,3 +48,30 @@
 .paw-history-search{display:flex;flex-wrap:wrap;gap:6px}.paw-history-search input{box-sizing:border-box;width:100%;min-width:0;min-height:36px;padding:8px 10px;background:#252628;border:1px solid #ffffff08;border-radius:9px;color:var(--paw-text);font-size:12px}.paw-history-search button{padding:6px 10px;color:var(--paw-text);font-size:12px;border:1px solid var(--paw-line);border-radius:7px}.paw-history-search button:focus-visible{outline:2px solid #94a99e;outline-offset:2px}
 
 .paw-history .paw-subtle{overflow-wrap:anywhere}@media(max-width:760px){.paw-history-search input{min-height:44px;font-size:16px}}
+
+/* superseded by Wave B skill-row */
+
+
+
+/* Wave B personal skill-row */
+.paw-history-list.skill-capsules{display:flex;flex-direction:column;gap:8px}
+.paw-history-capsule.skill-row{position:relative;display:block;min-height:64px;padding:10px 10px 10px 72px;border:1px solid #ffffff14;border-radius:14px;background:linear-gradient(160deg,#1c2224,#161a1b)}
+.paw-history-capsule.skill-row:hover{border-color:#a9f3d54a;background:#202726}
+.paw-history-capsule.skill-row.is-current{border-color:#94a99e66;background:#242b29}
+.paw-history-capsule .skill-row-open{display:flex;width:100%;min-width:0;flex-direction:column;align-items:flex-start;gap:4px;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.paw-history-capsule .skill-row-open:disabled{opacity:.5;cursor:wait}
+.paw-history-capsule .skill-row-open:focus-visible{outline:2px solid #94a99e;outline-offset:2px}
+.paw-history-capsule .skill-row-art{position:absolute;top:12px;left:10px;display:grid;place-items:center;width:50px;height:42px;border-radius:12px;background:#101213;color:#b8d8ca;font-size:14px;font-weight:650}
+.paw-history-capsule .skill-row-copy{display:flex;width:100%;min-width:0;flex-direction:column;gap:4px}
+.paw-history-capsule .skill-row-copy strong{overflow:hidden;max-width:100%;color:#f0f0f0;font-size:13px;font-weight:560;text-overflow:ellipsis;white-space:nowrap}
+.paw-history-capsule .skill-row-copy small{color:#9a9a9a;font-size:11px;line-height:1.45}
+.paw-history-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.paw-history-tags>span{padding:1px 6px;border-radius:999px;background:#ffffff10;color:#c8d6cf;font-size:11px;line-height:16px}
+.paw-history nav>div.paw-history-list{min-height:0}
+
+.paw-trajectory-children{display:grid;gap:6px;margin:10px 0 0;padding:0 0 0 10px;list-style:none;border-left:2px solid #ffffff12}
+.paw-trajectory-children li{display:grid;gap:2px;padding:7px 9px;border-radius:9px;background:#ffffff06}
+.paw-trajectory-children strong{font-size:11px;font-weight:560;color:#dfe6df}
+.paw-trajectory-children span{font-size:11px;line-height:1.45;color:#9aa094;overflow-wrap:anywhere}
+.paw-trajectory-children em{font-size:10px;font-style:normal;color:#b7cfc4}
+.paw-trajectory-children em.is-error{color:#e7b0a8}

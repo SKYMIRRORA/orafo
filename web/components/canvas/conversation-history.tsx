@@ -4,6 +4,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Clock3, LoaderCircle, Search } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { ChatTurn, ConversationEntry } from '@/lib/studio';
+import type { NodeConversationTurn } from '@/lib/orafo/node-conversation-history';
+import { buildTrajectoryView, filterTrajectoryView, modalityLabel, runStateLabel, trajectoryFilterOptions, type TrajectoryEnrichment, type TrajectoryFilter,
+  trajectoryFocusState} from '@/lib/orafo/node-conversation-views';
+import { fetchRunAttempts, fetchRunEvents, mergeTrajectoryEvents, subscribeRunEvents } from '@/lib/orafo/node-trajectory-harness';
+import { TERMINAL_STATES } from '@/lib/orafo/runtime';
 import { ConversationDraftStatus, type ConversationDraftStatusProps } from './conversation-draft-status';
 import './conversation-history.css';
 
@@ -36,7 +41,7 @@ function ArchiveThreadAction({history,threadId,archived,canChange,active=true,ho
  useEffect(()=>()=>{generation.current++;},[]);
  if(!history.onSetThreadArchived)return null;
  const run=async()=>{const epoch=generation.current,current=()=>generation.current===epoch&&binding.current.active&&binding.current.threadId===threadId&&root.current?.isConnected===true;try{await history.onSetThreadArchived!(threadId,!archived,current);}catch{/* current client owns the scoped error; draft and original ID remain */}};
- return <button ref={root} type="button" className={compact?'workspace-history-archive-action':undefined} aria-label={compact?`${archived?'恢复':'归档'}话题 ${threadId}`:undefined} disabled={!active||!canChange||history.archiveBusy||!!history.archivePending} onClick={()=>{void run();}}>{archived?compact?'恢复':'恢复话题':compact?'归档':'归档话题'}</button>;
+ return <button ref={root} type="button" className={compact?'workspace-history-archive-action skill-try':undefined} aria-label={compact?`${archived?'恢复':'归档'}话题 ${threadId}`:undefined} disabled={!active||!canChange||history.archiveBusy||!!history.archivePending} onClick={()=>{void run();}}>{archived?compact?'恢复':'恢复话题':compact?'归档':'归档话题'}</button>;
 }
 function ArchiveOperationStatus({history,active=true,hostKey='current'}:{history:NodeConversationHistoryControls;active?:boolean;hostKey?:string}){
  const root=useRef<HTMLDivElement>(null),generation=useRef(0),binding=useRef({active,hostKey});
@@ -105,25 +110,242 @@ export function ConversationRecordControls({ history, onLoadOlder }: { history?:
  </div>;
 }
 
-export function ConversationMessageOrigin({ message, onReadRun }: { message: NodeConversationMessage; onReadRun?: (runId: string) => void | Promise<void> }) {
+export function ConversationMessageOrigin({ message, onReadRun, onShowNodeRecord }: { message: NodeConversationMessage; onReadRun?: (runId: string) => void | Promise<void>; onShowNodeRecord?: (runId: string) => void }) {
  const states: Record<string, string> = { queued: '排队中', running: '正在处理', failed: '本轮未完成', cancelled: '已停止', interrupted: '处理已中断', waiting_external: '原结果待核对', paused: '已暂停', waiting_input: '等待补充', waiting_approval: '等待审阅' };
  const source = message.source === 'client_notice' ? '客户端提示' : message.source === 'legacy' ? '旧版记录 · 作者未知' : null;
  const status = message.status && message.status !== 'succeeded' ? states[message.status] ?? message.status : null;
- const readable = message.source === 'model' && message.role === 'agent' && message.runId && onReadRun;
- return source || status || readable ? <div className="node-conversation-message-meta">{source && <span>{source}</span>}{status && <span>{status}</span>}{readable && <button type="button" onClick={() => { void Promise.resolve().then(() => onReadRun?.(message.runId!)).catch(() => undefined); }}>查看原任务</button>}</div> : null;
+ const open = onShowNodeRecord ?? onReadRun;
+ const readable = message.source === 'model' && message.role === 'agent' && message.runId && open;
+ return source || status || readable ? <div className="node-conversation-message-meta">{source && <span>{source}</span>}{status && <span>{status}</span>}{readable && <button type="button" className="node-record-chip" onClick={() => { void Promise.resolve().then(() => open?.(message.runId!)).catch(() => undefined); }}>节点记录</button>}</div> : null;
+}
+
+export type NodeRecordView = 'chat' | 'nodes';
+
+export function NodeConversationViewTabs({ value, onChange }: { value: NodeRecordView; onChange: (value: NodeRecordView) => void }) {
+ return <div role="tablist" aria-label="对话记录与节点记录" className="node-record-tabs">
+  <button type="button" role="tab" aria-selected={value === 'chat'} onClick={() => onChange('chat')}>对话记录</button>
+  <button type="button" role="tab" aria-selected={value === 'nodes'} onClick={() => onChange('nodes')}>节点记录</button>
+ </div>;
+}
+
+function formatTrajectoryTime(value: string) {
+ const date = new Date(value);
+ if (Number.isNaN(date.getTime())) return '';
+ return `${date.getMonth() + 1}/${date.getDate()} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
+
+export function NodeTrajectoryList({ turns, focusRunId, onReadRun, onFocusRun, onShowChat }: {
+ turns?: NodeConversationTurn[] | null;
+ focusRunId?: string | null;
+ onReadRun?: (runId: string) => void | Promise<void>;
+ onFocusRun?: (runId: string | null) => void;
+ onShowChat?: (runId: string) => void;
+}) {
+ const [enrichment, setEnrichment] = useState<TrajectoryEnrichment>({});
+ const [enrichStatus, setEnrichStatus] = useState<Record<string, 'loading' | 'ready' | 'error'>>({});
+ const [liveStatus, setLiveStatus] = useState<Record<string, 'connecting' | 'open' | 'reconnecting' | 'closed'>>({});
+ const enrichmentRef = useRef(enrichment);
+ enrichmentRef.current = enrichment;
+ const rows = buildTrajectoryView(turns, enrichment);
+ const options = trajectoryFilterOptions(rows);
+ const [filter, setFilter] = useState<TrajectoryFilter>({});
+ const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+ const filtered = filterTrajectoryView(rows, filter);
+ const focusRef = useRef<HTMLElement | null>(null);
+ useEffect(() => {
+  if (!focusRunId || !focusRef.current) return;
+  focusRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+ }, [focusRunId, filtered.length]);
+ const rowKeys = rows.map(row => row.key).join('|');
+ useEffect(() => {
+  if (!focusRunId) return;
+  const match = rows.find(row => row.runId === focusRunId);
+  if (match) setExpanded(prev => (prev[match.key] ? prev : { ...prev, [match.key]: true }));
+ }, [focusRunId, rowKeys]);
+
+ const loadEnrichment = (runId: string, force = false) => {
+  if (!runId || (!force && (enrichStatus[runId] === 'loading' || enrichStatus[runId] === 'ready'))) return;
+  setEnrichStatus(prev => ({ ...prev, [runId]: 'loading' }));
+  void Promise.allSettled([fetchRunAttempts(runId), fetchRunEvents(runId)]).then(([attemptsResult, eventsResult]) => {
+   const attempts = attemptsResult.status === 'fulfilled' ? attemptsResult.value : [];
+   const events = eventsResult.status === 'fulfilled' ? eventsResult.value : [];
+   setEnrichment(prev => ({
+    attemptsByRunId: { ...(prev.attemptsByRunId ?? {}), [runId]: attempts },
+    eventsByRunId: {
+     ...(prev.eventsByRunId ?? {}),
+     [runId]: mergeTrajectoryEvents(prev.eventsByRunId?.[runId] ?? [], events),
+    },
+   }));
+   setEnrichStatus(prev => ({
+    ...prev,
+    [runId]: attemptsResult.status === 'rejected' && eventsResult.status === 'rejected' ? 'error' : 'ready',
+   }));
+  });
+ };
+
+ const expandedOpen = Object.keys(expanded).filter(key => expanded[key]).join('|');
+ useEffect(() => {
+  for (const row of rows) {
+   if (!row.runId || row.kind !== 'run') continue;
+   if (!(expanded[row.key] || (focusRunId && row.runId === focusRunId))) continue;
+   loadEnrichment(row.runId);
+  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: open rows + focus only
+ }, [rowKeys, expandedOpen, focusRunId]);
+
+ const liveRunKey = rows
+  .filter(row => {
+   if (!row.runId || row.kind !== 'run') return false;
+   const inFlight = !!row.status && !(TERMINAL_STATES as readonly string[]).includes(row.status);
+   const open = !!expanded[row.key] || (!!focusRunId && row.runId === focusRunId);
+   return inFlight || open;
+  })
+  .map(row => row.runId!)
+  .sort()
+  .join('|');
+
+ useEffect(() => {
+  if (!liveRunKey) return;
+  const runIds = liveRunKey.split('|').filter(Boolean);
+  const stops: Array<() => void> = [];
+  for (const runId of runIds) {
+   loadEnrichment(runId);
+   const after = enrichmentRef.current.eventsByRunId?.[runId]?.at(-1)?.seq ?? 0;
+   const stop = subscribeRunEvents(runId, {
+    after,
+    onStatus: status => setLiveStatus(prev => (prev[runId] === status ? prev : { ...prev, [runId]: status })),
+    onEvents: batch => {
+     setEnrichment(prev => ({
+      ...prev,
+      eventsByRunId: {
+       ...(prev.eventsByRunId ?? {}),
+       [runId]: mergeTrajectoryEvents(prev.eventsByRunId?.[runId] ?? [], batch),
+      },
+     }));
+     setEnrichStatus(prev => (prev[runId] === 'ready' ? prev : { ...prev, [runId]: 'ready' }));
+     if (batch.some(event => event.eventType.startsWith('attempt.') || event.eventType.startsWith('tool.') || event.eventType.startsWith('step.') || event.eventType.startsWith('run.'))) {
+      void fetchRunAttempts(runId).then(attempts => {
+       setEnrichment(prev => ({
+        ...prev,
+        attemptsByRunId: { ...(prev.attemptsByRunId ?? {}), [runId]: attempts },
+       }));
+      }).catch(() => undefined);
+     }
+    },
+   });
+   stops.push(stop);
+  }
+  return () => { for (const stop of stops) stop(); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- subscribe set membership only
+ }, [liveRunKey]);
+
+ const hasFilters = !!(filter.state || filter.modality || filter.kind || filter.query?.trim() || filter.nodeId || filter.threadId);
+ const focusState = trajectoryFocusState(rows, filtered, focusRunId);
+ useEffect(() => {
+  if (focusState !== 'missing' || !focusRunId) return;
+  onFocusRun?.(null);
+ }, [focusState, focusRunId, onFocusRun]);
+ const setPart = (part: Partial<TrajectoryFilter>) => setFilter(prev => ({ ...prev, ...part }));
+ return <div className="node-trajectory-panel">
+  {rows.length > 0 && <div className="node-trajectory-filters" aria-label="节点记录筛选">
+   <label className="node-trajectory-filter"><span>状态</span><select aria-label="按状态筛选" value={filter.state ?? ''} onChange={event => setPart({ state: event.target.value || undefined })}><option value="">全部状态</option>{options.states.map(state => <option key={state} value={state}>{runStateLabel(state) || state}</option>)}</select></label>
+   <label className="node-trajectory-filter"><span>模态</span><select aria-label="按模态筛选" value={filter.modality ?? ''} onChange={event => setPart({ modality: event.target.value || undefined })}><option value="">全部模态</option>{options.modalities.map(modality => <option key={modality} value={modality}>{modalityLabel(modality) || modality}</option>)}</select></label>
+   <label className="node-trajectory-filter"><span>类型</span><select aria-label="按类型筛选" value={filter.kind ?? ''} onChange={event => setPart({ kind: (event.target.value || undefined) as TrajectoryFilter['kind'] })}><option value="">全部类型</option>{options.kinds.map(kind => <option key={kind} value={kind}>{kind === 'run' ? '运行' : kind === 'notice' ? '提示' : '旧版'}</option>)}</select></label>
+   {options.nodes.length > 1 && <label className="node-trajectory-filter"><span>节点</span><select aria-label="按节点筛选" value={filter.nodeId ?? ''} onChange={event => setPart({ nodeId: event.target.value || undefined })}><option value="">全部节点</option>{options.nodes.map(nodeId => <option key={nodeId} value={nodeId}>{nodeId.slice(0, 8)}</option>)}</select></label>}
+   {options.threads.length > 1 && <label className="node-trajectory-filter"><span>话题</span><select aria-label="按话题筛选" value={filter.threadId ?? ''} onChange={event => setPart({ threadId: event.target.value || undefined })}><option value="">全部话题</option>{options.threads.map(threadId => <option key={threadId} value={threadId}>{threadId.slice(0, 8)}</option>)}</select></label>}
+   <label className="node-trajectory-filter is-search"><span>搜索</span><input type="search" aria-label="搜索节点记录" placeholder="步骤、工具、输入输出、原因" value={filter.query ?? ''} onChange={event => setPart({ query: event.target.value })} /></label>
+   {hasFilters && <button type="button" className="node-trajectory-filter-clear" onClick={() => setFilter({})}>清除筛选</button>}
+  </div>}
+  {focusState === 'filtered' && <p className="node-trajectory-focus-note" role="status">焦点运行被当前筛选隐藏。<button type="button" className="node-trajectory-filter-clear" onClick={() => setFilter({})}>清除筛选</button></p>}
+  {focusState === 'missing' && <p className="node-trajectory-focus-note" role="status">焦点运行不在本话题轨迹中。</p>}
+  {!rows.length ? <p className="node-trajectory-empty" role="status">本话题暂无节点运行记录。发送后，步骤会按轨迹列在这里。</p>
+   : !filtered.length ? <p className="node-trajectory-empty" role="status">没有匹配当前筛选的节点记录。</p>
+   : <div className="node-trajectory-list" role="list" aria-label="节点记录">
+  {filtered.map(row => {
+   const focused = !!(focusRunId && row.runId && row.runId === focusRunId);
+   const open = !!expanded[row.key] || focused;
+   const childCount = row.children.length;
+   const status = row.runId ? enrichStatus[row.runId] : undefined;
+   return <article key={row.key} role="listitem" className={`node-trajectory-row${focused ? ' is-focused' : ''}${open ? ' is-expanded' : ''}`} data-trajectory-key={row.key} ref={focused ? (node => { focusRef.current = node; }) : undefined}>
+    <button type="button" className="node-trajectory-main" aria-pressed={focused} onClick={() => {
+     if (row.runId) {
+      onFocusRun?.(row.runId);
+      loadEnrichment(row.runId);
+     }
+     setExpanded(prev => ({ ...prev, [row.key]: !open }));
+    }}>
+     <div className="node-trajectory-copy">
+      <strong>{row.title}</strong>
+      <small>{row.summary}</small>
+      <div className="node-trajectory-meta">
+       {row.statusLabel && <span data-status={row.status || row.kind}>{row.statusLabel}</span>}
+       {row.modalityLabel && <span data-modality={row.modality}>{row.modalityLabel}</span>}
+       {row.latencyLabel && <span data-latency="">{row.latencyLabel}</span>}
+       {typeof row.step === 'number' && <span>步骤 {row.step}</span>}
+       <time dateTime={row.createdAt}>{formatTrajectoryTime(row.createdAt)}</time>
+       {childCount > 0 && <span className="node-trajectory-child-count">{open ? '收起' : '展开'} {childCount} 项</span>}
+       {row.runId && liveStatus[row.runId] && liveStatus[row.runId] !== 'closed' && <span data-live={liveStatus[row.runId]} className="node-trajectory-live" aria-label="实时事件流">live {liveStatus[row.runId]}</span>}
+      </div>
+     </div>
+    </button>
+    <div className="node-trajectory-actions">
+     {row.runId && onShowChat && <button type="button" className="node-trajectory-chat" onClick={() => onShowChat(row.runId!)}>对话</button>}
+     {row.runId && onReadRun && <button type="button" className="node-trajectory-proof" onClick={() => { void Promise.resolve(onReadRun(row.runId!)).catch(() => undefined); }}>查看证明</button>}
+    </div>
+    {open && (childCount > 0 || status === 'loading' || status === 'error') && <ul className="node-trajectory-children" aria-label="步骤与工具轨迹">
+     {row.children.map(child => <li key={child.key} data-child-kind={child.kind}><strong>{child.title}</strong><span>{child.summary}</span>{child.statusLabel && <em>{child.statusLabel}</em>}{child.latencyLabel && <em data-latency="">{child.latencyLabel}</em>}{child.error && <em className="is-error">{child.error}</em>}</li>)}
+     {status === 'loading' && <li data-child-kind="event"><strong>正在读取尝试与事件</strong><span>折叠原运行的 attempts / events</span></li>}
+     {status === 'error' && childCount === 0 && <li data-child-kind="event"><strong>补充轨迹暂不可读</strong><span>已保留页面上的字段摘要；可稍后展开重试</span></li>}
+     {row.runId && (liveStatus[row.runId] === 'connecting' || liveStatus[row.runId] === 'reconnecting') && <li data-child-kind="event" data-live={liveStatus[row.runId]}><strong>连接实时事件流</strong><span>GET /runtime/runs/.../events SSE</span></li>}
+    </ul>}
+   </article>;
+  })}
+ </div>}
+ </div>;
+}
+
+export function useNodeRecordView(activeConversationId?: string) {
+ const [view, setView] = useState<NodeRecordView>('chat');
+ const [focusRunId, setFocusRunId] = useState<string | null>(null);
+ useEffect(() => { setView('chat'); setFocusRunId(null); }, [activeConversationId]);
+ const showNodeRecord = (runId: string) => { setFocusRunId(runId); setView('nodes'); };
+ const showChatRecord = (runId: string) => { setFocusRunId(runId); setView('chat'); };
+ const focusRun = (runId: string | null) => { setFocusRunId(runId); };
+ return { view, setView, focusRunId, showNodeRecord, showChatRecord, focusRun };
+}
+
+const KIND_MARK: Record<string, string> = { script: '剧', actor: '角', character: '角', scene: '场', shot: '镜', reference: '参', legacy: '旧' };
+
+function threadTags(entry: ConversationEntry, history?: NodeConversationHistoryControls) {
+ const tags: string[] = [];
+ if (entry.id.startsWith('legacy:')) tags.push('旧版');
+ const archive = history?.threadArchiveStates?.[entry.id];
+ if (archive?.archived || history?.resultArchivedList) tags.push('归档');
+ else if (!entry.id.startsWith('legacy:')) tags.push('活跃');
+ return tags;
+}
+
+function threadSummary(entry: ConversationEntry) {
+ if (entry.updatedAt) {
+  const date = new Date(entry.updatedAt);
+  if (!Number.isNaN(date.getTime())) return date.toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+ }
+ return entry.cardId ? '节点话题' : '话题';
 }
 
 /** A removed source has its own transcript; a canvas selection supplies no context or actions. */
-export function ReadOnlyNodeConversation({ title, kind, messages, history, entries, activeId, scriptId, blockedCardIds, onSelect, onReadRun }: {
- title: string; kind: string; messages: NodeConversationMessage[]; history: NodeConversationHistoryControls;
+export function ReadOnlyNodeConversation({ title, kind, messages, turns, history, entries, activeId, scriptId, blockedCardIds, onSelect, onReadRun }: {
+ title: string; kind: string; messages: NodeConversationMessage[]; turns?: NodeConversationTurn[] | null; history: NodeConversationHistoryControls;
  entries: ConversationEntry[]; activeId: string; scriptId: string; blockedCardIds: string[];
  onSelect: (id: string) => boolean | Promise<boolean>; onReadRun?: (runId: string) => void | Promise<void>;
 }) {
  const labels: Record<string, string> = { script: '剧本', actor: '角色', character: '角色', scene: '场景', shot: '镜头', reference: '参考' };
+ const { view, setView, focusRunId, showNodeRecord, showChatRecord, focusRun } = useNodeRecordView(activeId);
  return <section className="node-conversation-readonly" aria-label="原节点只读对话">
-  <header><div><small>{labels[kind] ?? '原节点'} · 历史记录</small><h2>{title || '原节点'}</h2></div><ConversationHistory entries={entries} activeId={activeId} scriptId={scriptId} blockedCardIds={blockedCardIds} onSelect={onSelect} history={history} /></header>
+  <header><div><small>{labels[kind] ?? '原节点'} · 对话记录</small><h2>{title || '原节点'}</h2></div><ConversationHistory entries={entries} activeId={activeId} scriptId={scriptId} blockedCardIds={blockedCardIds} onSelect={onSelect} history={history} /></header>
   <ConversationRecordControls history={history} />
-  <div className="node-conversation-readonly-messages">{messages.map((message, index) => <article key={message.id ?? index} data-message-id={message.id}><small>{message.role === 'user' ? '你' : '助手'}</small><ConversationMessageOrigin message={message} onReadRun={onReadRun} /><p>{message.text}</p></article>)}</div>
+  <NodeConversationViewTabs value={view} onChange={setView} />
+  {view === 'chat' ? <div className="node-conversation-readonly-messages" role="tabpanel" aria-label="对话记录">{messages.map((message, index) => <article key={message.id ?? index} data-message-id={message.id} className={focusRunId && message.runId === focusRunId ? 'is-focused' : undefined}><small>{message.role === 'user' ? '你' : '助手'}</small><ConversationMessageOrigin message={message} onReadRun={onReadRun} onShowNodeRecord={showNodeRecord} /><p>{message.text}</p></article>)}</div> : <div role="tabpanel" aria-label="节点记录"><NodeTrajectoryList turns={turns} focusRunId={focusRunId} onReadRun={onReadRun} onFocusRun={focusRun} onShowChat={showChatRecord} /></div>}
   {history.draft?.snapshot.text && <details><summary>本话题未发送的本机草稿</summary><pre>{history.draft.snapshot.text}</pre></details>}
  </section>;
 }
@@ -162,9 +384,9 @@ export function ConversationHistory({ entries, activeId, scriptId, blockedCardId
   finally { if (version === selectionVersion.current) setSelecting(null); }
  }
  return <Popover open={open} onOpenChange={value => { selectionVersion.current++; setSelecting(null); setSelectionError(''); setOpen(value); setQuery(serverSearch ? history?.searchQuery ?? '' : ''); if (value && serverSearch) submitSearch(history?.searchQuery ?? ''); }}>
-  <PopoverTrigger asChild><button type="button" className="workspace-history-trigger" aria-label="历史对话" title="历史对话"><Clock3 size={16} /></button></PopoverTrigger>
-  <PopoverContent className="canvas-surface workspace-history" align="end" sideOffset={10} collisionPadding={12} aria-label="历史对话" onOpenAutoFocus={event => { event.preventDefault(); searchInput.current?.focus(); }} onKeyDown={event => event.stopPropagation()}>
-   <h2>历史对话</h2>
+  <PopoverTrigger asChild><button type="button" className="workspace-history-trigger" aria-label="对话记录" title="对话记录"><Clock3 size={16} /></button></PopoverTrigger>
+  <PopoverContent className="canvas-surface workspace-history" align="end" sideOffset={10} collisionPadding={12} aria-label="对话记录" onOpenAutoFocus={event => { event.preventDefault(); searchInput.current?.focus(); }} onKeyDown={event => event.stopPropagation()}>
+   <h2>对话记录</h2>
    {history?.onArchiveFilter&&<div role="tablist" aria-label="话题收纳筛选" className="workspace-history-archive-filters"><button type="button" role="tab" aria-selected={!history.archivedList} disabled={!history.archiveSupported} onClick={()=>{void Promise.resolve(history.onArchiveFilter?.(false)).catch(()=>undefined);}}>活跃话题</button><button type="button" role="tab" aria-selected={!!history.archivedList} disabled={!history.archiveSupported} onClick={()=>{void Promise.resolve(history.onArchiveFilter?.(true)).catch(()=>undefined);}}>已归档</button></div>}
    {history?.onArchiveFilter&&<p className="workspace-history-scope">{history.archivedList!==history.resultArchivedList?`本次筛选尚待读取，下方保留上次${history.resultArchivedList?'归档':'活跃'}列表。`:history.resultArchivedList?'归档列表 · 打开只读取原消息和任务。':'活跃列表 · 归档后可从“已归档”找回。'}</p>}
    <form className="workspace-history-search" onSubmit={event => { event.preventDefault(); event.stopPropagation(); if (serverSearch) submitSearch(query); }}><Search size={21} aria-hidden="true" /><input ref={searchInput} data-voice-ignore type="search" disabled={!!history?.searchUnavailableReason} aria-label={serverSearch ? '搜索对话全文' : '搜索已载入的对话标题'} placeholder={serverSearch ? '搜索原话与已保存回复' : '搜索已载入的对话标题'} value={query} onChange={event => setQuery(event.target.value)} />{serverSearch && <><button type="submit" disabled={!!selecting || !!history?.searchUnavailableReason}>搜索</button>{(query || history?.searchQuery) && <button type="button" disabled={!!selecting || !!history?.searchUnavailableReason} onClick={() => { setQuery(''); submitSearch(''); }}>清除</button>}</>}</form>
@@ -173,12 +395,24 @@ export function ConversationHistory({ entries, activeId, scriptId, blockedCardId
    {history?.threadsLoading && <p className="workspace-history-feedback" role="status">正在读取对话列表…</p>}
    {(selectionError || history?.threadsError) && <p className="workspace-history-feedback" role="alert">{selectionError || history?.threadsError}</p>}
    {history?.searchUnavailableReason && <p className="workspace-history-feedback" role="alert">{history.searchUnavailableReason}</p>}
-   <div className="workspace-history-list" role="list" aria-label="对话列表">
-    {matches.map(entry => <div role="listitem" key={entry.id}><button type="button" className="workspace-history-item" aria-current={entry.id === activeId ? 'true' : undefined} disabled={!!selecting || blockedCardIds.includes(entry.cardId)} title={blockedCardIds.includes(entry.cardId) ? '这个节点正在回复，完成后可切换对话' : entry.title} onClick={() => { void select(entry.id); }}>
-     <span className="workspace-history-name"><span>{entry.title}</span>{entry.cardId === scriptId && <small>剧本</small>}</span>
-     {entry.updatedAt && <time dateTime={new Date(entry.updatedAt).toISOString()} title={new Date(entry.updatedAt).toLocaleString('zh-CN')}>{new Date(entry.updatedAt).getMonth() + 1}/{new Date(entry.updatedAt).getDate()}</time>}
-    </button>{history?.threadArchiveStates?.[entry.id]&&<ArchiveThreadAction history={history} threadId={entry.id} {...history.threadArchiveStates[entry.id]} active={open&&history.archivedList===history.resultArchivedList} hostKey={String(listOwner.current.epoch)} compact/>}</div>)}
-    {matches.length === 0 && !history?.threadsLoading && !history?.threadsError && !history?.searchUnavailableReason && <p className="workspace-history-empty" role="status">{serverSearch ? history?.resultQuery ? '可读历史中没有找到匹配文字' : '还没有历史对话，聊几句就会留在这里' : search ? '已载入的标题中没有找到相关对话' : '还没有历史对话，聊几句就会留在这里'}</p>}
+   <div className="workspace-history-list skill-capsules" role="list" aria-label="对话记录列表">
+    {matches.map(entry => {
+     const tags = threadTags(entry, history);
+     const mark = KIND_MARK[entry.kind || (entry.id.startsWith('legacy:') ? 'legacy' : '')] || (entry.cardId === scriptId ? '剧' : '话');
+     const blocked = blockedCardIds.includes(entry.cardId);
+     return <div role="listitem" key={entry.id} className={`workspace-history-capsule skill-row${entry.id === activeId ? ' is-current' : ''}`}>
+      <button type="button" className="skill-row-open workspace-history-item" aria-current={entry.id === activeId ? 'true' : undefined} disabled={!!selecting || blocked} title={blocked ? '这个节点正在回复，完成后可切换对话' : entry.title} onClick={() => { void select(entry.id); }}>
+       <span className="skill-row-art" aria-hidden="true"><span>{mark}</span></span>
+       <span className="skill-row-copy">
+        <strong>{entry.title}</strong>
+        <small>{threadSummary(entry)}</small>
+        {!!tags.length && <span className="workspace-history-tags">{tags.map(tag => <span key={tag}>{tag}</span>)}{entry.cardId === scriptId && <span>剧本</span>}</span>}
+       </span>
+      </button>
+      {history?.threadArchiveStates?.[entry.id] && <div className="skill-row-actions"><ArchiveThreadAction history={history} threadId={entry.id} {...history.threadArchiveStates[entry.id]} active={open&&history.archivedList===history.resultArchivedList} hostKey={String(listOwner.current.epoch)} compact/></div>}
+     </div>;
+    })}
+    {matches.length === 0 && !history?.threadsLoading && !history?.threadsError && !history?.searchUnavailableReason && <p className="workspace-history-empty" role="status">{serverSearch ? history?.resultQuery ? '可读历史中没有找到匹配文字' : '还没有对话记录，聊几句就会留在这里' : search ? '已载入的标题中没有找到相关对话' : '还没有对话记录，聊几句就会留在这里'}</p>}
    </div>
    {history&&<ArchiveOperationStatus history={history} active={open} hostKey={String(listOwner.current.epoch)}/>}
    {history && <div className="workspace-history-footer">{history.hasMoreThreads && <button type="button" disabled={history.threadsLoading || !!selecting} onClick={() => { void Promise.resolve(history.onMoreThreads?.()).catch(() => undefined); }}>{history.threadsLoading ? '正在读取…' : '加载更多对话'}</button>}{(history.onRefreshThreads || history.onRefresh) && <button type="button" disabled={history.threadsLoading || !!selecting} onClick={() => { void Promise.resolve((history.onRefreshThreads ?? history.onRefresh)?.()).catch(() => undefined); }}>重新读取列表</button>}</div>}

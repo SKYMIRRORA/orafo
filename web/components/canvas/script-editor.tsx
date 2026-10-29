@@ -12,7 +12,8 @@ import { toast } from 'sonner';
 import { ComposerMic } from '@/components/canvas/composer-mic';
 import { CreationModeMenu } from '@/components/canvas/creation-mode-menu';
 import { ScriptClassificationPanel } from '@/components/canvas/script-classification-panel';
-import { ConversationHistory, ConversationMessageOrigin, ConversationRecordControls, type NodeConversationHistoryControls, type NodeConversationMessage } from '@/components/canvas/conversation-history';
+import { ConversationHistory, ConversationMessageOrigin, ConversationRecordControls, NodeConversationViewTabs, NodeTrajectoryList, useNodeRecordView, type NodeConversationHistoryControls, type NodeConversationMessage } from '@/components/canvas/conversation-history';
+import type { NodeConversationTurn } from '@/lib/orafo/node-conversation-history';
 import { planScriptSkills } from '@/lib/orafo/script-skill-recommend';
 import { creationSkillIds, creationSkillName, isCreationSkillId, type CreationSkillId } from '@/lib/orafo/creation-skills';
 import { insertDictationText } from '@/lib/orafo/dictation';
@@ -20,6 +21,7 @@ import type { CreativeMode, ScriptTask } from '@/lib/orafo/script-assistant';
 import { creationLabel } from '@/lib/orafo/creation-brief';
 import { skills, type ConversationEntry, type Project } from '@/lib/studio';
 import './script-editor.css';
+import { StoryStateLauncher } from './story-state';
 
 const DOCUMENT_LIMIT = 24000;
 const SECTIONS = [
@@ -38,6 +40,7 @@ const MODES: { key: CreativeMode; label: string; description: string; Icon: type
 ];
 
 type ScriptEditorProps = {
+	storyStateScope?: {branchId:string;beforeSave:()=>Promise<unknown>};
  draftScope?: readonly string[];
  open: boolean;
  project: Project;
@@ -50,6 +53,7 @@ type ScriptEditorProps = {
  instruction: string;
  onInstruction: (text: string) => void;
  messages: NodeConversationMessage[];
+ conversationTurns?: NodeConversationTurn[] | null;
  history?: NodeConversationHistoryControls;
  conversations?: ConversationEntry[];
  activeConversationId?: string;
@@ -172,6 +176,7 @@ export function ScriptEditor(props: ScriptEditorProps) {
  const [editing, setEditing] = useState(recovered?.editing ?? false);
  const [zoom, setZoom] = useState(recovered?.zoom ?? 100);
  const [chatCollapsed, setChatCollapsed] = useState(recovered?.chatCollapsed ?? false);
+ const record = useNodeRecordView(props.activeConversationId);
  const hasAssistant = props.assistantSlot != null;
  const assistantActive = hasAssistant && !!props.assistantOpen;
  const sideCollapsed = chatCollapsed && !assistantActive;
@@ -343,7 +348,7 @@ export function ScriptEditor(props: ScriptEditorProps) {
      <button type="button" aria-label="斜体" title="倾斜所选文字" disabled={!editing} onMouseDown={event => event.preventDefault()} onClick={() => format('italic')}><Italic size={16} /></button>
      <button type="button" aria-label="项目列表" title="切换所选段落为列表" disabled={!editing} onMouseDown={event => event.preventDefault()} onClick={() => format('list')}><List size={17} /></button>
     </div>
-    <div className="script-editor-toolbar-end"><FunctionHelp topic="script" compact onOpen={props.onHelp} />{props.onDramaRework && <button type="button" className="script-preparation-trigger" onClick={props.onDramaRework}>文字返工</button>}{props.onEmotion && <button type="button" className="script-preparation-trigger" onClick={props.onEmotion} disabled={props.emotionOpening}>{props.emotionOpening ? '正在保存…' : '创作意图'}</button>}{props.onNovel && <button type="button" className="script-preparation-trigger" onClick={props.onNovel}><BookOpen size={14} />小说改编</button>}{props.onPreparation && <button type="button" className="script-preparation-trigger" onClick={props.onPreparation}><Clapperboard size={14} />制作准备</button>}<button type="button" className={`script-edit-toggle${editing ? ' is-active' : ''}`} aria-pressed={editing} onClick={() => { setEditing(value => !value); if (!editing) requestAnimationFrame(() => editor.current?.focus()); }}><Pencil size={14} />{editing ? '阅读文稿' : '编辑文稿'}</button><button type="button" className="script-editor-back" onClick={props.onClose}><ArrowLeft size={15} />返回画布</button></div>
+    <div className="script-editor-toolbar-end">{props.storyStateScope && props.draftScope && <StoryStateLauncher projectId={project.id} entityId={project.script.id} branchId={props.storyStateScope.branchId} beforeSave={props.storyStateScope.beforeSave} draftScope={props.draftScope} />}<FunctionHelp topic="script" compact onOpen={props.onHelp} />{props.onDramaRework && <button type="button" className="script-preparation-trigger" onClick={props.onDramaRework}>文字返工</button>}{props.onEmotion && <button type="button" className="script-preparation-trigger" onClick={props.onEmotion} disabled={props.emotionOpening}>{props.emotionOpening ? '正在保存…' : '创作意图'}</button>}{props.onNovel && <button type="button" className="script-preparation-trigger" onClick={props.onNovel}><BookOpen size={14} />小说改编</button>}{props.onPreparation && <button type="button" className="script-preparation-trigger" onClick={props.onPreparation}><Clapperboard size={14} />制作准备</button>}<button type="button" className={`script-edit-toggle${editing ? ' is-active' : ''}`} aria-pressed={editing} onClick={() => { setEditing(value => !value); if (!editing) requestAnimationFrame(() => editor.current?.focus()); }}><Pencil size={14} />{editing ? '阅读文稿' : '编辑文稿'}</button><button type="button" className="script-editor-back" onClick={props.onClose}><ArrowLeft size={15} />返回画布</button></div>
    </header>
    {title !== project.script.title && titleBaseline !== project.script.title && <p role="alert">标题已有新版，本机填写仍保留。当前标题：{project.script.title}。<button type="button" onClick={() => { setTitle(project.script.title); setTitleBaseline(project.script.title); }}>使用当前标题</button></p>}
    {props.draftScope && <EditorDraftStatus snapshot={localDraft.snapshot} onRestore={id => { localDraft.client.restore(id); const value = localDraft.client.getSnapshot().value; if (!value) return; const next = restoreScriptEditorDraft(value, project.script.title); setTitle(next.title); setTitleBaseline(next.baselineTitle); setEditing(next.editing); setZoom(next.zoom); setChatCollapsed(next.chatCollapsed); }} />}
@@ -378,8 +383,9 @@ export function ScriptEditor(props: ScriptEditorProps) {
      <ScriptClassificationPanel document={document} draft={instruction} busy={busy || historyBlocked} onGenerate={instructionText => { if (historyBlocked) return; props.onMode('screenwriter', 'original'); props.onSection('outline'); props.onInstruction(instructionText); sendInstruction(instructionText, 'screenwriter'); }} onArrange={(next, ready) => { props.onDocument(next); if (ready) props.onMode('general'); }} />
      <div data-draft-scroll={`script-chat-${props.activeConversationId || "new"}`} data-draft-scroll-basis={messages.map(message => message.id ?? "").join(",")} className="script-chat-conversation" ref={chatLog} onScroll={() => { const element = chatLog.current; if (element) followLatest.current = element.scrollHeight - element.scrollTop - element.clientHeight < 72; }}>
       <ConversationRecordControls history={props.history} onLoadOlder={loadOlder} />
+      <NodeConversationViewTabs value={record.view} onChange={record.setView} />
       <div className="script-chat-context"><span>{creationLabel(mode, props.task)}</span><span>当前 · {currentSection.label}</span></div>
-      {messages.length ? <div className="script-chat-turns">{messages.map((message, index) => <div className={`script-chat-turn is-${message.role}`} key={message.id ?? index}>{message.role === 'agent' && <span className="script-chat-speaker">创作搭档</span>}<ConversationMessageOrigin message={message} onReadRun={props.onReadRun} /><div className="script-chat-prose">{renderBlocks(parseDocument(message.text))}</div></div>)}</div> : !props.history?.loading && <div className="script-chat-welcome"><currentMode.Icon size={27} strokeWidth={1.3} /><h2>{props.task === 'adaptation' ? '把已有故事改成可拍的剧本' : mode === 'screenwriter' ? '先把故事的目标立住' : mode === 'director' ? '让文字成为可拍的画面' : '说一句，就能开始'}</h2><p>{props.task === 'adaptation' ? '讲出原来的故事。人物、因果和结局会留下来，再整理成大纲和分集。' : mode === 'screenwriter' ? '把需求说清楚。故事大纲、人物设定、背景设计、场景设计、道具设计和分集剧本，会按你的要求逐步写上。' : mode === 'director' ? '围绕现有剧本讨论调度、场景与镜头衔接，先形成可阅读的导演方案。' : '说短剧、广告、图片、视频或电影。需要改当前文稿时，也可以直接说。'}</p><button type="button" onClick={() => { props.onInstruction(props.task === 'adaptation' ? '请把当前文稿改写成可拍摄剧本，保留人物、因果和结局。这一步只写故事大纲、人物设定和背景设计。' : mode === 'screenwriter' ? '请写一部原创剧本。这一步只写故事大纲、人物设定和背景设计。' : mode === 'director' ? '阅读现有剧本，梳理场景与人物调度，提出镜头衔接方案。' : '先阅读当前画布内容，帮我梳理接下来可以推进的创作方向。'); instructionBox.current?.focus(); }}>{props.task === 'adaptation' ? '按原文改编' : mode === 'screenwriter' ? '从一句话写剧本' : mode === 'director' ? '讨论导演方案' : '梳理创作方向'}<ArrowUp size={14} /></button></div>}
+      {record.view === 'nodes' ? <div role="tabpanel" aria-label="节点记录"><NodeTrajectoryList turns={props.conversationTurns} focusRunId={record.focusRunId} onReadRun={props.onReadRun} onFocusRun={record.focusRun} onShowChat={record.showChatRecord} /></div> : messages.length ? <div className="script-chat-turns" role="tabpanel" aria-label="对话记录">{messages.map((message, index) => <div className={`script-chat-turn is-${message.role}${record.focusRunId && message.runId === record.focusRunId ? ' is-focused' : ''}`} key={message.id ?? index}>{message.role === 'agent' && <span className="script-chat-speaker">创作搭档</span>}<ConversationMessageOrigin message={message} onReadRun={props.onReadRun} onShowNodeRecord={record.showNodeRecord} /><div className="script-chat-prose">{renderBlocks(parseDocument(message.text))}</div></div>)}</div> : !props.history?.loading && <div className="script-chat-welcome"><currentMode.Icon size={27} strokeWidth={1.3} /><h2>{props.task === 'adaptation' ? '把已有故事改成可拍的剧本' : mode === 'screenwriter' ? '先把故事的目标立住' : mode === 'director' ? '让文字成为可拍的画面' : '说一句，就能开始'}</h2><p>{props.task === 'adaptation' ? '讲出原来的故事。人物、因果和结局会留下来，再整理成大纲和分集。' : mode === 'screenwriter' ? '把需求说清楚。故事大纲、人物设定、背景设计、场景设计、道具设计和分集剧本，会按你的要求逐步写上。' : mode === 'director' ? '围绕现有剧本讨论调度、场景与镜头衔接，先形成可阅读的导演方案。' : '说短剧、广告、图片、视频或电影。需要改当前文稿时，也可以直接说。'}</p><button type="button" onClick={() => { props.onInstruction(props.task === 'adaptation' ? '请把当前文稿改写成可拍摄剧本，保留人物、因果和结局。这一步只写故事大纲、人物设定和背景设计。' : mode === 'screenwriter' ? '请写一部原创剧本。这一步只写故事大纲、人物设定和背景设计。' : mode === 'director' ? '阅读现有剧本，梳理场景与人物调度，提出镜头衔接方案。' : '先阅读当前画布内容，帮我梳理接下来可以推进的创作方向。'); instructionBox.current?.focus(); }}>{props.task === 'adaptation' ? '按原文改编' : mode === 'screenwriter' ? '从一句话写剧本' : mode === 'director' ? '讨论导演方案' : '梳理创作方向'}<ArrowUp size={14} /></button></div>}
       {mode === 'screenwriter' && <details className="script-writing-process"><summary>{props.task === 'adaptation' ? '故事改编的工作方式' : '原创剧本的工作方式'}<ChevronDown size={13} /></summary><ol><li>{props.task === 'adaptation' ? '先读用户给出的故事，记下已经写明的人物和结局。' : '从需求出发，逐步写下故事大纲、人物设定、背景设计、场景设计、道具设计和分集剧本。'}</li><li>已经写上的栏目留在文稿里。点编辑文稿可以查看全文并修改。</li><li>{props.task === 'adaptation' ? '改编时不把故事换成另一个题材。' : '新设定不和已经写下的内容冲突。'}</li><li>发现冲突会列出待确认项；生成失败或检查未通过时保留原稿。</li></ol><p>这些步骤帮助发现问题，仍需要你审阅创作结果。</p></details>}
       {issues.length > 0 && <div className="script-chat-issues" role="status"><strong>需要确认的内容</strong><ul>{issues.map((issue, index) => <li key={index}>{issue}</li>)}</ul></div>}
       {props.error && <p className="script-chat-error" role="alert">{props.error}</p>}

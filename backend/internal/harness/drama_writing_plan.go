@@ -118,6 +118,22 @@ func dramaBindingOperations(binding DramaTaskBinding) ([]drama.OperationDefiniti
 			}
 		}
 	}
+	if resource := dramaDirectorCandidateResource(binding); resource != nil && binding.TaskType == "shot.revise" {
+		for _, op := range drama.Catalog().Operations {
+			if op.OperationID == drama.DirectorInputReadOperation {
+				in, e := drama.SchemaForOperation(op.OperationID, "input")
+				if e != nil {
+					return nil, e
+				}
+				out, e := drama.SchemaForOperation(op.OperationID, "output")
+				if e != nil {
+					return nil, e
+				}
+				op.InputSchema, op.OutputSchema = in, out
+				ops = append(ops, op)
+			}
+		}
+	}
 	return ops, nil
 }
 func dramaWritingPlanRead(b DramaTaskBinding, args json.RawMessage, callID string) (json.RawMessage, error) {

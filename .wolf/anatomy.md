@@ -1852,3 +1852,11 @@
 - `web/lib/orafo/run-diagnostics.ts` / `web/components/run-diagnostics.tsx` / `e2e/run-diagnostics.*` — Original-scope read-only diagnostic panel and production App regressions.
 - `backend/internal/data/account_controls.go` / `backend/migrations/143_account_controls.sql`、`web/lib/orafo/account-controls.ts` / `billing-plan-intent.ts` — Account-scoped preferences, original redemption digest receipts and monotonic reservation CAS; no automatic order or generation.
 - `backend/internal/data/platform_messages.go` / `web/lib/orafo/messages.ts`、`e2e/message-pagination.*` — Current-authorized keyset reads, bound search context and explicit loaded-ID read batches.
+
+- `backend/internal/domain/script_setter_candidate.go` — Dedicated strict three-field candidate JSON at the ordinary atomic apply boundary.
+- `backend/internal/domain/script_setter_candidate_test.go` — Duplicate/escaped keys, invalid Unicode and exact legitimate character contracts.
+- `backend/internal/harness/script_setter_audit_test.go` — Actual provider/Run/Attempt/PG bad output and member-versus-node identity counterexamples.
+- `backend/internal/harness/script_setter_semantic_audit_test.go` — Independent formal people and all-eight recipe metadata contracts.
+- `web/lib/orafo/script-setter-json.ts` — Typed-only root-key/Unicode checks after syntax and shape parsing.
+- `web/lib/orafo/script-setter-audit.test.ts` — Real HTTP and original ACK retention across late local edits.
+- `web/lib/orafo/script-setter-semantic-audit.test.ts` — Formal client/catalog semantic audit without tightening editable drafts.

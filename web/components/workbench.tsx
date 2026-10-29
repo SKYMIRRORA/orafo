@@ -70,7 +70,7 @@ import '@/components/canvas/workspace-shell.css';
 import '@/components/canvas/canvas-surfaces.css';
 import { asksForCurrentPicture, asksForScriptPreparation, creationStarted, markCreationStarted, resolveCreation, type CreationStart } from '@/lib/orafo/creation-brief';
 import { creationSkillIds, creationSkillName, isCreationSkillId, type CreationSkillId } from '@/lib/orafo/creation-skills';
-import { parseScriptReply, requestScriptReply, type CreativeMode, type ScriptTask } from '@/lib/orafo/script-assistant';
+import { parseScriptRunReply, requestScriptReply, type CreativeMode, type ScriptTask } from '@/lib/orafo/script-assistant';
 import { previewScriptSetter, readScriptSetterBrief, readScriptSetterOperation, saveScriptSetterBrief, isScriptSetterDefiniteRejection, scriptSetterErrorMessage, ScriptSetterProtocolError } from '@/lib/orafo/script-setter-client';
 import { scriptSetterSemanticKey, type ScriptSetterBriefRef, type ScriptSetterPreview, type ScriptSetterScope, type ScriptSetterSelectionV2 } from '@/lib/orafo/script-setter-v2';
 import { ScriptSetterSubmissionJournal, scriptSetterTextDigest, type ScriptSetterSubmission } from '@/lib/orafo/script-setter-submission';
@@ -116,7 +116,7 @@ import { legacyCanvasStartInput } from '@/lib/orafo/canvas-start-draft';
 import { filmPlanJobs, isActiveFilmPlanJob } from '@/lib/orafo/film-run';
 import { createCanvasLog, runCanvasAction, type CanvasLog, type CanvasStep } from '@/lib/orafo/canvas-log';
 import { audioNote, spokenAudioText, writeAudioNote } from '@/lib/orafo/node-look';
-import { getComposerModels, getServerComposerModels, subscribeComposerModels } from '@/lib/orafo/composer-picks';
+import { getComposerModels, getComposerModelsServerSnapshot, subscribeComposerModels } from '@/lib/orafo/composer-picks';
 import { cancelRun, createSpeechRun, getRun, generationBlocker, getUsage, imageCandidateReadiness, imageEditBlocked, IMAGE_PROVIDER_IDS, imagePrompt, imageSize, speechBlocked, TERMINAL_STATES, type Capability, type ImageCapabilityId, type ImageProviderId, type UsageTotals } from '@/lib/orafo/runtime';
 import { useProductionVersion } from '@/lib/orafo/use-production';
 import { downloadFilmSubtitles } from '@/lib/orafo/film-export';
@@ -403,7 +403,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const [historyTick, setHistoryTick] = useState(0);
  const [count, setCount] = useState(2);
  const [pendingGenerate, setPendingGenerate] = useState<PendingImageGeneration | null>(null);
- const savedComposerModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getServerComposerModels);
+ const savedComposerModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getComposerModelsServerSnapshot);
  const quotedImageModel = IMAGE_PROVIDER_IDS.find(id => id === savedComposerModels.image);
  const [pendingQuote, setPendingQuote] = useState<GenerationQuote | null>(null);
  const [pendingQuoteError, setPendingQuoteError] = useState<string | null>(null);
@@ -691,7 +691,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  useEffect(() => { setScriptInstructionState(localScriptDraft.snapshot.text); }, [localScriptDraft.client, localScriptDraft.snapshot.text]);
  const hasCurrentConversationCache = !!serverDetail && cachedConversationThreads.current.get(selectedNode.id) === serverDetail.conversation.id;
  const historyMessages = useMemo(() => selectedLegacy ? selectedLegacy.messages.map((message, index) => ({ ...message, id: `legacy:${selectedLegacy.id}:${index}`, source: 'legacy' as const })) : nodeConversationMessages(serverDetail), [selectedLegacy, serverDetail]);
- const conversationEntries = [...nodeHistory.snapshot.conversations.map(head => ({ id: head.id, cardId: head.targetObjectId, title: head.title || head.targetTitle, messages: [], updatedAt: Date.parse(head.updatedAt) || undefined })), ...legacyConversations.map(entry => ({ ...entry, id: `legacy:${entry.id}`, title: `旧版 · ${entry.title}` }))];
+ const conversationEntries = [...nodeHistory.snapshot.conversations.map(head => ({ id: head.id, cardId: head.targetObjectId, title: head.title || head.targetTitle, messages: [], updatedAt: Date.parse(head.updatedAt) || undefined, kind: head.targetKind })), ...legacyConversations.map(entry => ({ ...entry, id: `legacy:${entry.id}`, title: `旧版 · ${entry.title}`, kind: entry.kind || 'legacy' }))];
  const nodeHistoryControls = {
   archiveSupported:nodeHistory.snapshot.archiveSupported,archivedList:nodeHistory.snapshot.archivedList,resultArchivedList:nodeHistory.snapshot.resultArchivedList,
   onArchiveFilter:(archived:boolean)=>nodeHistory.client.setArchiveFilter(archived),
@@ -749,7 +749,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const activeText = textRecords.find(task => task.cardId === selectedNode.id && isTextTaskActive(task));
  const blockedConversationCards = [...new Set([...textRecords.filter(isTextTaskActive).map(task => task.cardId), ...Object.entries(jobs).filter(([, job]) => job.status === 'running').map(([id]) => id), ...(scriptBusy ? [draft.script.id] : [])])];
  const canvasHistoryControls = { ...nodeHistoryControls, exportHostKey: 'canvas', exportActive: !suspended&&!navigationOnly&&!scriptOpen&&(workspaceView==='workflow'||workspaceView==='dialogue')&&(workspaceView!=='workflow'||!selectedAuxiliary&&chatOpen) };
- const readOnlyConversation = serverDetail && historyDetached ? <ReadOnlyNodeConversation title={serverDetail.conversation.targetTitle} kind={serverDetail.conversation.targetKind} messages={historyMessages} history={canvasHistoryControls} entries={conversationEntries} activeId={serverDetail.conversation.id} scriptId={draft.script.id} blockedCardIds={blockedConversationCards} onSelect={openConversation} onReadRun={readConversationRun} /> : null;
+ const readOnlyConversation = serverDetail && historyDetached ? <ReadOnlyNodeConversation title={serverDetail.conversation.targetTitle} kind={serverDetail.conversation.targetKind} messages={historyMessages} turns={serverDetail.turns} history={canvasHistoryControls} entries={conversationEntries} activeId={serverDetail.conversation.id} scriptId={draft.script.id} blockedCardIds={blockedConversationCards} onSelect={openConversation} onReadRun={readConversationRun} /> : null;
  const shot = draft.shots.find(item => item.id === selectedNode.id) ?? draft.shots.at(0);
  const posterCard = posterEditId ? draft.shots.find(item => item.id === posterEditId && item.kind === 'poster') : undefined;
  const repaintCard = repaintId ? draft.shots.find(item => item.id === repaintId && item.kind === 'poster') : undefined;
@@ -1839,8 +1839,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   let journal: ScriptSetterSubmissionJournal | undefined;
   try {
    const scope = setterScope(), cache = verifiedCacheScope!, sessionGeneration = getSessionScope().generation;
-   const current = () => !lifetimeSignal?.aborted && conversationScopeCurrent() && getSessionScope().generation === sessionGeneration && !!batchScopeRef.current && cacheScopeKey(batchScopeRef.current) === cacheScopeKey(cache) && projectRef.current.id === scope.projectId && projectRef.current.script.id === scope.scriptEntityId;
-   const requireCurrent = () => { if (!current()) throw new ScriptSetterProtocolError('账号或工程已变化，请回到原页面核对原请求。'); };
+   const original = scriptContextFingerprint(projectRef.current);
+   const current = () => !lifetimeSignal?.aborted && conversationScopeCurrent() && getSessionScope().generation === sessionGeneration && !!batchScopeRef.current && cacheScopeKey(batchScopeRef.current) === cacheScopeKey(cache) && projectRef.current.id === scope.projectId && projectRef.current.script.id === scope.scriptEntityId && scriptContextFingerprint(projectRef.current) === original;
+   const requireCurrent = () => { if (!current()) throw new ScriptSetterProtocolError('原稿、账号或工程已变化，请按当前稿重新核对设定。'); };
    if (scriptSetterSemanticKey(selection) !== scriptSetterSemanticKey(preview.selection)) throw new ScriptSetterProtocolError('设定已修改，请重新预览后确认。');
    const selectionDigest = await scriptSetterTextDigest(scriptSetterSemanticKey(selection));
    journal = new ScriptSetterSubmissionJournal(cache, scope);
@@ -1944,7 +1945,8 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
     if (record.sourceHash !== await workspaceContextHash(original)) throw new ScriptSetterProtocolError('当前稿已变化，原结果仍在文字创作记录中，没有覆盖当前稿。');
     assertApplicationCurrent();
     await new ScriptSetterApplicationJournal(cache, scope, runId, { assertCurrent: assertApplicationCurrent }).apply(record.briefRef);
-    if (current()) await onRefresh?.();
+    assertApplicationCurrent();
+    await onRefresh?.();
     journal.patch(record, { state: 'resolved' });
     return { accepted: true, runId };
    });
@@ -2036,7 +2038,8 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
       if (controller.signal.aborted || scriptTask.current !== controller || !conversationScopeCurrent() || projectRef.current.id !== current.id || projectRef.current.script.id !== current.script.id || binding && !nodeHistory.client.isActiveThread(binding.threadId, current.script.id) || original !== scriptContextFingerprint(conversationContext(projectRef.current, current.script.id, contextMessages), !ignoreShotChanges)) throw new ScriptSetterProtocolError('原稿、账号或工程已变化，结果仍保留；没有覆盖当前稿。');
      };
      await new ScriptSetterApplicationJournal(cache, { projectId: current.id, branchId, scriptEntityId: current.script.id }, runId, { assertCurrent: assertApplicationCurrent }).apply(result.scriptSetterRef);
-     if (!controller.signal.aborted && conversationScopeCurrent() && projectRef.current.id === current.id) await onRefresh?.();
+     assertApplicationCurrent();
+     await onRefresh?.();
      if (!controller.signal.aborted && conversationScopeCurrent() && projectRef.current.id === current.id) setJob(current.script.id);
      return { accepted: true, runId };
     }
@@ -2245,7 +2248,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
      return next;
     });
    }
-   const reply = task.kind === 'script' ? parseScriptReply(run.result?.text ?? '') : parseCanvasReply(run.result?.text ?? '');
+   const reply = task.kind === 'script' ? parseScriptRunReply(run) : parseCanvasReply(run.result?.text ?? '');
    const current = projectRef.current;
    const raw = task.kind === 'script' ? scriptContextFingerprint(current) : findNode(current, task.cardId) ? canvasAssistantFingerprint(workspaceContext(current, task.cardId), task.cardId) : '';
    const eligible = !!raw && await workspaceContextHash(raw) === task.sourceHash;
@@ -3605,6 +3608,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    mode={draft.script.scriptStudio?.mode ?? 'general'} task={draft.script.scriptStudio?.task} canDictate={canDictate} onMode={(mode, task) => scriptSettings({ mode, task: mode === 'screenwriter' ? task ?? 'original' : null })}
    instruction={localCanvasDraft.snapshot.text} onInstruction={value => { assistantRef.current = value; setAssistant(value); }}
    messages={historyMessages}
+   conversationTurns={selectedLegacy ? null : serverDetail?.turns}
    history={canvasHistoryControls} onReadRun={readConversationRun}
    conversations={conversationEntries} activeConversationId={selectedLegacy ? `legacy:${selectedLegacy.id}` : serverDetail?.conversation.id ?? ''} scriptId={draft.script.id} blockedConversationCards={blockedConversationCards} onConversation={openConversation}
    busy={!!activeText || (selectedMeta.kind === 'script' ? scriptBusy : jobs[selectedNode.id]?.status === 'running')}
@@ -3740,6 +3744,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   <Dialog open={emotionOpen} onOpenChange={open => { setEmotionOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="emotion-workspace-dialog canvas-surface" showCloseButton={false} onEscapeKeyDown={event => event.preventDefault()} onPointerDownOutside={event => event.preventDefault()} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">创作意图与关键节拍</DialogTitle><DialogDescription className="sr-only">保存情绪意图，引用原文标记关键节拍，安排信息揭示，并对选中节拍做结构审校。</DialogDescription>{emotionOpen && <EmotionWorkspace project={draft} branchId={branchId ?? ''} onBeforeMutation={async () => { const scope = emotionScopeRef.current; const subjectId = projectRef.current.script.id; if (!onSave || !branchId) return false; const saved = await onSave(); return emotionScopeRef.current === scope && saved.id === projectRef.current.id && saved.script.id === subjectId; }} onRefresh={onRefresh} onClose={() => { setEmotionOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>
   <Dialog open={dramaReworkOpen} onOpenChange={open => { setDramaReworkOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="drama-rework-dialog canvas-surface" showCloseButton={false} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">文字返工与审校</DialogTitle><DialogDescription className="sr-only">沿原计划和任务核对文字差异、独立复验，并明确采用到当前原稿。</DialogDescription>{dramaReworkOpen && branchId && onSaveCreationBasis && onRefresh && <DramaReworkPanel key={`${session.workspace.id}:${session.user.id}:${draft.id}:${branchId}:${draft.script.id}`} project={draft} branchId={branchId} session={session} navigation={teamNavigation} onReturnToTeam={request => { setTeamReturnRequest({ id: crypto.randomUUID(), ...request }); setTeamNavigation(undefined); setDramaReworkOpen(false); setScriptOpen(false); setTeamOpen(true); }} onBeforeMutation={onSaveCreationBasis} onRefresh={onRefresh} onClose={() => { setTeamNavigation(undefined); setDramaReworkOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>
   <ScriptEditor
+   storyStateScope={branchId && onSaveCreationBasis ? {branchId,beforeSave:onSaveCreationBasis} : undefined}
    draftScope={[session.workspace.id,session.user.id,draft.id,branchId||'local',draft.script.id,'script']}
    onHelp={onHelp}
    onDramaRework={branchId && onSaveCreationBasis && onRefresh ? () => { setScriptOpen(false); setDramaReworkOpen(true); } : undefined}
@@ -3784,6 +3789,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    instruction={localScriptDraft.snapshot.text}
    onInstruction={setScriptInstruction}
    messages={historyMessages}
+   conversationTurns={selectedLegacy ? null : serverDetail?.turns}
    history={{ ...nodeHistoryControls, exportHostKey: 'script', exportActive: scriptOpen&&!suspended&&!navigationOnly, readOnlyReason: localScriptDraft.snapshot.sourceChanged ? '草稿来源已变化，请先核对当前素材。' : nodeHistoryControls.readOnlyReason, draft: { snapshot: localScriptDraft.snapshot, server: localScriptDraft.server, onRestore: localScriptDraft.client.restore, onConfirmSources: localScriptDraft.client.confirmSources } }} onReadRun={readConversationRun}
    conversations={conversationEntries} activeConversationId={selectedLegacy ? `legacy:${selectedLegacy.id}` : serverDetail?.conversation.id ?? ''} blockedConversationCards={blockedConversationCards} onConversation={openConversation} onReset={newConversation}
    busy={scriptBusy || textRecords.some(task => task.cardId === draft.script.id && isTextTaskActive(task))}

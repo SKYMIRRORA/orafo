@@ -186,3 +186,24 @@ test('all bundled schema references resolve locally', () => {
   walk(operations);
   walk(components);
 });
+
+test('two real capabilities routes keep exact identities and rank the requested runtime above incidental prose', () => {
+  const runtime = findOperation('GET /runtime/capabilities');
+  const animation = findOperation('GET /layer-animations/capabilities');
+  assert.ok(runtime?.registeredRoute);
+  assert.ok(animation?.registeredRoute);
+  assert.notEqual(runtime.operationId, animation.operationId);
+  for (const operation of [runtime, animation]) {
+    assert.equal(findOperation(operation.operationId), operation);
+    assert.equal(findOperation(`${operation.method} ${operation.path}`), operation);
+    assert.deepEqual(listOperations({ search: operation.operationId, limit: 1 }), [operation]);
+  }
+  const results = listOperations({ search: 'runtime capabilities', method: 'GET' });
+  assert.equal(results[0], runtime);
+  assert.ok(results.includes(animation), 'broad prose search should retain the distinct animation capability');
+  assert.deepEqual(listOperations({ search: 'runtime capabilities', method: 'GET', limit: 1 }), [runtime]);
+  const reversed = { info: catalogInfo, operations: [...operations].reverse() };
+  assert.equal(listOperations({ search: 'runtime capabilities', method: 'GET', limit: 1 }, reversed)[0], runtime);
+  assert.equal(findOperation('GET /runtime/capabilities', reversed), runtime);
+  assert.equal(findOperation('GET /layer-animations/capabilities', reversed), animation);
+});

@@ -82,8 +82,16 @@ func compileDramaAgentPromptWithKnowledge(run Run, binding DramaTaskBinding, his
 		}
 	} else if binding.RoleID == "director" {
 		policy += " Read the frozen script and director-capabilities. Propose scene design, then coverage with its actual returned scene proposalRefId, then a shot plan with both actual proposalRefIds; return that exact submitted plan. Local staging IDs are planning symbols only. This task has text planning capability only; keep media execution blockers explicit and never claim observed state. Only the user can adopt initial ordinary shots through the original script source transaction."
+		if binding.TaskType == "shot.revise" {
+			for _, resource := range binding.Resources {
+				if resource.InputRefID == "candidate-source" && resource.Kind == "production_artifact" {
+					policy += " This shot.revise run freezes a prior shot candidate as candidate-source. Read candidate-source through drama_director_input_read before proposing; a prepare binding or handoff is not proof it was read. Judge the prior plan against the frozen script and keep media execution blockers explicit."
+					break
+				}
+			}
+		}
 	}
-	system := professional + "\n" + policy
+	system := professional + "\n" + policy + dramaStoryContextInstructions(binding)
 	resources := []map[string]any{}
 	for _, source := range binding.Resources {
 		resources = append(resources, map[string]any{"inputRefId": source.InputRefID, "kind": source.Kind, "id": source.ID, "revision": source.Revision, "digest": source.Digest})

@@ -5,12 +5,13 @@ import { Check, Puzzle } from "./canvas-icons";
 import { toast } from 'sonner';
 import { ModelMark } from "@/components/canvas/model-mark";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { applySkillInstruction, filterComposerSkills, getComposerModels, getServerComposerModels, readStarredSkillIds, subscribeComposerModels, writeComposerModel, type ComposerSkillTab } from "@/lib/orafo/composer-picks";
+import { applySkillInstruction, filterComposerSkills, getComposerModels, getComposerModelsServerSnapshot, readStarredSkillIds, subscribeComposerModels, writeComposerModel, type ComposerSkillTab } from "@/lib/orafo/composer-picks";
 import { fallbackCatalog, pickModel, type CatalogModel, type MediaKind } from "@/lib/orafo/model-catalog";
 import { skillFilters, skillTags, skills, type Skill } from "@/lib/studio";
 import { ResourceTagFilter, ResourceTags } from '@/components/resource-tags';
 import { resourceTagOptions } from '@/lib/orafo/resource-tags';
 import "./composer-picks.css";
+import { ModelPreferenceSync } from "./model-preference-sync";
 import { isCreationSkillId, type CreationSkillId } from '@/lib/orafo/creation-skills';
 
 const categories = skillFilters.filter(item => item.id !== "all" && item.id !== "starred");
@@ -30,7 +31,7 @@ export function ComposerPicks({ models, disabled, instruction, onInstruction, sk
   onCreationSkill?: (id: CreationSkillId) => void;
   onUsed?: () => void;
 }) {
-  const saved = useSyncExternalStore(subscribeComposerModels, getComposerModels, getServerComposerModels);
+  const saved = useSyncExternalStore(subscribeComposerModels, getComposerModels, getComposerModelsServerSnapshot);
   const catalog = models.length ? models : fallbackCatalog();
   const [modelOpen, setModelOpen] = useState(false);
   const [modality, setModality] = useState<Exclude<MediaKind, "audio">>("image");

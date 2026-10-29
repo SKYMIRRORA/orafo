@@ -6,13 +6,15 @@ import { cacheScopeNamespace } from './scope';
 import { type InputDraftTarget } from './input-draft';
 import { useCacheScope, usePersistentInputDraft } from './use-input-draft';
 import { ConversationDraftSyncBridge } from './conversation-draft-sync';
+import { getSessionScope } from '../session-scope';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-export function syncedDraftTarget(scope: ConversationDraftScope): InputDraftTarget | null {
+export function syncedDraftTarget(scope: ConversationDraftScope, manifest?: ConversationDraftManifest): InputDraftTarget | null {
   if (scope.threadId !== 'new' && !UUID.test(scope.threadId)) return null;
   const thread = UUID.test(scope.threadId) ? { threadId: scope.threadId } : {};
   if (scope.surface === 'personal') return { kind: 'personal', ...thread, ...(scope.projectId && scope.branchId ? { projectId: scope.projectId, branchId: scope.branchId } : {}) };
   if (!scope.projectId || !scope.branchId || !scope.targetId || ![scope.projectId, scope.branchId, scope.targetId].every(id => UUID.test(id))) return null;
+  if (manifest && (manifest.targetId !== scope.targetId || manifest.targetAvailable !== true)) return null;
   return { kind: 'node', projectId: scope.projectId, branchId: scope.branchId, targetObjectId: scope.targetId, ...thread };
 }
 
@@ -21,10 +23,12 @@ export function syncedDraftTarget(scope: ConversationDraftScope): InputDraftTarg
 export function useSyncedConversationDraft(scope: ConversationDraftScope, manifest: ConversationDraftManifest = TEXT_ONLY_DRAFT) {
   const verified = useCacheScope(), enabled = !!verified && scope.namespace === cacheScopeNamespace(verified);
   const local = useLocalConversationDraft(scope, manifest, enabled);
-  const target = enabled ? syncedDraftTarget(scope) : null;
+  const basis = enabled ? syncedDraftTarget(scope) : null;
+  const target = enabled ? syncedDraftTarget(scope, manifest) : null;
+  const localOnly = !!basis && basis.kind === 'node' && manifest.kind === 'node' && manifest.targetId === scope.targetId && manifest.targetAvailable === false;
   const server = usePersistentInputDraft(target);
-  const key = conversationDraftScopeKey(scope);
-  const bridge = useMemo(() => new ConversationDraftSyncBridge(local.client, server.client, enabled), [local.client, server.client, enabled, key]);
+  const key = conversationDraftScopeKey(scope), generation = getSessionScope().generation;
+  const bridge = useMemo(() => new ConversationDraftSyncBridge(local.client, server.client, enabled, localOnly), [local.client, server.client, enabled, localOnly, key, generation]);
   const state = useSyncExternalStore(bridge.subscribe, bridge.getState, bridge.getState);
   useEffect(() => { bridge.activate(); return () => bridge.dispose(); }, [bridge]);
   return { client: bridge, snapshot: state.snapshot, server: state.server };

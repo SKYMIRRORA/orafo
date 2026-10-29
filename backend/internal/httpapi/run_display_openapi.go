@@ -117,23 +117,25 @@ func registerRunDisplayOpenAPI(paths, schemas domain.Row) {
 	schemas["RuntimeCapability"] = methodTypeSchema(reflect.TypeOf(gateway.Capability{}))
 	usageTotals := obj(domain.Row{"images": numberSchema(), "videoSeconds": numberSchema(), "speechSeconds": numberSchema(), "textTokens": numberSchema()}, "images", "videoSeconds", "speechSeconds", "textTokens")
 	schemas["RuntimeUsageMeasurements"] = methodTypeSchema(reflect.TypeOf(harness.UsageMeasurements{}))
-	schemas["RuntimeUsageMeasurements"].(domain.Row)["description"] = "Recording policies for both workspace and project totals. Image reservations include failed or unknown outcomes; provider-reported tokens are partial. Uncollected audio/video totals do not imply zero actual usage."
+	schemas["RuntimeUsageMeasurements"].(domain.Row)["description"] = "Recording policies for one exact scope. measurements describes workspace used; projectMeasurements separately describes project totals and is null without projectId. A measured workspace does not imply media measurement in every project. Image reservations include failed or unknown outcomes; provider-reported tokens are partial. Uncollected audio/video totals do not imply zero actual usage."
 	// Optional for compatibility with servers that predate measurement metadata.
-	schemas["RuntimeUsage"] = obj(domain.Row{"caps": obj(domain.Row{"images": nullable(intSchema())}, "images"), "used": usageTotals, "project": nullable(usageTotals), "measurements": ref("RuntimeUsageMeasurements")}, "caps", "used", "project")
-	events := read("Read durable run events after an optional sequence cursor", obj(domain.Row{"events": arr(ref("RuntimeEvent")), "after": intSchema()}, "events", "after"))
-	events["parameters"] = []domain.Row{{"name": "after", "in": "query", "required": false, "schema": intSchema()}}
+	schemas["RuntimeUsage"] = obj(domain.Row{"caps": obj(domain.Row{"images": nullable(intSchema())}, "images"), "used": usageTotals, "project": nullable(usageTotals), "measurements": ref("RuntimeUsageMeasurements"), "projectMeasurements": nullable(ref("RuntimeUsageMeasurements"))}, "caps", "used", "project")
+	events := read("Read durable run events after an optional sequence cursor; Accept text/event-stream (or stream=1) keeps a continuous SSE connection woken by writer-side notify with Last-Event-ID/after", obj(domain.Row{"events": arr(ref("RuntimeEvent")), "after": intSchema()}, "events", "after"))
+	events["parameters"] = []domain.Row{{"name": "after", "in": "query", "required": false, "schema": intSchema()}, {"name": "stream", "in": "query", "required": false, "schema": domain.Row{"type": "string", "enum": []string{"1"}}}, {"name": "Last-Event-ID", "in": "header", "required": false, "schema": intSchema(), "description": "Exact nonnegative event seq; takes precedence over after for SSE resume"}}
+	events["responses"].(domain.Row)["200"].(domain.Row)["content"].(domain.Row)["text/event-stream"] = domain.Row{"schema": StringSchema(), "description": "SSE runtime events: id=seq, event=runtime|done, data=RuntimeEvent JSON; heartbeats are comment lines"}
 	paths["/runtime/runs/{runID}/events"] = domain.Row{"get": events}
 	paths["/runtime/runs/{runID}/inputs"] = domain.Row{"get": read("Read inputs already accepted for this run", obj(domain.Row{"inputs": arr(ref("RuntimeInput"))}, "inputs"))}
 	schemas["RuntimeCatalogModel"] = obj(domain.Row{"id": StringSchema(), "modality": domain.Row{"type": "string", "enum": []string{"image", "video", "audio"}}, "name": StringSchema(), "summary": StringSchema(), "wait": StringSchema(), "capability": StringSchema(), "ready": boolSchema(), "configuredModel": StringSchema(), "recordedOn": StringSchema()}, "id", "modality", "name", "summary", "wait", "ready", "recordedOn")
 	schemas["RuntimeBoundChannel"] = obj(domain.Row{"name": StringSchema(), "type": StringSchema()}, "name", "type")
 	schemas["RuntimeCatalogVendor"] = obj(domain.Row{"id": StringSchema(), "name": StringSchema(), "count": intSchema()}, "id", "name", "count")
 	schemas["RuntimeManagedModel"] = obj(domain.Row{"id": StringSchema(), "revision": intSchema(), "patterns": arr(StringSchema()), "modality": domain.Row{"type": "string", "enum": []string{"image", "video", "audio", "text", "dictation", "transcription", "decision"}}, "name": StringSchema(), "summary": StringSchema(), "vendor": StringSchema(), "tags": StringSchema(), "nameRule": domain.Row{"type": "integer", "minimum": 0, "maximum": 3}, "status": intSchema(), "syncOfficial": intSchema(), "endpoints": arr(StringSchema()), "ready": boolSchema(), "upstream": StringSchema(), "boundChannels": arr(ref("RuntimeBoundChannel")), "missing": boolSchema()}, "id", "modality", "name", "summary", "vendor", "tags", "nameRule", "status", "syncOfficial", "endpoints", "ready", "boundChannels", "missing")
-	// Configuration classification only: one original channel, never a second
-	// dispatch, an approved quote, or proof of provider settlement.
+	// Same-model configured tracks are selected before dispatch. The projection
+	// never authorizes a second POST, an approved quote or provider settlement.
 	for _, name := range []string{"RuntimeCatalogModel", "RuntimeManagedModel"} {
 		properties := schemas[name].(domain.Row)["properties"].(domain.Row)
-		properties["billingModes"] = domain.Row{"type": "array", "maxItems": 1, "items": domain.Row{"type": "string", "enum": []string{"subscription", "paygo"}}}
+		properties["billingModes"] = domain.Row{"type": "array", "maxItems": 2, "uniqueItems": true, "items": domain.Row{"type": "string", "enum": []string{"subscription", "paygo"}}}
 		properties["activeBilling"] = domain.Row{"type": "string", "enum": []string{"subscription", "paygo"}}
+		properties["verification"] = StringSchema()
 	}
 	schemas["RuntimeModelDesk"] = obj(domain.Row{"vendors": arr(ref("RuntimeCatalogVendor")), "models": arr(ref("RuntimeManagedModel")), "missing": arr(StringSchema())}, "vendors", "models", "missing")
 	paths["/runtime/capabilities"] = domain.Row{"get": read("Read configured model capabilities, the recorded model catalog, and the model desk; credentials are not included", obj(domain.Row{"capabilities": arr(ref("RuntimeCapability")), "models": arr(ref("RuntimeCatalogModel")), "modelDesk": ref("RuntimeModelDesk"), "durableExecutionAvailable": boolSchema(), "executionEngine": StringSchema(), "credentialsExposed": boolSchema()}, "capabilities", "models", "durableExecutionAvailable", "executionEngine", "credentialsExposed"))}

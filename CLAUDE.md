@@ -27,15 +27,45 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 - 2026-10-29，R-1026-02接续：R25主站零模型链及QA owner正规导入完成，不冒商业验收；q正常邀请/新会话须核editor及developer真，私有目录与原子仅新建守住旧会话，密码仅人类可见安全框输入。原d004配置/工程与原Run费用保留，原6/25/4096/7800不扩大，真实模型/采用仍待。
 
+- 2026-10-29，R-1028-01环境诊断：当前typed-v2“设定服务暂未就绪/重新读取目录”为新版UI与旧binary不匹配：root只读tab2命中/@vite/client及/app/main.tsx，tab1原D5/选项未动；8790仍6d61511698ed/dirtyfalse/head140。5173 metadata路径返回200 text/html的Vite SPA fallback HTML，不能当JSON metadata；配置账号MCP GET /runtime/script-setter/v2/catalog为404，匿名两端401仅说明未登录、不能证明路由。6d源码无此route；新版catalog内置、只需verified identity且不依赖DB，141用于后续draft/brief/apply，不能单迁SQL补路由。soleCLI已确认用户本人手启，拟备份源/WIP/媒体后受控恢复配套固定auth/static，当前尚未恢复；本轮仅诊断，不直接升141、不覆盖WIP或自动legacy降级，不抓Cookie/发生成。legacy两源source435/patch488及Cebc8/D198/Ec927已交仍待下一窄窗，旧成果与权限保持。
+
+- 2026-10-29，R-1023-07合包收口：故事状态只附唯一原稿，完成证据只认原任务实际回执；virtual节点仅本机保稿，不伪造服务器来源或提交权。原登录代际变化须立即挡旧草稿回调，真实节点撤权/冲突/unknown仍走原链。源码、普通App隔离、主站和商业品质分列。
+
+- 2026-10-29，R-1023-07全面实施：先核最新专业桥/知识/协作与原验收，再补真实缺口。故事事实/认知/伏笔沿原稿锚与CAS，完成证据只投影原记录；旧客户端不丢新元数据。八域源码、隔离、主站和商业质量分列，保原WIP及费用/采用/unknown。
+
+- 2026-10-29，R-1028-01确认反馈修复接续：用户原话“点击这个确认 一点响应都没有 功能还没开发完整”。已证actual immutable b86/v1确认只有disabled/title busy，缺弹层内error/status；node-prompt以void调用onScriptAsk，parent scriptError仅在后方composer/editor，启动/拒绝反馈被modal遮住。不能据此推断本次具体后端码，也不能以未部署v2合理化无反馈。main已有v2/40ae来源，actual仍6d/head140/b86且未141，分列记录；三源反馈候选真实反例及最终6UI/5前置已通过，旧生产strict类型和完整构建通过，actual窄发布仍待唯一CLI窗口。根实页调查0确认点击/0私有业务写/0费用，保原草稿、语义/审核/apply、费用/unknown及先维护后fresh141/v2顺序，不新号或标被改口。
+
+- 2026-10-29，R-1028-01确认业务失败接续：原反馈已生效，当前失败不推断provider失败、已收费或绝对未发网络；原入库空/会话head0仅证明prepare无accepted turn。最终私有两源CRLF，显式setter-origin固定指令不capture/clear普通draft、同完整scope只复制一次；普通input仍保各view独立receipt/ACK/来源guard。真实NodePrompt确认到Workbench/draft/NodeConversationClient/requestScriptReply源码函数回放最终11PASS/0skip，1.562秒（含截图完整10集配方双模式、每次仅一场），浏览器/真实API另验；中间6856候选普通ACK回归已恢复原逻辑。strict生产类型及2841模块构建通过，两源尚未发布，CLI排auth窗口后的下一窄静态窗。上一单次例外已用完，本聊天0新publish/lifecycle/SQL/模型，不重派unknown；源码Cebc8bf81/D1983951d已真实双ref回读，主站未切，不称实际生成已通。
+
+- 2026-10-29，R-1028-01旧v1反馈已实际发布：用户明确选择“授权这次静态发布（推荐）”，仅本次静态补丁为soleCLI规则单次例外，已通知CLI且获接受，不扩后续权限。15:18:52 SGT fresh b106 CAS成功，release6cbe33dd/source0cfb72a3/current3b9ab6e0，该次发布API6d/head140与Web68660/API91356保持，0共享源/controller/SQL/模型费用。实页只点自定义留空确认，同modal立即alert“选了其他或自定义，再补一句”、无溢出/errors[]，本地return不进onScriptAsk；新标签选项逐字段恢复，原tab未reload/改选。候选6UI13.3秒+5前置166ms与实际local validation分列，未验收费生成质量；main/task已双回读d4dfcdb6，本次回执后续Git不预填。15:37中断及旧e345 pin1ff5保历史；08:10Z窗口连续60.312s/13样本metadata、API health/version、rawHTML全200，0cf/6cbe/3b9ab/6d/head140/HTML49f一致；08:15:43Z全新IABtab3加载DLjb/editor正常、无溢出/errors[]，08:12后tab2本地空输入alert通过，原tab/选项保持、无模型。据CLI随后回报，用户确认16:00本人手动启动；正式new plan严格49f证明及监督重封仍待CLI，不称新监督ready或整体控制合同闭合。原语义/审核/apply/草稿/费用unknown、先维护后canonical141/v2保持，同号继续。
+
+- 2026-10-29，R-1028-08发布接续：用户明确当前维护完成后更新创作团队/智能体主站，验证好再打开页面。唯一CLI执行fresh兼容/备份/迁移/发布，本聊天真实验收后展示；保原配置数据与费用/采用/unknown，旧Git和c8f19预览不得当actual。
+
+- 2026-10-29，R-1029-01进度前进：用户选定画板分层关键帧动画；独立v1固定原Design版本/层/实际runtime，候选未selected，不改旧V6或原稿。配额、改稿、撤权、取消均在正式发布前检查；源码/隔离MP4与PG/普通App/共享部署分列，保原费用、采用和unknown。旧偏好客户端漏新模型字段须保现值。
+
+- 2026-10-29，R-1029-01：按假完成审计补真实链。批次先确认总额上限，unknown不得换钥重派；暂无支付渠道，不伪造收款。配置、价目、隔离回归、共享部署与商业品质分别验。
+
+- 2026-10-29，R-1028-01全面复核接续：语义组合、草稿/锁/延迟写回及原Run/Attempt严格输出须可证伪反例后修验；不得以旧绿色代新组合。保当前本机稿与原回执，异常输出不落正文；用户选定先当前维护再141/v2顺序保持。
+
+以下保留R07来源阶段回执；其中会话隔离与注册停点只代表该来源时点，本根后续状态见下。
+
 - 2026-10-29，R-1023-07/R-1025-03浏览器接续：正式Chrome Tab已核实际URL/DOM与普通菜单，旧Native停令仅历史；repair证明SHA1f78d369…仍guest=false/registrationAllowed=false。当前隔离既有共享会话、唯一CLI启动已审入口及fresh before待过，不据repair放行注册或升业务档；本任务保持0新增主站/DB/UI/模型，不重问原授权或搬Cookie。
 
 - 2026-10-29，R-1023-07/R-1025-03：主线da3已含a98/9fb/71fdd；昨日技术上线不得替今日就绪。03:12Z仅CLI恢复并新60+60稳定，R25首轮Native UI曾被工具地址识别检查中止，禁止换自动化绕过；真实双链与R02专业仍待验。本任务不接管生命周期或扩大费用/采用/unknown，原WIP与证据保留。
 
 - 2026-10-29，R-1028-10：未完成控件清单里已接通的兑换、水印、浅色、预算提醒和内置连接不再写成不可用。勾掉的内置连接在目录标「未启用」；知识库来源失败和大图预览失败给「重新读取」，音频失败保留播放器。不改扣款顺序、不连续自动派发、不装第三方插件、不把 not_collected 写成 0，不改生成、费用、采用和 unknown。
 
+以下为b609记录的R25席位前停点，保留当时事实；不代表本轮当前状态。
+
+- 2026-10-29，R-1025-03本根接续：已核guest，fresh before为359表/124条迁移/17452行及245份媒体；两个独立owner账号及各自工作室已正常注册。当前两个账号保留，席位配置仍待唯一CLI处理helper实件的端口DTO兼容；多人分派/接手/固定提交/指定评阅与单人多智能体两条实际UI链尚未跑，不预写通过。原账号会话、数据与费用/采用/unknown门禁保持。
+
+- 2026-10-29，R-1025-03实际验收接续：多人及单人主站事项均v6完成，各自两个原任务签收/固定提交/指定reviewer或本人自检及完整reload原ID恢复已验；自检不冒独立人评，局部审核不当项目正式审核。四项权限边界实过，同工作室普通plan GET为200，不能写成全局私有。原父页面及原用户会话未动；CLI最终逐表报告已通过，359/124结构账本同、306新增全归两QA范围，旧17451行同且仅具名worker的observed_at更新/0删，旧会话/人工记录/未决/Run费用保持；原245媒体107377084B同，新3文件归4assets/4未selected Takes，不称全raw DB相等。本轮main合并非新部署，验收记录已随D23924e27正常交付master与任务分支并双ref回读；合后投影过期的首红保留，当前修正重生投影并核features/docs/plan后沿正常历史补交，准确后续SHA以Git历史为准。不预填最终交付SHA，不扩收费/采用/unknown、CRDT/项目ACL/通用自动团队或实体ACK。
+
 - 2026-10-28，R-1028-09：同步最新GitHub后逐页核设计，独立树保原WIP/分叉；64项按缺口/建议/已知范围/待验分列，18工具标检查深度。浏览器/Windows通道超时，未当实页视觉/三宽通过，不重报旧已修问题、不扩业务/费用/采用/unknown或接管共享维护。见docs/design/2026-10-28-page-design-audit.md。
 
 - 2026-10-28，R-1026-09静态切换后复验：用户原话“切换好后再验证一下个人中心，打开主页面我看看”。19:10–19:12 SGT实际静态源b86af5fc998/release前缀f680b9e1、API6d61511698ed/head140；本人个人中心fresh reload仅刷新，2未绑定/2管理员未开放/2绑定禁用，404/reading/overflow均false、errors[]。同源主页已可见打开，生产JS index-D5S_ug_I.js及新headline正常；匿名代理/直连methods200双false、contacts401。不取Cookie/抓认证HTTP，不发真实码或写绑定/配置/logout/模型，生命周期仅CLI。首轮833/Vite、既有2b5及synthetic保持各自历史，不新号、不升全平台/真实外发；本次回执未来Git不预填。
+
+- 2026-10-28，R-1028-08视觉继续：用户要求再认真优化UI。成员工作台强化身份导航、配置与对话分区，两目录统一卡片层次；保原字段、保存/CAS、历史和运行，不改费用、采用或unknown。前版不当视觉已认可，本轮仍待评阅。
 
 - 2026-10-28，R-1028-08：团队和智能体共用成员详情，提示词/工具/参数、历史多轮对话与分步调用接真实岗位和原运行。会话固定 persona，不混小拍记忆；资源必须有适配器和当前授权，收费、采用和 unknown 仍守原门。视觉待评阅。
 
