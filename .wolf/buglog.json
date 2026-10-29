@@ -25994,6 +25994,23 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T09:13:46Z"
+    },
+    {
+      "id": "script-setter-catalog-new-web-old-api-20261029",
+      "error_message": "typed-v2弹窗显示设定服务暂未就绪，配置账号GET设定目录404。",
+      "file": "web/components/canvas/script-setter-workspace.tsx / actual platform binding",
+      "root_cause": "手启Vite加载新UI，actual6d/head140旧API不存在v2/catalog路由；匿名401来自认证边界，SPAfallback200HTML也非发布metadata。catalog本身无SQL读取，不能单迁141补路由。",
+      "fix": "已交唯一CLI按原窗口保全源码/WIP/媒体后恢复配套固定API/static；本轮只读诊断，未自行发布/启停/迁库或代生成，actual恢复未验。",
+      "tags": [
+        "R-1028-01",
+        "runtime-compatibility",
+        "catalog",
+        "confirmed-404",
+        "restoration-pending"
+      ],
+      "timestamp": "2026-10-29T09:46:10.389Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-29T09:46:10.389Z"
     }
   ]
 }

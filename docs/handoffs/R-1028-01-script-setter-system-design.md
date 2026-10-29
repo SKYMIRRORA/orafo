@@ -1,5 +1,14 @@
 # R-1028-01 剧本设定器系统设计交接
 
+## 2026-10-29 新截图目录不可用：已核版本不匹配，仍待配套恢复
+
+用户新图为typed-v2的“设定服务暂未就绪/重新读取设定目录”。本轮只读Cua：tab2已是/@vite/client及/app/main.tsx，原tab1仍D5且旧选择可见，均未由root重载。5173根页200 Vite HTML，/__orafo/frontend-delivery也是200 text/html的SPA fallback，不能当固定版JSON metadata；127.0.0.1:8790 health/version确为6d61511698ed/dirty=false/head140_contact_auth.sql。配置账号正规MCP orafo_read GET /runtime/script-setter/v2/catalog返回404；匿名直连/代理两请求为401，只说明未登录，不能用它证明已注册路由。
+
+已核canonical workspace79把目录的各种reject合成这句提示；6d原Git源没有该路由。新版catalog是编入二进制的目录，只需verified identity、允许read/viewer、不查SQL；SQL141用于后续draft/brief/apply，不是单独修404的办法。因此本图停点是新版Vite与旧API不配套。维护方已回报用户17:05又手启Vite，源/WIP/媒体已有私有保全，正在其原受控窗口恢复匹配固定auth/API/static；root不启停、publish、迁141、覆盖WIP、自动legacy降级或代生成。legacy两源Cebc8/D198/Ec927已交的事实保持，但此时尚未实际发布；typed-v2/141仍原后续独立窗，不将当前诊断当环境已恢复。
+
+原件为私有.local/script-setter-catalog-20261029/catalog-observation.json和本轮用户图；未取Cookie、未抓认证HTTP，配置账号工具仅GET，无写或费用。需待soleCLI的matching ready回执后再做真实页面验收，不循环点击重读或用新模型请求验证服务。
+
+
 ## 2026-10-29 确认后的提交兼容修复（候选已验，待CLI下一窄静态窗）
 
 源码交付已实际完成：C=ebc8bf81c9299f797d2f9fc646fd9376d0050c3e，正常合并保留8537/b5/8ea及所有作者后，D=1983951de17c42b2a083248d1ff2a8b82b4d81cd已atomic推master与codex/script-setter-confirm-feedback-20261029，双ref exact ls-remote一致；D时工作树干净。合包只核docs802份/6666目标0源码文档断链、features127/141/887/392、plan36/247结构通过，incoming canonical source与其原主线逐字保持；本旧v1源/测试与合后main新功能验证分列，不重报全仓或实际部署。当前仅补E收据，后续SHA沿正常Git历史，不要求回执引用自身。维护方已收到C/D与两源包，主站仍待其下一窄静态窗。

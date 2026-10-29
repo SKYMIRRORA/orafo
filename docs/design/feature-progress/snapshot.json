@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-29T09:30:04.062Z",
+  "generatedAt": "2026-10-29T09:48:00.106Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "2dd928ba177ed04b209b25c3fc633b6012144ebc4f7d385d6f570045ddc13634"
+      "sha256": "f3dd3c24cc5937e23b58a7cda9028279be9faf1efdf53a79597911b8e30dd379"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "1b855b3ee553c15f9223d4f59256e150d714c5aea71d333688de7738c650bbd0"
+      "sha256": "7e4197888c37e188aa0db4100c1513e851e1772558e378745b45f8f6e35a9c3f"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "c5927839c8a7c387a0a3dd4222326ae315803c65b987ee252860d8ed76bf4559"
+      "sha256": "ffe7d08c81ff307d810638d8ccf0a81a37f3fea6e306c578e0baa66d6ffbc725"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "f44f97462141cffaae45083615c5a24cb64c3fd17766f0b82c5fa52d8bbb6528"
+      "sha256": "be0bb847b3d2a33fefdbf026c8eea6ac4f7f8d8399788b6b5609d8339055acf6"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "7b4d22306ae07eb48e134550fd0f5407fcc23118519e7fc035dc592edd266241"
+      "sha256": "465e40a85af4c5c6e206d1de93f8efe65315da8bd17f7db9036f9ef29bc75a88"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -80,7 +80,7 @@
     {
       "path": "web/lib/studio.ts",
       "label": "操作细项引用依据",
-      "sha256": "01a910fc8ebe6cbcf0316fe167128cd5a4c3e494c8319b58de93fbad5a666192"
+      "sha256": "33369a258ac9aa5289ca253f0d120749396a08ca3b102523649d8726512571a4"
     },
     {
       "path": "docs/design/2026-10-19-version-management.md",
@@ -1280,7 +1280,7 @@
       "name": "剧本设定器语义与系统接线 R-1028-01",
       "progress": "有边界",
       "now": "typed多标签/人物与时空绑定、主辅画风/结构轴、专用draft CAS、不可变brief、server编译、原Run/成功Attempt及事务写回已接；完整静态App同脚本两Run写回与刷新/普通草稿保留已验，源码已交master",
-      "boundary": "用户选择先完成当前维护，再独立141/v2发布；主站当前仍v1；10-29旧v1反馈3源已按人类单次例外静态发布6cbe/source0cf并实页本地校验，原选项复制到新预览；后续监督故障停服已保历史，恢复后60秒13样本及新tab加载DLjb/本地alert已验，API6d/head140保持。据CLI回报本次由用户手动启动，49f严格监督合同仍待其新窗口证明。 用户随后确认实际业务仍失败，原工程新话题head0且Run为空；旧v1固定指令误捕普通draft的两源兼容候选已通过11项真实源码函数/模块隔离回放（含截图完整10集配方双模式、各一次单场提交）、strict旧生产type/完整构建；普通双view ACK与unknown原ID守住。尚未部署，交CLI紧接下一窄静态窗，不能把反馈显示或候选绿当生成已通。专业/制作C/D仍原门，真实收费作品品质/用户视觉/另一机ACK分列；原费用/采用/unknown保持",
+      "boundary": "用户选择先完成当前维护，再独立141/v2发布；配套固定发布版仍v1；10-29用户后续手启Vite新UI而actual API仍6d/head140，配置账号GET v2目录404，正待soleCLI保全后恢复配套；目录内置无SQL，单迁141不能补缺route，不当v2已上线。10-29旧v1反馈3源已按人类单次例外静态发布6cbe/source0cf并实页本地校验，原选项复制到新预览；后续监督故障停服已保历史，恢复后60秒13样本及新tab加载DLjb/本地alert已验，API6d/head140保持。据CLI回报本次由用户手动启动，49f严格监督合同仍待其新窗口证明。 用户随后确认实际业务仍失败，原工程新话题head0且Run为空；旧v1固定指令误捕普通draft的两源兼容候选已通过11项真实源码函数/模块隔离回放（含截图完整10集配方双模式、各一次单场提交）、strict旧生产type/完整构建；普通双view ACK与unknown原ID守住。尚未部署，交CLI紧接下一窄静态窗，不能把反馈显示或候选绿当生成已通。专业/制作C/D仍原门，真实收费作品品质/用户视觉/另一机ACK分列；原费用/采用/unknown保持",
       "requirementIds": [
         "R-1028-01"
       ],
@@ -3569,7 +3569,7 @@
       "requirement": "剧本设定支持多个标签，逐项语义、人物/时空/主辅/结构归属；继续真实开发保稿、服务端编译与生成，验证后提交master并更新本机页面，保原功能数据；10-29继续补齐确认后的可见启动/拒绝反馈并修复后续创作失败",
       "progress": "有边界",
       "review": null,
-      "boundary": "10-29确认后业务失败仍待实页修复：原反馈已生效；MCP af32工程Run空、CLI两次精确PG全actor Run/admissions/text admissions及新commands/events空，cee468ad…head0/16:32:27+08创建仅证明prepare无accepted turn，不推断provider失败、已收费或绝对未发网络。最终私有两源wb2ab7a135/node5912d0ff（CRLF）分开setter-origin固定指令与普通draft，保普通各view ACK/来源guard；真实源码函数回放11PASS/0skip/1.562秒（截图完整10集配方双模式均只一场）、strict类型及2841模块22.28秒构建通过，浏览器/真实API生成待验。CLI排当前auth窗口后下一窄静态窗，本次两源尚未发布、本聊天0新publish/lifecycle/SQL/模型，前次单次例外已用完。10-29旧v1反馈已实际生效：用户单次选择“授权这次静态发布（推荐）”，soleCLI已接受仅本次静态交易例外；15:18:52 SGT fresh b106 CAS成功，release6cbe33dd/source0cfb72a3/current3b9ab6e0，该次发布API6d/head140、Web68660/API91356保持，0共享源/controller/SQL/模型费用。新标签仅custom留空确认，同modal立即alert“选了其他或自定义，再补一句”、无横溢/errors[]，本地return不进onScriptAsk；新标签男频/玄幻战神/六组/三幕10集已逐字段恢复，原tab未reload/改选。候选6UI13.3秒+5前置166ms与实页local validation分列，真实收费生成品质未验。代码/合线已master+task双回读d4dfcdb6，本次actual回执不预填未来Git。15:37中断和旧V7 e345 pin1ff5保历史；恢复窗口60.312s/13样本metadata/API health+version/rawHTML全200，0cf/6cbe/3b9ab/6d/head140/HTML49f一致；全新IABtab3加载DLjb/editor正常、无溢出/errors[]，tab2本地空输入alert再验通过。HTTP及新加载已恢复，据CLI随后回报本次由用户16:00手动启动，正式new plan严格49f证明及监督重封仍待其独立窗口，整体控制合同未闭合；不扩本次例外为后续部署权限，canonical v2/141仍待，保语义/审核/apply/草稿/费用unknown。原源码成果按原范围保留：A+B已接typed目录、零模型预览、正式brief不可变修订、独立私有草稿和原Run/Attempt冻结；普通单场结果核实际成功Attempt、原来源及版本后事务写回，失响只核原ID。前后端单元/真实PG/HTTP/provider wire已验，完整App、Git和本机统一发布按固定交接续记；专业C/D、真实收费作品品质及用户视觉分列。20集不扩调用，原费用/采用/unknown保持",
+      "boundary": "10-29环境诊断：当前typed-v2“设定服务暂未就绪/重新读取目录”为新版UI与旧binary不匹配：root只读tab2命中/@vite/client及/app/main.tsx，tab1原D5/选项未动；8790仍6d61511698ed/dirtyfalse/head140。5173 metadata路径返回200 text/html的Vite SPA fallback HTML，不能当JSON metadata；配置账号MCP GET /runtime/script-setter/v2/catalog为404，匿名两端401仅说明未登录、不能证明路由。6d源码无此route；新版catalog内置、只需verified identity且不依赖DB，141用于后续draft/brief/apply，不能单迁SQL补路由。soleCLI已确认用户本人手启，拟备份源/WIP/媒体后受控恢复配套固定auth/static，当前尚未恢复；本轮仅诊断，不直接升141、不覆盖WIP或自动legacy降级，不抓Cookie/发生成。legacy两源source435/patch488及Cebc8/D198/Ec927已交仍待下一窄窗，旧成果与权限保持。10-29确认后业务失败仍待实页修复：原反馈已生效；MCP af32工程Run空、CLI两次精确PG全actor Run/admissions/text admissions及新commands/events空，cee468ad…head0/16:32:27+08创建仅证明prepare无accepted turn，不推断provider失败、已收费或绝对未发网络。最终私有两源wb2ab7a135/node5912d0ff（CRLF）分开setter-origin固定指令与普通draft，保普通各view ACK/来源guard；真实源码函数回放11PASS/0skip/1.562秒（截图完整10集配方双模式均只一场）、strict类型及2841模块22.28秒构建通过，浏览器/真实API生成待验。CLI排当前auth窗口后下一窄静态窗，本次两源尚未发布、本聊天0新publish/lifecycle/SQL/模型，前次单次例外已用完。10-29旧v1反馈已实际生效：用户单次选择“授权这次静态发布（推荐）”，soleCLI已接受仅本次静态交易例外；15:18:52 SGT fresh b106 CAS成功，release6cbe33dd/source0cfb72a3/current3b9ab6e0，该次发布API6d/head140、Web68660/API91356保持，0共享源/controller/SQL/模型费用。新标签仅custom留空确认，同modal立即alert“选了其他或自定义，再补一句”、无横溢/errors[]，本地return不进onScriptAsk；新标签男频/玄幻战神/六组/三幕10集已逐字段恢复，原tab未reload/改选。候选6UI13.3秒+5前置166ms与实页local validation分列，真实收费生成品质未验。代码/合线已master+task双回读d4dfcdb6，本次actual回执不预填未来Git。15:37中断和旧V7 e345 pin1ff5保历史；恢复窗口60.312s/13样本metadata/API health+version/rawHTML全200，0cf/6cbe/3b9ab/6d/head140/HTML49f一致；全新IABtab3加载DLjb/editor正常、无溢出/errors[]，tab2本地空输入alert再验通过。HTTP及新加载已恢复，据CLI随后回报本次由用户16:00手动启动，正式new plan严格49f证明及监督重封仍待其独立窗口，整体控制合同未闭合；不扩本次例外为后续部署权限，canonical v2/141仍待，保语义/审核/apply/草稿/费用unknown。原源码成果按原范围保留：A+B已接typed目录、零模型预览、正式brief不可变修订、独立私有草稿和原Run/Attempt冻结；普通单场结果核实际成功Attempt、原来源及版本后事务写回，失响只核原ID。前后端单元/真实PG/HTTP/provider wire已验，完整App、Git和本机统一发布按固定交接续记；专业C/D、真实收费作品品质及用户视觉分列。20集不扩调用，原费用/采用/unknown保持",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 121

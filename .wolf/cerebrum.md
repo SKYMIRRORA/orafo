@@ -14,6 +14,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-29 R01目录404] catalog是新binary内置只读目录，不依赖SQL141；旧6d无route时不能靠单迁SQL修。匿名401不证明路由存在，需配置账号GET+实际binary/source核对。Vite SPA未知路径可回200 HTML，必须核content-type/body，不能当固定发布metadata。配套恢复仍soleCLI，保用户源码/草稿。
+
 - [2026-10-29 R01回归] 同scope复制可去重，不等于多个独立输入view的capture/ACK回执可直接去重；必须验证每个原view只清自己的已发送版本。候选先通过普通稿/来源/unknown正控再交付。CSS比较先看当前HTML选中的asset，不把保留历史CSS当current；换构建outDir时所有保留循环也要同目标，并以raw清单核零丢失。
 
 - [2026-10-29 R01旧v1提交] 设定器固定指令不能捕获或清掉普通聊天草稿；prepare新话题后current draft桥接可能尚未就绪，未派发错误不得吞成鼓励重试的通用provider失败。按原scope和真实零模型链验新话题/双store/保稿，不放宽来源/账号/原稿guard。
