@@ -1618,3 +1618,5 @@ budget_tokens: 2000
 - [2026-10-29 R14] A bounded stable window is historical once live health refuses. Preserve later completed-exit1/native cleanup failure instead of reusing old ready or clearing locks. Reestablish full native absence and fresh full DB baseline before explicit recovery. Native UI URL safety stop is not released by repeated generic permission; API and UI proof must remain separate.
 
 - [2026-10-29 R07/R25] Native电脑控制硬停须保历史；后续受支持Chrome Tab真实metadata/DOM成功应更新当前状态，不能继续把旧通道失败概括所有UI不可读。repair-proof的guest=false/registrationAllowed=false仍不放行账号与业务；保护同private jar的既有会话，R07仅核最小JSON，不读取原DOM或接管隔离入口。
+
+- [2026-10-29 R02实际验收] 不能凭旧摘要构造新虚构案例目标，收费前须GET原canonical并逐字段核源ZIP；JSON打印转义不能当字面反斜杠差异，应parse后核UTF8 bytes/LF/slash。workspace activeRef=null的专业任务不能legacy fallback，activate后没有reset-null时disable不等于恢复builtin；优先合法新QA workspace隔离，并实核席位/原cookiejar/余额，不用SQL/换身份补。合后catalog stale可能只有runtimeSources摘要，先逐项对照操作/schema/permission，保833来源，不把live817覆盖未来主线。

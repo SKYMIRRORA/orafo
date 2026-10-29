@@ -1,5 +1,11 @@
 # 当前交接 — 2026-10-29 Asia/Singapore
 
+2026-10-29T04:10:30.497Z R02最新：actual人类导入e6f2/原commandcd926，GET观察7e196与f960完整doc逐字段同/33080ff，独审3d9df0c9；6真实LF/0slash/39fc，旧钟case与转义误读已收费前校正，目标仅55db首action。专业activeNull必须新启用但无restore-null，disable不能回原builtin，所以原d004配置0改/定义0/paid0；正在条件审R25原链完成后全新QA workspace隔离、editor席位、q原权限/原325session、合法余额，不新grant/充值/借身份。主站仍6d615/124+静态固定，V7新稳定240a窗口已独审，不因Git新141142143而部署。
+
+合后固定source f9ea type/Web4968+Studio/Go build+67纯绿；后续纯docs到e7d88903保各作者，CLI833目录仅指纹重生、387通过/4旧skip，原首红全保。root现接管integration最终纯docs补及正常main push/readback，未收到main回读前不签已交；实际M3/主站采用仍待，任务保持active。
+
+# 当前交接 — 2026-10-29 Asia/Singapore
+
 本树生产代码冻结f9ea836b（正常保da3ec35c与a4d279f3）已验证：完整类型、4968Web通过加3原条件跳过、Studio、API/worker构建与67项pure Go均通过，原raw exit保留、全仓35074文件与backend2901文件前后0漂移。其后只正常合R07 c950/563f、R02 f010与CLI a627纯记录，最终投影按本树来源重生，不借旧结果冒新runtime。CLI11:12:31SGT恢复同产品6d615/124+staticb86，60.583预热及另60.343稳定14样本只属该窗口；V7是独立artifact，不进入Git。R25正规Chrome Tab URL/DOM已恢复，旧Native stop仅历史；Guest隔离与双真实业务仍未过，R02正常ZIP前置/M3仍0，原6/25/4096/7800批准及fresh before保持；Git141/142/143与新model/member/account能力不当已部署。
 
 最终CLI收口另有真实红绿：目录首检stale后按本树833正式操作重生，仅runtimeSources d066→e4e，833操作/2244 schema与权限逐项0变化；新进程目录检查通过，27份原离线测试387通过/4原条件skip/0失败。首轮CLI leaf缺ajv-formats的模块加载红保留，依既有R09QA规则仅给owned树补只读第三方junction，125内部ESM边与10self exports均实际解析integration源码；未安装依赖、未扩live用例。

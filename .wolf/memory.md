@@ -1725,3 +1725,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-29 | R02最终CLI目录真实stale红→本树833/e4e元数据重生→fresh check0；27原离线文件387pass/4oldskip/0fail | packages/cli/src/catalog.mjs、buglog、owned原日志 | operations/schema/permissions零变，首缺ajv leaf红保留、3只读junction与内部解析已核；不冒live或付费验收 | 未统计 |
 
 | 11:55 | R07按R25正式Tab成功回执校正旧Native当前停点，peer核repair SHA1f78；当前guest=false/注册未准 | R07/R25交接、台账/模块/计划 | 地址识别恢复，会话隔离/真实业务仍待；0新增主站动作 | ~900 |
+
+| 2026-10-29T04:10:30.497Z | R02 canonical实际导入核对/无损配置门/最终source收口 | 当前验收/README/台账/plan/入口 | actual全文与f960同，旧case与JSON转义误读收费前校正；原d004定义不改/0费，QA条件待证；f9ea源码及833 CLI离线绿、原红/skip分列 | 未统计 |

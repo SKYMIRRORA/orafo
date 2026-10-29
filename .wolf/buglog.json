@@ -25278,6 +25278,22 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T03:57:24.075Z"
+    },
+    {
+      "id": "r02-main-fixture-goal-and-json-display-drift-20261029",
+      "timestamp": "2026-10-29T04:10:30.497Z",
+      "error_message": "An old private acceptance plan referenced clock/crack details absent from the actual f960 canonical. A coordination message also misread JSON-display escaping as literal source backslashes.",
+      "file": ".local/r1026-02-deploy-20261028/main-browser-acceptance-plan.md; docs/handoffs/R-1026-02-main-acceptance.md",
+      "root_cause": "The prefilled goal came from a different fictional fixture, and printed escaping was confused with parsed source string content.",
+      "fix": "Before any paid request, independently compared real GET observation to the exact f960 ZIP: all typed fields equal, content157bytes/6LF/0backslash. Corrected the goal to actual55db action and withdrew the false normalization claim; all other blocks and IDs remain protected. No main definition or provider write occurred.",
+      "tags": [
+        "R-1026-02",
+        "acceptance",
+        "fixture",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T04:10:30.497Z"
     }
   ]
 }
