@@ -1582,6 +1582,10 @@ export interface paths {
                         address: string;
                         /** @enum {string} */
                         method: "email" | "phone";
+                        /**
+                         * Format: password
+                         * @description Password must contain 1–72 UTF-8 bytes; do not trim or normalize it.
+                         */
                         password: string;
                     };
                 };
@@ -1671,6 +1675,10 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
+                        /**
+                         * Format: password
+                         * @description Password must contain 1–72 UTF-8 bytes; do not trim or normalize it.
+                         */
                         password: string;
                     };
                 };
@@ -1759,7 +1767,10 @@ export interface paths {
                 content: {
                     "application/json": {
                         name: string;
-                        /** Format: password */
+                        /**
+                         * Format: password
+                         * @description Password must contain 1–72 UTF-8 bytes; do not trim or normalize it.
+                         */
                         password: string;
                         /** Format: uuid */
                         workspaceId?: string;
@@ -2163,7 +2174,10 @@ export interface paths {
                 content: {
                     "application/json": {
                         name: string;
-                        /** Format: password */
+                        /**
+                         * Format: password
+                         * @description Password must contain 10–72 UTF-8 bytes; do not trim or normalize it.
+                         */
                         password: string;
                     };
                 };
@@ -2270,7 +2284,10 @@ export interface paths {
                 content: {
                     "application/json": {
                         name: string;
-                        /** Format: password */
+                        /**
+                         * Format: password
+                         * @description Password must contain 10–72 UTF-8 bytes; do not trim or normalize it.
+                         */
                         password: string;
                     };
                 };
@@ -9636,7 +9653,10 @@ export interface paths {
                         /** @enum {string} */
                         accountMode?: "existing" | "new";
                         name: string;
-                        /** Format: password */
+                        /**
+                         * Format: password
+                         * @description Password must contain 1–72 UTF-8 bytes; do not trim or normalize it.
+                         */
                         password: string;
                         token: string;
                     } & ({
@@ -9645,6 +9665,10 @@ export interface paths {
                     } | {
                         /** @constant */
                         accountMode?: "new";
+                        /**
+                         * Format: password
+                         * @description Password must contain 10–72 UTF-8 bytes; do not trim or normalize it.
+                         */
                         password?: string;
                     });
                 };

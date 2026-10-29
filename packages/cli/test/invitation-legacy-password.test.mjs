@@ -156,7 +156,7 @@ test('official CLI legacy invitation sends one exact body using an independent s
   assert.equal((await readSession(sessionFile)).cookie, cookie);
 });
 
-test('generic login contracts accept original passwords within one to seventy-two characters without new-account rules', () => {
+test('generic login contracts accept original passwords within one to seventy-two UTF-8 bytes without new-account rules', () => {
   const login = findOperation('POST /auth/login');
   const body = password => ({ name: 'legacy-fixture-user', password, workspaceId });
   for (const password of ['x', legacyPassword, 'a'.repeat(72), '密'.repeat(24)]) {
@@ -248,5 +248,79 @@ test('actual MCP invocation accepts the legacy invitation contract and hides its
     const leased = await send({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'orafo_request', arguments: { method: 'POST', path: '/projects/project/edit-leases/timeline/track', body: { proof: { token: proof, generation: 2 } } } } });
     assert.equal(leased.result.structuredContent.proof.token, proof);
     assert.equal(attempts, 2);
+  } finally { input.end(); await serving; }
+});
+
+const bytePasswordCases = [
+  ['ascii-one', 'x'], ['ascii-nine', 'a'.repeat(9)], ['ascii-ten', 'a'.repeat(10)],
+  ['ascii-72', 'a'.repeat(72)], ['ascii-73', 'a'.repeat(73)],
+  ['chinese-one', '密'], ['chinese-nine-bytes', '密'.repeat(3)], ['chinese-twelve-bytes', '密'.repeat(4)],
+  ['chinese-72-bytes', '密'.repeat(24)], ['chinese-75-bytes', '密'.repeat(25)],
+  ['emoji-four-bytes', '🔑'], ['emoji-eight-bytes', '🔑'.repeat(2)], ['emoji-ten-bytes', '🔑'.repeat(2) + 'aa'],
+  ['emoji-72-bytes', '🔑'.repeat(18)], ['emoji-73-bytes', '🔑'.repeat(18) + 'a'],
+  ['decomposed-72-bytes', 'e\u0301'.repeat(24)], ['empty', ''], ['null', null], ['number', 72],
+];
+const passwordVariants = [
+  { label: 'login', operationId: 'post.auth.login', minimum: 1, body: password => ({ name: 'byte-fixture-user', password }) },
+  ...['register', 'setup'].map(action => ({ label: action, operationId: `post.auth.${action}`, minimum: 10, body: password => ({ name: 'byte-fixture-user', password }) })),
+  ...['existing', 'new', undefined].map(mode => ({ label: `invitation-${mode ?? 'omitted'}`, operationId: operation.operationId, minimum: mode === 'existing' ? 1 : 10, body: password => request(password, mode) })),
+  { label: 'contact-code', operationId: 'post.auth.contacts.code', minimum: 1, body: password => ({ method: 'email', address: 'byte-fixture@example.invalid', password }) },
+  { label: 'contact-remove', operationId: 'post.auth.contacts.by-method.remove', minimum: 1, pathParameters: { method: 'email' }, body: password => ({ password }) },
+];
+const acceptedBytePassword = (value, minimum) => typeof value === 'string' && Buffer.byteLength(value, 'utf8') >= minimum && Buffer.byteLength(value, 'utf8') <= 72;
+function assertNoCredentialOutput(output, password) {
+  assert.equal(output.includes(inviteToken), false, 'invitation credential must remain redacted');
+  if (typeof password === 'string' && password.length >= 8) assert.equal(output.includes(password), false, 'password must remain redacted');
+}
+
+test('all six password contracts preserve byte boundaries, explicit modes and original request values', () => {
+  for (const variant of passwordVariants) for (const [label, password] of bytePasswordCases) {
+    const body = variant.body(password), original = structuredClone(body);
+    const run = () => prepareOperationRequest(variant.operationId, { body, pathParameters: variant.pathParameters });
+    if (acceptedBytePassword(password, variant.minimum)) assert.doesNotThrow(run, `${variant.label}: ${label}`);
+    else assert.throws(run, error => error.code === 'contract_violation', `${variant.label}: ${label}`);
+    assert.deepEqual(body, original);
+  }
+});
+
+test('official CLI byte-bound previews and rejected credentials make zero HTTP attempts and hide secrets', async t => {
+  const sessionFile = join(await directory(t), 'absent-session.json');
+  let attempts = 0;
+  const fetchImpl = async () => { attempts++; throw Error('unexpected fixture dispatch'); };
+  for (const variant of passwordVariants) for (const [label, password] of bytePasswordCases) {
+    const accepted = acceptedBytePassword(password, variant.minimum);
+    const args = ['api', 'call', variant.operationId, '--data', '-'];
+    if (variant.pathParameters) args.push('--path', 'method=email');
+    if (accepted) args.push('--dry-run');
+    const body = variant.body(password), original = structuredClone(body);
+    const result = await cli(args, { sessionFile, input: Readable.from([JSON.stringify(body)]), fetchImpl });
+    assert.equal(result.exit, accepted ? 0 : 2, `${variant.label}: ${label}`);
+    if (accepted) { assert.equal(result.body.data.dryRun, true); assert.equal(result.body.data.request.body.password, '[REDACTED]'); }
+    else assert.equal(result.body.error.code, 'contract_violation');
+    assertNoCredentialOutput(result.out + result.err, password); assert.deepEqual(body, original);
+  }
+  assert.equal(attempts, 0);
+});
+
+test('official MCP byte-bound previews and rejected credentials make zero HTTP attempts and hide secrets', async () => {
+  let attempts = 0, id = 0;
+  const client = createClient({ baseUrl, token: '', fetchImpl: async () => { attempts++; throw Error('unexpected fixture dispatch'); } });
+  const input = new PassThrough(), pending = new Map();
+  const output = new Writable({ write(chunk, _encoding, done) { const reply = JSON.parse(chunk.toString()); pending.get(reply.id)?.(reply); pending.delete(reply.id); done(); } });
+  const serving = serveMcp({ client, input, output });
+  const send = (method, params) => new Promise(resolve => { const requestId = ++id; pending.set(requestId, resolve); input.write(JSON.stringify({ jsonrpc: '2.0', id: requestId, method, params }) + '\n'); });
+  try {
+    await send('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'utf8-byte-fixture', version: '1' } });
+    input.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
+    for (const variant of passwordVariants) for (const [label, password] of bytePasswordCases) {
+      const accepted = acceptedBytePassword(password, variant.minimum), body = variant.body(password), original = structuredClone(body);
+      const args = { operationId: variant.operationId, body, ...(variant.pathParameters ? { pathParameters: variant.pathParameters } : {}), ...(accepted ? { dryRun: true } : {}) };
+      const reply = await send('tools/call', { name: 'orafo_call', arguments: args });
+      assert.equal(reply.error, undefined);
+      if (accepted) { assert.equal(reply.result.isError, undefined, `${variant.label}: ${label}`); assert.equal(reply.result.structuredContent.dryRun, true); assert.equal(reply.result.structuredContent.request.body.password, '[REDACTED]'); }
+      else { assert.equal(reply.result.isError, true, `${variant.label}: ${label}`); assert.equal(reply.result.structuredContent.code, 'contract_violation'); }
+      assertNoCredentialOutput(JSON.stringify(reply), password); assert.deepEqual(body, original);
+    }
+    assert.equal(attempts, 0);
   } finally { input.end(); await serving; }
 });

@@ -1,5 +1,6 @@
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
+import { Buffer } from 'node:buffer';
 import { CliError } from './client.mjs';
 import { components, findOperation, operations } from './catalog.mjs';
 
@@ -8,6 +9,16 @@ import { components, findOperation, operations } from './catalog.mjs';
 function createValidator(binary) {
   const instance = new Ajv2020({ strict: false, allErrors: false, ownProperties: true, formats: { binary: true, password: true, int64: { type: 'number', validate: Number.isSafeInteger } } });
   addFormats(instance);
+  // OpenAPI string lengths count characters; passwords follow the server's
+  // UTF-8 byte limits. These validators inspect the exact value without edits.
+  for (const [keyword, compare] of [
+    ['x-orafo-min-utf8-bytes', (bytes, limit) => bytes >= limit],
+    ['x-orafo-max-utf8-bytes', (bytes, limit) => bytes <= limit],
+  ]) instance.addKeyword({
+    keyword, type: 'string', schemaType: 'number',
+    metaSchema: { type: 'integer', minimum: 0, maximum: 2 * 1024 * 1024 },
+    errors: false, validate: (limit, value) => compare(Buffer.byteLength(value, 'utf8'), limit),
+  });
   if (binary) {
     instance.addKeyword({ keyword: 'orafoBinary', schemaType: 'boolean', validate: (enabled, value) => !enabled || value instanceof Blob || binary === 'raw' && (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) });
     instance.addKeyword({ keyword: 'orafoNonBinary', schemaType: 'boolean', validate: (enabled, value) => !enabled || !(value instanceof Blob || value instanceof ArrayBuffer || ArrayBuffer.isView(value)) });

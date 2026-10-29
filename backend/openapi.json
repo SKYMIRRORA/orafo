@@ -371335,10 +371335,14 @@
                     "type": "string"
                   },
                   "password": {
+                    "description": "Password must contain 1–72 UTF-8 bytes; do not trim or normalize it.",
+                    "format": "password",
                     "maxLength": 72,
                     "minLength": 1,
                     "type": "string",
-                    "writeOnly": true
+                    "writeOnly": true,
+                    "x-orafo-max-utf8-bytes": 72,
+                    "x-orafo-min-utf8-bytes": 1
                   }
                 },
                 "required": [
@@ -371415,10 +371419,14 @@
                 "additionalProperties": false,
                 "properties": {
                   "password": {
+                    "description": "Password must contain 1–72 UTF-8 bytes; do not trim or normalize it.",
+                    "format": "password",
                     "maxLength": 72,
                     "minLength": 1,
                     "type": "string",
-                    "writeOnly": true
+                    "writeOnly": true,
+                    "x-orafo-max-utf8-bytes": 72,
+                    "x-orafo-min-utf8-bytes": 1
                   }
                 },
                 "required": [
@@ -371490,10 +371498,14 @@
                     "type": "string"
                   },
                   "password": {
+                    "description": "Password must contain 1–72 UTF-8 bytes; do not trim or normalize it.",
                     "format": "password",
                     "maxLength": 72,
                     "minLength": 1,
-                    "type": "string"
+                    "type": "string",
+                    "writeOnly": true,
+                    "x-orafo-max-utf8-bytes": 72,
+                    "x-orafo-min-utf8-bytes": 1
                   },
                   "workspaceId": {
                     "format": "uuid",
@@ -371800,9 +371812,14 @@
                     "type": "string"
                   },
                   "password": {
+                    "description": "Password must contain 10–72 UTF-8 bytes; do not trim or normalize it.",
                     "format": "password",
-                    "minLength": 10,
-                    "type": "string"
+                    "maxLength": 72,
+                    "minLength": 1,
+                    "type": "string",
+                    "writeOnly": true,
+                    "x-orafo-max-utf8-bytes": 72,
+                    "x-orafo-min-utf8-bytes": 10
                   }
                 },
                 "required": [
@@ -371890,9 +371907,14 @@
                     "type": "string"
                   },
                   "password": {
+                    "description": "Password must contain 10–72 UTF-8 bytes; do not trim or normalize it.",
                     "format": "password",
-                    "minLength": 10,
-                    "type": "string"
+                    "maxLength": 72,
+                    "minLength": 1,
+                    "type": "string",
+                    "writeOnly": true,
+                    "x-orafo-max-utf8-bytes": 72,
+                    "x-orafo-min-utf8-bytes": 10
                   }
                 },
                 "required": [
@@ -380208,8 +380230,14 @@
                         "type": "string"
                       },
                       "password": {
-                        "minLength": 10,
-                        "type": "string"
+                        "description": "Password must contain 10–72 UTF-8 bytes; do not trim or normalize it.",
+                        "format": "password",
+                        "maxLength": 72,
+                        "minLength": 1,
+                        "type": "string",
+                        "writeOnly": true,
+                        "x-orafo-max-utf8-bytes": 72,
+                        "x-orafo-min-utf8-bytes": 10
                       }
                     },
                     "type": "object"
@@ -380227,10 +380255,14 @@
                     "type": "string"
                   },
                   "password": {
+                    "description": "Password must contain 1–72 UTF-8 bytes; do not trim or normalize it.",
                     "format": "password",
                     "maxLength": 72,
                     "minLength": 1,
-                    "type": "string"
+                    "type": "string",
+                    "writeOnly": true,
+                    "x-orafo-max-utf8-bytes": 72,
+                    "x-orafo-min-utf8-bytes": 1
                   },
                   "token": {
                     "type": "string"
