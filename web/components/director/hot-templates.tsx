@@ -14,7 +14,7 @@ export function HotTemplates({ filter, onFilter, onSkill, onDirector }: {
  return <section className="hot-templates" aria-label="热门模板">
   <div className="section-row">
    <div className="discovery-heading">
-    <h2>热门模板</h2>
+    <h2>热门模板</h2><p className="hot-templates-note" role="note">导演台为机位预设；标「模」的为提示词模板，不是独立工具运行时。</p>
     <div className="discovery-filters" aria-label="模板分类">
      {hotFilters.map(item => <button type="button" key={item.id} aria-pressed={filter === item.id} onClick={() => onFilter(item.id)}>{item.name}</button>)}
     </div>
@@ -39,7 +39,7 @@ function TemplateCard({ item, onSkill, onDirector }: { item: HotTemplate; onSkil
   </span>
   <span className="hot-caption">
    <strong>{item.title}</strong>
-   <small><span className="hot-mark" aria-hidden="true">{director ? '导' : '模'}</span><span>{item.summary}</span></small>
+   <small><span className="hot-mark" aria-hidden="true">{director ? '导' : '模'}</span><span>{director ? item.summary : `提示词模板 · ${item.summary}`}</span></small>
   </span>
  </button>;
 }

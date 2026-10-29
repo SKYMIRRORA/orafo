@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ScriptSetter, ScriptSetterWaiting, type ScriptSetterCharacterSource } from './script-setter';
-import { getScriptSetterCatalog } from '@/lib/orafo/script-setter-client';
+import { getScriptSetterCatalog, scriptSetterErrorMessage } from '@/lib/orafo/script-setter-client';
 import { useScriptSetterDraft } from '@/lib/orafo/script-setter-draft-hook';
 import { scriptSetterDraftScope, type ScriptSetterDraftContext } from '@/lib/orafo/script-setter-draft';
 import { getSessionScope } from '@/lib/orafo/session-scope';
@@ -76,7 +76,7 @@ function ScopedScriptSetterWorkspace(props: ScriptSetterWorkspaceProps) {
   useEffect(() => { alive.current = true; return () => { alive.current = false; previewEpoch.current++; }; }, []);
   useEffect(() => {
     let current = true; setCatalogError(null);
-    getScriptSetterCatalog().then(result => { if (current) setCatalog(result); }, () => { if (current) setCatalogError('设定服务暂未就绪，草稿已保留。稍后重新读取后可以继续。'); });
+    getScriptSetterCatalog().then(result => { if (current) setCatalog(result); }, (cause) => { if (current) setCatalogError(scriptSetterErrorMessage(cause)); });
     return () => { current = false; };
   }, [catalogEpoch]);
   useEffect(() => {
@@ -98,7 +98,7 @@ function ScopedScriptSetterWorkspace(props: ScriptSetterWorkspaceProps) {
       const result = await props.onPreview(selection);
       if (!alive.current || epoch !== previewEpoch.current || keyRef.current !== inputKey) return;
       setPreview({ inputKey, value: result });
-    } catch (cause) { if (alive.current && epoch === previewEpoch.current) setError(cause instanceof Error ? cause.message : '设定没有解析完成，草稿已保留。'); }
+    } catch (cause) { if (alive.current && epoch === previewEpoch.current) setError(scriptSetterErrorMessage(cause)); }
     finally { if (alive.current && epoch === previewEpoch.current) setPreviewBusy(false); }
   };
   const submit = async () => {
@@ -111,7 +111,7 @@ function ScopedScriptSetterWorkspace(props: ScriptSetterWorkspaceProps) {
       if (!result.accepted) setError(result.error || '这次写作尚未受理，设定草稿已保留。');
       else { setAcceptedRun(result.runId ?? ''); setConfirmedRun(result.runId ?? ''); }
       // No draft clearing here: acceptance is not completion and later edits have their own revision.
-    } catch (cause) { if (alive.current) setError(cause instanceof Error ? cause.message : '写作受理结果待核对，请在原任务记录查看。'); }
+    } catch (cause) { if (alive.current) setError(scriptSetterErrorMessage(cause)); }
     finally { if (alive.current) setSending(false); }
   };
   const fromCast = () => {
@@ -140,7 +140,7 @@ function ScopedScriptSetterWorkspace(props: ScriptSetterWorkspaceProps) {
     if (!runId || !props.onRecover || recovering) return;
     setRecovering(true); setError(null);
     try { const result = await props.onRecover(runId); if (!alive.current) return; if (result.runId && result.runId !== runId) { setError('返回的原任务编号不一致，已保留原编号，没有重新生成。'); return; } if (!result.accepted) setError(result.error || '原写作结果仍待核对，已保留原任务编号。'); else { setAcceptedRun(runId); setConfirmedRun(runId); } }
-    catch (cause) { if (alive.current) setError(cause instanceof Error ? cause.message : '原写作结果暂不可读，原任务编号仍保留。'); }
+    catch (cause) { if (alive.current) setError(scriptSetterErrorMessage(cause)); }
     finally { if (alive.current) setRecovering(false); }
   };
   if (!catalog) return <ScriptSetterWaiting onClose={props.onClose}>{catalogError ? <><p role="alert">{catalogError}</p><button type="button" onClick={() => setCatalogEpoch(current => current + 1)}>重新读取设定目录</button></> : <><p role="status">正在读取设定目录和私有草稿</p><div className="script-setter-loading-lines" aria-hidden="true"><i /><i /><i /></div></>}</ScriptSetterWaiting>;

@@ -4,7 +4,7 @@ import { FunctionHelp } from './function-help';
 import { useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowUpRight, ChevronDown, Heart, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { skillFilters, skillTags, type Skill } from '@/lib/studio';
+import { isPromptTemplateSkill, skillFilters, skillTags, type Skill } from '@/lib/studio';
 import { ResourceTags } from './resource-tags';
 import { isCreationSkillId } from '@/lib/orafo/creation-skills';
 import { compileSkillDocument, getSkillGuide, skillAuthoringRules, skillAuthoringTemplate, skillUseNotice, type SkillGuide } from '@/lib/orafo/skill-content';
@@ -117,6 +117,7 @@ export default function SkillDetail(props: SkillDetailProps) {
   <header className="skill-head">
    <div className="skill-head-copy">
     <h1>{props.skill.name}</h1>
+    {isPromptTemplateSkill(props.skill) && <p className="skill-template-badge" role="note">提示词模板 · 使用后注入创作提示，不是独立工具后端</p>}
     <p className="skill-outcome">{guide.outcome}</p>
     <p className="skill-byline"><span>{category}</span><span>{props.skill.ratio}</span><span>{guide.source.label}</span></p>
     <ResourceTags tags={skillTags(props.skill)} />
@@ -126,7 +127,7 @@ export default function SkillDetail(props: SkillDetailProps) {
     <button type="button" className="skill-utility" aria-label="分享技能" title="分享技能" onClick={share}><Share2 size={16} /></button>
     <button type="button" className="skill-utility" aria-pressed={props.starred} aria-label={props.starred ? '取消收藏技能' : '收藏技能'} title={props.starred ? '取消收藏技能' : '收藏技能'} onClick={props.onStar}><Heart size={16} fill={props.starred ? 'currentColor' : 'none'} /></button>
     {props.assistantTrigger && <span className="xiaopai-inline-launcher">{props.assistantTrigger}</span>}
-   </div><DialogTrigger asChild><button type="button" className="primary-button skill-use skill-open-use" disabled={!!creationUnavailable}>使用此 Skill</button></DialogTrigger></div>
+   </div><DialogTrigger asChild><button type="button" className="primary-button skill-use skill-open-use" disabled={!!creationUnavailable}>{isPromptTemplateSkill(props.skill) ? "使用此提示词模板" : "使用此 Skill"}</button></DialogTrigger></div>
   </header>
   {creationUnavailable && <p role="status" className="skill-action-note">{creationUnavailable}</p>}
   <section className="skill-showcase" aria-labelledby="skill-example-title">

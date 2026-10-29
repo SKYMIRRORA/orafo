@@ -247,6 +247,8 @@ export function NodeTrajectoryList({ turns, focusRunId, onReadRun, onFocusRun, o
  }, [focusState, focusRunId, onFocusRun]);
  const setPart = (part: Partial<TrajectoryFilter>) => setFilter(prev => ({ ...prev, ...part }));
  return <div className="node-trajectory-panel">
+  {Object.values(liveStatus).some(status => status === 'connecting' || status === 'reconnecting') && <p className="node-trajectory-sse-banner" role="status">实时事件流连接中…若长时间停在 pending，请确认本机 SSE（.local\sse-bin）与 API 已启动，或稍后展开节点记录重试。</p>}
+  {Object.values(liveStatus).some(status => status === 'closed') && Object.values(liveStatus).every(status => status === 'closed') && rows.some(row => row.runId && row.status && !['succeeded','failed','cancelled'].includes(row.status)) && <p className="node-trajectory-sse-banner" role="status">实时事件流已断开。任务状态可能滞后；可展开节点记录重新读取，或检查本机 API/SSE 进程。</p>}
   {rows.length > 0 && <div className="node-trajectory-filters" aria-label="节点记录筛选">
    <label className="node-trajectory-filter"><span>状态</span><select aria-label="按状态筛选" value={filter.state ?? ''} onChange={event => setPart({ state: event.target.value || undefined })}><option value="">全部状态</option>{options.states.map(state => <option key={state} value={state}>{runStateLabel(state) || state}</option>)}</select></label>
    <label className="node-trajectory-filter"><span>模态</span><select aria-label="按模态筛选" value={filter.modality ?? ''} onChange={event => setPart({ modality: event.target.value || undefined })}><option value="">全部模态</option>{options.modalities.map(modality => <option key={modality} value={modality}>{modalityLabel(modality) || modality}</option>)}</select></label>
@@ -284,7 +286,7 @@ export function NodeTrajectoryList({ turns, focusRunId, onReadRun, onFocusRun, o
        {typeof row.step === 'number' && <span>步骤 {row.step}</span>}
        <time dateTime={row.createdAt}>{formatTrajectoryTime(row.createdAt)}</time>
        {childCount > 0 && <span className="node-trajectory-child-count">{open ? '收起' : '展开'} {childCount} 项</span>}
-       {row.runId && liveStatus[row.runId] && liveStatus[row.runId] !== 'closed' && <span data-live={liveStatus[row.runId]} className="node-trajectory-live" aria-label="实时事件流">live {liveStatus[row.runId]}</span>}
+       {row.runId && liveStatus[row.runId] && <span data-live={liveStatus[row.runId]} className="node-trajectory-live" aria-label="实时事件流">{liveStatus[row.runId] === 'closed' ? 'offline' : `live ${liveStatus[row.runId]}`}</span>}
       </div>
      </div>
     </button>

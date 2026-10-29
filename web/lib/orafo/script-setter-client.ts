@@ -138,5 +138,15 @@ export function scriptSetterErrorMessage(error: unknown): string {
   if (error instanceof OrafoApiError && error.code.startsWith("SCRIPT_SETTER_") && error.message.length <= 1000) return error.message;
   if (error instanceof OrafoApiError && error.status === 404) return "当前服务尚未提供剧本设定器，请保留输入并等待页面与服务一并更新。";
   if (error instanceof OrafoApiError && [401, 403].includes(error.status)) return "当前账号权限需要重新核对，设定仍保留。";
+  if (error instanceof OrafoApiError && error.status >= 500) {
+    const detail = `${error.code} ${error.message}`.toLowerCase();
+    if (detail.includes("does not exist") || detail.includes("undefined_table") || detail.includes("migration") || detail.includes("relation") || detail.includes("schema")) {
+      return "剧本设定服务依赖的数据表尚未迁移完成（需 migration ≥141）。请保留草稿，升级数据库后再重新读取目录。";
+    }
+    return "设定服务暂时异常，草稿已保留。请稍后重新读取目录或查询原请求。";
+  }
+  if (error instanceof TypeError || (error instanceof Error && /failed to fetch|networkerror|load failed/i.test(error.message))) {
+    return "无法连接设定服务，草稿已保留。请确认本机 API 已启动后重新读取。";
+  }
   return "设定请求结果待核对，输入仍保留；请先查询原请求。";
 }
