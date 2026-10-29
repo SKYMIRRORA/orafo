@@ -1,0 +1,126 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { DramaReviewResult, DramaScriptRecheckAdoptEvidenceNote } from '@/components/canvas/drama-rework-panel';
+import type { DramaReview } from './drama-production';
+import {
+  DRAMA_CANDIDATE_SCRIPT_REF,
+  DRAMA_SCRIPT_REVISION_READ,
+  dramaScriptRecheckAdoptEvidenceWarning,
+  dramaScriptRecheckReportIsRecheck,
+  dramaScriptRecheckResultCitesCandidateRead,
+  dramaScriptRecheckResultEvidenceLists,
+  dramaScriptRecheckResultEvidenceNote,
+  dramaScriptRecheckReviewIsRecheck,
+} from './drama-script-recheck';
+
+const id = (n: number) => `a3000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+
+function review(overrides: Partial<DramaReview> = {}): DramaReview {
+  return {
+    artifactId: id(5),
+    taskId: id(6),
+    generation: 1,
+    runId: id(7),
+    candidateArtifactId: id(1),
+    eligible: true,
+    reason: '',
+    report: {
+      taskType: 'script.recheck',
+      payload: {
+        reviewedRefId: DRAMA_CANDIDATE_SCRIPT_REF,
+        coverage: { readReceiptIds: ['read-cand-1', 'read-src-1'], omittedTargets: [] },
+        criteria: [{ criterion: 'filmability', outcome: 'supported', explanation: '动作可拍' }],
+        findings: [],
+      },
+    },
+    ...overrides,
+  };
+}
+
+describe('drama script.recheck candidate-script soft-check helpers', () => {
+  it('requires reviewedRefId candidate-script with coverage read receipts', () => {
+    const cited = {
+      taskType: 'script.recheck',
+      payload: {
+        reviewedRefId: DRAMA_CANDIDATE_SCRIPT_REF,
+        coverage: { readReceiptIds: ['read-cand-1'], omittedTargets: [] },
+      },
+    };
+    expect(dramaScriptRecheckResultCitesCandidateRead(cited)).toBe(true);
+    expect(dramaScriptRecheckResultEvidenceLists(cited)).toEqual({
+      reviewedRefId: DRAMA_CANDIDATE_SCRIPT_REF,
+      readReceiptIds: ['read-cand-1'],
+    });
+    expect(dramaScriptRecheckResultCitesCandidateRead({
+      payload: { reviewedRefId: 'script-source', coverage: { readReceiptIds: ['x'] } },
+    })).toBe(false);
+    expect(dramaScriptRecheckResultCitesCandidateRead({
+      payload: { reviewedRefId: DRAMA_CANDIDATE_SCRIPT_REF, coverage: { readReceiptIds: [] } },
+    })).toBe(false);
+    expect(dramaScriptRecheckResultCitesCandidateRead({ payload: { findings: [] } })).toBe(false);
+    expect(dramaScriptRecheckResultEvidenceNote(true)).toContain(DRAMA_SCRIPT_REVISION_READ);
+    expect(dramaScriptRecheckResultEvidenceNote(false)).toContain('未同时标示');
+    expect(dramaScriptRecheckResultEvidenceNote(false)).toContain('不扩媒体');
+  });
+
+  it('recognizes script.recheck reports and falls back to bare payload', () => {
+    expect(dramaScriptRecheckReportIsRecheck({ taskType: 'script.recheck' })).toBe(true);
+    expect(dramaScriptRecheckReportIsRecheck({ taskType: 'script.audit' })).toBe(false);
+    expect(dramaScriptRecheckReviewIsRecheck(review())).toBe(true);
+    expect(dramaScriptRecheckReviewIsRecheck(review({ report: { taskType: 'script.audit', payload: {} } }))).toBe(false);
+    expect(dramaScriptRecheckResultCitesCandidateRead(null, {
+      reviewedRefId: DRAMA_CANDIDATE_SCRIPT_REF,
+      coverage: { readReceiptIds: ['only-payload'] },
+    })).toBe(true);
+  });
+
+  it('reminds at adopt time when soft-check failed without blocking', () => {
+    expect(dramaScriptRecheckAdoptEvidenceWarning(true)).toBeNull();
+    const warn = dramaScriptRecheckAdoptEvidenceWarning(false);
+    expect(warn).toContain('采用前提示');
+    expect(warn).toContain(DRAMA_CANDIDATE_SCRIPT_REF);
+    expect(warn).toContain('不是服务端门禁');
+    expect(warn).toContain(DRAMA_SCRIPT_REVISION_READ);
+    expect(warn).toContain('不扩媒体');
+  });
+
+  it('soft-checks script.recheck result evidence on the review article', () => {
+    const cited = renderToStaticMarkup(createElement(DramaReviewResult, { review: review() }));
+    for (const value of [
+      'candidate-script 读取软校验',
+      '面板软校验：结果已将 reviewedRefId',
+      DRAMA_SCRIPT_REVISION_READ,
+      '审校对象 candidate-script',
+      '读取回执 read-cand-1',
+      '不扩媒体',
+    ]) {
+      expect(cited).toContain(value);
+    }
+    expect(cited).not.toContain('未同时标示');
+
+    const missing = renderToStaticMarkup(createElement(DramaReviewResult, {
+      review: review({
+        eligible: false,
+        reason: '原问题尚未全部复验',
+        report: { taskType: 'script.recheck', payload: { findings: [], criteria: [] } },
+      }),
+    }));
+    expect(missing).toContain('未同时标示');
+    expect(missing).toContain(DRAMA_SCRIPT_REVISION_READ);
+    expect(missing).toContain('candidate-script 读取软校验');
+
+    const audit = renderToStaticMarkup(createElement(DramaReviewResult, {
+      review: review({ report: { taskType: 'script.audit', payload: { findings: [] } } }),
+    }));
+    expect(audit).not.toContain('candidate-script 读取软校验');
+  });
+
+  it('renders adopt-time soft warning without claiming a server block', () => {
+    const warn = renderToStaticMarkup(createElement(DramaScriptRecheckAdoptEvidenceNote, { cites: false }));
+    expect(warn).toContain('采用前提示');
+    expect(warn).toContain(DRAMA_CANDIDATE_SCRIPT_REF);
+    expect(warn).toContain('不是服务端门禁');
+    expect(renderToStaticMarkup(createElement(DramaScriptRecheckAdoptEvidenceNote, { cites: true }))).toBe('');
+  });
+});

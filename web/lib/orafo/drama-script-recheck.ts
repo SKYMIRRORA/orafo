@@ -1,0 +1,75 @@
+import type { DramaReview } from './drama-production';
+
+export const DRAMA_SCRIPT_REVISION_READ = 'drama.script.revision.read';
+export const DRAMA_CANDIDATE_SCRIPT_REF = 'candidate-script';
+export const DRAMA_SCRIPT_RECHECK_TASK = 'script.recheck';
+
+export type DramaScriptRecheckEvidenceLists = {
+  reviewedRefId: string | null;
+  readReceiptIds: string[];
+};
+
+function stringIds(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string' && entry.length > 0) : [];
+}
+
+function listsFromPayload(payload: unknown): DramaScriptRecheckEvidenceLists {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return { reviewedRefId: null, readReceiptIds: [] };
+  }
+  const root = payload as { reviewedRefId?: unknown; coverage?: unknown };
+  const reviewedRefId = typeof root.reviewedRefId === 'string' && root.reviewedRefId.length > 0
+    ? root.reviewedRefId
+    : null;
+  const coverage = root.coverage;
+  const readReceiptIds = coverage && typeof coverage === 'object' && !Array.isArray(coverage)
+    ? stringIds((coverage as { readReceiptIds?: unknown }).readReceiptIds)
+    : [];
+  return { reviewedRefId, readReceiptIds };
+}
+
+/** Soft lists from a ScriptReview-shaped RoleResult; empty when coverage/reviewedRef omitted. */
+export function dramaScriptRecheckResultEvidenceLists(
+  report: Record<string, unknown> | null | undefined,
+  payload?: unknown,
+): DramaScriptRecheckEvidenceLists {
+  if (report && typeof report === 'object') {
+    const fromReportPayload = listsFromPayload(report.payload);
+    if (fromReportPayload.reviewedRefId || fromReportPayload.readReceiptIds.length) return fromReportPayload;
+    const fromReportRoot = listsFromPayload(report);
+    if (fromReportRoot.reviewedRefId || fromReportRoot.readReceiptIds.length) return fromReportRoot;
+  }
+  if (payload !== undefined) return listsFromPayload(payload);
+  return { reviewedRefId: null, readReceiptIds: [] };
+}
+
+/** Soft-check: reviewedRefId is candidate-script with at least one coverage readReceiptId. */
+export function dramaScriptRecheckResultCitesCandidateRead(
+  report: Record<string, unknown> | null | undefined,
+  payload?: unknown,
+): boolean {
+  const lists = dramaScriptRecheckResultEvidenceLists(report, payload);
+  return lists.reviewedRefId === DRAMA_CANDIDATE_SCRIPT_REF && lists.readReceiptIds.length > 0;
+}
+
+export function dramaScriptRecheckReportIsRecheck(report: Record<string, unknown> | null | undefined): boolean {
+  return !!report && typeof report === 'object' && report.taskType === DRAMA_SCRIPT_RECHECK_TASK;
+}
+
+export function dramaScriptRecheckReviewIsRecheck(review: Pick<DramaReview, 'report'> | null | undefined): boolean {
+  return !!review && dramaScriptRecheckReportIsRecheck(review.report);
+}
+
+/** Soft panel note: eligibility ≠ read; server tool receipts remain authoritative. */
+export function dramaScriptRecheckResultEvidenceNote(cites: boolean): string {
+  if (cites) {
+    return `面板软校验：结果已将 reviewedRefId 标为 ${DRAMA_CANDIDATE_SCRIPT_REF} 并带 coverage.readReceiptIds。正式门禁仍以服务端 ${DRAMA_SCRIPT_REVISION_READ} 收据为准；不扩媒体或 DAG。`;
+  }
+  return `面板软校验：结果未同时标示 reviewedRefId=${DRAMA_CANDIDATE_SCRIPT_REF} 与 coverage.readReceiptIds。可提交采用不等于已读；正式门禁仍以服务端实际 ${DRAMA_SCRIPT_REVISION_READ} 为准。不扩媒体或 DAG。`;
+}
+
+/** Adopt-time UX reminder when soft-check failed; never blocks the server gate. */
+export function dramaScriptRecheckAdoptEvidenceWarning(cites: boolean): string | null {
+  if (cites) return null;
+  return `采用前提示：面板软校验未同时标示 reviewedRefId=${DRAMA_CANDIDATE_SCRIPT_REF} 与 coverage.readReceiptIds。这不是服务端门禁，仍可继续采用；正式结果以实际 ${DRAMA_SCRIPT_REVISION_READ} 为准。不扩媒体或 DAG。`;
+}
