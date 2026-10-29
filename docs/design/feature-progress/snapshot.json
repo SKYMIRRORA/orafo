@@ -1,28 +1,16 @@
 {
-<<<<<<< HEAD
-  "generatedAt": "2026-10-29T06:54:04.568Z",
-=======
-  "generatedAt": "2026-10-29T06:38:03.310Z",
->>>>>>> origin/master
+  "generatedAt": "2026-10-29T07:01:41.914Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-<<<<<<< HEAD
-      "sha256": "ab45adea5f572189e9bba560418e61d43444b3e4fd2122b0c47fd42616305dba"
-=======
-      "sha256": "5b9fc7c6f9d627dd83e15aecb297f187d426baa5d5135c628bb582f007ddf750"
->>>>>>> origin/master
+      "sha256": "8524cb1eefd7409ac1232262920897fd40aa11da34d672a4c124cb303ef7c3c0"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-<<<<<<< HEAD
-      "sha256": "33b7bda6d778c58dc40d253de206b70612c255fec80ad249be7a04dc32d5ba5f"
-=======
-      "sha256": "6e62162a0f9f69c14a57c1235518a9bb3521c750d08a29a1a615e641fa8fdcb0"
->>>>>>> origin/master
+      "sha256": "02f30f8a7eea8702ae0e9c0c0b7c9cdddc24a754d997eb031216a4469ebe15b3"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -42,29 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-<<<<<<< HEAD
-      "sha256": "34ec16b81f6c6639abb5934d49feed66b0197f6a97ffbcfdf380ddd33a7ba013"
-=======
-      "sha256": "d7a94c116d28127b0ea45ea3048712e9e35e3428e3f5f0da8b79c659473ad049"
->>>>>>> origin/master
+      "sha256": "b173ff37d43ae573af5e020d9b873a7e76a1c3c57b93ad60ed2fd0ebb7ffb472"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-<<<<<<< HEAD
-      "sha256": "d860ff523096cd07051eb735cc2766bd9fb30c448119a4dce484e6d501f45f00"
-=======
-      "sha256": "8d8b7562facc9ad8abb4533bc01936fc2335969adb9cc82311bf5c6e7e190155"
->>>>>>> origin/master
+      "sha256": "bdc61bedbd609e0951008a921d2cb6713b72909064efaed9ac269b02809f2f1e"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-<<<<<<< HEAD
-      "sha256": "6b82dcdef6926238964ab0c59b88c93f014488bb486a47b1496cf8176df0494e"
-=======
-      "sha256": "6179428037658294830ebdba17d3994f47bc75a4584e2a50ad5b76eba992a29b"
->>>>>>> origin/master
+      "sha256": "c969874b02cec2809f89f993b1897594c9964d242e4773bce930aaac8ad25ff2"
     },
     {
       "path": "docs/design/feature-progress-plan.json",

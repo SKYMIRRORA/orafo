@@ -25663,6 +25663,22 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T06:17:28.688Z"
+    },
+    {
+      "id": "legacy-feedback-progress-merge-seed-20261029",
+      "timestamp": "2026-10-29T07:02:22.712Z",
+      "error_message": "合3ca1文档时生成snapshot仍含冲突，features:build先解析旧snapshot而失败；未推中间merge。",
+      "file": "docs/design/feature-progress/snapshot.json",
+      "root_cause": "错误地认为生成器会无条件覆盖全部旧投影；它先读旧snapshot。首次git show恢复又触及execFileSync默认1MiB缓冲。",
+      "fix": "只把四份派生投影用theirs有效版本作种子，保全部已逐段解决的原正文，再重生/检查所有投影；恢复缓冲明确64MiB。追加正常修复提交，未修改patch3源或actual。",
+      "tags": [
+        "merge",
+        "generated-progress",
+        "preserved-failure",
+        "not-published-intermediate"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:02:22.712Z"
     }
   ]
 }
