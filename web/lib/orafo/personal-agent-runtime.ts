@@ -22,6 +22,13 @@ export type PersonalImageProposal = {
 };
 export type PersonalTurn = { id: string; text: string; run: PersonalRun; createdAt: string; historyOrder?: string; proposals: PersonalImageProposal[] };
 export type PersonalConversationDetail = { conversation: PersonalConversation; turns: PersonalTurn[]; olderCursor?: string | null; snapshotExpiresAt?: string };
+export type PersonalConversationReadState = {
+  conversationId: string; deviceId: string; anchorItemId: string; relativeOffset: number;
+  lastReadSeq: number; revision: number; updatedAt: string;
+};
+/** Cross-device tip only — not a hard scroll sync. */
+export type PersonalConversationReadStateTip = { lastReadSeq: number; deviceId: string; updatedAt: string };
+
 export type PersonalRuntimeScope = { projectId: string; branchId?: string; targetObjectId?: string };
 export type PersonalAgentScope = PersonalRuntimeScope;
 export type PersonalRuntimeMessage = { text: string; scope?: PersonalRuntimeScope; useMemories?: boolean };
@@ -41,10 +48,15 @@ export type PersonalRuntimeSnapshot = {
   conversationsError: string | null; olderTurnsError: string | null;
   conversationsCursorExpired: boolean; turnsCursorExpired: boolean;
   accessRevoked: boolean;
+  readState: PersonalConversationReadState | null;
+  readTip: PersonalConversationReadStateTip | null;
+  readStateError: string | null;
 };
+
 type MemoryStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 type RuntimeOptions = {
   personaId?: string;
+  deviceId?: string;
   storage?: MemoryStorage | null; id?: () => string; pollMs?: number;
   schedule?: (callback: () => void, delay: number) => ReturnType<typeof setTimeout>;
   unschedule?: (timer: ReturnType<typeof setTimeout>) => void;
@@ -119,6 +131,31 @@ function turn(value: unknown, personaId?: string): PersonalTurn {
     if (item.childRun) run(item.childRun);
   }
   return row as PersonalTurn;
+}
+
+function historyOrderSeq(value: unknown): number | null {
+  if (typeof value !== 'string' || !/^[1-9][0-9]*$/.test(value) || !Number.isSafeInteger(Number(value))) return null;
+  return Number(value);
+}
+function readStateRow(value: unknown, expectedConversationId: string): PersonalConversationReadState {
+  const row = object(value);
+  const conversationId = id(row.conversationId);
+  if (conversationId !== expectedConversationId) throw new PersonalRuntimeError('阅读位置所属对话无法核对，请重新读取。');
+  if (typeof row.anchorItemId !== 'string' || (row.anchorItemId !== '' && !UUID.test(row.anchorItemId))) throw new PersonalRuntimeError('阅读锚点无法核对，请重新读取。');
+  if (typeof row.relativeOffset !== 'number' || !Number.isFinite(row.relativeOffset)) throw new PersonalRuntimeError('阅读偏移无法核对，请重新读取。');
+  if (!Number.isSafeInteger(row.lastReadSeq) || (row.lastReadSeq as number) < 0) throw new PersonalRuntimeError('阅读序号无法核对，请重新读取。');
+  if (!Number.isSafeInteger(row.revision) || (row.revision as number) < 1) throw new PersonalRuntimeError('阅读修订无法核对，请重新读取。');
+  if (typeof row.updatedAt !== 'string') throw new PersonalRuntimeError('阅读时间无法核对，请重新读取。');
+  return {
+    conversationId, deviceId: id(row.deviceId), anchorItemId: row.anchorItemId, relativeOffset: row.relativeOffset,
+    lastReadSeq: row.lastReadSeq as number, revision: row.revision as number, updatedAt: row.updatedAt,
+  };
+}
+function readTipRow(value: unknown): PersonalConversationReadStateTip {
+  const row = object(value);
+  if (!Number.isSafeInteger(row.lastReadSeq) || (row.lastReadSeq as number) < 0) throw new PersonalRuntimeError('跨设备阅读提示无法核对，请重新读取。');
+  if (typeof row.updatedAt !== 'string') throw new PersonalRuntimeError('跨设备阅读提示无法核对，请重新读取。');
+  return { lastReadSeq: row.lastReadSeq as number, deviceId: id(row.deviceId), updatedAt: row.updatedAt };
 }
 function detail(value: unknown, expectedId: string, personaId?: string): PersonalConversationDetail {
   const row = object(value), head = conversation(row.conversation);
@@ -201,7 +238,7 @@ function errorText(error: unknown, fallback: string): string {
 
 /** The browser stores pointers only. Runs, approvals, outcomes and history belong to the server. */
 export class PersonalAgentRuntimeClient {
-  private snapshot: PersonalRuntimeSnapshot = { conversationQuery: '', conversationResultQuery: '', conversations: [], currentConversationId: null, detail: null, loading: true, working: false, refreshing: false, error: null, unknownSubmission: null, unresolvedSubmissions: [], pendingRunIds: [], events: {}, nextConversationsCursor: null, olderTurnsCursor: null, loadingConversations: false, loadingMoreConversations: false, loadingOlderTurns: false, conversationsError: null, olderTurnsError: null, conversationsCursorExpired: false, turnsCursorExpired: false, accessRevoked: false };
+  private snapshot: PersonalRuntimeSnapshot = { conversationQuery: '', conversationResultQuery: '', conversations: [], currentConversationId: null, detail: null, loading: true, working: false, refreshing: false, error: null, unknownSubmission: null, unresolvedSubmissions: [], pendingRunIds: [], events: {}, nextConversationsCursor: null, olderTurnsCursor: null, loadingConversations: false, loadingMoreConversations: false, loadingOlderTurns: false, conversationsError: null, olderTurnsError: null, conversationsCursorExpired: false, turnsCursorExpired: false, accessRevoked: false, readState: null, readTip: null, readStateError: null };
   private readonly listeners = new Set<() => void>();
   private readonly key: string;
   private readonly storage: MemoryStorage | null;
@@ -225,6 +262,8 @@ export class PersonalAgentRuntimeClient {
   private readonly pendingSubmissions = new Map<string, PersonalPendingSubmission>();
   private readonly pendingControls = new Map<string, PendingControl>();
 
+  private readReport: { conversationId: string; lastReadSeq: number; revision: number; deviceId: string } | null = null;
+  private readSyncVersion = 0;
   constructor(namespace: string, private readonly http: Pick<Http, 'request'> = api, private readonly options: RuntimeOptions = {}) {
     if (options.personaId !== undefined && !/^[a-z][a-z0-9_]{0,79}$/.test(options.personaId)) throw new PersonalRuntimeError('成员身份无效。');
     if (options.personaId !== undefined) void loadRegisteredMemberTools();
@@ -397,6 +436,95 @@ export class PersonalAgentRuntimeClient {
     } catch (error) { if (!this.disposed && epoch === this.epoch && loadingVersion === this.loadingVersion && listVersion === this.listVersion && !this.revokeAccess(error)) this.publish({ error: errorText(error, '对话暂时没有读出来，请重新读取。') }); }
     finally { if (!this.disposed && epoch === this.epoch) this.publish({ ...(loadingVersion === this.loadingVersion ? { loading: false } : {}), ...(listVersion === this.listVersion ? { loadingConversations: false } : {}) }); }
   };
+
+  private readDeviceId(): string | null {
+    if (this.options.deviceId) {
+      try { return id(this.options.deviceId); } catch { return null; }
+    }
+    if (!this.storage) return null;
+    const key = 'orafo:personal-read-device:v1';
+    try {
+      const existing = this.storage.getItem(key);
+      if (typeof existing === 'string' && UUID.test(existing)) return existing;
+      // Stable device tip identity must not consume mutation/request id() sequence.
+      const next = crypto.randomUUID();
+      if (!UUID.test(next)) return null;
+      this.storage.setItem(key, next);
+      return this.storage.getItem(key) === next ? next : null;
+    } catch { return null; }
+  }
+
+  private async syncReadState(conversationId: string, epoch: number, view: number) {
+    const deviceId = this.readDeviceId();
+    if (!deviceId || this.disposed || this.accessDenied) return;
+    const syncVersion = ++this.readSyncVersion;
+    try {
+      const body = object(await this.http.request('GET', `${ROOT}/${conversationId}/read-state?deviceId=${encodeURIComponent(deviceId)}`));
+      this.current(epoch);
+      if (view !== this.view || syncVersion !== this.readSyncVersion || this.snapshot.currentConversationId !== conversationId) return;
+      const state = body.readState == null ? null : readStateRow(body.readState, conversationId);
+      const tip = body.tip == null ? null : readTipRow(body.tip);
+      if (state) this.readReport = { conversationId, lastReadSeq: state.lastReadSeq, revision: state.revision, deviceId };
+      else this.readReport = { conversationId, lastReadSeq: -1, revision: 0, deviceId };
+      this.publish({ readState: state, readTip: tip, readStateError: null });
+    } catch (error) {
+      if (this.disposed || epoch !== this.epoch || view !== this.view || syncVersion !== this.readSyncVersion) return;
+      if (this.snapshot.currentConversationId !== conversationId) return;
+      const message = error instanceof PersonalRuntimeError || error instanceof OrafoApiError ? error.message : '阅读位置暂时无法核对，请重新读取。';
+      this.publish({ readStateError: message });
+    }
+  }
+
+  /** Advances this device tip through the latest loaded turn when the reader is at the bottom. Tip UI is separate; this is not hard scroll sync. */
+  reportReadThrough = async (anchorTurnId?: string) => {
+    if (this.disposed || this.accessDenied || this.mutation) return;
+    const conversationId = this.snapshot.currentConversationId, detail = this.snapshot.detail;
+    if (!conversationId || !detail || detail.conversation.id !== conversationId) return;
+    const deviceId = this.readDeviceId();
+    if (!deviceId) return;
+    const turns = detail.turns;
+    const anchor = anchorTurnId ? turns.find(row => row.id === anchorTurnId) : turns.at(-1);
+    if (!anchor) return;
+    const lastReadSeq = historyOrderSeq(anchor.historyOrder);
+    if (lastReadSeq == null) return;
+    if (this.readReport?.conversationId === conversationId && this.readReport.lastReadSeq >= lastReadSeq && this.readReport.revision > 0) return;
+    const epoch = this.epoch, view = this.view;
+    const putOnce = async (expectedRevision: number) => {
+      const body = object(await this.http.request('PUT', `${ROOT}/${conversationId}/read-state`, {
+        expectedRevision, deviceId, anchorItemId: anchor.id, lastReadSeq, relativeOffset: 0,
+      }));
+      return readStateRow(body.readState, conversationId);
+    };
+    try {
+      let expected = this.readReport?.conversationId === conversationId ? this.readReport.revision : 0;
+      // Fresh device with no row uses expectedRevision 0; after GET without state revision is 0.
+      if (this.readReport?.conversationId === conversationId && this.readReport.lastReadSeq < 0) expected = 0;
+      let state: PersonalConversationReadState;
+      try { state = await putOnce(expected); }
+      catch (error) {
+        if (!(error instanceof OrafoApiError) || error.code !== 'PERSONAL_READ_STATE_REVISION_CONFLICT') throw error;
+        const refreshed = object(await this.http.request('GET', `${ROOT}/${conversationId}/read-state?deviceId=${encodeURIComponent(deviceId)}`));
+        this.current(epoch); if (view !== this.view || this.snapshot.currentConversationId !== conversationId) return;
+        const current = refreshed.readState == null ? null : readStateRow(refreshed.readState, conversationId);
+        const tip = refreshed.tip == null ? null : readTipRow(refreshed.tip);
+        if (current && current.lastReadSeq >= lastReadSeq) {
+          this.readReport = { conversationId, lastReadSeq: current.lastReadSeq, revision: current.revision, deviceId };
+          this.publish({ readState: current, readTip: tip, readStateError: null });
+          return;
+        }
+        state = await putOnce(current?.revision ?? 0);
+        this.publish({ readTip: tip });
+      }
+      this.current(epoch); if (view !== this.view || this.snapshot.currentConversationId !== conversationId) return;
+      this.readReport = { conversationId, lastReadSeq: state.lastReadSeq, revision: state.revision, deviceId };
+      this.publish({ readState: state, readStateError: null });
+    } catch (error) {
+      if (this.disposed || epoch !== this.epoch || view !== this.view || this.snapshot.currentConversationId !== conversationId) return;
+      const message = error instanceof PersonalRuntimeError || error instanceof OrafoApiError ? error.message : '阅读位置暂时无法保存。';
+      this.publish({ readStateError: message });
+    }
+  };
+
   openConversation = async (conversationId: string) => {
     if (this.accessDenied || this.disposed) return;
     if (this.mutation) throw new PersonalRuntimeError('请求正在准备或提交，请等待原操作完成后切换对话。');
@@ -404,7 +532,7 @@ export class PersonalAgentRuntimeClient {
     const epoch = this.epoch, view = ++this.view, readVersion = ++this.readVersion, loadingVersion = ++this.loadingVersion;
     this.olderVersion++; this.readOlderCursors.clear(); this.coveredTurnIds.clear();
     this.stopTimer();
-    this.publish({ currentConversationId: conversationId, detail: null, loading: true, error: null, events: {}, pendingRunIds: this.controlRunIds(conversationId), unknownSubmission: this.pendingSubmissions.get(conversationId) ?? null, olderTurnsCursor: null, loadingOlderTurns: false, olderTurnsError: null, turnsCursorExpired: false }); this.savePointer();
+    this.publish({ currentConversationId: conversationId, detail: null, loading: true, error: null, events: {}, pendingRunIds: this.controlRunIds(conversationId), unknownSubmission: this.pendingSubmissions.get(conversationId) ?? null, olderTurnsCursor: null, loadingOlderTurns: false, olderTurnsError: null, turnsCursorExpired: false, readState: null, readTip: null, readStateError: null }); this.readReport = null; this.readSyncVersion++; this.savePointer();
     try {
       this.countControlRead(conversationId);
       let next = detail(await this.http.request('GET', `${ROOT}/${conversationId}`), conversationId, this.options.personaId);
@@ -415,6 +543,7 @@ export class PersonalAgentRuntimeClient {
       await this.readControlReceipts(next, epoch, view, readVersion, true);
       this.current(epoch); if (view !== this.view || readVersion !== this.readVersion) return;
       this.acceptDetail(next, 'replace', false, pageTurnIds);
+      void this.syncReadState(conversationId, epoch, view);
     } catch (error) {
       if (!this.disposed && epoch === this.epoch && view === this.view && !this.revokeAccess(error)) this.publish({ error: errorText(error, '这段对话暂时没有读出来，请重新读取。') });
     } finally { if (!this.disposed && epoch === this.epoch && view === this.view && loadingVersion === this.loadingVersion) { this.publish({ loading: false }); this.schedule(); } }
@@ -530,7 +659,7 @@ export class PersonalAgentRuntimeClient {
   private async createConversation(epoch: number): Promise<string> {
     const conversationId = this.nextId();
     this.options.beforeCreate?.(conversationId);
-    this.publish({ currentConversationId: conversationId, detail: null, events: {}, pendingRunIds: [], unknownSubmission: null, olderTurnsCursor: null, loadingOlderTurns: false, olderTurnsError: null, turnsCursorExpired: false }); this.view++; this.readVersion++; this.olderVersion++; this.readOlderCursors.clear(); this.coveredTurnIds.clear();
+    this.publish({ currentConversationId: conversationId, detail: null, events: {}, pendingRunIds: [], unknownSubmission: null, olderTurnsCursor: null, loadingOlderTurns: false, olderTurnsError: null, turnsCursorExpired: false, readState: null, readTip: null, readStateError: null }); this.readReport = null; this.readSyncVersion++; this.view++; this.readVersion++; this.olderVersion++; this.readOlderCursors.clear(); this.coveredTurnIds.clear();
     this.setPending({ kind: 'conversation', conversationId });
     try {
       const body = object(await this.http.request('POST', ROOT, { id: conversationId, ...(this.options.personaId ? { personaId: this.options.personaId } : {}) }, {}, { keepalive: true })); this.current(epoch);
