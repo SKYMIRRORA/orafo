@@ -11,7 +11,7 @@ Hard avoid: poster/workbench export ownership (mod-5 owns export paths; this bat
 | SHA | Role |
 | --- | --- |
 | `cf4dcbfb2` | Batch48 ledger tip (filled after commit) |
-| `PENDING_ANNOTATE` | Batch48 annotate (tip SHA + Page 6m) |
+| `fc71a0399` | Batch48 annotate (tip SHA + Page 6m) |
 | `c7f78407c` / `10640ffe8` | Batch47 ledger + SHA fill annotate (HEAD) |
 | `06c7a769e` / `508751647` | Batch46 ledger + SHA fill annotate |
 
@@ -168,7 +168,7 @@ Batch48 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 ## Commit tip
 
 - Ledger tip: cf4dcbfb2 - docs(canvas): Batch48 acceptance ledger - W06 PASS 2ac02677e (supersedes b15ca0944) + o8 b45 dc34bc79d / b44 5bc80c19e + o9 B46 d96760c0f + W05/E19/listDenied/personal-N carried + parked
-- Annotate: PENDING_ANNOTATE fills tip SHA after Page order 6m
+- Annotate: fc71a0399 fills tip SHA after Page order 6m
 - Base HEAD: `10640ffe8` · Prior ledger `c7f78407c` · Batch47 annotate `10640ffe8`
 - Page: https://cursor.com/canvas/store-3aa09140-d4d4-4d26-8584-a2aa0dfe78ad/c57ce0ae-0e03-404e-9a4d-6d075cad1bfe order **6m** - 33 Overall PASS carried + **W06-return-keep PASS** + W05 PASS + E19 PASS + listDenied PASS + o8 batch45/44 + o9 Batch46
 - Status: CLEAR-验收待命 (parallels WAITING; W06-return-keep PASS sibling; W05 PASS sibling; listDenied PASS sibling; personal-N honest pending; no fake GREEN)
@@ -178,5 +178,5 @@ Batch48 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 ## Local commits
 
 - tip cf4dcbfb2 ledger
-- annotate PENDING_ANNOTATE after Page 6m
+- annotate fc71a0399 after Page 6m
 - Local only - do not push.
