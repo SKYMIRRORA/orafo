@@ -30,6 +30,13 @@ func TestCouncilOpenAPI(t *testing.T) {
 			t.Fatal("repair report contract missing", field)
 		}
 	}
+	overviewProps := domain.DecodeRow(domain.DecodeRow(schemas["CouncilOverview"])["properties"])
+	if overviewProps["permissions"] == nil {
+		t.Fatal("CouncilOverview must publish permissions")
+	}
+	if domain.DecodeRow(schemas["CouncilPermissions"])["additionalProperties"] != false {
+		t.Fatal("CouncilPermissions must reject unknown fields")
+	}
 }
 func TestCouncilHTTPAuthCSRFAndConfiguration(t *testing.T) {
 	api, store := testAPI(t)
@@ -44,6 +51,10 @@ func TestCouncilHTTPAuthCSRFAndConfiguration(t *testing.T) {
 	overview := asRow(t, request(api, "GET", "/api/v1/council", nil, cookie, ""), 200)
 	if domain.DecodeRow(overview["config"])["enabled"] != false {
 		t.Fatal(overview)
+	}
+	perms := domain.DecodeRow(overview["permissions"])
+	if perms["role"] != "owner" || perms["canObserve"] != true || perms["canRun"] != true || perms["canAct"] != true || perms["canConfigure"] != true {
+		t.Fatal("developer owner session must expose full council permissions", perms)
 	}
 	body := domain.Row{"id": domain.ID(), "mode": "rules"}
 	asRow(t, request(api, "POST", "/api/v1/council/reports", body, cookie, ""), 403)

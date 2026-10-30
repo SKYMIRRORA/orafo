@@ -181,6 +181,31 @@ type CouncilCapabilities struct {
 	AutomaticFixes            bool `json:"automaticFixes"`
 	PollSeconds               int  `json:"pollSeconds"`
 }
+// CouncilPermissions mirrors councilAccess for the current principal after a successful read.
+// HTTP still requires a developer-allowlisted browser session; bearer access keys never reach this view.
+type CouncilPermissions struct {
+	Role         string `json:"role"`
+	TokenScope   string `json:"tokenScope"`
+	CanObserve   bool   `json:"canObserve"`
+	CanRun       bool   `json:"canRun"`
+	CanAct       bool   `json:"canAct"`
+	CanConfigure bool   `json:"canConfigure"`
+}
+
+// CouncilPermissionsFor projects the same owner + read-token rules as councilAccess.
+// Call only after a successful councilAccess(read); Role is always "owner".
+func CouncilPermissionsFor(p Principal) CouncilPermissions {
+	write := p.TokenScope != "read"
+	return CouncilPermissions{
+		Role:         "owner",
+		TokenScope:   p.TokenScope,
+		CanObserve:   true,
+		CanRun:       write,
+		CanAct:       write,
+		CanConfigure: write,
+	}
+}
+
 type CouncilOverview struct {
 	Tools             []CouncilToolInfo        `json:"tools"`
 	Sources           []CouncilExternalSource  `json:"sources"`
@@ -192,6 +217,7 @@ type CouncilOverview struct {
 	Reports           []CouncilReport          `json:"reports"`
 	Health            CouncilHealth            `json:"health"`
 	Capabilities      CouncilCapabilities      `json:"capabilities"`
+	Permissions       CouncilPermissions       `json:"permissions"`
 }
 
 func councilInvalid(message string) error { return domain.E("invalid_argument", message) }
@@ -403,6 +429,7 @@ func (s *Store) CouncilOverview(ctx context.Context, p Principal) (CouncilOvervi
 	if e = councilAccess(ctx, tx, p, false); e != nil {
 		return out, e
 	}
+	out.Permissions = CouncilPermissionsFor(p)
 	if out.Config, e = councilConfig(ctx, tx, p); e != nil {
 		return out, e
 	}

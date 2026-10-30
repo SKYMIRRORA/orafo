@@ -1,12 +1,22 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api, OrafoApiError } from './http';
-import { availableActionStates, councilActionsEditable, councilActionStates, councilActionExecutionLabel, councilConfigCallRange, chooseCouncilProfile, validateCouncilConfig, councilApi, councilDailyStatus, councilDiscussionProgress, councilError, councilObservedAt, councilObservedInput, councilRepairNotes, councilRepairReason, councilRepairRecorded, councilSemanticReviewTarget, councilReportStateLabel, councilReportClosed, councilSourceUrl, councilStateLabel, councilStale, councilValidationLabel, councilWhen, councilWriteUncertain, isCouncilRepairPhase, validateCouncilRepairNotes, validateCouncilSignal, type CouncilAction, type CouncilConfig, type CouncilMember, type CouncilRepairIntent, type CouncilReport, type CouncilSignal } from './council';
+import { availableActionStates, councilActionsEditable, councilActionStates, councilActionExecutionLabel, councilConfigCallRange, chooseCouncilProfile, validateCouncilConfig, councilApi, councilDailyStatus, councilDiscussionProgress, councilError, councilObservedAt, councilObservedInput, councilPermissionLabels, councilRepairNotes, councilRepairReason, councilRepairRecorded, councilSemanticReviewTarget, councilReportStateLabel, councilReportClosed, councilSourceUrl, councilStateLabel, councilStale, councilValidationLabel, councilWhen, councilWriteUncertain, isCouncilRepairPhase, validateCouncilRepairNotes, validateCouncilSignal, type CouncilAction, type CouncilConfig, type CouncilMember, type CouncilPermissions, type CouncilRepairIntent, type CouncilReport, type CouncilSignal } from './council';
 
 const id = 'ddfb3093-b421-4a2b-bc1a-bc1866c14fd1';
 const reportId = 'a8db873b-0a94-4f9a-87ac-123456789abc';
 const signal: CouncilSignal = { id, kind: 'error', title: '保存后缺少状态', body: '刷新后仍显示未保存，请核对任务记录。', evidenceType: 'observation', sourceLabel: '使用反馈', sourceUrl: 'https://example.com/feedback', observedAt: '2026-10-20T02:00:00Z' };
 
 afterEach(() => vi.restoreAllMocks());
+
+describe('council permissions perception', () => {
+  it('labels observe/run/act/configure from server flags without inventing access', () => {
+    const full: CouncilPermissions = { role: 'owner', tokenScope: '', canObserve: true, canRun: true, canAct: true, canConfigure: true };
+    expect(councilPermissionLabels(full)).toEqual(['可观察', '可运行', '可记录行动', '可配置']);
+    const readOnly: CouncilPermissions = { role: 'owner', tokenScope: 'read', canObserve: true, canRun: false, canAct: false, canConfigure: false };
+    expect(councilPermissionLabels(readOnly)).toEqual(['可观察']);
+    expect(councilPermissionLabels({ role: 'owner', tokenScope: 'read', canObserve: false, canRun: false, canAct: false, canConfigure: false })).toEqual(['无写入权限']);
+  });
+});
 
 describe('council source and evidence boundaries', () => {
   it('keeps public source URLs and refuses executable URLs or credentials', () => {
