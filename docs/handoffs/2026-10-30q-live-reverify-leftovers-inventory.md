@@ -1,0 +1,102 @@
+# 2026-10-30q live-reverify leftovers inventory (agent 33)
+
+## Meta
+
+| Field | Value |
+| --- | --- |
+| Batch | 2026-10-30q |
+| Kind | **inventory + docs honesty** (no product code tip) |
+| Prior tip (30p) | `957c379dff8f6c3c9ebec6993805166b9c369249` |
+| Branch | `fix/live-reverify-w06-e09-e16-5b28-20261030` |
+| Worktree | `C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\.local\\live-reverify-5b28-20261030` |
+| machineId | `583d2104-269e-477d-9cd5-7954f6caa835` |
+| Kit SoT | `.local/live-verify-20261030/results-30p.json` (= `w06-w06-e09-e16-results.json`) |
+| listDenied tip | `f4a95cdd6` (not re-run this batch) |
+| Push | NO (local only; do not push) |
+
+## Closed by W06 / E09 / E16 live-reverify (30n → 30o → 30p)
+
+| ID | Final (30p) | What kit actually proved | Residual vs page-design-audit acceptance |
+| --- | --- | --- | --- |
+| login / max-depth | CLEAR | post-login dashboard; rootLen≫0; maxDepth=false | — |
+| W06 #storage | **PASS** (kit) | host + capacity/meter; tabs(3) 文件占用/已归档/我的上传; archive click; return `#storage` visible; filter control present | **NOT full** archive-file → open project → return with filter/pagination/scroll keep. 30p steps show `archive→nav before=#storage after=#storage` (no hash leave). Do **not** Fixed the full W06 return-keep matrix. |
+| E09 #tools | **PASS** | directory visible @1440/390/320; tool checks=36 missing=0; strong labels@1440 (20); ai-animation honesty cue `能力` @3 viewports | Commercial-quality / per-tool quote matrix still independent (audit). |
+| E16 tabpanel/roving | **PASS** | platform-console: honest `developer:false` empty (`data-developer-access=denied`, no fake tablist); help-center tabs=4; director tabs=3; personal-agent tabs=2; aria-controls + panels + roving + arrowMoved | developer:true console a11y / E10–E12 deeper Run diagnostics not in this kit. |
+| Overall kit | **PASS** | results-30p.json at=2026-10-30T16:52:22.919Z → **2026-10-31T00:52:22 Asia/Singapore** | Playwright line "3 passed" ≠ product PASS; JSON SoT. |
+
+Handoffs: `2026-10-30n`, `2026-10-30o`, `2026-10-30p`.
+
+## Stale docs corrected this tip
+
+- `docs/design/2026-10-28-page-design-audit.md` 30n footnote still said W06/E09/E16 **待验/BLOCKED** after auth timeout — **superseded** by 30o/30p. Table rows + X11 note updated with honest residual (W06 return-keep still open).
+- `docs/handoffs/2026-10-30d-deferred-blockers.md` 30n footnote W06/E09/E16 BLOCKED — superseded pointer added.
+
+## Leftover suite IDs / gaps (NOT covered by W06/E09/E16 PASS)
+
+### A. Same kit residual (preferred next live owner)
+
+| ID / gap | Status | Why leftover | Tipability |
+| --- | --- | --- | --- |
+| **W06-return-keep** | OPEN residual | Full acceptance = archive row → project → back with filter/page/scroll keep. Kit PASS did not leave `#storage`. | Thin live extension + maybe code if keep broken; needs archive rows in test account. Honest PARTIAL if no archive project row. |
+| listDenied / activeList | tipped `f4a95cdd6`; not re-run on 30o/30p | Prior wire only | Optional re-run only; not a new product hole. |
+
+### B. Page-design-audit still open (outside this kit)
+
+| ID | Audit posture (as of reconcile) | Notes / blockers |
+| --- | --- | --- |
+| W18 | 视觉优化 / avoid | Loading skeleton unification — large visual; do not fake-complete. |
+| online recycle bin | yielded | Explicitly out of Track A CLEARs. |
+| W05 | code+vitest; 实页视觉另验 | Import check GET path; not this kit. |
+| W07–W09 | code/honesty CLEAR elsewhere | Transfer center; not this kit. |
+| W10–W11 | billing estimates/orders | **payment adjacency** — forbidden this batch. |
+| W12 / W14 / W17 | already closed in audit history | — |
+| W15 / V01 | account/login | Out of kit. |
+| E04 | 已知范围 | Director model/pano upload not wired. |
+| E05 | a11y 优化 | Director canvas keyboard — larger than thin. |
+| E06–E08 | 优化 | Creative tool preview/compare — product slices; need live data. |
+| E10–E11 | 已接，有边界 | Need `developer:true`; this live account is developer:false. |
+| E12 | 优化 | Older Run search — needs developer console. |
+| E13 | 优化 | Knowledge cursor/pagination. |
+| E14–E15 | council | History filter / RAM note — developer/council. |
+| E17 | 待上线评阅 | Shared deploy / visual — **shared deploy blocked**. |
+| E18 | 待实页判定 | Token unify vs home — visual; avoid big redesign. |
+| E19 | 优化 | Local utility fill-example undo — candidate thin product slice (separate owner). |
+| E23 / V03–V04 | personal-agent / workbench | Out of kit. |
+
+### C. Standing deferred (30d/30e) — do not tip as shipped
+
+| Item | Status |
+| --- | --- |
+| Real payment rails / unified ledger BL2 | Parked (Kane: 支付先放着) |
+| MiniMax paid | Blocked (credentials/gates) |
+| MuseTalk GPU | Blocked (GPU/weights) |
+| Shared deploy | Blocked |
+| Drama deep WIP / Available fake-complete | Skipped / forbidden |
+| ED5 heavy e2e | Deferred |
+| G-04 Decision enable | Forbidden |
+| channel-keys / o3 | Owned elsewhere — NOT touched |
+| DeepSeek / canvas big redesign | Forbidden |
+| fake green / Playwright soft pass as Fixed | Forbidden |
+
+### D. Sibling tips (already tipped; not leftovers of this kit)
+
+| Tip | SHA | Note |
+| --- | --- | --- |
+| c02-c03-home-ux | `0b6ac433b` | ResilientImage kept; push=否 |
+| home-empty-error | `69010b946` (handoff also cites `64feb622c`) | empty vs error vs forbidden; push=否 |
+
+## Recommended next owner / suite (thinnest honest)
+
+1. **Preferred:** **W06-return-keep live residual** on this same WT/kit — extend soft suite to: set a storage filter → open an archived project row (must change hash away from `#storage`) → return → assert filter/search draft kept. If account has zero archive project rows → record **PARTIAL** with honest note (no fake PASS). Product fix only if keep is proven broken.
+2. **Alt thin product (other owner):** **E19** local-utility fill-example undo / restore prior input — no payment/GPU/deploy; keep ResilientImage/`--ds-*` untouched.
+3. **Do not assign here:** W18 skeleton, payment/W10–W11, MuseTalk/MiniMax, shared deploy, Drama Available fake-complete, G-04 enable, channel-keys/o3, developer:true-only E10–E12 without a developer test account.
+
+## This tip deliverable
+
+- Inventory handoff (this file).
+- Docs reconcile: page-design-audit + deferred-blockers stale BLOCKED footnotes.
+- **No product code.** **No push.**
+
+## Push
+
+NO / do not push

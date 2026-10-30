@@ -18,4 +18,4 @@ Related in-repo honesty this batch: `web/lib/orafo/billing-ledger-honesty.ts`, `
 ## 2026-10-30n
 
 - login max-depth：**CLEAR**（见 `2026-10-30n-live-reverify-w06-e09-e16.md` + `probe-post-login`）。
-- W06/E09/E16：**仍 BLOCKED**（auth timeout；Playwright line `3 passed` ≠ PASS）。
+- W06/E09/E16：**30n 时曾 BLOCKED/PARTIAL** — **已由 30o/30p supersede**（Overall kit PASS @ tip `957c379df`；SoT `results-30p.json`）。残差见 `2026-10-30q-live-reverify-leftovers-inventory.md`（**W06-return-keep** 仍开）。勿继续引用本段为最终 BLOCKED。
