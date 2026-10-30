@@ -68,3 +68,48 @@ func TestKnowledgeModelInputOpenAPIPublishedClosedCommandAndBodyFreeReceipt(t *t
 		t.Fatal("receipt accepts duplicated permission basis")
 	}
 }
+
+
+func TestKnowledgeModelInputOpenAPIGrantIngestHonesty(t *testing.T) {
+	doc := OpenAPI()
+	paths := doc["paths"].(domain.Row)
+	post := paths["/knowledge/memes/{id}/model-input/commands"].(domain.Row)["post"].(domain.Row)
+	desc, _ := post["description"].(string)
+	for _, need := range []string{
+		"knowledge_retrieve_chunks",
+		"knowledge_unavailable",
+		"empty searchable body",
+		"never fake-succeed",
+		"Withdraw deletes",
+		"No embeddings",
+		"no dedicated chunk-status",
+	} {
+		if !knowledgeOpenAPIContains(desc, need) {
+			t.Fatalf("grant OpenAPI description missing honesty phrase %q in %q", need, desc)
+		}
+	}
+	resp400, _ := post["responses"].(domain.Row)["400"].(domain.Row)["description"].(string)
+	for _, need := range []string{"knowledge_unavailable", "fake-succeed", "x-orafo-knowledge-error-codes"} {
+		if !knowledgeOpenAPIContains(resp400, need) {
+			t.Fatalf("grant 400 response missing %q in %q", need, resp400)
+		}
+	}
+	if post["x-orafo-knowledge-error-codes"] == nil {
+		t.Fatal("POST model-input/commands missing x-orafo-knowledge-error-codes")
+	}
+	sum, _ := post["summary"].(string)
+	if !knowledgeOpenAPIContains(sum, "durable keyword retrieve index") {
+		t.Fatalf("summary should mention durable keyword retrieve index: %q", sum)
+	}
+}
+
+func knowledgeOpenAPIContains(s, sub string) bool {
+	return len(sub) == 0 || (len(s) >= len(sub) && (func() bool {
+		for i := 0; i+len(sub) <= len(s); i++ {
+			if s[i:i+len(sub)] == sub {
+				return true
+			}
+		}
+		return false
+	})())
+}
