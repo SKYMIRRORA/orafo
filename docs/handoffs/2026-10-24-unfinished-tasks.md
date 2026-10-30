@@ -64,11 +64,11 @@
 
 - **已经完成：** 个人/节点/剧本存档、55 轮历史翻页、原任务恢复、服务器草稿保存、冲突保留两份及双标签账号隔离已在独立环境验过；3068 项前端通过，3 项条件跳过。
 - **未完成 / 诚实状态（2026-10-30 复核）：** 个人游标分页、节点归档/搜索/草稿/导出等主线能力已在 master 侧落地（见 [产品接线状态](R-1021-16-product-wiring-status.md)）。B5 已说明 PR5 全量合并不安全、仅挑了 adversarial 晚结算测试；**不要再把「整支 wave1 未合入」写成唯一缺口**。
-- **下一步：** 个人同步删除（154）、read-state（155）、个人服务端 fork lineage（156 POST forks）已接（见接线状态）；剩余大项：DeletionMarker 异步清理（pending+诚实空错已有，见 Batch F/G）、节点删除/fork 产品（拒绝头已有，禁假硬删）、fork 历史前缀自动合并、个人删/fork UI 深化、硬滚动同步（Batch K when-present 薄切片已有；无条件全量仍残）、跨设备附件、20/40/4000 全量迁离。工程内嵌 `forkConversationThrough` ≠ 服务端 fork。
+- **下一步：** 个人同步删除（154）、read-state（155）、个人服务端 fork lineage（156 POST forks）已接（见接线状态）；剩余大项：DeletionMarker 异步清理（pending+诚实空错已有，见 Batch F/G）、节点删除/fork 产品（拒绝头已有，禁假硬删）、fork 历史前缀自动合并、个人删/fork UI 深化、硬滚动同步（Batch K when-present + Batch L tip-not-ahead relativeOffset restore 已有；无条件全量/连续 persist 仍残）、跨设备附件、20/40/4000 全量迁离。工程内嵌 `forkConversationThrough` ≠ 服务端 fork。
 - **完成标准：** 空本地缓存仍可从服务器找回个人/节点记录；冲突不覆盖本机输入；账号 A→B 后旧内容与晚到响应不能进入 B；删除后晚到回执不得复活正文。
 - **分支位置（历史）：** `codex/conversation-history-wave1`；现行以 master + [B5](B5-conversation-history-wave1-merge.md) + [接线状态](R-1021-16-product-wiring-status.md) 为准。
 
-仍缺大项：DeletionMarker mixed/cron 全链路/节点删除、fork 历史前缀自动合并/节点 fork、个人删/fork UI 深化、无条件全量硬滚动、跨设备附件原件同步。节点侧归档/搜索/导出与个人游标分页、个人同步删除闸门、个人 read-state、个人服务端 fork lineage **不能再写成未实现**；删除水位与晚到回执不得复活已删除正文。
+仍缺大项：DeletionMarker mixed/cron 全链路/节点删除、fork 历史前缀自动合并/节点 fork、个人删/fork UI 深化、无条件全量硬滚动（K+L 薄切片已有）、DeletionMarker mixed-kind 诚实态、跨设备附件原件同步。节点侧归档/搜索/导出与个人游标分页、个人同步删除闸门、个人 read-state、个人服务端 fork lineage **不能再写成未实现**；删除水位与晚到回执不得复活已删除正文。
 
 ### 4 十项工具 长期人物 UGC口型
 
@@ -82,10 +82,10 @@
 
 ### 5 个人智能体主台完整验收
 
-关联 R-1020-35。2026-10-30/31 Batches A–K 审计交接：`2026-10-30-personal-agent-batch-{A,B,C,D}-*.md`、[Batch E ledger](2026-10-30-personal-agent-batch-E-ledger.md)、[Batch F soft-jump + DeletionMarker pending](2026-10-30-personal-agent-batch-F-soft-jump-deletion-marker.md)、[Batch G honesty + prefs](2026-10-30-personal-agent-batch-G-honesty-prefs.md)、[Batch H DeletionMarker async cleanup](2026-10-31-personal-agent-batch-H-deletion-marker-async.md)、[Batch I export revoke](2026-10-31-personal-agent-batch-I-export-revoke.md)、[Batch J outbox tombstone](2026-10-31-personal-agent-batch-J-outbox-tombstone.md)、[Batch K hard-scroll when-present](2026-10-31-personal-agent-batch-K-hard-scroll.md)。**五档不假升：隔离证据 ≠ 主台验收。**
+关联 R-1020-35。2026-10-30/31 Batches A–L 审计交接：`2026-10-30-personal-agent-batch-{A,B,C,D}-*.md`、[Batch E ledger](2026-10-30-personal-agent-batch-E-ledger.md)、[Batch F soft-jump + DeletionMarker pending](2026-10-30-personal-agent-batch-F-soft-jump-deletion-marker.md)、[Batch G honesty + prefs](2026-10-30-personal-agent-batch-G-honesty-prefs.md)、[Batch H DeletionMarker async cleanup](2026-10-31-personal-agent-batch-H-deletion-marker-async.md)、[Batch I export revoke](2026-10-31-personal-agent-batch-I-export-revoke.md)、[Batch J outbox tombstone](2026-10-31-personal-agent-batch-J-outbox-tombstone.md)、[Batch K hard-scroll when-present](2026-10-31-personal-agent-batch-K-hard-scroll.md)、[Batch L relativeOffset restore](2026-10-31-personal-agent-batch-L-relative-offset-restore.md)。**五档不假升：隔离证据 ≠ 主台验收。**
 
 - **已经完成：** 固定源码验收与主台临时记忆新增、更正、启停、重复启用拒绝、刷新回读；验收两条记忆最后均停用。
-- **隔离已验 / 隔离部分已验（2026-10-30/31 A–K；均标 主台未验）：**
+- **隔离已验 / 隔离部分已验（2026-10-30/31 A–L；均标 主台未验）：**
   - A 记忆闭环：`compilePersonal` 围栏+工具路径（正文非自动注入属设计）；NL 意图单元；harness PG 遗忘/撤回；历史 fallback+工具（见 Batch A）。
   - B §5 切片：HTTP 审阅生命周期与跨账号隔离；Command GET/unknown；ForgetPurges；data PersonalAgent/Memory（见 Batch B）。**未本轮实测** 原报价/Meter/支付。
   - C 个人会话删除确认 + fork UI（unit/mock）；阅读 tip 仍为软提示非硬滚动（见 Batch C）。
@@ -95,10 +95,12 @@
   - H DeletionMarker **async cleanup 薄 worker**：`ProcessPersonalDeletionMarkerOnce` 仅处理空 `affected_refs`（pending→processing→done / `ran_empty`）；export revoke / outbox 仍 `not_ready`；**不宣称全链路**；硬滚动 auto sync 仍 residual（产品仍 soft-only）（见 Batch H）。
   - I DeletionMarker **export revoke 薄 worker**：`ProcessPersonalDeletionMarkerExportRevokeOnce` 仅处理全为 `kind=export` 的非空 `affected_refs`（pending→processing→done / `ran_refs`，`backup_expiry_status=export_refs_revoked`）；outbox/mixed 仍 pending；**不宣称全链路**；硬滚动 auto sync 仍 residual（A）（见 Batch I）。
   - J DeletionMarker **outbox tombstone 薄 worker**：`ProcessPersonalDeletionMarkerOutboxTombstoneOnce` 仅处理全为 `kind=outbox` 的非空 `affected_refs`（pending→processing→done / `ran_refs`，`backup_expiry_status=outbox_refs_tombstoned`）；export/mixed 仍 pending；**不宣称全链路**；硬滚动 auto sync 仍 residual（A）（见 Batch J）。**仍非**硬滚动 worker / mixed 扫墓 / cron 全链路 / 节点硬删产品。
-- **未完成（主台未验及大项）：** 共享主台 / 双账号浏览器上的 NL 记忆审阅→POST、模型实际读取记忆正文、零费用遗忘后新 Run 无旧文；原报价确认、图像任务及费用/刷新找回（不冒充已恢复）；DeletionMarker **mixed 扫墓 / cron 全链路**（async cleanup 空 refs = Batch H；export revoke = Batch I；outbox tombstone = Batch J；非全链路）、无条件全量硬滚动（Batch K 仅 when-present）、节点删/fork 产品路径；mem-* 记忆管理页改写（prefs API 已就绪，见 Batch G / mem-2 接线）。两项冲突/读取提示只有本机修复草案。
+  - K hard-scroll **when-present** 薄切片：tip-ahead + DOM 已在 → one-shot rAF；软跳 CTA 保留；`data-sync` 诚实升级（见 Batch K）。
+  - L **relativeOffset restore**（tip NOT ahead）：persisted `anchorItemId` + fraction → when-present 恢复；tip-ahead 路径仍 `relativeOffset:0`；`data-sync` ∈ `relative-offset-restore` / `awaiting` / `applied`；re-PUT measured offset；**不宣称**无条件全量硬同步 / 连续 scroll-persist（见 Batch L）。**仍非** DeletionMarker mixed-kind 诚实态（Option B residual）。
+- **未完成（主台未验及大项）：** 共享主台 / 双账号浏览器上的 NL 记忆审阅→POST、模型实际读取记忆正文、零费用遗忘后新 Run 无旧文；原报价确认、图像任务及费用/刷新找回（不冒充已恢复）；DeletionMarker **mixed-kind 诚实态 / cron 全链路**（async cleanup 空 refs = Batch H；export revoke = Batch I；outbox tombstone = Batch J；mixed 诚实态 = Option B residual；非全链路）、无条件全量硬滚动 / 连续 scroll-persist（Batch K when-present + Batch L tip-not-ahead restore 已有；全量仍残）、节点删/fork 产品路径；mem-* 记忆管理页改写（prefs API 已就绪，见 Batch G / mem-2 接线）。两项冲突/读取提示只有本机修复草案。
 - **下一步：** 主台专项复验上述隔离项；零费用生命周期与双账号隔离先验。支付/图像商业恢复与旧任务另轨。沿用户决定，原负责人完成集成后再安排受控部署。
 - **完成标准：** 原报价与批准绑定，unknown 沿原 child 查询；关闭/遗忘后没有继续消费失效记忆；草稿和晚到响应不串用户。旧商业额度已经耗尽，新增调用另报实际报价。**不能把隔离 unit/PG PASS 写成主台已验。**
-- **来源：** 原目录 `docs/handoffs/R-1020-35-personal-agent-main.md`，主台预检及未验清单；A–K 审计 tip 见各 handoff；E ledger `4236f995b`；F `9b5f04a7a`；G `147ec20cf`；H `105950252`；I feat `96217c360`；J feat `6814b6a57`；K feat `3c9ad83e7`；docs tip 见本批 tip（确认 `git log -1`）。
+- **来源：** 原目录 `docs/handoffs/R-1020-35-personal-agent-main.md`，主台预检及未验清单；A–L 审计 tip 见各 handoff；E ledger `4236f995b`；F `9b5f04a7a`；G `147ec20cf`；H `105950252`；I feat `96217c360`；J feat `6814b6a57`；K feat `3c9ad83e7`；L feat `5b9a51238`；docs tip 见本批 tip（确认 `git log -1`）。
 
 ### 6 产品团队原529任务与真实自主执行
 
