@@ -205,3 +205,11 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+.concept-home.studio-home-polish .home-visual-boundary,
+.home-visual-boundary {
+  margin: 8px 0 0;
+  color: #8f9793;
+  font-size: 12px;
+  line-height: 1.5;
+}

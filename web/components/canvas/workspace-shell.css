@@ -487,3 +487,11 @@ body:has(.workspace-dialogue) [data-sonner-toaster][data-y-position="bottom"] { 
   border-radius: 8px; outline: none;
 }
 .canvas-board-menu .canvas-board-rename input:focus { border-color: var(--canvas-focus, #d9d9d9); }
+
+.workspace-module-boundary {
+  margin: 6px 10px 0;
+  max-width: min(720px, 92vw);
+  color: #9a9a9a;
+  font-size: var(--type-caption, 12px);
+  line-height: 1.45;
+}

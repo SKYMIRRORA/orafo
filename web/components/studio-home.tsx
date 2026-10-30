@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useEditorDraft } from '@/lib/orafo/use-editor-draft';
+import { homeVisualReviewBoundaryNote } from '@/lib/orafo/canvas-module-boundaries';
 import { draftObject, draftString } from '@/lib/orafo/editor-draft';
 import { EditorDraftStatus } from './editor-draft-status';
 import { ChevronDown, Paperclip, Play, X } from 'lucide-react';
@@ -165,6 +166,7 @@ export default function StudioHome(props: StudioHomeProps) {
     </button>)}</section>
     <section className="studio-discover"><div className="section-row"><div className="discovery-heading"><h2>灵感现场</h2><div className="discovery-filters" aria-label="灵感分类">{[{ id: 'all', name: '推荐' }, { id: 'film', name: '影片' }, { id: 'ad', name: '设计' }, { id: 'fantasy', name: '图像' }].map(item => <button key={item.id} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.name}</button>)}</div></div><div className="discovery-actions"><button onClick={props.onExplore}>查看全部</button><button className="discovery-community" onClick={() => { history.pushState(null, '', '#community'); window.dispatchEvent(new HashChangeEvent('hashchange')); }}>去社区看真实作品</button></div></div>
      <p className="discovery-sample-note" role="note">以下为平台创意示例，不是社区真实作品；真实发布与点赞数据在创作者社区。</p>
+     <p className="home-visual-boundary" role="note">{homeVisualReviewBoundaryNote()}</p>
      <div className="editorial-gallery">{visibleIdeas.map(idea => <button className="editorial-item" key={idea.id} onClick={() => props.onIdea(idea)}><div className="editorial-image"><img src={idea.image} alt={idea.title} loading="lazy" /><span className="idea-category">{idea.label}</span></div><div className="editorial-caption"><h3>{idea.title}</h3><small><span className="creator-initial">{idea.author.slice(0, 1)}</span>{idea.author}<em>· 示例</em></small></div></button>)}</div>
     </section>
     <HotTemplates filter={templateFilter} onFilter={setTemplateFilter} onSkill={id => { const next = props.skills.find(item => item.id === id); if (next) props.onUseSkill(next, ''); }} onDirector={props.onOpenDirector} />

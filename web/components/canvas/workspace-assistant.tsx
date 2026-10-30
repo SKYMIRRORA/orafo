@@ -8,6 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { ComposerMic } from '@/components/canvas/composer-mic';
 import { StudioCompose } from '@/components/canvas/media-studio';
 import { useAccountControls } from '@/lib/orafo/use-account-controls';
+import { canvasAgentVisualReplyBoundaryNote } from '@/lib/orafo/canvas-module-boundaries';
 import { AccountControlsStatus } from '../account-controls-status';
 import { composerGeneration, getComposerModels, getComposerModelsServerSnapshot, subscribeComposerModels, writeComposerModel } from '@/lib/orafo/composer-picks';
 import { useModelCatalog, type MediaComposeRequest, type MediaKind } from '@/lib/orafo/model-catalog';
@@ -344,6 +345,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
    </div>}
    {record.view === 'chat' ? <div role="tabpanel" aria-label="对话记录">{props.messages.map((turn, index) => <Message key={turn.id ?? `${index}-${turn.role}`} turn={turn} mentions={props.mentions ?? []} onLocate={props.onMention} onReadRun={props.onReadRun} onShowNodeRecord={record.showNodeRecord} focused={!!(record.focusRunId && turn.runId === record.focusRunId)} />)}</div> : <div role="tabpanel" aria-label="节点记录"><NodeTrajectoryList turns={props.conversationTurns} focusRunId={record.focusRunId} onReadRun={props.onReadRun} onFocusRun={record.focusRun} onShowChat={record.showChatRecord} /></div>}
    {props.busy && <div className="workspace-assistant-thinking" role="status"><LoaderCircle size={14} className="animate-spin" /><span>正在看当前节点</span></div>}
+      <p className="canvas-agent-visual-boundary" role="note">{canvasAgentVisualReplyBoundaryNote()}</p>
    {!!props.toolProgress?.calls.length && <details className="workspace-production canvas-agent-tools">
     <summary><span className="workspace-production-title"><ListTodo size={14} />本轮工具记录</span><span className="workspace-production-counts">{props.toolProgress.calls.length} 次<ChevronDown size={12} /></span></summary>
     <ol className="canvas-agent-tool-list">{props.toolProgress.calls.map((call, index) => <li key={`${call.step}:${index}:${call.name}`}><span>{call.label}</span><span className={call.outcome === 'denied' ? 'has-issue' : ''}>{call.outcome === 'succeeded' ? call.name.endsWith('.propose') ? '已准备' : call.name.endsWith('.quote') ? '已核价' : '已读取' : call.outcome === 'denied' ? '未执行' : '待核对'}</span></li>)}</ol>

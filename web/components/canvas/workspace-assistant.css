@@ -237,3 +237,10 @@
  .workspace-compose-controls .workspace-send,
  .workspace-compose-controls .creation-mode-trigger { width: 32px; min-width: 32px; height: 32px; min-height: 32px; }
 }
+
+.canvas-agent-visual-boundary {
+  margin: 8px 12px 0;
+  color: #9a9a9a;
+  font-size: var(--type-caption, 12px);
+  line-height: 1.45;
+}
