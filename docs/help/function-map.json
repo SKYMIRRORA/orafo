@@ -6548,18 +6548,29 @@
       "id": "tools.unavailable.characters",
       "articleId": "tools-and-plugins",
       "entry": "创作工具→长期人物",
-      "capability": "可以看说明，实际主按钮本机暂未接入",
-      "successReadback": [],
+      "capability": "创作工具「长期人物」打开 CharacterIdentityPanel 专用页；保存基准版本并为工程绑定。普通人物图像工程不等于长期版本库。",
+      "successReadback": [
+        "打开长期人物专用页并可看到工程选择与版本操作入口"
+      ],
       "boundaries": [
-        "disabledReason守卫，不用普通生成冒充专用能力"
+        "requiresDedicatedFlow；不用普通生成或人物图像工程冒充长期版本库",
+        "能力/权限不足时按原面板禁用，不表示整项未接线"
       ],
       "effects": [
-        "只读"
+        "打开专用人物版本面板；写操作仍需显式确认"
       ],
       "sources": [
         {
           "path": "web/lib/orafo/local-tool-catalog.ts",
-          "line": 38
+          "line": 41
+        },
+        {
+          "path": "web/components/creative-tools.tsx",
+          "line": 80
+        },
+        {
+          "path": "web/components/character-identity-panel.tsx",
+          "line": 31
         }
       ],
       "evidence": {
@@ -6580,18 +6591,33 @@
       "id": "tools.unavailable.ugc-lipsync",
       "articleId": "tools-and-plugins",
       "entry": "创作工具→UGC 口型同步",
-      "capability": "可以看说明，实际主按钮本机暂未接入",
-      "successReadback": [],
+      "capability": "创作工具「UGC 口型同步」打开 UgcLipsyncForm；能力就绪后走专用准备/处理链。普通视频生成不能代替对嘴。",
+      "successReadback": [
+        "打开口型同步专用表单并可读取能力回执"
+      ],
       "boundaries": [
-        "disabledReason守卫，不用普通生成冒充专用能力"
+        "requiresDedicatedFlow；能力未就绪时不可处理",
+        "普通视频生成与配音不能冒充口型同步"
       ],
       "effects": [
-        "只读"
+        "打开专用口型表单；处理依赖能力就绪与显式确认"
       ],
       "sources": [
         {
           "path": "web/lib/orafo/local-tool-catalog.ts",
-          "line": 39
+          "line": 42
+        },
+        {
+          "path": "web/components/creative-tools.tsx",
+          "line": 80
+        },
+        {
+          "path": "web/components/ugc-lipsync-form.tsx",
+          "line": 31
+        },
+        {
+          "path": "web/lib/orafo/ugc-lipsync.ts",
+          "line": 34
         }
       ],
       "evidence": {
@@ -6612,18 +6638,29 @@
       "id": "tools.unavailable.video-smoothing",
       "articleId": "tools-and-plugins",
       "entry": "创作工具→视频补帧",
-      "capability": "可以看说明，实际主按钮本机暂未接入",
-      "successReadback": [],
+      "capability": "创作工具/插件连接中的补帧引擎；引擎就绪后走 /creative-video 专用处理链，未就绪时本页不能开通。",
+      "successReadback": [
+        "详情显示连接状态；就绪时可进入专用处理，未就绪显示原因"
+      ],
       "boundaries": [
-        "disabledReason守卫，不用普通生成冒充专用能力"
+        "requiresDedicatedFlow + 本地引擎能力回执",
+        "普通视频生成不冒充补帧"
       ],
       "effects": [
-        "只读"
+        "打开补帧专用流程；处理依赖引擎就绪"
       ],
       "sources": [
         {
           "path": "web/lib/orafo/local-tool-catalog.ts",
-          "line": 36
+          "line": 39
+        },
+        {
+          "path": "web/lib/orafo/creative-tools.ts",
+          "line": 47
+        },
+        {
+          "path": "backend/internal/httpapi/video_enhancement.go",
+          "line": 24
         }
       ],
       "evidence": {
@@ -6644,18 +6681,29 @@
       "id": "tools.unavailable.video-upscaler",
       "articleId": "tools-and-plugins",
       "entry": "创作工具→视频超分",
-      "capability": "可以看说明，实际主按钮本机暂未接入",
-      "successReadback": [],
+      "capability": "创作工具/插件连接中的超分引擎；引擎就绪后走 /creative-video 专用处理链，未就绪时本页不能开通。",
+      "successReadback": [
+        "详情显示连接状态；就绪时可进入专用处理，未就绪显示原因"
+      ],
       "boundaries": [
-        "disabledReason守卫，不用普通生成冒充专用能力"
+        "requiresDedicatedFlow + 本地引擎能力回执",
+        "普通缩放或视频生成不冒充 AI 超分"
       ],
       "effects": [
-        "只读"
+        "打开超分专用流程；处理依赖引擎就绪"
       ],
       "sources": [
         {
           "path": "web/lib/orafo/local-tool-catalog.ts",
-          "line": 37
+          "line": 40
+        },
+        {
+          "path": "web/lib/orafo/creative-tools.ts",
+          "line": 47
+        },
+        {
+          "path": "backend/internal/httpapi/video_enhancement.go",
+          "line": 24
         }
       ],
       "evidence": {
