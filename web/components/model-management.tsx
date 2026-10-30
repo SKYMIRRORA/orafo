@@ -653,6 +653,9 @@ function ModelCapsule({
   const statusNote = modelStateExplanation(row);
   const summary = (row.summary || '').trim() || '暂无说明';
   const summaryLine = upstream ? `${summary} · ${upstream}` : summary;
+  // R-1029-05 H-05：复制模型编号的成功/失败都要有落地反馈。
+  const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState('');
 
   return (
     <article className={`skill-row model-management-capsule is-${state}${row.modality === 'decision' ? ' is-decision' : ''}`} role="listitem">
@@ -680,14 +683,15 @@ function ModelCapsule({
         </span>
       </button>
       <span className="skill-row-actions">
+        <span className="sr-only" role="status" aria-live="polite">{copied ? `已复制 ${row.id}` : copyFailed}</span>
         <button
           type="button"
           className="model-management-copy"
-          aria-label="复制模型编号"
-          title={row.id}
-          onClick={() => void navigator.clipboard.writeText(row.id).catch(() => undefined)}
+          aria-label={copied ? '已复制模型编号' : '复制模型编号'}
+          title={copied ? '已复制' : row.id}
+          onClick={() => { const id = row.id; void navigator.clipboard.writeText(id).then(() => { setCopyFailed(''); setCopied(true); window.setTimeout(() => setCopied(false), 1500); }).catch(() => { setCopied(false); setCopyFailed('浏览器不允许写剪贴板，请手动选中复制'); }); }}
         >
-          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9A1.5 1.5 0 0 0 3.5 10.5H5.5"/></svg>
+          {copied ? <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.5 3.5L13 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg> : <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9A1.5 1.5 0 0 0 3.5 10.5H5.5"/></svg>}
         </button>
         <button type="button" className="skill-try" disabled={locked} onClick={onEdit}>编辑</button>
       </span>
