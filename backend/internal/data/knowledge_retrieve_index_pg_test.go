@@ -292,3 +292,72 @@ func TestKnowledgeRetrieveGrantEmptyBodyFailsHonestly(t *testing.T) {
 		t.Fatalf("%v", err)
 	}
 }
+
+func TestKnowledgeRetrieveArchivedExcludedFromCorpusAndIndex(t *testing.T) {
+	// Soft archive must not pretend to be live indexed content: corpus SQL is verified-only,
+	// Patch status=archived clears model_input + deletes durable chunks in the same tx.
+	s, p, _ := fixture(t)
+	ctx := context.Background()
+	now := time.Now().UTC()
+	allowed, _, _ := grantKnowledgeFixture(t, s, p)
+
+	docs, err := s.ListKnowledgeRetrieveCorpus(ctx, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, d := range docs {
+		if d.ID == allowed.ID {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatal("granted verified meme missing from corpus before archive")
+	}
+	hits, err := s.SyncAndSearchKnowledgeRetrieve(ctx, p, docs, []string{"信息差"}, 8, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(hits) == 0 {
+		t.Fatal("expected pre-archive keyword hits")
+	}
+
+	allowed, err = s.KnowledgeMeme(ctx, p, allowed.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.PatchKnowledgeMeme(ctx, p, allowed.ID, allowed.Revision, "archived", nil); err != nil {
+		t.Fatal(err)
+	}
+
+	docs2, err := s.ListKnowledgeRetrieveCorpus(ctx, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range docs2 {
+		if d.ID == allowed.ID {
+			t.Fatal("archived meme still in retrieve corpus")
+		}
+		if d.Status == "archived" {
+			t.Fatalf("corpus leaked archived status: %s", d.ID)
+		}
+	}
+	var chunks int
+	if err := s.Pool.QueryRow(ctx, `SELECT count(*) FROM knowledge_retrieve_chunks WHERE workspace_id=$1 AND knowledge_id=$2`, p.WorkspaceID, allowed.ID).Scan(&chunks); err != nil {
+		t.Fatal(err)
+	}
+	if chunks != 0 {
+		t.Fatalf("archived meme still has retrieve chunks: %d", chunks)
+	}
+	// Searching prior corpus snapshot must not invent live hits from deleted chunks either.
+	hits2, err := s.SyncAndSearchKnowledgeRetrieve(ctx, p, docs2, []string{"信息差"}, 8, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, h := range hits2 {
+		if h.Reference.KnowledgeID == allowed.ID {
+			t.Fatalf("archived knowledge still returned as hit: %+v", h)
+		}
+	}
+}
