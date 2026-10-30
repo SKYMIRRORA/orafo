@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-30T15:07:18.918Z",
+  "updatedAt": "2026-10-30T15:22:43.065Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2523,8 +2523,9 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/unfinished-development-20261030",
       "handoff": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-      "nextAction": "2026-10-30认领原Run到原会话的精确只读导航：fresh trace和原thread/turn/run/target核验后定位原轮，保护旧稿/换scope晚回。Production导航与公开sourceEpoch/outbox撤回仍待后续；本轮验收/源码交付/共享可见分别记录。",
-      "updatedAt": "2026-10-30T15:07:18.918Z"
+      "nextAction": "源码C c592bdc757426577e5b0f938aae17e1db07ef752 已完成精确原会话导航/保稿与6App三宽验收；本次文档D固定同C。正常推送回读后登记实际交付；共享页面、Production完整导航与公开sourceEpoch/outbox撤回继续有边界。",
+      "updatedAt": "2026-10-30T15:22:43.065Z",
+      "sourceCommit": "c592bdc757426577e5b0f938aae17e1db07ef752"
     },
     {
       "id": "recovery-wip-review",
@@ -2565,8 +2566,9 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/unfinished-development-20261030",
       "handoff": "docs/testing/2026-10-27-security-review.md",
-      "nextAction": "2026-10-30认领密码入口可信来源与数据库共享节流，保原用户名门及可信代理配置；并核零冷却并发与重复XFF。密码专项、准确源码交付与共享发布分别核；远程Temporal TLS/mTLS仍独立待核。",
-      "updatedAt": "2026-10-30T15:07:18.918Z"
+      "nextAction": "源码C c592bdc757426577e5b0f938aae17e1db07ef752 已完成密码入口可信来源/共享限流与41top85含子；本次文档D固定同C。正常推送回读后登记实际交付；共享兼容部署与远程Temporal TLS/mTLS仍独立待核。",
+      "updatedAt": "2026-10-30T15:22:43.065Z",
+      "sourceCommit": "c592bdc757426577e5b0f938aae17e1db07ef752"
     },
     {
       "id": "minimax-original-94",

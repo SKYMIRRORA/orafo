@@ -289,3 +289,7 @@ Council当前真实PG/HTTP1与独立普通App9、相关72单元通过；多实�
 已核实际5173/8790本轮无监听；未启动/部署共享API、worker或迁移。仅本任务PostgreSQL容器正常停止并保卷，其他容器保持。原目录仍179项WIP，HEAD384f300d保持。源码实际C/文档D和GitHub回读在真实发生后续记。
 
 本轮CLI整套407通过、4原条件跳过；885注册目录重新生成后检查通过。features:build→features:check、docs:check、plan:validate和diff检查均通过。源码与运行分开：目前无共享部署；准确交付哈希及CI只在后续实际发生后登记。
+
+### 源码C已固定，文档D待普通交付
+
+2026-10-30T15:22:43.065Z：源码C=c592bdc757426577e5b0f938aae17e1db07ef752，48个明确路径，实际测试源封存在.local/unfinished-source-seal.json。此文档D的计划sourceCommit与本交接均指C，不自引尚未知的D哈希。当前尚未push；正常master/任务分支双ref推送与回读后再登记实际交付。共享主站、商业品质和另一实体ACK未代签。
