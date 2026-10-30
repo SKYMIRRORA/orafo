@@ -5,6 +5,11 @@ import { ConversationDraftStatus, type ConversationDraftStatusProps } from '@/co
 import { ArrowUp, Brain, Check, ChevronLeft, Expand, ExternalLink, FileCheck2, GitFork, History, LoaderCircle, MessageSquare, Pause, Play, Plus, RefreshCw, Square, Trash2, Workflow, X } from 'lucide-react';
 import { personalImageQuote, personalRunActive, personalRunLabels, personalTurnActive, personalTurnForkable, turnIdForReadSeq, type PersonalImageProposal, type PersonalRun, type PersonalRuntimeScope, type PersonalTurn } from '@/lib/orafo/personal-agent-runtime';
 import {
+  CONTINUOUS_SCROLL_PERSIST_DEBOUNCE_MS,
+  continuousScrollPersistCopy,
+  continuousScrollPersistDataAttr,
+  continuousScrollPersistHonestyFromPlan,
+  continuousScrollPersistHonestyFromResult,
   hardScrollDataSyncAttr,
   hardScrollTipCopy,
   measureTurnRelativeOffset,
@@ -19,6 +24,7 @@ import {
   unconditionalHardSyncAttemptKey,
   unconditionalHardSyncCopy,
   unconditionalHardSyncDataSyncAttr,
+  type ContinuousScrollPersistHonesty,
 } from '@/lib/orafo/personal-hard-scroll';
 import { inspectionEventLabel } from '@/lib/orafo/sandbox-inspection';
 import {
@@ -332,6 +338,7 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
   const unconditionalHardSyncAttempted = useRef<string | null>(null);
   const [unconditionalHardSyncStatus, setUnconditionalHardSyncStatus] = useState<'soft' | 'armed' | 'awaiting' | 'applied'>('soft');
   const continuousScrollPersistTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [continuousScrollPersistHonesty, setContinuousScrollPersistHonesty] = useState<ContinuousScrollPersistHonesty>('empty');
   const field = useRef<HTMLTextAreaElement>(null);
   const currentContext = useRef(context); currentContext.current = context;
   const turns = controller.detail?.turns ?? [];
@@ -369,6 +376,7 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
       setRelativeOffsetRestoreStatus('soft');
       unconditionalHardSyncAttempted.current = null;
       setUnconditionalHardSyncStatus('soft');
+      setContinuousScrollPersistHonesty('empty');
       // Batch N: unconditional open-path planner decides first paint (tip-ahead OR relative-offset).
       const openPlan = planUnconditionalHardSync({
         conversationId,
@@ -574,7 +582,7 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
         </nav>
       </aside>
       <main className="paw-main"><div className="paw-toolbar"><div className="paw-tabs" role="tablist" onKeyDown={tabListKeyDown} aria-label={member ? '成员对话记录与节点记录' : '个人对话记录与节点记录'}><button id={`${panelId}-chat`} type="button" role="tab" aria-controls={`${panelId}-panel`} aria-selected={tab === 'chat'} tabIndex={tab === 'chat' ? 0 : -1} onClick={() => setTab('chat')}><MessageSquare size={14} />对话</button><button id={`${panelId}-tasks`} type="button" role="tab" aria-controls={`${panelId}-panel`} aria-selected={tab === 'tasks'} tabIndex={tab === 'tasks' ? 0 : -1} onClick={() => setTab('tasks')}><Workflow size={14} />节点{active && <i />}</button></div><button type="button" className="paw-refresh" aria-label="检查项目素材" title="检查项目素材" onClick={() => { setTab('tasks'); setInspectionOpen(true); }}><FileCheck2 size={16} /></button><button className="paw-refresh" type="button" aria-label="重新读取原对话与运行" disabled={controller.refreshing || controller.loading} onClick={reread}><RefreshCw className={controller.refreshing ? 'paw-spin' : ''} size={14} /></button></div>
-        <div data-draft-scroll="personal-thread" data-draft-scroll-basis={controller.detail?.turns.map(turn=>turn.id).join(",")} ref={scroll} className="paw-thread" role="tabpanel" id={`${panelId}-panel`} aria-labelledby={tab === 'chat' ? `${panelId}-chat` : `${panelId}-tasks`} aria-label={tab === 'chat' ? member ? '成员对话记录' : '个人对话记录' : '节点记录'} onScroll={event => { const element = event.currentTarget; followLatest.current = tab === 'tasks' ? element.scrollTop < 200 : element.scrollHeight - element.scrollTop - element.clientHeight < 200; if (tab !== 'chat' || member || followLatest.current) return; const visible = element.querySelector('[data-turn-id]') as HTMLElement | null; const visibleTurnId = visible?.getAttribute('data-turn-id'); const measured = measureTurnRelativeOffset(element, visibleTurnId); const persist = planContinuousScrollPersist({ conversationId: controller.currentConversationId, tipLastReadSeq: controller.readTip?.lastReadSeq, localLastReadSeq: controller.readState?.lastReadSeq, followLatest: followLatest.current, visibleTurnId, relativeOffset: measured }); if (!persist.shouldPersist || !persist.turnId) return; if (continuousScrollPersistTimer.current) clearTimeout(continuousScrollPersistTimer.current); continuousScrollPersistTimer.current = setTimeout(() => { void controller.reportReadThrough(persist.turnId!, persist.relativeOffset); }, 280); }}>
+        <div data-draft-scroll="personal-thread" data-draft-scroll-basis={controller.detail?.turns.map(turn=>turn.id).join(",")} ref={scroll} className="paw-thread" role="tabpanel" id={`${panelId}-panel`} aria-labelledby={tab === 'chat' ? `${panelId}-chat` : `${panelId}-tasks`} aria-label={tab === 'chat' ? member ? '成员对话记录' : '个人对话记录' : '节点记录'} onScroll={event => { const element = event.currentTarget; followLatest.current = tab === 'tasks' ? element.scrollTop < 200 : element.scrollHeight - element.scrollTop - element.clientHeight < 200; if (tab !== 'chat' || member || followLatest.current) { if (followLatest.current || tab !== 'chat' || member) setContinuousScrollPersistHonesty('empty'); return; } const visible = element.querySelector('[data-turn-id]') as HTMLElement | null; const visibleTurnId = visible?.getAttribute('data-turn-id'); const measured = measureTurnRelativeOffset(element, visibleTurnId); const persist = planContinuousScrollPersist({ conversationId: controller.currentConversationId, tipLastReadSeq: controller.readTip?.lastReadSeq, localLastReadSeq: controller.readState?.lastReadSeq, followLatest: followLatest.current, visibleTurnId, relativeOffset: measured }); setContinuousScrollPersistHonesty(continuousScrollPersistHonestyFromPlan(persist)); if (!persist.shouldPersist || !persist.turnId) return; if (continuousScrollPersistTimer.current) clearTimeout(continuousScrollPersistTimer.current); continuousScrollPersistTimer.current = setTimeout(() => { void controller.reportReadThrough(persist.turnId!, persist.relativeOffset).then(result => { setContinuousScrollPersistHonesty(continuousScrollPersistHonestyFromResult(result)); }); }, CONTINUOUS_SCROLL_PERSIST_DEBOUNCE_MS); }}>
           {!compact && !member && <h2 className="paw-conversation-title">{currentTitle}</h2>}
           {controller.readTip && tipAheadOfLocal(controller.readTip.lastReadSeq, controller.readState?.lastReadSeq) && (
             <div className="paw-read-tip" role="status" data-hard-scroll-status={tipHardScrollStatus} data-unconditional-hard-sync={tipUnconditionalHardSyncStatus} data-unconditional-path={unconditionalPlan?.path ?? undefined}>
@@ -600,6 +608,9 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
             <div className="paw-read-tip" role="status" data-relative-offset-restore={tipRelativeOffsetRestoreStatus} data-unconditional-hard-sync={tipUnconditionalHardSyncStatus} data-unconditional-path={unconditionalPlan?.path ?? undefined}>
               <p className="paw-subtle" data-sync={relativeOffsetRestoreDataSyncAttr(tipRelativeOffsetRestoreStatus)} data-unconditional-sync={unconditionalHardSyncDataSyncAttr(tipUnconditionalHardSyncStatus)}>{relativeOffsetRestoreCopy(tipRelativeOffsetRestoreStatus, relativeOffsetRestorePlan.relativeOffset)} {unconditionalHardSyncCopy(tipUnconditionalHardSyncStatus, { path: unconditionalPlan?.path ?? null, tipAhead: false, tipSeq: unconditionalPlan?.tipSeq ?? 0, relativeOffset: relativeOffsetRestorePlan.relativeOffset })}</p>
             </div>
+          )}
+          {continuousScrollPersistHonesty !== 'empty' && continuousScrollPersistHonesty !== 'armed' && (
+            <p className="paw-subtle" role="status" data-continuous-scroll-persist-note={continuousScrollPersistDataAttr(continuousScrollPersistHonesty)}>{continuousScrollPersistCopy(continuousScrollPersistHonesty, controller.readState?.relativeOffset)}</p>
           )}
           {controller.readStateError && <p className="paw-subtle" role="status">{controller.readStateError}</p>}
           {controller.olderTurnsError && <div role="alert" className="paw-error"><p>{controller.olderTurnsError}</p><button type="button" disabled={controller.refreshing} onClick={() => void controller.refresh()}>重新读取历史范围</button></div>}

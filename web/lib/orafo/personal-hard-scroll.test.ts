@@ -7,6 +7,11 @@ import {
   hardScrollDataSyncAttr,
   hardScrollTipCopy,
   measureTurnRelativeOffset,
+  CONTINUOUS_SCROLL_PERSIST_DEBOUNCE_MS,
+  continuousScrollPersistCopy,
+  continuousScrollPersistDataAttr,
+  continuousScrollPersistHonestyFromPlan,
+  continuousScrollPersistHonestyFromResult,
   planContinuousScrollPersist,
   planHardScrollAutoSync,
   planRelativeOffsetRestore,
@@ -329,5 +334,52 @@ describe('personal unconditional hard sync (Batch N)', () => {
     expect(ready.shouldPersist).toBe(true);
     expect(ready.turnId).toBe(T3);
     expect(ready.relativeOffset).toBe(0.55);
+  });
+});
+
+describe('continuous scroll-persist same-seq honesty (Batch P)', () => {
+  const C = '11111111-1111-4111-8111-111111111111';
+  const T3 = '33333333-3333-4333-8333-333333333333';
+
+  it('exposes debounce constant and honesty attrs/copy', () => {
+    expect(CONTINUOUS_SCROLL_PERSIST_DEBOUNCE_MS).toBe(280);
+    expect(continuousScrollPersistDataAttr('empty')).toBe('continuous-scroll-persist-empty');
+    expect(continuousScrollPersistDataAttr('applied')).toBe('continuous-scroll-persist-applied');
+    expect(continuousScrollPersistDataAttr('conflict')).toBe('continuous-scroll-persist-conflict');
+    expect(continuousScrollPersistDataAttr('error')).toBe('continuous-scroll-persist-error');
+    expect(continuousScrollPersistCopy('empty')).toContain('empty');
+    expect(continuousScrollPersistCopy('empty')).toContain('followLatest');
+    expect(continuousScrollPersistCopy('conflict')).toContain('conflict');
+  });
+
+  it('maps plan emptiness to empty honesty and ready to armed', () => {
+    const empty = planContinuousScrollPersist({
+      conversationId: C,
+      tipLastReadSeq: 3,
+      localLastReadSeq: 1,
+      followLatest: false,
+      visibleTurnId: T3,
+      relativeOffset: 0.5,
+    });
+    expect(empty.reason).toBe('tip_ahead');
+    expect(continuousScrollPersistHonestyFromPlan(empty)).toBe('empty');
+    const ready = planContinuousScrollPersist({
+      conversationId: C,
+      tipLastReadSeq: 3,
+      localLastReadSeq: 3,
+      followLatest: false,
+      visibleTurnId: T3,
+      relativeOffset: 0.55,
+    });
+    expect(continuousScrollPersistHonestyFromPlan(ready)).toBe('armed');
+  });
+
+  it('maps reportReadThrough results to honest empty/error/conflict/applied', () => {
+    expect(continuousScrollPersistHonestyFromResult({ status: 'empty', reason: 'no_anchor' })).toBe('empty');
+    expect(continuousScrollPersistHonestyFromResult({ status: 'skipped', reason: 'duplicate' })).toBe('skipped');
+    expect(continuousScrollPersistHonestyFromResult({ status: 'applied', lastReadSeq: 4, relativeOffset: 0.5, revision: 2, sameSeq: true })).toBe('applied');
+    expect(continuousScrollPersistHonestyFromResult({ status: 'conflict', reason: 'remote_ahead' })).toBe('conflict');
+    expect(continuousScrollPersistHonestyFromResult({ status: 'error', message: 'x' })).toBe('error');
+    expect(continuousScrollPersistHonestyFromResult(null)).toBe('empty');
   });
 });

@@ -1,9 +1,10 @@
-/** Batch K/L/N: hard-scroll + relativeOffset restore + unconditional when-present planner (personal-agent).
+/** Batch K/L/N/P: hard-scroll + relativeOffset restore + unconditional when-present + continuous same-seq persist (personal-agent).
  * Batch K: tip-ahead when-present auto sync. Batch L: restore persisted relativeOffset when tip is NOT ahead.
  * Batch N: unconditional open-path hard sync planner (tip-ahead OR relative-offset) with when-present / tip-ahead boundary honesty.
- * Does not claim full cross-device / main-desk hard sync, continuous scroll-persist completeness, or mixed DeletionMarker chain.
+ * Batch P: continuous scroll-persist same-seq PUT for relativeOffset (honest empty/error/conflict); not DeletionMarker cron / cross-device GREEN.
+ * Does not claim full cross-device / main-desk hard sync, DeletionMarker cron/full-chain, or node fork.
  */
-import { normalizeReadRelativeOffset, turnIdForReadSeq } from './personal-agent-runtime';
+import { normalizeReadRelativeOffset, turnIdForReadSeq, type ReportReadThroughResult } from './personal-agent-runtime';
 
 export type HardScrollDataSync =
   | 'soft-only'
@@ -499,7 +500,9 @@ export function scheduleUnconditionalHardSyncWhenPresent(
   return scheduleHardScrollWhenPresent(getContainer, hardScrollPlanFromUnconditional(plan), onResult);
 }
 
-// --- Batch N optional helper: continuous scroll-persist (planner only; PUT same-seq gate may still block) ---
+// --- Batch N/P: continuous scroll-persist (planner + same-seq PUT honesty; Batch P opens same-seq gate) ---
+
+export const CONTINUOUS_SCROLL_PERSIST_DEBOUNCE_MS = 280;
 
 export type ContinuousScrollPersistPlan = {
   conversationId: string;
@@ -509,10 +512,18 @@ export type ContinuousScrollPersistPlan = {
   reason: 'no_conversation' | 'follow_latest' | 'tip_ahead' | 'no_anchor' | 'ready';
 };
 
+export type ContinuousScrollPersistHonesty =
+  | 'empty'
+  | 'armed'
+  | 'applied'
+  | 'skipped'
+  | 'conflict'
+  | 'error';
+
 /**
  * Plan a continuous relativeOffset persist while the user scrolls.
  * Tip-ahead opens stay on tip path (no continuous overwrite). followLatest skips.
- * Caller must still honor read-state PUT gates (same lastReadSeq may refuse offset-only updates).
+ * Batch P: runtime same-seq PUT is allowed when offset/anchor changes; planner only gates scroll context.
  */
 export function planContinuousScrollPersist(input: {
   conversationId: string | null | undefined;
@@ -538,4 +549,65 @@ export function planContinuousScrollPersist(input: {
     return { conversationId, turnId: null, relativeOffset: offset, shouldPersist: false, reason: 'no_anchor' };
   }
   return { conversationId, turnId, relativeOffset: offset, shouldPersist: true, reason: 'ready' };
+}
+
+/** Map planner emptiness to honesty empty (not applied / not cross-device sync). */
+export function continuousScrollPersistHonestyFromPlan(
+  plan: ContinuousScrollPersistPlan,
+): ContinuousScrollPersistHonesty {
+  if (!plan.shouldPersist) return 'empty';
+  return 'armed';
+}
+
+/** Map reportReadThrough result to continuous-persist honesty (empty/error/conflict boundaries). */
+export function continuousScrollPersistHonestyFromResult(
+  result: ReportReadThroughResult | null | undefined,
+): ContinuousScrollPersistHonesty {
+  if (!result) return 'empty';
+  if (result.status === 'empty') return 'empty';
+  if (result.status === 'skipped') return 'skipped';
+  if (result.status === 'applied') return 'applied';
+  if (result.status === 'conflict') return 'conflict';
+  return 'error';
+}
+
+export function continuousScrollPersistDataAttr(
+  honesty: ContinuousScrollPersistHonesty,
+): string {
+  switch (honesty) {
+    case 'armed':
+      return 'continuous-scroll-persist';
+    case 'applied':
+      return 'continuous-scroll-persist-applied';
+    case 'skipped':
+      return 'continuous-scroll-persist-skipped';
+    case 'conflict':
+      return 'continuous-scroll-persist-conflict';
+    case 'error':
+      return 'continuous-scroll-persist-error';
+    default:
+      return 'continuous-scroll-persist-empty';
+  }
+}
+
+export function continuousScrollPersistCopy(
+  honesty: ContinuousScrollPersistHonesty,
+  relativeOffset?: number,
+): string {
+  const frac = relativeOffset != null && Number.isFinite(relativeOffset) ? relativeOffset : null;
+  const fracText = frac == null ? '' : ` relativeOffset ${frac}`;
+  switch (honesty) {
+    case 'armed':
+      return `连续滚动将保存同 seq 的${fracText}——非跨设备/主台全量硬同步。`;
+    case 'applied':
+      return `已保存同 seq 滚动位置${fracText}——仅本机设备 tip；非 DeletionMarker cron / 跨设备 GREEN。`;
+    case 'skipped':
+      return `跳过重复/已超前的同 seq 保存——诚实边界，非失败。`;
+    case 'conflict':
+      return `阅读位置冲突（远端超前或视图过期）——未假写成功。 conflict`;
+    case 'error':
+      return `阅读位置保存失败——诚实 error 边界，非跨设备同步完成。`;
+    default:
+      return `连续滚动保存未触发（empty）——followLatest / tip-ahead / 无锚点时不上报。`;
+  }
 }

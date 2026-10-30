@@ -257,3 +257,29 @@ describe('personal history controls', () => {
     expect(html).not.toContain('使用个人记忆');
   });
 });
+
+describe('personal agent workspace continuous scroll-persist honesty (Batch P)', () => {
+  it('exposes continuous-scroll-persist empty data attr on thread (default)', () => {
+    const turn = {
+      id: '22222222-2222-4222-8222-222222222222',
+      text: 'hello',
+      run: { id: '33333333-3333-4333-8333-333333333333', state: 'succeeded', planRevision: 1, scope: {}, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' },
+      createdAt: '2026-10-18T00:00:00Z',
+      historyOrder: '3',
+      proposals: [],
+    };
+    const html = page({
+      conversations: [{ id: '11111111-1111-4111-8111-111111111111', title: 't', revision: 1, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' }],
+      currentConversationId: '11111111-1111-4111-8111-111111111111',
+      detail: {
+        conversation: { id: '11111111-1111-4111-8111-111111111111', title: 't', revision: 1, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' },
+        turns: [turn as never],
+      },
+      readTip: { lastReadSeq: 3, deviceId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', updatedAt: '2026-10-18T00:00:00Z' },
+      readState: { conversationId: '11111111-1111-4111-8111-111111111111', deviceId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', anchorItemId: turn.id, relativeOffset: 0.35, lastReadSeq: 3, revision: 1, updatedAt: '2026-10-18T00:00:00Z' },
+    });
+    expect(html).toContain('data-continuous-scroll-persist="continuous-scroll-persist-empty"');
+    // Batch P does not claim cross-device / DeletionMarker cron complete
+    expect(html).not.toContain('data-continuous-scroll-persist="continuous-scroll-persist-applied"');
+  });
+});
