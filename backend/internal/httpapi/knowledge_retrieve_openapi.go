@@ -2,9 +2,24 @@ package httpapi
 
 import "orafo/internal/domain"
 
-
 // knowledgeTrackAErrorCodeTable documents Track A knowledge Error.code → HTTP status
 // as mapped by fail()/server.go. Only codes knowledge handlers actually emit.
+
+func knowledgeTrackARetrieveOutcomesTable() []domain.Row {
+	row := func(outcome, httpStatus, when string) domain.Row {
+		return domain.Row{"outcome": outcome, "http": httpStatus, "when": when}
+	}
+	return []domain.Row{
+		row("ok", "200", "At least one hit from verified+unexpired corpus with current model_input and successful chunk index"),
+		row("no_hit", "200", "Empty corpus, no lexical match, or only archived/expired/candidate docs (excluded from live corpus) — hits empty; NOT an error"),
+		row("invalid_argument", "400", "Empty/whitespace query, unsupported purpose (!=model_input), limit outside 1..20"),
+		row("knowledge_unavailable", "400", "Lexical matches with model_input failed chunk/index build; hits empty; never fake no_hit"),
+		row("knowledge_permission_unavailable", "403", "Lexical matches exist but none have current model_input; hits empty; never fake-send body"),
+		row("unauthenticated", "401", "Missing/invalid session or bearer"),
+		row("forbidden", "403", "Authenticated but principal cannot access workspace knowledge"),
+	}
+}
+
 func knowledgeTrackAErrorCodeTable() []domain.Row {
 	row := func(code string, httpStatus int, when string) domain.Row {
 		return domain.Row{"code": code, "http": httpStatus, "when": when}
@@ -60,13 +75,14 @@ func registerKnowledgeRetrieveOpenAPI(paths, schemas domain.Row) {
 		"default": domain.Row{"description": "Structured error", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
 	}
 	op := domain.Row{
-		"summary":                        "Permission-filtered knowledge retrieve (durable PG keyword/tsvector stand-in)",
-		"description":                    "Query curated verified corpus via durable knowledge_retrieve_chunks. engine=local_keyword_standin — never claim vector RAG. matchStrategy=strpos_and_tsvector_simple: CJK uses strpos substring match; tsvector('simple') is ranking scaffolding only (not a Chinese tokenizer/segmenter). Only chunks with current explicit model_input are indexed. Empty corpus/query-no-match -> 200 status=no_hit. Lexical hits without permission -> 403 knowledge_permission_unavailable. Allowed-but-unindexable -> 400 knowledge_unavailable. Empty query -> 400 invalid_argument.",
-		"requestBody":                    domain.Row{"required": true, "content": domain.Row{"application/json": domain.Row{"schema": ref("KnowledgeRetrieveRequest")}}},
-		"responses":                      responses,
-		"security":                       []domain.Row{{"sessionCookie": []string{}}, {"bearerAuth": []string{}}},
-		"x-orafo-request-body-max-bytes": 64 << 10,
-		"x-orafo-knowledge-error-codes":  knowledgeTrackAErrorCodeTable(),
+		"summary":                             "Permission-filtered knowledge retrieve (durable PG keyword/tsvector stand-in)",
+		"description":                         "Query curated verified corpus via durable knowledge_retrieve_chunks. engine=local_keyword_standin — never claim vector RAG. matchStrategy=strpos_and_tsvector_simple: CJK uses strpos substring match; tsvector('simple') is ranking scaffolding only (not a Chinese tokenizer/segmenter). Only chunks with current explicit model_input are indexed. Empty corpus/query-no-match/archived-or-expired-only -> 200 status=no_hit (archived never live-indexed). Lexical hits without permission -> 403 knowledge_permission_unavailable. Allowed-but-unindexable -> 400 knowledge_unavailable. Empty query -> 400 invalid_argument.",
+		"requestBody":                         domain.Row{"required": true, "content": domain.Row{"application/json": domain.Row{"schema": ref("KnowledgeRetrieveRequest")}}},
+		"responses":                           responses,
+		"security":                            []domain.Row{{"sessionCookie": []string{}}, {"bearerAuth": []string{}}},
+		"x-orafo-request-body-max-bytes":      64 << 10,
+		"x-orafo-knowledge-error-codes":       knowledgeTrackAErrorCodeTable(),
+		"x-orafo-knowledge-retrieve-outcomes": knowledgeTrackARetrieveOutcomesTable(),
 	}
 	paths["/knowledge/retrieve"] = domain.Row{"post": op}
 }

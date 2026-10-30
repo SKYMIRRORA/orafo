@@ -205,6 +205,21 @@ func finalizeRetrieve(out RetrieveResponse, hits []RetrieveHit, limit int) (Retr
 
 // RetrieveFromCorpus is the pure in-memory loop (unit-testable without PG).
 // Empty corpus → honest no_hit (matchedDocuments=0); never invents hits.
+
+// liveRetrieveCorpusDoc mirrors ListKnowledgeRetrieveCorpus: verified + unexpired only.
+// Archived/candidate/expired must never become live retrieve hits even if a caller
+// passes them into the in-memory helper (defense-in-depth vs list/SQL corpus).
+func liveRetrieveCorpusDoc(m data.KnowledgeMeme, now time.Time) bool {
+	if m.Status != "verified" {
+		return false
+	}
+	expires, err := time.Parse(time.RFC3339Nano, m.ExpiresAt)
+	if err != nil || !now.Before(expires) {
+		return false
+	}
+	return true
+}
+
 func RetrieveFromCorpus(docs []data.KnowledgeMeme, in RetrieveRequest, now time.Time) (RetrieveResponse, error) {
 	req, terms, err := validateRetrieveRequest(in)
 	if err != nil {
@@ -216,6 +231,9 @@ func RetrieveFromCorpus(docs []data.KnowledgeMeme, in RetrieveRequest, now time.
 	}
 	hits := []RetrieveHit{}
 	for _, m := range docs {
+		if !liveRetrieveCorpusDoc(m, now) {
+			continue
+		}
 		blob := documentSearchBlob(m)
 		if !documentMatches(blob, terms) {
 			continue
@@ -245,6 +263,9 @@ func RetrieveFromCorpus(docs []data.KnowledgeMeme, in RetrieveRequest, now time.
 
 func matchStats(docs []data.KnowledgeMeme, terms []string, now time.Time) (matched, denied, indexFailed int) {
 	for _, m := range docs {
+		if !liveRetrieveCorpusDoc(m, now) {
+			continue
+		}
 		if !documentMatches(documentSearchBlob(m), terms) {
 			continue
 		}

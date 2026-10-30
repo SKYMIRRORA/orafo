@@ -422,3 +422,67 @@ go test ./internal/data/ -count=1 -run "TestKnowledgeRetrieveArchivedExcludedFro
 ### Decisions needed
 
 None blocking.
+
+
+## Batch7 (2026-10-30 Asia/Singapore) — Boundary honesty + Track A CLEAR for rag-2
+
+### Landed
+
+1. **Retrieve/list residual boundary honesty**
+   - Defense-in-depth: `liveRetrieveCorpusDoc` in `RetrieveFromCorpus` / `matchStats` skips non-verified or expired memes (aligned with `ListKnowledgeRetrieveCorpus` SQL). Archived/candidate/expired never become live hits or inflate match counters even if passed into the in-memory helper.
+   - Unit matrix: empty query / bad purpose / bad limit → `invalid_argument`; empty corpus & no lexical match & archived-only → HTTP-shape `no_hit` (200 path); denied-only → `knowledge_permission_unavailable`; index-failed finalize → `knowledge_unavailable`.
+   - HTTP PG: unauthenticated retrieve → 401; empty query / bad purpose / bad limit → 400 `invalid_argument`; empty corpus → 200 `no_hit` with engine/matchStrategy honesty.
+   - OpenAPI additive `x-orafo-knowledge-retrieve-outcomes` on `POST /knowledge/retrieve` (ok / no_hit / error outcomes + HTTP). Error-code table from Batch6 unchanged.
+
+2. **Hard delete / binary upload** remain honest **404** `not_implemented` (unchanged).
+
+3. **Track A CLEAR for Track B (rag-2)** — no further Track A API gaps in scope.
+
+### CLEAR inventory (Track A complete for handoff)
+
+| Area | Status |
+| --- | --- |
+| `POST /knowledge/retrieve` | Stable contract; keyword/tsvector stand-in; permission + index failure honesty |
+| Durable `knowledge_retrieve_chunks` + mig 157 | Landed; grant/withdraw/patch archive sync |
+| Soft archive `PATCH status=archived` | Real; clears permission + chunks; excluded from corpus/list defaults |
+| `GET /knowledge/memes` archived filtering | Default/verified exclude; `status=archived` management-only |
+| `DELETE /knowledge/memes/{id}` | Honest 404 `not_implemented` |
+| `POST /knowledge/upload` | Honest 404 `not_implemented` |
+| OpenAPI error-code + retrieve-outcomes tables | Documented for rag-2 |
+| Embeddings / multi-axis / zh FTS | Explicitly **out of scope** (forbidden in Track A) |
+
+### Contract bullets to hand to Track B (rag-2)
+
+- `engine=local_keyword_standin`; `matchStrategy=strpos_and_tsvector_simple` (CJK = substring `strpos` only — **no** Chinese tokenizer/segmenter/zh FTS; never label as vector RAG).
+- Retrieve success: HTTP **200** `status=ok|no_hit`. `no_hit` = empty corpus, no lexical match, or only non-live (archived/expired/candidate) docs — **not** an error.
+- `knowledge_permission_unavailable` → HTTP **403** (matches without `model_input`; never fake-send body).
+- `knowledge_unavailable` → HTTP **400** (allowed match failed chunk/index; never fake `no_hit`).
+- `invalid_argument` → HTTP **400** (empty query, purpose≠`model_input`, limit∉[1,20], bad meme inputs).
+- `not_implemented` → HTTP **404** for hard DELETE and dedicated upload — use soft-archive + import.
+- Soft archive: `PATCH /knowledge/memes/{id}` `status=archived` (row kept; not hard-delete).
+- Live corpus = **verified + unexpired** only; default meme list excludes archived; `?status=archived` is management, not indexable corpus.
+- Additive fields already present: `matchStrategy`, `indexFailedMatched`, OpenAPI `x-orafo-knowledge-error-codes`, `x-orafo-knowledge-retrieve-outcomes`.
+- Still **not** provided by Track A: embeddings/cloud vectors; multi-axis grants; Chinese FTS/segmenter; successful hard delete; dedicated binary upload/storage.
+
+### Tests (Asia/Singapore 2026-10-30)
+
+```text
+go test ./internal/knowledge/ -count=1 -run "Retrieve|IndexModelInput"   # GREEN
+go test ./internal/httpapi/ -count=1 -run "KnowledgeRetrieveOpenAPI|KnowledgeOpenAPI|KnowledgeNotImplemented|KnowledgePermission|KnowledgeUnavailable|KnowledgeTrackAError|KnowledgeRetrieveInvalid"  # GREEN
+
+# Isolated PG (ephemeral docker host port 55460; torn down after):
+$env:ORAFO_TEST_DATABASE_URL = "postgres://orafo:orafo_test@127.0.0.1:55460/orafo_test?sslmode=disable"
+go test ./internal/data/ -count=1 -run "TestKnowledgeRetrieveChunksPGKeywordTsvector|TestKnowledgeRetrieveChunksPermissionPatchClearsIndex|TestKnowledgeRetrieveChunksRegrantRestoresIndex|TestKnowledgeRetrieveEmptyCorpusHonestNoHit|TestKnowledgeRetrieveGrantEmptyBodyFailsHonestly|TestKnowledgeRetrieveArchivedExcludedFromCorpusAndIndex"
+# GREEN
+go test ./internal/httpapi/ -count=1 -run "TestKnowledgeRetrieveHTTPBoundaryEmptyAuthNoHit|TestKnowledgeHTTPArchivedExcludedFromDefaultAndVerifiedList|TestKnowledgeUploadAndHardDeleteNotImplementedHTTP"
+# GREEN
+```
+
+### Residual / blockers
+
+- None inside Track A retrieve/list API scope.
+- Product/UI (rag-2) still to consume contract; embeddings/multi-axis/zh FTS deferred by binding decisions.
+
+### Decisions needed
+
+None blocking Track A close. Optional later (Track B+): whether to build embeddings, multi-axis grants, or zh segmentation under a new track — not Track A.
