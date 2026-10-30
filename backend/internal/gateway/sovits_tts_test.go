@@ -8,21 +8,23 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
+const sovitsTestPath = "/v1/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+const sovitsTestKey = "test-bridge-token-abcdefghijklmnopqrstuvwxyz"
+
 func sovitsTestWAV(t *testing.T, seconds float64, rate int) []byte {
 	t.Helper()
-	frames := int(float64(rate) * seconds)
-	dataBytes := frames * 2 // 16-bit mono PCM
+	dataBytes := int(float64(rate)*seconds) * 2
 	buf := &bytes.Buffer{}
 	buf.WriteString("RIFF")
 	_ = binary.Write(buf, binary.LittleEndian, uint32(36+dataBytes))
-	buf.WriteString("WAVE")
-	buf.WriteString("fmt ")
+	buf.WriteString("WAVEfmt ")
 	_ = binary.Write(buf, binary.LittleEndian, uint32(16))
-	_ = binary.Write(buf, binary.LittleEndian, uint16(1)) // PCM
-	_ = binary.Write(buf, binary.LittleEndian, uint16(1)) // mono
+	_ = binary.Write(buf, binary.LittleEndian, uint16(1))
+	_ = binary.Write(buf, binary.LittleEndian, uint16(1))
 	_ = binary.Write(buf, binary.LittleEndian, uint32(rate))
 	_ = binary.Write(buf, binary.LittleEndian, uint32(rate*2))
 	_ = binary.Write(buf, binary.LittleEndian, uint16(2))
@@ -44,146 +46,205 @@ func findCap(t *testing.T, caps []Capability, id string) Capability {
 	return Capability{}
 }
 
-func TestSovitsCapabilityFollowsEndpointAndVoices(t *testing.T) {
+func sovitsTestGateway(t *testing.T, handler http.HandlerFunc) *Gateway {
+	t.Helper()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set(sovitsProtocolHeader, sovitsProtocol)
+		handler(w, r)
+	}))
+	t.Cleanup(server.Close)
+	return &Gateway{AudioSovits: Channel{Endpoint: server.URL + sovitsTestPath, Model: sovitsModelID, APIKey: sovitsTestKey, AllowHTTP: true}, AudioSovitsVoices: []string{"宁国女帝", "v1"}, Client: server.Client()}
+}
+
+func sovitsTestRequest() Request {
+	return Request{OperationID: "op-sovits", Modality: "speech", Count: 1, Speech: &SpeechInput{Text: "三更天，城门紧闭。", Voice: "宁国女帝", Language: "Chinese", Model: sovitsModelID, SampleRate: 24000, Format: "wav"}, Checkpoint: func(context.Context, ProviderJob) error { return nil }}
+}
+
+func sovitsTestEnvelope(w http.ResponseWriter, wav []byte, rate int) {
+	_ = json.NewEncoder(w).Encode(map[string]any{"code": 0, "data": map[string]any{"audio": base64.StdEncoding.EncodeToString(wav), "sample_rate": rate, "duration": 999999}})
+}
+
+func TestSovitsCapabilityRequiresPrivateBridgeConfiguration(t *testing.T) {
+	valid := Channel{Endpoint: "http://127.0.0.1:9881" + sovitsTestPath, Model: sovitsModelID, APIKey: sovitsTestKey, AllowHTTP: true}
 	if c := findCap(t, (&Gateway{}).Capabilities(), "audio.sovits"); c.Available || c.Model != sovitsModelID {
 		t.Fatal(c)
 	}
-	blocked := &Gateway{AudioSovits: Channel{Endpoint: "http://127.0.0.1:9880", Model: sovitsModelID}, AudioSovitsVoices: []string{"v1"}}
-	if findCap(t, blocked.Capabilities(), "audio.sovits").Available {
-		t.Fatal("plain http endpoint without ORAFO_ALLOW_HTTP_PROVIDER must stay unavailable")
+	if !sovitsValid(valid, []string{"宁国女帝"}) {
+		t.Fatal("valid local bridge rejected")
 	}
-	allowed := &Gateway{AudioSovits: Channel{Endpoint: "http://127.0.0.1:9880", Model: sovitsModelID, AllowHTTP: true}, AudioSovitsVoices: []string{"v1"}}
-	if !findCap(t, allowed.Capabilities(), "audio.sovits").Available {
-		t.Fatal("allowed self-hosted endpoint must be available")
+	for _, endpoint := range []string{"http://127.0.0.1:9880", "http://10.0.0.1:9881" + sovitsTestPath, "https://example.com" + sovitsTestPath, "http://user@127.0.0.1" + sovitsTestPath, valid.Endpoint + "?q=x", valid.Endpoint + "#x", "http://127.0.0.1:0" + sovitsTestPath} {
+		c := valid
+		c.Endpoint = endpoint
+		if sovitsValid(c, []string{"v1"}) {
+			t.Fatalf("unsafe/non-bridge endpoint accepted: %s", endpoint)
+		}
 	}
-	noVoices := &Gateway{AudioSovits: Channel{Endpoint: "https://sovits.example.test", Model: sovitsModelID}}
-	if findCap(t, noVoices.Capabilities(), "audio.sovits").Available {
-		t.Fatal("empty operator voice list must stay unavailable")
+	for _, key := range []string{"", "short", strings.Repeat("k", 257), strings.Repeat("k", 31) + "\n"} {
+		c := valid
+		c.APIKey = key
+		if sovitsValid(c, []string{"v1"}) {
+			t.Fatal("invalid bridge token accepted")
+		}
+	}
+	valid.AllowHTTP = false
+	if sovitsValid(valid, []string{"v1"}) {
+		t.Fatal("HTTP needs explicit opt-in")
+	}
+	valid.AllowHTTP = true
+	for _, voices := range [][]string{nil, {"../secret.wav"}, {"https://evil/ref"}, {"bad,voice"}} {
+		if sovitsValid(valid, voices) {
+			t.Fatal("invalid operator voices accepted", voices)
+		}
+	}
+	item := findCatalog(t, (&Gateway{AudioSovits: valid, AudioSovitsVoices: []string{"v1"}}).ModelCatalog(), sovitsModelID)
+	if !item.Ready || item.Capability != "audio.sovits" {
+		t.Fatal(item)
 	}
 }
 
-func TestSovitsValidationRejectsUnlistedVoiceFormatsAndUnconfiguredChannel(t *testing.T) {
-	g := &Gateway{AudioSovits: Channel{Endpoint: "https://sovits.example.test", Model: sovitsModelID}, AudioSovitsVoices: []string{"宁国女帝"}}
-	cases := []SpeechInput{
-		{Text: "你好", Voice: "不存在", Language: "Chinese", Model: sovitsModelID, Format: "wav"},
-		{Text: "你好", Voice: "../etc/passwd", Language: "Chinese", Model: sovitsModelID, Format: "wav"},
-		{Text: "你好", Voice: "宁国女帝", Language: "Japanese", Model: sovitsModelID, Format: "wav"},
-		{Text: "你好", Voice: "宁国女帝", Language: "Chinese", Model: sovitsModelID, Format: "mp3"},
-		{Text: "", Voice: "宁国女帝", Language: "Chinese", Model: sovitsModelID, Format: "wav"},
-	}
-	for _, in := range cases {
-		err := g.validateMedia(Request{Modality: "speech", Count: 1, Speech: &in})
-		if err == nil {
-			t.Fatalf("accepted invalid input %+v", in)
-		}
-		ge, ok := err.(*Error)
-		if !ok || ge.Certainty != "not_dispatched" {
-			t.Fatalf("not a not_dispatched error: %v", err)
+func TestSovitsValidationNeverDispatchesInvalidInput(t *testing.T) {
+	calls := 0
+	g := sovitsTestGateway(t, func(http.ResponseWriter, *http.Request) { calls++ })
+	for _, mutate := range []func(*SpeechInput){
+		func(s *SpeechInput) { s.Voice = "missing" }, func(s *SpeechInput) { s.Voice = "../secret.wav" },
+		func(s *SpeechInput) { s.Language = "Japanese" }, func(s *SpeechInput) { s.Format = "mp3" },
+		func(s *SpeechInput) { s.Text = "" }, func(s *SpeechInput) { s.Text = strings.Repeat("字", 2001) },
+		func(s *SpeechInput) { s.SampleRate = 44100 },
+	} {
+		r := sovitsTestRequest()
+		mutate(r.Speech)
+		_, err := g.Generate(context.Background(), r)
+		if ge, ok := err.(*Error); !ok || ge.Certainty != "not_dispatched" {
+			t.Fatal(err)
 		}
 	}
-	err := (&Gateway{}).validateMedia(Request{Modality: "speech", Count: 1, Speech: &SpeechInput{Text: "你好", Voice: "宁国女帝", Language: "Chinese", Model: sovitsModelID, Format: "wav"}})
+	if calls != 0 {
+		t.Fatal("invalid input reached bridge", calls)
+	}
+	_, err := (&Gateway{}).Generate(context.Background(), sovitsTestRequest())
 	if ge, ok := err.(*Error); !ok || ge.Code != "PROVIDER_NOT_CONFIGURED" {
 		t.Fatal(err)
 	}
 }
 
-func TestSovitsSpeechSendsPresetVoiceAndReadsBase64WAV(t *testing.T) {
-	wav := sovitsTestWAV(t, 2.0, 32000)
-	var server *httptest.Server
-	server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/tts" {
-			t.Error("sovits path", r.URL.Path)
+func TestSovitsPrivateBridgeControlsAndLargeWAV(t *testing.T) {
+	// >2 MiB base64: the old generic JSON reader incorrectly rejected this.
+	wav := sovitsTestWAV(t, 60, 24000)
+	calls := 0
+	g := sovitsTestGateway(t, func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		if r.Method != "POST" || r.URL.Path != sovitsTestPath+"/tts" || r.Header.Get(sovitsProtocolHeader) != sovitsProtocol || r.Header.Get("Authorization") != "Bearer "+sovitsTestKey || r.Header.Get("X-Client-Request-Id") != "op-sovits" {
+			t.Error("private bridge request headers/path invalid")
 		}
 		var body map[string]any
 		_ = json.NewDecoder(r.Body).Decode(&body)
-		if body["text"] != "三更天，城门紧闭。" || body["text_lang"] != "zh" || body["voice"] != "宁国女帝" || body["media_type"] != "base64" {
-			t.Error("sovits body", body)
+		if len(body) != 5 || body["voice"] != "宁国女帝" || body["text_lang"] != "zh" || body["sample_rate"] != float64(24000) || body["media_type"] != "base64" {
+			t.Error(body)
 		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"code": 0, "message": "Success", "data": map[string]any{"audio": base64.StdEncoding.EncodeToString(wav), "sample_rate": 32000, "duration": 2.0}})
-	}))
-	defer server.Close()
-	g := &Gateway{AudioSovits: Channel{server.URL, sovitsModelID, "", true}, AudioSovitsVoices: []string{"宁国女帝", "少年将军"}, Client: server.Client()}
-	req := Request{OperationID: "op-sovits", Modality: "speech", Count: 1, Speech: &SpeechInput{Text: "三更天，城门紧闭。", Voice: "宁国女帝", Language: "Chinese", Model: sovitsModelID, SampleRate: 32000, Format: "wav"}, Checkpoint: func(context.Context, ProviderJob) error { return nil }}
-	if err := g.validateMedia(req); err != nil {
-		t.Fatal(err)
-	}
-	result, err := g.Generate(context.Background(), req)
-	if err != nil || result.Outcome != "confirmed_succeeded" || result.UsageCertainty != "characters_known_price_unknown" || len(result.Artifacts) != 1 || string(result.Artifacts[0].Data) != string(wav) {
-		t.Fatal(err, result.Outcome, result.UsageCertainty, len(result.Artifacts))
-	}
-	if result.ProviderJob == nil || result.ProviderJob.Kind != "gptsovits-tts" || result.ProviderJob.ID != "op-sovits" {
-		t.Fatal(result.ProviderJob)
-	}
-}
-
-func TestSovitsAcceptsFlatAudioEnvelopeAndEnglish(t *testing.T) {
-	wav := sovitsTestWAV(t, 1.0, 24000)
-	var server *httptest.Server
-	server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var body map[string]any
-		_ = json.NewDecoder(r.Body).Decode(&body)
-		if body["text_lang"] != "en" || body["voice"] != "少年将军" {
-			t.Error("sovits body", body)
-		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"audio": base64.StdEncoding.EncodeToString(wav)})
-	}))
-	defer server.Close()
-	g := &Gateway{AudioSovits: Channel{server.URL, sovitsModelID, "", true}, AudioSovitsVoices: []string{"少年将军"}, Client: server.Client()}
-	req := Request{OperationID: "op-sovits-en", Modality: "speech", Count: 1, Speech: &SpeechInput{Text: "Open the gate.", Voice: "少年将军", Language: "English", Model: sovitsModelID, SampleRate: 24000, Format: "wav"}, Checkpoint: func(context.Context, ProviderJob) error { return nil }}
-	result, err := g.Generate(context.Background(), req)
-	if err != nil || result.Outcome != "confirmed_succeeded" || string(result.Artifacts[0].Data) != string(wav) {
+		sovitsTestEnvelope(w, wav, 24000)
+	})
+	result, err := g.Generate(context.Background(), sovitsTestRequest())
+	if err != nil || result.Outcome != "confirmed_succeeded" || len(result.Artifacts) != 1 || !bytes.Equal(result.Artifacts[0].Data, wav) {
 		t.Fatal(err, result.Outcome)
 	}
+	if calls != 1 || result.ProviderJob.ID != "op-sovits" || result.ProviderJob.OutputSeconds != 60 {
+		t.Fatal(calls, result.ProviderJob)
+	}
 }
 
-func TestSovitsRejectsInvalidAndOversizeAudio(t *testing.T) {
-	invalid := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_ = json.NewEncoder(w).Encode(map[string]any{"code": 0, "data": map[string]any{"audio": base64.StdEncoding.EncodeToString([]byte("RIFF-not-a-wav"))}})
-	}))
-	defer invalid.Close()
-	g := &Gateway{AudioSovits: Channel{invalid.URL, sovitsModelID, "", true}, AudioSovitsVoices: []string{"v1"}, Client: invalid.Client()}
-	req := Request{OperationID: "op-bad", Modality: "speech", Count: 1, Speech: &SpeechInput{Text: "你好", Voice: "v1", Language: "Chinese", Model: sovitsModelID, Format: "wav"}, Checkpoint: func(context.Context, ProviderJob) error { return nil }}
-	if _, err := g.Generate(context.Background(), req); err == nil {
-		t.Fatal("invalid WAV bytes were accepted")
-	} else if ge, ok := err.(*Error); !ok || ge.Code != "PROVIDER_AUDIO_INVALID" || ge.Certainty != "confirmed_failed" {
-		t.Fatal(err)
-	}
-
-	big := make([]byte, 9<<20)
-	oversize := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_ = json.NewEncoder(w).Encode(map[string]any{"code": 0, "data": map[string]any{"audio": base64.StdEncoding.EncodeToString(big)}})
-	}))
-	defer oversize.Close()
-	g2 := &Gateway{AudioSovits: Channel{oversize.URL, sovitsModelID, "", true}, AudioSovitsVoices: []string{"v1"}, Client: oversize.Client()}
-	if _, err := g2.Generate(context.Background(), req); err == nil {
-		t.Fatal("oversize audio was accepted")
-	} else if ge, ok := err.(*Error); !ok || ge.Code != "PROVIDER_RESPONSE_INVALID" || ge.Certainty != "unknown_outcome" {
+func TestSovitsEnglishAndDefaultSampleRate(t *testing.T) {
+	g := sovitsTestGateway(t, func(w http.ResponseWriter, r *http.Request) {
+		var body map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		if body["text_lang"] != "en" || body["sample_rate"] != float64(24000) {
+			t.Error(body)
+		}
+		sovitsTestEnvelope(w, sovitsTestWAV(t, 1, 24000), 24000)
+	})
+	r := sovitsTestRequest()
+	r.Speech.Text = "Open the gate."
+	r.Speech.Language = "English"
+	r.Speech.SampleRate = 0
+	if _, err := g.Generate(context.Background(), r); err != nil {
 		t.Fatal(err)
 	}
 }
 
-func TestSovitsServerRejectionIsConfirmedFailed(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_ = json.NewEncoder(w).Encode(map[string]any{"code": 500, "message": "no such preset"})
-	}))
-	defer server.Close()
-	g := &Gateway{AudioSovits: Channel{server.URL, sovitsModelID, "", true}, AudioSovitsVoices: []string{"v1"}, Client: server.Client()}
-	req := Request{OperationID: "op-rej", Modality: "speech", Count: 1, Speech: &SpeechInput{Text: "你好", Voice: "v1", Language: "Chinese", Model: sovitsModelID, Format: "wav"}, Checkpoint: func(context.Context, ProviderJob) error { return nil }}
-	if _, err := g.Generate(context.Background(), req); err == nil {
-		t.Fatal("server rejection was accepted")
-	} else if ge, ok := err.(*Error); !ok || ge.Code != "PROVIDER_AUDIO_FAILED" || ge.Certainty != "confirmed_failed" {
-		t.Fatal(err)
+func TestSovitsAmbiguousResponsesRemainUnknownAndSinglePost(t *testing.T) {
+	for _, kind := range []string{"native-binary", "missing-protocol", "flat", "empty", "bad-base64", "bad-wav", "wrong-rate", "oversize", "truncated", "500", "redirect", "drop"} {
+		t.Run(kind, func(t *testing.T) {
+			calls := 0
+			g := sovitsTestGateway(t, func(w http.ResponseWriter, r *http.Request) {
+				calls++
+				switch kind {
+				case "native-binary":
+					w.Header().Set("Content-Type", "audio/wav")
+					_, _ = w.Write(sovitsTestWAV(t, 1, 24000))
+				case "missing-protocol":
+					w.Header().Del(sovitsProtocolHeader)
+					sovitsTestEnvelope(w, sovitsTestWAV(t, 1, 24000), 24000)
+				case "flat":
+					_ = json.NewEncoder(w).Encode(map[string]any{"audio": base64.StdEncoding.EncodeToString(sovitsTestWAV(t, 1, 24000))})
+				case "empty":
+					_, _ = w.Write([]byte(`{"code":0}`))
+				case "bad-base64":
+					_, _ = w.Write([]byte(`{"code":0,"data":{"audio":"?"}}`))
+				case "bad-wav":
+					sovitsTestEnvelope(w, []byte("RIFF-not-WAV"), 24000)
+				case "wrong-rate":
+					sovitsTestEnvelope(w, sovitsTestWAV(t, 1, 32000), 32000)
+				case "oversize":
+					sovitsTestEnvelope(w, make([]byte, sovitsMaxAudioBytes+1), 24000)
+				case "truncated":
+					w.Header().Set("Content-Length", "1000")
+					_, _ = w.Write([]byte(`{"code":0`))
+				case "500":
+					w.WriteHeader(500)
+				case "redirect":
+					http.Redirect(w, r, "/other", 307)
+				case "drop":
+					conn, _, _ := w.(http.Hijacker).Hijack()
+					_ = conn.Close()
+				}
+			})
+			_, err := g.Generate(context.Background(), sovitsTestRequest())
+			if ge, ok := err.(*Error); !ok || ge.Certainty != "unknown_outcome" {
+				t.Fatal(err)
+			}
+			if calls != 1 {
+				t.Fatal("provider POST repeated", calls)
+			}
+		})
 	}
 }
 
-func TestSovitsCatalogRowFollowsChannel(t *testing.T) {
-	unset := (&Gateway{}).ModelCatalog()
-	if item := findCatalog(t, unset, "gptsovits-v2"); item.Ready || item.Capability != "" {
-		t.Fatal(item)
+func TestSovitsExplicitBridgeRejectionIsConfirmedFailed(t *testing.T) {
+	calls := 0
+	g := sovitsTestGateway(t, func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		w.WriteHeader(422)
+		_, _ = w.Write([]byte(`{"code":"UPSTREAM_REJECTED","certainty":"confirmed_failed"}`))
+	})
+	_, err := g.Generate(context.Background(), sovitsTestRequest())
+	if ge, ok := err.(*Error); !ok || ge.Certainty != "confirmed_failed" || calls != 1 {
+		t.Fatal(err, calls)
 	}
-	ready := (&Gateway{AudioSovits: Channel{Endpoint: "https://sovits.example.test", Model: sovitsModelID}, AudioSovitsVoices: []string{"v1"}}).ModelCatalog()
-	item := findCatalog(t, ready, "gptsovits-v2")
-	if !item.Ready || item.Capability != "audio.sovits" || item.ConfiguredModel != sovitsModelID {
-		t.Fatal(item)
+}
+
+func TestSovitsWAVIntegrity(t *testing.T) {
+	valid := sovitsTestWAV(t, 1, 24000)
+	if err := sovitsWAVCheck(valid); err != nil {
+		t.Fatal(err)
+	}
+	for _, mutate := range []func([]byte) []byte{
+		func(b []byte) []byte { return b[:len(b)-2] },
+		func(b []byte) []byte { b[4]++; return b },
+		func(b []byte) []byte { b[28]++; return b },
+		func(b []byte) []byte { b[32]++; return b },
+		func(b []byte) []byte { b[40]++; return b },
+	} {
+		if err := sovitsWAVCheck(mutate(bytes.Clone(valid))); err == nil {
+			t.Fatal("malformed WAV accepted")
+		}
 	}
 }

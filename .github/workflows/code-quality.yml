@@ -258,6 +258,13 @@ jobs:
       - name: Verify domain and outbound network boundaries
         working-directory: backend
         run: go test ./internal/domain ./internal/netpolicy ./internal/gateway ./internal/webread ./internal/knowledge ./internal/council ./internal/drama ./internal/pricelist ./internal/creativeteam -count=1 -timeout=10m
+      - name: Verify GPT-SoVITS preset bridge against the native binary protocol
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install --no-install-recommends -y ffmpeg
+          fi
+          python3 -m unittest discover -s deploy/gptsovits-bridge -p test_bridge.py -v
       - name: Verify Linux-only media/sandbox/artboard/comicrender/workflows packages
         working-directory: backend
         run: go test ./internal/media ./internal/sandbox ./internal/artboard ./internal/comicrender ./internal/workflows ./internal/uploads ./internal/captionfonts ./internal/transcription ./internal/objectstore ./internal/novelimport ./internal/assetsearch ./internal/assetverify ./internal/dramacontext ./internal/productdev -count=1 -timeout=15m

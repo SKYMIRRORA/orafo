@@ -7782,7 +7782,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Read reviewed personas, specialties, recipe templates and actual tool availability
+         * Read reviewed personas, specialties, recipe templates and tool availability. Personas/recipes are orchestration — not a billable media factory; paid media still goes through media/gateway runs.
          * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
          */
         get: {
@@ -17309,7 +17309,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Read-only deterministic local download of exact composite/artwork/transparent lettering PNGs and original editable project ZIP. No Take, publication or durable receipt is created. */
+        /** Read-only deterministic local download of exact composite/artwork/transparent lettering PNGs and original editable project ZIP. No Take, publication or durable receipt is created. Platform: comic_render packaging is Linux/profile-bound (pinned renderer); non-Linux or missing profile returns 503/422 rather than a silent fallback. */
         post: {
             parameters: {
                 query?: never;
@@ -17409,7 +17409,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Read current authorized original Comic source, exact export snapshot pin and fixed renderer availability; no authoring write */
+        /** Read current authorized original Comic source, exact export snapshot pin and fixed renderer availability; no authoring write. Platform: local deterministic renderer expects Linux CI/profile (see docs/ops/linux-only-capability-matrix.md and docs/ops/renderer-ci-note.md); Windows hosts may report renderer unavailable. */
         post: {
             parameters: {
                 query?: never;
@@ -52225,6 +52225,98 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/runtime/member-tools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the registered member conversation tool registry; discovery neither executes tools nor grants permission */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized result in the current workspace and project scope. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            tools: components["schemas"]["RuntimeCoreReadHarnessToolDefinition"][];
+                        };
+                    };
+                };
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Verified session or API token required. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Current authority revoked or insufficient. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Original visible resource or receipt not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/runtime/memories": {
         parameters: {
             query?: never;
@@ -67166,6 +67258,8 @@ export interface components {
             capacity: components["schemas"]["BillingCapacityUsage"];
             checkoutBase: string;
             orders: components["schemas"]["BillingOrder"][];
+            /** @description Present when paymentReady is false; lists ORAFO_BILLING_* prerequisites. */
+            paymentMissing?: string[];
             paymentReady: boolean;
             planIntent: components["schemas"]["BillingPlanIntent"] | null;
             /**
@@ -119116,10 +119210,13 @@ export interface components {
             billingModes?: ("subscription" | "paygo")[];
             capability?: string;
             configuredModel?: string;
+            fixtureOnly?: boolean;
             id: string;
             /** @enum {string} */
             modality: "image" | "video" | "audio";
             name: string;
+            placeholder?: boolean;
+            purchasable: boolean;
             ready: boolean;
             recordedOn: string;
             summary: string;

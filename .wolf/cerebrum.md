@@ -1748,3 +1748,6 @@ budget_tokens: 2000
 - [2026-10-30 R-1028-08实页] IAB和Chrome现有身份可不同，owner/套餐不授developer；正常原Chrome成功不准搬Cookie。Chrome viewport override按当前selected标签生效，旧目标tab不一定改变；截图必须核实际DOM宽及stable帧，reset恢复默认，queued open_in_codex不冒用户已看到。空历史/空态reload不冒非空回放或有字稿保稿，原用户配置不可借做CAS。
 
 - [2026-10-30 R02 plan首红] branchReviews正式唯一键为machine+fullref，不含commit；同分支向前审阅须更新当前条并在reason/交接保原完整SHA/时点。首次新增7a2与旧42f0同机重条被plan:validate真实拒绝，原日志保留后再窄合，不能改validator或假写全绿。
+
+- [2026-10-30 R09对齐] 同一组件两个独立GET资源不得共用可递增代次；否则一项成功读取会吞掉另一项的response及finally，永久loading。待核原Run ID不代表confirmedRun，界面受理提示必须同ID确认后才成立。
+- [2026-10-30 SoVITS] 原生api_v2是固定服务端参考音频/语言输入与binary WAV，不是voice/base64 JSON。新私有桥默认关闭，provider本地原ID回执不冒应用Runtime未知恢复；丢响应不得第二POST。

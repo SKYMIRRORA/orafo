@@ -151,7 +151,7 @@ export function applyCatalog(remote: CatalogModel[] | undefined | null, capabili
   }).filter(item => !item.placeholder);
   if (authoritative) return base;
   if (base.some(item => item.ready) || !capabilities?.length) return base;
-  const next = base.map(item => {
+  const next: CatalogModel[] = base.map(item => {
     for (const check of WIRED[item.id] ?? []) {
       const capability = capabilities.find(entry => entry.id === check.capability && entry.available && entry.model && check.models.includes(entry.model));
       if (capability?.id && capability.model) return { ...item, ready: true, capability: capability.id, configuredModel: capability.model };

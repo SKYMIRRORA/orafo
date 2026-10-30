@@ -1,5 +1,73 @@
 # 10月28日代码文档对齐与真实缺口接续
 
+## 2026-10-30 UTC 接续（用户本地10月29日）：当前范围与验收
+
+沿 R-1021-09 / R-1027-11 / R-1028-10 继续用户“先完整同步GitHub已推记录”“检查代码和文档没对齐并更新主分支”的原目标，不另造需求号。本轮从实际 GitHub `6e3a6fe691900935bc1a9a89d90e0e55deedc2c5` 建立新的 `codex/code-document-alignment-20261030` 隔离树，已接旧EFE之后266笔主线记录。认证API与tracking refs初核133/133一致。后到 `cdc8947fe0e7ebaba4fc004ab981ed7374b87a26` PR15 的七文件共享样式与空态包装另按新组合接入与验证；前包结果不冒后包。以下是当前记录，后面的“当前r13”、C9/D81、4966/2872及141–143待接均保其旧阶段，不能当今天结论。
+
+### 已完成的实际修复
+
+| 真实问题 | 本轮修复和可用行为 | 证据及边界 |
+| --- | --- | --- |
+| 模型目录首次GET未返回时打开/关闭渠道密钥会使目录永久“刷新中” | catalogEpoch与keysEpoch独立；退场分别失效，原权限/代次/原命令恢复保留 | 原红→绿，现行胶囊完整10例；不是把旧card CSS覆盖回来 |
+| 模型窄屏40px按钮、长ASCII/中文名称溢出、320顶栏竖排及小拍遮住操作 | 局部44px触点、自然换行、动作独立行和左排，移动developer顶栏分行；反馈长串可换行 | 1280/390/320实际布局与中心hit-test；用户视觉仍待评阅 |
+| 剧本设定器恢复只看到acceptedRun就称“写作已受理” | 必须confirmedRun等于同一acceptedRun才显示已受理，否则保原待核对，不重新submit | wrongRun和0submit/2recover断言原样；完整setter11、director9及新包原稿恢复8通过 |
+| 两处整仓TS错误 | 目录数组显式CatalogModel[]，GET-only mock声明实参类型 | 原类型红保留；不改placeholder、fixtureOnly或purchasable语义 |
+| SoVITS误把原生api_v2当voice/base64 JSON，旧响应上限也不匹配 | 新默认关闭的本机预设桥把固定voice映射服务器参考音频/语言，读原生binary WAV，保SQLite原操作回执/unknown、固定FFmpeg重采样及有界时间/体积 | Python13与Go SoVITS/完整gateway通过；桥接用法见[部署交接](R-1029-04-gptsovits-deploy.md)。无真实GPU/主站部署/新价目或付费；桥原ID回执不冒应用Runtime自动unknown恢复已验 |
+| 新OpenAPI已改但CLI目录及双端types陈旧 | 正规Go合同导出→双types→CLI生成区，手写排名与Runtime过滤保持 | 861操作/782路径/2350schema；全CLI407通过+4原条件skip，初始两陈旧断言红保留 |
+| 旧夹具不匹配真实标签/公共Tabs层次 | 窄收旧树三份仍适用夹具；更正原设定器404精确文案、导演清单tabpanel及现行模型控件 | 不弱化权限、费用、原ID、草稿或未知0POST断言；未重放旧模型死选择器补丁 |
+| 文档与现行代码/来源错位 | 修N1四控制字符/两不存在的品牌图引用，限制N1审计范围；Decision明确Run已实现、双轨派发前准入已实现，派发后第二HTTP仍关闭；Comfy7处接线及SoVITS已有SKU不再写从未接入 | 研究大项仍只定规则；真实引擎、主站、价目、商业品质不因源码进度放开 |
+| Git计划错报未合/错D | 12个完整ref按(machine,ref)更新审阅，不删分支；CLI当前source98b4的D从不匹配d795校正到已推f492 | d795的真实push历史保留；f492真实含同source/req/handoff。旧两机ACK不挪用到本轮 |
+| R15作者末轮验收回执漏收 | 窄收a5c6里的[原作者回执](R-1020-15-canvas-agent-wave2.md)，保原文和原Run/资产/积分来源 | 不搬媒体、旧投影/plan；188积分为作者历史，非本轮费用或新增额度 |
+
+原生GPT-SoVITS合同核对自[上游api_v2.py](https://github.com/RVC-Boss/GPT-SoVITS/blob/main/api_v2.py)。本轮私有桥不新增应用权威对象/迁移，仍沿voice/Run/quote/Meter边界；服务器预设不接受用户路径/URL/权重。详见[桥接说明](../../deploy/gptsovits-bridge/README.md)。
+
+### 真实验证，按代码阶段分别记
+
+- A包：完整Web5438通过、3原条件skip及Studio通过，整仓类型/2937模块标准构建通过，1501输入无漂移。模型10与六个既有门（composer6、knowledge19、user19、lifecycle6、message14、contact24）全过。setter9过2红、director8过1红的原件保留。
+- B包只在A后窄改setter源与两份精确夹具：完整setter11/11、director9/9、新类型/标准2937构建及同新包恢复8/8；1501输入及208产物在该次冻结前后无漂移。它与A的三文件差异明确，不把A整仓Web冒作B结果。
+- C最终组合已正常ff到PR15 cdc，保完整七路径并只重套本轮自有shell两hunk；其余12份dirty源逐raw SHA/Git blob未动。新完整Web5438通过+3原条件skip、Studio、全类型及标准2937构建通过；同一C生产包模型10/10与原稿恢复8/8（0skip/fail/flaky）通过，1502输入与208产物前后0漂移，320页长名/按钮/顶栏另有目视与hit-test。A的六绿门与B的完整setter11/director9保各自原源，新PR15仅样式/空态包装，无原权限/业务handler修改。Go与CLI输入未受其影响，不因纯Web增量无谓重复后端。
+- Go全编译通过；原package.json后端15组全部通过，554顶层/1548含子例中547顶层/1537含子例PASS，11个skip事件（7顶层+4子项）明确为缺PG、liveimage/publicfeed及旧main预检条件。当前SoVITS严格桥13/13、gateway155顶层/351含子例通过（另1原live skip）。不借旧EFE的PG104/219作为新源PG。
+- govulncheck原命令最终exit0，0可达/导入包命中；所需模块仍报告GO-2026-5932（x/crypto的未导入openpgp，fixed N/A），不能写“所有依赖无漏洞”。GOPROXY=off第一次元数据启动失败原件保留，后按官方proxy/sum与漏洞库只读扫描，无provider/DB。
+- CI既有四定义/展开五job与原33/4/17等门全部保留，仅在backend增加默认桥13的回归步骤。当前6e3的Source41002006077、Feature41002006110、Plan41002006183均在GitHub账单/额度检查前拒绝，steps=[]；这是外部启动失败，不能写云测试通过或代码步骤失败。不改账户、不绕runner、不删门/手动循环重派。
+
+
+本轮根目录269测试全通过、文档Git-index849份/断链0、APIfox/数据归家检查及CLI catalog正式路由枚举检查通过（861注册/0未注册）。最初catalog检查器PATH漏已安装Go导致spawn ENOENT，只修自有验收器PATH后原命令通过，未改产品或删除检查。计划结构41项合法；初始CLI错D与12refs已修，新两ref已追加精确取舍，动态提醒仍保未ACK/未部署/未分派/逾期事实，不用改日期或造签收清零。最终提交后精确check结果另记。
+
+当前C前端正式完整manifest：`.local/final-current-1030-phase-c/final-receipt.json`；JS index-FRasXvQ1 SHA256 `555bfa00bd567b0a71cdf95fd81c959b4629ef54beeba8e105ea4f2047b3054a`，CSS index-DsGflsZE SHA256 `0838512a20c0a1e49434bb1c77281566caefa9b802c65a44aa82f69dbda9d3e6`。动态计划最终提交前为0阻断/74提醒，提醒保未签收/未可见/逾期/未分派事实，不作为通过签收。
+
+原始证明保本机 `.local/model-read-isolation-1030/`、`.local/final-current-1030-frontend/`、`.local/final-current-1030-frontend-after-setter/`、`.local/sovits-bridge-audit-20261030/`、`.local/backend-current-final-20261030/`、`.local/resume-docs-audit-20261030/` 与各CLI/contracts manifest；Git交接不冒物理证据已搬到另一机。
+
+### 未完成项和下一关（按真实对象收敛）
+
+计划原39项为active30/queued4/blocked2/completed3；本轮新增源码收口active与Actions外部停点blocked，合41项。旧C/D不为刷新日期而换基线，completed仅三条原审阅/迁移代码队列，不是项目全部完成。逐任务权威对象见[单一计划](../development/plan.json)。
+
+| 对象/任务 | 当前已到 | 还缺的具体关与接手方 |
+| --- | --- | --- |
+| 本轮code-document-alignment | 当前代码和文档修复、隔离验收 | 实际C→D→push/readback→E；另一实体ACK、实际共享页/视觉不可由本机代签 |
+| integration / feature-progress / controls / messages / diagnostics / R19 / recovered-docs / standards / compact-composer | 原C/D已在GitHub，本轮保后到源 | 各任务最新来源的requiredReceivers及真实主站可见，不重复搬原代码 |
+| Actions外部停点 | 本地验证分层保留 | GitHub账户有权维护者恢复付款/额度后，准确最终SHA上全部job实际success |
+| R14 CLI / native-writing / security-runtime | C2 actual e91 clean/head145、全局845及独立新stdio有具名回执 | 源码861/146–152尚未部署；现有817宿主重启、唯一维护方fresh兼容闭包/发布，不接管或用旧缓存证明 |
+| R02 / script-setter / team-agent-studio / production-workbench | 源和隔离链/正常会话只读成员页已验 | 合法本人及独立developer QA写scope、专业M3→native→原问题recheck→原稿CAS、真实非空历史/有字稿保存/动态失权，不借会话或改allowlist |
+| Decision / dual-billing | 独立明确Run/报价/账本与派发前双轨选择已经接入 | 自动canvas/Council调用、派发后第二HTTP仍关闭，商业品质/主站另验；不得退回“全部库里有”旧结论 |
+| R-1029-02页面全量 / page-defects / project-toolbar | 后到19批源和C2工具栏七尺寸有原回执 | 64分类中的建议/范围/视觉不是64个故障，不全关；本轮修复未部署页须沿唯一窗口验 |
+| somart品牌 / personal-menu | 最新品牌候选及六页统一源已存在 | 用户视觉评阅；缺失原图本机不冒已发布或认可，不换品牌母版 |
+| R09登录方式 / user-management | 140/145实际GET404恢复和隔离新交互已验 | 正式外发默认关闭，新交互共享可见、本人绑定/渠道真实条件按原门；不发码或改账户恢复 |
+| R15 / film-continuity / creative-team / fake-complete | 已有真实源与各作者隔离PG/App/媒体回执，本轮补原末轮回执 | 最新源的共享可见、商业作品/听审、真实支付渠道（当前缺）及另一机ACK仍分别缺门 |
+| 另一负责人page-completion abe候选 | 新source885/SQL153–156在本机独立分支，主线未含 | 122 App全量重跑及新合同/兼容/源码正式交付仍由原负责人接续，不复制其工作树、不接管或冒已部署 |
+| G5导航/公开撤回、可信网络与密码登录节流 | 原规则/原子能力保留 | 按原输入/接收者实现选定切片；不把联系人限流冒完整登录网络策略，远程Temporal TLS单独核 |
+| external-results / minimax-original-94 | 原ID、94 held及已有可信回执原件保留 | 需可关联原operation的供应商回执/支付或听审材料；不轮询刷成功、不新增生成/换ID/凭汇总改账 |
+| remote-auth / office / recovery-WIP / local-drafts | 当前N1 authenticated fetch已核，已合/不采用的hunk都有来源 | 另一物理电脑独立接收；原384f脏81、R12合并328、旧任务13脏保留，不替未推聊天/库/媒体同步 |
+
+### 分支取舍与现场保全
+
+06:57:01.282Z最新认证API读取已到134个GitHubhead，tracking134/134逐SHA一致；133是本轮较早快照。新增UI分支533已由PR15 cdc取代，另一个本地page-completion-integration abe双父6e3+a963为另一负责人兼容候选，3独有非merge/240路径及SQL153–156/account-authoring/security新源并未入当前主线，其122 App仍待全量重跑。两ref本轮另增精确review：UI superseded、abe retain；不将该源885/153–156冒本轮861/146–152或实际C2/head145。故当前共14条新/变动取舍，不冒所有页面需求已完。
+
+133个GitHubhead不等于133份新代码。初核20个非祖先ref中的12个新/变动审阅逐SHA记在plan，旧八项审阅保持：canvas a5c6只窄收R15、conversation517保留延期、page-audit a963保原负责人现场；full73ba、teamd155、cursor575、N1ff69、backendf321/714、Comfydfc、G02/H045c79都有明确已入主线/后继取代或窄收证据。旧08d475死card修复不回放。不得整树覆盖、删分支消警或把本机两标签当两机。
+
+原主目录HEAD384f/index32b56122…/81tracked、R12 HEADe9dcc/MERGE384f/indexb9b4084c…/328tracked及旧任务HEAD08d475/index2b25dcea…/13tracked已作只读baseline；最终再核同值。所有自有测试端口停止，原运行服务/数据/媒体不接管。提交、双ref回读、最终精确CI与保护树复核的实际结果由后继记录补齐，不能预写成功。
+
+---
+
 ## 当前交付范围与结论
 
 本轮已经正常保留 f2c0e990 和 cursor/unfinished-controls-addf 的 6f34/b58/ea5/688 四笔源码祖先；原 R08 成员台、v2/7e 保稿、R19 反馈与登录/安全不回退。以下是当前 r13 组合，后面的 r8/r9、C082/c2c 等段落均为分阶段历史。当前最终源码 C=c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52。实际交付D=81bc8065969bf4ea7c34a7bed489e75f76812e7a已atomic推master与任务分支，随后两ref精确回读。此后E登记原D，最终准确CI与另一实体ACK不预签。

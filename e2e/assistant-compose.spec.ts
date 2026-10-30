@@ -34,7 +34,7 @@ for(const width of [270,320,390]) test(`${width}px embedded composer retains six
  });
  expect(permission.indicatorRight).toBeLessThanOrEqual(permission.iconLeft);
  expect(permission.iconRight).toBeLessThanOrEqual(permission.textLeft);
- await expect(page.getByRole('menuitemradio',{name:/自动生成/})).toBeDisabled();
+ await expect(page.getByRole('menuitemradio',{name:/自动准备偏好/})).toBeDisabled();
  await page.getByRole('menuitem',{name:'查看制作进度',exact:true}).click(); await expect(events(page)).toHaveText('progress');
  await expect(input(page)).toHaveValue('保留尚未发送的创作要求');
  await page.screenshot({path:`.local/assistant-compose/compose-${width}.png`,fullPage:true});
@@ -92,7 +92,7 @@ test('busy cancellation, private draft restrictions and generation confirmation 
  await page.getByRole('button',{name:'切换草稿权限',exact:true}).click(); await expect(input(page)).toBeEnabled();
  await page.getByRole('button',{name:'切换运行状态',exact:true}).click();
  await expect(page.getByRole('button',{name:'全能创作',exact:true})).toBeDisabled(); await expect(page.getByRole('button',{name:'选择技能',exact:true})).toBeDisabled();
- await more(page).click(); await expect(page.getByRole('menuitem',{name:'选择技能',exact:true})).toBeDisabled(); await expect(page.getByRole('menuitemradio',{name:/自动生成/})).toBeDisabled(); await page.keyboard.press('Escape');
+ await more(page).click(); await expect(page.getByRole('menuitem',{name:'选择技能',exact:true})).toBeDisabled(); await expect(page.getByRole('menuitemradio',{name:/自动准备偏好/})).toBeDisabled(); await page.keyboard.press('Escape');
  await page.getByRole('button',{name:'停止创作',exact:true}).click(); await expect(events(page)).toHaveText('cancel');
  await page.getByRole('button',{name:'切换运行状态',exact:true}).click(); await input(page).press('Enter'); await expect(events(page)).toHaveText('cancel\nsend');
  expect(ledger).toEqual({unexpected:[],errors:[]});

@@ -1,9 +1,92 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { prepare } from './help-test-fixtures';
 import type { ModelMetadata, ModelMetadataSave } from '../web/lib/orafo/model-management';
 import type { ManagedModel } from '../web/lib/orafo/model-catalog';
 
 const section = (page: Page) => page.getByRole('region', { name: '模型管理', exact: true });
+
+async function expectReadableCapsule(page: Page, width: number, info: TestInfo) {
+  const capsule = section(page).locator('article.model-management-capsule');
+  await capsule.scrollIntoViewIfNeeded();
+  const geometry = await capsule.evaluate(element => {
+    const title = element.querySelector('.skill-row-copy > strong')!, actions = element.querySelector('.skill-row-actions')!;
+    const rect = (value: Element | DOMRect) => { const r = value instanceof Element ? value.getBoundingClientRect() : value; return { x: r.x, y: r.y, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; };
+    const range = document.createRange(); range.selectNodeContents(title);
+    return { capsule: rect(element), title: rect(title), actions: rect(actions), text: [...range.getClientRects()].map(rect) };
+  });
+  await info.attach(`capsule-geometry-${width}`, { body: JSON.stringify(geometry), contentType: 'application/json' });
+  for (const box of [geometry.title, geometry.actions]) {
+    expect(box.x).toBeGreaterThanOrEqual(geometry.capsule.x - 1);
+    expect(box.right).toBeLessThanOrEqual(geometry.capsule.right + 1);
+  }
+  if (width < 600) for (const box of geometry.text) {
+    expect(box.x).toBeGreaterThanOrEqual(geometry.title.x - 1);
+    expect(box.right, 'Every model-name glyph remains visible on a phone').toBeLessThanOrEqual(geometry.title.right + 1);
+    expect(box.bottom).toBeLessThanOrEqual(geometry.title.bottom + 1);
+    const overlap = Math.max(0, Math.min(box.right, geometry.actions.right) - Math.max(box.x, geometry.actions.x)) * Math.max(0, Math.min(box.bottom, geometry.actions.bottom) - Math.max(box.y, geometry.actions.y));
+    expect(overlap, 'Model name and its actions remain separate').toBe(0);
+  }
+  for (const name of ['编辑', '复制模型编号']) {
+    const button = capsule.getByRole('button', { name, exact: true });
+    await button.scrollIntoViewIfNeeded();
+    expect(await button.evaluate(element => { const box = element.getBoundingClientRect(); const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2); return hit === element || element.contains(hit); }), `${name} remains reachable at ${width}`).toBe(true);
+  }
+}
+
+async function expectSingleLineBreadcrumb(page: Page, width: number, info: TestInfo) {
+  const home = page.getByRole('navigation', { name: '当前位置', exact: true }).getByRole('button', { name: '创作空间', exact: true });
+  await home.scrollIntoViewIfNeeded();
+  const geometry = await home.evaluate(element => {
+    const range = document.createRange(); range.selectNodeContents(element);
+    return { text: element.textContent, lines: [...range.getClientRects()].map(rect => ({ x: rect.x, y: rect.y, right: rect.right, bottom: rect.bottom })), width: element.getBoundingClientRect().width };
+  });
+  await info.attach(`breadcrumb-geometry-${width}`, { body: JSON.stringify(geometry), contentType: 'application/json' });
+  expect(geometry.text).toBe('创作空间');
+  expect(geometry.lines, 'The breadcrumb must not become a vertical stack').toHaveLength(1);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+}
+
+test('opening channel keys during the first catalog read keeps both independent reads recoverable', async ({ page }) => {
+  const f = await prepare(page, { developer: true });
+  let releaseCatalog!: () => void;
+  const catalogGate = new Promise<void>(resolve => { releaseCatalog = resolve; });
+  let catalogReads = 0, keyReads = 0;
+  const row: ManagedModel = { id: 'image-01', revision: 0, modality: 'image', name: 'image-01', summary: '读取代次隔离', tags: 'image', status: 1, vendor: 'minimax', ready: true, syncOfficial: 1, endpoints: ['image.generate'], patterns: ['image-01'], boundChannels: [], nameRule: 0, missing: false };
+  await page.route('**/api/v1/developer/models**', async route => {
+    const url = new URL(route.request().url());
+    expect(route.request().method()).toBe('GET');
+    expect(url.search).toBe('');
+    if (url.pathname === '/api/v1/developer/models/channel-keys') {
+      keyReads++;
+      return route.fulfill({ json: { slots: [] } });
+    }
+    expect(url.pathname).toBe('/api/v1/developer/models');
+    catalogReads++;
+    await catalogGate;
+    return route.fulfill({ json: { desk: { vendors: [{ id: 'minimax', name: 'MiniMax', count: 1 }], models: [row], missing: [] }, missingMetadata: [] } });
+  });
+  try {
+    await page.goto('/#developer/models');
+    await expect.poll(() => catalogReads).toBe(1);
+    await expect(section(page).getByRole('button', { name: '通道钥匙', exact: true })).toBeEnabled();
+    await section(page).getByRole('button', { name: '通道钥匙', exact: true }).click();
+    const keys = page.getByRole('dialog', { name: '通道钥匙', exact: true });
+    await expect(keys).toBeVisible();
+    await expect.poll(() => keyReads).toBe(1);
+    await expect(keys.getByText('正在读取钥匙槽…', { exact: true })).toHaveCount(0);
+    await keys.getByRole('button', { name: '关闭', exact: true }).click();
+    releaseCatalog();
+    await expect(section(page).getByRole('button', { name: '刷新中…', exact: true })).toHaveCount(0);
+    await expect(section(page).getByRole('button', { name: '刷新资料', exact: true })).toBeEnabled();
+    await expect(section(page).getByRole('button', { name: 'image-01，查看模型详情', exact: true })).toBeVisible();
+    expect(catalogReads).toBe(1); expect(keyReads).toBe(1);
+    expect(f.ledger.writes).toEqual([]); expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
+    expect(f.ledger.popups).toBe(0); expect(f.ledger.externalNavigation).toEqual([]);
+  } finally {
+    releaseCatalog();
+  }
+});
+
 async function fixture(page: Page, loseFirstSave = false, decision = false, options: Pick<ManagedModel, 'wait' | 'billingModes' | 'activeBilling'> & { status?: 0 | 1; items?: ManagedModel[] } = {}) {
   const setup = await prepare(page, { developer: true });
   let row: ModelMetadata = decision
@@ -49,7 +132,7 @@ async function fixture(page: Page, loseFirstSave = false, decision = false, opti
 
 test('model metadata edit, stop and refreshed readback fit desktop and narrow screens', async ({ page }, info) => {
   const f = await fixture(page);
-  const name = '固定名称 · 长名称在窄屏完整换行';
+  const name = '固定名称 · 长名称在窄屏完整换行 · UnbrokenASCIIModelIdentifierWithoutWhitespace';
   await section(page).getByRole('button', { name: '编辑', exact: true }).click();
   await section(page).getByRole('textbox', { name: '显示名称', exact: true }).fill(name);
   await section(page).getByRole('textbox', { name: '说明', exact: true }).fill('保留说明和标签，停用只阻止新的发送。');
@@ -63,19 +146,34 @@ test('model metadata edit, stop and refreshed readback fit desktop and narrow sc
     await page.screenshot({ path: info.outputPath(`edit-${width}.png`) });
   }
   await section(page).getByRole('button', { name: '保存资料', exact: true }).click();
-  await expect(section(page).locator('.model-management-list')).toContainText(name);
-  await expect(section(page).locator('.model-management-list')).toContainText('已停用');
+  await expect(section(page).locator('.model-management-capsules')).toContainText(name);
+  await expect(section(page).locator('.model-management-capsules')).toContainText('已停用');
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: width === 1280 ? 900 : 568 });
+    const feedback = await section(page).locator('.model-management-message').evaluate(element => {
+      const range = document.createRange(); range.selectNodeContents(element);
+      const box = element.getBoundingClientRect();
+      return { x: box.x, right: box.right, text: [...range.getClientRects()].map(rect => ({ x: rect.x, right: rect.right })) };
+    });
+    await info.attach(`save-feedback-geometry-${width}`, { body: JSON.stringify(feedback), contentType: 'application/json' });
+    for (const box of feedback.text) {
+      expect(box.x).toBeGreaterThanOrEqual(feedback.x - 1);
+      expect(box.right, 'Saved model name remains readable in the receipt').toBeLessThanOrEqual(feedback.right + 1);
+    }
+    await expectReadableCapsule(page, width, info);
+    await page.screenshot({ path: info.outputPath(`capsule-name-${width}.png`) });
+  }
   await page.setViewportSize({ width: 1280, height: 900 });
-  await expect(section(page).getByRole('group', { name: '供应商', exact: true })).toBeVisible();
+  await expect(section(page).getByRole('combobox', { name: '供应商', exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath('list-1280.png') });
   await page.setViewportSize({ width: 320, height: 568 });
   expect(f.posts).toHaveLength(1);
   expect(f.posts[0].metadata).toMatchObject({ name, summary: '保留说明和标签，停用只阻止新的发送。', tags: '人物,角色,插画', status: 0 });
   await page.reload();
-  await expect(section(page).locator('.model-management-list')).toContainText(name);
-  await expect(section(page).locator('.model-management-list')).toContainText('已停用');
-  await section(page).locator('.model-management-list').scrollIntoViewIfNeeded();
-  await expect(section(page).locator('.model-management-list')).toBeVisible();
+  await expect(section(page).locator('.model-management-capsules')).toContainText(name);
+  await expect(section(page).locator('.model-management-capsules')).toContainText('已停用');
+  await section(page).locator('.model-management-capsules').scrollIntoViewIfNeeded();
+  await expect(section(page).locator('.model-management-capsules')).toBeVisible();
   await page.screenshot({ path: info.outputPath('readback-320.png') });
   expect(f.posts).toHaveLength(1); expect(f.ledger.pageErrors).toEqual([]);
   expect(f.ledger.writes).toEqual([]); // POST is fulfilled only by this test's in-memory model fixture.
@@ -94,15 +192,15 @@ test('a lost save response survives reload and recovers only the original receip
   await expect(section(page).getByRole('button', { name: '编辑', exact: true })).toBeDisabled();
   await section(page).getByRole('button', { name: '查询原保存结果', exact: true }).click();
   await expect(section(page).locator('.model-management-pending')).toHaveCount(0);
-  await expect(section(page).locator('.model-management-list')).toContainText('已保存但丢回执');
+  await expect(section(page).locator('.model-management-capsules')).toContainText('已保存但丢回执');
   expect(f.posts).toHaveLength(1); expect(f.receipts.has(originalID)).toBe(true); expect(f.ledger.pageErrors).toEqual([]);
 });
 
 test('clicking a model card opens its recorded detail', async ({ page }, info) => {
   await fixture(page);
-  await section(page).getByRole('button', { name: '查看 image-01 的详情', exact: true }).click();
+  await section(page).getByRole('button', { name: 'image-01，查看模型详情', exact: true }).click();
   const detail = section(page).getByRole('article', { name: 'image-01 的详情', exact: true });
-  for (const name of ['供应商', '接入状态', '能力与通道', '配置信息', '模型参数', '输入输出']) {
+  for (const name of ['供应商', '接入状态', '连接（只读）', '配置信息', '模型参数', '输入输出']) {
     await expect(detail.getByRole('heading', { name, exact: true })).toBeVisible();
   }
   await expect(detail).toContainText('MiniMax');
@@ -111,8 +209,9 @@ test('clicking a model card opens its recorded detail', async ({ page }, info) =
   await expect(detail).toContainText('候选图片。');
   await expect(detail).toContainText('已接入');
   await expect(detail).toContainText('精确');
-  for (const width of [1280, 320]) {
+  for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: width === 1280 ? 900 : 568 });
+    await expectSingleLineBreadcrumb(page, width, info);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     if (width < 600) expect((await detail.getByRole('button', { name: '返回列表', exact: true }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await page.screenshot({ path: info.outputPath(`detail-${width}.png`) });
@@ -125,17 +224,17 @@ test('clicking a model card opens its recorded detail', async ({ page }, info) =
 
 test('a recorded decision model filters read-only and recovers a lost metadata receipt by its original ID without Runtime writes', async ({ page }, info) => {
   const f = await fixture(page, true, true);
-  const types = section(page).getByRole('group', { name: '类型', exact: true });
-  await types.getByRole('button', { name: /^决策\s*1$/ }).click();
-  await expect(section(page).getByRole('button', { name: '查看 百炼决策模型 的详情', exact: true })).toBeVisible();
-  await expect(section(page).locator('.model-management-list')).toContainText('部分就绪');
-  await expect(section(page).locator('.model-management-list')).not.toContainText('已接入');
+  await section(page).getByRole('combobox', { name: '类型', exact: true }).selectOption('decision');
+  await expect(section(page).getByRole('button', { name: '百炼决策模型，查看模型详情', exact: true })).toBeVisible();
+  await expect(section(page).locator('.model-management-capsules')).toContainText('部分就绪');
+  await expect(section(page).locator('.model-management-capsules')).not.toContainText('已接入');
   expect(f.posts).toEqual([]); expect(f.ledger.writes).toEqual([]);
-  await section(page).getByRole('button', { name: '查看 百炼决策模型 的详情', exact: true }).click();
+  await section(page).getByRole('button', { name: '百炼决策模型，查看模型详情', exact: true }).click();
   const detail = section(page).getByRole('article', { name: '百炼决策模型 的详情', exact: true });
   await expect(detail).toContainText('决策');
   expect(Object.hasOwn(f.models[0], 'wait')).toBe(false); expect(Object.hasOwn(f.models[0], 'recordedOn')).toBe(false);
-  await expect(detail.getByText('决策 SDK 已在库里；生产调用尚未开放。', { exact: true })).toBeVisible();
+  await expect(detail.getByText('独立决策需配置通道和版本化价格，再核对本次报价。资料启用不等于当前服务已可派发。', { exact: true })).toBeVisible();
+  await expect(detail.getByRole('region', { name: '独立决策工作台', exact: true })).toBeVisible();
   await expect(detail).not.toContainText('当前通道没有接住这个上游名字');
   for (const endpoint of ['decision.systemone', 'decision.choose', 'decision.score']) await expect(detail.getByText(endpoint, { exact: true }).first()).toBeVisible();
   await expect(detail.getByText('概率/置信度答案（不生成文本）', { exact: true })).toBeVisible();
@@ -165,11 +264,11 @@ test('a recorded decision model filters read-only and recovers a lost metadata r
 
 for (const example of [
   { label: 'explicit public wait', wait: '决策 SDK 资料已登记；原 Run、费用和未知结果保护完成前不开放生产调用。', status: 1, expected: '决策 SDK 资料已登记；原 Run、费用和未知结果保护完成前不开放生产调用。' },
-  { label: 'empty public wait', wait: '  ', status: 1, expected: '决策 SDK 已在库里；生产调用尚未开放。' },
+  { label: 'empty public wait', wait: '  ', status: 1, expected: '独立决策需配置通道和版本化价格，再核对本次报价。资料启用不等于当前服务已可派发。' },
   { label: 'stopped status before public wait', wait: '这条可选说明不能覆盖停用状态。', status: 0, expected: '资料已停用。新的发送会被拦住。已经发出的任务和未知结果仍按原编号查询。' },
 ] as const) test(`decision detail preserves ${example.label} without a metadata or Runtime write`, async ({ page }) => {
   const f = await fixture(page, false, true, { wait: example.wait, status: example.status });
-  await section(page).getByRole('button', { name: '查看 百炼决策模型 的详情', exact: true }).click();
+  await section(page).getByRole('button', { name: '百炼决策模型，查看模型详情', exact: true }).click();
   const detail = section(page).getByRole('article', { name: '百炼决策模型 的详情', exact: true });
   await expect(detail.getByText(example.expected, { exact: true })).toBeVisible();
   await expect(detail).toContainText(example.status === 0 ? '已停用' : '部分就绪');
@@ -190,14 +289,14 @@ test('billing classification is read-only at three widths and never grants readi
   for (const [index, example] of cases.entries()) {
     options.billingModes = example.billingModes; options.activeBilling = example.activeBilling;
     if (index) await page.reload();
-    const card = section(page).locator('.model-management-list > li');
+    const card = section(page).locator('article.model-management-capsule');
     await expect(card).toHaveCount(1); await expect(card).toContainText('部分就绪'); await expect(card).not.toContainText('已接入');
     if (example.label) await expect(card.locator('.model-management-billing')).toHaveText(example.label);
     else await expect(card.locator('.model-management-billing')).toHaveCount(0);
     for (const width of [1280, 390, 320]) {
       await page.setViewportSize({ width, height: width === 1280 ? 900 : 568 });
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-      const footer = card.locator('.model-management-card-foot');
+      const footer = card.locator('.skill-row-actions');
       await footer.scrollIntoViewIfNeeded();
       await expect.poll(() => footer.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
       await expect(footer.getByRole('button', { name: '编辑', exact: true })).toBeEnabled();
@@ -208,17 +307,18 @@ test('billing classification is read-only at three widths and never grants readi
   expect(f.ledger.popups).toBe(0); expect(f.ledger.externalNavigation).toEqual([]);
 });
 
-test('vendor and modality groups intersect all five filters and recover an empty query without any mutation',async({page},info)=>{
+test('all five filters intersect current model capsules and recover an empty query without any mutation',async({page},info)=>{
  const items:ManagedModel[]=[
   {id:'filter-image-a',revision:1,modality:'image',name:'图片 Alpha',summary:'只读筛选图像',tags:'fast,pro',status:1,vendor:'minimax',ready:true,syncOfficial:1,endpoints:['image.generate'],patterns:['mini-image-a'],upstream:'mini-image-a',boundChannels:[{name:'图像通道',type:'image'}],nameRule:0,missing:false,billingModes:['subscription','paygo'],activeBilling:'subscription'},
   {id:'filter-audio-b',revision:1,modality:'audio',name:'音频 Beta',summary:'只读筛选音频',tags:'draft',status:1,vendor:'minimax',ready:false,syncOfficial:1,endpoints:['audio.minimax-hd'],patterns:['-audio-b'],upstream:'mini-audio-b',boundChannels:[],nameRule:3,missing:false,billingModes:['paygo']},
   {id:'filter-decision-c',revision:1,modality:'decision',name:'决策 Gamma',summary:'SDK资料，生产未开放',tags:'decision,pro',status:1,vendor:'aliyun',ready:false,syncOfficial:1,endpoints:['decision.choose'],patterns:['decision-c'],upstream:'decision-c',boundChannels:[],nameRule:0,missing:false,billingModes:['subscription','paygo'],activeBilling:'paygo'},
   {id:'filter-video-d',revision:1,modality:'video',name:'视频 Delta',summary:'已停用的资料',tags:'archive',status:0,vendor:'volcengine',ready:false,syncOfficial:1,endpoints:['video.generate'],patterns:['video-d'],upstream:'video-d',boundChannels:[],nameRule:0,missing:false,billingModes:['subscription']},
  ];
- const f=await fixture(page,false,false,{items}),root=section(page),cards=root.locator('.model-management-list > li');
+ const f=await fixture(page,false,false,{items}),root=section(page),cards=root.locator('article.model-management-capsule');
  await expect(cards).toHaveCount(4);
- await expect(root.getByRole('region',{name:'MiniMax',exact:true}).getByRole('heading',{name:/^图片\s*1$/})).toBeVisible();
- await expect(root.getByRole('region',{name:'MiniMax',exact:true}).getByRole('heading',{name:/^音频\s*1$/})).toBeVisible();
+ await expect(root.getByRole('combobox',{name:'供应商',exact:true}).getByRole('option',{name:'MiniMax (2)',exact:true})).toHaveCount(1);
+ await expect(cards.filter({hasText:'图片 Alpha'})).toContainText('图片');
+ await expect(cards.filter({hasText:'音频 Beta'})).toContainText('音频');
  await expect(root.locator('.model-management-stats li').filter({hasText:'已接入'}).locator('strong')).toHaveText('1');
  await expect(root.locator('.model-management-stats li').filter({hasText:'部分就绪'}).locator('strong')).toHaveText('2');
  await expect(root.locator('.model-management-stats li').filter({hasText:'已记录'}).locator('strong')).toHaveText('0');
@@ -226,22 +326,24 @@ test('vendor and modality groups intersect all five filters and recover an empty
  await expect(root.locator('.model-management-stats li').filter({hasText:'双计费'}).locator('strong')).toHaveText('2');
  for(const width of [1280,390,320]){
   await page.setViewportSize({width,height:width===1280?900:568});
-  const panel=root.locator('.model-management-filters');
-  await expect.poll(()=>panel.evaluate(element=>element.tagName)).toBe(width<=860?'DETAILS':'DIV');
-  if(await panel.evaluate(element=>element instanceof HTMLDetailsElement&&!element.open))await panel.locator(':scope > summary').click();
-  const choose=async(group:string,label:string)=>{await root.getByRole('group',{name:group,exact:true}).getByRole('button',{name:new RegExp(`^${label}\\s+\\d+$`)}).click();};
-  await choose('供应商','MiniMax');await choose('类型','音频');await choose('接入状态','部分就绪');await choose('计费','按量');await choose('标签','draft');
+  const panel=root.locator('.model-management-filters-drawer');
+  if(width<=960){
+   await expect(panel).toBeVisible();
+   if(!await panel.evaluate(element=>(element as HTMLDetailsElement).open))await panel.locator(':scope > summary').click();
+  }else await expect(root.locator('.model-management-filters-inline')).toBeVisible();
+  const choose=async(group:string,value:string)=>{await root.getByRole('combobox',{name:group,exact:true}).selectOption(value);};
+  await choose('供应商','minimax');await choose('类型','audio');await choose('状态','partial');await choose('计费','paygo');await choose('标签','draft');
   const search=root.getByRole('searchbox',{name:'搜索模型',exact:true});await search.fill('mini-audio-b');
   await expect(cards).toHaveCount(1);await expect(cards).toContainText('音频 Beta');await expect(cards).toContainText('部分就绪');
   await page.screenshot({path:info.outputPath(`filters-intersection-${width}.png`)});
-  await choose('计费','双计费');await expect(cards).toHaveCount(0);
+  await choose('计费','dual');await expect(cards).toHaveCount(0);
   await expect(root.getByText('没有找到匹配的模型。可以换个关键词，或清除搜索后调整筛选。',{exact:true})).toBeVisible();
-  await root.getByRole('button',{name:'重置筛选',exact:true}).click();
+  await root.locator('.model-management-empty').getByRole('button',{name:'重置筛选',exact:true}).click();
   await expect(search).toHaveValue('mini-audio-b');await expect(cards).toHaveCount(1);
-  await expect(root.getByRole('group',{name:'计费',exact:true}).getByRole('button',{name:/^全部\s+4$/})).toHaveAttribute('aria-pressed','true');
+  await expect(root.getByRole('combobox',{name:'计费',exact:true})).toHaveValue('all');
   await root.getByRole('button',{name:'清除搜索',exact:true}).click();await expect(search).toHaveValue('');await expect(cards).toHaveCount(4);
   await expect.poll(()=>root.evaluate(element=>element.scrollWidth<=element.clientWidth+1)).toBe(true);
-  await root.getByRole('button',{name:'查看 音频 Beta 的详情',exact:true}).click();
+  await root.getByRole('button',{name:'音频 Beta，查看模型详情',exact:true}).click();
   const detail=root.getByRole('article',{name:'音频 Beta 的详情',exact:true});await expect(detail).toContainText('后缀');
   await expect(detail).toContainText('不选择通道或触发计费');await expect(detail).not.toContainText('会按网关策略切换');
   await detail.getByRole('button',{name:'返回列表',exact:true}).click();

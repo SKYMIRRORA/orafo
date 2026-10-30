@@ -251,7 +251,7 @@ describe('developer professional execution original identity', () => {
   });
   it('refuses control when planRevision is missing (H-04)', async () => {
     const ad = { commandId: id(60), planId: id(60), taskId: id(11), generation: 1, runId: id(12), inputDigest: '5'.repeat(64) };
-    const request = vi.fn(async () => ({ id: ad.runId, state: 'running', scope: { projectId: scope.projectId, branchId: scope.branchId } }));
+    const request = vi.fn(async (_method: string, _path: string) => ({ id: ad.runId, state: 'running', scope: { projectId: scope.projectId, branchId: scope.branchId } }));
     const client = new DeveloperAgentRunClient(scope, { current: () => current, authorize: async () => true, http: { request: request as never }, storage });
     await expect(client.control(ad, 'pause')).rejects.toThrow('回执');
     expect(request.mock.calls.every(row => row[0] === 'GET')).toBe(true);

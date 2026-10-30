@@ -227,7 +227,7 @@ test('loading and unavailable-catalog dialogs trap keyboard focus and recover th
   await close.focus(); await page.keyboard.press('Tab'); await expect(close).toBeFocused();
   await page.keyboard.press('Shift+Tab'); await expect(close).toBeFocused();
   f.setCatalogAvailable(false); f.releaseCatalog();
-  await expect(dialog(page).getByRole('alert')).toContainText('设定服务暂未就绪，草稿已保留');
+  await expect(dialog(page).getByRole('alert')).toContainText('当前服务尚未提供剧本设定器，请保留输入并等待页面与服务一并更新。');
   const retry = dialog(page).getByRole('button', { name: '重新读取设定目录', exact: true });
   await retry.focus(); await page.keyboard.press('Shift+Tab'); await expect(close).toBeFocused();
   await page.keyboard.press('Tab'); await expect(retry).toBeFocused();

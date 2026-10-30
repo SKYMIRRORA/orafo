@@ -27841,6 +27841,318 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T17:56:22.870Z"
+    },
+    {
+      "id": "alignment1030-model-independent-read-generations",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "Hold initial GET /developer/models, open and finish GET channel-keys, close keys, release catalog: refresh remains disabled/loading.",
+      "file": "web/components/model-management.tsx",
+      "root_cause": "Two independent resources incremented one epoch; keys read invalidated catalog response and its loading finalizer.",
+      "fix": "Use catalogEpoch and keysEpoch, preserve current(initial) identity/generation and guarded finally. Evidence: red/results.json: 1 failed; loading count expected0 received1; green/results.json: 1 passed; verified/results.json: 10 passed",
+      "tags": [
+        "code-document-alignment-20261030",
+        "product"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-model-fixtures-current-capsules",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "Old nine tests referred to removed card renderer, custom filter buttons and old unavailable Decision fallback.",
+      "file": "e2e/model-management.spec.ts",
+      "root_cause": "Mainline changed UI to Skill-family capsules/native ToolbarSelect and added independent quote-confirmed Decision Workbench.",
+      "fix": "Migrate exact UI locators/actual DTO expectations; preserve CAS/pending GET/no extra writes/read-only billing and public wait/status precedence. Empty reset precisely scopes .model-management-empty. Evidence: suite/results.json: 7 passed, 3 failed; one duplicate reset locator and two genuine40px controls; verified/results.json: 10 passed",
+      "tags": [
+        "code-document-alignment-20261030",
+        "test-contract-drift"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-model-mobile-controls-minimum44",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "Original mobile Save and detail Back controls measured40px against minimum44px.",
+      "file": "web/components/model-management.css",
+      "root_cause": "Generic .model-management button mobile rule exceeded specific detail/editor styling.",
+      "fix": "Scoped mobile editor action and detail-bar min-height44px; retain original test threshold. Evidence: suite/results.json: two40<44 failures; final/results.json: initial10 passed; verified/results.json: final10 passed",
+      "tags": [
+        "code-document-alignment-20261030",
+        "product"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-model-mobile-title-and-actions",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "At390px long-name range right730.578125 exceeded title visible right348; at320px old screenshot showed only two Chinese characters. First repair moved Edit under floating assistant at page end.",
+      "file": "web/components/model-management.css",
+      "root_cause": "Shared capsule title reserved96px for absolute actions; generic model button padding narrowed it further. Right-aligned mobile actions intersected assistant launcher.",
+      "fix": "Mobile local button reset/title wrapping without action reserve; static left-aligned44px actions outside title and assistant area. Evidence: visual-red/results.json: title failure; layout-suite/results.json: Edit center hit-test false at320; verified/results.json: 3-width range/separation/action hit-tests pass",
+      "tags": [
+        "code-document-alignment-20261030",
+        "product"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-developer-mobile-breadcrumb-wrap",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "At320px 创作空间 DOMRange had4 lines.",
+      "file": "web/components/studio-shell.css",
+      "root_cause": "Mobile developer topbar grid allocated about70px to breadcrumb; home link could shrink to one glyph.",
+      "fix": "Keep home/separator nonshrinking nowrap, permit current label ellipsis; <=480px developer topbar wraps its tools/actions. Evidence: visual-red/results.json: expected1 received4 lines; verified/results.json: single-line breadcrumb and no horizontal page overflow at1280/390/320",
+      "tags": [
+        "code-document-alignment-20261030",
+        "product"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-model-save-feedback-long-token",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "At320px saved model-name text right367.265625 exceeded receipt right304.",
+      "file": "web/components/model-management.css",
+      "root_cause": "Unbroken ASCII model identifier had no wrapping opportunity in save feedback.",
+      "fix": "Add overflow-wrap:anywhere to model-management-message. Evidence: feedback-red/results.json: 1 failed expected<=305 received367.265625; verified/results.json: receipt range containment at all3 widths passes",
+      "tags": [
+        "code-document-alignment-20261030",
+        "product"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-setter-unconfirmed-run-message",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "A setter pending test fails before any recover and after wrong Run due premature acceptance text; B original full11 passes, including unchanged 0submit/2recover and positive submission.",
+      "file": "web/components/canvas/script-setter-workspace.tsx:151",
+      "root_cause": "D4 confirmation-block reason inferred acceptance from the restored pending ID, despite the existing status correctly distinguishing confirmedRun.",
+      "fix": "Only confirmedRun===acceptedRun yields the acceptance message; both branches retain a nonempty disabled reason. Submission and recovery handlers, original-ID mismatch rejection and pending test assertions unchanged.",
+      "tags": [
+        "code-document-alignment-20261030",
+        "product"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-setter-404-exact-fixture-contract",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "A setter2fail/9pass; B11pass.",
+      "file": "e2e/script-setter.spec.ts:230",
+      "root_cause": "Client now maps actual404 to a compatibility/update message; fixture still expected the old unavailable text.",
+      "fix": "Expect exact current404 message, preserving original focus trap/retry/empty draft and zero preview/draft-write assertions.",
+      "tags": [
+        "code-document-alignment-20261030",
+        "test-contract-drift"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-director-list-current-tabs-contract",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "A director1fail/8pass; B9pass.",
+      "file": "e2e/director-storage.spec.ts:131",
+      "root_cause": "Current responsive UI puts the visible figure/delete controls in tabpanel 清单, not the old complementary 片场清单.",
+      "fix": "Change only the exact role/name locator; all object bytes, actor identity, button/keyboard Delete and explicit undo assertions remain.",
+      "tags": [
+        "code-document-alignment-20261030",
+        "test-contract-drift"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-catalog-types-array",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "TS2345 configured row fixtureOnly optional not assignable to inferred required fixtureOnly",
+      "file": "web/lib/orafo/model-catalog.ts",
+      "root_cause": "Array inference narrowed the first mapped rows; later configured models have the actual optional CatalogModel contract.",
+      "fix": "Annotate next as CatalogModel[] without changing runtime fixtureOnly/placeholder/purchasable guards; 44 targeted tests/typecheck passed.",
+      "tags": [
+        "code-document-alignment-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-runner-test-mock-args",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "TS2554 Expected 0 arguments, but got 2",
+      "file": "web/lib/orafo/developer-agent-runner.test.ts",
+      "root_cause": "GET-only spy implementation omitted the arguments inspected by the test.",
+      "fix": "Declare method/path string parameters; retain original GET-only assertions.",
+      "tags": [
+        "code-document-alignment-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-sovits-native-protocol",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "Claimed stock api_v2 adapter sends voice/base64 JSON but native requires ref_audio_path/prompt_lang and returns binary WAV",
+      "file": "backend/internal/gateway/sovits_tts.go",
+      "root_cause": "Private JSON bridge contract was mislabeled as stock native API; generic 2MiB envelope also contradicted approved 8MiB WAV.",
+      "fix": "Default-off loopback fixed-preset bridge, strict WAV/FFmpeg bounds, versioned private protocol/auth and scoped envelope limit; no public quote/price/schema changes. Python13/gateway351 passed; no real GPU/shared deployment.",
+      "tags": [
+        "code-document-alignment-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-sovits-response-lifecycle",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "Bridge read can exceed total deadline or hang waiting for EOF after Content-Length",
+      "file": "deploy/gptsovits-bridge/bridge.py",
+      "root_cause": "A socket timeout alone limits individual reads; Connection:close EOF was incorrectly treated as mandatory after a complete bounded body.",
+      "fix": "Watchdog enforces total request deadline; complete native Content-Length accepted; original slow-header and valid keepopen reds retained, final13 passed.",
+      "tags": [
+        "code-document-alignment-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-sovits-original-receipts",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "Retry after native response loss could double dispatch a non-idempotent TTS job",
+      "file": "deploy/gptsovits-bridge/bridge.py",
+      "root_cause": "Native api_v2 has no matching application command receipt; POST retry would create a second operation.",
+      "fix": "Persist provider-local operation before dispatch, same ID/body replay original, unknown never rePOST; instance/config digest guards reset/preset drift. This is not a claim of newly verified application Runtime automatic unknown recovery.",
+      "tags": [
+        "code-document-alignment-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-cli-derived-source-drift",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "Full CLI initially405 pass/2 fail/4 skip: stale canonical contract and runtime source fingerprints",
+      "file": "packages/cli/src/catalog.mjs",
+      "root_cause": "Current Go/OpenAPI main advanced without all derived catalog/types refreshed.",
+      "fix": "Regenerate via original Go export and pinned openapi-typescript/CLI generator; preserve handwritten ranking code. Final407 pass/4 original skips.",
+      "tags": [
+        "code-document-alignment-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-three-recovered-fixtures",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "Old source tree retains newer compose/invitation/Tabs fixture compatibility than main",
+      "file": "e2e/account-access-lifecycle.probe.tsx",
+      "root_cause": "Exact accessible labels/one public Tabs child level changed while old tests still assumed removed wrappers.",
+      "fix": "Recover only three baseline-identical fixture patches into new tree; original old source/index untouched. composer6/user19/lifecycle6 passed; no business assertions loosened.",
+      "tags": [
+        "code-document-alignment-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-n1-control-bytes-and-assets",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "Four BS/BEL/FF bytes in N1 paths and two referenced brand comparison.png absent from Git",
+      "file": "docs/handoffs/R-1030-dual-machine-n1-audit.md",
+      "root_cause": "Escaped paths introduced control bytes; source author had local images never committed.",
+      "fix": "Correct literal paths, mark two original filenames local/unpublished with no fake image, restrict audit to original directory/time; preserve visual history.",
+      "tags": [
+        "code-document-alignment-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-cli-delivery-record-mismatch",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "plan check delivery-missing-task-record for cli-live-delivery source98b4 / Dd795",
+      "file": "docs/development/plan.json",
+      "root_cause": "d795 contained current source ancestor but its task record still named source616ea1.",
+      "fix": "Point current D to already-pushed f492 with exact source/req/handoff match; preserve d795 historical actual atomic delivery.",
+      "tags": [
+        "code-document-alignment-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-govuln-offline-metadata",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "govulncheck GOPROXY=off failed before scanning due missing module metadata",
+      "file": "backend/go.mod",
+      "root_cause": "Offline cache lacked required metadata; this is infrastructure start failure, not a vulnerability scan result.",
+      "fix": "Run original readonly command with official proxy/sum/vulnerability DB and stripped provider/DB env; exit0, zero reachable/imported matches; unimported openpgp module GO-2026-5932 remains explicitly documented.",
+      "tags": [
+        "code-document-alignment-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-model-iterative-layout",
+      "timestamp": "2026-10-30T06:55:28.166Z",
+      "error_message": "Model mobile title/button/hit-test/receipt fixes required more than two edits",
+      "file": "web/components/model-management.css",
+      "root_cause": "Initial field wrapping repair exposed the actual assistant overlap and unbroken saved-feedback clip.",
+      "fix": "Keep original failed reports and thresholds; natural title, left-aligned44px action row and overflow-wrap:anywhere finally passed complete10 including three widths. See .local/model-read-isolation-1030/receipt.json.",
+      "tags": [
+        "code-document-alignment-20261030",
+        "iterative-edit"
+      ],
+      "occurrences": 4,
+      "last_seen": "2026-10-30T06:55:28.166Z"
+    },
+    {
+      "id": "alignment1030-doc-crlf-insertion",
+      "timestamp": "2026-10-30T06:58:30.950Z",
+      "error_message": "CRLF source heading made exact LF-only insertion silently leave README/handoff unchanged",
+      "file": ".local/finalize-alignment-docs.mjs",
+      "root_cause": "String.replace expected two LF bytes but tracked Windows source used CRLF.",
+      "fix": "Verify numstat/required section after write, use explicit CRLF-aware heading boundary; source/history text preserved.",
+      "tags": [
+        "code-document-alignment-20261030",
+        "verification-tool"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:58:30.950Z"
+    },
+    {
+      "id": "alignment1030-catalog-check-go-path",
+      "timestamp": "2026-10-30T06:58:30.950Z",
+      "error_message": "spawn go.exe ENOENT before route enumeration",
+      "file": ".local/verify-alignment-root.mjs",
+      "root_cause": "Owned verification helper omitted explicit already-installed Go directory from PATH.",
+      "fix": "Run unchanged check with known Go PATH and readonly flags;861/0 supplement/0 unregistered passed. Failed startup and final proof kept separately.",
+      "tags": [
+        "code-document-alignment-20261030",
+        "verification-tool"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:58:30.950Z"
+    },
+    {
+      "id": "alignment1030-shell-patch-oracle",
+      "timestamp": "2026-10-30T06:58:30.950Z",
+      "error_message": "Owned integration checker rejected saved/reapplied patch because index header changed",
+      "file": ".local/final-current-1030-frontend-phase-c",
+      "root_cause": "New main base necessarily changes git diff index metadata even when exact two hunks and context were correctly reapplied.",
+      "fix": "Preserve failure proof; compare hunk/context bytes apart from index metadata and all12 other dirty raw/blob hashes. ff/apply and final C full checks passed, no product change to satisfy oracle.",
+      "tags": [
+        "code-document-alignment-20261030",
+        "verification-tool"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:58:30.950Z"
     }
   ]
 }
