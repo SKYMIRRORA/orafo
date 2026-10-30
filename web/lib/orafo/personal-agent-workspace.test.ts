@@ -14,6 +14,7 @@ function page(patch: Partial<PersonalRuntimeSnapshot>, member = false) {
     loadEvents: client.loadEvents, setPolling: client.setPolling,
     searchConversations: client.searchConversations, refreshConversations: client.refreshConversations, loadMoreConversations: client.loadMoreConversations, loadOlderTurns: client.loadOlderTurns,
     reportReadThrough: client.reportReadThrough,
+    deleteConversation: client.deleteConversation, forkConversation: client.forkConversation,
   };
   return renderToStaticMarkup(createElement(PersonalAgentWorkspace, { controller, projects: [], ...(member ? { name: '苏言', member: { personaId: 'episode_writer', title: '分集编剧' } } : {}) }));
 }
@@ -57,5 +58,51 @@ describe('personal history controls', () => {
     expect(html).toContain('aria-label="给个人智能体的请求"');
     expect(html).toMatch(/type="search" disabled="" aria-label="搜索个人对话全文"/);
     expect(html).not.toContain('你的对话会保存在这里。');
+  });
+
+  it('offers delete confirm and fork from a completed turn only on personal path', () => {
+    const turn = {
+      id: '22222222-2222-4222-8222-222222222222',
+      text: '讨论一个创作想法',
+      run: { id: '33333333-3333-4333-8333-333333333333', state: 'succeeded', planRevision: 1, scope: {}, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' },
+      createdAt: '2026-10-18T00:00:00Z',
+      historyOrder: '1',
+      proposals: [],
+    };
+    const html = page({
+      conversations: [{ id: '11111111-1111-4111-8111-111111111111', title: '创作想法', revision: 2, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' }],
+      currentConversationId: '11111111-1111-4111-8111-111111111111',
+      detail: {
+        conversation: { id: '11111111-1111-4111-8111-111111111111', title: '创作想法', revision: 2, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' },
+        turns: [turn as never],
+      },
+    });
+    expect(html).toContain('删除对话');
+    expect(html).toContain('从此处另开对话');
+    expect(html).not.toContain('确认删除这段个人对话');
+  });
+
+  it('hides personal delete and fork controls in member preview', () => {
+    const turn = {
+      id: '22222222-2222-4222-8222-222222222222',
+      text: '讨论一个创作想法',
+      run: {
+        id: '33333333-3333-4333-8333-333333333333', state: 'succeeded', planRevision: 1, scope: {}, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z',
+        personalAgent: { useMemories: false, profileRevision: 0, memoryRevisions: {}, memberPersonaId: 'episode_writer', memberDefinitionRef: { kind: 'definition', id: 'episode_writer', revision: 1, digest: 'a'.repeat(64) }, memberPolicy: { toolIds: ['web.search'], maxSteps: 2 } },
+      },
+      createdAt: '2026-10-18T00:00:00Z',
+      historyOrder: '1',
+      proposals: [],
+    };
+    const html = page({
+      conversations: [{ id: '11111111-1111-4111-8111-111111111111', title: '成员对话', revision: 1, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z', personaId: 'episode_writer' }],
+      currentConversationId: '11111111-1111-4111-8111-111111111111',
+      detail: {
+        conversation: { id: '11111111-1111-4111-8111-111111111111', title: '成员对话', revision: 1, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z', personaId: 'episode_writer' },
+        turns: [turn as never],
+      },
+    }, true);
+    expect(html).not.toContain('删除对话');
+    expect(html).not.toContain('从此处另开对话');
   });
 });

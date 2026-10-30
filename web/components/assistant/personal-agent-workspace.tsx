@@ -2,8 +2,8 @@ import { tabListKeyDown } from '@/lib/orafo/tab-keyboard';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useDraftPosition } from '@/lib/orafo/use-draft-position';
 import { ConversationDraftStatus, type ConversationDraftStatusProps } from '@/components/canvas/conversation-draft-status';
-import { ArrowUp, Brain, Check, ChevronLeft, Expand, ExternalLink, FileCheck2, History, LoaderCircle, MessageSquare, Pause, Play, Plus, RefreshCw, Square, Workflow, X } from 'lucide-react';
-import { personalImageQuote, personalRunActive, personalRunLabels, personalTurnActive, type PersonalImageProposal, type PersonalRun, type PersonalRuntimeScope, type PersonalTurn } from '@/lib/orafo/personal-agent-runtime';
+import { ArrowUp, Brain, Check, ChevronLeft, Expand, ExternalLink, FileCheck2, GitFork, History, LoaderCircle, MessageSquare, Pause, Play, Plus, RefreshCw, Square, Trash2, Workflow, X } from 'lucide-react';
+import { personalImageQuote, personalRunActive, personalRunLabels, personalTurnActive, personalTurnForkable, type PersonalImageProposal, type PersonalRun, type PersonalRuntimeScope, type PersonalTurn } from '@/lib/orafo/personal-agent-runtime';
 import { inspectionEventLabel } from '@/lib/orafo/sandbox-inspection';
 import {
   assemblePersonalTrajectoryChildren,
@@ -215,6 +215,8 @@ function Turn({ turn, controller, projects, taskView, onOpenProject, member }: {
       {turn.proposals.map(proposal => <ImageProposal key={proposal.id} proposal={proposal} turn={turn} controller={controller} projectTitle={projects.find(project => project.id === proposal.projectId)?.title || '原项目'} onOpenProject={onOpenProject} />)}
       <button type="button" className="paw-details-toggle" aria-expanded={detailsOpen} onClick={() => { setDetailsOpen(open => !open); if (!detailsOpen) void controller.loadEvents(turn.run.id); }}>{detailsOpen ? '收起执行经过' : '查看执行经过'}</button>
       {detailsOpen && <div className="paw-execution"><p>来自原运行的执行记录</p>{trajectoryChildren.some(child => child.kind === 'event' || child.kind === 'tool' || child.kind === 'attempt') ? <ul className="paw-trajectory-children" aria-label="步骤与工具轨迹">{trajectoryChildren.map(child => <li key={child.key} data-child-kind={child.kind}><strong>{child.title}</strong><span>{child.summary}</span>{child.statusLabel && <em>{child.statusLabel}</em>}{child.error && <em className="is-error">{child.error}</em>}</li>)}</ul> : events.length ? <ol>{events.map(event => <li key={event.seq}><span>{inspectionEventLabel(event) ?? eventLabel(event.eventType)}{eventEvidence(event) && <small className="paw-evidence">{eventEvidence(event)}</small>}</span><time>{time(event.occurredAt ?? '')}</time></li>)}</ol> : <p className="paw-subtle">暂时没有更多记录，可重新读取。</p>}<button type="button" onClick={() => void controller.loadEvents(turn.run.id)}><RefreshCw size={12} />读取最新经过</button></div>}
+      {!member && personalTurnForkable(turn) && <div className="paw-run-actions"><button type="button" className="paw-fork" aria-label="从此处另开对话" disabled={controller.working || controller.loading} onClick={() => void controller.forkConversation(turn.id).catch(() => undefined)}><GitFork size={12} />从此处另开对话</button></div>}
+
     </div>
   </article>;
 }
@@ -226,6 +228,8 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
   const [tab, setTab] = useState<'chat' | 'tasks'>('chat');
   const [inspectionOpen, setInspectionOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(() => !compact && typeof window !== 'undefined' && window.innerWidth > 760);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [search, setSearch] = useState('');
   const [localInput, setLocalInput] = useState('');
   const input = draft ?? localInput;
@@ -334,6 +338,15 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
     try { await controller.newConversation(); setHistoryOpen(false); setTab('chat'); field.current?.focus(); }
     catch { /* The shared controller presents the verified failure. */ }
   };
+  const confirmDelete = async (conversationId: string) => {
+    if (member || deleting) return;
+    setDeleting(true); setLocalNotice('');
+    try {
+      await controller.deleteConversation(conversationId);
+      setPendingDeleteId(null);
+    } catch { /* controller surfaces verified failure */ }
+    finally { setDeleting(false); }
+  };
   return <section ref={root} className={`personal-agent-workspace${compact ? ' is-compact' : ''}${historyOpen ? ' is-history-open' : ''}${member ? ' is-member-agent' : ''}`} data-view={tab} aria-label={member ? `${name}的对话工作区` : '小拍个人智能体工作区'} onKeyDown={event => event.stopPropagation()}>
     {positionError&&<p role="alert">{positionError}</p>}
     {!compact && !member && <div style={{ padding: '12px 16px 0' }}><ResourceTags tags={['自由讨论', '个人记忆', '图像提案']} /></div>}
@@ -350,8 +363,8 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
           {histories.length ? <div className="paw-history-list skill-capsules" role="list">{histories.map(row => {
             const pending = controller.unresolvedSubmissions.some(item => item.conversationId === row.id);
             const current = row.id === controller.currentConversationId;
-            return <div role="listitem" key={row.id} className={`paw-history-capsule skill-row${current ? ' is-current' : ''}`}>
-              <button type="button" className="skill-row-open" aria-current={current ? 'true' : undefined} disabled={controller.working || preparing} onClick={() => { setHistoryOpen(false); setLocalNotice(''); void controller.openConversation(row.id); }}>
+            return <div role="listitem" key={row.id} className={`paw-history-capsule skill-row${current ? ' is-current' : ''}${pendingDeleteId === row.id ? ' is-confirm-delete' : ''}`}>
+              <button type="button" className="skill-row-open" aria-current={current ? 'true' : undefined} disabled={controller.working || preparing || deleting} onClick={() => { setHistoryOpen(false); setLocalNotice(''); setPendingDeleteId(null); void controller.openConversation(row.id); }}>
                 <span className="skill-row-art" aria-hidden="true"><span>{member ? '成' : '个'}</span></span>
                 <span className="skill-row-copy">
                   <strong>{row.title || '未命名对话'}</strong>
@@ -359,6 +372,17 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
                   {(pending || current) && <span className="paw-history-tags">{current && <span>当前</span>}{pending && <span>待核对</span>}</span>}
                 </span>
               </button>
+              {!member && (pendingDeleteId === row.id ? (
+                <div className="paw-delete-confirm" role="group" aria-label="确认删除这段个人对话">
+                  <p>确认删除这段个人对话？删除后不可从这里恢复。</p>
+                  <div className="paw-delete-confirm-actions">
+                    <button type="button" className="paw-danger" disabled={deleting || controller.working} onClick={() => void confirmDelete(row.id)}>{deleting ? '正在删除…' : '确认删除'}</button>
+                    <button type="button" disabled={deleting} onClick={() => setPendingDeleteId(null)}>取消</button>
+                  </div>
+                </div>
+              ) : (
+                <button type="button" className="paw-history-delete" aria-label="删除对话" title="删除对话" disabled={controller.working || preparing || deleting} onClick={event => { event.stopPropagation(); setPendingDeleteId(row.id); }}><Trash2 size={14} /><span className="paw-sr-only">删除对话</span></button>
+              ))}
             </div>;
           })}</div> : !controller.conversationsError && !controller.accessRevoked && <p className="paw-subtle">{controller.loading || controller.loadingConversations ? '正在读取…' : controller.conversationResultQuery ? '可读历史中没有找到匹配文字。' : '你的对话会保存在这里。'}</p>}
           {controller.nextConversationsCursor && !controller.conversationsCursorExpired && <button type="button" disabled={controller.loadingMoreConversations || controller.loadingConversations} onClick={() => void controller.loadMoreConversations()}><span>{controller.loadingMoreConversations ? '正在读取更多对话…' : '加载更多对话'}</span></button>}

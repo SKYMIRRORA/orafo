@@ -15,6 +15,6 @@ export function usePersonalAgentRuntime(namespace: string | null, beforeCreate?:
   return { ...snapshot, initialize: client.initialize, openConversation: client.openConversation, newConversation: client.newConversation, send: client.send,
     refresh: client.refresh, controlRun: client.controlRun, reviewProposal: client.reviewProposal, loadEvents: client.loadEvents,
     searchConversations: client.searchConversations, refreshConversations: client.refreshConversations, loadMoreConversations: client.loadMoreConversations, loadOlderTurns: client.loadOlderTurns,
-    reportReadThrough: client.reportReadThrough, setPolling: client.setPolling };
+    reportReadThrough: client.reportReadThrough, deleteConversation: client.deleteConversation, forkConversation: client.forkConversation, setPolling: client.setPolling };
 }
 export type PersonalAgentRuntimeController = ReturnType<typeof usePersonalAgentRuntime>;
