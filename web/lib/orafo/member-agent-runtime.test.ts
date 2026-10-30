@@ -131,4 +131,24 @@ describe('member-bound durable conversations', () => {
     expect(personal.getSnapshot().currentConversationId).toBeNull();
     director.dispose(); personal.dispose();
   });
+
+  it('never issues personal-private delete, fork, or /personal-agent mutating HTTP', async () => {
+    const backend = setup(), client = member(backend);
+    await client.initialize();
+    await client.send({ text: '只讨论成员范围。', useMemories: true });
+    const writesBefore = backend.request.mock.calls.filter(([method]) => method !== 'GET').length;
+    await expect(client.deleteConversation(C)).rejects.toThrow(/成员对话/);
+    await expect(client.forkConversation(T)).rejects.toThrow(/成员对话/);
+    const mutating = backend.request.mock.calls.filter(([method, path]) => {
+      if (method === 'GET') return false;
+      const p = String(path);
+      return method === 'DELETE' || p.endsWith('/forks') || p.includes('/personal-agent/');
+    });
+    expect(mutating).toHaveLength(0);
+    expect(backend.request.mock.calls.filter(([method]) => method !== 'GET').length).toBe(writesBefore);
+    // Member send may POST conversation/messages, but never personal profile/memory CRUD.
+    expect(backend.request.mock.calls.some(([, path]) => String(path).includes('/personal-agent/'))).toBe(false);
+    client.dispose();
+  });
+
 });

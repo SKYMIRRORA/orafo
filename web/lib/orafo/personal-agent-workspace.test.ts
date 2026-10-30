@@ -5,7 +5,7 @@ import { PersonalAgentRuntimeClient, type PersonalRuntimeSnapshot } from '@/lib/
 import type { PersonalAgentRuntimeController } from '@/lib/orafo/use-personal-agent-runtime';
 import { PersonalAgentWorkspace } from '@/components/assistant/personal-agent-workspace';
 
-function page(patch: Partial<PersonalRuntimeSnapshot>, member = false) {
+function page(patch: Partial<PersonalRuntimeSnapshot>, member = false, extras: Record<string, unknown> = {}) {
   const client = new PersonalAgentRuntimeClient('history-render', { request: async () => ({}) as never }, { storage: null });
   const controller: PersonalAgentRuntimeController = {
     ...client.getSnapshot(), loading: false, ...patch,
@@ -16,7 +16,7 @@ function page(patch: Partial<PersonalRuntimeSnapshot>, member = false) {
     reportReadThrough: client.reportReadThrough,
     deleteConversation: client.deleteConversation, forkConversation: client.forkConversation,
   };
-  return renderToStaticMarkup(createElement(PersonalAgentWorkspace, { controller, projects: [], ...(member ? { name: '苏言', member: { personaId: 'episode_writer', title: '分集编剧' } } : {}) }));
+  return renderToStaticMarkup(createElement(PersonalAgentWorkspace, { controller, projects: [], ...(member ? { name: '苏言', member: { personaId: 'episode_writer', title: '分集编剧' } } : {}), ...extras }));
 }
 
 describe('personal history controls', () => {
@@ -106,3 +106,10 @@ describe('personal history controls', () => {
     expect(html).not.toContain('从此处另开对话');
   });
 });
+
+  it('ignores miswired personal settings under member preview', () => {
+    const html = page({}, true, { onSettings: () => undefined });
+    expect(html).not.toContain('个人资料与记忆');
+    expect(html).not.toContain('使用个人记忆');
+  });
+

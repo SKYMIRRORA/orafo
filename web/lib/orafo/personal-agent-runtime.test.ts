@@ -1063,6 +1063,8 @@ describe('personal conversation delete and fork (R16)', () => {
     await expect(agent.deleteConversation(C)).rejects.toThrow(/成员对话/);
     await expect(agent.forkConversation(T)).rejects.toThrow(/成员对话/);
     expect(backend.request.mock.calls.filter(([method]) => method !== 'GET')).toHaveLength(writesBefore);
+    expect(backend.request.mock.calls.some(([, path]) => String(path).includes('/personal-agent/'))).toBe(false);
+    expect(backend.request.mock.calls.some(([method, path]) => method === 'DELETE' || String(path).endsWith('/forks'))).toBe(false);
     agent.dispose();
   });
 
