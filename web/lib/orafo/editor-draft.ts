@@ -109,6 +109,28 @@ export class LocalEditorDraftStore<T> {
   isStorageEvent = (key: string | null) => key === null || key.startsWith(this.prefix);
 }
 
+
+/** True when a saved draft carries user-authored body text callers can resume. Empty placeholders stay quiet. */
+export function editorDraftHasBody(value: unknown): boolean {
+  if (value == null) return false;
+  if (typeof value === 'string') return value.trim().length > 0;
+  if (typeof value !== 'object' || Array.isArray(value)) return true;
+  const row = value as Record<string, unknown>;
+  for (const key of ['instruction', 'text', 'body', 'document', 'prompt', 'content'] as const) {
+    if (!(key in row)) continue;
+    const field = row[key];
+    if (typeof field === 'string') return field.trim().length > 0;
+    if (field == null) return false;
+  }
+  if ('goal' in row && typeof row.goal === 'string') {
+    if (row.goal.trim()) return true;
+    const steps = row.steps;
+    if (!Array.isArray(steps)) return false;
+    return steps.some(step => !!step && typeof step === 'object' && typeof (step as { goal?: unknown }).goal === 'string' && !!(step as { goal: string }).goal.trim());
+  }
+  return true;
+}
+
 export function draftObject(value: unknown): value is Record<string, unknown> { return !!value && typeof value === 'object' && !Array.isArray(value); }
 export function draftString(value: unknown, max = 200_000): value is string { return typeof value === 'string' && value.length <= max; }
 export function draftFingerprint(text: string) { let hash = 2166136261; for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619); return `${text.length}:${hash >>> 0}`; }

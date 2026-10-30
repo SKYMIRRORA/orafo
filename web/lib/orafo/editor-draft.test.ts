@@ -1,6 +1,5 @@
+import { LocalEditorDraftStore, draftObject, editorDraftHasBody } from './editor-draft';
 import { describe, expect, it } from 'vitest';
-import { draftObject, LocalEditorDraftStore } from './editor-draft';
-
 type Value = { text: string; selected: string };
 const parse = (value: unknown): Value | null => draftObject(value) && typeof value.text === 'string' && typeof value.selected === 'string' ? { text: value.text, selected: value.selected } : null;
 const scope = ['workspace', 'user', 'project', 'branch', 'editor'];
@@ -150,3 +149,21 @@ describe('device editor drafts', () => {
     expect(storage.rows.get(key)).toBe(original); expect(storage.rows.size).toBe(1);
   });
 });
+
+describe('editorDraftHasBody', () => {
+  it('stays quiet for empty instruction or goal drafts, and reports contentful bodies', () => {
+    expect(editorDraftHasBody(null)).toBe(false);
+    expect(editorDraftHasBody('')).toBe(false);
+    expect(editorDraftHasBody('  ')).toBe(false);
+    expect(editorDraftHasBody('还没发送')).toBe(true);
+    expect(editorDraftHasBody({ taskType: 'episode.revise', instruction: '' })).toBe(false);
+    expect(editorDraftHasBody({ taskType: 'episode.revise', instruction: '  ' })).toBe(false);
+    expect(editorDraftHasBody({ taskType: 'episode.revise', instruction: '修订开头' })).toBe(true);
+    expect(editorDraftHasBody({ version: 1, goal: '', steps: [{ localId: 'step-1', goal: '' }] })).toBe(false);
+    expect(editorDraftHasBody({ version: 1, goal: '整体目标', steps: [] })).toBe(true);
+    expect(editorDraftHasBody({ version: 1, goal: '', steps: [{ localId: 'step-1', goal: '单步要求' }] })).toBe(true);
+    expect(editorDraftHasBody({ title: '未命名', prompt: '' })).toBe(false);
+    expect(editorDraftHasBody({ title: '未命名', prompt: '雨夜' })).toBe(true);
+  });
+});
+

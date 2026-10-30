@@ -29,7 +29,7 @@ export function DramaTaskPlanPanel(props:Props){
  useEffect(()=>{if(previousEdit.current===editKey)return;previousEdit.current=editKey;epoch.current++;setValidated(null);setSelected('');if(selected)callbacks.current.onSelection(null);setBusy(false);},[editKey]);
  const disabled=props.disabled||busy;
  function change(next:DramaTaskPlanDraft){
-  epoch.current++;local.client.setValue({...next,lastValidated:value.lastValidated});setValidated(null);setSelected('');setError('');props.onSelection(null);
+  epoch.current++;local.client.setValue({...next,lastValidated:undefined});setValidated(null);setSelected('');setError('');props.onSelection(null);
  }
  function changeStep(id:string,patch:Partial<DramaTaskPlanStep>){change({...value,steps:value.steps.map(step=>step.localId===id?{...step,...patch}:step)});}
  async function validate(){

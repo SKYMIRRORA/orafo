@@ -18,6 +18,28 @@ export type LibraryUpload = {
   result?: { asset: LibraryAssetRow; take: TakeRow }; errorCode?: string; errorMessage?: string;
 };
 export type LibraryUploadListing = { items: LibraryUpload[]; quota: { limits: Record<string, number>; usedBytes: number; reservedBytes: number; limitBytes: number } };
+
+export function formatLibraryBytes(value?: number) {
+  if (value === undefined || !Number.isFinite(value) || value < 0) return "大小未记录";
+  if (value < 1024) return `${Math.round(value)} B`;
+  if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`;
+  if (value < 1024 * 1024 * 1024) return `${(value / 1024 / 1024).toFixed(1)} MB`;
+  return `${(value / 1024 / 1024 / 1024).toFixed(1)} GB`;
+}
+
+const quotaMediaNames: Record<string, string> = { image: "图片", audio: "音频", video: "视频", text: "文字" };
+
+/** Surfaces the upload listing quota the API already returns. */
+export function formatLibraryUploadQuota(quota: LibraryUploadListing["quota"] | null | undefined) {
+  if (!quota) return null;
+  const kinds = (["image", "audio", "video", "text"] as const)
+    .filter(kind => Number.isFinite(quota.limits?.[kind]))
+    .map(kind => `${quotaMediaNames[kind]} ${formatLibraryBytes(quota.limits[kind])}`);
+  if (!kinds.length && !Number.isFinite(quota.usedBytes) && !Number.isFinite(quota.limitBytes)) return null;
+  const limits = kinds.length ? `单文件上限：${kinds.join(" / ")}` : "单文件上限未记录";
+  return `${limits}。已用 ${formatLibraryBytes(quota.usedBytes)}，空间上限 ${formatLibraryBytes(quota.limitBytes)}。`;
+}
+
 export type LibraryUploadProgress = { phase: "hashing" | "uploading" | "checking"; bytes: number; total: number; session?: LibraryUpload };
 export type LibraryUsage = {
   items: { key: string; kind: string; category: string; status: string; project: { id: string; name: string }; entity?: { id: string; title: string }; take?: { id: string; selected: boolean }; clip?: { trackName: string; startTick: number; durationTick: number; timebase: number } }[];

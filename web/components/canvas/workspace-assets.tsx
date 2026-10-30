@@ -10,7 +10,7 @@ import type { Candidate } from "@/lib/orafo/mapping";
 import { filterWorkspaceAssets, snapshotWorkspaceMedia, workspaceAssetReferences, workspaceAssetWarnings, type WorkspaceAsset, type WorkspaceAssetReference } from "@/lib/orafo/workspace-assets";
 import type { MediaComposeRequest } from "@/lib/orafo/model-catalog";
 import { MediaStudio } from "@/components/canvas/media-studio";
-import { cancelLibraryUpload, finishLibraryUpload, libraryAssetSourceProject, libraryError, listLibraryUploads, loadLibrarySnapshot, loadLibraryUsage, readLibraryText, setLibraryPurpose, uploadLibraryFile, type LibraryMedia, type LibraryPurpose, type LibrarySnapshot, type LibraryUpload, type LibraryUploadProgress, type LibraryUsage } from "@/lib/orafo/media-library";
+import { cancelLibraryUpload, finishLibraryUpload, formatLibraryUploadQuota, libraryAssetSourceProject, libraryError, listLibraryUploads, loadLibrarySnapshot, loadLibraryUsage, readLibraryText, setLibraryPurpose, uploadLibraryFile, type LibraryMedia, type LibraryPurpose, type LibrarySnapshot, type LibraryUpload, type LibraryUploadListing, type LibraryUploadProgress, type LibraryUsage } from "@/lib/orafo/media-library";
 import "./workspace-assets.css";
 
 type AssetKind = WorkspaceAsset["kind"];
@@ -220,6 +220,7 @@ export function WorkspaceAssets({variant="page",railCollapsed,onToggleRail,proje
   const [mediaErrors,setMediaErrors] = useState<Record<string,boolean>>({});
   const [texts,setTexts] = useState<Record<string,{text:string;truncated:boolean;error?:boolean}>>({});
   const [uploads,setUploads] = useState<LibraryUpload[]>([]);
+  const [uploadQuota,setUploadQuota] = useState<LibraryUploadListing["quota"]|null>(null);
   const [progress,setProgress] = useState<LibraryUploadProgress|null>(null);
   const [uploadName,setUploadName] = useState("");
   const [uploadBusy,setUploadBusy] = useState(false);
@@ -264,7 +265,7 @@ export function WorkspaceAssets({variant="page",railCollapsed,onToggleRail,proje
       setSnapshot(next);setUsage(null);setMediaErrors({});
       try {
         const listing=await listLibraryUploads(scopeId,next.project.branchId);
-        if(alive.current&&scope.current===scopeId&&seq===refreshSequence.current)setUploads(listing.items??[]);
+        if(alive.current&&scope.current===scopeId&&seq===refreshSequence.current){setUploads(listing.items??[]);setUploadQuota(listing.quota??null);}
       } catch { if(alive.current&&scope.current===scopeId)setError("素材已载入，上传任务暂时取不到。可以刷新重试。"); }
     } catch { if(alive.current&&scope.current===scopeId)setError("全部原件暂时取不到，当前只显示已载入的节点素材。可以刷新重试。"); }
     finally {if(alive.current&&scope.current===scopeId&&seq===refreshSequence.current)setLoading(false);}
@@ -331,10 +332,13 @@ export function WorkspaceAssets({variant="page",railCollapsed,onToggleRail,proje
   else if(media!=="all"){emptyTitle=`还没有${mediaNames[media]}素材`;}
   else if(kind!=="all"){emptyTitle=`还没有${kindNames[kind]}素材`;}
 
+  const quotaNote=formatLibraryUploadQuota(uploadQuota);
+
   return <section className={variant === "rail" ? `workspace-assets is-rail${railPreview ? " is-previewing" : ""}` : "workspace-assets"} aria-label="项目素材">
     <input ref={input} type="file" className="sr-only" aria-label="上传项目素材文件" accept="image/png,image/jpeg,image/gif,audio/*,video/*,text/plain,.txt,.md,.wav,.mp3,.m4a,.mp4,.mov,.webm,.ogg,.flac" multiple onChange={event=>{const files=Array.from(event.target.files??[]);event.target.value="";void upload(files);}} />
     {variant !== "rail" && <div className="workspace-assets-heading"><div><h1>项目素材</h1><p>原件、候选与使用记录，来自同一个项目</p></div><div className="workspace-assets-heading-actions"><FunctionHelp topic="project-assets" compact /><span className="workspace-assets-total">{assets.length} 项素材</span><button type="button" aria-label="刷新项目素材" disabled={loading||uploadBusy} onClick={()=>{void refresh(true);}}>{loading?<LoaderCircle size={14} className="animate-spin"/>:<RefreshCw size={14}/>}</button><button type="button" className="workspace-assets-upload" disabled={loading||uploadBusy} onClick={()=>chooseFile()}><Upload size={13}/>上传素材</button></div></div>}
     {error&&<p className="workspace-library-error" role="alert">{error}</p>}{notice&&<p className="workspace-library-notice" role="status">{notice}</p>}
+    {quotaNote&&<p className="workspace-library-notice" role="status">{quotaNote}</p>}
     {variant === "rail" && <AssetRail assets={statusFiltered} selectedId={selectedId} locatedId={locatedId} openId={previewId} cancelledRunIds={cancelledRunIds} mediaErrors={mediaErrors} loading={loading} query={query} adoption={adoption} collapsed={railCollapsed} uploadBusy={uploadBusy} onQuery={setQuery} onAdoption={setAdoption} onOpen={openPreview} onFocus={cardId => { openPreview(null); onFocus(cardId); }} onTalk={onOpenScript} onMeasure={measure} onBroken={id => setMediaErrors(old => ({ ...old, [id]: true }))} onUpload={() => chooseFile()} onRefresh={() => { void refresh(true); }} onToggle={onToggleRail} />}
     {railPreview && preview && <RailPreview asset={preview} text={texts[preview.id]} mediaError={mediaErrors[preview.id]} references={references} size={previewSize} versions={versions} versionIndex={versionIndex} warnings={warnings} purposeValue={purposeValue} purposeBusy={purposeBusy} usage={usage} usageBusy={usageBusy} usageError={usageError} candidate={previewCandidate} ratio={ratio} onRatio={onRatio} onCompose={onCompose} canDictate={canDictate} onClose={() => openPreview(null)} onVersion={openPreview} onFocus={() => focus(preview)} onEdit={preview.kind === "script" || preview.kind === "poster" && onOpenPoster ? () => openEditor(preview) : undefined} onAdopt={previewCandidate && onAdopt ? () => onAdopt(previewCandidate) : undefined} onPurpose={value => { void changePurpose(value); }} onUsage={() => { void showUsage(); }} onCopy={() => { void copyReference(); }} onPlay={play} onMeasure={image => measure(preview.id, image)} onBroken={() => setMediaErrors(old => ({ ...old, [preview.id]: true }))} />}
     {(uploadBusy||activeUploads.length>0)&&<section className="workspace-library-uploads" aria-label="上传任务"><header><strong>原件上传</strong><span>已确认的分片可在刷新后继续</span></header>{uploadBusy&&progress&&<div className="workspace-upload-current"><strong>{uploadName}</strong><span>{progress.phase==="hashing"?"核对本地原件":progress.phase==="checking"?"服务端校验":"传输原件"} · {Math.floor(progress.bytes/Math.max(1,progress.total)*100)}%</span><progress value={progress.bytes} max={Math.max(1,progress.total)}/><button type="button" onClick={()=>controller.current?.abort()}>暂停传输</button></div>}{activeUploads.map(task=><div className="workspace-upload-row" key={task.id}><div><strong>{task.name}</strong><small>{uploadStateNames[task.state]} · 已确认 {Math.floor(task.receivedBytes/task.size*100)}%</small></div><button type="button" disabled={uploadBusy} onClick={()=>task.state==="checking"?void finishUpload(task):chooseFile(task)}>{task.state==="checking"?"继续校验":"继续上传"}</button><button type="button" disabled={uploadBusy} onClick={()=>{void cancelUpload(task);}}>取消</button></div>)}</section>}
