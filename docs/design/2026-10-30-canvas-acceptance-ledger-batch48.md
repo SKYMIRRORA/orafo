@@ -10,8 +10,8 @@ Hard avoid: poster/workbench export ownership (mod-5 owns export paths; this bat
 
 | SHA | Role |
 | --- | --- |
-| `BATCH48_TIP` | Batch48 ledger tip (filled after commit) |
-| `BATCH48_ANNOTATE` | Batch48 annotate (tip SHA + Page 6m) |
+| `cf4dcbfb2` | Batch48 ledger tip (filled after commit) |
+| `PENDING_ANNOTATE` | Batch48 annotate (tip SHA + Page 6m) |
 | `c7f78407c` / `10640ffe8` | Batch47 ledger + SHA fill annotate (HEAD) |
 | `06c7a769e` / `508751647` | Batch46 ledger + SHA fill annotate |
 
@@ -62,7 +62,7 @@ Recorded for orafo admin. **o6 Batch48 notes only - does not create mig files.**
 | **rag-1 parked** | `rag1/track-a-retrieve` | parked tip `c345ebd5f` - **SAME** | **No** |
 | **rag-2 parked** | `rag2/track-b-ui` | tip `e86b97895` / body `016ff635f` - **SAME** | **No** |
 
-Carried (still OUT unless noted): Batch47 personal-N `58ab476d2`/`4689858cc` · personal-M `70de144c7`/`2506e5599` · personal-L `5b9a51238`/`dfa15c925` · personal-K `3c9ad83e7` · o9 B45 `d0f4d03af` (under B46) · o8 batch43 `8726cf929` and earlier (under batch45/44) · 33 Overall PASS `957c379df` / 30q `172bb5ac1` / **W06 PASS `2ac02677e`** (supersedes PARTIAL `b15ca0944`) / 30s `1cc3e65d2` / 30t `d8ff2f9c2`/`4e4d79a07` / 30u `d1e2df12e` / superseded `9339f5e1d` · listDenied code `f4a95cdd6` · mod-5 inventory park `4c32f5861` · mem-2 B15 park `3795560f5` · personal J `6814b6a57`/`022b891de` · personal I `96217c360`/`24d6038d8` · personal H `fede8413c`/`105950252` · personal G `0e6512522`/`147ec20cf` (160 no-push) · personal F `253997fd6` (159 no-push) · design-std Site-5 `d0abbaa4c` · feat-a P0 `5b28f5131` · C02-C03 `0b6ac433b` · feat-c `ed3584325` · mod-1 AdminTask · SoftImage · o3 `c69361094` · **o9 wiring IN HEAD** `3010dc281` · Batch47 tip **IN HEAD** `c7f78407c`.
+Carried (still OUT unless noted): Batch46 personal-N `58ab476d2`/`4689858cc` · personal-M `70de144c7`/`2506e5599` · personal-L `5b9a51238`/`dfa15c925` · personal-K `3c9ad83e7` · o9 B45 `d0f4d03af` (under B46) · o8 batch43 `8726cf929` and earlier (under batch45/44) · 33 Overall PASS `957c379df` / 30q `172bb5ac1` / **W06 PASS `2ac02677e`** (supersedes PARTIAL `b15ca0944`) / 30s `1cc3e65d2` / 30t `d8ff2f9c2`/`4e4d79a07` / 30u `d1e2df12e` / superseded `9339f5e1d` · listDenied code `f4a95cdd6` · mod-5 inventory park `4c32f5861` · mem-2 B15 park `3795560f5` · personal J `6814b6a57`/`022b891de` · personal I `96217c360`/`24d6038d8` · personal H `fede8413c`/`105950252` · personal G `0e6512522`/`147ec20cf` (160 no-push) · personal F `253997fd6` (159 no-push) · design-std Site-5 `d0abbaa4c` · feat-a P0 `5b28f5131` · C02-C03 `0b6ac433b` · feat-c `ed3584325` · mod-1 AdminTask · SoftImage · o3 `c69361094` · **o9 wiring IN HEAD** `3010dc281` · Batch47 tip **IN HEAD** `c7f78407c`.
 
 ## Sources (docs / code - read-only)
 
@@ -124,7 +124,7 @@ Carried (still OUT unless noted): Batch47 personal-N `58ab476d2`/`4689858cc` · 
 | **33 W06-return-keep** | tip **`2ac02677e` PASS** (**Batch48**; supersedes PARTIAL `b15ca0944`) |
 | **33 E19** | tip `1cc3e65d2` **PASS** carried |
 | **33 listDenied** | tip `d8ff2f9c2` / HEAD `4e4d79a07` **PASS** carried (code tip still `f4a95cdd6`) |
-| **33 W05** | tip `d1e2df12e` **PASS** carried |
+| **33 W05** | tip `d1e2df12e` **PASS** carried (from Batch46) |
 | **33 inventory OPEN sweep** | **进行中** (status note; no tip) |
 | personal | K/L/M/N carried (`58ab476d2`/`4689858cc` unconditional hard sync honest state); **Batch O 进行中** (note only); **159/160 no-push** |
 | o8 | **advanced** to batch45 `dc34bc79d` + batch44 `5bc80c19e` + batch43 `8726cf929` (batch46 reassigned) |
@@ -139,16 +139,16 @@ Carried (still OUT unless noted): Batch47 personal-N `58ab476d2`/`4689858cc` · 
 
 ## Acceptance track
 
-Batch48 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF / order **6m** + o8 batch45/44 tip advance + o9 Batch46 tip advance + **W06-return-keep PASS** fix + carried personal-N / listDenied PASS / W05 PASS / E19 PASS / Batch O / o8 batch46 / o9 Batch47 / inventory OPEN sweep status notes). No product code. No mig edits. Vitest **skipped**. **Not Batch47 amend** - new `batch48.md`.
+Batch48 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF / order **6l** + o8 batch43/42 tip advance + o9 Batch45 tip advance + carried personal-N / listDenied PASS / W05 PASS / W06 PARTIAL / Batch O / o8 batch44 / o9 Batch46 status notes). No product code. No mig edits. Vitest **skipped**. **Not Batch47 amend** - new `batch48.md`.
 
 ### Status for admin
 
-**CLEAR-验收待命** for o6 Batch48 deliverable (docs ledger + Page 6m). Parallel merges **WAITING** / push not authorized. **33 Overall PASS** on tip `957c379df` carried; tip `172bb5ac1` carried; tip **`2ac02677e` W06-return-keep PASS** (supersedes `b15ca0944`) recorded honestly without inventing HEAD GREEN; tip **`1cc3e65d2` E19 PASS** carried; tip **`d8ff2f9c2` listDenied PASS** (code still `f4a95cdd6`); tip **`d1e2df12e` W05 PASS** carried; inventory OPEN sweep 进行中; tips still **OUT** of HEAD (merge WAITING, not HEAD GREEN). **Parked** mem-2 B15 + mod-5 inventory + o11 brand + feat-b honesty - noted; **no fake CLEAR**. No fake HEAD GREEN for OUT tips. Sibling GREEN (not HEAD): personal-agent Batch N unconditional hard sync (honest pending; not full-chain CLEAR); o8 batch45 + o9 Batch46 docs; o3 `--ds-*` shells; E19 PASS + listDenied PASS + W05 PASS + **W06-return-keep PASS** on 33 sibling.
+**CLEAR-验收待命** for o6 Batch48 deliverable (docs ledger + Page 6m). Parallel merges **WAITING** / push not authorized. **33 Overall PASS** on tip `957c379df` carried; tip `172bb5ac1` carried; tip **`2ac02677e` W06-return-keep PASS** (supersedes `b15ca0944`) recorded honestly without inventing HEAD GREEN; tip **`1cc3e65d2` E19 PASS** carried; tip **`d8ff2f9c2` listDenied PASS** (code still `f4a95cdd6`); tip **`d1e2df12e` W05 PASS** carried; tips still **OUT** of HEAD (merge WAITING, not HEAD GREEN). **Parked** mem-2 B15 + mod-5 inventory + o11 brand + feat-b honesty - noted; **no fake CLEAR**. No fake HEAD GREEN for OUT tips. Sibling GREEN (not HEAD): personal-agent Batch N unconditional hard sync (honest pending; not full-chain CLEAR); o8 batch45 + o9 Batch46 docs; o3 `--ds-*` shells; E19 PASS + listDenied PASS + W05 PASS + **W06-return-keep PASS** on 33 sibling.
 
 ### Suggested next (admin)
 
 1. Order when authorized: **design-std → rag-1 → rag-2 → AdminTask 158 → brand shell**. Personal **159** + **160** both **no-push** until sequencing authorized.
-2. **33**: Overall **PASS** on `957c379df` carried; tip `172bb5ac1` leftovers; tip **`2ac02677e` W06-return-keep PASS** (do **not** keep writing PARTIAL; supersedes `b15ca0944`); tip `1cc3e65d2` **E19 PASS** carried; tip `d8ff2f9c2` **listDenied PASS** (code `f4a95cdd6`); tip `d1e2df12e` **W05 PASS** carried; inventory OPEN sweep 进行中. Do not invent HEAD GREEN. Do not re-label Overall PASS as PARTIAL via superseded `9339f5e1d`.
+2. **33**: Overall **PASS** on `957c379df` carried; tip `172bb5ac1` leftovers; tip **`2ac02677e` W06-return-keep PASS** (do **not** keep writing PARTIAL; supersedes `b15ca0944`); tip `1cc3e65d2` **E19 PASS** carried; tip `d8ff2f9c2` **listDenied PASS** (code `f4a95cdd6`); tip `d1e2df12e` **W05 PASS** carried. Do not invent HEAD GREEN. Do not re-label Overall PASS as PARTIAL via superseded `9339f5e1d`. inventory OPEN sweep 进行中. Do not invent HEAD GREEN.
 3. Do not ask o6 to fake HEAD GREEN for OUT tips; do not edit other tracks' mig files; do not invent CLEAR for **parked** mem-2 B15 / mod-5 inventory / o11 brand / feat-b honesty.
 4. **mem-2**: B15 parked; E2E still WAITING only - do not invent E2E CLEAR.
 5. **o9**: disk tip advanced to B46 `d96760c0f` (keep B45 `d0f4d03af`; Batch47 进行中); still docs-only sibling.
@@ -167,8 +167,8 @@ Batch48 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 
 ## Commit tip
 
-- Ledger tip: BATCH48_TIP - docs(canvas): Batch48 acceptance ledger - W06 PASS 2ac02677e (supersedes b15ca0944) + o8 b45 dc34bc79d / b44 5bc80c19e + o9 B46 d96760c0f + W05/E19/listDenied/personal-N carried + parked
-- Annotate: BATCH48_ANNOTATE fills tip SHA after Page order 6m
+- Ledger tip: cf4dcbfb2 - docs(canvas): Batch48 acceptance ledger - W06 PASS 2ac02677e (supersedes b15ca0944) + o8 b45 dc34bc79d / b44 5bc80c19e + o9 B46 d96760c0f + W05/E19/listDenied/personal-N carried + parked
+- Annotate: PENDING_ANNOTATE fills tip SHA after Page order 6m
 - Base HEAD: `10640ffe8` · Prior ledger `c7f78407c` · Batch47 annotate `10640ffe8`
 - Page: https://cursor.com/canvas/store-3aa09140-d4d4-4d26-8584-a2aa0dfe78ad/c57ce0ae-0e03-404e-9a4d-6d075cad1bfe order **6m** - 33 Overall PASS carried + **W06-return-keep PASS** + W05 PASS + E19 PASS + listDenied PASS + o8 batch45/44 + o9 Batch46
 - Status: CLEAR-验收待命 (parallels WAITING; W06-return-keep PASS sibling; W05 PASS sibling; listDenied PASS sibling; personal-N honest pending; no fake GREEN)
@@ -177,6 +177,6 @@ Batch48 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 
 ## Local commits
 
-- tip BATCH48_TIP ledger
-- annotate BATCH48_ANNOTATE after Page 6m
+- tip cf4dcbfb2 ledger
+- annotate PENDING_ANNOTATE after Page 6m
 - Local only - do not push.
