@@ -43,6 +43,11 @@ func TestPersonalConversationDeletionGate(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &payload); err != nil || !payload.Deletion.Deleted || payload.Deletion.DeletionEpoch != 1 {
 		t.Fatalf("receipt %+v %v", payload, err)
 	}
+	var markerState string
+	err = a.Repo.Pool.QueryRow(ctx, `SELECT processing_state FROM personal_conversation_deletion_markers WHERE workspace_id=$1 AND actor_id=$2 AND conversation_id=$3 AND deletion_epoch=$4`, scope.WorkspaceID, scope.ActorID, c.ID, payload.Deletion.DeletionEpoch).Scan(&markerState)
+	if err != nil || markerState != "pending" {
+		t.Fatalf("deletion marker pending write: state=%q err=%v", markerState, err)
+	}
 	if _, err := a.Repo.PersonalConversation(ctx, scope, c.ID); !errors.Is(err, pgx.ErrNoRows) {
 		t.Fatalf("deleted still listed: %v", err)
 	}

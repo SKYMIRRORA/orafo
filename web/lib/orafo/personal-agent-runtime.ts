@@ -149,6 +149,20 @@ function historyOrderSeq(value: unknown): number | null {
   if (typeof value !== 'string' || !/^[1-9][0-9]*$/.test(value) || !Number.isSafeInteger(Number(value))) return null;
   return Number(value);
 }
+
+/** Normalize relativeOffset for PUT; non-finite values become 0. Not a hard-scroll instruction. */
+export function normalizeReadRelativeOffset(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
+  return value;
+}
+
+/** Find the turn id whose historyOrder matches lastReadSeq (soft jump target). */
+export function turnIdForReadSeq(turns: { id: string; historyOrder?: string }[], lastReadSeq: number): string | null {
+  if (!Number.isSafeInteger(lastReadSeq) || lastReadSeq < 1) return null;
+  const want = String(lastReadSeq);
+  const match = turns.find(row => row.historyOrder === want);
+  return match?.id ?? null;
+}
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
@@ -325,6 +339,8 @@ export class PersonalAgentRuntimeClient {
   private readonly pendingControls = new Map<string, PendingControl>();
 
   private readReport: { conversationId: string; lastReadSeq: number; revision: number; deviceId: string } | null = null;
+  /** In-session soft refuse after DELETE; not the async DeletionMarker worker. */
+  private knownDeletions = new Map<string, PersonalConversationDeletion>();
   private readSyncVersion = 0;
   constructor(namespace: string, private readonly http: Pick<Http, 'request'> = api, private readonly options: RuntimeOptions = {}) {
     if (options.personaId !== undefined && !/^[a-z][a-z0-9_]{0,79}$/.test(options.personaId)) throw new PersonalRuntimeError('成员身份无效。');
@@ -538,10 +554,14 @@ export class PersonalAgentRuntimeClient {
   }
 
   /** Advances this device tip through the latest loaded turn when the reader is at the bottom. Tip UI is separate; this is not hard scroll sync. */
-  reportReadThrough = async (anchorTurnId?: string) => {
+  reportReadThrough = async (anchorTurnId?: string, relativeOffset: number = 0) => {
     if (this.disposed || this.accessDenied || this.mutation) return;
     const conversationId = this.snapshot.currentConversationId, detail = this.snapshot.detail;
     if (!conversationId || !detail || detail.conversation.id !== conversationId) return;
+    if (this.knownDeletions.has(conversationId)) {
+      this.publish({ readStateError: '这段对话已删除，阅读位置不再上报。' });
+      return;
+    }
     const deviceId = this.readDeviceId();
     if (!deviceId) return;
     const turns = detail.turns;
@@ -549,11 +569,12 @@ export class PersonalAgentRuntimeClient {
     if (!anchor) return;
     const lastReadSeq = historyOrderSeq(anchor.historyOrder);
     if (lastReadSeq == null) return;
+    const offset = normalizeReadRelativeOffset(relativeOffset);
     if (this.readReport?.conversationId === conversationId && this.readReport.lastReadSeq >= lastReadSeq && this.readReport.revision > 0) return;
     const epoch = this.epoch, view = this.view;
     const putOnce = async (expectedRevision: number) => {
       const body = object(await this.http.request('PUT', `${ROOT}/${conversationId}/read-state`, {
-        expectedRevision, deviceId, anchorItemId: anchor.id, lastReadSeq, relativeOffset: 0,
+        expectedRevision, deviceId, anchorItemId: anchor.id, lastReadSeq, relativeOffset: offset,
       }));
       return readStateRow(body.readState, conversationId);
     };
@@ -591,6 +612,7 @@ export class PersonalAgentRuntimeClient {
     if (this.accessDenied || this.disposed) return;
     if (this.mutation) throw new PersonalRuntimeError('请求正在准备或提交，请等待原操作完成后切换对话。');
     id(conversationId);
+    if (this.knownDeletions.has(conversationId)) throw new PersonalRuntimeError('这段对话已删除。');
     const epoch = this.epoch, view = ++this.view, readVersion = ++this.readVersion, loadingVersion = ++this.loadingVersion;
     this.olderVersion++; this.readOlderCursors.clear(); this.coveredTurnIds.clear();
     this.stopTimer();
@@ -755,7 +777,8 @@ export class PersonalAgentRuntimeClient {
     try {
       const body = object(await this.http.request('DELETE', `${ROOT}/${conversationId}`, { expectedRevision: head.revision }));
       this.current(epoch);
-      deletionRow(body.deletion, conversationId);
+      const tombstone = deletionRow(body.deletion, conversationId);
+      this.knownDeletions.set(conversationId, tombstone);
       for (const [messageId, pending] of [...this.pendingControls.entries()]) {
         if (pending.conversationId === conversationId) this.pendingControls.delete(messageId);
       }

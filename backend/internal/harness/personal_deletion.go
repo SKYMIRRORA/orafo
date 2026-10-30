@@ -65,6 +65,11 @@ func (r *Repository) DeletePersonalConversation(ctx context.Context, scope Scope
 	if err != nil {
 		return out, err
 	}
+	// Thin DeletionMarker write: pending only. No async cleanup / export revoke / outbox sweep claimed.
+	_, err = tx.Exec(ctx, `INSERT INTO personal_conversation_deletion_markers (workspace_id, actor_id, conversation_id, deletion_epoch, deleted_at, affected_refs, processing_state, backup_expiry_status) VALUES ($1,$2,$3,$4,$5,'[]'::jsonb,'pending','unset') ON CONFLICT DO NOTHING`, scope.WorkspaceID, scope.ActorID, id, out.DeletionEpoch, out.DeletedAt)
+	if err != nil {
+		return out, err
+	}
 	return out, tx.Commit(ctx)
 }
 

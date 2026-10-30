@@ -105,6 +105,32 @@ describe('personal history controls', () => {
     expect(html).not.toContain('删除对话');
     expect(html).not.toContain('从此处另开对话');
   });
+
+  it('offers soft jump to last-read tip without claiming hard-scroll sync', () => {
+    const turn = {
+      id: '22222222-2222-4222-8222-222222222222',
+      text: 'hello',
+      run: { id: '33333333-3333-4333-8333-333333333333', state: 'succeeded', planRevision: 1, scope: {}, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' },
+      createdAt: '2026-10-18T00:00:00Z',
+      historyOrder: '3',
+      proposals: [],
+    };
+    const html = page({
+      conversations: [{ id: '11111111-1111-4111-8111-111111111111', title: 't', revision: 1, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' }],
+      currentConversationId: '11111111-1111-4111-8111-111111111111',
+      detail: {
+        conversation: { id: '11111111-1111-4111-8111-111111111111', title: 't', revision: 1, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' },
+        turns: [turn as never],
+      },
+      readTip: { lastReadSeq: 3, deviceId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', updatedAt: '2026-10-18T00:00:00Z' },
+      readState: null,
+    });
+    expect(html).toContain('上次读到序号 3');
+    expect(html).toContain('提示非硬同步');
+    expect(html).toContain('跳到该序号');
+    expect(html).toContain('data-turn-id="22222222-2222-4222-8222-222222222222"');
+    expect(html).not.toContain('硬滚动同步已完成');
+  });
 });
 
   it('ignores miswired personal settings under member preview', () => {

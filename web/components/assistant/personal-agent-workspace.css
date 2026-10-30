@@ -87,3 +87,9 @@
 .paw-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .paw-fork{font-size:11px;color:#b6d2c0!important}
 @media(max-width:760px){.paw-history-capsule .paw-history-delete,.paw-delete-confirm-actions button{min-width:44px;min-height:44px!important}}
+
+.paw-read-tip{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 12px}
+.paw-read-tip .paw-subtle{margin:0}
+.paw-read-tip-jump{font-size:11px;min-height:28px;padding:3px 8px;border-radius:8px;border:1px solid var(--paw-line);background:#ffffff08;color:#bec4ba;cursor:pointer}
+.paw-read-tip-jump:hover{background:#ffffff12}
+.paw-read-tip-jump:disabled{opacity:.45;cursor:not-allowed}

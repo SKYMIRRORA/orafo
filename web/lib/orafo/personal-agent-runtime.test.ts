@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OrafoApiError, type Http } from './http';
 import { LocalConversationDraftStore } from './local-conversation-draft';
-import { computePersonalForkSourceDigest, personalImageQuote, PersonalAgentRuntimeClient, type PersonalConversation, type PersonalConversationDetail, type PersonalImageProposal, type PersonalRun, type PersonalTurn } from './personal-agent-runtime';
+import { computePersonalForkSourceDigest, normalizeReadRelativeOffset, personalImageQuote, PersonalAgentRuntimeClient, turnIdForReadSeq, type PersonalConversation, type PersonalConversationDetail, type PersonalImageProposal, type PersonalRun, type PersonalTurn } from './personal-agent-runtime';
 
 const C = '11111111-1111-4111-8111-111111111111';
 const T = '22222222-2222-4222-8222-222222222222';
@@ -1035,6 +1035,43 @@ describe('personal conversation read-state hooks', () => {
     await agent.initialize();
     await agent.reportReadThrough(T);
     expect(backend.request.mock.calls.some(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state'))).toBe(false);
+    agent.dispose();
+  });
+});
+
+
+describe('personal read-state soft jump helpers + relativeOffset (Batch F)', () => {
+  it('normalizes relativeOffset and maps lastReadSeq to turn id without hard-scroll', () => {
+    expect(normalizeReadRelativeOffset(12.5)).toBe(12.5);
+    expect(normalizeReadRelativeOffset(Number.NaN)).toBe(0);
+    expect(normalizeReadRelativeOffset(Number.POSITIVE_INFINITY)).toBe(0);
+    expect(normalizeReadRelativeOffset('x')).toBe(0);
+    const turns = [
+      { id: '11111111-1111-4111-8111-111111111111', historyOrder: '1' },
+      { id: '22222222-2222-4222-8222-222222222222', historyOrder: '3' },
+    ];
+    expect(turnIdForReadSeq(turns, 3)).toBe('22222222-2222-4222-8222-222222222222');
+    expect(turnIdForReadSeq(turns, 2)).toBeNull();
+    expect(turnIdForReadSeq(turns, 0)).toBeNull();
+  });
+
+  it('PUTs caller-supplied relativeOffset (still not hard scroll sync)', async () => {
+    const DEVICE = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '4' }] });
+    const agent = client(backend, { deviceId: DEVICE });
+    await agent.initialize();
+    await agent.reportReadThrough(T, 42.5);
+    const put = backend.request.mock.calls.find(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state'));
+    expect(put?.[2]).toEqual({ expectedRevision: 0, deviceId: DEVICE, anchorItemId: T, lastReadSeq: 4, relativeOffset: 42.5 });
+    agent.dispose();
+  });
+
+  it('soft-refuses open for an in-session deleted conversation', async () => {
+    const backend = server({ conversation: { ...head(), revision: 2 }, turns: [{ ...turn('succeeded'), historyOrder: '1' }] });
+    const agent = client(backend);
+    await agent.initialize();
+    await agent.deleteConversation(C);
+    await expect(agent.openConversation(C)).rejects.toThrow(/已删除/);
     agent.dispose();
   });
 });

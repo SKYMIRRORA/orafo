@@ -3,7 +3,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useDraftPosition } from '@/lib/orafo/use-draft-position';
 import { ConversationDraftStatus, type ConversationDraftStatusProps } from '@/components/canvas/conversation-draft-status';
 import { ArrowUp, Brain, Check, ChevronLeft, Expand, ExternalLink, FileCheck2, GitFork, History, LoaderCircle, MessageSquare, Pause, Play, Plus, RefreshCw, Square, Trash2, Workflow, X } from 'lucide-react';
-import { personalImageQuote, personalRunActive, personalRunLabels, personalTurnActive, personalTurnForkable, type PersonalImageProposal, type PersonalRun, type PersonalRuntimeScope, type PersonalTurn } from '@/lib/orafo/personal-agent-runtime';
+import { personalImageQuote, personalRunActive, personalRunLabels, personalTurnActive, personalTurnForkable, turnIdForReadSeq, type PersonalImageProposal, type PersonalRun, type PersonalRuntimeScope, type PersonalTurn } from '@/lib/orafo/personal-agent-runtime';
 import { inspectionEventLabel } from '@/lib/orafo/sandbox-inspection';
 import {
   assemblePersonalTrajectoryChildren,
@@ -196,7 +196,7 @@ function Turn({ turn, controller, projects, taskView, onOpenProject, member }: {
     attempts,
     events,
   });
-  return <article className={`paw-turn${taskView ? ' is-task' : ''}`} aria-label="智能体请求">
+  return <article data-turn-id={turn.id} className={`paw-turn${taskView ? ' is-task' : ''}`} aria-label="智能体请求">
     <div className="paw-turn-meta"><span>{projectTitle}{turn.run.personalAgent?.targetObjectId || turn.run.scope.objectIds?.length ? ' · 指定对象' : ''}</span><time dateTime={turn.createdAt}>{time(turn.createdAt)}</time></div>
     <div className="paw-user-message">{turn.text}</div>
     {!member && <WorkSheetNote text={turn.text} />}
@@ -392,7 +392,24 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
         <div data-draft-scroll="personal-thread" data-draft-scroll-basis={controller.detail?.turns.map(turn=>turn.id).join(",")} ref={scroll} className="paw-thread" role="tabpanel" id={`${panelId}-panel`} aria-labelledby={tab === 'chat' ? `${panelId}-chat` : `${panelId}-tasks`} aria-label={tab === 'chat' ? member ? '成员对话记录' : '个人对话记录' : '节点记录'} onScroll={event => { const element = event.currentTarget; followLatest.current = tab === 'tasks' ? element.scrollTop < 200 : element.scrollHeight - element.scrollTop - element.clientHeight < 200; }}>
           {!compact && !member && <h2 className="paw-conversation-title">{currentTitle}</h2>}
           {controller.readTip && (!controller.readState || controller.readTip.lastReadSeq > controller.readState.lastReadSeq) && (
-            <p className="paw-subtle" role="status">上次读到序号 {controller.readTip.lastReadSeq}{controller.readState && controller.readTip.deviceId !== controller.readState.deviceId ? '（其他设备）' : ''}</p>
+            <div className="paw-read-tip" role="status">
+              <p className="paw-subtle">上次读到序号 {controller.readTip.lastReadSeq}{controller.readState && controller.readTip.deviceId !== controller.readState.deviceId ? '（其他设备）' : ''} — 提示非硬同步</p>
+              <button
+                type="button"
+                className="paw-read-tip-jump"
+                disabled={controller.loading || !turns.length}
+                onClick={() => {
+                  const tipSeq = controller.readTip?.lastReadSeq;
+                  if (tipSeq == null) return;
+                  const turnId = turnIdForReadSeq(turns, tipSeq);
+                  const element = scroll.current;
+                  if (!turnId || !element) return;
+                  const target = element.querySelector(`[data-turn-id="${turnId}"]`) as HTMLElement | null;
+                  followLatest.current = false;
+                  if (target) target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                }}
+              >跳到该序号</button>
+            </div>
           )}
           {controller.readStateError && <p className="paw-subtle" role="status">{controller.readStateError}</p>}
           {controller.olderTurnsError && <div role="alert" className="paw-error"><p>{controller.olderTurnsError}</p><button type="button" disabled={controller.refreshing} onClick={() => void controller.refresh()}>重新读取历史范围</button></div>}
