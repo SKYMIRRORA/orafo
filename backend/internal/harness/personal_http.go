@@ -194,7 +194,16 @@ func (s *Service) personalRoutes(router chi.Router) {
 			writeError(w, e)
 			return
 		}
-		writeJSON(w, 200, map[string]any{"deletion": out})
+		writeJSON(w, 200, map[string]any{
+			"deletion": out,
+			"deletionMarker": map[string]any{
+				"processingState":  "pending",
+				"asyncCleanup":     "not_ready",
+				"exportRevoke":     "not_ready",
+				"outboxTombstone":  "not_ready",
+				"note":             "DeletionMarker pending only; async cleanup / export revoke / outbox sweep not claimed",
+			},
+		})
 	})
 	router.Put("/personal/conversations/{conversationID}/read-state", func(w http.ResponseWriter, r *http.Request) {
 		scope, e := s.personalIdentity(r)

@@ -22,6 +22,8 @@ func (s *Server) registerPersonalAgent(r chi.Router) {
 	r.Patch("/personal-agent/memories/{id}", s.patchPersonalMemory)
 	r.Delete("/personal-agent/memories/{id}", s.deletePersonalMemory)
 	r.Get("/personal-agent/commands/{messageId}", s.personalAgentCommand)
+	r.Get("/personal-agent/preferences", s.personalAgentPreferences)
+	r.Put("/personal-agent/preferences", s.savePersonalAgentPreferences)
 }
 
 func (s *Server) personalAgent(w http.ResponseWriter, r *http.Request) {
