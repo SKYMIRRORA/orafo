@@ -10,7 +10,7 @@ Hard avoid: poster/workbench 导出 (mod-5); layer-animation*; feat-b/c product 
 
 | SHA | Role |
 | --- | --- |
-| *(this tip)* | Batch24 ledger tip |
+| 7f5f9dc80 | Batch24 ledger tip |
 | `07fc31f2b` / `9da1a4c2d` / `99fba1c70` | Batch23 BOM-strip + annotate + ledger |
 | `5b4f59d38` / `d0730136a` | Batch22 annotate + ledger |
 | `dd6862d83` / `94daf69bf` | Batch21 annotate + ledger |
