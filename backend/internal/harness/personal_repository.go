@@ -49,6 +49,8 @@ func (r *Repository) PersonalConversation(ctx context.Context, scope Scope, id s
 	}
 	return scanPersonalConversation(r.Pool.QueryRow(ctx, `SELECT `+personalConversationProjection+` FROM personal_agent_conversations WHERE id=$1 AND workspace_id=$2 AND actor_id=$3`, id, scope.WorkspaceID, scope.ActorID))
 }
+// PersonalConversations returns at most 100 newest rows without a cursor.
+// Prefer PersonalConversationsPage for product history lists (R-1021-16).
 func (r *Repository) PersonalConversations(ctx context.Context, scope Scope) ([]PersonalConversation, error) {
 	if e := personalAuthority(ctx, r.Pool, scope, false); e != nil {
 		return nil, e
