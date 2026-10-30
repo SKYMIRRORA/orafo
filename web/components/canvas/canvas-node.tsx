@@ -8,6 +8,7 @@ import type { AiJob } from '@/lib/ai-contract';
 import type { Candidate } from '@/lib/orafo/mapping';
 import type { CardView } from '@/lib/orafo/production';
 import { isAudioNode, isEditNode, isTextNode } from '@/lib/orafo/node-studio';
+import { nodeCandidateMoreCount, nodeCandidateSlice } from '@/lib/orafo/canvas-node-chrome';
 import { scriptNodeSummary } from '@/lib/orafo/script-document';
 import type { BoardFace } from '@/lib/orafo/board-modules';
 import { NODE_LABEL, nodeLabels, type GraphNode, type StoryCard } from '@/lib/studio';
@@ -134,6 +135,47 @@ function TitleIcon({ node, poster }: { node: GraphNode; poster?: boolean }) {
  return <Video size={14} />;
 }
 
+
+function NodeVideoPreview({ src, label, duration }: { src: string; label: string; duration?: number }) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const toggle = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    event.preventDefault();
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      void video.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    } else {
+      video.pause();
+      setPlaying(false);
+    }
+  };
+  return <>
+    <video
+      ref={videoRef}
+      src={src}
+      muted
+      playsInline
+      preload="metadata"
+      aria-label={label}
+      onPlay={() => setPlaying(true)}
+      onPause={() => setPlaying(false)}
+      onEnded={() => setPlaying(false)}
+    />
+    <button
+      type="button"
+      className={`node-media-play${playing ? " is-playing" : ""}`}
+      aria-label={playing ? "暂停视频" : "播放视频"}
+      onClick={toggle}
+      onDoubleClick={event => event.stopPropagation()}
+    >
+      {playing ? <span className="node-media-pause" aria-hidden="true" /> : <Play size={16} fill="currentColor" />}
+    </button>
+    {duration ? <span className="node-duration">{formatDuration(duration)}</span> : null}
+  </>;
+}
+
 export function CanvasNode(props: CanvasNodeProps) {
  const { node, active } = props;
  const root = useRef<HTMLElement>(null);
@@ -149,6 +191,9 @@ export function CanvasNode(props: CanvasNodeProps) {
  const empty = imageCard && !hasMedia;
  const candidates = props.view?.candidates ?? [];
  const [previewId, setPreviewId] = useState<string | null>(null);
+ const [candidatesExpanded, setCandidatesExpanded] = useState(false);
+ const shownCandidates = nodeCandidateSlice(candidates, candidatesExpanded);
+ const candidateMoreCount = nodeCandidateMoreCount(candidates.length, candidatesExpanded);
  const preview = candidates.find(candidate => candidate.takeId === previewId) ?? null;
  const runsActive = imageCard && (props.view?.active ?? 0) > 0;
  const jobActive = props.job?.status === 'running';
@@ -228,7 +273,7 @@ export function CanvasNode(props: CanvasNodeProps) {
        onClick={event => { if (event.target instanceof Element && event.target.closest("button, a, input, textarea, select, audio, video")) return; props.onSelect(); }}
        aria-label={`选择${nodeLabels[node.kind]} ${node.title}`}
       >
-       {node.kind === 'script' && !scriptEmpty ? <p>{scriptNodeSummary(node.prompt)}</p> : node.video ? <><video src={node.video} muted playsInline preload="metadata" aria-label={videoLabel} /><span className="node-media-play" aria-hidden="true"><Play size={16} fill="currentColor" /></span>{props.duration ? <span className="node-duration">{formatDuration(props.duration)}</span> : null}</> : node.image && !plainText ? <img draggable={false} src={node.image} alt={node.title} /> : plainText && node.prompt.trim() ? <p className="node-plain">{node.prompt.trim()}</p> : props.face && !plainText ? <div className="node-face" style={{ fontFamily: props.face.fontFamily }}><strong>{props.face.text}</strong></div> : <div className={`node-empty${compact ? ' is-compact' : ''}`}>
+       {node.kind === 'script' && !scriptEmpty ? <p>{scriptNodeSummary(node.prompt)}</p> : node.video ? <NodeVideoPreview src={node.video} label={videoLabel} duration={props.duration} /> : node.image && !plainText ? <img draggable={false} src={node.image} alt={node.title} /> : plainText && node.prompt.trim() ? <p className="node-plain">{node.prompt.trim()}</p> : props.face && !plainText ? <div className="node-face" style={{ fontFamily: props.face.fontFamily }}><strong>{props.face.text}</strong></div> : <div className={`node-empty${compact ? ' is-compact' : ''}`}>
         {audioCard && props.audioClip?.url ? <div className="node-audio-play"><audio src={props.audioClip.url} controls preload="metadata" aria-label={`播放${nodeHeading(node, props.poster)}`} />{props.audioClip.durationMs ? <span>{formatDuration(props.audioClip.durationMs / 1000)}</span> : null}</div> : (!compact || plainText) && <span className="node-empty-mark" aria-hidden="true">{editCard ? <SmartEdit size={36} /> : audioCard ? <Music size={42} /> : scriptEmpty || plainText ? <AlignLeft size={36} /> : node.kind === 'character' ? <UserRound size={36} /> : node.kind === 'scene' ? <MapPin size={36} /> : picture ? <Mountain size={42} /> : <Video size={36} />}</span>}
         <div className="node-tries">
          <p>尝试：</p>
@@ -259,7 +304,7 @@ export function CanvasNode(props: CanvasNodeProps) {
      </div>
      {active && candidates.length > 0 && (
       <div className="node-candidates">
-       {candidates.slice(0, 6).map(candidate => {
+       {shownCandidates.map(candidate => {
         const tags = marks(candidate);
         const chosen = adopted(candidate);
         return <div key={candidate.takeId} className={`node-candidate${chosen ? ' is-adopted' : ''}`}>
@@ -268,7 +313,22 @@ export function CanvasNode(props: CanvasNodeProps) {
          {chosen ? <span className="node-candidate-state">已采用</span> : <button type="button" className="node-candidate-use" onClick={() => props.onAdopt?.(candidate)}>采用</button>}
         </div>;
        })}
-       {candidates.length > 6 && <span className="node-candidate-more">+{candidates.length - 6}</span>}
+       {candidateMoreCount > 0 && (
+        <button
+         type="button"
+         className="node-candidate-more"
+         aria-label={`展开其余 ${candidateMoreCount} 个候选`}
+         onClick={event => { event.stopPropagation(); setCandidatesExpanded(true); }}
+        >+{candidateMoreCount}</button>
+       )}
+       {candidatesExpanded && candidates.length > 6 && (
+        <button
+         type="button"
+         className="node-candidate-more is-collapse"
+         aria-label="收起候选列表"
+         onClick={event => { event.stopPropagation(); setCandidatesExpanded(false); }}
+        >收起</button>
+       )}
       </div>
      )}
     </article>

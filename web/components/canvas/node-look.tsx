@@ -121,11 +121,12 @@ export function LookSettingsPanel({ studio, ratio, onRatio, count, onCount, dura
   return <div className="node-look-settings">
     <p className="node-look-note">{studio === "video" ? "视频按当前已接入模型的默认分辨率发送，画质和清晰度还不能单独改。" : "出图按已接入模型的固定规格发送，画质、清晰度和背景还不能单独改。"}</p>
     <fieldset disabled className="node-look-locked">
+      <legend className="sr-only">尚未开放的画质选项</legend>
       <div className="node-look-section">画质</div>
-      <div className="node-look-pills">{LOCKED_QUALITIES.map(item => <button type="button" key={item} disabled aria-pressed={item === "标准画质"}>{item}</button>)}</div>
+      <div className="node-look-pills" role="group" aria-label="画质（尚未开放）">{LOCKED_QUALITIES.map(item => <button type="button" key={item} disabled aria-disabled="true">{item}</button>)}</div>
       <div className="node-look-section">清晰度</div>
-      <div className="node-look-pills node-look-pills-3">{LOCKED_CLARITIES.map(item => <button type="button" key={item} disabled aria-pressed={item === "2K"}>{item}</button>)}</div>
-      {studio === "image" && <><div className="node-look-section">背景</div><div className="node-look-pills node-look-pills-3">{LOCKED_BACKGROUNDS.map(item => <button type="button" key={item} disabled aria-pressed={item === "自动"}>{item}</button>)}</div></>}
+      <div className="node-look-pills node-look-pills-3" role="group" aria-label="清晰度（尚未开放）">{LOCKED_CLARITIES.map(item => <button type="button" key={item} disabled aria-disabled="true">{item}</button>)}</div>
+      {studio === "image" && <><div className="node-look-section">背景</div><div className="node-look-pills node-look-pills-3" role="group" aria-label="背景（尚未开放）">{LOCKED_BACKGROUNDS.map(item => <button type="button" key={item} disabled aria-disabled="true">{item}</button>)}</div></>}
     </fieldset>
     <div className="node-look-section">比例</div>
     {ratio && !ratioEnabled(studio, ratio) && <p className="node-look-note">{studio === "video" ? `项目现在是 ${ratio}，视频发送时会改成 16:9。` : `项目现在是 ${ratio}，出图会按 16:9 的尺寸发送。`}</p>}

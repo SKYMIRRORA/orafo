@@ -57,9 +57,14 @@ describe("node look settings stay inside what generation actually sends", () => 
     expect(html).toContain("1张");
     expect(html).toContain("还不能单独改");
     expect(html).toContain("disabled");
-    expect(html).toContain("aria-pressed=\"true\">标准画质");
-    expect(html).toContain("aria-pressed=\"true\">2K");
-    expect(html).toContain("aria-pressed=\"true\">自动");
+    expect(html).toContain("尚未开放");
+    expect(html).toContain("标准画质");
+    expect(html).toContain("2K");
+    expect(html).toContain("自动");
+    // D2-06: locked pills must not fake a selected/pressed chrome
+    expect(html).not.toMatch(/aria-pressed="true">标准画质/);
+    expect(html).not.toMatch(/aria-pressed="true">2K/);
+    expect(html).not.toMatch(/aria-pressed="true">自动/);
   });
 
   it("sends recipe layouts only as a prompt plus a size and count the image path accepts", () => {

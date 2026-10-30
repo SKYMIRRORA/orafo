@@ -50,8 +50,7 @@
 
 .node-look-section { margin: 20px 0 10px; color: var(--canvas-muted, #a0a0a0); font-size: 13px; }
 .node-look-locked { min-width: 0; margin: 0 0 4px; padding: 0; border: 0; }
-.node-look-locked .node-look-pills > button:disabled { opacity: 1; color: #c4c4c4; cursor: default; }
-.node-look-locked .node-look-pills > button:disabled[aria-pressed="true"] { border-color: #ffffff85; color: #fff; background: #ffffff0d; }
+.node-look-locked .node-look-pills > button:disabled { opacity: 1; border-color: #ffffff1c; color: #9a9a9a; background: transparent; cursor: default; }
 .node-look-locked > p { margin: 0 0 8px; }
 .node-look-pills { display: flex; flex-wrap: wrap; gap: 8px; }
 .node-look-pills.is-pair { display: grid; grid-template-columns: 1fr 1fr; }
