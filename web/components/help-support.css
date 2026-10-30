@@ -48,3 +48,5 @@
 .help-support-history-detail dl{margin:0;display:grid;gap:2px;font-size:12px;color:var(--text-3,#9da7a3);}
 .help-support-history-detail dd{overflow-wrap:anywhere;}
 .help-support-more{margin-top:12px;width:100%;}
+
+.help-support-admin{margin-top:32px;padding-top:24px;border-top:1px solid var(--line,#313131)}.help-support-admin>ol{display:grid;gap:8px;margin:16px 0}.help-support-admin>ol button{text-align:left;overflow-wrap:anywhere}.help-support-reply{padding:16px;background:var(--surface,#181818);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}.help-support-reply time{font-size:12px;color:var(--text-muted,#aaa)}

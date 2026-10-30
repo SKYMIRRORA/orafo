@@ -7,12 +7,14 @@ import (
 	"orafo/internal/data"
 	"orafo/internal/domain"
 	"strconv"
+	"strings"
 )
 
 func (s *Server) registerAssetTrash(r chi.Router) {
 	r.Group(func(r chi.Router) {
 		r.Use(s.authenticate)
 		r.Get("/assets/trash", s.assetTrashList)
+		r.Get("/assets/trash/status", s.assetTrashStatuses)
 		r.Get("/assets/trash/requests/{requestID}", s.assetTrashReceipt)
 		r.Get("/assets/{assetID}/trash", s.assetTrashState)
 		r.Post("/assets/{assetID}/trash", s.assetTrashChange)
@@ -101,4 +103,20 @@ func registerAssetTrashOpenAPI(paths, schemas domain.Row) {
 	item := obj(domain.Row{"assetId": str, "name": str, "mimeType": str, "size": num, "projectId": str, "projectName": str, "projectStatus": str, "trashed": domain.Row{"type": "boolean", "const": true}, "revision": num, "updatedAt": str}, "assetId", "name", "mimeType", "size", "projectId", "projectName", "projectStatus", "trashed", "revision", "updatedAt")
 	schemas["AssetTrashPage"] = obj(domain.Row{"items": domain.Row{"type": "array", "items": item}, "nextCursor": str, "workspaceId": str, "retainsOriginals": domain.Row{"type": "boolean", "const": true}, "releasesQuota": domain.Row{"type": "boolean", "const": false}}, "items", "nextCursor", "workspaceId", "retainsOriginals", "releasesQuota")
 	paths["/assets/trash"] = domain.Row{"get": domain.Row{"summary": "Page recoverable archived originals in current workspace, including archived projects; retain quota", "parameters": []domain.Row{{"name": "limit", "in": "query", "schema": domain.Row{"type": "integer", "minimum": 1, "maximum": 100}}, {"name": "cursor", "in": "query", "schema": str}}, "responses": domain.Row{"200": domain.Row{"description": "Archived original page", "content": domain.Row{"application/json": domain.Row{"schema": domain.Row{"$ref": "#/components/schemas/AssetTrashPage"}}}}}}}
+}
+
+func (s *Server) assetTrashStatuses(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "private, no-store")
+	q, e := url.ParseQuery(r.URL.RawQuery)
+	if e != nil || len(q) != 1 || len(q["ids"]) != 1 {
+		fail(w, r, domain.E("invalid_argument", "须提供唯一原件编号批次"))
+		return
+	}
+	p, _ := Principal(r)
+	states, e := s.Store.AssetTrashStatuses(r.Context(), p, strings.Split(q.Get("ids"), ","))
+	if e != nil {
+		fail(w, r, e)
+		return
+	}
+	respond(w, 200, domain.Row{"workspaceId": p.WorkspaceID, "states": states})
 }

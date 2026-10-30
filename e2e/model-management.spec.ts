@@ -65,6 +65,7 @@ test('model metadata edit, stop and refreshed readback fit desktop and narrow sc
   await section(page).getByRole('button', { name: '保存资料', exact: true }).click();
   await expect(section(page).locator('.model-management-list')).toContainText(name);
   await expect(section(page).locator('.model-management-list')).toContainText('已停用');
+  await expect(section(page).locator('.model-management-billing')).toHaveCount(0);
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(section(page).getByRole('group', { name: '供应商', exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath('list-1280.png') });
@@ -82,7 +83,8 @@ test('model metadata edit, stop and refreshed readback fit desktop and narrow sc
 });
 
 test('a lost save response survives reload and recovers only the original receipt', async ({ page }) => {
-  const f = await fixture(page, true);
+  const f = await fixture(page, true, false, { billingModes: ['subscription', 'paygo'], activeBilling: 'subscription' });
+  await expect(section(page).locator('.model-management-billing')).toHaveText('订阅优先');
   await section(page).getByRole('button', { name: '编辑', exact: true }).click();
   await section(page).getByRole('textbox', { name: '显示名称', exact: true }).fill('已保存但丢回执');
   await section(page).getByRole('button', { name: '保存资料', exact: true }).click();
@@ -95,11 +97,21 @@ test('a lost save response survives reload and recovers only the original receip
   await section(page).getByRole('button', { name: '查询原保存结果', exact: true }).click();
   await expect(section(page).locator('.model-management-pending')).toHaveCount(0);
   await expect(section(page).locator('.model-management-list')).toContainText('已保存但丢回执');
+  await expect(section(page).locator('.model-management-billing')).toHaveText('订阅优先');
   expect(f.posts).toHaveLength(1); expect(f.receipts.has(originalID)).toBe(true); expect(f.ledger.pageErrors).toEqual([]);
 });
 
 test('clicking a model card opens its recorded detail', async ({ page }, info) => {
-  await fixture(page);
+  await fixture(page, false, false, {billingModes:['subscription'],activeBilling:'subscription'});
+  await expect(section(page).locator('.model-management-billing')).toHaveText('订阅');
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: width === 1280 ? 900 : 568 });
+    await section(page).locator('.model-management-billing').scrollIntoViewIfNeeded();
+    const badge = (await section(page).locator('.model-management-billing').boundingBox())!;
+    expect(badge.x).toBeGreaterThanOrEqual(0); expect(badge.x + badge.width).toBeLessThanOrEqual(width + 1);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    await page.screenshot({ path: info.outputPath(`billing-config-${width}.png`) });
+  }
   await section(page).getByRole('button', { name: '查看 image-01 的详情', exact: true }).click();
   const detail = section(page).getByRole('article', { name: 'image-01 的详情', exact: true });
   for (const name of ['供应商', '接入状态', '能力与通道', '配置信息', '模型参数', '输入输出']) {
@@ -111,6 +123,9 @@ test('clicking a model card opens its recorded detail', async ({ page }, info) =
   await expect(detail).toContainText('候选图片。');
   await expect(detail).toContainText('已接入');
   await expect(detail).toContainText('精确');
+  await expect(detail).toContainText('订阅');
+  await expect(detail).toContainText('实际资格、报价和执行结果仍需各自核对');
+  await expect(detail).toContainText('不选择通道或触发计费');
   for (const width of [1280, 320]) {
     await page.setViewportSize({ width, height: width === 1280 ? 900 : 568 });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
@@ -135,7 +150,7 @@ test('a recorded decision model filters read-only and recovers a lost metadata r
   const detail = section(page).getByRole('article', { name: '百炼决策模型 的详情', exact: true });
   await expect(detail).toContainText('决策');
   expect(Object.hasOwn(f.models[0], 'wait')).toBe(false); expect(Object.hasOwn(f.models[0], 'recordedOn')).toBe(false);
-  await expect(detail.getByText('决策 SDK 已在库里；生产调用尚未开放。', { exact: true })).toBeVisible();
+  await expect(detail.getByText('独立决策需配置通道和版本化价格，再核对本次报价。资料启用不等于当前服务已可派发。', { exact: true })).toBeVisible();
   await expect(detail).not.toContainText('当前通道没有接住这个上游名字');
   for (const endpoint of ['decision.systemone', 'decision.choose', 'decision.score']) await expect(detail.getByText(endpoint, { exact: true }).first()).toBeVisible();
   await expect(detail.getByText('概率/置信度答案（不生成文本）', { exact: true })).toBeVisible();
@@ -165,7 +180,7 @@ test('a recorded decision model filters read-only and recovers a lost metadata r
 
 for (const example of [
   { label: 'explicit public wait', wait: '决策 SDK 资料已登记；原 Run、费用和未知结果保护完成前不开放生产调用。', status: 1, expected: '决策 SDK 资料已登记；原 Run、费用和未知结果保护完成前不开放生产调用。' },
-  { label: 'empty public wait', wait: '  ', status: 1, expected: '决策 SDK 已在库里；生产调用尚未开放。' },
+  { label: 'empty public wait', wait: '  ', status: 1, expected: '独立决策需配置通道和版本化价格，再核对本次报价。资料启用不等于当前服务已可派发。' },
   { label: 'stopped status before public wait', wait: '这条可选说明不能覆盖停用状态。', status: 0, expected: '资料已停用。新的发送会被拦住。已经发出的任务和未知结果仍按原编号查询。' },
 ] as const) test(`decision detail preserves ${example.label} without a metadata or Runtime write`, async ({ page }) => {
   const f = await fixture(page, false, true, { wait: example.wait, status: example.status });

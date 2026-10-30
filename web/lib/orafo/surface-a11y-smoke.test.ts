@@ -24,11 +24,15 @@ describe("ED5/X6/X8 surface a11y smokes (source-level)", () => {
 
   it("personal-agent tabs associate controls with the thread panel (X8/E16)", () => {
     const src = read("components/assistant/personal-agent-workspace.tsx");
-    expect(src).toContain("aria-controls={`paw-panel-${compact ? 'compact' : 'full'}`}");
-    expect(src).toContain("id={`paw-panel-${compact ? 'compact' : 'full'}`}");
+    expect(src).toContain("const panelId = useId()");
+    expect(src).toContain("aria-controls={`${panelId}-panel`}");
+    expect(src).toContain("id={`${panelId}-panel`}");
     expect(src).toContain("tabIndex={tab === 'chat' ? 0 : -1}");
     expect(src).toContain("tabIndex={tab === 'tasks' ? 0 : -1}");
-    expect(src).toContain("id={`paw-tasks-${compact ? 'compact' : 'full'}`}");
+    expect(src).toContain("id={`${panelId}-tasks`}");
+    expect(src).toContain("id={`${panelId}-chat`}");
+    expect(src).toContain("aria-labelledby={tab === 'chat' ? `${panelId}-chat` : `${panelId}-tasks`}");
+    expect(src).toContain("onKeyDown={tabListKeyDown}");
   });
 
   it("director panes expose tab-panel ids (X8/E16)", () => {

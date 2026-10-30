@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scriptFindAnchorLine, scriptFindClamp, scriptFindMatches, scriptFindStep } from './script-editor-find';
+import { scriptFindAnchorLine, scriptFindClamp, scriptFindMatches, scriptFindStep, scriptFindTextareaMatch } from './script-editor-find';
 
 describe('script-editor document find', () => {
   it('keeps original UTF-16 offsets when a preceding Unicode letter changes length when lowercased', () => {
@@ -29,13 +29,38 @@ describe('script-editor document find', () => {
     for (const match of matches) expect(document.slice(match.start, match.end)).toBe('阿岚');
   });
 
-  it('keeps offsets valid for the raw textarea value when CRLF is present', () => {
+  it('keeps canonical source offsets when CRLF is present', () => {
     const document = '大纲\r\n第一场 阿岚\r\n第二场 阿岚';
     const matches = scriptFindMatches(document, '阿岚');
     expect(matches).toHaveLength(2);
     expect(matches[0].line).toBe(1);
     expect(matches[1].line).toBe(2);
     for (const match of matches) expect(document.slice(match.start, match.end)).toBe('阿岚');
+  });
+
+  it('maps canonical CRLF hits to the actual LF textarea while preserving literal punctuation and UTF-16 positions', () => {
+    const document = '🎬İ“保护原句”\r\n第一处 A+B\r\n第二处 A+B';
+    const displayed = document.replace(/\r\n/g, '\n');
+    const first = scriptFindTextareaMatch(document, displayed, 'A+B', 0)!;
+    const second = scriptFindTextareaMatch(document, displayed, 'A+B', 1)!;
+    expect(first.start).toBe(displayed.indexOf('A+B'));
+    expect(second.start).toBe(displayed.lastIndexOf('A+B'));
+    expect([first, second].map(match => displayed.slice(match.start, match.end))).toEqual(['A+B', 'A+B']);
+    expect([first.line, second.line]).toEqual([1, 2]);
+    expect(first.start).not.toBe(scriptFindMatches(document, 'A+B')[0].start);
+  });
+
+  it('maps mixed CRLF, CR and LF display newlines without selecting a regexp-shaped different phrase', () => {
+    const document = '前言\r\nA+B\rAAB\nA+B\r\n结尾';
+    const displayed = document.replace(/\r\n?/g, '\n');
+    expect([0, 1].map(index => scriptFindTextareaMatch(document, displayed, 'A+B', index)!.line)).toEqual([1, 3]);
+    expect(scriptFindTextareaMatch(document, displayed, 'A+B', 2)).toBeUndefined();
+  });
+
+  it('refuses a changed DOM value or invalid occurrence rather than mapping an obsolete canonical match', () => {
+    const document = '原句\r\nA+B';
+    expect(scriptFindTextareaMatch(document, '新原句\nA+B', 'A+B', 0)).toBeUndefined();
+    for (const index of [-1, NaN, 0.5, 500]) expect(scriptFindTextareaMatch(document, '原句\nA+B', 'A+B', index)).toBeUndefined();
   });
 
   it('returns nothing for an empty or absent query', () => {

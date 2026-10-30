@@ -11,7 +11,9 @@ import type { ProjectRow, Session } from "@/lib/orafo/types";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
 import { OriginalAssetDetail } from "./asset-library";
 import "./account-card-theme.css";
+import {WorkspaceLoading} from "./workspace-list-controls";
 import "./storage-space.css";
+import {readStorageView,saveStorageView,storageScrollParent,type StorageView} from "@/lib/orafo/storage-view";
 
 const statusNames: Record<string, string> = { uploading: "等待继续上传", checking: "服务端检查中", completed: "已完成", failed: "失败", cancelled: "已取消", expired: "已过期" };
 const emptyFilter: StorageFileFilter = { media: "all", query: "", order: "size" };
@@ -28,13 +30,16 @@ function dateTime(value?: string | null) {
 export default function StorageSpace({ session, onAssets, onOpenProject, onMembership }: {
   session: Session; onAssets: () => void; onOpenProject: (id: string) => void; onMembership?: () => void;
 }) {
+  const identity = `${session.workspace.id}:${session.user.id}`;
+  const initialView=useRef(readStorageView(identity)).current;
+  const restoreView=useRef<StorageView|null>(initialView),root=useRef<HTMLElement>(null);
   const [billing, setBilling] = useState<BillingAccount | null>(null);
   const [billingError, setBillingError] = useState(false);
   const [billingAt, setBillingAt] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
-  const [tab, setTab] = useState<"files" | "uploads">("files");
-  const [filter, setFilter] = useState<StorageFileFilter>(emptyFilter);
-  const [search, setSearch] = useState("");
+  const [tab, setTab] = useState<"files" | "uploads">(initialView.tab);
+  const [filter, setFilter] = useState<StorageFileFilter>(initialView.filter);
+  const [search, setSearch] = useState(initialView.search);
   const [files, setFiles] = useState<StorageFiles | null>(null);
   const [fileRows, setFileRows] = useState<StorageFile[]>([]);
   const [selectedFile, setSelectedFile] = useState<StorageFile | null>(null);
@@ -44,7 +49,7 @@ export default function StorageSpace({ session, onAssets, onOpenProject, onMembe
   const filesRequestKey = useRef("");
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [projectsError, setProjectsError] = useState(false);
-  const [projectId, setProjectId] = useState("");
+  const [projectId, setProjectId] = useState(initialView.projectId);
   const [uploads, setUploads] = useState<LibraryUploadListing | null>(null);
   const [uploadsBusy, setUploadsBusy] = useState(false);
   const uploadsRequestKey = useRef("");
@@ -60,7 +65,6 @@ export default function StorageSpace({ session, onAssets, onOpenProject, onMembe
   const controller = useRef<AbortController | null>(null);
   const operationLock = useRef(false);
   const lifecycle = useRef(0);
-  const identity = `${session.workspace.id}:${session.user.id}`;
   const writable = session.role === "owner" || session.role === "editor";
 
   useEffect(() => {
@@ -68,7 +72,7 @@ export default function StorageSpace({ session, onAssets, onOpenProject, onMembe
     setBilling(null); setBillingAt(null); setBillingError(false); setFiles(null); setFileRows([]); setSelectedFile(null);
     setProjects([]); setProjectId(""); setUploads(null); setActiveUpload(null); setCancelTarget(null);
     setUploadError(""); setUploadActionError(""); setUploadNotice(""); setOperation(null); setProgress(null);
-    setSearch(""); setFilter(emptyFilter); operationLock.current = false;
+    const remembered=readStorageView(identity);restoreView.current=remembered;setSearch(remembered.search);setFilter(remembered.filter);setTab(remembered.tab);setProjectId(remembered.projectId);operationLock.current = false;
     return () => { lifecycle.current++; controller.current?.abort(); operationLock.current = false; };
   }, [identity]);
 
@@ -85,7 +89,15 @@ export default function StorageSpace({ session, onAssets, onOpenProject, onMembe
     setFilesBusy(true); setFilesError("");
     if (filesRequestKey.current !== requestKey) { setFileRows([]); setFiles(null); }
     filesRequestKey.current = requestKey;
-    void listStorageFiles(filter).then(value => {
+    void (async()=>{
+      let value=await listStorageFiles(filter);if(value.scope.workspaceId!==session.workspace.id)throw new Error("返回的工作室范围无法核对");const rows=[...value.items];let pageCount=1;
+      const remembered=restoreView.current;
+      if(remembered&&JSON.stringify(remembered.filter)===JSON.stringify(filter)){
+        while(value.nextCursor&&pageCount<remembered.pages){if(generation!==filesGeneration.current)return null;value=await listStorageFiles(filter,value.nextCursor);if(value.scope.workspaceId!==session.workspace.id)throw new Error("返回的工作室范围无法核对");rows.push(...value.items.filter(item=>!rows.some(old=>old.id===item.id)));pageCount++}
+      }
+      return {...value,items:rows};
+    })().then(value => {
+      if(!value)return;
       if (value.scope.workspaceId !== session.workspace.id) throw new Error("返回的工作室范围无法核对，请刷新后重试。");
       if (generation === filesGeneration.current) { setFiles(value); setFileRows(value.items); }
     }).catch(error => { if (generation === filesGeneration.current) setFilesError(libraryError(error)); })
@@ -148,6 +160,16 @@ export default function StorageSpace({ session, onAssets, onOpenProject, onMembe
     finally { if (generation === filesGeneration.current) setFilesBusy(false); }
   }
 
+  useEffect(()=>{
+    const remembered=restoreView.current;if(filesBusy||!files||!remembered)return;
+    restoreView.current=null;
+    const frame=requestAnimationFrame(()=>storageScrollParent(root.current)?.scrollTo({top:remembered.scrollTop,behavior:'instant'}));return()=>cancelAnimationFrame(frame);
+  },[filesBusy,files]);
+  function openProject(id:string){
+    saveStorageView(identity,{tab,filter,search,projectId,pages:Math.max(1,Math.ceil(fileRows.length/50)),scrollTop:storageScrollParent(root.current)?.scrollTop||0});
+    onOpenProject(id);
+  }
+
   async function resume(file: File) {
     if (!activeUpload || !selectedProject || operationLock.current || !writable || activeUpload.projectId !== selectedProject.id || activeUpload.branchId !== selectedProject.branchId) return;
     operationLock.current = true;
@@ -200,7 +222,7 @@ export default function StorageSpace({ session, onAssets, onOpenProject, onMembe
     finally { if (epoch === lifecycle.current) { setOperation(null); operationLock.current = false; } }
   }
 
-  return <section className="storage-space account-card-surface" aria-label="工作室存储空间">
+  return <section ref={root} className="storage-space account-card-surface" aria-label="工作室存储空间">
     <header className="storage-heading"><div><h1>存储空间</h1><p>{session.workspace.name}</p></div><div><button type="button" className="storage-text-button" onClick={onAssets}>查看资产<ArrowUpRight size={15} /></button><button type="button" className="storage-icon-button" aria-label="刷新存储空间" onClick={refresh} disabled={filesBusy || !!operation}><RefreshCw size={17} className={filesBusy ? "storage-spin" : ""} /></button></div></header>
     <section className="storage-capacity account-surface-card" aria-label="工作室配额">
       <div className="storage-capacity-top"><span><HardDrive size={17} />工作室存储</span><span>{capacity.limit !== null ? `生效上限 ${storageBytes(capacity.limit)}` : "正在读取配额"}</span></div>
@@ -218,16 +240,16 @@ export default function StorageSpace({ session, onAssets, onOpenProject, onMembe
       <form className="storage-file-toolbar" onSubmit={event => { event.preventDefault(); setFilter(value => ({ ...value, query: search.trim() })); }}><label className="storage-search"><Search size={16} /><span className="sr-only">搜索存储文件</span><input aria-label="搜索存储文件" value={search} onChange={event => setSearch(event.target.value)} placeholder="搜索文件名称" />{search && <button type="button" aria-label="清除文件搜索" onClick={() => { setSearch(""); setFilter(value => ({ ...value, query: "" })); }}><X size={14} /></button>}</label><button type="submit" className="storage-search-submit">搜索</button><label><span className="sr-only">文件媒体类型</span><select value={filter.media} onChange={event => setFilter(value => ({ ...value, media: event.target.value }))}>{[["all", "全部类型"], ["image", "图片"], ["video", "视频"], ["audio", "音频"], ["text", "文字"], ["other", "其他"]].map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label><label><span className="sr-only">文件占用排序</span><select value={filter.order} onChange={event => setFilter(value => ({ ...value, order: event.target.value as StorageFileFilter["order"] }))}><option value="size">文件从大到小</option><option value="newest">最近新增</option><option value="name">名称排序</option></select></label></form>
       {files && <p className="storage-scope">当前工作室，含归档项目。{filter.query || filter.media !== "all" ? `筛选结果 ${files.filtered.count} 份原件，占用 ${storageBytes(files.filtered.bytes)}` : `共 ${files.summary.fileCount} 份已登记原件`}。同一原件的多处引用不重复列出。</p>}
       {filesError && <div className="storage-error" role="alert"><span>文件明细读取失败：{filesError}{fileRows.length > 0 && "下方保留上次读取的原件和统计，请留意更新时间。"}</span><button type="button" onClick={refresh}>重新读取</button></div>}
-      {filesBusy && !fileRows.length ? <div className="storage-empty" role="status"><LoaderCircle size={26} className="storage-spin" /><p>正在读取已登记原件</p></div> : fileRows.length ? <><div className="storage-file-list"><div className="storage-file-columns" aria-hidden="true"><span>文件 / 所属项目</span><span>登记大小</span><span>新增时间</span><span /></div>{fileRows.map(item => <div className="storage-file-row" key={item.id}><button type="button" className="storage-file-name storage-file-preview" onClick={() => setSelectedFile(item)} aria-label={`预览原件：${item.name || "未命名原件"}`}><FileIcon mime={item.mimeType} /><span><strong title={item.name}>{item.name || "未命名原件"}</strong><span>{item.projectName || "所属项目未记录"}{item.projectStatus === "archived" ? " · 已归档" : ""}</span></span></button><span title={storageExactBytes(item.size)}>{storageBytes(item.size)}</span><time dateTime={item.createdAt}>{dateTime(item.createdAt)}</time>{item.projectId ? <button type="button" className="storage-file-open" onClick={() => onOpenProject(item.projectId)} aria-label={`回到项目：${item.projectName}`}><ArrowUpRight size={16} /></button> : <span />}</div>)}</div>{files?.nextCursor && <button type="button" className="storage-more" disabled={filesBusy} onClick={() => void moreFiles()}>{filesBusy ? "正在读取…" : "加载更多原件"}</button>}<p className="storage-scope">已显示 {fileRows.length} 份原件。未采用不等于可删除，清理前仍需核对运行与历史引用。</p></> : !filesError && <div className="storage-empty"><HardDrive size={32} strokeWidth={1.2} /><h2>{filter.query || filter.media !== "all" ? "没有符合条件的文件" : "还没有已登记原件"}</h2><p>{filter.query || filter.media !== "all" ? "试试其他名称或类型。" : "前往资产页，为项目上传第一份材料。"}</p><button type="button" onClick={() => { if (filter.query || filter.media !== "all") { setSearch(""); setFilter(emptyFilter); } else onAssets(); }}>{filter.query || filter.media !== "all" ? "清除筛选" : "查看资产"}</button></div>}
+      {filesBusy && !fileRows.length ? <WorkspaceLoading label="正在读取已登记原件"/> : fileRows.length ? <><div className="storage-file-list"><div className="storage-file-columns" aria-hidden="true"><span>文件 / 所属项目</span><span>登记大小</span><span>新增时间</span><span /></div>{fileRows.map(item => <div className="storage-file-row" key={item.id}><button type="button" className="storage-file-name storage-file-preview" onClick={() => setSelectedFile(item)} aria-label={`预览原件：${item.name || "未命名原件"}`}><FileIcon mime={item.mimeType} /><span><strong title={item.name}>{item.name || "未命名原件"}</strong><span>{item.projectName || "所属项目未记录"}{item.projectStatus === "archived" ? " · 已归档" : ""}</span></span></button><span title={storageExactBytes(item.size)}>{storageBytes(item.size)}</span><time dateTime={item.createdAt}>{dateTime(item.createdAt)}</time>{item.projectId ? <button type="button" className="storage-file-open" onClick={() => openProject(item.projectId)} aria-label={`回到项目：${item.projectName}`}><ArrowUpRight size={16} /></button> : <span />}</div>)}</div>{files?.nextCursor && <button type="button" className="storage-more" disabled={filesBusy} onClick={() => void moreFiles()}>{filesBusy ? "正在读取…" : "加载更多原件"}</button>}<p className="storage-scope">已显示 {fileRows.length} 份原件。未采用不等于可删除，清理前仍需核对运行与历史引用。</p></> : !filesError && <div className="storage-empty"><HardDrive size={32} strokeWidth={1.2} /><h2>{filter.query || filter.media !== "all" ? "没有符合条件的文件" : "还没有已登记原件"}</h2><p>{filter.query || filter.media !== "all" ? "试试其他名称或类型。" : "前往资产页，为项目上传第一份材料。"}</p><button type="button" onClick={() => { if (filter.query || filter.media !== "all") { setSearch(""); setFilter(emptyFilter); } else onAssets(); }}>{filter.query || filter.media !== "all" ? "清除筛选" : "查看资产"}</button></div>}
     </div> : <div className="storage-uploads account-surface-card"><div className="storage-upload-heading"><div><h2>按项目查看原上传</h2><p>这里只显示本人在所选活动项目分支最近的上传，最多 200 条；不代表工作室全部预留。</p></div><label><span className="sr-only">上传所属项目</span><select value={projectId} disabled={!!operation || !projects.length} onChange={event => { setProjectId(event.target.value); setUploadNotice(""); setUploadActionError(""); setActiveUpload(null); }}><option value="" disabled>选择项目</option>{projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label></div>
       {projectsError && <div className="storage-error" role="alert">项目列表暂时无法读取。<button type="button" onClick={refresh}>重试</button></div>}
       {uploadError && <div className="storage-error" role="alert"><span>{uploadError}{uploads?.items.length ? " 下方保留上次读取的原上传记录，操作前仍会核对服务端状态。" : ""}</span><button type="button" disabled={!!operation} onClick={refresh}>刷新原记录</button></div>}
       {uploadActionError && <div className="storage-error" role="alert"><span>{uploadActionError}</span><button type="button" disabled={!!operation} onClick={() => { setUploadActionError(""); refresh(); }}>刷新原记录</button></div>}
       {uploadNotice && <p className="storage-upload-notice" role="status"><Check size={15} />{uploadNotice}</p>}
-      {uploadsBusy ? <div className="storage-empty" role="status"><LoaderCircle className="storage-spin" size={26} /><p>正在读取原上传</p></div> : uploads?.items.length ? <div className="storage-upload-list">{uploads.items.map(item => <div className="storage-upload-row" key={item.id}><div className="storage-file-name"><Upload size={19} /><div><strong>{item.name}</strong><span>{storageUploadExpired(item) && ["uploading", "checking"].includes(item.state) ? "已过期" : statusNames[item.state] || item.state} · 文件 {storageBytes(item.size)}{item.state === "uploading" ? ` · 已传输 ${storageBytes(item.receivedBytes)}` : ""}</span></div></div><div className="storage-upload-actions">{operation === "resume" && activeUpload?.id === item.id ? <button type="button" onClick={() => controller.current?.abort()}><Pause size={14} />暂停</button> : writable && item.state === "uploading" && !storageUploadExpired(item) ? <button type="button" disabled={!!operation} onClick={() => { setActiveUpload(item); if (fileInput.current) { fileInput.current.value = ""; fileInput.current.click(); } }}>重选原文件继续</button> : null}{writable && ["uploading", "checking"].includes(item.state) && !storageUploadExpired(item) && <button type="button" disabled={!!operation} onClick={() => setCancelTarget(item)}>取消上传</button>}</div>{activeUpload?.id === item.id && progress && <p className="storage-upload-progress" role="status">{progress.phase === "hashing" ? "核对原文件" : progress.phase === "checking" ? "服务端检查" : "上传中"} {progress.total > 0 ? `${Math.floor(progress.bytes / progress.total * 100)}%` : ""}</p>}</div>)}</div> : !uploadError && !projectsError && <div className="storage-empty"><Upload size={30} strokeWidth={1.2} /><h2>{projects.length ? "这个项目还没有本人上传记录" : "先从一个项目开始"}</h2><p>其他成员的上传和不在当前范围的记录不会在这里显示。</p><button type="button" onClick={onAssets}>前往资产</button></div>}
+      {uploadsBusy ? <WorkspaceLoading label="正在读取原上传"/> : uploads?.items.length ? <div className="storage-upload-list">{uploads.items.map(item => <div className="storage-upload-row" key={item.id}><div className="storage-file-name"><Upload size={19} /><div><strong>{item.name}</strong><span>{storageUploadExpired(item) && ["uploading", "checking"].includes(item.state) ? "已过期" : statusNames[item.state] || item.state} · 文件 {storageBytes(item.size)}{item.state === "uploading" ? ` · 已传输 ${storageBytes(item.receivedBytes)}` : ""}</span></div></div><div className="storage-upload-actions">{operation === "resume" && activeUpload?.id === item.id ? <button type="button" onClick={() => controller.current?.abort()}><Pause size={14} />暂停</button> : writable && item.state === "uploading" && !storageUploadExpired(item) ? <button type="button" disabled={!!operation} onClick={() => { setActiveUpload(item); if (fileInput.current) { fileInput.current.value = ""; fileInput.current.click(); } }}>重选原文件继续</button> : null}{writable && ["uploading", "checking"].includes(item.state) && !storageUploadExpired(item) && <button type="button" disabled={!!operation} onClick={() => setCancelTarget(item)}>取消上传</button>}</div>{activeUpload?.id === item.id && progress && <p className="storage-upload-progress" role="status">{progress.phase === "hashing" ? "核对原文件" : progress.phase === "checking" ? "服务端检查" : "上传中"} {progress.total > 0 ? `${Math.floor(progress.bytes / progress.total * 100)}%` : ""}</p>}</div>)}</div> : !uploadError && !projectsError && <div className="storage-empty"><Upload size={30} strokeWidth={1.2} /><h2>{projects.length ? "这个项目还没有本人上传记录" : "先从一个项目开始"}</h2><p>其他成员的上传和不在当前范围的记录不会在这里显示。</p><button type="button" onClick={onAssets}>前往资产</button></div>}
       <input className="sr-only" type="file" ref={fileInput} aria-label="选择待恢复上传的原文件" onChange={event => { const file = event.target.files?.[0]; if (file) void resume(file); }} />
     </div>}
-    <Dialog open={!!selectedFile} onOpenChange={open => { if (!open) setSelectedFile(null); }}><DialogContent className="asset-preview-dialog">{selectedFile && <OriginalAssetDetail file={selectedFile} onOpenProject={id => { setSelectedFile(null); onOpenProject(id); }} />}</DialogContent></Dialog>
+    <Dialog open={!!selectedFile} onOpenChange={open => { if (!open) setSelectedFile(null); }}><DialogContent className="asset-preview-dialog">{selectedFile && <OriginalAssetDetail file={selectedFile} onOpenProject={id => { setSelectedFile(null); openProject(id); }} />}</DialogContent></Dialog>
     <Dialog open={!!cancelTarget} onOpenChange={open => { if (!open && !operation) setCancelTarget(null); }}><DialogContent className="storage-cancel-dialog" onPointerDownOutside={event => event.preventDefault()} onEscapeKeyDown={event => event.preventDefault()}><DialogHeader><DialogTitle>取消这次上传？</DialogTitle><DialogDescription>取消「{cancelTarget?.name}」后不能继续这次上传。已经登记的原件不会删除，预留空间以服务端回读为准。</DialogDescription></DialogHeader>{uploadActionError && <p className="storage-warning" role="alert">{uploadActionError}</p>}<div className="storage-cancel-actions"><button type="button" disabled={!!operation} onClick={() => setCancelTarget(null)}>保留上传</button><button type="button" className="primary-button" disabled={!!operation} onClick={() => void cancel()}>{operation === "cancel" ? "正在核对原记录…" : "确认取消上传"}</button></div></DialogContent></Dialog>
   </section>;
 }

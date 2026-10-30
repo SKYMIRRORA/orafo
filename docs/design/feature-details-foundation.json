@@ -1320,14 +1320,14 @@
     {
       "id": "D-BASE-033",
       "parentName": "生成权限",
-      "title": "保持自动生成不可选",
-      "progress": "能走",
+      "title": "按完整报价批准有界自动出图",
+      "progress": "有边界",
       "intent": "避免未完成预算与确认链时自动扣分",
       "inputs": [
-        "自动生成菜单状态"
+        "普通分镜/图像节点、2至4图、完整总报价及明确批准"
       ],
       "outputs": [
-        "禁用状态及可见说明"
+        "同一原批次和原childRun候选"
       ],
       "preconditions": [
         "使用现有创作条或节点输入"
@@ -1335,12 +1335,13 @@
       "acceptance": [
         "自动生成不可进入可执行状态"
       ],
-      "boundary": "不包含持续自动创作和自动采用。",
+      "boundary": "自动计划仅普通图像；视频/音频/剧本沿原流程，unknown暂停查原ID，不自动采用。",
       "source": {
-        "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 152,
-        "anchor": "模型、技能、生成权限在创作条上，也在节点输入上，选择记在这台浏览器。没接上的模型可以选，发送时不会假装已经出图。生成权限停在手动。自动生成会不经确认扣积分，这条链接上之前保持不可选。"
-      }
+        "path": "docs/design/2026-10-28-page-completion-implementation.md",
+        "line": 156,
+        "anchor": "- 有界出图复用原ImageBatchJournal/WebLock、批次API、完整quoteToken及原childRun；源内容/模型/价目变化先重新准备，unknown/中断只GET。停止须核同一Run/project/branch/单对象/模态/goal。无新迁移或后门授权。"
+      },
+      "basis": "2026-10-28 R-1028-09，前端原报价/源版本/批次journal与后端原批次受理接通，真实App专项和ImageBatch回归通过。"
     },
     {
       "id": "D-BASE-034",
@@ -9859,8 +9860,8 @@
       "basis": "现行HelpCenter两个入口→独立HelpSupport复用四用户API；IDB/锁/CAS、会话和窗口围栏、Go真实PG/HTTP及同包14+25页面证明分别留证，不借旧384时点升档。",
       "source": {
         "path": "backend/internal/data/support_feedback.go",
-        "line": 174,
-        "anchor": "func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage bool, cursor SupportFeedbackCursor) (out SupportFeedbackList, err error) {"
+        "line": 176,
+        "anchor": "func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage bool, cursors ...SupportFeedbackCursor) (out SupportFeedbackList, err error) {"
       },
       "relations": []
     },
@@ -10404,6 +10405,276 @@
         "path": "docs/design/2026-10-28-未完成控件设计.md",
         "line": 94,
         "anchor": "### D-CTRL-008 查看固定积分扣序"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-UIA-004",
+      "parentName": "全页面设计完整性核查 R-1028-09",
+      "title": "保存创作偏好与私有资源",
+      "progress": "有边界",
+      "intent": "保存创作偏好与私有资源",
+      "inputs": [
+        "外观、水印、技能完整指令和声明式工具说明"
+      ],
+      "outputs": [
+        "本人/工作室CAS文档、复制导入/导出和固定版本使用"
+      ],
+      "preconditions": [
+        "fresh核本人/工作室与原对象，保持权限、费用和人工采用门槛"
+      ],
+      "acceptance": [
+        "本人/工作室CAS文档、复制导入/导出和固定版本使用；异常保原输入/原ID、不自动重新写入"
+      ],
+      "boundary": "保用户输入及晚回执后新稿，私有资源不公开发布或执行任意代码",
+      "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
+      "source": {
+        "path": "docs/design/2026-10-28-page-completion-implementation.md",
+        "line": 152,
+        "anchor": "- `153_account_authoring_features.sql`：本人/工作室创作设置、私有技能和声明式扩展CAS；兑换码哈希、原请求回执与积分grant事务。同一code每actor仅一次，原签发raw只首次返回。`GET/PUT /auth/authoring`、`POST/GET /billing/redemption-codes/{requestID}`（POST为集合）、`POST/GET /billing/redemption-requests/{requestID}`（POST为集合）。每类资源最多20；技能指令64 KiB，扩展16 KiB；不执行导入代码。"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-UIA-005",
+      "parentName": "全页面设计完整性核查 R-1028-09",
+      "title": "签发并兑换原请求权益",
+      "progress": "有边界",
+      "intent": "签发并兑换原请求权益",
+      "inputs": [
+        "当前开发者兼owner签发/owner兑换及原requestId"
+      ],
+      "outputs": [
+        "哈希码、原回执与唯一原子积分grant"
+      ],
+      "preconditions": [
+        "fresh核本人/工作室与原对象，保持权限、费用和人工采用门槛"
+      ],
+      "acceptance": [
+        "哈希码、原回执与唯一原子积分grant；异常保原输入/原ID、不自动重新写入"
+      ],
+      "boundary": "原码只首次显示，过期/次数/跨工作室与重放守卫；不是自动赠送或外发",
+      "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
+      "source": {
+        "path": "docs/design/2026-10-28-page-completion-implementation.md",
+        "line": 102,
+        "anchor": "| WB01 | 权益兑换 | owner显式兑当前工作室，开发者兼owner签发；原ID/到期/次数/哈希/原子grant已接，丢响应GET原回执 |"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-UIA-006",
+      "parentName": "全页面设计完整性核查 R-1028-09",
+      "title": "读取项目账本并保存提醒阈值",
+      "progress": "有边界",
+      "intent": "读取项目账本并保存提醒阈值",
+      "inputs": [
+        "原工程、原Runtime/转写operation及本人提醒配置"
+      ],
+      "outputs": [
+        "精确分列结算/冻结/释放与有界可见提醒"
+      ],
+      "preconditions": [
+        "fresh核本人/工作室与原对象，保持权限、费用和人工采用门槛"
+      ],
+      "acceptance": [
+        "精确分列结算/冻结/释放与有界可见提醒；异常保原输入/原ID、不自动重新写入"
+      ],
+      "boundary": "不估算缺失归因，不当金额硬预算或新增调用许可",
+      "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
+      "source": {
+        "path": "docs/design/2026-10-28-page-completion-implementation.md",
+        "line": 155,
+        "anchor": "- `GET /projects/{projectID}/spending`：fresh成员/工程事务核验，以`runtime_attempt.operation_id`及转写job原ID精确连账本；不按字符串前缀猜归因。未归因的工作室记录不塞给某项目。提醒配置复用本人authoring文档，不加另一份账本。"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-UIA-007",
+      "parentName": "全页面设计完整性核查 R-1028-09",
+      "title": "核总报价后批准有界出图计划",
+      "progress": "有边界",
+      "intent": "核总报价后批准有界出图计划",
+      "inputs": [
+        "单普通分镜/图像节点、2至4图、全量quoteToken和源版本"
+      ],
+      "outputs": [
+        "原批次/原childRun、暂停/严格原Run停止与GET恢复"
+      ],
+      "preconditions": [
+        "fresh核本人/工作室与原对象，保持权限、费用和人工采用门槛"
+      ],
+      "acceptance": [
+        "原批次/原childRun、暂停/严格原Run停止与GET恢复；异常保原输入/原ID、不自动重新写入"
+      ],
+      "boundary": "其他模态沿原专用流程；不自动采用或重派unknown",
+      "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
+      "source": {
+        "path": "docs/design/2026-10-28-page-completion-implementation.md",
+        "line": 156,
+        "anchor": "- 有界出图复用原ImageBatchJournal/WebLock、批次API、完整quoteToken及原childRun；源内容/模型/价目变化先重新准备，unknown/中断只GET。停止须核同一Run/project/branch/单对象/模态/goal。无新迁移或后门授权。"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-UIA-008",
+      "parentName": "全页面设计完整性核查 R-1028-09",
+      "title": "管理本人密码与其他会话",
+      "progress": "有边界",
+      "intent": "管理本人密码与其他会话",
+      "inputs": [
+        "当前密码/新密码、本人session和原commandId"
+      ],
+      "outputs": [
+        "bcrypt密码更新、其他会话撤销及body-free原回执"
+      ],
+      "preconditions": [
+        "fresh核本人/工作室与原对象，保持权限、费用和人工采用门槛"
+      ],
+      "acceptance": [
+        "bcrypt密码更新、其他会话撤销及body-free原回执；异常保原输入/原ID、不自动重新写入"
+      ],
+      "boundary": "密码不入journal；旧登录最终入库共锁复核；找回投递依赖原配置",
+      "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
+      "source": {
+        "path": "docs/design/2026-10-28-page-completion-implementation.md",
+        "line": 154,
+        "anchor": "- `156_account_security_commands.sql`：本人改密码/撤销其他会话/原command GET；当前cookie保留方便找原回执。bcrypt至少12，限制校验频率，密码不入journal。新登录最终会话入库和改密码共用user锁复核原hash，阻止旧密码并发登录尾窗；Bearer和别人的会话均拒绝。"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-UIA-009",
+      "parentName": "全页面设计完整性核查 R-1028-09",
+      "title": "导入并恢复本机模型与全景片场",
+      "progress": "有边界",
+      "intent": "导入并恢复本机模型与全景片场",
+      "inputs": [
+        "受限OBJ/2比1图片/本站JSON、原本人分域草稿"
+      ],
+      "outputs": [
+        "实际几何/全景投影、变换、撤销、截图与可恢复备份"
+      ],
+      "preconditions": [
+        "fresh核本人/工作室与原对象，保持权限、费用和人工采用门槛"
+      ],
+      "acceptance": [
+        "实际几何/全景投影、变换、撤销、截图与可恢复备份；异常保原输入/原ID、不自动重新写入"
+      ],
+      "boundary": "不读取外部材质；晚到结果须核原scene/页面/身份；单片场4000面/总200场",
+      "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
+      "source": {
+        "path": "docs/design/2026-10-28-page-completion-implementation.md",
+        "line": 157,
+        "anchor": "- OBJ最多1 MiB、1500顶点/2000三角面，单片场总4000面；全景最多16 MiB/32MP、2:1 JPEG/PNG/WebP，保存1024×512压缩副本；本机片场最多200。支持数字/指针变换、JSON备份及实际视角全景投影；截图等待背景像素读出。晚到文件/截图在scene/编辑/身份/页面变化后拒绝落入新稿或下载。"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-UIA-010",
+      "parentName": "全页面设计完整性核查 R-1028-09",
+      "title": "核对原导入与未知操作",
+      "progress": "有边界",
+      "intent": "核对原导入与未知操作",
+      "inputs": [
+        "原operation/requestId、当前身份/版本及原待核对记录"
+      ],
+      "outputs": [
+        "有界只GET原回执及显式打开原工程"
+      ],
+      "preconditions": [
+        "fresh核本人/工作室与原对象，保持权限、费用和人工采用门槛"
+      ],
+      "acceptance": [
+        "有界只GET原回执及显式打开原工程；异常保原输入/原ID、不自动重新写入"
+      ],
+      "boundary": "不覆盖另一份pending、不借管理GET激活定时消息、无自动POST",
+      "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
+      "source": {
+        "path": "docs/design/2026-10-28-page-completion-implementation.md",
+        "line": 60,
+        "anchor": "| W05 | 存储点原导入ID直达独立只读核对；committed明确开原projectId | 不构造ZIP Entry、不动另一份pending、0POST |"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-UIA-011",
+      "parentName": "全页面设计完整性核查 R-1028-09",
+      "title": "检索分页历史并保持返回位置",
+      "progress": "有边界",
+      "intent": "检索分页历史并保持返回位置",
+      "inputs": [
+        "原件/订单/消息/反馈/知识/本人上传的真实授权查询"
+      ],
+      "outputs": [
+        "服务端keyset或有界本地分页与显式选择，返回fresh重读后恢复位置"
+      ],
+      "preconditions": [
+        "fresh核本人/工作室与原对象，保持权限、费用和人工采用门槛"
+      ],
+      "acceptance": [
+        "服务端keyset或有界本地分页与显式选择，返回fresh重读后恢复位置；异常保原输入/原ID、不自动重新写入"
+      ],
+      "boundary": "本页筛选与服务端全历史搜索标清，不把采样当全量",
+      "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
+      "source": {
+        "path": "docs/design/2026-10-28-page-completion-implementation.md",
+        "line": 57,
+        "anchor": "| W02 | 整理原件搜索、排序、50项分页 | 原选择可跨页保留 |"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-UIA-012",
+      "parentName": "全页面设计完整性核查 R-1028-09",
+      "title": "处理反馈与预约到期更换",
+      "progress": "有边界",
+      "intent": "处理反馈与预约到期更换",
+      "inputs": [
+        "原受理/配置CAS、补充说明、原订阅结束基线"
+      ],
+      "outputs": [
+        "站内处理回复/本人补充、无收费预约和原订单报价入口"
+      ],
+      "preconditions": [
+        "fresh核本人/工作室与原对象，保持权限、费用和人工采用门槛"
+      ],
+      "acceptance": [
+        "站内处理回复/本人补充、无收费预约和原订单报价入口；异常保原输入/原ID、不自动重新写入"
+      ],
+      "boundary": "不自动外发邮件、创建订单、折抵或任意文件附件",
+      "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
+      "source": {
+        "path": "docs/design/2026-10-28-page-completion-implementation.md",
+        "line": 153,
+        "anchor": "- `154_workspace_support.sql`：真实渠道、处理事件、补充说明；原反馈正文不覆盖。`155_billing_change_schedule.sql`：非收费到期预约，仅保存计划。订单/反馈/消息/知识/上传历史采用稳定keyset，不拿当前页过滤冒全库搜索。"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-UIA-013",
+      "parentName": "全页面设计完整性核查 R-1028-09",
+      "title": "导出原件的独立水印副本",
+      "progress": "有边界",
+      "intent": "导出原件的独立水印副本",
+      "inputs": [
+        "当前同源图片、已保存水印及冻结身份/凭证"
+      ],
+      "outputs": [
+        "有界流读取和新PNG浏览器下载交接"
+      ],
+      "preconditions": [
+        "fresh核本人/工作室与原对象，保持权限、费用和人工采用门槛"
+      ],
+      "acceptance": [
+        "有界流读取和新PNG浏览器下载交接；异常保原输入/原ID、不自动重新写入"
+      ],
+      "boundary": "编码后fresh核cookie身份/内存凭证，不改原件或供应商标记",
+      "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
+      "source": {
+        "path": "docs/design/2026-10-28-page-completion-implementation.md",
+        "line": 158,
+        "anchor": "- 水印仅当前同源PNG/JPEG/WebP/AVIF原图；有界流32 MiB、解码24MP。原件GET携冻结actor/workspace，编码后fresh核cookie Session身份及内存凭证；无notice的换actor/工作室/凭证亦停止下载。PNG为新文件，不改原件。"
       },
       "relations": []
     }

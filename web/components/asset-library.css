@@ -144,3 +144,5 @@
 .asset-ai-mark{position:absolute;right:12px;bottom:12px;z-index:1;padding:2px 8px;border-radius:999px;background:#0008;color:#fff;font-size:12px;line-height:18px;pointer-events:none}
 
 .asset-entry-note{margin:0 0 12px;color:var(--text-3,#89958e);font-size:12px;line-height:1.5}
+
+.asset-scope-select{display:flex;gap:12px;align-items:center;margin-bottom:24px;font-size:14px;color:var(--text-muted,#aaa)}.asset-scope-select select{min-height:44px;max-width:100%;background:var(--surface,#181818);color:inherit;border:1px solid var(--line,#313131);border-radius:8px;padding:8px 12px}

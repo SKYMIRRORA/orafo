@@ -151,3 +151,8 @@
   .generation-history-card-overlay { transition: none; }
   .generation-history-spinner { animation: none; }
 }
+.generation-history-preview { flex:none; max-height:38dvh; overflow:auto; padding:12px 16px; border-bottom:1px solid var(--canvas-line); }
+.generation-history-preview header { display:flex; gap:16px; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.generation-history-preview :is(video,img) { display:block; width:auto; max-width:100%; max-height:24dvh; object-fit:contain; margin:auto; }
+.generation-history-preview > .generation-history-frame { display:block; height:24dvh; }
+.generation-history-preview p { color:var(--canvas-muted); font-size:12px; margin-top:8px; }

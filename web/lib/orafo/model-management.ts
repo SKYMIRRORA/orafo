@@ -14,6 +14,13 @@ export const MODALITY_LABEL: Record<string, string> = { image: '图片', video: 
 export const MODALITY_ORDER = ['image', 'video', 'audio', 'text', 'dictation', 'transcription', 'decision'] as const;
 export const OPEN_FILTERS: ModelFilters = { vendor: 'all', modality: 'all', state: 'all', billing: 'all', tag: 'all' };
 export const NAME_RULE = ['精确', '前缀', '包含', '后缀'] as const;
+export function parseModelMetadataDraft(value: unknown): ModelMetadata | null {
+  if (!value || typeof value !== 'object') return null;
+  const row = value as ModelMetadata;
+  if (!['id', 'modality', 'name', 'summary', 'tags', 'vendor', 'endpoint', 'upstream'].every(key => typeof row[key as keyof ModelMetadata] === 'string') || !row.id || !Number.isSafeInteger(row.revision) || row.revision < 0 || ![0, 1].includes(row.status)) return null;
+  if (row.name.length > 120 || row.summary.length > 2000 || row.tags.length > 300) return null;
+  return { id: row.id, revision: row.revision, modality: row.modality, name: row.name, summary: row.summary, tags: row.tags, status: row.status, vendor: row.vendor, endpoint: row.endpoint, upstream: row.upstream };
+}
 
 export function editableModel(row: ManagedModel): ModelMetadata {
   const custom = row.vendor === 'custom';

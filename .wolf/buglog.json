@@ -27841,6 +27841,401 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T17:56:22.870Z"
+    },
+    {
+      "id": "r1028-09-authoring-late-ack-draft",
+      "timestamp": "2026-10-28T13:35:20.402Z",
+      "error_message": "Late authoring save/read ACK overwrote later edits, composer input was outside dirty protection, and delayed file import could target a reopened dialog.",
+      "file": "web/components/personal-tools-dialog.tsx",
+      "root_cause": "Callbacks closed over old document; open lifetime and unsaved composer were not versioned.",
+      "fix": "Preserve latest document/ref and input version, advance only confirmed base revision, add open epoch and bounded latest-state import, scoped separate-writer draft with explicit restore and full export.",
+      "tags": [
+        "R-1028-09",
+        "page-completion",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:35:20.402Z"
+    },
+    {
+      "id": "r1028-09-financial-late-ack-successor",
+      "timestamp": "2026-10-28T13:35:20.402Z",
+      "error_message": "Old redemption POST/GET ACK removed a successor unknown request and an old issuer finally unlocked newer work.",
+      "file": "web/components/personal-tools-dialog.tsx",
+      "root_cause": "Finance callbacks lacked dialog epoch and unconditional journal cleanup/busy release could affect successors.",
+      "fix": "Actual App negative control then symbol operation ownership, captured active generation, navigator lock and full frozen id/body cleanup; v2 verified authority/dataEpoch namespace, preserve legacy records.",
+      "tags": [
+        "R-1028-09",
+        "page-completion",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:35:20.402Z"
+    },
+    {
+      "id": "r1028-09-watermark-cookie-window",
+      "timestamp": "2026-10-28T13:35:20.402Z",
+      "error_message": "Watermark download continued after cookie changed without a session notice, including same actor with another credential.",
+      "file": "web/lib/orafo/account-authoring.ts;web/lib/orafo/session-scope.ts",
+      "root_cause": "Public auth/session read result was ignored and JS scope alone could remain stale.",
+      "fix": "Actual browser negative controls then compare fresh Session identity and private in-memory credential, freeze expected-principal headers on both reads, bound chunked input and fence encoding/download.",
+      "tags": [
+        "R-1028-09",
+        "page-completion",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:35:20.402Z"
+    },
+    {
+      "id": "r1028-09-director-import-lifetime",
+      "timestamp": "2026-10-28T13:35:20.402Z",
+      "error_message": "Late OBJ/panorama/JSON import or screenshot could apply after changing scene, page, editing mode or identity.",
+      "file": "web/components/director/director-console.tsx",
+      "root_cause": "File decoding and canvas callbacks did not retain the originating scene/lifetime.",
+      "fix": "Fence same scene object, monotonic page mode epoch and active scope; library import also checks unchanged library; late capture never downloads.",
+      "tags": [
+        "R-1028-09",
+        "page-completion",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:35:20.402Z"
+    },
+    {
+      "id": "r1028-09-director-export-background-limits",
+      "timestamp": "2026-10-28T13:35:20.402Z",
+      "error_message": "First screenshot after reload could omit an unloaded panorama; oversized copies could create an unreadable draft.",
+      "file": "web/lib/orafo/director-environment.ts;web/components/director/director-console.tsx",
+      "root_cause": "Async embedded-image decode was not awaited; in-memory changes bypassed parser library limits.",
+      "fix": "Prepare decoded background before export/thumb drawing, preserve render orientation, reject above 4000 faces per scene and 200 scenes before update.",
+      "tags": [
+        "R-1028-09",
+        "page-completion",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:35:20.402Z"
+    },
+    {
+      "id": "r1028-09-budget-mobile-layout",
+      "timestamp": "2026-10-28T13:35:20.402Z",
+      "error_message": "Automatic-plan button wrapped into single characters and budget input/actions lacked clear touch targets at 320px.",
+      "file": "web/components/canvas/director-settings.css",
+      "root_cause": "New actions inherited switch-row flex and reset styles.",
+      "fix": "Stack automatic-plan row on narrow screens, add full-width 44px fields and visible action buttons, show inline threshold state while dialog open; verify actual 320 screenshot.",
+      "tags": [
+        "R-1028-09",
+        "page-completion",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:35:20.402Z"
+    },
+    {
+      "id": "r1028-09-budget-uuid-attribution",
+      "timestamp": "2026-10-28T13:35:20.402Z",
+      "error_message": "Project spending test failed on mixed UUID/text operation sources.",
+      "file": "backend/internal/data/project_spending.go",
+      "root_cause": "Persisted Runtime IDs are text while transcription and billing scopes are UUID.",
+      "fix": "Use explicit typed scope parameters and original operation-ID join; real PG proves exact attribution and unrelated prefix/cross-workspace exclusion.",
+      "tags": [
+        "R-1028-09",
+        "page-completion",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:35:20.402Z"
+    },
+    {
+      "id": "r1028-09-schedule-query-and-hydration",
+      "timestamp": "2026-10-28T13:35:20.402Z",
+      "error_message": "Workspace SQL history query parameter gaps failed; existing reservation controls initialized to default choices.",
+      "file": "backend/internal/data/workspace_read_lists.go;web/components/billing-change-planner.tsx",
+      "root_cause": "SQL positional parameters skipped numbers; schedule read did not hydrate initial selection.",
+      "fix": "Correct contiguous bindings and real-PG fixtures; hydrate valid initial schedule only before any monotonic user edits, preserve ABA and later refresh changes.",
+      "tags": [
+        "R-1028-09",
+        "page-completion",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:35:20.402Z"
+    },
+    {
+      "id": "r1028-09-upstream-stash-regression",
+      "timestamp": "2026-10-28T13:35:20.402Z",
+      "error_message": "Restored pre-UI stash removed shipped script-setter v2 recovery, member AgentStudio routes and recent requirements/evidence.",
+      "file": "web/components/workbench.tsx;web/components/developer-agent-directory.tsx;web/lib/orafo/developer-navigation.ts;docs/design/feature-details-foundation.json",
+      "root_cause": "Older source was restored as a new commit and auto-merge treated deletions as current intent.",
+      "fix": "Keep new requested model/card/upload/developer-only changes while narrowly retaining delivered v2 functions and member workbench; AST function hashes and actual recovery regression verified. Reconcile new requirements without deleting later evidence.",
+      "tags": [
+        "R-1028-09",
+        "page-completion",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:35:20.402Z"
+    },
+    {
+      "id": "r1028-09-decision-unmetered-default-recovery",
+      "timestamp": "2026-10-28T13:35:20.402Z",
+      "error_message": "New decision gateway inherited TTS config by default, could replace deterministic intent, and repeated HTTP during original response recovery.",
+      "file": "backend/internal/gateway/decision.go;backend/internal/harness/decide.go;backend/internal/harness/canvas_agent_actions.go",
+      "root_cause": "Default enable/fallback credentials and unjournaled automatic decision call sites had no separate quote/Meter/original receipt.",
+      "fix": "Default off and independent complete config; restore original deterministic intent; remove automatic collaboration/drama/Council injection until receipt/budget integration. Real-PG YES and recovery tests assert zero decision POST.",
+      "tags": [
+        "R-1028-09",
+        "page-completion",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:35:20.402Z"
+    },
+    {
+      "id": "r1028-09-full-web-fixture-integration",
+      "timestamp": "2026-10-28T13:35:20.402Z",
+      "error_message": "Four full Web tests failed: old unavailable-skill copy and page-handler harness invoked the new appearance sibling and did not traverse extracted topbar.",
+      "file": "web/lib/orafo/markdown-integration.test.ts;web/lib/orafo/project-page-exit.test.ts",
+      "root_cause": "Existing assertions assumed obsolete page structure/copy.",
+      "fix": "Keep all sign-out save-failure and shared-lock assertions, select actual workspace sibling and execute actual extracted topbar; assert real private-skill entry and unchanged inert template. Eleven focused tests pass.",
+      "tags": [
+        "R-1028-09",
+        "page-completion",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:35:20.402Z"
+    },
+    {
+      "id": "r1028-09-projection-integration-checks",
+      "timestamp": "2026-10-28T13:35:20.402Z",
+      "error_message": "Release test correctly rejected stale feature projection; revised module rows changed exact source anchors and new incoming requirements lacked row links.",
+      "file": "docs/design/feature-details-foundation.json;docs/design/2026-10-20-module-progress.md",
+      "root_cause": "Documentation/source integration had not yet regenerated the authoritative projection.",
+      "fix": "Preserve original progress records, add seven actual incoming requirements and real module links, review/repoint three changed anchors plus revised same-module rows, regenerate 126 modules/139 requirements/882 operations and check.",
+      "tags": [
+        "R-1028-09",
+        "page-completion",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:35:20.402Z"
+    },
+    {
+      "id": "r1028-09-automation-content-and-fixtures",
+      "timestamp": "2026-10-28T13:35:20.402Z",
+      "error_message": "Initial bounded plan preparation rejected normalized-but-equivalent project objects; tests omitted referenceBindings and waited for local state instead of server ACK.",
+      "file": "web/components/canvas/bounded-image-automation.tsx;e2e/creation-page-audit.spec.ts",
+      "root_cause": "Object identity was used for content authority and older fixtures omitted required explicit fields.",
+      "fix": "Use monotonic content identity with source equality and ABA protection; keep product guards, repair explicit referenceBindings fixture and wait for actual busy/ACK state.",
+      "tags": [
+        "R-1028-09",
+        "page-completion",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:35:20.402Z"
+    },
+    {
+      "id": "r1028-09-media-seek-fixture",
+      "timestamp": "2026-10-28T13:35:20.402Z",
+      "error_message": "Synchronized comparison tests could not seek unindexed MediaRecorder WebM.",
+      "file": "e2e/creation-page-audit.spec.ts",
+      "root_cause": "Synthetic media fixture was not seekable, not an application playback failure.",
+      "fix": "Create owned synthetic faststart MP4 with existing FFmpeg and verify original/candidate synchronized seeking without user media or provider calls.",
+      "tags": [
+        "R-1028-09",
+        "page-completion",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:35:20.402Z"
+    },
+    {
+      "id": "r1028-09-support-fixture-and-request-identity",
+      "timestamp": "2026-10-28T13:35:20.402Z",
+      "error_message": "Support/API tests used invalid fixture subjects or branches lacking board IDs; canceled order mock path did not match slash form.",
+      "file": "backend/internal/data/workspace_completion_test.go;e2e/workspace-completion.spec.ts",
+      "root_cause": "Test fixture drift from current contracts.",
+      "fix": "Repair only fixture subject/branch identity and exact route, preserve API guards and validate real PG history/recovery.",
+      "tags": [
+        "R-1028-09",
+        "page-completion",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:35:20.402Z"
+    },
+    {
+      "id": "r1028-09-tooling-path-and-typechecks",
+      "timestamp": "2026-10-28T13:35:20.402Z",
+      "error_message": "Windows helper command used backend cwd for a root .local script; watermark test header union failed HeadersInit typing.",
+      "file": "web/lib/orafo/watermark-export.test.ts;.local/finish-root-navigation.mjs",
+      "root_cause": "Mixed working-directory orchestration and inferred optional undefined header value.",
+      "fix": "Use correct root command, explicit HeadersInit array, regenerate contracts/types/catalog sequentially and rerun full typecheck; no global toolchain/config changed.",
+      "tags": [
+        "R-1028-09",
+        "page-completion",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:35:20.402Z"
+    },
+    {
+      "id": "r1028-09-help-browser-fixture-ia",
+      "timestamp": "2026-10-28T14:02:03.428Z",
+      "error_message": "Combined browser help cases used obsolete exact names/inline AgentDetail and omitted new read-only upload history.",
+      "file": "e2e/help-context-navigation.spec.ts;e2e/help-test-fixtures.ts",
+      "root_cause": "Earlier fixtures predated current topbar IA, richer accessible names and AgentStudio with upload keyset reads.",
+      "fix": "Preserve failure traces; use actual navigation and independent AgentStudio, retain original DOM/caret/query/hash/permission assertions, register only exact principal-scoped GET; complete final 110 after matching unchanged compiled inputs/output byte hashes.",
+      "tags": [
+        "R-1028-09",
+        "final-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T14:02:03.428Z"
+    },
+    {
+      "id": "r1028-09-plan-review-scope-and-whitespace",
+      "timestamp": "2026-10-28T14:02:03.428Z",
+      "error_message": "Plan validation rejected machine-scoped origin reviews and duplicate origin/master ref; overriding autocrlf made valid CRLF appear as whitespace.",
+      "file": "docs/development/plan.json;.local/stage-page-final.mjs",
+      "root_cause": "Origin review snapshots are global and replace the current pin; local refs alone carry a machine. Whitespace check temporarily changed a command-level line-ending option.",
+      "fix": "Keep one latest reviewed global origin pin, preserve prior evidence in history/handoff, validate 244 reviews. Re-run whitespace check with repository settings; zero errors without rewriting source line endings.",
+      "tags": [
+        "R-1028-09",
+        "final-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T14:02:03.428Z"
+    },
+    {
+      "id": "r1028-09-explicit-stage-catalog",
+      "timestamp": "2026-10-28T14:04:38.703Z",
+      "error_message": "Final explicit source staging omitted packages and rejected an empty path list; the generated CLI catalog remained unstaged after merge.",
+      "file": ".local/stage-page-final.mjs;packages/cli/src/catalog.mjs",
+      "root_cause": "The final helper allowed web/backend/docs but omitted packages and wrote a NUL even for no selected paths.",
+      "fix": "Add packages and no-op empty inventory, explicitly stage verified current generated catalog and make a normal followup source commit; no force/amend/reset and no artifacts staged. Source C now matches tested working-tree catalog.",
+      "tags": [
+        "R-1028-09",
+        "git-delivery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T14:04:38.703Z"
+    },
+    {
+      "id": "page-final-concurrent-main-billing-20261029",
+      "timestamp": "2026-10-30T06:15:36.365Z",
+      "error_message": "最终推送被并发主线拒绝；新计费failover旧源401可触发第二供应商POST",
+      "file": "backend/internal/gateway/billing_channel.go",
+      "root_cause": "自动双通道循环会变更未报价的route/model/account，原回执和共享provider生命周期不足以保留第一次调用归属。正常transport timeout/5xx原本已unknown，不泛化为已证二次调用。",
+      "fix": "保持普通单通道显式配置，最多派发一次；原Job/fingerprint恢复，不变全局provider。旧源401负控实际失败、修后115top/335含子过并1原live skip，语音PG3过0skip。新main后到另审；普通push拒绝不force。",
+      "tags": [
+        "R-1028-09",
+        "billing",
+        "concurrency"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:15:36.365Z"
+    },
+    {
+      "id": "page-main-integration-auto-merge-20261030",
+      "timestamp": "2026-10-30T06:31:30.020Z",
+      "error_message": "合并后首轮tsc发现重复memory state/StudioTopbar import、旧isCurrent未定义和CatalogModel推断过窄",
+      "file": "web/components/workbench.tsx",
+      "root_cause": "a963与main6e3a各自有完整新增功能，文本自动合并未识别同义状态/作用域。",
+      "fix": "逐段保新main语义再接本轮增量，删重复声明、绑定实际异步scope、保每实例ARIA；完整tsc和生产构建通过，完整Web后续另验。",
+      "tags": [
+        "R-1028-09",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:31:30.020Z"
+    },
+    {
+      "id": "page-director-v2-mesh-contract-20261030",
+      "timestamp": "2026-10-30T06:31:30.020Z",
+      "error_message": "主线严格DirectorStore v2不能直接接新mesh/environment字段",
+      "file": "web/lib/orafo/director-store.ts",
+      "root_cause": "旧增量存储使用不同schema；忽略v2检查会丢原CAS/authority保护，直接塞字段又被正常拒绝。",
+      "fix": "保主线v2 authority/dataEpoch/原字节CAS，严格扩可选几何/全景；新增完整回读及损坏/未来字段拒绝测试，最终12文件167专项通过。",
+      "tags": [
+        "R-1028-09",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:31:30.020Z"
+    },
+    {
+      "id": "page-browser-stage3-fixture-20261030",
+      "timestamp": "2026-10-30T06:31:30.020Z",
+      "error_message": "stage3首轮6fail/9pass/107未运行，旧文稿查找、清筛选及billing夹具不匹配最新main交互",
+      "file": "e2e/creation-page-audit.spec.ts",
+      "root_cause": "13规格真实清单已扩122；旧e790夹具仍指旧查找输入、旧CSS高亮和旧预约DTO。不能用阶段2的110冒新组合绿。",
+      "fix": "保初轮完整包/报告后按实际主线字段和入口适配，保原稿/caret/零写入/unknown等负控，随后须全122重验；当前不宣称修完。",
+      "tags": [
+        "R-1028-09",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:31:30.020Z"
+    },
+    {
+      "id": "page-missing-brand-artifact-links-20261030",
+      "timestamp": "2026-10-30T06:31:30.020Z",
+      "error_message": "docscheck发现main新品牌round3/4 comparison.png原件不在Git",
+      "file": "docs/design/2026-10-28-somart-brand-round3.md",
+      "root_cause": "原作者本机设计原件未随本次Git同步，普通图片链接错误暗示仓库包含。",
+      "fix": "保作者路径和设计文字，将失效图片改为明确待补原件的路径记录，不生成替代图或改变品牌选定历史。",
+      "tags": [
+        "R-1028-09",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:31:30.020Z"
+    },
+    {
+      "id": "page-doc-reconciliation-buffer-20261030",
+      "timestamp": "2026-10-30T06:31:30.020Z",
+      "error_message": "Node Git内容读取超过默认缓冲；PowerShell内联引号一次解析失败",
+      "file": "docs/design/feature-details-foundation.json",
+      "root_cause": "大型buglog超过execFileSync默认1MiB，复杂内联脚本转义易漂移。",
+      "fix": "保原文件，将ignored helper缓冲设16MiB并使用apply_patch写独立mjs，按成功检查点续跑；功能来源只核唯一同名函数/当前原文，不删除来源检查。",
+      "tags": [
+        "R-1028-09",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:31:30.020Z"
+    },
+    {
+      "id": "page-script-crlf-selection-20261030",
+      "timestamp": "2026-10-30T06:44:19.158Z",
+      "error_message": "真实App查找A+B却选中B 保",
+      "file": "web/components/canvas/script-editor.tsx",
+      "root_cause": "canonical使用CRLF偏移，浏览器textarea显示LF；直接setSelectionRange产生偏移。",
+      "fix": "保同原稿负控包/trace；仅在canonical显示投影与DOM全文相同后，以原匹配序号取实际DOM UTF16范围，不写原稿；22专项/类型过，桌面同原稿正控过，手机随后完整重验。",
+      "tags": [
+        "R-1028-09",
+        "actual-app"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:44:19.158Z"
+    },
+    {
+      "id": "page-script-mobile-find-hidden-20261030",
+      "timestamp": "2026-10-30T06:44:19.158Z",
+      "error_message": "390/320真实文稿查找入口被旧响应式CSS隐藏",
+      "file": "web/components/canvas/script-editor.css",
+      "root_cause": "nth-last-child位置规则在工具增加后误隐藏查找按钮。",
+      "fix": "改命名history/list可选项，手机工具144px两行保查找/缩放/基础格式，原末栏保持；类型过，待全122复验。",
+      "tags": [
+        "R-1028-09",
+        "actual-app"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:44:19.158Z"
     }
   ]
 }

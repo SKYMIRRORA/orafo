@@ -10,14 +10,10 @@ import { getSnapshot } from "@/lib/orafo/projects";
 import { OrafoApiError } from "@/lib/orafo/http";
 import type { Project } from "@/lib/studio";
 import { FilmExportJournal, filmExportStorageKey, requireCurrentFilmExport, requireSettledTimelineForExport, startJournaledFilmExport } from "@/lib/orafo/film-export-entry";
+import { exportDimensions } from '@/lib/orafo/creation-page-navigation';
 
 const terminal = new Set(["succeeded", "failed", "cancelled"]);
 const unavailable = "原导出状态暂时取不到；没有创建另一份任务，可稍后核对。";
-function dimensions(ratio: string) {
-  const [w, h] = ratio.split(":").map(Number);
-  if (!w || !h) return { width: 1920, height: 1080 };
-  return w >= h ? { width: Math.round(1080 * w / h / 2) * 2, height: 1080 } : { width: 1080, height: Math.round(1080 * h / w / 2) * 2 };
-}
 export function FilmExportDialog({ project, branchId, onSave, onClose, isCurrent }: { project: Project; branchId: string; onSave: () => Promise<Project>; onClose: () => void; isCurrent?: () => boolean }) {
   const { session } = useSession();
   const scope = { workspaceId: session.workspace.id, actorId: session.user.id, projectId: project.id, branchId };
@@ -71,13 +67,13 @@ export function FilmExportDialog({ project, branchId, onSave, onClose, isCurrent
         requireSettledTimelineForExport(scope);
         if (snapshot.project.id !== project.id || snapshot.project.branchId !== branchId) throw new Error("方案已变化，请重新打开导出。");
         setCaptionCount(snapshot.captions?.length ?? 0);
-        return prepareFilmExport({ projectId: saved.id, branchId, ...dimensions(saved.ratio), clips: snapshot.clips ?? [], revisions: { projectRevision: snapshot.project.revision }, coverage: film600Coverage(saved) });
+        return prepareFilmExport({ projectId: saved.id, branchId, ...exportDimensions(saved.ratio), clips: snapshot.clips ?? [], revisions: { projectRevision: snapshot.project.revision }, coverage: film600Coverage(saved) });
       }, onPrepared: next => { setReceipt(null); setPrepared(next); }, onNotDispatched: original => { if (current()) { setPrepared(original); setReceipt(null); } }, beforePost: () => requireSettledTimelineForExport(scope), start: startFilmExport });
       setReceipt(result);
     });
   }
   return <Dialog open onOpenChange={open => { if (!open) close(); }}><DialogContent className="film-export-dialog">
-    <DialogHeader><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, paddingRight: 32 }}><DialogTitle>成片导出</DialogTitle><FunctionHelp topic="timeline" compact /></div><DialogDescription>{project.title} · MP4 / H.264 / AAC · 按当前画幅1080p</DialogDescription></DialogHeader>
+    <DialogHeader><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, paddingRight: 32 }}><DialogTitle>成片导出</DialogTitle><FunctionHelp topic="timeline" compact /></div><DialogDescription>{project.title} · MP4 / H.264 / AAC · {prepared?.request.width ?? exportDimensions(project.ratio).width} × {prepared?.request.height ?? exportDimensions(project.ratio).height} 像素</DialogDescription></DialogHeader>
     {prepared && <p>固定版本 {prepared.request.expectedPlanDigest.slice(0, 12)} · {prepared.plan.output.programDurationTick / 1000}秒</p>}
     <p role="status">{receipt?.status === "succeeded" ? "成片已完成，文件已核验" : receipt?.status === "failed" ? "渲染失败，源片段和剪辑均保留" : receipt?.status === "cancelled" ? "本次导出已取消" : prepared ? "正在读取或渲染原导出" : "由服务端编译当前时间线，再生成独立成片文件。"}</p>
     {message && <p role="alert">{message}</p>}

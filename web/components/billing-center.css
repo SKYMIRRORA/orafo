@@ -108,3 +108,7 @@
 .billing-order-id button{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 5px;border:1px solid var(--line,#ffffff11);border-radius:6px;background:transparent;color:inherit;cursor:pointer;}
 .billing-order-id button:hover{border-color:var(--accent,#8ab4ff);}
 .billing-orders article{flex-wrap:wrap;row-gap:6px;}
+
+.billing-order-search{display:flex;gap:16px;flex-wrap:wrap;align-items:end;margin:24px 0}.billing-order-search label{display:grid;gap:8px;font-size:14px}.billing-order-search input,.billing-order-search select{min-height:44px;min-width:0;max-width:100%;background:var(--surface,#181818);border:1px solid var(--line,#313131);border-radius:8px;padding:8px 12px;color:inherit}.billing-orders small button{overflow-wrap:anywhere;text-align:left;font-size:12px;color:inherit}
+
+.billing-change-planner{margin:24px 0;padding:24px;background:var(--surface,#181818);border:1px solid var(--line,#313131);border-radius:8px}.billing-change-planner h3{font-size:18px;margin:0 0 12px}.billing-change-planner p{font-size:14px;line-height:24px;color:var(--text-muted,#aaa)}.billing-change-planner form{display:flex;gap:16px;flex-wrap:wrap;align-items:end}.billing-change-planner label{display:grid;gap:8px;font-size:14px}.billing-change-planner select{min-height:44px;background:var(--surface,#181818);border:1px solid var(--line,#313131);padding:8px 12px;border-radius:8px;color:inherit}.billing-change-planner button{min-height:44px;padding:8px 12px;border:1px solid var(--line,#313131);border-radius:8px;margin-right:12px}

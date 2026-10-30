@@ -1748,3 +1748,7 @@ budget_tokens: 2000
 - [2026-10-30 R-1028-08实页] IAB和Chrome现有身份可不同，owner/套餐不授developer；正常原Chrome成功不准搬Cookie。Chrome viewport override按当前selected标签生效，旧目标tab不一定改变；截图必须核实际DOM宽及stable帧，reset恢复默认，queued open_in_codex不冒用户已看到。空历史/空态reload不冒非空回放或有字稿保稿，原用户配置不可借做CAS。
 
 - [2026-10-30 R02 plan首红] branchReviews正式唯一键为machine+fullref，不含commit；同分支向前审阅须更新当前条并在reason/交接保原完整SHA/时点。首次新增7a2与旧42f0同机重条被plan:validate真实拒绝，原日志保留后再窄合，不能改validator或假写全绿。
+- [2026-10-28 R-1028-09] 用户全权负责合并64项审计与粘贴的47行控件清单，须实际设计开发和验证，不以disabled/unknown字符串当功能缺失。原ID不重造、账本不推算、费用/人工采用保持；源码、真实隔离App/PG、共享发布和用户视觉分别留证。
+- [2026-10-28 R-1028-09] 旧stash重新提交可能回退后交付的typed设定器/成员工作台与进度。合最新ref仍须逐hunk保留实际后续成果；用函数AST摘要和真实原ID恢复核对，不能让自动合并删除等于用户改口。
+- [2026-10-28 R-1028-09] 保护隐私下载要核原件expected principal，并在编码之后比较fresh cookie Session身份和内存credential；只读auth/session但忽略返回值挡不住无notice的同actor新凭证。财务晚回执必须匹配open epoch/原请求body及操作符号，不能清后继unknown。
+- [2026-10-28 R-1028-09] 新外部模型适配器默认关闭且独立配置，不借TTS密钥、模型YES或恢复路径绕授权/报价/Meter。尚无持久原回执时，保适配器库里有，不接自动生产。

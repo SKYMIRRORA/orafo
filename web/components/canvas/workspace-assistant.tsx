@@ -87,6 +87,7 @@ export type WorkspaceAssistantProps = {
  onReset: () => void;
  onFocus: () => void;
  onGenerate: () => void;
+ onOpenAutomation?: () => void;
  generateBlocked?: string | null;
  studio?: MediaKind;
  onExitStudio?: () => void;
@@ -314,7 +315,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
    <div className="workspace-assistant-tools">
     <button type="button" aria-label="新建对话" title="新建对话" disabled={props.busy || props.history?.loading || props.history?.importing || (!props.messages.length && !props.proposal && !props.history?.readOnlyReason)} onClick={props.onReset}><MessageCirclePlus size={16} /></button>
     <ConversationHistory entries={props.conversations} activeId={props.activeConversationId} scriptId={props.scriptId} blockedCardIds={props.blockedConversationCards} onSelect={props.onConversation} history={props.history} />
-    <DirectorSettings projectId={props.projectId} branchId={props.branchId} projectTitle={props.projectTitle || '当前项目'} />
+    <DirectorSettings projectId={props.projectId} branchId={props.branchId} projectTitle={props.projectTitle || '当前项目'} onOpenAutomation={props.onOpenAutomation} />
     <button type="button" aria-label="查看制作进度" title="制作进度" onClick={props.onProgress}><ListTodo size={15} />{totalTasks > 0 && <b>{totalTasks}</b>}</button>
     {!props.initial && <button type="button" aria-label="编辑当前描述" title="编辑描述" onClick={props.onEdit}><FileText size={15} /></button>}
     {props.onOpenWorkflow && <button type="button" aria-label="打开工作流" title="工作流" onClick={props.onOpenWorkflow}><PanelsTopLeft size={15} /></button>}
@@ -436,6 +437,10 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
          <RefreshCw size={15} /><span><strong>{composerGeneration.automatic.title}</strong><small>{composerGeneration.automatic.detail}</small></span>
         </DropdownMenuRadioItem>
        </DropdownMenuRadioGroup><AccountControlsStatus captureCurrent={captureControls}/>
+        <DropdownMenuItem className="workspace-compose-menu-item" disabled={props.busy || !props.onOpenAutomation} aria-haspopup="dialog" title={composerGeneration.bounded.detail} onSelect={props.onOpenAutomation}>
+         <RefreshCw size={15} /><span><strong>{composerGeneration.bounded.title}</strong><small>{composerGeneration.bounded.detail}</small></span>
+        </DropdownMenuItem>
+
       </DropdownMenuContent>
      </DropdownMenu>
      <CreationModeMenu menuClassName="canvas-menu" mode={props.mode} task={props.task} disabled={props.busy} onChange={props.onMode} />

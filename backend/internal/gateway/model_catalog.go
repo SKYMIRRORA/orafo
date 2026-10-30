@@ -92,7 +92,7 @@ func officialModels() []modelMeta {
 		{"qwen-image-3.0-pro", "image", "千问图像 3.0 Pro", "文字出图和最多 3 张参考图", "40s", "aliyun", "image", []string{"image.qwen-pro"}, nameExact, []string{"qwen-image-3.0-pro"}, 1, draftAny},
 		{"qwen-image-3.0", "image", "千问图像 3.0", "更快的文字出图和参考图", "25s", "aliyun", "image", []string{"image.qwen"}, nameExact, []string{"qwen-image-3.0"}, 1, draftAny},
 		{"qwen-image-2.1", "image", "千问图像 2.1 Turbo 本机", "这台电脑上的文生图和图生图，长边 1024", "1min", "aliyun", "image", []string{"image.local"}, nameExact, []string{"qwen-image-2.1"}, 1, draftAny},
-	{"comfy-local", "image", "ComfyUI 本机", "固定 SDXL 文生图试点，仅提示词与画幅", "2min", "selfhosted", "image", []string{"image.comfy"}, nameExact, []string{"comfy-local"}, 1, draftAny},
+		{"comfy-local", "image", "ComfyUI 本机", "固定 SDXL 文生图试点，仅提示词与画幅", "2min", "selfhosted", "image", []string{"image.comfy"}, nameExact, []string{"comfy-local"}, 1, draftAny},
 		{"seed-audio-1.0", "audio", "Seed Audio 1.0", "多模态音频生成，支持人声、音效、音乐一体化创作", "", "bytedance", "audio", []string{"audio.seed"}, nameExact, []string{"seed-audio-1.0"}, 1, draftAny},
 		{"minimax-speech-2.8-hd", "audio", "Minimax-speech-2.8-hd", "语音 HD", "", "minimax", "audio", []string{"audio.minimax-hd"}, nameExact, []string{"speech-2.8-hd"}, 1, draftAny},
 		{"minimax-speech-2.8-turbo", "audio", "Minimax-speech-2.8-turbo", "语音 Turbo", "", "minimax", "audio", []string{"audio.minimax-turbo"}, nameExact, []string{"speech-2.8-turbo"}, 1, draftAny},
@@ -468,8 +468,8 @@ func catalogFrom(g *Gateway, metas []modelMeta) []CatalogModel {
 	return result
 }
 
-// This is a read-only inference from the one ready legacy adapter. It never
-// selects a channel, reads second-track configuration or represents a bill.
+// This is a read-only projection of configured modes and the ready adapter's
+// active key prefix. It does not select a channel, verify an account or represent a bill.
 func (g *Gateway) billingForLegacyChannel(capability string) ([]string, string) {
 	if modes, active := g.configuredBillingModes(capability); len(modes) > 0 {
 		return modes, active
@@ -493,6 +493,8 @@ func (g *Gateway) billingForLegacyChannel(capability string) ([]string, string) 
 	case "video.generate":
 		if g.VideoProtocol == "" || g.VideoProtocol == "minimax" || g.VideoProtocol == "minimax-hailuo" {
 			mode = ClassifyMiniMaxKey(g.Video.APIKey)
+		} else if g.VideoProtocol == "wan" {
+			mode = ClassifyDashScopeKey(g.Video.APIKey)
 		}
 	case "audio.minimax-hd", "audio.minimax-turbo", "audio.minimax-2.6-hd", "audio.minimax-2.6-turbo":
 		mode = ClassifyMiniMaxKey(g.AudioMinimax.APIKey)

@@ -13,6 +13,12 @@ describe("composer picks", () => {
     expect(composerGeneration.automatic.detail).toContain("没有连续运行");
     expect(composerGeneration.automatic.detail).not.toContain("尚未接入");
   });
+  it("offers only an explicitly quoted bounded image plan from automatic mode", () => {
+    expect(composerGeneration.manual.title).toBe("手动生成");
+    expect(composerGeneration.bounded.enabled).toBe(true);
+    expect(composerGeneration.bounded.detail).toContain("先批准完整总报价");
+    expect(composerGeneration.bounded.detail).toContain("未知暂停");
+  });
 
   it("reads image and video choices and drops blank ids", () => {
     expect(parseComposerModels(null)).toEqual({});

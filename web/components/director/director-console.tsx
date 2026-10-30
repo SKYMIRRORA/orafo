@@ -1,6 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import {importDirectorOBJ,importDirectorPanorama} from '@/lib/orafo/director-imports';
+import {DIRECTOR_ENVIRONMENT_READY,prepareDirectorEnvironment} from '@/lib/orafo/director-environment';
+
+import { useEffect, useId, useRef, useState } from 'react';
 import { Box, Camera, Circle, Copy, Eye, EyeOff, Minus, Plus, Square, Trash2, Users, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { FunctionHelp, useHelpPreservedOperation } from '../function-help';
@@ -15,6 +18,7 @@ import { shownError } from '@/lib/orafo/shown-error';
 import { cacheScopeKey, cacheScopeNamespace, useCacheScope, type CacheScope } from '@/lib/orafo/cache';
 import { getSessionScope } from '@/lib/orafo/session-scope';
 import { DirectorStore, DirectorStoreError } from '@/lib/orafo/director-store';
+import { mergeDirectorDraft, readDirectorBackup } from '@/lib/orafo/director-draft';
 import { deleteDirectorActors, deleteDirectorStage, restoreDirectorDeletion, type DirectorDeletion } from '@/lib/orafo/director-undo';
 import { StageCover } from './stage-cover';
 import './director-console.css';
@@ -45,7 +49,7 @@ function StageThumb({ stage }: { stage: Stage }) {
   const ctx = canvas?.getContext('2d');
   const camera = viewCamera(stage, 'director', null);
   if (!canvas || !ctx || !camera) return;
-  drawStage(ctx, stage, camera, canvas.width, canvas.height, { selectedIds: [], tool: 'move', mode: 'director', pathT: null });
+  let alive=true;const draw=async()=>{try{if(stage.environment)await prepareDirectorEnvironment(stage.environment);if(alive)drawStage(ctx, stage, camera, canvas.width, canvas.height, { selectedIds: [], tool: 'move', mode: 'director', pathT: null });}catch{/* The library remains readable; export reports a failed embedded background. */}};void draw();return()=>{alive=false};
  }, [stage]);
  return <canvas ref={ref} width={640} height={360} aria-hidden="true" />;
 }
@@ -103,6 +107,11 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
  });
  const [boxes, setBoxes] = useState<Stage[]>(boot.boxes);
  const boxesRef = useRef(boxes); boxesRef.current = boxes;
+ const keyboardHelpId = useId();
+ const undo = useRef<Stage[][]>([]), redo = useRef<Stage[][]>([]), dragRecorded = useRef(false);
+ const [historyVersion, setHistoryVersion] = useState(0);
+ const [storageNotice, setStorageNotice] = useState('');
+ const [legacyConfirmed, setLegacyConfirmed] = useState(false);
  const [dirty, setDirty] = useState(false), [saveRequest, setSaveRequest] = useState(0);
  const saveSequence = useRef(0);
  const [deletion, setDeletion] = useState<DirectorDeletion | null>(null), [undoError, setUndoError] = useState('');
@@ -119,10 +128,14 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
  const [rename, setRename] = useState<string | null>(null);
  const [shots, setShots] = useState<string[]>([]);
  const [referenceBusy, setReferenceBusy] = useState(false);
- const canvasRef = useRef<HTMLCanvasElement>(null);
+ const [importBusy,setImportBusy]=useState(false);
+ const canvasRef = useRef<HTMLCanvasElement>(null);const rootRef=useRef<HTMLDivElement>(null);
  const drag = useRef<Drag | null>(null);
  const fileRef = useRef<File | null>(null);
  const stage = boxes.find(item => item.id === activeId) ?? null;
+ const operationPage=useRef({alive:true,signature:'',epoch:0});const pageSignature=JSON.stringify([activeId,editing,mode]);if(operationPage.current.signature!==pageSignature){operationPage.current.signature=pageSignature;operationPage.current.epoch++}useEffect(()=>{operationPage.current.alive=true;return()=>{operationPage.current.alive=false;operationPage.current.epoch++}},[]);
+ const beginStageOperation=(source:Stage)=>{const epoch=operationPage.current.epoch,assertCurrent=ticket();return()=>{try{assertCurrent();}catch{return false;}const root=canvasRef.current?.closest('.director-console');return operationPage.current.alive&&operationPage.current.epoch===epoch&&boxesRef.current.find(item=>item.id===source.id)===source&&!!root?.isConnected&&root.getClientRects().length>0}};
+ const beginLibraryOperation=()=>{const epoch=operationPage.current.epoch,assertCurrent=ticket(),original=boxesRef.current;return()=>{try{assertCurrent();}catch{return false;}const root=rootRef.current;return operationPage.current.alive&&operationPage.current.epoch===epoch&&boxesRef.current===original&&!!root?.isConnected&&root.getClientRects().length>0}};
  const selectedActors = stage ? stage.actors.filter(item => selected.includes(item.id)) : [];
  const one = selectedActors.length === 1 ? selectedActors[0] : null;
 
@@ -158,11 +171,42 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
   return () => window.removeEventListener('beforeunload', warn);
  }, [dirty, active]);
 
- function updateBoxes(next: Stage[] | ((previous: Stage[]) => Stage[])) {
+ function updateBoxes(next: Stage[] | ((previous: Stage[]) => Stage[]), remember = true) {
   try { ticket()(); } catch { setSaveState({ kind: 'error', message: '账号或存档范围已变化，编辑已暂停。本页修改仍保留，核对后可重试或导出。' }); return false; }
-  const value = typeof next === 'function' ? next(boxesRef.current) : next;
+  const previous = boxesRef.current, value = typeof next === 'function' ? next(previous) : next;
+  if (value.length > 200 && value.length > previous.length || value.some(stage => stage.actors.reduce((total, actor) => total + (actor.mesh?.faces.length ?? 0), 0) > 4000)) { setStorageNotice('最多200个新片场；每个片场合计最多4000个三角面。本次操作未改变原片场。'); return false; }
+  if (remember && (!drag.current || !dragRecorded.current)) {
+   undo.current = [...undo.current.slice(-29), structuredClone(previous)]; redo.current = [];
+   if (drag.current) dragRecorded.current = true;
+   setHistoryVersion(value => value + 1);
+  }
   boxesRef.current = value; setBoxes(value); requestSave();
   return true;
+ }
+
+ function travelHistory(back: boolean) {
+  try { ticket()(); } catch { return; }
+  const from = back ? undo : redo, to = back ? redo : undo, next = from.current.at(-1);
+  if (!next || !updateBoxes(() => next, false)) return;
+  from.current.pop(); to.current = [...to.current.slice(-29), structuredClone(boxes)];
+  setSelected([]); setHistoryVersion(value => value + 1);
+ }
+
+ async function importBackup(file: File) {
+  const current = beginLibraryOperation(), assertCurrent = ticket();
+  try {
+   if (file.size > 1_400_000) throw new Error('片场备份不能超过1.4 MB。');
+   const raw = await file.text(); assertCurrent();
+   if (!current()) throw new Error('账号、页面或片场已变化，请重新选择备份；当前编辑保持。');
+   const incoming = readDirectorBackup(raw);
+   if (updateBoxes(previous => mergeDirectorDraft(previous, incoming))) setStorageNotice('已复制导入备份，同ID保留当前片场。原文件和原存档不变；修改可撤销。');
+  } catch (error) { if (current()) setStorageNotice(shownError(error, '片场备份未导入，当前片场保持。')); }
+ }
+
+ function importLegacy() {
+  if (!legacyConfirmed || store.legacyRaw === null) return;
+  try { ticket()(); const incoming = readDirectorBackup(store.legacyRaw); if (updateBoxes(previous => mergeDirectorDraft(previous, incoming))) setStorageNotice('已明确复制旧版片场，同ID保留当前片场；未删除或改写旧存档。'); }
+  catch (error) { setStorageNotice(shownError(error, '旧版片场未导入，原存档保持。')); }
  }
 
  function requestSave() {
@@ -196,16 +240,20 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
   setTimeout(() => URL.revokeObjectURL(url), 1000);
  }
 
- const storageStatus = <div className="director-storage" aria-label="片场存档状态">
+ const storageStatus = <div className="director-storage" aria-label="片场存档状态" data-history-version={historyVersion}>
   <p role={saveState.kind === 'error' ? 'alert' : 'status'}>{saveState.message}{dirty && saveState.kind === 'error' ? ' 离开前请先导出本页修改。' : ''}</p>
   <div>
+   <button type="button" disabled={!undo.current.length} onClick={() => travelHistory(true)}>撤销</button>
+   <button type="button" disabled={!redo.current.length} onClick={() => travelHistory(false)}>重做</button>
    <button type="button" disabled={saveState.kind === 'saving' || boot.read.kind === 'blocked'} onClick={requestSave}>{saveState.kind === 'error' ? '重试保存' : '保存本页片场'}</button>
    <button type="button" onClick={() => download(store.exportCurrent(boxesRef.current), '本页片场备份.json')}>导出本页片场</button>
    {store.originalRaw !== null && <button type="button" onClick={() => download(store.originalRaw!, '片场原存档备份.json')}>备份原存档</button>}
    {store.legacyRaw !== null && <button type="button" onClick={() => download(store.legacyRaw!, '未归属的旧片场原件.json')}>备份旧版原件</button>}
   </div>
-  {store.legacyRaw !== null && <p>此浏览器留有未标记账号的旧版片场。原件未改动，也未归入当前账号；可先备份，暂不支持导入。</p>}
+  <details><summary>复制导入片场备份</summary><p>支持本站完整的version 1或2 JSON备份，最多1.4 MB；只复制模型、全景与站位，同ID保留当前片场，不覆盖原文件。当前存档未完整读出时只能备份。</p><input aria-label="复制导入片场备份" type="file" accept=".json,application/json" disabled={boot.read.kind === 'blocked'} onChange={event => { const file=event.target.files?.[0];event.target.value='';if(file)void importBackup(file); }} /></details>
+  {store.legacyRaw !== null && <details><summary>取回旧版片场</summary><p>此浏览器留有未标记账号的旧版片场。确认属于你后才复制到当前账号与工作室。原件未改动；可先备份。</p><label><input type="checkbox" checked={legacyConfirmed} onChange={event => setLegacyConfirmed(event.target.checked)} />这些旧版片场属于我，可以复制到当前工作室</label><button type="button" disabled={!legacyConfirmed || boot.read.kind === 'blocked'} onClick={importLegacy}>复制旧版片场</button></details>}
   {deletion && <div className="director-undo" aria-label="本页删除恢复"><p>已删除{deletion.label}。只可撤销本页最后一次删除，刷新或关闭后不能撤销。</p><button type="button" onClick={undoDeletion}>撤销上次删除</button>{undoError && <p role="alert">{undoError}</p>}</div>}
+  {storageNotice && <p role="status">{storageNotice}</p>}
  </div>;
 
 
@@ -238,6 +286,7 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
    drawStage(ctx, stage, camera, width, height, { selectedIds: selected, tool, mode, pathT: pathOn ? pathT : null });
   };
   draw();
+  window.addEventListener(DIRECTOR_ENVIRONMENT_READY,draw);
   const observer = new ResizeObserver(draw);
   observer.observe(canvas.parentElement ?? canvas);
   const wheel = (event: WheelEvent) => {
@@ -251,7 +300,7 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
    replace({ ...stage, orbit: { ...stage.orbit, distance: Math.min(28, Math.max(2, stage.orbit.distance * (event.deltaY > 0 ? 1.08 : 0.92))) } });
   };
   canvas.addEventListener('wheel', wheel, { passive: false });
-  return () => { observer.disconnect(); canvas.removeEventListener('wheel', wheel); };
+  return () => { observer.disconnect();window.removeEventListener(DIRECTOR_ENVIRONMENT_READY,draw); canvas.removeEventListener('wheel', wheel); };
  }, [stage, editing, mode, pathOn, pathT, selected, tool, active]);
 
  useEffect(() => {
@@ -259,8 +308,8 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
    if (!active) return;
    const target = event.target as HTMLElement | null;
    if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return;
-   if (!stage) return;
-   if (mode === 'camera') return; // 机位视角只读预览，不切换调度工具
+   if (!stage || !target?.closest('.director-console') || mode === 'camera') return;
+   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') { event.preventDefault(); travelHistory(!event.shiftKey); return; }
    if (event.key === 'v' || event.key === 'V') setTool('move');
    if (event.key === 'r' || event.key === 'R') setTool('rotate');
    if (event.key === 's' || event.key === 'S') setTool('scale');
@@ -299,6 +348,7 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
   if (!camera || mode === 'camera') return;
   const frame = frameOf(stage);
   event.currentTarget.setPointerCapture(event.pointerId);
+  event.currentTarget.focus(); dragRecorded.current = false;
   const pivot = selectionPivot(stage.actors.filter(item => selected.includes(item.id)));
   const axis = selected.length && tool === 'move' ? gizmoAxis(pivot, camera, frame, point.x, point.y) : null;
   if (axis) {
@@ -366,6 +416,7 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
  async function capture() {
   const assertCurrent = ticket();
   if (!stage) return;
+  const current=beginStageOperation(stage);if(!current())return;
   const camera = viewCamera(stage, mode, mode === 'camera' && pathOn ? pathT : null);
   if (!camera) { toast.message('先加一台机位，再截站位参考'); return; }
   const size = frameSize(stage.ratio);
@@ -374,10 +425,11 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
   board.height = size.height;
   const ctx = board.getContext('2d');
   if (!ctx) return;
+  try{if(stage.environment)await prepareDirectorEnvironment(stage.environment)}catch(error){if(current())setStorageNotice(shownError(error,'全景背景未读出，没有导出缺失背景的参考'));return}if(!current())return;
   drawStage(ctx, stage, camera, size.width, size.height, { selectedIds: [], tool, mode, pathT: pathOn ? pathT : null });
   const blob = await new Promise<Blob | null>(resolve => board.toBlob(resolve, 'image/png'));
   try { assertCurrent(); } catch { return; }
-  if (!blob) return;
+  if (!blob || !current()) return;
   const file = new File([blob], '素模站位参考.png', { type: 'image/png' });
   fileRef.current = file;
   // Keep the six previews in component state; hiding a retained workspace must
@@ -388,7 +440,7 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
   link.href = url;
   link.download = file.name;
   link.click();
-  toast.success('站位参考已保存到这台电脑');
+  toast.success('站位参考已交给浏览器下载');
  }
 
  async function sendReference() {
@@ -439,7 +491,7 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
  if (!active) return <ScopePending overlay={overlay} onClose={onClose ? closeDirector : undefined} />;
 
  if (!editing || !stage) {
-  return <div className={`director-shelf${overlay ? ' is-overlay' : ''}`}>
+  return <div ref={rootRef} className={`director-shelf${overlay ? ' is-overlay' : ''}`}>
    <header>
     <div>
      <p>3D 导演台</p>
@@ -479,7 +531,7 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
  const groups = stage.groups.map(group => ({ group, actors: stage.actors.filter(item => item.groupId === group.id) }));
  const loose = stage.actors.filter(item => !item.groupId);
 
- return <div className={`director-console${overlay ? ' is-overlay' : ''} is-${pane}`}>
+ return <div ref={rootRef} className={`director-console${overlay ? ' is-overlay' : ''} is-${pane}`}>
   <header className="director-top">
    <FunctionHelp topic="director" compact />
    <button type="button" onClick={() => { setEditing(false); setSelected([]); }}>片场</button>
@@ -497,7 +549,7 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
    {onClose && <button type="button" aria-label="关闭导演台" onClick={closeDirector}><X size={18} /></button>}
   </header>
   {storageStatus}
-  <div className="director-panes" role="tablist" aria-label="导演台分区">
+  <div className="director-panes" role="tablist" aria-label="导演台分区" onKeyDown={event => { const values = ['list', 'stage', 'props'] as const; const index = values.indexOf(pane); const next = event.key === 'Home' ? 0 : event.key === 'End' ? 2 : event.key === 'ArrowRight' ? (index + 1) % 3 : event.key === 'ArrowLeft' ? (index + 2) % 3 : -1; if (next < 0) return; event.preventDefault(); setPane(values[next]); event.currentTarget.querySelectorAll<HTMLButtonElement>('[role=tab]')[next]?.focus(); }}>
    {([['list', '清单'], ['stage', '画面'], ['props', '属性']] as const).map(([id, label]) => <button type="button" key={id} id={`director-tab-${id}`} role="tab" aria-controls={`director-panel-${id}`} aria-selected={pane === id} tabIndex={pane === id ? 0 : -1} onClick={() => setPane(id)}>{label}</button>)}
   </div>
   <div className="director-body">
@@ -505,7 +557,7 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
     <div className="director-adds">
      {adds.map(item => <button type="button" key={item.kind} onClick={() => { const next = addActor(stage, item.kind); replace(next); setSelected([next.actors[next.actors.length - 1].id]); }}><item.icon size={15} />{item.label}</button>)}
     </div>
-    <p className="director-muted">上传模型和全景背景还没有接上，先用素模和几何体。</p>
+    <details className="director-imports"><summary>导入模型与全景</summary><p>OBJ仅导入本机几何体，不读取外部材质；上限1 MiB、1500顶点/2000三角面，片场合计4000面，最长边规范为2个片场单位。全景支持2:1 JPEG/PNG/WebP，最大16 MiB，保存1024×512副本。原文件保持。</p><label>导入OBJ模型<input type="file" accept=".obj,text/plain" disabled={importBusy} onChange={async event=>{const file=event.target.files?.[0];event.target.value='';if(!file)return;const current=beginStageOperation(stage);setImportBusy(true);try{if(file.size>1024*1024)throw new Error('OBJ文件上限1 MiB');const bytes=await file.arrayBuffer();const mesh=importDirectorOBJ(new TextDecoder('utf-8',{fatal:true}).decode(bytes),file.name);mesh.sourceSha256=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(n=>n.toString(16).padStart(2,'0')).join('');if(!current())throw new Error('账号、页面或原片场已变化，未导入模型');if(stage.actors.reduce((sum,item)=>sum+(item.mesh?.faces.length??0),0)+mesh.faces.length>4000)throw new Error('片场合计不能超过4000个三角面');const next=addActor(stage,'box'),model=next.actors[next.actors.length-1];const extent=(axis:'x'|'y'|'z')=>Math.max(0.02,Math.max(...mesh.vertices.map(v=>v[axis]))-Math.min(...mesh.vertices.map(v=>v[axis])));replace({...next,actors:next.actors.map(item=>item.id===model.id?{...item,name:file.name.replace(/\.obj$/i,'').slice(0,24),mesh,size:{x:extent('x'),y:extent('y'),z:extent('z')},position:{x:0,y:extent('y')/2,z:0}}:item)});setSelected([model.id]);setStorageNotice('已导入真实OBJ几何体，外部材质未读取。可移动、旋转、缩放并撤销。')}catch(error){setStorageNotice(shownError(error,'模型没有导入，原片场保持'))}finally{setImportBusy(false)}}}/></label><label>导入全景背景<input type="file" accept="image/jpeg,image/png,image/webp" disabled={importBusy} onChange={async event=>{const file=event.target.files?.[0];event.target.value='';if(!file)return;const current=beginStageOperation(stage);setImportBusy(true);try{const environment=await importDirectorPanorama(file);if(!current())throw new Error('账号、页面或原片场已变化，未导入背景');replace({...stage,environment,updatedAt:Date.now()});setStorageNotice('全景副本已加入片场，随当前机位视角投影；原文件保持。')}catch(error){setStorageNotice(shownError(error,'全景没有导入，原片场保持'))}finally{setImportBusy(false)}}}/></label>{stage.environment&&<><p>{stage.environment.name} · {stage.environment.width}×{stage.environment.height}</p><label>全景朝向<input type="range" min={-180} max={180} value={stage.environment.yaw} onChange={event=>replace({...stage,environment:{...stage.environment!,yaw:Number(event.target.value)},updatedAt:Date.now()})}/></label><button type="button" onClick={()=>replace({...stage,environment:undefined,updatedAt:Date.now()})}>移除背景（可撤销）</button></>}</details>
     <div className="director-rows">
      {groups.map(({ group, actors }) => <div key={group.id} className="director-group">
       <div className="director-row">
@@ -527,7 +579,14 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
      {tools.map(item => <button type="button" key={item.id} aria-pressed={tool === item.id} disabled={mode === 'camera'} title={mode === 'camera' ? '机位视角是只读预览，请先切回导演视角再调度' : undefined} onClick={() => setTool(item.id)}>{item.label}</button>)}
     </div>
     {mode === 'camera' && <p className="director-camera-note" role="status">机位视角是只读预览：不能点选或移动物体，可用滚轮调整视野。切回导演视角后再调度。</p>}
-    <canvas ref={canvasRef} aria-label="导演台画面" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={() => { drag.current = null; }} />
+    <p id={keyboardHelpId} className="sr-only">先在清单选择物体。方向键移动选中物体，Shift加大步长，Alt加方向键转动视角，加减号缩放。V、R、S切换工具，Ctrl加Z撤销，Ctrl加Shift加Z重做。</p>
+    <canvas ref={canvasRef} tabIndex={0} aria-label="导演台画面" aria-describedby={keyboardHelpId} onKeyDown={event => {
+     if (!stage || mode === 'camera' || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].includes(event.key)) return;
+     event.preventDefault();
+     if (event.key === '+' || event.key === '-') replace({ ...stage, orbit: { ...stage.orbit, distance: Math.min(28, Math.max(2, stage.orbit.distance * (event.key === '+' ? .9 : 1.1))) } });
+     else if (selected.length && !event.altKey) { const amount = event.shiftKey ? .5 : .1; replace(translateActors(stage, selected, { x: event.key === 'ArrowLeft' ? -amount : event.key === 'ArrowRight' ? amount : 0, y: 0, z: event.key === 'ArrowUp' ? -amount : event.key === 'ArrowDown' ? amount : 0 })); }
+     else replace({ ...stage, orbit: { ...stage.orbit, yaw: stage.orbit.yaw + (event.key === 'ArrowLeft' ? -.1 : event.key === 'ArrowRight' ? .1 : 0), pitch: Math.min(1.15, Math.max(.12, stage.orbit.pitch + (event.key === 'ArrowUp' ? -.08 : event.key === 'ArrowDown' ? .08 : 0))) } });
+    }} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} />
    </div>
    <aside className="director-props" id="director-panel-props" role="tabpanel" aria-labelledby="director-tab-props" aria-label="对象属性">
     {!one && <div className="director-prop-block"><h2>片场</h2><p>选中左边的物体后，可以改位置、朝向、姿势和机位。</p><p>当前 {stage.actors.filter(item => item.kind === 'figure' || item.kind === 'crowd').length} 个角色，{stage.actors.filter(item => item.kind === 'camera').length} 台机位。</p></div>}

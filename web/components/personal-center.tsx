@@ -11,6 +11,7 @@ import './personal-center.css';
 import { type AccountPanel } from '@/lib/orafo/account-controls';
 import { useAccountControls } from '@/lib/orafo/use-account-controls';
 import { AccountControlsStatus } from './account-controls-status';
+import {PersonalToolsDialog,type PersonalToolsPane} from './personal-tools-dialog';
 import { AccessKeyDialog, WorkspaceTeamDialog } from './account-access';
 import { PersonalControlDialog } from './personal-controls';
 import { TierMark } from './billing-marks';
@@ -47,9 +48,9 @@ export default function PersonalCenter(props: Props) {
  const [teamOpen,setTeamOpen]=useState(false);
  const [keysOpen,setKeysOpen]=useState(false);
  const [panel,setPanel]=useState<AccountPanel|null>(null);
- const {controls,client,state:controlsState,captureCurrent,retire}=useAccountControls();
- const light=controls.appearance==='light';
+ const {captureCurrent,retire}=useAccountControls();
  const openPanel=(next:AccountPanel)=>{retire();setOpen(false);setPanel(next)};
+ const [tools,setTools]=useState<{open:boolean;pane:PersonalToolsPane}>({open:false,pane:'appearance'});
  const lastHandledId=useRef('');
  useEffect(()=>{const request=props.navigationRequest;if(!request?.id||lastHandledId.current===request.id)return;lastHandledId.current=request.id;setOpen(false);setKeysOpen(false);setTeamOpen(true)},[props.navigationRequest?.id]);
 
@@ -61,6 +62,8 @@ export default function PersonalCenter(props: Props) {
  const subscription=account?.subscription;
  const tier=account?.plans.find(p=>p.id===subscription?.tier);
  const go=(action:()=>void)=>{retire();setOpen(false);action()};
+ const openTools=(pane:PersonalToolsPane)=>go(()=>setTools({open:true,pane}));
+ useEffect(()=>{const listener=(event:Event)=>{const pane=(event as CustomEvent<{pane?:string}>).detail?.pane;if(!['appearance','watermark','skills','plugins','redeem','credits'].includes(pane??''))return;setOpen(false);setTools({open:true,pane:pane as PersonalToolsPane})};window.addEventListener('orafo:open-personal-tools',listener);return()=>window.removeEventListener('orafo:open-personal-tools',listener)},[]);
  const value=(amount:number|undefined)=>amount===undefined||!Number.isFinite(amount)||amount<0?'—':formatCredits(amount);
  const copy=async()=>{try{await navigator.clipboard.writeText(session.user.id);toast.success('账户 UUID 已复制')}catch{toast.error('复制失败，请在个人中心查看账户 ID')}};
  const signOut=async()=>{if(leaving)return;setLeaving(true);try{await props.onSignOut();setOpen(false)}catch{toast.error('退出前保存失败，请重试')}finally{setLeaving(false)}};
@@ -74,10 +77,11 @@ export default function PersonalCenter(props: Props) {
    <nav className="personal-menu" aria-label="个人中心功能">
     <button type="button" aria-label="个人中心" onClick={()=>go(props.onAccount??props.onSettings)}><UserRound/><span>个人中心</span><ChevronRight className="personal-chevron"/></button>
     <button type="button" onClick={()=>go(props.onManage)}><ReceiptText/><span>订阅与订单</span><ChevronRight className="personal-chevron"/></button>
-    <button type="button" className="personal-mode" aria-pressed={light} aria-label={light?'切换为深色外观':'切换为浅色外观'} disabled={!client||controlsState.revision===null||controlsState.phase==='saving'||!!controlsState.pending} onClick={()=>{if(client)void client.save({...controls,appearance:light?'dark':'light'},captureCurrent())}}>{light?<Moon/>:<Sun/>}<span>{light?'切换为深色外观':'切换为浅色外观'}</span><span className="personal-mode-switch" aria-hidden="true"><Sun/><span>{light?<Sun/>:<Moon/>}</span></span></button>
+    <button type="button" className="personal-mode" onClick={()=>openTools('appearance')}><Moon/><span>外观设置</span><ChevronRight className="personal-chevron"/></button>
     {session.role==='owner'&&<button type="button" onClick={()=>openPanel('redeem')}><Gift/><span>权益兑换</span><ChevronRight className="personal-chevron"/></button>}
     <button type="button" onClick={()=>openPanel('watermark')}><Stamp/><span>AI 水印设置</span><ChevronRight className="personal-chevron"/></button>
     <button type="button" onClick={()=>openPanel('plugin')}><Plug/><span>ORAFO Plugin</span><ChevronRight className="personal-chevron"/></button>
+    <details className="personal-upcoming"><summary>私有创作与导出</summary><button type="button" onClick={()=>openTools('skills')}><Stamp/><span>私有技能</span><ChevronRight className="personal-chevron"/></button><button type="button" onClick={()=>openTools('plugins')}><Plug/><span>工作流扩展</span><ChevronRight className="personal-chevron"/></button><button type="button" onClick={()=>openTools('watermark')}><Stamp/><span>导出副本水印</span><ChevronRight className="personal-chevron"/></button>{session.role==='owner'&&<button type="button" onClick={()=>openTools('redeem')}><Gift/><span>签发码兑换</span><ChevronRight className="personal-chevron"/></button>}</details>
     <button type="button" aria-label="创作动态" onClick={()=>go(props.onNotifications)}><Activity/><span>创作动态</span><ChevronRight className="personal-chevron"/></button>
     <button type="button" aria-label={props.messageUnread?`消息，${props.messageUnread} 条未读`:'消息'} onClick={()=>go(props.onMessages)}><Mail/><span>消息</span>{(props.messageUnread??0)>0&&<em className="personal-message-count">{props.messageUnread!>99?'99+':props.messageUnread}</em>}<ChevronRight className="personal-chevron"/></button>
     <button type="button" aria-label="帮助与反馈" onClick={()=>go(props.onHelp)}><HelpCircle/><span>帮助与反馈</span><ChevronRight className="personal-chevron"/></button>
@@ -85,5 +89,5 @@ export default function PersonalCenter(props: Props) {
    <AccountControlsStatus captureCurrent={captureCurrent}/>
    </nav>
   </PopoverContent>
- </Popover><PersonalControlDialog panel={panel} owner={session.role==='owner'} redemptionConfigured={account?.redemptionConfigured} onClose={()=>setPanel(null)}/><AccessKeyDialog open={keysOpen} owner={session.role==='owner'} onOpenChange={setKeysOpen}/><WorkspaceTeamDialog open={teamOpen} owner={session.role==='owner'} onOpenChange={setTeamOpen}/></>;
+ </Popover><PersonalControlDialog panel={panel} owner={session.role==='owner'} redemptionConfigured={account?.redemptionConfigured} onClose={()=>setPanel(null)}/><PersonalToolsDialog key={session.workspace.id+':'+session.user.id} open={tools.open} pane={tools.pane} onOpenChange={open=>setTools(previous=>({...previous,open}))} session={session} onRefresh={props.onRefresh}/><AccessKeyDialog open={keysOpen} owner={session.role==='owner'} onOpenChange={setKeysOpen}/><WorkspaceTeamDialog open={teamOpen} owner={session.role==='owner'} onOpenChange={setTeamOpen}/></>;
 }

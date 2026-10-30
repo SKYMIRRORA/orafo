@@ -730,6 +730,46 @@ func (s *Store) PlatformManagedMessage(ctx context.Context, p Principal, id stri
 	return out, e
 }
 
+// PlatformMessageOriginal only reads the persisted original status for recovery.
+// Unlike the ordinary management view, it never activates scheduled messages.
+func (s *Store) PlatformMessageOriginal(ctx context.Context, p Principal, id string) (out PlatformManagedMessage, e error) {
+	if !domain.ValidID(id) {
+		return out, messageInvalid("消息编号无效")
+	}
+	e = s.messageTx(ctx, func(tx pgx.Tx) error {
+		if e := messageOwner(ctx, tx, p); e != nil {
+			return e
+		}
+		out, e = loadManaged(ctx, tx, p.WorkspaceID, p.UserID, id)
+		return e
+	})
+	return out, e
+}
+
+// Recover a lost create receipt by its frozen author/request identity. This
+// never calls CreatePlatformMessage or activates a scheduled publication.
+func (s *Store) PlatformMessageRequest(ctx context.Context, p Principal, requestID string) (out PlatformManagedMessage, e error) {
+	if !domain.ValidID(requestID) {
+		return out, messageInvalid("原消息请求编号无效")
+	}
+	e = s.messageTx(ctx, func(tx pgx.Tx) error {
+		if e := messageOwner(ctx, tx, p); e != nil {
+			return e
+		}
+		var id string
+		e := tx.QueryRow(ctx, `SELECT message_id::text FROM platform_message_requests WHERE workspace_id=$1 AND author_id=$2 AND client_request_id=$3`, p.WorkspaceID, p.UserID, requestID).Scan(&id)
+		if errors.Is(e, pgx.ErrNoRows) {
+			return domain.E("not_found", "原消息请求尚未找到")
+		}
+		if e != nil {
+			return e
+		}
+		out, e = loadManaged(ctx, tx, p.WorkspaceID, p.UserID, id)
+		return e
+	})
+	return out, e
+}
+
 func platformMessageRequestHash(in PlatformMessageInput) string {
 	in.ClientRequestID = ""
 	in.Title, in.Summary = strings.TrimSpace(in.Title), strings.TrimSpace(in.Summary)

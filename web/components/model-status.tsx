@@ -84,6 +84,7 @@ export function ModelStatus({ capabilities, usage }: { capabilities: Capability[
   <p className="model-status-usage">{total}</p>
   {(usage.measurements?.videoSeconds?.countingPolicy === 'not_collected' || usage.measurements?.speechSeconds?.countingPolicy === 'not_collected' || usage.measurements?.textTokens?.countingPolicy === 'not_collected') && <p className="model-status-hint">供应商没有回报这一项时，不把缺少的数字写成 0。接入供应商用量后，这里才显示已报告的数量。</p>}
   <p className="model-status-hint" role="note">本页为模型调用用量与能力状态，不是账户余额或订单流水；充值与订单请到账单中心核对。两者尚未合并为统一账本。</p>
+  <p className="model-status-hint">供应商用量与本地积分账本分开。未采集表示本服务未保留该类供应商用量；统计口径未提供表示当前回执没有可核验的计数说明。两者均不代表零消耗，也不据此估算 tokens 或实付金额；实际积分须查原任务的冻结、结算及释放记录。</p>
   {desk ? <>
    <h2 className="model-status-title">模型</h2>
    {sections.map(section => <div key={section.id}>

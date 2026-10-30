@@ -99,6 +99,9 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
     const request = route.request(), url = new URL(request.url()), pathname = url.pathname;
     if (request.method() !== 'GET') { ledger.writes.push(`${request.method()} ${pathname}`); return route.abort('blockedbyclient'); }
     ledger.reads.push(pathname + url.search);
+    if (pathname === '/api/v1/layer-animations/capabilities' && url.search === '') {
+      return route.fulfill({ json: { available: false, reason: '隔离帮助夹具：未配置图层动画渲染器', engine: '', execution: 'local-media-operation', limits: { maxDurationTick: 0, maxPixels: 0, maxLayers: 0, maxTracks: 0, fps: [] } } });
+    }
     if (pathname === '/api/v1/cache/bootstrap' || pathname === '/api/v1/cache/drafts') {
       const scope = { schemaVersion: 1, authorityId: 'df417fb5-0d37-482d-851f-991adbf98511', dataEpoch: '1', accessEpoch: '1', workspaceId: currentSession.workspace.id, actorId: currentSession.user.id, serverTime: '2026-10-25T00:00:00Z' };
       if (pathname === '/api/v1/cache/bootstrap') return route.fulfill({ json: scope });
@@ -152,16 +155,19 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
     }
     const bodies: Record<string, unknown> = {
       '/api/v1/auth/status': { needsSetup: false }, '/api/v1/auth/session': currentSession,
+      '/api/v1/auth/authoring': {revision:0,preferences:{theme:'dark',watermark:{enabled:false,text:'',position:'bottom-right',opacity:0.3}},skills:[],plugins:[]},
       '/api/v1/auth/profile': { userId: currentSession.user.id, loginName: currentSession.user.name, displayName: currentSession.user.name, revision: 0, updatedAt: null },
       // The ordinary account page reads contacts even while both code-login channels are off.
       '/api/v1/auth/methods': { password: true, email: false, phone: false },
       '/api/v1/auth/contacts': { items: [] },
+      '/api/v1/auth/security/sessions': { sessions: [], truncated: false },
       '/api/v1/projects/page': { projects: (options.project || options.listedProject) && !options.unavailable ? snapshots.map(value => value.project) : [], hasMore: false },
       '/api/v1/runtime/capabilities': { capabilities: [] },
       // Explicit synthetic receipts for the current tool directory. No engine
       // or real API is used by these read-only help journeys.
       '/api/v1/creative-video/capabilities': { items: [{ id: 'video-smoothing', available: false, reason: '隔离帮助夹具：未配置专用引擎', engine: '' }, { id: 'video-upscaler', available: false, reason: '隔离帮助夹具：未配置专用引擎', engine: '' }], limits: { maxInputBytes: 104857600, maxDurationMs: 30000, maxInputPixels: 2073600, maxOutputPixels: 8294400, maxOutputFrames: 1800, maxProcessedPixels: 2000000000, wallSeconds: 600, maxOutputBytes: 104857600 }, execution: 'local-media-operation' },
       '/api/v1/runtime/usage': { caps: { images: null }, used: { images: 0, videoSeconds: 0, speechSeconds: 0, textTokens: 0 }, project: null },
+      [`/api/v1/projects/${ids.project}/spending`]: {projectId:ids.project,settledCredits:0,heldCredits:0,releasedCredits:0,operations:0,asOf:'2026-10-28T00:00:00Z',scope:'runtime-attempts-and-transcription'},
       '/api/v1/messages/unread': { count: 0 }, '/api/v1/messages': { items: [], unread: 0, truncated: false },
       '/api/v1/messages/manage': { items: options.managedMessages ?? [], readers: 1, truncated: false },
       '/api/v1/runtime/personal/conversations': { conversations: [], nextCursor: null },

@@ -7,11 +7,13 @@ import AssetTrashPanel from './asset-trash';
 import { AssetReuseDialog } from './asset-reuse';
 import { api, OrafoApiError } from '@/lib/orafo/http';
 import { getSnapshot, listProjectRows } from '@/lib/orafo/projects';
-import { changeAssetTrash, listAssetTrash, pendingAssetTrash, recoverAssetTrash } from '@/lib/orafo/asset-trash';
+import { changeAssetTrash, pendingAssetTrash, recoverAssetTrash } from '@/lib/orafo/asset-trash';
 import { initialOrganizationRules, loadOrganizationPending, organizationPendingKey, organizationRequest, parseOrganizationTags, prepareOrganization, readOrganization, storeOrganizationPending, submitOrganization, type MetadataValues, type OrganizationBatch, type OrganizationPreview, type OrganizationRequest, type OrganizationRules, type OrganizationUndoPreview } from '@/lib/orafo/asset-management';
 import type { ProjectRow, Snapshot } from '@/lib/orafo/types';
 import type { StorageFile } from '@/lib/orafo/storage-space';
 import { AssetOrganizationFiles } from './asset-organization-files';
+import {readTrashedAssetIds} from '@/lib/orafo/asset-catalog';
+import {useOriginalReadRecovery} from '@/lib/orafo/use-original-read-recovery';
 import './asset-management.css';
 
 type Metadata = MetadataValues & {assetId:string;revision:number};
@@ -44,8 +46,7 @@ export default function AssetManagement({onBack,onOpenProject}:{onBack:()=>void;
   setLoading(true);
   async function read(){
    const [snap,metadata,batches]=await Promise.all([getSnapshot(projectId),api.request<{items:Metadata[]}>('GET',`${endpoint(projectId)}/asset-metadata`),api.request<{items:OrganizationBatch[];nextCursor?:string}>('GET',`${endpoint(projectId)}/asset-organization/batches`)]);
-   const removed=new Set<string>();let cursor='';let pages=0;
-   do{const page=await listAssetTrash(identity,cursor);page.items.forEach(item=>removed.add(item.assetId));cursor=page.nextCursor;if(++pages>200)throw new Error('回收站记录过多，本页未完整读取，请稍后重试')}while(cursor);
+   const removed=await readTrashedAssetIds(snap.assets.map(asset=>asset.id));
    if(turn!==epoch.current)return;
    if(snap.project.id!==projectId||!Array.isArray(metadata.items))throw new Error('工程或资料范围无法核对');
    const indexed=new Map(metadata.items.map(item=>[item.assetId,item]));
@@ -108,6 +109,7 @@ export default function AssetManagement({onBack,onOpenProject}:{onBack:()=>void;
  async function prepareUndo(batch:OrganizationBatch){if(!snapshot||pending||lock.current)return;lock.current=true;setBusy(true);setError('');try{const value=await api.request<OrganizationUndoPreview>('POST',`${endpoint(projectId)}/asset-organization/batches/${batch.commandId}/undo-preview`,{branchId:snapshot.project.branchId});setUndo(value);setPreview(null)}catch(reason){setError(message(reason))}finally{lock.current=false;setBusy(false)}}
  async function moreHistory(){if(!historyCursor||lock.current)return;lock.current=true;setBusy(true);try{const value=await api.request<{items:OrganizationBatch[];nextCursor?:string}>('GET',`${endpoint(projectId)}/asset-organization/batches?cursor=${encodeURIComponent(historyCursor)}`);setHistory(old=>[...old,...value.items.filter(item=>!old.some(prior=>prior.commandId===item.commandId))]);setHistoryCursor(value.nextCursor||'')}catch(reason){setError(message(reason))}finally{lock.current=false;setBusy(false)}}
  async function moveToTrash(){if(!trash||lock.current)return;lock.current=true;setBusy(true);setError('');try{const operation=pendingAssetTrash(identity,trash.id);if(operation)await recoverAssetTrash(operation);else await changeAssetTrash(identity,trash.id,'trash');setTrash(null);refresh();setNotice(operation?'已找回原操作回执，当前列表已刷新。':'原件已移入回收站，仍保留原件与配额。')}catch(reason){setError(message(reason))}finally{lock.current=false;setBusy(false)}}
+ useOriginalReadRecovery(pending?`${identity.workspaceId}:${identity.userId}:${pending.commandId}`:null,recover);
  const disabled=busy||loading||!!pending||recoveryBlocked;
  const changes=undo?.items??preview?.items??[];
  return <section className="asset-management" aria-label="资产管理">

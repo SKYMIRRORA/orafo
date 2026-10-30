@@ -23,10 +23,11 @@ type SupportFeedbackInput struct {
 
 type SupportFeedback struct {
 	SupportFeedbackInput
-	ID        string `json:"id"`
-	UserID    string `json:"userId"`
-	Status    string `json:"status"`
-	CreatedAt string `json:"createdAt"`
+	ID         string           `json:"id"`
+	UserID     string           `json:"userId"`
+	Status     string           `json:"status"`
+	CreatedAt  string           `json:"createdAt"`
+	Processing *SupportProgress `json:"processing,omitempty"`
 }
 
 type SupportFeedbackList struct {
@@ -40,6 +41,7 @@ type SupportFeedbackList struct {
 type SupportFeedbackCursor struct {
 	CreatedAt time.Time
 	ID        string
+	Query     string
 }
 
 func (s *Store) encodeSupportFeedbackCursor(c SupportFeedbackCursor) string {
@@ -171,8 +173,16 @@ func (s *Store) CreateSupportFeedback(ctx context.Context, p Principal, input Su
 	return out, true, err
 }
 
-func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage bool, cursor SupportFeedbackCursor) (out SupportFeedbackList, err error) {
+func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage bool, cursors ...SupportFeedbackCursor) (out SupportFeedbackList, err error) {
 	out.Items = []SupportFeedback{}
+	var cursor SupportFeedbackCursor
+	if len(cursors) > 0 {
+		cursor = cursors[0]
+	}
+	cursor.Query = strings.TrimSpace(cursor.Query)
+	if len(cursors) > 1 || !utf8.ValidString(cursor.Query) || strings.ContainsRune(cursor.Query, '\x00') || utf8.RuneCountInString(cursor.Query) > 120 {
+		return out, domain.E("invalid_argument", "反馈搜索条件无效")
+	}
 	tx, err := s.Pool.Begin(ctx)
 	if err != nil {
 		return out, err
@@ -187,7 +197,7 @@ func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage boo
 		beforeAt = cursor.CreatedAt
 		beforeID = cursor.ID
 	}
-	rows, err := tx.Query(ctx, `SELECT `+supportFeedbackColumns+` FROM support_feedback WHERE workspace_id=$1 AND ($3::boolean OR user_id=$2::uuid) AND ($4::timestamptz IS NULL OR created_at < $4::timestamptz OR (created_at = $4::timestamptz AND id < $5::uuid)) ORDER BY created_at DESC,id DESC LIMIT 101`, p.WorkspaceID, p.UserID, manage, beforeAt, beforeID)
+	rows, err := tx.Query(ctx, `SELECT `+supportFeedbackColumns+` FROM support_feedback WHERE workspace_id=$1 AND ($3::boolean OR user_id=$2::uuid) AND ($4::timestamptz IS NULL OR created_at < $4::timestamptz OR (created_at = $4::timestamptz AND id < $5::uuid)) AND ($6::text='' OR strpos(lower(title||' '||body||' '||id::text),lower($6))>0) ORDER BY created_at DESC,id DESC LIMIT 101`, p.WorkspaceID, p.UserID, manage, beforeAt, beforeID, cursor.Query)
 	if err != nil {
 		return out, err
 	}
@@ -213,6 +223,9 @@ func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage boo
 		if at, e := time.Parse(time.RFC3339Nano, last.CreatedAt); e == nil {
 			out.NextCursor = s.encodeSupportFeedbackCursor(SupportFeedbackCursor{CreatedAt: at, ID: last.ID})
 		}
+	}
+	if err = supportProgressFor(ctx, tx, p.WorkspaceID, out.Items); err != nil {
+		return out, err
 	}
 	err = tx.Commit(ctx)
 	return out, err

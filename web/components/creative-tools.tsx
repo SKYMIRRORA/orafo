@@ -16,6 +16,7 @@ import { CharacterIdentityPanel } from './character-identity-panel';
 import { UgcLipsyncForm } from './ugc-lipsync-form';
 import { getUgcLipsyncCapabilities, type UgcLipsyncCapabilities } from '@/lib/orafo/ugc-lipsync';
 import { externalCapabilityUnavailableNote } from '@/lib/orafo/external-capability-gates';
+import { CreativeMediaPreview } from './creative-media-review';
 import './creative-tools.css';
 import LayerAnimationWorkbench from './layer-animation-workbench';
 
@@ -102,9 +103,13 @@ export function CreativeSourcePicker({ projects, kind, projectId, assetId, disab
     }).catch(cause => { if (live) setError(shownError(cause, '无法读取工程素材')); }).finally(() => { if (live) setLoading(false); });
     return () => { live = false; };
   }, [projectId, version]);
+  const selectedSource = snapshot?.assets.find(asset => asset.id === assetId);
   const assets = snapshot?.assets.filter(asset => (kind === 'image' ? ['image/png', 'image/jpeg'].includes(asset.mimeType ?? '') && (!(asset as { size?: number }).size || (asset as { size?: number }).size! <= 10000000) : asset.mimeType?.startsWith('video/')) && snapshot.takes.some(take => take.assetId === asset.id)) ?? [];
+  const selectedAsset = assets.find(asset => asset.id === assetId);
   return <fieldset className="ct-source" disabled={disabled}><legend>选择{kind === 'image' ? '原图' : '视频'}</legend><label>所属工程<select required value={projectId} onChange={event => { setSnapshot(undefined); onChange({ projectId: event.target.value, assetId: '' }); }}><option value="">选择已有工程</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title}</option>)}</select></label>
-    <label>{kind === 'image' ? '图片原件' : '视频原件'}<select required value={assetId} disabled={!snapshot || loading || disabled} onChange={event => { const next = event.target.value; onChange({ projectId, assetId: next, snapshot, entityId: snapshot?.takes.find(take => take.assetId === next)?.entityId }); }}><option value="">{loading ? '正在读取素材…' : `选择${kind === 'image' ? '图片' : '视频'}原件`}</option>{assets.map(asset => <option key={asset.id} value={asset.id}>{asset.name || asset.id.slice(0, 8)}{asset.width && asset.height ? ` · ${asset.width} × ${asset.height}` : ''}</option>)}</select></label>
+    <label>{kind === 'image' ? '图片原件' : '视频原件'}<select required value={assetId} disabled={!snapshot || loading || disabled} onChange={event => { const next = event.target.value; onChange({ projectId, assetId: next, snapshot, entityId: snapshot?.takes.find(take => take.assetId === next)?.entityId }); }}><option value="">{loading ? '正在读取素材…' : `选择${kind === 'image' ? '图片' : '视频'}原件`}</option>{assets.map(asset => <option key={asset.id} value={asset.id}>{asset.name || (kind === 'image' ? '图片原件' : '视频原件')} · {asset.id.slice(-8)}{asset.width && asset.height ? ` · ${asset.width} × ${asset.height}` : ''}</option>)}</select></label>
+    {selectedAsset && <CreativeMediaPreview key={`${projectId}:${selectedAsset.id}`} asset={selectedAsset} kind={kind} label={kind === 'image' ? '选中原图预览' : '选中原视频预览'} />}
+    {selectedSource && <section className="ct-selected-source" aria-label="选中的原件"><strong>{selectedSource.name || '未命名原件'}</strong><p>{selectedSource.mimeType || '格式未记录'} · {selectedSource.width && selectedSource.height ? selectedSource.width+' × '+selectedSource.height : '尺寸未记录'} · {selectedSource.durationMs ? (selectedSource.durationMs/1000).toFixed(2)+'秒' : kind==='video'?'时长未记录':''}</p><code>{selectedSource.id}</code>{kind==='image'?<img src={'/api/v1/assets/'+encodeURIComponent(selectedSource.id)+'/file'} alt="选中的参考原图" />:<video controls playsInline preload="metadata" src={'/api/v1/assets/'+encodeURIComponent(selectedSource.id)+'/file'} aria-label="选中的原视频" />}</section>}
     {error && <p role="alert" className="ct-error">{error}<button type="button" onClick={() => setVersion(value => value + 1)}>重新读取</button></p>}
     {kind === 'image' && <p>参考原图支持 10 MB 以内的 PNG 或 JPEG。</p>}
     {projectId && !loading && snapshot && !assets.length && <p>这个工程还没有符合处理条件的{kind === 'image' ? '图片' : '视频'}原件。<button type="button" onClick={onAssets}>去资产页上传</button></p>}

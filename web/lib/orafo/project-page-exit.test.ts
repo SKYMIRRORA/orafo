@@ -4,6 +4,7 @@ import Home from '@/app/page';
 import BillingCenter from '@/components/billing-center';
 import { StudioTopbar } from '@/components/studio-topbar';
 import { WorkspaceSessionBoundary } from '@/components/workspace-session-boundary';
+import {AppearanceController} from '@/components/appearance-controller';
 import type { PersonalCenterActions } from '@/components/personal-center';
 import type { ProjectStore } from './store';
 import { activateSessionScope } from './session-scope';
@@ -45,7 +46,9 @@ function renderPage(): ReactNode {
  page.stateIndex = 0; page.refIndex = 0;
  const bootstrap = Home() as ReactElement<{ children: ReactElement<{children: ReactNode}> }>;
  const children=bootstrap.props.children.props.children;
- const content=(Array.isArray(children)?children:[children]).find(isValidElement) as ReactElement;
+ // Appearance is now a sibling effect, not the workspace whose exit handlers
+ // this effect-free harness exercises. Keep using the real workspace handlers.
+ const content=(Array.isArray(children)?children:[children]).find(element=>isValidElement(element)&&element.type!==AppearanceController) as ReactElement;
  const tree = (content.type as () => ReactNode)();
  expect(page.refs[0].current).not.toBe(page.store);
  expect(page.refs[1]).toBeDefined(); page.refs[1].current = page.store;

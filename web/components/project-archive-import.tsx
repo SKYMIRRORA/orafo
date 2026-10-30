@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, FileArchive, LoaderCircle, Upload } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FunctionHelp, useHelpPreservedOperation } from './function-help';
-import { MAX_PROJECT_ARCHIVE_BYTES } from '@/lib/orafo/project-archive-import';
+import { MAX_PROJECT_ARCHIVE_BYTES,readArchiveImportOperationById,type ArchiveImportOperation } from '@/lib/orafo/project-archive-import';
 import { ProjectArchiveImportEntry, type ArchiveImportEntryState } from '@/lib/orafo/project-archive-import-entry';
 import { shownError } from '@/lib/orafo/shown-error';
 import './project-archive-import.css';
+import {getSessionScope} from '@/lib/orafo/session-scope';
 
-type Props = { open: boolean; onOpenChange: (open: boolean) => void; scopeKey: string; onImported: (id: string) => Promise<void> | void };
+type Props = { recoveryOperationId?:string; open: boolean; onOpenChange: (open: boolean) => void; scopeKey: string; onImported: (id: string) => Promise<void> | void };
 type ContentProps = {
   state: ArchiveImportEntryState; file: { name: string; size: number } | null; name: string; busy: string; error: string;
   onFile: (file?: File) => void; onName: (name: string) => void; onSubmit: () => void; onRead: () => void; onOpen: () => void; onClose: () => void;
@@ -19,7 +20,19 @@ const fileSize = (bytes: number) => bytes >= 1024 * 1024 ? `${(bytes / 1024 / 10
 
 export function ProjectArchiveImport(props: Props) {
   // Closing drops file bytes and asynchronous continuations. Only metadata is restored on reopening.
-  return props.open ? <ArchiveImportScope key={props.scopeKey} {...props} /> : null;
+  return !props.open?null:props.recoveryOperationId?<ArchiveImportRecovery key={`${props.scopeKey}:${props.recoveryOperationId}`} {...props} operationId={props.recoveryOperationId}/>:<ArchiveImportScope key={props.scopeKey} {...props} />;
+}
+
+/** Storage recovery never constructs the ZIP entry or reads/writes its local journal. */
+function ArchiveImportRecovery({open,onOpenChange,scopeKey,onImported,operationId}:Props&{operationId:string}){
+ const [operation,setOperation]=useState<ArchiveImportOperation|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const lifetime=useRef({active:true,generation:getSessionScope().generation}),lock=useRef(false);
+ const current=()=>{const scope=getSessionScope();return lifetime.current.active&&scope.identity===scopeKey&&scope.generation===lifetime.current.generation&&scope.phase==='active'};
+ const read=async()=>{if(lock.current||!current())return;lock.current=true;setBusy(true);setError('');try{const found=await readArchiveImportOperationById(operationId);if(current())setOperation(found)}catch(cause){if(current())setError(shownError(cause,'原操作暂时无法核对，请保留原编号；没有再次导入。'))}finally{lock.current=false;if(current())setBusy(false)}};
+ useEffect(()=>{lifetime.current.active=true;void read();return()=>{lifetime.current.active=false}},[]);
+ const openProject=async()=>{if(lock.current||!current()||operation?.state!=='committed'||!operation.projectId)return;lock.current=true;setBusy(true);setError('');try{await onImported(operation.projectId);if(current())onOpenChange(false)}catch{if(current())setError('原工程暂时无法打开，请稍后再次核对；没有重新导入。')}finally{lock.current=false;if(current())setBusy(false)}};
+ const labels:Record<ArchiveImportOperation['state'],string>={reserved:'已保留素材空间',publishing:'原导入处理中',awaiting_reconciliation:'原导入结果待核对',not_published:'尚未发布，预留已释放',committed:'工程已导入'};
+ return <Dialog open={open} onOpenChange={next=>{if(!next&&!lock.current)onOpenChange(false)}}><DialogContent className="project-archive-import canvas-surface" showCloseButton={!busy} onEscapeKeyDown={event=>{if(lock.current)event.preventDefault()}} onPointerDownOutside={event=>{if(lock.current)event.preventDefault()}}><DialogHeader><DialogTitle>核对原工程导入</DialogTitle><DialogDescription>只查询所选原操作，保留已有的本机导入记录。</DialogDescription></DialogHeader><div className="project-archive-import-form"><p className="project-archive-import-note" style={{overflowWrap:'anywhere'}}>原操作：{operationId}</p>{operation&&<div className="project-archive-import-pending" role="status"><strong>{labels[operation.state]}</strong><p>{operation.name}</p>{operation.state==='committed'?<p style={{overflowWrap:'anywhere'}}>原工程：{operation.projectId}</p>:<p>当前保留 {fileSize(operation.reservedBytes)} 素材空间。没有重新导入或自动续传。</p>}</div>}{operation?.state!=='committed'&&<p className="project-archive-import-note">继续导入仍需原浏览器保存的核对记录与原 ZIP。此处不重建记录；本机记录缺失时，请保留原操作编号核对。</p>}{error&&<p className="project-archive-import-error" role="alert">{error}</p>}<footer><button type="button" disabled={busy} onClick={()=>onOpenChange(false)}>关闭</button><button type="button" disabled={busy} onClick={()=>void read()}>{busy?'正在查询原操作…':'重新查询原操作'}</button>{operation?.state==='committed'&&<button type="button" className="is-primary" disabled={busy} onClick={()=>void openProject()}>打开原工程</button>}</footer></div></DialogContent></Dialog>
 }
 
 function ArchiveImportScope({ open, onOpenChange, scopeKey, onImported }: Props) {

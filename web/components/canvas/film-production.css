@@ -107,3 +107,6 @@
 .film-production-channel select { min-width: 220px; max-width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid #ffffff20; border-radius: 8px; background: #242424; color: #ededed; }
 .film-production-channel small { flex: 1 0 100%; color: #949494; line-height: 1.6; }
 @media (max-width: 520px) { .film-production-channel select { width: 100%; min-height: 44px; font-size: 16px; } }
+.film-production-next { margin:12px 0; padding:12px 16px; border:1px solid var(--canvas-line,#ffffff24); border-radius:8px; background:var(--canvas-raised,#1f1f1f); }
+.film-production-next strong { font-size:16px; font-weight:500; color:var(--canvas-text,#eee); }
+.film-production-next p { margin:8px 0 0; color:var(--canvas-muted,#9b9b9b); font-size:13px; line-height:1.6; }

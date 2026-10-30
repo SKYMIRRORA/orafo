@@ -150,8 +150,8 @@ function StudioSidebarBody(props: {
      ))}
      <RailButton label="素材库" active={props.assetView} onClick={props.onAssets} tip={tip} tipDetail="工作室级素材与资产，与画布内「项目素材」不同"><Images size={glyph}/>{wide && <span>素材库</span>}</RailButton>
      {wide && <span className="side-section-label">创作</span>}
-     <RailButton label="画布工作台" onClick={props.onCanvas} tip={tip} tipDetail="打开空白画布开始创作；与侧栏素材库、项目内素材分列"><LayoutTemplate size={glyph}/>{wide && <span>画布工作台</span>}</RailButton>
-     <RailButton label="3D导演台" active={props.view === 'director'} onClick={() => props.onNavigate('director')} tip={tip} tipDetail="素模站位与机位预览；上传模型与全景背景尚未接入"><Box size={glyph}/>{wide && <span>3D导演台</span>}</RailButton>
+     <RailButton label="新建空白画布" onClick={props.onCanvas} tip={tip} tipDetail="创建一个新的空白项目；已有项目从项目列表打开；与侧栏素材库、项目内素材分列"><LayoutTemplate size={glyph}/>{wide && <span>新建空白画布</span>}</RailButton>
+     <RailButton label="3D导演台" active={props.view === 'director'} onClick={() => props.onNavigate('director')} tip={tip} tipDetail="素模站位与机位预览，支持几何 OBJ 与全景背景副本"><Box size={glyph}/>{wide && <span>3D导演台</span>}</RailButton>
      <RailButton label="创作资源" active={props.view === 'tools' || props.view === 'skills' || props.view === 'skill'} onClick={() => props.onNavigate('skills')} tip={tip} tipDetail="技能/专用工具/插件连接合集；创作团队在开发者中心，不在此执行"><Sparkles size={glyph}/>{wide && <span>创作资源</span>}</RailButton>
      {wide && <span className="side-section-label">探索</span>}
      <RailButton label="创作知识库" active={props.view === 'knowledge'} onClick={() => props.onNavigate('knowledge')} tip={tip} tipDetail="方法、规范与参考文档；与灵感广场、创作者社区、创作资源分列"><BookOpen size={glyph}/>{wide && <span>创作知识库</span>}</RailButton>

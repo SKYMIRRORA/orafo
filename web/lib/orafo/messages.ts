@@ -323,6 +323,8 @@ export const platformMessages = {
     if (!Number.isSafeInteger(data.readers) || (data.readers as number) < 0) throw new Error('消息成员总数无法核对。');
     return { ...readMessagePage(data, query, readManagedMessage), readers: data.readers as number };
   },
+  recover: async (clientRequestId:string) => readManagedMessage(await api.request("GET",`/messages/requests/${encodeURIComponent(clientRequestId)}`)),
+  recoverOriginal: async (id:string) => readManagedMessage(await api.request("GET",`/messages/${encodeURIComponent(id)}/recovery`)),
   get: async (id: string) => readManagedMessage(await api.request("GET", `/messages/${id}`)),
   create: async (draft: MessageDraft, clientRequestId?: string) => readManagedMessage(await api.request("POST", "/messages", { ...wireDraft(draft), ...(clientRequestId ? { clientRequestId } : {}) })),
   update: async (id: string, expectedRevision: number, draft: MessageDraft) => {

@@ -1,3 +1,4 @@
+import {useOriginalReadRecovery} from '@/lib/orafo/use-original-read-recovery';
 "use client";
 import { FunctionHelp } from './function-help';
 
@@ -519,12 +520,12 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
     const submittedDraft = messageComposeDraftForWrite(localDraft, unresolved);
     setBusy(true); setNotice("");
     try {
-      const found = unresolved.kind === "create" ? await platformMessages.create(unresolved.draft, unresolved.clientRequestId) : await platformMessages.get(unresolved.id!);
+      const found = unresolved.kind === "create" ? await platformMessages.recover(unresolved.clientRequestId!) : await platformMessages.recoverOriginal(unresolved.id!);
       if (!isCurrent()) return;
       if (!found) throw new Error("原消息暂时无法核对");
       setDirectMessage(found);
       clearWrite();
-      if (unresolved.kind === "update" && !sameMessageDraft(found, unresolved.draft)) {
+      if ((unresolved.kind === "update"||unresolved.kind === "create") && !sameMessageDraft(found, unresolved.draft)) {
         const draft = { ...unresolved.draft, startsAt: toMessageInputValue(unresolved.draft.startsAt), endsAt: toMessageInputValue(unresolved.draft.endsAt) };
         initialDraft.current = JSON.stringify(draftFrom(found));
         retainCompose({ id: found.id, revision: found.revision, status: found.status, timeLocked: found.status === "published" && Boolean(found.startsAt && Date.parse(found.startsAt) <= Date.now()), draft });
@@ -534,9 +535,10 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
         setCompose(null); afterPublish(found);
         setNotice(unresolved.kind === "create" && found.status === "draft" ? "已找回原草稿。请检查内容，再明确发布。" : unresolved.kind === "publish" && found.status === "draft" ? "原消息仍是草稿，没有重复发布。请检查后再次确认发布。" : "已找回原消息的当前状态，没有再次创建或发布。");
       }
-      notifyMessagesChanged();
+      setManaged(old => old.some(item => item.id === found.id) ? old.map(item => item.id === found.id ? found : item) : [found, ...old]);
+      setItems(old => old.flatMap(item => item.id === found.id ? found.status === "published" ? [found] : [] : [item]));
     } catch (error) { if (isCurrent()) setNotice(`原提交仍待核对：${messageError(error)}。请保留当前页面，恢复连接后再次核对。`); }
-    finally { if (isCurrent()) { await load(); if (isCurrent()) setBusy(false); } }
+    finally { if (isCurrent()) setBusy(false); }
   }
 
   async function save(publish: boolean) {
@@ -639,6 +641,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
   const empty = currentState === "ready" && !source.length && !restricted;
   const publicationStart = publishing ? "draft" in publishing ? publishing.draft.startsAt : publishing.startsAt : "";
   const publicationScheduled = Boolean(publicationStart && Date.parse(publicationStart) > Date.now());
+  useOriginalReadRecovery(unresolved?`${namespace}:${unresolved.clientRequestId||unresolved.id}:${unresolved.kind}`:null,recoverWrite);
   if (!sessionActive) return <section className="platform-messages account-card-surface"><h1>消息中心</h1><p role="status">正在核对当前账号与工作室，原消息读取已暂停。</p></section>;
   return (
     <section className="platform-messages account-card-surface">

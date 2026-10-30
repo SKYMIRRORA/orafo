@@ -268,3 +268,4 @@
 }
 
 /* R-1029-05 H-01：通道钥匙弹窗内错误与回执 */.model-management-key-error{margin:8px 0;padding:10px 12px;border:1px solid #8a6d3b;border-radius:8px;background:#2a2417;color:#f0e3c0;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;}.model-management-key-error p{margin:0;font-size:13px;line-height:1.8;}.model-management-key-error button{min-height:32px;padding:0 10px;border:1px solid #f0e3c0;border-radius:6px;background:transparent;color:#f0e3c0;cursor:pointer;}
+.model-management-card-foot>.model-management-billing{max-width:100%;font-size:12px;line-height:1.5;color:var(--text-2);border:1px solid var(--line);border-radius:999px;padding:2px 7px;overflow-wrap:anywhere;}

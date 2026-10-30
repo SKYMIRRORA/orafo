@@ -240,6 +240,25 @@ it('legacy scheduling omission remains valid while invalid sequential policy val
   expect(await imageBatchRequestDigest(sequential)).not.toBe(await imageBatchRequestDigest(legacy));
   for (const executionPolicy of [null, 'parallel-v2', true]) expect(() => validateImageBatchRequest({ ...legacy, executionPolicy })).toThrow();
 });
+it('an already tracked original batch cannot be POSTed again by a stale plan approval',async()=>{
+ const h=harness();h.create.mockImplementation(body=>receipt(body));await h.journal.execute(request(),async()=>{});
+ await expect(new ImageBatchJournal(h.deps).execute(request(),async()=>{})).rejects.toThrow('只能核对原编号');expect(h.create).toHaveBeenCalledTimes(1);
+});
+for(const count of [2,3,4])it(`bounded automation freezes ${count} original child IDs and one total quote, then uses one atomic original POST`,async()=>{
+ const h=productionHarness();try{
+  const target=h.snapshot.entities.find((entity:{id:string})=>entity.id===id(7));target.type='shot';h.snapshot.relationships=[];h.snapshot.referenceBindings=[];h.production.setSnapshot(h.snapshot);
+  const input={...h.input,count,generationQuote:{...quote,credits:25*count,lines:[{...quote.lines[0],calls:count,credits:25*count}]}};
+  const fixed=h.production.freezeAutomationBatch(input),original=structuredClone(fixed),before=vi.fn(async()=>{});expect(h.api.createImageBatch).not.toHaveBeenCalled();expect(fixed.items).toHaveLength(count);expect(fixed.executionPolicy).toBe('sequential-v1');expect(fixed.items[0].referenceFence?.target?.entityRevision).toBe(target.revision);
+  await h.production.executeAutomationBatch(fixed,before);expect(h.api.createImageBatch).toHaveBeenCalledExactlyOnceWith(original);expect(h.api.createImageRun).not.toHaveBeenCalled();expect(before).toHaveBeenCalledOnce();
+ }finally{h.production.dispose();}
+});
+for(const change of ['quote','target'] as const)it(`bounded automation ${change} change is confirmed not sent with no child fallback`,async()=>{
+ const h=productionHarness();try{
+  const target=h.snapshot.entities.find((entity:{id:string})=>entity.id===id(7));target.type='shot';h.snapshot.relationships=[];h.snapshot.referenceBindings=[];h.production.setSnapshot(h.snapshot);const fixed=h.production.freezeAutomationBatch(h.input);
+  if(change==='target'){target.revision++;h.production.setSnapshot(h.snapshot);}
+  await expect(h.production.executeAutomationBatch(fixed,async()=>{if(change==='quote')throw Error('complete quote changed');})).rejects.toThrow(change==='target'?'节点或引用版本':'complete quote changed');expect(h.api.createImageBatch).not.toHaveBeenCalled();expect(h.api.createImageRun).not.toHaveBeenCalled();
+ }finally{h.production.dispose();}
+});
 it('startup synchronously retains an old single pointer and refuses count2 without starting any legacy lookup', async () => {
   const h = productionHarness(); let reopened: ProjectProduction | undefined;
   try {

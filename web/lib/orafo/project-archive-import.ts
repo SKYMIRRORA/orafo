@@ -61,6 +61,7 @@ export async function importProjectArchive(file: File, intent: ArchiveImportInte
   return { projectId: result.project.id, branchId: result.project.branchId, replayed: result.replayed };
 }
 
+/** Read a storage-selected original operation without requiring or changing a local ZIP journal. */
 /** GET only: a missing receipt never authorizes a new operation or another POST. */
 export async function readArchiveImportOperation(intent: ArchiveImportIntent): Promise<ArchiveImportOperation> {
   const result: unknown = await api.request('GET', `/projects/import-operations/${encodeURIComponent(intent.operationId)}`);
@@ -72,12 +73,14 @@ export async function readArchiveImportOperation(intent: ArchiveImportIntent): P
  * operationId 与 name，不编造 fileName/fileSize，因此不能用于续传；
  * 续传仍须在工程菜单重选原 ZIP 并沿原意图。
  */
-export async function readArchiveImportOperationById(operationId: string, name: string): Promise<ArchiveImportOperation> {
+export async function readArchiveImportOperationById(operationId: string, name?: string): Promise<ArchiveImportOperation> {
+  if (!uuid.test(operationId)) throw new Error('原导入操作编号无效，没有开始新的导入。');
   const result: unknown = await api.request('GET', `/projects/import-operations/${encodeURIComponent(operationId)}`);
-  return parseArchiveImportOperation(operationId, name, result);
+  if (!uuid.test(operationId) || !record(result) || !validName(result.name)) throw new Error('原导入身份或回执无法核对，请保留原记录。');
+  return parseArchiveImportOperation(operationId, name ?? result.name, result);
 }
 
 function parseArchiveImportOperation(operationId: string, name: string, result: unknown): ArchiveImportOperation {
-  if (!record(result) || result.operationId !== operationId || result.name !== name || !['reserved', 'publishing', 'awaiting_reconciliation', 'not_published', 'committed'].includes(String(result.state)) || !Number.isSafeInteger(result.reservedBytes) || Number(result.reservedBytes) < 0 || (result.state === 'committed' && (typeof result.projectId !== 'string' || !uuid.test(result.projectId) || typeof result.branchId !== 'string' || !uuid.test(result.branchId)))) throw new Error('原导入身份或回执无法核对，请保留原记录。');
+  if (!record(result) || result.operationId !== operationId || result.name !== name || !['reserved', 'publishing', 'awaiting_reconciliation', 'not_published', 'committed'].includes(String(result.state)) || !Number.isSafeInteger(result.reservedBytes) || Number(result.reservedBytes) < 0 || (result.projectId !== null && (typeof result.projectId !== 'string' || !uuid.test(result.projectId))) || (result.branchId !== null && (typeof result.branchId !== 'string' || !uuid.test(result.branchId))) || (result.state === 'committed' && (!result.projectId || !result.branchId))) throw new Error('原导入身份或回执无法核对，请保留原记录。');
   return result as ArchiveImportOperation;
 }

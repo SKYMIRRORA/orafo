@@ -29,6 +29,8 @@ if(typeof window!=='undefined'){
 }
 export const sessionIdentity = (session: Pick<Session, 'workspace' | 'user'>) => `${session.workspace.id}:${session.user.id}`;
 export const getSessionScope = () => current;
+/** Compare a fresh cookie response without exposing or silently replacing the active credential. */
+export function matchesVerifiedSession(session:Session){return current.phase==='active'&&current.identity===sessionIdentity(session)&&credential!==null&&credential===session.csrfToken;}
 export function onSessionScope(listener: (scope: SessionScope, previous: SessionScope) => void) { listeners.add(listener); return () => { listeners.delete(listener); }; }
 function publish(identity: string | null, phase: SessionScope['phase'], force = false) {
   if (!force && current.identity === identity && current.phase === phase) return;

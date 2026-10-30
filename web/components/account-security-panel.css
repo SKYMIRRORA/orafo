@@ -1,0 +1,18 @@
+.account-security{margin-top:32px;padding:24px;min-width:0;color:var(--account-surface-text);font-family:var(--font-sans,sans-serif)}
+.account-security header,.account-security-session-heading{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.account-security h2{margin:0;font-size:18px;line-height:28px;font-weight:500;text-wrap:balance}
+.account-security h3{margin:0 0 12px;font-size:16px;line-height:24px;font-weight:500}
+.account-security p{margin:8px 0;color:var(--account-surface-muted);font-size:14px;line-height:20px;text-wrap:pretty;overflow-wrap:anywhere}
+.account-security form,.account-security-sessions{margin-top:24px}
+.account-security-passwords{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.account-security label{display:flex;flex-direction:column;gap:8px;min-width:0;font-size:14px;line-height:20px}
+.account-security input{min-width:0;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--account-surface-border);border-radius:8px;background:var(--account-surface-card);color:var(--account-surface-text);font:inherit;font-size:16px;line-height:24px}
+.account-security button:focus-visible,.account-security input:focus-visible{outline:2px solid var(--account-surface-focus);outline-offset:2px}
+.account-security button:disabled{cursor:default;opacity:.5}
+.account-security-session{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-top:12px;padding:16px;border:1px solid var(--account-surface-border);border-radius:8px}
+.account-security-session>div{min-width:0}.account-security-session strong{font-size:14px;line-height:20px;font-weight:500}.account-security-session p{font-size:12px;line-height:16px}
+.account-security-pending,.account-security-confirm{padding:16px;margin-top:16px;border:1px solid var(--account-surface-border);border-radius:8px;background:var(--account-surface-raised)}
+.account-security-pending code{font:inherit;user-select:text;overflow-wrap:anywhere}.account-security-confirm button+button{margin-left:8px}
+.account-security .account-security-message{color:var(--account-surface-focus)}
+.account-security .account-security-recovery{margin-top:24px;font-size:12px;line-height:16px}
+@media(max-width:700px){.account-security{padding:16px}.account-security-passwords{grid-template-columns:1fr}.account-security-session{flex-direction:column}.account-security header>.account-text-button{align-self:flex-start}}

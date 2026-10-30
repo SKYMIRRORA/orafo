@@ -75,10 +75,10 @@ export function DeveloperTypeNav({ tool, onChange }: { tool: DeveloperTool; onCh
   return <nav ref={navigation} className="developer-type-nav" aria-label="开发者工具">{DEVELOPER_TOOLS.map(item => <button key={item.id} type="button" aria-current={tool === item.id ? 'page' : undefined} onClick={() => onChange(item.id)}>{item.name}</button>)}</nav>;
 }
 
-export function DeveloperTools({ tool, onOpenProject, onOpenAssets }: Props) {
+export function DeveloperTools({ tool, onOpenProject, onOpenAssets, onSelect }: Props) {
   const { session } = useSession();
   if (!isDeveloper(session)) return null;
-  return <div className="developer-tool-content">
+  return <div className="developer-tool-content"><details className="developer-overview"><summary>查看开发者工具用途</summary><nav aria-label="开发者工具总览">{DEVELOPER_TOOLS.map(item=><button key={item.id} type="button" aria-current={tool===item.id?'page':undefined} onClick={()=>onSelect(item.id)}><strong>{item.name}</strong><span>{{transfers:'查看上传与本浏览器下载交付记录',council:'阅读日报、核对来源与处置行动',agents:'选择岗位并核对配置与运行', 'creative-team':'管理成员、配方与专业协作',models:'维护模型资料与原配置修订',console:'核对运行、参数和用量范围'}[item.id]}</span></button>)}</nav></details>
     {tool === 'transfers' && <TransferCenter onOpenProject={onOpenProject} onOpenAssets={onOpenAssets}/>}
     {tool === 'council' && <Council key={`${session.workspace.id}:${session.user.id}`} owner={session.role === 'owner'} namespace={`${session.workspace.id}:${session.user.id}`}/>}
     {tool === 'agents' && <DeveloperAgentDirectory key={`${session.workspace.id}:${session.user.id}`} onOpenProject={onOpenProject}/>}

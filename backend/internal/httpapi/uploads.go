@@ -12,6 +12,16 @@ import (
 
 func (s *Server) registerUploads(r chi.Router) {
 	s.registerImportBatches(r)
+	r.Get("/uploads/history", func(w http.ResponseWriter, r *http.Request) {
+		p, _ := Principal(r)
+		out, e := s.Uploads.History(r.Context(), p, r.URL.Query().Get("projectId"), r.URL.Query().Get("before"), r.URL.Query().Get("scope"), r.URL.Query().Get("q"))
+		if e != nil {
+			fail(w, r, e)
+			return
+		}
+		w.Header().Set("Cache-Control", "private, no-store")
+		respond(w, 200, out)
+	})
 	r.Get("/uploads", s.listUploads)
 	r.Post("/uploads", s.createUpload)
 	r.Get("/uploads/{uploadID}", s.getUpload)

@@ -6,6 +6,7 @@ import { filterSkills, isPromptTemplateSkill, skillTags, type Skill } from '@/li
 import { resourceTagOptions } from '@/lib/orafo/resource-tags';
 import { ResourceTagFilter, ResourceTags } from './resource-tags';
 import { FunctionHelp } from './function-help';
+import { ResilientImage } from './resilient-image';
 import './skill-library.css';
 
 type SkillLibraryProps = {
@@ -14,6 +15,7 @@ type SkillLibraryProps = {
  query: string;
  starred: string[];
  embedded?: boolean;
+ onResetFilters?: () => void;
  onOpen: (skill: Skill) => void;
  onTry: (skill: Skill) => void;
  onStar: (id: string) => void;
@@ -34,7 +36,7 @@ export default function SkillLibrary(props: SkillLibraryProps) {
     const saved = props.starred.includes(skill.id);
     return <article className="skill-row" key={skill.id}>
      <button type="button" className="skill-row-open" onClick={() => props.onOpen(skill)}>
-      <span className="skill-row-art"><img src={skill.image} alt="" /></span>
+      <span className="skill-row-art"><ResilientImage src={skill.image} alt="" /></span>
       <span className="skill-row-copy">
        <strong>{skill.name}</strong>
        <small>{isPromptTemplateSkill(skill) ? `提示词模板 · ${skill.summary}` : skill.summary}</small>
@@ -55,7 +57,7 @@ export default function SkillLibrary(props: SkillLibraryProps) {
    <div className="skill-empty-actions">
     {tag && <button type="button" className="skill-clear-tag" onClick={() => setTag('')}>清除标签筛选</button>}
     {props.query && props.onClearQuery && <button type="button" className="skill-clear-tag" onClick={() => props.onClearQuery?.()}>清除搜索</button>}
-    {(tag || props.query) && <button type="button" className="skill-clear-tag" onClick={() => { setTag(''); props.onClearQuery?.(); }}>查看全部技能</button>}
+    {(tag || props.query || props.filter !== 'all') && <button type="button" className="skill-clear-tag" onClick={() => { setTag(''); if (props.onResetFilters) props.onResetFilters(); else props.onClearQuery?.(); }}>查看全部技能</button>}
    </div>
   </div>}
  </div>;

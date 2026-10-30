@@ -1,5 +1,6 @@
 import { DIRECTOR_BOXES_KEY, type Stage } from './director-stage';
 import { cacheScopeNamespace, type CacheScope } from './cache/scope';
+import { parseDirectorEnvironment, parseDirectorMesh } from './director-imports';
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
 export type DirectorLocks = { request<T>(name: string, callback: () => T | Promise<T>): Promise<T> };
@@ -13,22 +14,26 @@ const stageKeys = ['id', 'name', 'actors', 'groups', 'path', 'pathHeight', 'rati
 const actorKeys = ['id', 'name', 'kind', 'color', 'position', 'rotationY', 'scale', 'size', 'pose', 'hidden', 'groupId', 'fov', 'aim', 'crowd'];
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const exact = (v: unknown, keys: string[]): v is Record<string, unknown> => record(v) && Object.keys(v).length === keys.length && keys.every(key => Object.hasOwn(v, key));
+const exactOptional = (v: unknown, required: string[], optional: string[]): v is Record<string, unknown> => record(v) && required.every(key => Object.hasOwn(v, key)) && Object.keys(v).every(key => required.includes(key) || optional.includes(key));
 const text = (v: unknown): v is string => typeof v === 'string';
 const id = (v: unknown): v is string => text(v) && !!v;
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const nullableId = (v: unknown) => v === null || id(v);
 const vector = (v: unknown) => exact(v, ['x', 'y', 'z']) && finite(v.x) && finite(v.y) && finite(v.z);
 const unique = (rows: unknown[]) => new Set(rows.map(row => (row as { id: string }).id)).size === rows.length;
+const mesh = (v: unknown) => exactOptional(v, ['schemaVersion', 'sourceName', 'vertices', 'faces'], ['sourceSha256']) && parseDirectorMesh(v) !== null && Array.isArray(v.vertices) && v.vertices.every(vector);
+const environment = (v: unknown) => exact(v, ['dataUrl', 'name', 'width', 'height', 'yaw']) && parseDirectorEnvironment(v) !== null;
 
 /** Validate without normalizing, dropping fields, truncating text or reordering rows. */
 export function isDirectorBoxes(value: unknown): value is Stage[] {
  if (!Array.isArray(value)) return false;
  const valid = value.every(stage => {
-  if (!exact(stage, stageKeys) || !id(stage.id) || !text(stage.name) || !finite(stage.updatedAt) || !finite(stage.pathHeight) || !nullableId(stage.activeCameraId)) return false;
+  if (!exactOptional(stage, stageKeys, ['environment']) || !id(stage.id) || !text(stage.name) || !finite(stage.updatedAt) || !finite(stage.pathHeight) || !nullableId(stage.activeCameraId) || stage.environment !== undefined && !environment(stage.environment)) return false;
   if (!['16:9', '9:16', '1:1', '2.35:1'].includes(stage.ratio as string)) return false;
   if (!exact(stage.orbit, ['yaw', 'pitch', 'distance', 'target']) || !finite(stage.orbit.yaw) || !finite(stage.orbit.pitch) || !finite(stage.orbit.distance) || !vector(stage.orbit.target)) return false;
   if (!Array.isArray(stage.path) || !stage.path.every(vector) || !Array.isArray(stage.groups) || !stage.groups.every(group => exact(group, ['id', 'name', 'hidden']) && id(group.id) && text(group.name) && typeof group.hidden === 'boolean') || !unique(stage.groups)) return false;
-  if (!Array.isArray(stage.actors) || !stage.actors.every(actor => exact(actor, actorKeys) && id(actor.id) && text(actor.name) && ['figure', 'box', 'cylinder', 'camera', 'crowd'].includes(actor.kind as string) && text(actor.color) && /^#[0-9a-fA-F]{6}$/.test(actor.color) && vector(actor.position) && finite(actor.rotationY) && finite(actor.scale) && vector(actor.size) && ['stand', 'crouch', 'face', 'lookback', 'walk', 'watch', 'sit', 'kneel'].includes(actor.pose as string) && typeof actor.hidden === 'boolean' && nullableId(actor.groupId) && finite(actor.fov) && vector(actor.aim) && finite(actor.crowd)) || !unique(stage.actors)) return false;
+  if (!Array.isArray(stage.actors) || !stage.actors.every(actor => exactOptional(actor, actorKeys, ['mesh']) && (actor.mesh === undefined || mesh(actor.mesh)) && id(actor.id) && text(actor.name) && ['figure', 'box', 'cylinder', 'camera', 'crowd'].includes(actor.kind as string) && text(actor.color) && /^#[0-9a-fA-F]{6}$/.test(actor.color) && vector(actor.position) && finite(actor.rotationY) && finite(actor.scale) && vector(actor.size) && ['stand', 'crouch', 'face', 'lookback', 'walk', 'watch', 'sit', 'kneel'].includes(actor.pose as string) && typeof actor.hidden === 'boolean' && nullableId(actor.groupId) && finite(actor.fov) && vector(actor.aim) && finite(actor.crowd)) || !unique(stage.actors)) return false;
+  if (stage.actors.reduce((total, actor) => total + ((actor as {mesh?: {faces: unknown[]}}).mesh?.faces.length ?? 0), 0) > 4000) return false;
   return true; // An intentionally empty actor list is a valid local draft.
  });
  return valid && unique(value);

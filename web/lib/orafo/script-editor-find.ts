@@ -1,7 +1,7 @@
 // In-document search for the script editor (R-1029-02 audit C12).
 // Pure helpers so the 24,000-character editor can jump between hits without
-// touching the document itself; offsets always refer to the raw textarea
-// value so setSelectionRange can use them directly.
+// touching the document itself. Source offsets refer to the canonical text;
+// scriptFindTextareaMatch maps them to the browser's normalized display value.
 export type ScriptFindMatch = { start: number; end: number; line: number };
 
 export function scriptFindMatches(document: string, query: string, limit = 500): ScriptFindMatch[] {
@@ -21,6 +21,15 @@ export function scriptFindMatches(document: string, query: string, limit = 500):
     matches.push({ start: at, end: at + match[0].length, line });
   }
   return matches;
+}
+
+/** HTML textareas expose LF even when the canonical document contains CRLF.
+ * Compare that display projection, then locate the same literal occurrence in
+ * the actual DOM value. Neither string is changed or written back to the draft.
+ */
+export function scriptFindTextareaMatch(document: string, textareaValue: string, query: string, index: number): ScriptFindMatch | undefined {
+  if (!Number.isSafeInteger(index) || index < 0 || document.replace(/\r\n?/g, '\n') !== textareaValue) return undefined;
+  return scriptFindMatches(textareaValue, query)[index];
 }
 
 export function scriptFindStep(count: number, index: number, direction: 1 | -1, from?: number): number {

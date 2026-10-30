@@ -36,6 +36,8 @@ function ComparisonEditor({ scope, realm, isCurrent, onLocate, onReturn }: Props
   const [context,setContext] = useState<EmotionContext|null>(null), [error,setError] = useState(''), [notice,setNotice] = useState('');
   const [beatId,setBeatId] = useState(''), [findingId,setFindingId] = useState(''), [busy,setBusy] = useState(false);
   const [result,setResult] = useState<{ key: string; diff: EmotionTextChange[] }|null>(null), [selection,setSelection] = useState({ start:0,end:0 });
+  const [copyFallback, setCopyFallback] = useState<{ key: string; version: number } | null>(null);
+  const candidateBox = useRef<HTMLTextAreaElement>(null);
   const mounted = useRef(true), request = useRef(0), inputVersion = useRef(0), binding = useRef({ realmKey,generation }); binding.current = { realmKey,generation };
   const current = () => mounted.current && isCurrent() && binding.current.realmKey === realmKey && binding.current.generation === generation && getSessionScope().generation === generation && getSessionScope().phase === 'active';
   async function fresh() {
@@ -54,7 +56,7 @@ function ComparisonEditor({ scope, realm, isCurrent, onLocate, onReturn }: Props
     void fresh().then(value => { if (!alive || !current()) return; setContext(value); setBeatId(value.record?.design.beats[0]?.id ?? ''); }).catch(e => { if (alive && current()) setError(String(e.message ?? e)); });
     return () => { alive = false; mounted.current = false; request.current++; };
   }, []);
-  function update(value: EmotionComparisonDraft) { inputVersion.current++; local.client.setValue(value); setResult(null); setNotice(''); }
+  function update(value: EmotionComparisonDraft) { inputVersion.current++; local.client.setValue(value); setResult(null); setCopyFallback(null); setNotice(''); }
   async function start() {
     if (busy || !beatId) return; const token = ++request.current, version = inputVersion.current, inputKey = JSON.stringify(local.client.getSnapshot().value); setBusy(true); setError('');
     const unchanged = () => current() && token === request.current && inputVersion.current === version && JSON.stringify(local.client.getSnapshot().value) === inputKey;
@@ -67,7 +69,7 @@ function ComparisonEditor({ scope, realm, isCurrent, onLocate, onReturn }: Props
     } catch(e) { if (unchanged()) setError((e as Error).message); }
     finally { if (current() && token === request.current) setBusy(false); }
   }
-  async function check(action: 'compare'|'copy'|'locate') {
+  async function check(action: 'compare'|'copy'|'locate'|'select'|'download') {
     const captured = local.client.getSnapshot().value;
     if (!captured || busy) return;
     const key = JSON.stringify(captured), token = ++request.current, version = inputVersion.current; setBusy(true); setError(''); setNotice('');
@@ -78,14 +80,30 @@ function ComparisonEditor({ scope, realm, isCurrent, onLocate, onReturn }: Props
       const diff = compareEmotionText(captured.base.anchor.quote,captured.candidate);
       if (!unchanged()) return;
       setContext(value); setResult({key,diff});
-      if (action === 'copy') {
+      if (action === 'copy' || action === 'select' || action === 'download') {
         if (captured.protected.some(range => protectionChanged(diff,range))) {
           setError('候选修改了受保护的原文，换行差异也计入修改。请核对下方逐字差异，或明确移除相应保护后再复制；原稿没有改变。');
           return;
         }
-        if (!navigator.clipboard?.writeText) throw new Error('本浏览器暂不能复制，请手动选择候选文本；没有改写原稿。');
-        await navigator.clipboard.writeText(captured.candidate);
-        if (unchanged()) setNotice('候选已复制。请返回剧本手动定位并处理原选段；尚未保存或采用。');
+        if (action === 'copy') {
+          try {
+            if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
+            await navigator.clipboard.writeText(captured.candidate);
+            if (unchanged()) { setCopyFallback(null); setNotice('候选已复制。请返回剧本手动定位并处理原选段；尚未保存或采用。'); }
+          } catch {
+            if (unchanged()) { setCopyFallback({ key, version }); setNotice('浏览器未允许复制。可以选择候选后手动复制，或下载保留实际换行的文本。'); }
+          }
+        } else if (action === 'select') {
+          if (!unchanged()) return;
+          candidateBox.current?.focus(); candidateBox.current?.select();
+          setNotice('已选中候选，请按系统复制快捷键。选择复制可能统一换行；下载文本保留候选的实际换行。');
+        } else {
+          if (!unchanged()) return;
+          const url = URL.createObjectURL(new Blob([captured.candidate], { type: 'text/plain;charset=utf-8' }));
+          const link = document.createElement('a'); link.href = url; link.download = '待审文字候选.txt'; link.click();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          if (unchanged()) setNotice('已交给浏览器下载待审文本，候选的实际换行保留；尚未保存到剧本或采用。');
+        }
       } else if (action === 'locate') onLocate(captured.base.anchor,captured.base.source.sha256);
       else setNotice('已按当前原文核对差异，尚未改写或采用。');
     } catch(e) { if (unchanged()) { setResult(null); setError((e as Error).message); } }
@@ -114,7 +132,7 @@ function ComparisonEditor({ scope, realm, isCurrent, onLocate, onReturn }: Props
   return <section className="emotion-comparison" aria-label="人工局部改稿比较" aria-busy={busy}>
     <h3>比较文字修改</h3><p className="emotion-help">手动改稿，逐字核对差异。候选只存本浏览器，不会改写原文、生成内容或采用。</p>
     {error && <p role="alert" className="emotion-error">{error}</p>}{notice && <p role="status">{notice}</p>}
-    {!context ? <p>正在核对当前原稿和读取权限。无法读取时不会显示本机候选。</p> : <>
+    {!context ? <><p>正在核对当前原稿和读取权限。无法读取时不会显示本机候选。</p>{error && <button type="button" disabled={busy} onClick={() => { if (busy) return; const token = ++request.current; setBusy(true); setError(''); void fresh().then(value => { if (current() && token === request.current) { setContext(value); setBeatId(value.record?.design.beats[0]?.id ?? ''); } }).catch(caught => { if (current() && token === request.current) setError((caught as Error).message); }).finally(() => { if (current() && token === request.current) setBusy(false); }); }}>重新核对原稿与权限</button>}</> : <>
       <div className="emotion-comparison-target"><label>比较的节拍<select aria-label="比较的节拍" value={beatId} onChange={e => {inputVersion.current++;setResult(null);setBeatId(e.target.value);setFindingId('');}}>{!beats.length && <option value="">请先保存原文节拍</option>}{beats.map(b => <option key={b.id} value={b.id}>{b.title}</option>)}</select></label>
         <label>关联的结构问题<select aria-label="关联的结构问题" value={findingId} onChange={e => {inputVersion.current++;setResult(null);setFindingId(e.target.value);}}><option value="">由作者自行修改</option>{findings.map(f => <option key={f.id} value={f.id}>{f.message}</option>)}</select></label>
         <button type="button" disabled={busy || !beatId} onClick={() => void start()}>{draft ? '保留候选并另开比较' : '读取比较原文'}</button></div>
@@ -124,11 +142,12 @@ function ComparisonEditor({ scope, realm, isCurrent, onLocate, onReturn }: Props
         <p className="emotion-help">重新输入候选时，浏览器可能把原有 CR/LF 换行转为 LF，跨行保护也计入此差异。行末标记显示实际换行；复制粘贴后仍请核对，不能视为任意混合换行的无损编辑。</p>
         {stale && <p role="alert">原稿或设计已有新版。原候选与保护范围保留，不能沿旧引用确认比较或复制。</p>}
         <div className="emotion-comparison-columns"><label>引用的原文<textarea data-draft-field="comparison-original" aria-label="比较引用原文" readOnly value={draft.base.anchor.quote.replace(/\r\n?/g,'\n')} onSelect={e => { try { setSelection(domEmotionSelection(draft.base.anchor.quote,e.currentTarget.value,e.currentTarget.selectionStart,e.currentTarget.selectionEnd)); } catch { setSelection({start:0,end:0}); } }} /></label>
-          <label>手输待审候选<textarea data-draft-field="comparison-candidate" aria-label="手输待审候选" value={draft.candidate.replace(/\r\n?/g,'\n')} onChange={e => update({...draft,candidate:e.target.value})} spellCheck={false} /></label></div>
+          <label>手输待审候选<textarea ref={candidateBox} data-draft-field="comparison-candidate" aria-label="手输待审候选" value={draft.candidate.replace(/\r\n?/g,'\n')} onChange={e => update({...draft,candidate:e.target.value})} spellCheck={false} /></label></div>
         <div className="emotion-actions"><button type="button" disabled={selection.end <= selection.start || draft.protected.length >= 32} onClick={protect}>保护当前原文选段</button><span>候选 {Array.from(draft.candidate).length} / 4,000 字</span></div>
         <div className="emotion-comparison-protect"><label>填写需要保护的原句<textarea data-draft-field="comparison-protection-text" aria-label="填写需要保护的原句" rows={2} value={draft.protectionText ?? ''} onChange={event => update({...draft,protectionText:event.target.value})} placeholder="按显示原文逐字填写，重复时请补充上下文。" spellCheck={false} /></label><button type="button" disabled={!draft.protectionText?.trim() || draft.protected.length >= 32} onClick={protectSentence}>保护填写的原句</button></div>
         {!!draft.protected.length && <ul className="emotion-comparison-protected" aria-label="受保护原文">{draft.protected.map((range,i) => <li key={`${range.start}:${range.end}`}><span>{range.quote}</span><span>{shown ? protectionChanged(shown,range) ? '保护段已改动' : '保护段未改动' : '待比较'}</span><button type="button" onClick={() => update({...draft,protected:draft.protected.filter((_,j) => j !== i)})}>移除保护 {i+1}</button></li>)}</ul>}
         <div className="emotion-actions"><button type="button" className="emotion-primary" disabled={busy} onClick={() => void check('compare')}>比较当前修改</button><button type="button" disabled={busy || !shown} onClick={() => void check('copy')}>复制待审候选</button><button type="button" disabled={busy} onClick={() => void check('locate')}>定位引用原文</button><button type="button" onClick={onReturn}>保留候选并返回剧本</button></div>
+        {copyFallback?.key === JSON.stringify(draft) && copyFallback.version === inputVersion.current && shown && <div className="emotion-actions" aria-label="复制替代方式"><button type="button" disabled={busy} onClick={() => { void check('select'); }}>选择候选并手动复制</button><button type="button" disabled={busy} onClick={() => { void check('download'); }}>下载待审候选文本</button></div>}
         {shown && <div className="emotion-comparison-diff" role="region" aria-label="逐字修改差异"><p>逐字差异（空白与换行计入改动）</p>{shown.every(x => x.kind === 'equal') && <p>候选与引用原文逐字一致。</p>}<ol>{shown.map((part,i) => <li key={i} data-change={part.kind}><span>{part.kind === 'add' ? '新增' : part.kind === 'remove' ? '删除' : '保留'}</span><pre>{part.text.replace(/\r\n|\r|\n/g,x => x === '\r\n' ? '␍␊\n' : x === '\r' ? '␍\n' : '␊\n')}</pre></li>)}</ol></div>}
       </>}
     </>}

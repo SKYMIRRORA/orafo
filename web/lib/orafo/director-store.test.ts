@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { cacheScopeNamespace, type CacheScope } from './cache/scope';
 import { createBox, DIRECTOR_BOXES_KEY, removeActors } from './director-stage';
 import { decodeDirectorStore, DirectorStore, directorStorageKey, isDirectorBoxes, type DirectorLocks } from './director-store';
+import { importDirectorOBJ } from './director-imports';
 
 const scope: CacheScope = { schemaVersion: 1, authorityId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', dataEpoch: '1', workspaceId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', actorId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', accessEpoch: '1', serverTime: '2026-10-28T00:00:00Z' };
 const namespace = cacheScopeNamespace(scope), key = directorStorageKey(scope);
@@ -19,6 +20,23 @@ function serialLocks() {
 }
 
 describe('director scoped local store', () => {
+ it('persists geometry and panorama in the original scoped CAS without dropping source fields', async () => {
+  const source = boxes(), stage = source[0];
+  stage.actors[0].mesh = { ...importDirectorOBJ('v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3', '原模型.obj'), sourceSha256: 'a'.repeat(64) };
+  stage.environment = { dataUrl: 'data:image/jpeg;base64,YQ==', name: '原全景', width: 1024, height: 512, yaw: 12.25 };
+  const storage = memory(), store = new DirectorStore(scope, storage, serialLocks());
+  store.read(current); await store.save(source, current);
+  expect(new DirectorStore(scope, storage, serialLocks()).read(current).boxes).toEqual(source);
+  expect(decodeDirectorStore(storage.values.get(key)!, namespace).boxes).toEqual(source);
+ });
+ it('rejects partial geometry and future extension fields without normalizing away the original bytes', () => {
+  const stage = boxes()[0], geometry = importDirectorOBJ('v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3', 'mesh.obj');
+  for (const mesh of [{ ...geometry, future: '保留' }, { ...geometry, faces: [[0, 1, 99]] }, { ...geometry, vertices: geometry.vertices.map(point => ({ ...point, future: 1 })) }]) {
+   const source = [{ ...stage, actors: [{ ...stage.actors[0], mesh }] }];
+   const raw = envelope(source as ReturnType<typeof boxes>), storage = memory([[key, raw]]), store = new DirectorStore(scope, storage, serialLocks());
+   expect(store.read(current).kind).toBe('blocked'); expect(storage.values.get(key)).toBe(raw); expect(storage.setItem).not.toHaveBeenCalled();
+  }
+ });
  it('does not write on read and leaves unowned legacy bytes untouched', async () => {
   const legacy = '  {"version":1,"boxes":[],"privateOriginal":"旧稿\r\n全文"}  ';
   const storage = memory([[DIRECTOR_BOXES_KEY, legacy]]), store = new DirectorStore(scope, storage, serialLocks());

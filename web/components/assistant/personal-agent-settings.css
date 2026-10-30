@@ -1,4 +1,5 @@
 .personal-agent-settings { min-width: 0; color: #e7e9e7; font-size: 13px; text-align: left; }
+.pa-memory-filters{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:12px 0}.pa-memory-filters>label{flex:1;min-width:140px}.pa-memory-filters p{width:100%;margin:0}.pa-memory-filters :is(input,select){min-height:44px;width:100%;max-width:100%}
 .xiaopai-name { min-width: 0; max-width: 180px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: inherit; }
 .xiaopai-welcome h3 { overflow-wrap: anywhere; }
 .pa-identity { display: flex; align-items: flex-start; gap: 14px; }

@@ -18,9 +18,24 @@ export type CatalogModel = {
   configuredModel?: string;
   verification?: string;
   recordedOn: string;
+  /** A prediction from the configured primary channel; never a fallback policy. */
   billingModes?: string[];
   activeBilling?: string;
 };
+
+/** Older servers may still describe two stored tracks. Do not present them as
+ * active routing or verified provider-account billing. */
+export function modelBillingHint(row: { ready: boolean; status?: number; activeBilling?: string; billingModes?: string[] }) {
+  if (!row.ready || row.status === 0) return null;
+  const single = row.billingModes?.length === 1 && row.billingModes[0] === row.activeBilling;
+  const mode = single && (row.activeBilling === 'subscription' || row.activeBilling === 'paygo') ? row.activeBilling : null;
+  return {
+    label: mode === 'subscription' ? '单通道 · 订阅推测' : mode === 'paygo' ? '单通道 · 按量推测' : '单通道 · 计费待核对',
+    detail: mode
+      ? '根据当前单通道的凭证格式和接入配置推测，尚未核对供应商账户、套餐余额或实际账单。发送仍需核对原报价；不会自动换到另一计费通道。'
+      : '当前按已配置的单通道发送，计费方式尚不能确认。发送前核对通道配置与原报价；保存双轨配置不会启用自动兜底。',
+  };
+}
 
 export type MediaComposeRequest = {
   modality: MediaKind;
@@ -151,7 +166,7 @@ export function applyCatalog(remote: CatalogModel[] | undefined | null, capabili
   }).filter(item => !item.placeholder);
   if (authoritative) return base;
   if (base.some(item => item.ready) || !capabilities?.length) return base;
-  const next = base.map(item => {
+  const next: CatalogModel[] = base.map(item => {
     for (const check of WIRED[item.id] ?? []) {
       const capability = capabilities.find(entry => entry.id === check.capability && entry.available && entry.model && check.models.includes(entry.model));
       if (capability?.id && capability.model) return { ...item, ready: true, capability: capability.id, configuredModel: capability.model };

@@ -131,6 +131,7 @@ export class ImageBatchJournal {
     try {
       const binding = this.binding(); requireBrowserSlotLock();
       const previousTracking = await this.verifiedTracked(); this.current(binding);
+      if (previousTracking.some(receipt => receipt.batchId === input.batchId)) throw new Error('原批次已有固定回执，只能核对原编号，没有再次发送。');
       const previous = await this.locked(binding, async () => this.bound(binding), false);
       if (previous.pending) throw pendingError();
       if (previous.tracked.length >= 200) throw new Error('本卡已保留200批记录，请先导出，再清理已核终态的本机跟踪；未完成与未知批次不会删除，本次未发送。');

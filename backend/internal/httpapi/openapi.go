@@ -259,6 +259,9 @@ func OpenAPI() domain.Row {
 	registerSupportFeedbackOpenAPI(paths, schemas)
 	registerStorageSpaceOpenAPI(paths, schemas)
 	registerUserProfileOpenAPI(paths, schemas)
+	registerAccountAuthoringFeaturesOpenAPI(paths, schemas)
+	registerProjectSpendingOpenAPI(paths, schemas)
+	registerAccountSecurityOpenAPI(paths, schemas)
 	registerAssetTrashOpenAPI(paths, schemas)
 	registerAssetReuseOpenAPI(paths, schemas)
 	registerCreativeToolsOpenAPI(paths, schemas)
@@ -461,6 +464,7 @@ func OpenAPI() domain.Row {
 	registerContactAuthOpenAPI(paths, schemas)
 	registerDecisionRuntimeOpenAPI(paths, schemas)
 	registerLayerAnimationOpenAPI(paths, schemas)
+	registerWorkspaceCompletionOpenAPI(paths, schemas)
 	completeRuntimeDependencyErrorResponses(paths)
 	completeOpenAPIPathParameters(paths)
 	return domain.Row{"openapi": "3.1.0", "info": domain.Row{"title": "ORAFO Command API", "version": "0.1.0", "description": "Implemented creative API contract. Cookie writes require X-CSRF-Token. API tokens are hashed, expiring, and scoped to read or write. Runtime/media have additional module contracts."}, "servers": []domain.Row{{"url": "/api/v1"}}, "security": []domain.Row{{"sessionCookie": []string{}}, {"bearerAuth": []string{}}}, "paths": paths, "components": domain.Row{"securitySchemes": domain.Row{"sessionCookie": domain.Row{"type": "apiKey", "in": "cookie", "name": "orafo_session"}, "bearerAuth": domain.Row{"type": "http", "scheme": "bearer"}}, "schemas": schemas}}

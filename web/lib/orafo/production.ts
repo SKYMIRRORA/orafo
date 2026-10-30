@@ -15,7 +15,7 @@ import { shotPropReferences } from './shot-prop-references';
 import { cacheScopeKey, type CacheScope } from './cache/scope';
 import { getSessionScope } from './session-scope';
 import { ImageBatchJournal, IMAGE_BATCH_NOTICE, type ImageBatchExport, type ImageBatchAtomicSlot } from './image-batch-journal';
-import { createImageBatch, getImageBatch, type ImageBatchRequest, type ImageBatchReceipt } from './runtime-image-batch';
+import { canonicalImageBatchJSON, createImageBatch, getImageBatch, validateImageBatchRequest, type ImageBatchRequest, type ImageBatchReceipt } from './runtime-image-batch';
 import type { GenerationQuote } from './generation-quote';
 
 export type SpeechOffer = { takeId: string; selected: boolean; adopt: boolean; url?: string; durationMs?: number };
@@ -288,6 +288,36 @@ export class ProjectProduction {
     return receipt.children.map(child => this.runs.get(child.runId) ?? null);
   }
   async recoverImageBatch(cardId: string) { return this.finishBatch(cardId, await this.batchJournal(cardId).recover()); }
+
+  /** Freeze an ordinary shot batch only; the original target/reference fence remains authoritative. */
+  automationTargetIds() { return this.sourceSnapshot?.entities.filter(entity=>entity.type==='shot').map(entity=>entity.id)??[]; }
+  freezeAutomationBatch(input: ImageRequest & { cardId: string; count: number }): ImageBatchRequest {
+    if (this.disposed || !this.sourceSnapshot || !this.batchScope || input.count < 2 || input.count > 4 || !Number.isInteger(input.count) || !input.generationQuote || input.imageEdit || input.imageProvider) throw new Error('自动计划只支持已报价的普通分镜图片2至4张，请重新核对。');
+    const target = this.sourceSnapshot.entities.find(entity => entity.id === input.cardId);
+    if (target?.type !== 'shot') throw new Error('首批自动出图仅支持普通分镜和图像卡，其他对象请使用原制作入口。');
+    const references = this.shotReferenceIds(input.cardId, input.referenceAssetIds);
+    if (JSON.stringify(references) !== JSON.stringify(input.referenceAssetIds)) throw new Error('实际引用已变化，没有准备自动计划。');
+    const referenceFence = buildReferenceFence(this.sourceSnapshot, references, input.referenceSnapshot ?? [...shotPropReferences(this.sourceSnapshot,input.cardId).references,...this.refs],input.cardId);
+    if (!referenceFence.target || referenceFence.target.entityRevision !== target.revision) throw new Error('原节点版本尚未核对，未准备自动计划。');
+    const { projectId, branchId } = this.deps;
+    return validateImageBatchRequest({ schemaVersion:1,batchId:crypto.randomUUID(),projectId,branchId,targetObjectId:input.cardId,executionPolicy:'sequential-v1',expectedQuote:structuredClone(input.generationQuote),items:Array.from({length:input.count},()=>buildImageGenerationRequest({id:crypto.randomUUID(),projectId,branchId,targetObjectId:input.cardId,goal:input.goal,size:input.size,referenceAssetIds:references,referenceFence,...(input.imageCapabilityId?{imageCapabilityId:input.imageCapabilityId}:{})})) });
+  }
+
+  async executeAutomationBatch(input: ImageBatchRequest, beforeSend: () => Promise<void>): Promise<void> {
+    const request=validateImageBatchRequest(input),cardId=request.targetObjectId;
+    if(this.disposed||request.projectId!==this.deps.projectId||request.branchId!==this.deps.branchId)throw new Error('原工程已变化，没有执行自动计划。');
+    const epoch=this.batchEpoch,generation=getSessionScope().generation;
+    try {
+      const result=await this.batchJournal(cardId).execute(request,async()=>{
+        this.assertNoPendingSingleImage(cardId);await this.deps.ensure(cardId);await beforeSend();this.assertNoPendingSingleImage(cardId);
+        const first=request.items[0],fence=first.referenceFence;
+        if(this.disposed||!this.sourceSnapshot||!fence?.target)throw new Error('原目标范围不完整，没有执行自动计划。');
+        const current=buildReferenceFence(this.sourceSnapshot,first.referenceAssetIds??[],[...shotPropReferences(this.sourceSnapshot,cardId).references,...this.refs],cardId);
+        if(canonicalImageBatchJSON(current)!==canonicalImageBatchJSON(fence))throw new Error('节点或引用版本已变化，没有执行原自动计划。');
+      });
+      await this.finishBatch(cardId,result);
+    }catch(cause){if(!this.disposed&&epoch===this.batchEpoch&&generation===getSessionScope().generation){this.batchArchiveRequested.add(cardId);this.restoreImageBatches();}throw cause;}
+  }
 
   async generate(input: ImageRequest & { cardId: string; count: number }) {
     if (this.disposed || input.count < 1) return [];

@@ -132,6 +132,7 @@ func (g *Gateway) Transcribe(ctx context.Context, in TranscriptionInput) (Transc
 	}
 	return result, nil
 }
+
 func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
 
 // TranscriptionModelIdentity binds admission to this adapter's configured model.

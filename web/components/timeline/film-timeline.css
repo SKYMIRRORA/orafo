@@ -134,3 +134,9 @@
   .film-edit-preview li { align-items: flex-start; flex-direction: column; gap: 4px; }
   .film-playback { position: relative; align-self: flex-end; flex-shrink: 0; bottom: auto; left: auto; right: auto; height: 20dvh; width: min(100%, 36dvh); max-height: 20dvh; max-width: 36dvh; margin: 8px 12px; }
 }
+.film-locate-controls { display:flex; flex-wrap:wrap; align-items:flex-end; flex:none; gap:8px 12px; padding:8px 12px; border-bottom:1px solid var(--canvas-line,#ffffff10); }
+.film-locate-controls label { display:grid; gap:4px; min-width:0; color:var(--canvas-muted,#a4b2aa); font-size:12px; }
+.film-locate-controls label:nth-child(2),.film-locate-controls label:nth-child(3) { flex:1 1 160px; }
+.film-locate-controls :is(input,select,button) { min-width:0; width:100%; min-height:32px; padding:4px 8px; border:1px solid var(--canvas-line,#ffffff24); border-radius:6px; background:var(--canvas-raised,#1f1f1f); color:var(--canvas-text,#eee); font:inherit; }
+.film-locate-controls select { text-overflow:ellipsis; }
+@media (max-width:640px) { .film-locate-controls :is(input,select,button) { min-height:44px; } .film-locate-controls label:nth-child(3) { flex-basis:100%; } }

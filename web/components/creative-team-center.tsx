@@ -15,6 +15,7 @@ import { SYSTEM_AGENT_CATALOG } from '@/lib/orafo/developer-agent-catalog';
 import { agentCardLine, agentMark, agentTone } from '@/lib/orafo/agent-presentation';
 import { navigateHash } from '@/lib/orafo/community-routing';
 import AgentStudio from './agent-studio';
+import { listProjectRows } from '@/lib/orafo/projects';
 import './creative-team-center.css';
 
 export type TeamConfigurationNavigation = { id: string; personaId: string };

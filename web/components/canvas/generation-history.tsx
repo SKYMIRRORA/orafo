@@ -77,6 +77,8 @@ export function GenerationHistoryDialog({ open, onOpenChange, project, candidate
   const [retry, setRetry] = useState(0);
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const [containerWidth, setContainerWidth] = useState(1440);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  useEffect(() => { setPreviewId(null); }, [open, project.id]);
   const locating = useRef(false);
 
   useEffect(() => {
@@ -110,6 +112,7 @@ export function GenerationHistoryDialog({ open, onOpenChange, project, candidate
 
   const snapshot = library?.projectId === project.id ? library.snapshot : null;
   const assets = useMemo(() => snapshotWorkspaceMedia(project, candidates, snapshot), [project, candidates, snapshot]);
+  const previewAsset = assets.find(asset => asset.id === previewId);
   const total = generationHistoryCounts(assets).all;
   const filtered = useMemo(() => filterWorkspaceAssets(assets, { query, adoptedOnly }), [assets, query, adoptedOnly]);
   const counts = generationHistoryCounts(filtered);
@@ -166,6 +169,7 @@ export function GenerationHistoryDialog({ open, onOpenChange, project, candidate
         </label>
       </div>
       {libraryMiss && <div className="generation-history-notice" role="status"><span>原件库暂时没有读出来，先显示画布上已有的素材。</span><button type="button" disabled={loading} onClick={() => setRetry(value => value + 1)}>{loading ? "读取中" : "重新读取"}</button></div>}
+      {previewAsset && <section className="generation-history-preview" aria-label="未挂载素材预览"><header><strong>{previewAsset.title || '未命名素材'}</strong><button type="button" onClick={() => setPreviewId(null)}>关闭预览</button></header>{previewAsset.media === 'video' ? <video src={previewAsset.url} controls playsInline preload="metadata" /> : previewAsset.media === 'audio' ? <audio src={previewAsset.url} controls preload="metadata" /> : <HistoryPreview asset={previewAsset} />}<p>此素材未挂到当前画布节点，预览不会采用或新建节点。</p></section>}
       <div ref={setContainer} className="generation-history-body" tabIndex={0} aria-label="生成记录" aria-busy={loading} style={{ "--history-columns": columns } as CSSProperties}>
         {loading && !total ? <div className="generation-history-empty" role="status"><LoaderCircle size={28} className="generation-history-spinner" /><strong>正在读取生成记录</strong><p>本画布的图片、视频和音频会显示在这里。</p></div>
           : groups.length === 0 ? <div className="generation-history-empty">
@@ -180,13 +184,13 @@ export function GenerationHistoryDialog({ open, onOpenChange, project, candidate
                 {group.items.map(asset => <div className="generation-history-entry" key={asset.id}><button type="button" className="generation-history-card"
                   aria-label={`${asset.title || "未命名素材"} · ${mediaNames[asset.media]}${asset.adopted ? " · 已采用" : ""}${asset.canFocus !== false && asset.cardId ? " · 定位画布节点" : " · 未挂到画布节点"}`}
                   title={`${asset.title || "未命名素材"} · ${mediaNames[asset.media]}`}
-                  onClick={() => { locating.current = asset.canFocus !== false && Boolean(asset.cardId); onOpenAsset(asset); }}>
+                  onClick={() => { locating.current = asset.canFocus !== false && Boolean(asset.cardId); if (locating.current) onOpenAsset(asset); else setPreviewId(asset.id); }}>
                   <HistoryPreview asset={asset} />
                 </button>{asset.runId && asset.takeId && onOpenRun && <button type="button" className="generation-history-trace" data-trace-run={asset.runId} data-trace-take={asset.takeId} onClick={() => onOpenRun(asset.runId!, asset.takeId)}>查看原任务去向</button>}</div>)}
               </div>
             </section>)}
       </div>
-      <div className="generation-history-footer"><span>{hasFilters ? `显示 ${visibleCount} / ${total} 项` : `共 ${total} 项`}<i />仅本画布</span><span>{loading && total > 0 ? "正在更新记录…" : "已挂节点可点击定位，原任务请点记录下方入口"}</span></div>
+      <div className="generation-history-footer"><span>{hasFilters ? `显示 ${visibleCount} / ${total} 项` : `共 ${total} 项`}<i />仅本画布</span><span>{loading && total > 0 ? "正在更新记录…" : "有节点的素材可定位；未挂载素材可预览或查看原任务"}</span></div>
     </DialogContent>
   </Dialog>;
 }

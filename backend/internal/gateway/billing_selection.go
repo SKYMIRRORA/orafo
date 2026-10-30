@@ -122,6 +122,20 @@ func (g *Gateway) configuredBillingModes(capability string) ([]string, string) {
 	if mode == BillingUnknown {
 		return nil, ""
 	}
+	// The active configured account may have been restored after the optional
+	// track snapshot was built. Its read-only projection must always contain
+	// the mode of the channel that admission will actually fingerprint.
+	found := false
+	for _, configured := range modes {
+		found = found || configured == string(mode)
+	}
+	if !found {
+		if mode == BillingSubscription {
+			modes = append([]string{string(mode)}, modes...)
+		} else {
+			modes = append(modes, string(mode))
+		}
+	}
 	return modes, string(mode)
 }
 

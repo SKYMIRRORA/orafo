@@ -2003,3 +2003,17 @@
 - `web/lib/orafo/story-series.ts` — Explicit source, immutable version, original command and user-facing system integration.
 - `web/lib/orafo/team-recipe-runtime.test.ts` — Targeted contract, PG, or isolated browser evidence.
 - `web/lib/orafo/team-recipe-selection.ts` — Explicit source, immutable version, original command and user-facing system integration.
+## R-1028-09 page completion additions
+- `web/components/personal-tools-dialog.tsx` — Account appearance, watermark, private declarations, draft and immutable financial recovery UI
+- `web/lib/orafo/account-authoring.ts` — Typed scoped authoring CAS, bounded JSON copies and principal-verified image watermark export
+- `web/lib/orafo/personal-tools-draft.ts` — Whitelisted authoring draft and canonical saved-snapshot acknowledgement helpers
+- `web/components/account-security-panel.tsx` — Own password and browser session controls with original command recovery
+- `backend/internal/data/account_security.go` — Password/session transaction fences, rate limits and body-free command receipts
+- `backend/internal/data/account_authoring_features.go` — Private CAS authoring declarations and atomic hashed-code credit redemptions
+- `backend/internal/data/project_spending.go` — Exact project ledger attribution from persisted operation IDs
+- `web/components/canvas/project-budget-settings.tsx` — Original spending observation and actor/project reminder preferences
+- `web/components/canvas/bounded-image-automation.tsx` — Quoted bounded 2-4 image plan using original batch journal
+- `web/lib/orafo/director-imports.ts` — Bounded geometry-only OBJ and embedded panorama import
+- `web/lib/orafo/director-environment.ts` — Camera-oriented equirectangular raster and awaited export pixels
+- `docs/design/2026-10-28-page-completion-implementation.md` — R-1028-09 64 audit items and 47 source controls implementation/limits
+- `scripts/check-page-completion-tests.mjs` — Required real-PG page completion tests inventory and zero-skip JSON gate

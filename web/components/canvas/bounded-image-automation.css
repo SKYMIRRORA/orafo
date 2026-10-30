@@ -1,0 +1,14 @@
+.bounded-automation-dialog { width:min(760px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:24px; font-size:14px; }
+.bounded-automation-prepare { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; }
+.bounded-automation-prepare label { display:grid; gap:8px; flex:1 1 180px; min-width:0; }
+.bounded-automation-dialog select { min-height:44px; width:100%; min-width:0; padding:8px; border:1px solid var(--canvas-line); border-radius:6px; background:var(--canvas-raised); color:var(--canvas-text); }
+.bounded-automation-dialog button { min-height:44px; padding:8px 12px; border:1px solid var(--canvas-line); border-radius:6px; }
+.bounded-automation-dialog :is(input,select,button):focus-visible { outline:2px solid var(--seal,var(--canvas-text)); outline-offset:2px; }
+.bounded-automation-plan { display:grid; gap:12px; padding:16px 0; border-block:1px solid var(--canvas-line); }
+.bounded-automation-plan h3 { font-size:18px; font-weight:500; }
+.bounded-automation-plan pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:220px; overflow:auto; margin:12px 0; font:inherit; }
+.bounded-automation-plan code { display:block; font-size:12px; overflow-wrap:anywhere; margin-top:8px; }
+.bounded-automation-approval { display:flex; align-items:flex-start; gap:12px; line-height:1.6; }
+.bounded-automation-approval input { margin-top:4px; flex:none; }
+.bounded-automation-note { color:var(--canvas-muted); font-size:12px; line-height:1.6; }
+@media(max-width:640px) { .bounded-automation-dialog { padding:16px; } .bounded-automation-prepare > button { width:100%; } }

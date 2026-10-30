@@ -17,7 +17,7 @@ import type { NodeConversationTurn } from '@/lib/orafo/node-conversation-history
 import { planScriptSkills } from '@/lib/orafo/script-skill-recommend';
 import { creationSkillIds, creationSkillName, isCreationSkillId, type CreationSkillId } from '@/lib/orafo/creation-skills';
 import { insertDictationText } from '@/lib/orafo/dictation';
-import { scriptFindAnchorLine, scriptFindClamp, scriptFindMatches, scriptFindStep, type ScriptFindMatch } from '@/lib/orafo/script-editor-find';
+import { scriptFindAnchorLine, scriptFindClamp, scriptFindMatches, scriptFindStep, scriptFindTextareaMatch, type ScriptFindMatch } from '@/lib/orafo/script-editor-find';
 import type { CreativeMode, ScriptTask } from '@/lib/orafo/script-assistant';
 import { creationLabel } from '@/lib/orafo/creation-brief';
 import { skills, type ConversationEntry, type Project } from '@/lib/studio';
@@ -279,9 +279,11 @@ export function ScriptEditor(props: ScriptEditorProps) {
   if (editing) {
    const box = editor.current;
    if (!box) return;
-   box.setSelectionRange(match.start, match.end);
+   const displayed = scriptFindTextareaMatch(document, box.value, findQuery, findMatches.indexOf(match));
+   if (!displayed) { setFindNotice('当前编辑内容已变化，请重新查找；文稿没有改动。'); return; }
+   box.setSelectionRange(displayed.start, displayed.end);
    const lineHeight = parseFloat(getComputedStyle(box).lineHeight) || 28;
-   box.scrollTop = Math.max(0, match.line * lineHeight - 40);
+   box.scrollTop = Math.max(0, displayed.line * lineHeight - 40);
   } else {
    const root = scroll.current;
    if (!root) return;
@@ -390,8 +392,8 @@ export function ScriptEditor(props: ScriptEditorProps) {
    <header className="script-editor-toolbar">
     <label className="script-editor-name"><span>剧本</span><span aria-hidden="true">·</span><input data-draft-field="script-title" aria-label="剧本标题" value={title} maxLength={120} onFocus={() => setTitleFocused(true)} onChange={event => setTitle(event.target.value)} onBlur={commitTitle} onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.blur(); } }} /></label>
     <div className="script-editor-tools" aria-label="文稿工具">
-     <button type="button" title="撤销文稿修改" aria-label="撤销文稿修改" disabled={!props.canUndo} onClick={props.onUndo}><Undo2 size={16} /></button>
-     <button type="button" title="重做文稿修改" aria-label="重做文稿修改" disabled={!props.canRedo} onClick={props.onRedo}><Redo2 size={16} /></button>
+     <button type="button" className="script-history-tool" title="撤销文稿修改" aria-label="撤销文稿修改" disabled={!props.canUndo} onClick={props.onUndo}><Undo2 size={16} /></button>
+     <button type="button" className="script-history-tool" title="重做文稿修改" aria-label="重做文稿修改" disabled={!props.canRedo} onClick={props.onRedo}><Redo2 size={16} /></button>
      <span className="script-tool-divider" />
      <button type="button" aria-label="缩小文稿" title="缩小文稿" disabled={zoom <= 75} onClick={() => setZoom(value => Math.max(75, value - 10))}><Minus size={16} /></button>
      <button type="button" className="script-zoom-reset" title="恢复 100%" aria-label={`文稿缩放 ${zoom}%，点击恢复 100%`} onClick={() => setZoom(100)}>{zoom}%</button>
@@ -400,9 +402,9 @@ export function ScriptEditor(props: ScriptEditorProps) {
      <select aria-label="文稿标题格式" title={editing ? '设置当前段落的标题层级' : '编辑文稿时可设置标题'} disabled={!editing} value="" onChange={event => { format('heading', event.target.value === 'body' ? '' : event.target.value); }}><option value="" disabled>H</option><option value="# ">一级标题</option><option value="## ">二级标题</option><option value="### ">三级标题</option><option value="body">正文</option></select>
      <button type="button" aria-label="加粗" title="加粗所选文字" disabled={!editing} onMouseDown={event => event.preventDefault()} onClick={() => format('bold')}><Bold size={16} /></button>
      <button type="button" aria-label="斜体" title="倾斜所选文字" disabled={!editing} onMouseDown={event => event.preventDefault()} onClick={() => format('italic')}><Italic size={16} /></button>
-     <button type="button" aria-label="项目列表" title="切换所选段落为列表" disabled={!editing} onMouseDown={event => event.preventDefault()} onClick={() => format('list')}><List size={17} /></button>
+     <button type="button" className="script-list-tool" aria-label="项目列表" title="切换所选段落为列表" disabled={!editing} onMouseDown={event => event.preventDefault()} onClick={() => format('list')}><List size={17} /></button>
      <span className="script-tool-divider" />
-     <button type="button" aria-label="在文稿中查找" title="在文稿中查找（不改稿，Enter 下一处，Shift+Enter 上一处，Esc 关闭）" aria-pressed={findOpen} className={findOpen ? 'is-active' : ''} onClick={() => { if (findOpen) closeFind(); else openFind(); }}><Search size={16} /></button>
+     <button type="button" aria-label="在文稿中查找" title="在文稿中查找（不改稿，Enter 下一处，Shift+Enter 上一处，Esc 关闭）" aria-pressed={findOpen} className={`script-find-trigger${findOpen ? ' is-active' : ''}`} onClick={() => { if (findOpen) closeFind(); else openFind(); }}><Search size={16} /></button>
     </div>
     <div className="script-editor-toolbar-end">{props.storyStateScope && props.draftScope && <StoryStateLauncher projectId={project.id} entityId={project.script.id} branchId={props.storyStateScope.branchId} beforeSave={props.storyStateScope.beforeSave} draftScope={props.draftScope} />}<FunctionHelp topic="script" compact onOpen={props.onHelp} />{props.onDramaRework && <button type="button" className="script-preparation-trigger" onClick={props.onDramaRework}>文字返工</button>}{props.onEmotion && <button type="button" className="script-preparation-trigger" onClick={props.onEmotion} disabled={props.emotionOpening}>{props.emotionOpening ? '正在保存…' : '创作意图'}</button>}{props.onNovel && <button type="button" className="script-preparation-trigger" onClick={props.onNovel}><BookOpen size={14} />小说改编</button>}{props.onPreparation && <button type="button" className="script-preparation-trigger" onClick={props.onPreparation}><Clapperboard size={14} />制作准备</button>}<button type="button" className={`script-edit-toggle${editing ? ' is-active' : ''}`} aria-pressed={editing} onClick={() => { setEditing(value => !value); if (!editing) requestAnimationFrame(() => editor.current?.focus()); }}><Pencil size={14} />{editing ? '阅读文稿' : '编辑文稿'}</button><button type="button" className="script-editor-back" onClick={props.onClose}><ArrowLeft size={15} />返回画布</button></div>
    </header>

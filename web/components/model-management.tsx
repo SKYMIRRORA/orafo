@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEditorDraft } from '@/lib/orafo/use-editor-draft';
+import { EditorDraftStatus } from './editor-draft-status';
 import { useSession } from './auth-gate';
 import { api } from '@/lib/orafo/http';
 import { invalidateModelCatalog, type ManagedModel } from '@/lib/orafo/model-catalog';
@@ -8,7 +10,7 @@ import {
   linkableMissingNames, matchedLiveUpstreams,
   matchesModelFilters, modelDeskStats, modelManagementError, modelSaveKey,
   modelSaveRejectedBeforeWrite, modelState, modelStateExplanation, modelUpstreamAlias,
-  parsePendingModelSave, splitModelTags,
+  parsePendingModelSave, parseModelMetadataDraft, splitModelTags,
   type ChannelKeySlot, type ChannelKeyUpdate, type ModelFilters, type ModelMetadata,
   type ModelMetadataSave, type ModelManagementView,
 } from '@/lib/orafo/model-management';
@@ -91,6 +93,7 @@ export default function ModelManagement() {
   const { session, refreshDeveloperAccess } = useSession();
   const scopeKey = `${session.workspace.id}:${session.user.id}`;
   const storageKey = modelSaveKey(session.workspace.id, session.user.id);
+  const editingDraft = useEditorDraft([session.workspace.id, session.user.id, 'model-metadata-editor'], parseModelMetadataDraft);
   const [view, setView] = useState<ModelManagementView | null>(null);
   const [draft, setDraft] = useState<ModelMetadata | null>(null);
   const [openedId, setOpenedId] = useState<string | null>(() => modelPageId());
@@ -252,7 +255,7 @@ export default function ModelManagement() {
         : await api.request<ModelMetadata>('POST', '/developer/models', request);
       if (!current(initial)) return;
       if (saved.id !== request.metadata.id || saved.revision !== request.expectedRevision + 1) throw new Error('保存回执与原资料不一致，请保留原ID查询');
-      remember(null); setDraft(null); invalidateModelCatalog();
+      remember(null); editingDraft.client.setValue(null); setDraft(null); invalidateModelCatalog();
       setMessage(`已保存「${saved.name}」第 ${saved.revision} 版。`);
       await reload();
     } catch (error) {
