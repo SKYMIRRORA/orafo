@@ -5,11 +5,12 @@ import {
   deletionMarkerFullChainRefused,
   deletionMarkerResidualMessage,
   exportRevokeRanRefsHonesty,
+  outboxTombstoneRanRefsHonesty,
   parseDeletionMarkerHonesty,
   pendingDeletionMarkerHonesty,
 } from './personal-deletion-marker';
 
-describe('personal-deletion-marker honesty (Batch G/H/I)', () => {
+describe('personal-deletion-marker honesty (Batch G/H/I/J)', () => {
   it('defaults to pending + not_ready residuals (no full-chain claim)', () => {
     const h = pendingDeletionMarkerHonesty();
     expect(h.processingState).toBe('pending');
@@ -60,6 +61,18 @@ describe('personal-deletion-marker honesty (Batch G/H/I)', () => {
     expect(deletionMarkerClaimsFullChain(h)).toBe(false);
     expect(deletionMarkerResidualMessage('exportRevoke', 'ran_refs')).toContain('ran_refs');
     expect(parseDeletionMarkerHonesty(h)?.exportRevoke).toBe('ran_refs');
+    expect(h.note.toLowerCase()).toContain('outbox');
+  });
+
+  it('Batch J ran_refs outbox tombstone does not claim full chain', () => {
+    const h = outboxTombstoneRanRefsHonesty();
+    expect(h.processingState).toBe('done');
+    expect(h.outboxTombstone).toBe('ran_refs');
+    expect(h.exportRevoke).toBe('not_ready');
+    expect(h.asyncCleanup).toBe('not_ready');
+    expect(deletionMarkerClaimsFullChain(h)).toBe(false);
+    expect(deletionMarkerResidualMessage('outboxTombstone', 'ran_refs')).toContain('ran_refs');
+    expect(parseDeletionMarkerHonesty(h)?.outboxTombstone).toBe('ran_refs');
     expect(h.note.toLowerCase()).toContain('outbox');
   });
 });
