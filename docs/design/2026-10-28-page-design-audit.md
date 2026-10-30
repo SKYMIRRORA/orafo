@@ -159,7 +159,7 @@ R-1027-10已把首页/项目/灵感重复帮助收为侧栏当前说明；R-1028
 | E16 / P2 / 实页 PASS（30p kit） | help(4)/director(3)/personal-agent(2)：aria-controls+panels+roving+arrowMoved；platform-console 在 developer:false 下诚实空态（无假 tablist）。developer:true 深参台 / E10–E12 另列。 | tip `957c379df`；SoT `results-30p.json`；handoff 30p | 勿把 soft pass 当 Fixed；developer:true 账户未验 |
 | E17 / P1 / 待上线评阅 | 新团队/成员详情已有配置、persona历史、多轮及9资源工具，shared fresh兼容发布、视觉和商业品质仍分列 | `docs/handoffs/R-1028-08-team-agent-studio.md:36,38,52,62` | 按唯一共享窗口后核实际版本、两目录同成员历史、刷新范围、未启用及失权保稿；不重复开发 |
 | E18 / P2 / 待实页判定 | agent studio/执行/导演台有较多局部硬编码色板字号，是否可见不统一需同主页对比 | `web/components/agent-studio.css:1`；`web/components/assistant/execution-workbench.css:1`；`web/components/director/director-console.css:5-23` | 以主页为权威核字体/面层/文字/线/按钮各状态；不机械换字体或另造皮肤 |
-| E19 / P2 / 优化 | 六项本机工具已有草稿与输入失效保护；填示例前可保留原输入或提供撤销 | `web/components/local-utility-workbench.tsx:101` | 编辑过的输入可找回，结果仍绑定当前输入；不是已证数据丢失故障 |
+| E19 / P2 / **PASS (30s)** | 六项本机工具填示例可撤销；空输入下仅改参数也会保留可撤销；结果随填/撤清空 | `web/lib/orafo/example-fill-undo.ts`;`web/components/local-utility-workbench.tsx` | 编辑过的输入与参数可找回，结果绑定当前输入。证据：`docs/handoffs/2026-10-30s-e19-fill-example-undo.md` |
 | E20 / P2 / 冻结缺口，现已修复 | 模型管理搜索零匹配只剩空ul，没有无结果/清除搜索视图 | `web/components/model-management.tsx:68,83-84` | 空查询结果有原因及一步恢复，保已提交回执 |
 | E21 / P2 / 优化 | 模型未提交编辑仅useState，返回列表/刷新无未保存提示，原请求持久化不等于编辑草稿已保 | `web/components/model-management.tsx:14,46-51,74-81` | 离页前保留/舍弃可理解，恢复不自动写服务端配置 |
 | E22 / P2 / 优化 | 团队管理运行追踪需手填工程/分支ID，普通成员对话的对象选择已做，两者体验不一致 | `web/components/creative-team-center.tsx:288,320-321` | 提供真实可访问工程/分支选择，保精确ID高级入口与原权限 |
@@ -260,5 +260,5 @@ R-1027-10已把首页/项目/灵感重复帮助收为侧栏当前说明；R-1028
 ## 2026-10-30q leftovers inventory (agent 33)
 
 - Docs-only tip: `docs/handoffs/2026-10-30q-live-reverify-leftovers-inventory.md`.
-- 30r closed **W06-return-keep** as honest **PARTIAL** (no archive project row). Preferred next thin product: **E19**. Forbidden unchanged (payment / G-04 / MuseTalk / MiniMax / shared deploy / Drama fake-complete / canvas big redesign / DeepSeek / channel-keys/o3 / fake green).
-- **No product code** this tip. Push=NO.
+- 30r closed **W06-return-keep** as honest **PARTIAL** (no archive project row).
+- **30s E19 PASS** — fill-example undo live+unit; options-only prior fixed (`docs/handoffs/2026-10-30s-e19-fill-example-undo.md`). Forbidden unchanged (payment / G-04 / MuseTalk / MiniMax / shared deploy / Drama fake-complete / canvas big redesign / DeepSeek / channel-keys/o3 / fake green). Push=NO.

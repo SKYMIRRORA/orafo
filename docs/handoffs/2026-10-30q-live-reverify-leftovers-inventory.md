@@ -60,7 +60,7 @@ Handoffs: `2026-10-30n`, `2026-10-30o`, `2026-10-30p`.
 | E14–E15 | council | History filter / RAM note — developer/council. |
 | E17 | 待上线评阅 | Shared deploy / visual — **shared deploy blocked**. |
 | E18 | 待实页判定 | Token unify vs home — visual; avoid big redesign. |
-| E19 | 优化 | Local utility fill-example undo — candidate thin product slice (separate owner). |
+| E19 | **PASS** (30s) | fill-example + 撤销示例 live+unit; options-only prior fixed. Handoff `2026-10-30s-e19-fill-example-undo.md`. |
 | E23 / V03–V04 | personal-agent / workbench | Out of kit. |
 
 ### C. Standing deferred (30d/30e) — do not tip as shipped
@@ -87,7 +87,7 @@ Handoffs: `2026-10-30n`, `2026-10-30o`, `2026-10-30p`.
 
 ## Recommended next owner / suite (thinnest honest)
 
-1. **Preferred next thin product:** **E19** local-utility fill-example undo / restore prior input — no payment/GPU/deploy; keep ResilientImage/`--ds-*` untouched.
+1. **E19 closed 30s as PASS** (fill-example undo). Pick next thin leftover from section B (not payment/GPU/deploy/forbidden).
 2. **W06-return-keep:** closed 30r as honest **PARTIAL** (no archive project row). Re-open only when live account has an archive project row with open-project control.
 3. **Do not assign here:** W18 skeleton, payment/W10–W11, MuseTalk/MiniMax, shared deploy, Drama Available fake-complete, G-04 enable, channel-keys/o3, developer:true-only E10–E12 without a developer test account.
 
@@ -110,3 +110,13 @@ NO / do not push
 | Reason | Live account archive@default emptyVisible=true; rows=0; open-project=0 (re-run confirmed not filter artifact) — cannot leave `#storage` via archive→project. sessionStorage filter keep write observed while on page. No product tip. |
 | Evidence | `.local/live-verify-20261030/w06-return-keep-results.json` (= `results-30r-w06-return-keep.json`) at=2026-10-30T17:14:20.827Z → **2026-10-31T01:14:20 Asia/Singapore** |
 | vs 30p kit | Kit W06/E09/E16 PASS at `957c379df` / results-30p.json **unchanged**; residual closed as honest PARTIAL (not Fixed). |
+
+## 30s close note (E19 fill-example undo)
+
+| Field | Value |
+| --- | --- |
+| Handoff | `docs/handoffs/2026-10-30s-e19-fill-example-undo.md` |
+| Verdict | **PASS** |
+| Reason | Live `#tools/utility-text-chunk`: 填入示例 + 撤销示例 restores prior input/options; result cleared; options-only prior fixed in `example-fill-undo.ts`. Unit 2/2. |
+| Evidence | `.local/live-verify-20261030/e19-fill-example-undo-results.json` at=2026-10-30T17:27:25.019Z → **2026-10-31T01:27:25 Asia/Singapore** |
+| vs 30p kit | Kit W06/E09/E16 PASS at `957c379df` / results-30p.json **unchanged**. |

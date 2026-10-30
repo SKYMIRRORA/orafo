@@ -10,7 +10,9 @@ export function exampleFillHasPriorContent(
   current: ExampleFillSnapshot,
   example: ExampleFillSnapshot,
 ): boolean {
-  if (current.input !== example.input) return current.input.length > 0;
+  // Non-empty input that differs from the example is always worth keeping.
+  if (current.input.length > 0 && current.input !== example.input) return true;
+  // Empty input (or input already equal to example) still keeps option edits.
   const keys = new Set([...Object.keys(current.options), ...Object.keys(example.options)]);
   for (const key of keys) {
     if ((current.options[key] ?? '') !== (example.options[key] ?? '')) return true;
