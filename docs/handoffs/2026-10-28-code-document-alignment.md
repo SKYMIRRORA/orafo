@@ -1,5 +1,11 @@
 # 10月28日代码文档对齐与真实缺口接续
 
+## 最终检查发现的另一活跃本地分支
+
+2026-10-30T15:24:46.802Z，新本地 `refs/heads/codex/unfinished-development-20261030` 从c592前进为 `499162dfcb4284a2bb600431df999971a919ecef`，base01abe、独有两提交/48路径。已逐差审阅并按(machine=N1,ref)精确登记retain：可信密码来源40/全局400每15分钟（原用户名8次保持）、严格重复XFF处理和原Run→thread/turn导航尚未在本轮main，不能冒已完成；这两项属原g5-process-revocation(R-1023-04)/trusted-network-auth-controls(R-1026-07)。作者当前C/D仅本地，尚无实际GitHub交付/共享回执；其SoVITS未受理unknown-marker恢复与本轮已受理票据GET有交叠，须按fresh main审合，不盲合整48路径或旧plan/投影。其新增交接逐字符反引号排版亦列待修，不改作者现场。
+
+这份新出现的候选不影响本轮39文件C22b5a690/D a818a79f已经正常交付及全部冻结验证；本次只补准确ref审阅及来源说明，无产品变化、未代签另一实体ACK。
+
 ## 接最新继续开发的实际GitHub交付（2026-10-30）
 
 2026-10-30T15:22:18.433Z，本轮真实源码C=`22b5a6909b8be1700dfcd55bc76613a77c4e321e`、含同C任务记录D=`a818a79f3c087be7a328115aaf63ab7cc8e81190`已正常atomic推GitHub master与codex/code-document-alignment-20261030，两ref再次读取完整SHA均为D。E只登记此已发生结果，不预写自身未来SHA。仅本机current source ACK已登记；另一物理电脑/主站新版/真实GPU/商业与用户视觉仍待，不把原124作者验收冒本轮126或伪两机签收。
