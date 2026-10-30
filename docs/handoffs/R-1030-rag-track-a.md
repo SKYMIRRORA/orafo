@@ -181,7 +181,7 @@ Tip after land: 1787d9058c889034a37c0a2b11b61d2f6fd39406 (this handoff amend may
 ### Landed
 
 - `fail()` maps `knowledge_permission_unavailable` → 403; unit test `TestKnowledgePermissionUnavailableHTTPStatus`
-- Migration `154_knowledge_retrieve_chunks.sql`
+- Migration `157_knowledge_retrieve_chunks.sql`
 - `data.BuildKnowledgeRetrieveChunks` / `SyncKnowledgeRetrieveIndexTx` / `SearchKnowledgeRetrieveChunksTx` / `SyncAndSearchKnowledgeRetrieve`
 - `Service.Retrieve` syncs PG index then keyword-searches; grant/withdraw hooks upsert/delete chunks
 - OpenAPI documents 403 for permission unavailable
@@ -192,3 +192,41 @@ Tip after land: 1787d9058c889034a37c0a2b11b61d2f6fd39406 (this handoff amend may
 - Cloud embeddings / vector similarity still blocked (no key)
 - Multi-axis analyze/index/adapt/export/share grants not implemented
 - Chinese FTS: `simple` tsvector is durable scaffolding; primary matcher remains `strpos` on `search_text` (same honesty as Batch1 keyword)
+
+---
+
+## Batch3 (2026-10-30 Asia/Singapore) — migration renumber + isolated PG
+
+### Migration conflict fix
+
+- Renamed **`154_knowledge_retrieve_chunks.sql` → `157_knowledge_retrieve_chunks.sql`**.
+- Numbers **154–156 reserved for personal-agent** — do not reclaim.
+- Table/index names unchanged (`knowledge_retrieve_chunks`).
+
+### Isolated PG integration
+
+Container (ephemeral; torn down after run; host port **55457** because 55432 was already allocated by unrelated orafo-v1-postgres-1):
+
+```text
+docker run -d --name orafo-rag1-pg-157 `
+  -e POSTGRES_PASSWORD=orafo_test `
+  -e POSTGRES_USER=orafo `
+  -e POSTGRES_DB=orafo_test `
+  -p 55457:5432 postgres:16-alpine
+
+$env:ORAFO_TEST_DATABASE_URL = "postgres://orafo:orafo_test@127.0.0.1:55457/orafo_test?sslmode=disable"
+go test ./internal/data/ -count=1 -run "TestKnowledgeRetrieveChunksPGKeywordTsvector|BuildKnowledgeRetrieveChunks|NormalizeKnowledgeRetrieveTerms|MigrationNumbering"
+docker rm -f orafo-rag1-pg-157
+```
+
+Not the desktop app DB. `testStore` creates a throwaway schema per test.
+
+### Contract
+
+Unchanged for rag-2: fields + `engine=local_keyword_standin`; `knowledge_permission_unavailable` → HTTP 403.
+
+### Residual
+
+- Embedding/cloud vector still blocked.
+- Multi-axis grants still not built.
+- CJK: strpos on `search_text`; `tsvector('simple')` scaffolding only.
