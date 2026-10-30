@@ -31,7 +31,7 @@
 | G05 | 开发者中心默认总览：六项工具各列名称、用途与真实入口卡片，`#developer`即总览，工具页仍六工具顶栏，不虚构运行统计 | 同号`DeveloperOverview`组件测试：六名称/六用途齐全、不挂载任何工具组件；导航测试`#developer`→总览 |
 | C12 | 剧本编辑器新增文稿内查找：按人物/台词定位、下一处/上一处循环、命中计数、Esc 关闭；编辑态关闭后回到打开前的光标，查找不改稿 | 同号`script-editor-find.ts`纯函数6项测试（字面/大小写/CRLF原始偏移/上限/循环/钳制）；阅读态给全部块锚点后可滚动命中；web typecheck 绿；实页视觉另验 |
 | W07 | 传输台刷新不再重置项目筛选：`retainTransferProjectFilter`保留仍在新列表中的项目，目标项目离开列表或切换账号/工作室时才回退「全部」 | 同号 transfers 测试新增筛选保留/回退断言；全 Web 回归另跑 |
-| W05 | 存储页待核对导入直达只读核对：每行「核对原操作」按服务端 operationId+name GET，回显状态/预留/原项目；不编造文件信息，不自动续传或重派 | 同号`readArchiveImportOperationById`（GET-only、回执/状态严格校验）测试通过；实页视觉另验 |
+| W05 | 存储页待核对导入直达只读核对：每行「核对原操作」按服务端 operationId+name GET，回显状态/预留/原项目；不编造文件信息，不自动续传或重派 | 同号`readArchiveImportOperationById`（GET-only）测试通过；**30u live PASS**（pending-import fixture + 仍待核对 status） |
 | W14 | 本人反馈：标题/编号/类型检索、折叠摘要、服务端游标「继续读取」；仍限本人 | 同号后端`/support/feedback?before=`keyset（created_at,id）游标＋`nextCursor`、openapi 同步；数据层 PG 分页/越界/隔离测试先红后绿（游标少返回一行反例已修）；前端`filterSupportFeedback`与 list 校验测试通过；实页视觉另验 |
 | W10 | 会员/加油包估算固定值收进`billing-estimate.ts`，pin 到 `api-cost-2026-10-19`（2026-10-19 发布）；billing-center 全部文案/aria/对比表/加油包接线完成，旧「2026-10-16」已替换 | 同号纯函数测试通过；页面实测另验 |
 | W11 | 订单列表检索（完整编号/方案名）＋状态筛选（待支付/已到账/已取消）＋完整编号显示与复制；待支付原订单仍可前往支付/取消，不新建替代订单 | 同号`filterBillingOrders`测试通过；web typecheck 绿；全 Web 回归另跑 |
@@ -122,7 +122,7 @@ R-1027-10已把首页/项目/灵感重复帮助收为侧栏当前说明；R-1028
 | W02 / P1 / 冻结缺口，现已修复 | 整理原件全量files.map，无名称搜索、排序、分页，大工程选择困难 | `web/components/asset-management.tsx:92-93` | 2,000+原件可检索分批选，明确本页/筛选范围，预览与执行一致 |
 | W03 / P2 / 冻结缺口，现已修复 | 超2,000份直接禁用全选，没有原因与替代路径 | `web/components/asset-management.tsx:92` | 禁用原因可读，提供分批，不能扩大选择范围 |
 | W04 / P2 / 优化 | 使用记录只回项目，未定位对应候选、片段或卡片 | `web/components/asset-library.tsx:122` | 原引用可定位到对象，撤回/不可见有安全回退 |
-| W05 / P1 / 恢复优化 | 待核对导入仅文字与原操作ID，用户需自行到工程菜单重新找入口 | `web/components/storage-space.tsx:201` | 直达原操作核对，保持原ID/只GET，不自动续传或重派 |
+| W05 / P1 / **PASS**(30u live) | 30u live: `#storage` 待核对导入 fixture 行 +「核对原操作」GET-only 回显「仍待核对」；不自动续传。代码+vitest 原已接线；SoT `.local/live-verify-20261030/results-30u-w05-pending-import.json`；handoff `2026-10-30u` | `web/components/storage-space.tsx` + `readArchiveImportOperationById` | 直达原操作核对保持原 ID/只 GET；实页已验；勿假 Fixed 续传 |
 | W06 / P1 / 实页部分 PASS（30p kit）+ 残差 **PARTIAL**（30r） | 30p kit PASS：容量/三页签/已归档可点/回 `#storage`/筛选控件在；30r live：归档页 emptyVisible=true、rows=0、open-project=0，无法 archive→开工程离开 `#storage` 证 return-keep。sessionStorage 筛选 keep 在页内已写入。勿假 PASS / Fixed 全量。 | `web/components/storage-space.tsx`；SoT `.local/live-verify-20261030/results-30p.json` + `w06-return-keep-results.json`；handoff `2026-10-30r` | **W06-return-keep = PARTIAL**（无归档工程行）；有行后再测 round-trip |
 | W07 / P2 / 优化 | 刷新传输记录会重置项目筛选为全部 | `web/components/transfer-center.tsx:44-47` | 刷新保留有效范围，仅身份变化或不可见时回退 |
 | W08 / P2 / 范围优化 | 上传记录只活动工程当前方案、每工程200条，没有更早/归档/旧方案继续读取 | `web/components/transfer-center.tsx:62` | 口径持续清楚，提供日期/范围或原历史入口 |

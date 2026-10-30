@@ -46,7 +46,7 @@ Handoffs: `2026-10-30n`, `2026-10-30o`, `2026-10-30p`.
 | --- | --- | --- |
 | W18 | 视觉优化 / avoid | Loading skeleton unification — large visual; do not fake-complete. |
 | online recycle bin | yielded | Explicitly out of Track A CLEARs. |
-| W05 | code+vitest; 实页视觉另验 | Import check GET path; not this kit. |
+| W05 | **PASS** (30u live) | Import check GET path live-confirmed with pending-import fixture; handoff `2026-10-30u`. |
 | W07–W09 | code/honesty CLEAR elsewhere | Transfer center; not this kit. |
 | W10–W11 | billing estimates/orders | **payment adjacency** — forbidden this batch. |
 | W12 / W14 / W17 | already closed in audit history | — |
@@ -141,10 +141,24 @@ Scanned section B OPEN for one live-honest thin tip (exclude W06-return-keep). *
 
 | Candidate | Why not tipped |
 | --- | --- |
-| W05 storage checkImport | Code already wired (GET-only). Live #storage archiveImports rows=0 / check buttons=0 — need pending-import fixture. |
+| W05 storage checkImport | **PASS** (30u). Fixture + live 核对原操作 status 仍待核对. |
 | E13 knowledge cursor/pagination | truncated=500 honesty note already present; full cursor search larger than thin. Live library not near 500. |
 | E06-E08 / E05 / E18 | Not thin; E18 avoid big redesign. |
 | E10-E12 / E14-E15 | Need developer:true or council. |
 | Payment / GPU / deploy / Drama / G-04 / channel-keys / DeepSeek | Forbidden unchanged. |
 
-Next owner: tip only when a live fixture exists (W05 pending import row, or W06 archive project row) or a genuinely thin product hole is identified outside forbidden.
+Next owner: W05 closed 30u. Remaining thin: W06-return-keep still needs archive project row (keep PARTIAL until then), or another thin hole outside forbidden.
+
+
+## 30u close note (W05 pending-import)
+
+| Field | Value |
+| --- | --- |
+| Handoff | `docs/handoffs/2026-10-30u-live-reverify-w05-pending-import.md` |
+| Verdict | **PASS** |
+| Reason | Minimal DB fixture (`awaiting_reconciliation`) + live `#storage` 核对原操作 GET-only status `仍待核对`; no auto-resume. |
+| Evidence | `.local/live-verify-20261030/results-30u-w05-pending-import.json` at=2026-10-30T17:49:25.383Z → **2026-10-31T01:49:25 Asia/Singapore** |
+| Code tip | none (wire already present); no product retip |
+| Fixture | `.local/live-verify-20261030/w05-pending-import-fixture.{json,sql}` op=`b05f1570-0000-4000-8000-202610310005` |
+| vs 30p kit | Kit W06/E09/E16 PASS at `957c379df` / results-30p.json **unchanged**. |
+| W06-return-keep | Still PARTIAL `b15ca0944` — not re-run (W05 first succeeded). |
