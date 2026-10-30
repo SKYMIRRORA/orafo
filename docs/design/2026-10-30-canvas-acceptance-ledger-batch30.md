@@ -10,7 +10,7 @@ Hard avoid: poster/workbench export ownership beyond documenting mod-5 tip (mod-
 
 | SHA | Role |
 | --- | --- |
-| _(this commit)_ | Batch30 ledger tip |
+| `1df4ce42a` | Batch30 ledger tip |
 | `bf251ff35` / `90292a2e7` | Batch29 annotate + ledger |
 | `84e3ff387` / `32b6992df` | Batch28 annotate + ledger |
 
@@ -141,6 +141,6 @@ Batch30 is **read-only inventory**. No Page canvas mega upgrades. No product cod
 
 ## Commit tip
 
-- Ledger tip: _(filled after commit)_ - `docs(canvas): Batch30 acceptance ledger - mod-5/rag-1/mem/o3/feat-b/o10/o11/o8`
+- Ledger tip: `1df4ce42a` (full `1df4ce42abb316ca3017f2275b13aa83ee5515b5`) - `docs(canvas): Batch30 acceptance ledger — mod-5/rag-1/mem/o3/feat-b/o10/o11/o8`
 - Base HEAD: `bf251ff35` · Prior ledger `90292a2e7`
 - Local only - do not push.
