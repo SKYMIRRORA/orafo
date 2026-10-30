@@ -110,9 +110,9 @@ function SupportBody({ session, mode, onFeedback }: { session: Session; mode: Su
       {receipt && <section className="help-support-receipt" aria-label="当前反馈受理回执"><h2>已受理</h2><p>{receipt.title}</p><dl><dt>受理编号</dt><dd>{receipt.id}</dd><dt>原请求编号</dt><dd>{receipt.requestId}</dd></dl></section>}
       <form onSubmit={event => { event.preventDefault(); void submit(); }}>
         <label>反馈类型<select aria-label="反馈类型" value={value.category} onChange={event => change({ category: event.target.value as SupportDraft['category'] })}>{Object.entries(supportCategories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
-        <label>反馈标题<input aria-label="反馈标题" value={value.title} maxLength={240} onChange={event => change({ title: event.target.value })}/><small>最多 120 字</small></label>
-        <label>反馈说明<textarea aria-label="反馈说明" value={value.body} maxLength={12000} rows={6} onChange={event => change({ body: event.target.value })}/><small>{Array.from(value.body).length} / 6000 字</small></label>
-        <label>联系方式（选填）<input aria-label="反馈联系方式" value={value.contact} maxLength={400} onChange={event => change({ contact: event.target.value })}/><small>最多 200 字，仅提供你愿意留下的联系方式</small></label>
+        <label>反馈标题<input aria-label="反馈标题" value={value.title} maxLength={120} onChange={event => change({ title: event.target.value })}/><small>最多 120 字</small></label>
+        <label>反馈说明<textarea aria-label="反馈说明" value={value.body} maxLength={6000} rows={6} onChange={event => change({ body: event.target.value })}/><small>{Array.from(value.body).length} / 6000 字</small></label>
+        <label>联系方式（选填）<input aria-label="反馈联系方式" value={value.contact} maxLength={200} onChange={event => change({ contact: event.target.value })}/><small>最多 200 字，仅提供你愿意留下的联系方式</small></label>
         <label>关联工程编号（选填）<input aria-label="反馈关联工程编号" value={value.projectId} maxLength={36} onChange={event => change({ projectId: event.target.value })}/></label>
         {draft.snapshot.value && <p className="help-support-note" role="status">{draft.snapshot.saved ? '输入草稿已保存在本机浏览器' : '当前输入尚未保存，请保留页面或复制内容'}</p>}
         {!!draft.snapshot.alternatives.length && <div className="help-support-draft-copies"><p>其他窗口还有输入副本，请核对后选择。</p>{draft.snapshot.alternatives.map((choice, index) => <button type="button" key={choice.id} onClick={() => draft.client.restore(choice.id)}>查看输入副本 {index + 1}</button>)}</div>}

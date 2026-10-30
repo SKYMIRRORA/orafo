@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeConversationDetail, NodeConversationTurn } from './node-conversation-history';
-import { buildChatView, buildTrajectoryView, filterTrajectoryView, trajectoryFilterOptions, trajectoryFocusState, trajectoryKeyForRun } from './node-conversation-views';
+import { buildChatView, buildTrajectoryView, filterTrajectoryView, trajectoryFilterOptions, trajectoryFocusKey, trajectoryFocusPresent, trajectoryFocusState, trajectoryFocusVisible, trajectoryKeyForRun } from './node-conversation-views';
 
 function turn(partial: Partial<NodeConversationTurn> & Pick<NodeConversationTurn, 'id' | 'kind' | 'createdAt'>): NodeConversationTurn {
   return {
@@ -185,6 +185,53 @@ describe('node-conversation-views', () => {
     expect(trajectoryFocusState(rows, onlyA, 'run-n2')).toBe('filtered');
     expect(trajectoryFocusState(rows, onlyA, 'run-n1')).toBe('visible');
     expect(trajectoryFocusState(rows, onlyA, 'run-gone')).toBe('missing');
+  });
+
+  it('trajectory focus state-machine: key/present/visible and filter clear restores visible (ED3)', () => {
+    expect(trajectoryFocusKey(null)).toBeNull();
+    expect(trajectoryFocusKey(undefined)).toBeNull();
+    expect(trajectoryFocusKey('')).toBeNull();
+    expect(trajectoryFocusKey('run-a')).toBe('focus-run:run-a');
+
+    const rows = buildTrajectoryView([
+      turn({
+        id: 'f1',
+        kind: 'run',
+        createdAt: '2026-01-01T00:00:00.000Z',
+        conversationId: 'thread-f',
+        runId: 'run-focus',
+        instruction: '聚焦项',
+        run: { id: 'run-focus', state: 'succeeded', modality: 'text', scope: { projectId: 'p', objectIds: ['node-f'] }, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:01.000Z', result: { text: JSON.stringify({ reply: 'ok' }) } } as NodeConversationTurn['run'],
+      }),
+      turn({
+        id: 'f2',
+        kind: 'run',
+        createdAt: '2026-01-01T00:01:00.000Z',
+        conversationId: 'thread-f',
+        runId: 'run-other',
+        instruction: '其它',
+        run: { id: 'run-other', state: 'failed', modality: 'image', scope: { projectId: 'p', objectIds: ['node-g'] }, createdAt: '2026-01-01T00:01:00.000Z', updatedAt: '2026-01-01T00:01:01.000Z' } as NodeConversationTurn['run'],
+      }),
+    ]);
+    expect(trajectoryFocusPresent(rows, 'run-focus')).toBe(true);
+    expect(trajectoryFocusPresent(rows, 'run-gone')).toBe(false);
+    expect(trajectoryFocusPresent(null, 'run-focus')).toBe(false);
+    expect(trajectoryKeyForRun(rows, 'run-focus')).toBe(rows[0].key);
+
+    const filteredAway = filterTrajectoryView(rows, { modality: 'image' });
+    expect(trajectoryFocusVisible(rows, filteredAway, 'run-focus')).toBe(false);
+    expect(trajectoryFocusState(rows, filteredAway, 'run-focus')).toBe('filtered');
+    expect(trajectoryFocusState(rows, filteredAway, 'run-other')).toBe('visible');
+    expect(trajectoryFocusState(rows, filteredAway, null)).toBe('none');
+    expect(trajectoryFocusState(rows, filteredAway, '')).toBe('none');
+
+    const cleared = filterTrajectoryView(rows, {});
+    expect(trajectoryFocusState(rows, cleared, 'run-focus')).toBe('visible');
+    expect(trajectoryFocusVisible(rows, cleared, 'run-focus')).toBe(true);
+    expect(trajectoryFocusVisible(rows, cleared, null)).toBe(false);
+
+    expect(trajectoryFocusState([], [], 'run-focus')).toBe('missing');
+    expect(trajectoryFocusState(null, null, 'run-focus')).toBe('missing');
   });
 
 });
