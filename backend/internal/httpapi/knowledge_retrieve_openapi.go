@@ -26,7 +26,7 @@ func knowledgeTrackAErrorCodeTable() []domain.Row {
 	}
 	return []domain.Row{
 		row("knowledge_permission_unavailable", 403, "POST /knowledge/retrieve: lexical matches exist but none have current model_input; hits empty; never fake-send body"),
-		row("knowledge_unavailable", 400, "POST /knowledge/retrieve: allowed matches failed chunk/index build; no fake hits"),
+		row("knowledge_unavailable", 400, "POST /knowledge/retrieve: allowed matches failed chunk/index build; no fake hits. Also POST /knowledge/memes/{id}/model-input/commands grant when BuildKnowledgeRetrieveChunks fails (e.g. empty searchable body) — never fake-succeed ingest"),
 		row("not_implemented", 404, "DELETE /knowledge/memes/{id} hard delete; POST /knowledge/upload dedicated upload — never fake success"),
 		row("invalid_argument", 400, "Malformed/empty retrieve query, unsupported purpose, bad limit, bad meme JSON/fields/status filter"),
 		row("forbidden", 403, "Invalid principal or insufficient membership/editor role for knowledge mutations"),

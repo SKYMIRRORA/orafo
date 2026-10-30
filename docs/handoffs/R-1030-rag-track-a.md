@@ -486,3 +486,64 @@ go test ./internal/httpapi/ -count=1 -run "TestKnowledgeRetrieveHTTPBoundaryEmpt
 ### Decisions needed
 
 None blocking Track A close. Optional later (Track B+): whether to build embeddings, multi-axis grants, or zh segmentation under a new track — not Track A.
+
+
+## Batch8 (2026-10-30 Asia/Singapore) — Track A CLEAR-by-inventory
+
+### CLEAR-by-inventory (binding tip SHAs)
+
+Track A retrieve/index/permission slice is **CLEAR** for Track B (rag-2) handoff at the tips below. Prefer this inventory over re-auditing Batches 1–4 narrative.
+
+| Batch | Tip SHA (full) | Focus |
+| --- | --- | --- |
+| Batch5 | `050c2b5e44b7c6275d10296d8f6d60cffe5224e0` | OpenAPI honesty (`matchStrategy`, `indexFailedMatched`); soft archive; hard DELETE + dedicated upload honest 404 `not_implemented` |
+| Batch6 | `1dee7127e7d34bcc5c71514db989b7c50199aa0d` | Archived exclusion regressions (list + corpus); `x-orafo-knowledge-error-codes` table |
+| Batch7 | `e141fa47ff7bc3e6822e1d1cfb6a38db3971670f` | Boundary honesty matrix; `liveRetrieveCorpusDoc`; `x-orafo-knowledge-retrieve-outcomes`; Track A CLEAR declaration |
+
+Batch8 tip (this commit) adds only CLEAR-by-inventory docs + thin grant-ingest OpenAPI honesty; no new retrieve field names.
+
+### Explicitly out of scope (Track A — do not expect from these tips)
+
+- **Embeddings / cloud vector RAG** — blocked; `engine=local_keyword_standin` only; do not fake-open embedding paths
+- **Multi-axis grants** (analyze / index / adapt / export / share) — only `model_input`
+- **Chinese FTS / segmenter / zh config** — CJK = `strpos` substring only
+- **Hard delete** — `DELETE /knowledge/memes/{id}` remains HTTP **404** `not_implemented`
+- **Dedicated upload/storage** — `POST /knowledge/upload` remains HTTP **404** `not_implemented`
+
+### Index / ingest / chunk-status honesty audit (Batch8)
+
+- **No dedicated** `/knowledge/index`, `/knowledge/ingest`, or chunk-status HTTP APIs exist in Track A.
+- **Ingest path** = side-effect of `POST /knowledge/memes/{id}/model-input/commands` **grant** (Build + Replace durable `knowledge_retrieve_chunks`); **withdraw** deletes chunks.
+- Behavior already locked by Batches 4–7 unit/PG tests (`Build…EmptyBodyUnavailable`, `Replace…EmptyIsHonestFailure`, `GrantEmptyBodyFailsHonestly`, retrieve `knowledge_unavailable` / permission / archive).
+- **Thin fill this batch**: OpenAPI on model-input **grant** now documents durable keyword ingest side-effect, `knowledge_unavailable` on empty/unindexable body (never fake-succeed ingest), withdraw chunk delete, no embeddings, no dedicated chunk-status API; attaches `x-orafo-knowledge-error-codes`. Error-table row for `knowledge_unavailable` also names the grant path.
+- **Did not** open embedding/vector endpoints or invent a chunk-status API.
+
+### Track B (rag-2) contract bullets (unchanged core + Batch8 note)
+
+Archived exclusion + error-code / retrieve-outcomes tables from Batch6–7 are **unchanged** and remain authoritative:
+
+- `engine=local_keyword_standin`; `matchStrategy=strpos_and_tsvector_simple` (CJK substring only — never label vector RAG).
+- Retrieve HTTP **200** `status=ok|no_hit`; `no_hit` is not an error.
+- `knowledge_permission_unavailable` → **403**; `knowledge_unavailable` → **400** (retrieve **and** grant-ingest when Build fails); never fake hits / fake-succeed ingest.
+- `invalid_argument` → **400**; `not_implemented` → **404** (hard DELETE + dedicated upload).
+- Soft archive: `PATCH … status=archived` (row kept; clears `model_input` + chunks); live corpus = verified+unexpired only; default list excludes archived.
+- OpenAPI: `x-orafo-knowledge-error-codes`, `x-orafo-knowledge-retrieve-outcomes`; grant path documents ingest honesty (Batch8).
+- Still **not** provided: embeddings; multi-axis grants; Chinese FTS; successful hard delete; dedicated binary upload; dedicated chunk-status API.
+
+### Tests (Asia/Singapore 2026-10-30)
+
+```text
+go test ./internal/httpapi/ -count=1 -run "KnowledgeModelInputOpenAPI|KnowledgeRetrieveOpenAPI|KnowledgeOpenAPI|KnowledgeTrackAError|KnowledgeNotImplemented"
+# GREEN
+go test ./internal/knowledge/ -count=1 -run "Retrieve|IndexModelInput"   # GREEN
+
+# Isolated PG (ephemeral docker host port 55461; torn down after):
+go test ./internal/data/ -count=1 -run "TestKnowledgeRetrieveChunksPGKeywordTsvector|TestKnowledgeRetrieveChunksPermissionPatchClearsIndex|TestKnowledgeRetrieveChunksRegrantRestoresIndex|TestKnowledgeRetrieveEmptyCorpusHonestNoHit|TestKnowledgeRetrieveGrantEmptyBodyFailsHonestly|TestKnowledgeRetrieveArchivedExcludedFromCorpusAndIndex"
+# GREEN
+```
+
+### Residual / decisions
+
+- None blocking Track A close.
+- Optional Track B+: embeddings / multi-axis / zh segmentation under a **new** track — not Track A.
+- No push / no PR from this worktree.
