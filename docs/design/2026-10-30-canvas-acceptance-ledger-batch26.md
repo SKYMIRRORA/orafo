@@ -1,8 +1,8 @@
 # Canvas acceptance ledger - Batch26 (o6)
 
-AS_OF: 2026-10-30 ~23:21 Asia/Singapore — read-only acceptance reconcile. Base: Batch25 follow-up tip `dcf5ea621` (ledger `75619dd49` / annotate `eeeb7e9ed` / mod-5 FYI). Local only — **do not push**. **merge/push still NOT authorized.**
+AS_OF: 2026-10-30 ~23:25 Asia/Singapore — Batch26 post-freeze FYI follow-up (docs-only). Base: annotate `8307f913d` / ledger `8ffdbd046`. Local only — **do not push**. **merge/push still NOT authorized.**
 
-Scope: verify on disk + classify **OUT→WAITING** for **mem-2 Batch8** · **feat-b** · **mod-2 Batch15** · **o11** · **o8 batch9** · **o9 Batch17** · **33 live** (no CLEAR tip). Carry Batch25 rows briefly including **mod-5** `61e97dd9c`. Carry admin 拍板 + mig lock. **No business/product UI code. No mig file edits.** Never invent GREEN on acceptance HEAD. No workbench 图文/海报导出; no poster-* product from acceptance; no rewrite of `9e0afea4c`. Prefer skip vitest on acceptance HEAD.
+Scope (FYI amend): (1) **rag-1 Batch6** tip `1dee7127e` sibling GREEN+WAITING (archived exclude + error-code table; not pushed). (2) **33 admin FORMAL** — login max-depth **CLEAR** tips `5b28f5131` + drawer `088d77dd3`; W06/E09/E16 suite **BLOCKED** (auth-timeout); listDenied inject `e865733ce` **≠ product PASS**; **never** fake GREEN from Playwright literal "passed"; overall 33 复验 stays **WAITING** until suite clears. Carry prior Batch26 rows + **mod-5** `61e97dd9c`. **No product UI / mig edits.** Prefer skip vitest.
 
 Hard avoid: poster/workbench 导出 (mod-5 owns); layer-animation*; product rewrites from acceptance; G-04/Decision/DeepSeek/harness; fake 画布 mega / payment / GPU; never push; no history rewrite; **do NOT edit other tracks' migration files**.
 
@@ -34,7 +34,7 @@ Recorded for orafo admin (禁空等). **o6 Batch26 notes only — does not creat
 
 **Push still NOT authorized. Do not merge mainline.**
 
-1. **33 live 复验**: Flip ledger to CLEAR **only** if 33 reports live PASS/CLEAR tip arrived this batch — **otherwise keep WAITING**. Batch26 disk: **no** new live PASS/CLEAR tip after historical BLOCKED `f1864cb9e` → keep **WAITING**. **Never fake GREEN.**
+1. **33 live 复验 (admin FORMAL, post-freeze)**: split rows — **login max-depth CLEAR** (`5b28f5131` + drawer unblock `088d77dd3`); **W06/E09/E16 suite BLOCKED** (auth-timeout). listDenied tip `e865733ce` is inject/wiring only — **do NOT** mark product PASS. **Never fake GREEN** because Playwright line reporter says `passed`. Overall 33 复验 row stays **WAITING** while suite BLOCKED.
 2. **personal mig 159**: continue **no-push**; not authorized.
 3. **merge/push**: still **NOT authorized**; order unchanged: **design-std → rag-1 → rag-2 → AdminTask158 → brand shell**.
 
@@ -50,10 +50,13 @@ Recorded for orafo admin (禁空等). **o6 Batch26 notes only — does not creat
 | **o11** | `ui/studio-nav-honest-states-20261030` | tip `5b363f1ab` (full `5b363f1abc33bac5400bd73aa09ce0bfe8807822`) studio-home honest project list states | **No** |
 | **o8 batch9** | `docs/o8-help-20261030` | tip `ed2faede9` (full `ed2faede9c2b472fc1f5480f34a6231343541c34`) help reanchor memory/RAG-home empty/personal-agent + coverage; prior batch8 `52460da38` | **No** |
 | **o9 Batch17** | `fix/o9-batch13-docs-2026-10-30` | tip `2a111ba64` (full `2a111ba641be791b05f01cd0aad5a0ae0a4a190c`) docs scan notes — getSnapshot fix tip + 待复验 + personal Batch F mig159 pointer (**≠** o9 wiring-integrity IN HEAD `3010dc281`) | **No** |
-| **33 复验** | `fix/live-verify-w06-e09-e16-20261030` · reverify `@5b28f5131` | historical BLOCKED `f1864cb9e`; **no** live CLEAR tip this AS_OF | **No** |
+| **rag-1 Batch6** | `rag1/track-a-retrieve` · `.local/rag1-20261030` | tip `1dee7127e` (full `1dee7127e7d34bcc5c71514db989b7c50199aa0d`) archived exclusion regressions + error-code table; prior Batch5 `050c2b5e4`; **local, not pushed** | **No** |
+| **33 login max-depth** | `fix/live-reverify-w06-e09-e16-5b28-20261030` · `.local/live-reverify-5b28-20261030` | **CLEAR** tips feat-a `5b28f5131` + drawer SPA unblock `088d77dd3` (handoff `2026-10-30n-…`) | **No** |
+| **33 W06/E09/E16** | same reverify WT | suite **BLOCKED** (auth-timeout); prior 30m BLOCKED `f1864cb9e` | **No** |
+| **33 listDenied inject** | (follow-on tip B) | tip `e865733ce` wires listDenied/activeList → studio-home forbidden — **≠ product PASS** | **No** |
 | **mod-5 poster 空错** (carried) | `mod5/poster-export-empty-error` | tip `61e97dd9c` — **local, not pushed** | **No** |
 
-Carried from Batch25 (still OUT unless noted): mod-4 `a2479ddb5` · mem-1 `6c6a33ab3` · 33 home `69010b946` · feat-a P0 CLEAR `5b28f5131` · C02–C03 `0b6ac433b` · feat-c `ed3584325` · design-std Site-5 `d0abbaa4c` · personal F `253997fd6` (159 no-push) · rag-1 `050c2b5e4` · mod-1 AdminTask · rag-2 · o3 · SoftImage · **o9 wiring IN HEAD** `3010dc281`.
+Carried from Batch25 (still OUT unless noted): mod-4 `a2479ddb5` · mem-1 `6c6a33ab3` · 33 home `69010b946` · feat-a P0 CLEAR `5b28f5131` · C02–C03 `0b6ac433b` · feat-c `ed3584325` · design-std Site-5 `d0abbaa4c` · personal F `253997fd6` (159 no-push) · rag-1 Batch5 `050c2b5e4` (Batch6 refreshed above) · mod-1 AdminTask · rag-2 · o3 · SoftImage · **o9 wiring IN HEAD** `3010dc281`.
 
 ## Sources (docs / code — read-only)
 
@@ -63,8 +66,9 @@ Carried from Batch25 (still OUT unless noted): mod-4 `a2479ddb5` · mem-1 `6c6a3
 - o11: `5b363f1ab` — `studio-home.tsx` honest project list states (empty vs fail). **Not on HEAD.**
 - o8 batch9: `ed2faede9` — help articles/coverage/function-map reanchor (memory / RAG-home empty / personal-agent). **Not on HEAD.**
 - o9 Batch17: `2a111ba64` — `docs/handoffs/R-1030-docs-drift-scan-notes.md` scan note (getSnapshot fix tip + 待复验 + mig159 pointer). Docs-only sibling; does **not** move o9 wiring tip. **Not on HEAD.**
-- 33 复验: `f1864cb9e` remains last live-verify docs tip (BLOCKED); broader log scan found no live CLEAR/PASS tip this AS_OF → **WAITING**
-- Acceptance HEAD probes (`dcf5ea621`): **0** `--ds-*` CSS hits · migs stop at **153** starred (150–153 present; no 154–159)
+- rag-1 Batch6: `1dee7127e` + handoff `docs/handoffs/R-1030-rag-track-a.md` Batch6 — archived exclusion regressions (list+corpus) + OpenAPI `x-orafo-knowledge-error-codes` table; vector still 诚实阻断; **not pushed**. **Not on HEAD.**
+- 33 FORMAL (admin): handoff `docs/handoffs/2026-10-30n-live-reverify-w06-e09-e16.md` @ tip `088d77dd3` — login max-depth **CLEAR** (`5b28f5131` + drawer JSX unblock); W06/E09/E16 **BLOCKED** auth-timeout; Playwright `3 passed` ≠ product PASS. listDenied inject `e865733ce` recorded, **not** product PASS. Overall 33 复验 → **WAITING**.
+- Acceptance HEAD probes (`8307f913d`): **0** `--ds-*` CSS hits · migs stop at **153** starred (150–153 present; no 154–159)
 
 ## Matrix — Batch26 reconcile (updated tips)
 
@@ -76,7 +80,11 @@ Carried from Batch25 (still OUT unless noted): mod-4 `a2479ddb5` · mem-1 `6c6a3
 | **o11** | sibling | **sibling GREEN thin (studio-home project list honesty) + merge WAITING** | Tip `5b363f1ab`: honest project list states on studio-home. Brand shell / icon rules-only order unchanged. **Not on HEAD.** |
 | **o8** batch9 | sibling docs | **sibling GREEN docs (help batch9 reanchor) + merge WAITING** | Tip `ed2faede9`; prior batch8 `52460da38` carried. **Not on HEAD.** |
 | **o9** Batch17 docs | sibling docs | **sibling GREEN docs (Batch17 scan notes) + merge WAITING** | Tip `2a111ba64` docs-only. **Distinct from** o9 wiring-integrity **IN HEAD** `3010dc281`. **Not on HEAD.** |
-| **33 复验** | sibling live-verify | **WAITING** (was **BLOCKED** @ `f1864cb9e`) — **not** live CLEAR | No live PASS/CLEAR tip arrived this batch. Fix available on feat-a `5b28f5131`; do **not** invent Playwright PASS / W06 GREEN. |
+| **rag-1** Batch6 | sibling | **sibling GREEN (Batch6 archived exclude + error-code table) + merge WAITING**; vector 诚实阻断 | Tip `1dee7127e` advances Batch5 `050c2b5e4`. Handoff Batch6 section. **Local, not pushed. Not on HEAD.** |
+| **33 login max-depth** | sibling live-reverify | **CLEAR** (formal) + merge WAITING for related code | Tips `5b28f5131` + drawer `088d77dd3` (30n probe-post-login: `#home`, maxDepth=false). **Not on HEAD.** |
+| **33 W06/E09/E16** | sibling live-reverify | **BLOCKED** (auth-timeout) — **not** product PASS | Soft-suite auth-card wait timeout; Playwright line `passed` **≠** GREEN. Prior 30m `f1864cb9e`. |
+| **33 listDenied** | sibling inject | **injected / wiring only — NOT product PASS** + merge WAITING | Tip `e865733ce` (o11 `5b363f1ab` + `604b` path). Do not upgrade home/product rows from this tip alone. |
+| **33 复验 (overall)** | sibling live-verify | **WAITING** (login CLEAR; suite still BLOCKED) | Admin formal split rows above. Do **not** flip overall CLEAR while W06/E09/E16 BLOCKED. Never fake GREEN from Playwright literal "passed". |
 | **mod-5** poster 空错 (carried) | sibling poster-export | **sibling GREEN + merge WAITING** (local not pushed) | Tip `61e97dd9c` carried from Batch25 FYI. o6 docs-only — does not touch poster-* from acceptance. |
 
 ## Mig ID table (refreshed)
@@ -104,7 +112,7 @@ Carried from Batch25 (still OUT unless noted): mod-4 `a2479ddb5` · mem-1 `6c6a3
 | feat-c | sibling GREEN `ed3584325` + merge WAITING |
 | design-std Site-5 | sibling GREEN docs `d0abbaa4c` + merge WAITING; **design-std-first** |
 | personal F | sibling GREEN thin `253997fd6` + 主台未验 + **159 no-push** + merge WAITING |
-| rag-1 | sibling GREEN `050c2b5e4` + vector 诚实阻断 + merge WAITING |
+| rag-1 | sibling GREEN Batch5 `050c2b5e4` → Batch6 `1dee7127e` + vector 诚实阻断 + merge WAITING (local not pushed) |
 | mod-1 AdminTask **158** | sibling GREEN + merge WAITING; after personal 154–156 (+159 when push authorized) |
 | rag-2 | sibling GREEN thin + merge WAITING; **after rag-1** |
 | SoftImage / o3 / o10 | sibling CLEAR/GREEN/partial + WAITING; brand shell before icon |
@@ -113,7 +121,7 @@ Carried from Batch25 (still OUT unless noted): mod-4 `a2479ddb5` · mem-1 `6c6a3
 | M-制作卡 / DD-* canvas mega | Batch19 open/partial/rules-only/GPU — **no upgrade** |
 | merge/push | **NOT authorized** |
 | personal **159** | **no-push** (admin; Batch26 continue) |
-| **33 复验** | **WAITING** (no live CLEAR this batch) |
+| **33 复验** | **WAITING** overall — login max-depth **CLEAR** (`5b28f5131`+`088d77dd3`); W06/E09/E16 **BLOCKED**; listDenied `e865733ce` ≠ PASS |
 
 ## Part B note — `--ds-*` / design-std-first
 
@@ -127,13 +135,13 @@ Batch26 is **read-only inventory**. No Page status upgrades for canvas mega IDs 
 
 ### Status for admin
 
-**CLEAR-验收待命** for o6 Batch26 deliverable (tips verified on disk + all expected OUT→WAITING honest + 拍板 recorded + mig lock carried). Parallel merges remain **WAITING** / push not authorized. **33 复验 is WAITING — not fake GREEN.** No fake HEAD GREEN for OUT tips.
+**CLEAR-验收待命** for o6 Batch26 deliverable + post-freeze FYI (rag-1 Batch6 + 33 formal split recorded). Parallel merges remain **WAITING** / push not authorized. **33 overall WAITING** (login CLEAR; suite BLOCKED) — **not fake GREEN.** No fake HEAD GREEN for OUT tips.
 
 ### Suggested next (admin / other tracks — not o6 Batch26 code)
 
 1. Keep 拍板 when authorized: **design-std → rag-1 → rag-2 → AdminTask 158 → brand shell**. Personal **159** stays **no-push** until admin says otherwise.
-2. **Finish 33 live re-verify** of W06/E09/E16 against feat-a tip `5b28f5131` — only then flip 33 WAITING→CLEAR; o6 will not invent PASS.
-3. After 33 live CLEAR: continue any remaining C0x live acceptance.
+2. **33**: harden Playwright auth for real `#storage`/`#tools`/E16 matrix — only then flip W06/E09/E16 BLOCKED→CLEAR and overall WAITING→CLEAR; do **not** treat Playwright literal "passed" as product GREEN.
+3. After suite CLEAR: continue any remaining C0x live acceptance.
 4. Do **not** ask o6 to fake HEAD GREEN for OUT tips; do **not** edit other tracks' mig files from acceptance.
 
 ## Notes
@@ -146,9 +154,16 @@ Batch26 is **read-only inventory**. No Page status upgrades for canvas mega IDs 
 - Prefer skip vitest on acceptance HEAD (Batch26).
 - Page `c57ce0ae` order **5q** + AS_OF after commit (EditCanvas).
 
+### Post-freeze FYI (admin formal — this amend)
+
+- **rag-1 Batch6** `1dee7127e` verified OUT on disk (`rag1/track-a-retrieve`); sibling GREEN+WAITING; not pushed.
+- **33 formal split** (supersedes informal mid-report): login max-depth **CLEAR** (`5b28f5131` + `088d77dd3`); W06/E09/E16 **BLOCKED** auth-timeout; listDenied `e865733ce` injected ≠ product PASS; Playwright literal "passed" ≠ GREEN; overall 33 复验 remains **WAITING**.
+
 ## Commit tip
 
 - Ledger tip: 8ffdbd046 — `docs(canvas): Batch26 acceptance ledger — mem-2/feat-b/mod-2/o11/o8/o9/33`
+- Annotate: `8307f913d`
+- Follow-up (this commit): rag-1 Batch6 `1dee7127e` + 33 formal CLEAR/BLOCKED/WAITING split
 - Base at Batch26 start: `dcf5ea621` (Batch25 follow-up / mod-5 FYI)
 - Prior: Batch25 ledger `75619dd49` · annotate `eeeb7e9ed` · mod-5 follow-up `dcf5ea621`
 - Local only — do not push.
