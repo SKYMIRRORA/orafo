@@ -160,3 +160,103 @@ func TestPersonalDeletionMarkerAsyncSkipsNonEmptyRefs(t *testing.T) {
 		t.Fatalf("non-empty must stay pending state=%q err=%v", state, err)
 	}
 }
+
+
+// TestPersonalDeletionMarkerExportRevokeExportOnly is Batch I: export-kind
+// affected_refs pending -> processing -> done with exportRevoke=ran_refs.
+// Does not claim outbox tombstone or full chain.
+func TestPersonalDeletionMarkerExportRevokeExportOnly(t *testing.T) {
+	a, _, p, _, _ := productionFixture(t)
+	ctx := context.Background()
+	scope := Scope{WorkspaceID: p.WorkspaceID, ActorID: p.UserID}
+	c, _, err := a.Repo.CreatePersonalConversation(ctx, scope, uuid.NewString(), "export-revoke")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err = a.Repo.PersonalConversation(ctx, scope, c.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	del, err := a.Repo.DeletePersonalConversation(ctx, scope, c.ID, c.Revision)
+	if err != nil || !del.Deleted {
+		t.Fatalf("delete: %+v %v", del, err)
+	}
+	_, err = a.Repo.Pool.Exec(ctx, `UPDATE personal_conversation_deletion_markers SET affected_refs='[{"kind":"export","id":"exp-1"},{"kind":"export","id":"exp-2"}]'::jsonb WHERE workspace_id=$1 AND actor_id=$2 AND conversation_id=$3 AND deletion_epoch=$4`, scope.WorkspaceID, scope.ActorID, c.ID, del.DeletionEpoch)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	result, err := a.Repo.ProcessPersonalDeletionMarkerExportRevokeOnce(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.Processed || result.Idle || result.ProcessingState != "done" || result.ExportRevoke != "ran_refs" {
+		t.Fatalf("export revoke result %+v", result)
+	}
+	if result.ConversationID != c.ID || result.DeletionEpoch != del.DeletionEpoch {
+		t.Fatalf("worker target %+v want %s epoch %d", result, c.ID, del.DeletionEpoch)
+	}
+	if result.OutboxTombstone != "not_ready" || result.AsyncCleanup != "not_ready" {
+		t.Fatalf("must not claim outbox/asyncCleanup: %+v", result)
+	}
+	if result.AffectedRefsCount != 2 {
+		t.Fatalf("refs count %+v", result)
+	}
+	var state, backup string
+	err = a.Repo.Pool.QueryRow(ctx, `SELECT processing_state, backup_expiry_status FROM personal_conversation_deletion_markers WHERE workspace_id=$1 AND actor_id=$2 AND conversation_id=$3 AND deletion_epoch=$4`, scope.WorkspaceID, scope.ActorID, c.ID, del.DeletionEpoch).Scan(&state, &backup)
+	if err != nil || state != "done" || backup != "export_refs_revoked" {
+		t.Fatalf("post-worker state=%q backup=%q err=%v", state, backup, err)
+	}
+}
+
+// TestPersonalDeletionMarkerExportRevokeSkipsOutboxOrMixed ensures outbox-kind
+// and mixed refs stay pending (outbox tombstone residual; no fake complete).
+// Export-revoke worker SQL claims export-kind-only rows, so these are never locked.
+func TestPersonalDeletionMarkerExportRevokeSkipsOutboxOrMixed(t *testing.T) {
+	a, _, p, _, _ := productionFixture(t)
+	ctx := context.Background()
+	scope := Scope{WorkspaceID: p.WorkspaceID, ActorID: p.UserID}
+
+	mk := func(title, refsJSON string) (string, int64) {
+		c, _, err := a.Repo.CreatePersonalConversation(ctx, scope, uuid.NewString(), title)
+		if err != nil {
+			t.Fatal(err)
+		}
+		c, err = a.Repo.PersonalConversation(ctx, scope, c.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		del, err := a.Repo.DeletePersonalConversation(ctx, scope, c.ID, c.Revision)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = a.Repo.Pool.Exec(ctx, `UPDATE personal_conversation_deletion_markers SET affected_refs=$5::jsonb WHERE workspace_id=$1 AND actor_id=$2 AND conversation_id=$3 AND deletion_epoch=$4`, scope.WorkspaceID, scope.ActorID, c.ID, del.DeletionEpoch, refsJSON)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return c.ID, del.DeletionEpoch
+	}
+
+	outboxID, outboxEpoch := mk("outbox-only", `[{"kind":"outbox","id":"ob-1"}]`)
+	mixedID, mixedEpoch := mk("mixed-refs", `[{"kind":"export","id":"e1"},{"kind":"outbox","id":"o1"}]`)
+
+	for i := 0; i < 8; i++ {
+		result, err := a.Repo.ProcessPersonalDeletionMarkerExportRevokeOnce(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if result.Processed && (result.ConversationID == outboxID || result.ConversationID == mixedID) {
+			t.Fatalf("must not process outbox/mixed: %+v", result)
+		}
+		if result.Idle {
+			break
+		}
+	}
+	for id, epoch := range map[string]int64{outboxID: outboxEpoch, mixedID: mixedEpoch} {
+		var state string
+		err := a.Repo.Pool.QueryRow(ctx, `SELECT processing_state FROM personal_conversation_deletion_markers WHERE workspace_id=$1 AND actor_id=$2 AND conversation_id=$3 AND deletion_epoch=$4`, scope.WorkspaceID, scope.ActorID, id, epoch).Scan(&state)
+		if err != nil || state != "pending" {
+			t.Fatalf("outbox/mixed must stay pending id=%s state=%q err=%v", id, state, err)
+		}
+	}
+}
