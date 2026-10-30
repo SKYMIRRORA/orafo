@@ -225,6 +225,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			s.registerCollaboration(r)
 			s.registerBrief(r)
 			s.registerEntityDetails(r)
+			s.registerEntityRevisions(r)
 			s.registerCharacterMethodSources(r)
 			s.registerResearchMethodSources(r)
 			s.registerResearchMethods(r)

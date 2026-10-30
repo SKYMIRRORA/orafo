@@ -1,6 +1,6 @@
 "use client";
 import "./workspace-reading.css";
-import { Activity, Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Activity, Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Tabs as AccessibleTabs } from 'radix-ui';
 import { helpActions, type HelpActionId, type HelpNavigationResult } from '@/lib/orafo/help-actions';
@@ -42,6 +42,7 @@ import type { ToolDirectoryNavigationRequest } from '@/components/creative-tool-
 import SkillDetail, { SkillDetailLoading } from '@/components/skill-detail';
 import { createManualSkillProject, manualSkillInput } from '@/lib/orafo/skill-manual-project';
 import { useManualSkillCreationState } from '@/lib/orafo/use-manual-skill-creation-state';
+import { useStarredSkillIds } from '@/lib/orafo/use-starred-skill-ids';
 import { ProductVisualWorkspace } from '@/components/product-visual-workspace';
 import { CreationSkillPanel, CreationSkillApplyError } from '@/components/canvas/creation-skill-panel';
 import { creationSkillName, isCreationSkillId, type CreationSkillId, type CreationSkillProposal } from '@/lib/orafo/creation-skills';
@@ -129,7 +130,7 @@ function HomeContent(){
  const storeRef=useRef<ProjectStore|null>(null);const [capabilities,setCapabilities]=useState<Capability[]|undefined>();
  const skillCacheRef=useRef(skillCacheScope);skillCacheRef.current=skillCacheScope;
  const developer=isDeveloper(session);const developerAccess=useRef(developer);developerAccess.current=developer;
- const [developerTool,setDeveloperTool]=useState<DeveloperTool|null>('transfers');
+ const [developerTool,setDeveloperTool]=useState<DeveloperTool|null>(null);
  const [unknownRoute,setUnknownRoute]=useState<{hash:string;kind:'unknown-link'|'unknown-developer-tool'|'unknown-skill'|'missing-project'|'developer-access-denied'}|null>(null);
  const [projects,setProjects]=useState<Project[]>([]);const [archived,setArchived]=useState<Project[]>([]);const [activeList,setActiveList]=useState<'loading'|'error'|'ready'>('loading');const [archivedList,setArchivedList]=useState<'loading'|'error'|'ready'>('loading');const [ready,setReady]=useState(false);const [activeId,setActiveId]=useState('');const [resumeLabels,setResumeLabels]=useState<Record<string,ResumeLabel>>({});
  const resumeVisit=useRef(0);const activeAttempt=useRef(0);const archivedAttempt=useRef(0);
@@ -157,7 +158,7 @@ function HomeContent(){
  const [skillTarget,setSkillTarget]=useState<{skillId:CreationSkillId;projectId:string;instruction:string;token:string;scopeKey:string}|null>(null);
  const skillTargetRef=useRef(skillTarget);skillTargetRef.current=skillTarget?.scopeKey===creationScopeKey?skillTarget:null;
  useEffect(()=>{setSkillChoice(null);setSkillSelecting(false)},[creationScopeKey]);
- const [activeSkillId,setActiveSkillId]=useState<string|null>(null);const manualSkillState=useManualSkillCreationState(session,activeSkillId,skillCacheScope);const [starredSkills,setStarredSkills]=useState<string[]>([]);const [directorPreset,setDirectorPreset]=useState<string|null>(null);const messageUnread=useMessageUnread();
+ const [activeSkillId,setActiveSkillId]=useState<string|null>(null);const manualSkillState=useManualSkillCreationState(session,activeSkillId,skillCacheScope);const skillStarIds=useMemo(()=>skills.map(skill=>skill.id),[skills]);const {starredSkillIds:starredSkills,toggleStarredSkillId}=useStarredSkillIds(skillStarIds);const [directorPreset,setDirectorPreset]=useState<string|null>(null);const messageUnread=useMessageUnread();
  const [helpOpen,setHelpOpen]=useState(false);const helpOpenRef=useRef(false);helpOpenRef.current=helpOpen;const focusRestoreRef=useRef<()=>void>(()=>{});
  const [helpRequest,setHelpRequest]=useState<HelpOpenRequest>();const helpRequestId=useRef(0);
  useEffect(()=>()=>focusRestoreRef.current(),[]);
@@ -292,8 +293,6 @@ function HomeContent(){
   return()=>{cancelled=true};
  },[info]);
  useEffect(()=>{if(projectFilter!=='archived'||!storeRef.current)return;const store=storeRef.current;const attempt=++archivedAttempt.current;setArchivedList('loading');void store.list('archived').then(list=>{if(attempt!==archivedAttempt.current)return;setArchived(list);setArchivedList('ready')}).catch(error=>{if(attempt!==archivedAttempt.current)return;setArchivedList('error');const failed=projectListState({phase:'error',count:0,query:'',message:error instanceof Error?error.message:undefined});if(failed)toast.error(failed.title)});return()=>{archivedAttempt.current+=1}},[projectFilter]);
- useEffect(()=>{const key=`orafo.skills.starred.v1.${session.workspace.id}:${session.user.id}`;try{const raw=localStorage.getItem(key);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed)&&parsed.every(item=>typeof item==='string')){setStarredSkills(parsed.filter(id=>skills.some(skill=>skill.id===id)));return}}setStarredSkills([])}catch{setStarredSkills([])}},[session.workspace.id,session.user.id]);
- useEffect(()=>{if(!ready)return;try{localStorage.setItem(`orafo.skills.starred.v1.${session.workspace.id}:${session.user.id}`,JSON.stringify(starredSkills))}catch{}},[starredSkills,ready,session.workspace.id,session.user.id]);
  useEffect(()=>{
   if(!ready||view!=='home')return;
   const store=storeRef.current;if(!store)return;
@@ -326,8 +325,8 @@ function HomeContent(){
   return()=>{resumeVisit.current+=1};
  },[ready,view]);
  useEffect(()=>{const remember=()=>{if(helpOpenRef.current)return;const hash=location.hash||'#home';if(isDraftResumeRoute(hash))try{localStorage.setItem('orafo:last-creation-route:v1:'+creationScopeKey,hash)}catch{}};remember();window.addEventListener('hashchange',remember);window.addEventListener('popstate',remember);window.addEventListener('pagehide',remember);return()=>{remember();window.removeEventListener('hashchange',remember);window.removeEventListener('popstate',remember);window.removeEventListener('pagehide',remember)}},[creationScopeKey,view,activeId]);
- const navigate=(next:View)=>{clearHelpNavigation();const target=next==='developer'&&!developer?'home':next;setView(target);setQuery('');if(target==='tools')setToolNavigationRequest({id:crypto.randomUUID(),target:'tools'});if(target!=='editor'&&target!=='skill'){setActiveSkillId(null);history.pushState(null,'',target==='developer'?(developerTool?developerHash(developerTool):'#developer'):`#${target}`);window.scrollTo({top:0,behavior:'smooth'})}};
- const openDeveloperTool=(tool:DeveloperTool)=>{clearHelpNavigation();if(!developer){navigate('home');return}setDeveloperTool(tool);setView('developer');setQuery('');setActiveSkillId(null);navigateHash(developerHash(tool))};
+ const navigate=(next:View)=>{clearHelpNavigation();const target=next==='developer'&&!developer?'home':next;setView(target);setQuery('');if(target==='tools')setToolNavigationRequest({id:crypto.randomUUID(),target:'tools'});if(target==='developer'){setDeveloperTool(null);setActiveSkillId(null);history.pushState(null,'','#developer');window.scrollTo({top:0,behavior:'smooth'});return}if(target!=='editor'&&target!=='skill'){setActiveSkillId(null);history.pushState(null,'',`#${target}`);window.scrollTo({top:0,behavior:'smooth'})}};
+ const openDeveloperTool=(tool:DeveloperTool|null)=>{clearHelpNavigation();if(!developer){navigate('home');return}setDeveloperTool(tool);setView('developer');setQuery('');setActiveSkillId(null);navigateHash(tool?developerHash(tool):'#developer')};
  const startNew=(nextMode:Mode=mode,idea?:Idea)=>{homeCoverEpoch.current++;const turn=homeCoverEpoch.current;const scope=creationScopeKey;setDraftMode(nextMode);setDraftTitle(idea?.title||'');setDraftPrompt(idea?.prompt||prompt);setDraftStyle(idea?.category==='anime'?'手绘动画':idea?.category==='fantasy'?'超现实':idea?.category==='ad'?'商业广告':'电影写实');setDraftRatio('16:9');if(idea?.image){setDraftCover('');setDraftCoverLink(null);void fetch(idea.image).then(response=>{if(!response.ok)throw new Error('unreadable');return response.blob()}).then(blob=>dataUrlFromBlob(blob)).then(data=>{if(turn!==homeCoverEpoch.current||creationScopeKey!==scope)return;setDraftCover(data);setDraftCoverLink(draftImageLink(data));toast.message('参考画面已带入，创建工程时会保存为工程参考')}).catch(()=>{if(turn!==homeCoverEpoch.current||creationScopeKey!==scope)return;toast.message('参考画面暂时无法带入，将只按文字描述创建')})}else{setDraftCover(reference?.image||'');setDraftCoverLink(draftImageLink(reference?.image||'',reference?.localDraftImageId))}setNewOpen(true)};
  const openCreated=useCallback((p:Project,message:string)=>{clearHelpNavigation();rememberEditorReturn(creationScopeKey,view);setProjects(prev=>[p,...prev.filter(item=>item.id!==p.id)]);setActiveId(p.id);setView('editor');history.pushState(null,'',`#editor/${p.id}`);if(message)toast.success(message)},[creationScopeKey,view]);
  const commitNew=useCallback(async(input:NewProjectInput, notice?: string, prepare?: (project: Project) => Project, planning: 'automatic' | 'manual' = 'automatic', options?: {isCurrent:()=>boolean;preserveHomeDraft?:boolean;create?:()=>Promise<Project>})=>{
@@ -479,7 +478,7 @@ function HomeContent(){
   }
   window.scrollTo({top:0,behavior:'smooth'});
  };
- const toggleSkillStar=(id:string)=>{setStarredSkills(prev=>prev.includes(id)?prev.filter(item=>item!==id):[...prev,id]);toast.message(starredSkills.includes(id)?'已从本机收藏移除':'已收藏到本机（当前跟随本机浏览器与账号）')};
+ const toggleSkillStar=(id:string)=>{const was=starredSkills.includes(id);toggleStarredSkillId(id);toast.message(was?'已取消收藏':'已收藏（已登录同步账号偏好，否则仍在本机）')};
  const useSkill=async(skill:Skill,idea:string)=>{if(skill.id==='product-ad'){setProductProjectId(activeId||projects[0]?.id||'');setProductInstruction(idea);setProductChoice(true);return true;}if(isCreationSkillId(skill.id)){setSkillProjectId(activeId||projects[0]?.id||'');setSkillChoice({skillId:skill.id,instruction:idea});return true;}try{const input=manualSkillInput(skill,idea),store=storeRef.current;if(!store)return undefined;const epoch=creationOpenScope.current.epoch,hash=location.hash,cacheKey=skillCacheScope?cacheScopeKey(skillCacheScope):null;const isCurrent=()=>cacheKey!==null&&skillCacheRef.current!==null&&cacheScopeKey(skillCacheRef.current)===cacheKey&&storeRef.current===store&&creationOpenScope.current.epoch===epoch&&creationOpenScope.current.scopeKey===creationScopeKey&&location.hash===hash;return await commitNew(input,'已带入技能，可在画布中继续创作',undefined,'manual',{preserveHomeDraft:true,isCurrent,create:()=>createManualSkillProject(session,skill.id,idea,input,{create:operationId=>store.create(input,operationId,isCurrent),load:id=>store.load(id),isCurrent,cacheScope:skillCacheScope,getCacheScope:()=>skillCacheRef.current,onRetained:message=>toast(message)})})}catch(error){toast.error(shownError(error,'创作要求过长，请精简后再使用'));return undefined}};
  const toggleFavorite=(p:Project)=>{updateProject({...p,favorite:!p.favorite});toast.success(p.favorite?'已取消收藏':'已收藏项目')};
  const active=projects.find(p=>p.id===activeId);
@@ -627,7 +626,7 @@ function HomeContent(){
    libraryFilters={libraryFilters}
    resourcePane={resourcePane}
    onResourcePane={openResourcePane}
-   developerTool={developerTool ?? 'transfers'}
+   developerTool={developerTool}
    onDeveloperTool={openDeveloperTool}
    activeSkill={activeSkill}
    viewTitle={view==='explore'&&filter==='mine'?'素材库':view==='skill'&&activeSkill?activeSkill.name:viewNames[view]}

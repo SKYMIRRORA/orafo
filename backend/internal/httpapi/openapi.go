@@ -377,6 +377,7 @@ func OpenAPI() domain.Row {
 	registerProjectTeamOpenAPI(paths, schemas)
 	registerBriefOpenAPI(paths, schemas)
 	registerEntityDetailsOpenAPI(paths, schemas)
+	registerEntityRevisionsOpenAPI(paths, schemas)
 	registerCharacterMethodSourcesOpenAPI(paths, schemas)
 	registerResearchMethodSourcesOpenAPI(paths, schemas)
 	registerCharacterMethodsOpenAPI(paths, schemas)
