@@ -71,9 +71,9 @@ func registerSupplementalAPIOpenAPI(paths, schemas domain.Row) {
 	schemas["BillingRedemption"] = obj(domain.Row{"code": domain.Row{"type": "string", "minLength": 4, "maxLength": 32}}, "code")
 	schemas["BillingRedemptionResult"] = obj(domain.Row{"credits": credits, "expiresAt": stamp, "alreadyRedeemed": boolSchema()}, "credits", "expiresAt", "alreadyRedeemed")
 	prefsProperties := domain.Row{
-		"composerModels": obj(domain.Row{"image": domain.Row{"type": "string", "minLength": 1, "maxLength": 80, "pattern": `^\S+$`}, "video": domain.Row{"type": "string", "minLength": 1, "maxLength": 80, "pattern": `^\S+$`}, "audio": domain.Row{"type": "string", "minLength": 1, "maxLength": 80, "pattern": `^\S+$`}}),
-		"appearance":     domain.Row{"type": "string", "enum": []string{"dark", "light"}},
-		"watermarkShow":  boolSchema(), "watermarkText": domain.Row{"type": "string", "minLength": 1, "maxLength": 8},
+		"composerModels":  obj(domain.Row{"image": domain.Row{"type": "string", "minLength": 1, "maxLength": 80, "pattern": `^\S+$`}, "video": domain.Row{"type": "string", "minLength": 1, "maxLength": 80, "pattern": `^\S+$`}, "audio": domain.Row{"type": "string", "minLength": 1, "maxLength": 80, "pattern": `^\S+$`}}),
+		"starredSkillIds": domain.Row{"type": "array", "maxItems": 64, "items": domain.Row{"type": "string", "minLength": 1, "maxLength": 80, "pattern": `^\S+$`}}, "appearance": domain.Row{"type": "string", "enum": []string{"dark", "light"}},
+		"watermarkShow": boolSchema(), "watermarkText": domain.Row{"type": "string", "minLength": 1, "maxLength": 8},
 		"pluginIds":          domain.Row{"type": "array", "items": domain.Row{"type": "string"}, "uniqueItems": true},
 		"pluginsAllDisabled": domain.Row{"type": "boolean", "default": false, "description": "True disables all built-in connections. False with an empty pluginIds preserves the existing all-enabled meaning."},
 		"budgetEnabled":      boolSchema(), "budgetThreshold": domain.Row{"type": "integer", "minimum": 1, "maximum": 10000000},

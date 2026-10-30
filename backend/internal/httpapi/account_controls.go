@@ -100,6 +100,7 @@ func (s *Server) saveAccountPreferences(w http.ResponseWriter, r *http.Request) 
 		ExpectedRevision *int64 `json:"expectedRevision"`
 		Preferences      *struct {
 			ComposerModels     *data.ComposerModelPreferences `json:"composerModels"`
+			StarredSkillIds    *[]string                      `json:"starredSkillIds"`
 			Appearance         string                         `json:"appearance"`
 			WatermarkShow      bool                           `json:"watermarkShow"`
 			WatermarkText      string                         `json:"watermarkText"`
@@ -116,7 +117,7 @@ func (s *Server) saveAccountPreferences(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	v := in.Preferences
-	prefs, err := s.Store.SaveAccountPreferences(r.Context(), p, *in.ExpectedRevision, data.AccountPreferences{ComposerModels: v.ComposerModels, Appearance: v.Appearance, WatermarkShow: v.WatermarkShow, WatermarkText: v.WatermarkText, PluginIDs: v.PluginIDs, PluginsAllDisabled: v.PluginsAllDisabled, BudgetEnabled: v.BudgetEnabled, BudgetThreshold: v.BudgetThreshold, Generation: v.Generation})
+	prefs, err := s.Store.SaveAccountPreferences(r.Context(), p, *in.ExpectedRevision, data.AccountPreferences{ComposerModels: v.ComposerModels, StarredSkillIds: v.StarredSkillIds, Appearance: v.Appearance, WatermarkShow: v.WatermarkShow, WatermarkText: v.WatermarkText, PluginIDs: v.PluginIDs, PluginsAllDisabled: v.PluginsAllDisabled, BudgetEnabled: v.BudgetEnabled, BudgetThreshold: v.BudgetThreshold, Generation: v.Generation})
 	if err != nil {
 		fail(w, r, err)
 		return

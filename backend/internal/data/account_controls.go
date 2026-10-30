@@ -341,6 +341,7 @@ type ComposerModelPreferences struct {
 
 type AccountPreferences struct {
 	ComposerModels     *ComposerModelPreferences `json:"composerModels,omitempty"`
+	StarredSkillIds    *[]string                 `json:"starredSkillIds,omitempty"`
 	Revision           int64                     `json:"revision"`
 	Appearance         string                    `json:"appearance"`
 	WatermarkShow      bool                      `json:"watermarkShow"`
@@ -368,6 +369,24 @@ func NormalizeAccountPreferences(in AccountPreferences) (AccountPreferences, err
 		if models.Image != "" || models.Video != "" || models.Audio != "" {
 			out.ComposerModels = &models
 		}
+	}
+	if in.StarredSkillIds != nil {
+		seen := map[string]bool{}
+		clean := make([]string, 0, len(*in.StarredSkillIds))
+		for _, id := range *in.StarredSkillIds {
+			if len(id) == 0 || len(id) > 80 || strings.TrimSpace(id) != id || strings.ContainsAny(id, " \t\r\n") {
+				return out, domain.E("invalid_argument", "收藏技能ID无效")
+			}
+			if seen[id] {
+				continue
+			}
+			seen[id] = true
+			clean = append(clean, id)
+			if len(clean) > 64 {
+				return out, domain.E("invalid_argument", "收藏技能至多 64 项")
+			}
+		}
+		out.StarredSkillIds = &clean
 	}
 	if in.Appearance == "light" {
 		out.Appearance = "light"
@@ -451,6 +470,13 @@ func (s *Store) SaveAccountPreferences(ctx context.Context, p Principal, expecte
 			return AccountPreferences{}, err
 		}
 	}
+	skills := []byte("[]")
+	if prefs.StarredSkillIds != nil {
+		skills, err = json.Marshal(*prefs.StarredSkillIds)
+		if err != nil {
+			return AccountPreferences{}, err
+		}
+	}
 	encoded, err := json.Marshal(prefs.PluginIDs)
 	if err != nil {
 		return AccountPreferences{}, err
@@ -488,6 +514,17 @@ func (s *Store) SaveAccountPreferences(ctx context.Context, p Principal, expecte
 			}
 		}
 	}
+	// Older clients do not know starredSkillIds. Omission keeps that newer
+	// preference; an explicit empty array can clear it under the same CAS.
+	if in.StarredSkillIds == nil {
+		prefs.StarredSkillIds = current.StarredSkillIds
+		if prefs.StarredSkillIds != nil {
+			skills, err = json.Marshal(*prefs.StarredSkillIds)
+			if err != nil {
+				return AccountPreferences{}, err
+			}
+		}
+	}
 	currentValues := current
 	currentValues.Revision = 0
 	// A lost acknowledgement may be reconciled only against the same normalized
@@ -502,7 +539,7 @@ func (s *Store) SaveAccountPreferences(ctx context.Context, p Principal, expecte
 		return AccountPreferences{}, domain.E("revision_conflict", "偏好已在另一处更新，请先读取当前版本并保留本次修改")
 	}
 	if current.Revision == 0 {
-		tag, insertErr := tx.Exec(ctx, `INSERT INTO account_preferences(workspace_id,user_id,appearance,watermark_show,watermark_text,plugin_ids,plugins_all_disabled,budget_enabled,budget_threshold,generation,composer_models,revision) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11::jsonb,1) ON CONFLICT(workspace_id,user_id) DO NOTHING`, p.WorkspaceID, p.UserID, prefs.Appearance, prefs.WatermarkShow, prefs.WatermarkText, string(encoded), prefs.PluginsAllDisabled, prefs.BudgetEnabled, prefs.BudgetThreshold, prefs.Generation, string(models))
+		tag, insertErr := tx.Exec(ctx, `INSERT INTO account_preferences(workspace_id,user_id,appearance,watermark_show,watermark_text,plugin_ids,plugins_all_disabled,budget_enabled,budget_threshold,generation,composer_models,starred_skill_ids,revision) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11::jsonb,$12::jsonb,1) ON CONFLICT(workspace_id,user_id) DO NOTHING`, p.WorkspaceID, p.UserID, prefs.Appearance, prefs.WatermarkShow, prefs.WatermarkText, string(encoded), prefs.PluginsAllDisabled, prefs.BudgetEnabled, prefs.BudgetThreshold, prefs.Generation, string(models), string(skills))
 		if insertErr != nil {
 			return AccountPreferences{}, insertErr
 		}
@@ -510,7 +547,7 @@ func (s *Store) SaveAccountPreferences(ctx context.Context, p Principal, expecte
 			return AccountPreferences{}, domain.E("revision_conflict", "偏好已在另一处创建，请先读取当前版本")
 		}
 	} else {
-		tag, updateErr := tx.Exec(ctx, `UPDATE account_preferences SET appearance=$3,watermark_show=$4,watermark_text=$5,plugin_ids=$6::jsonb,plugins_all_disabled=$7,budget_enabled=$8,budget_threshold=$9,generation=$10,composer_models=$12::jsonb,revision=revision+1,updated_at=now() WHERE workspace_id=$1 AND user_id=$2 AND revision=$11`, p.WorkspaceID, p.UserID, prefs.Appearance, prefs.WatermarkShow, prefs.WatermarkText, string(encoded), prefs.PluginsAllDisabled, prefs.BudgetEnabled, prefs.BudgetThreshold, prefs.Generation, expectedRevision, string(models))
+		tag, updateErr := tx.Exec(ctx, `UPDATE account_preferences SET appearance=$3,watermark_show=$4,watermark_text=$5,plugin_ids=$6::jsonb,plugins_all_disabled=$7,budget_enabled=$8,budget_threshold=$9,generation=$10,composer_models=$12::jsonb,starred_skill_ids=$13::jsonb,revision=revision+1,updated_at=now() WHERE workspace_id=$1 AND user_id=$2 AND revision=$11`, p.WorkspaceID, p.UserID, prefs.Appearance, prefs.WatermarkShow, prefs.WatermarkText, string(encoded), prefs.PluginsAllDisabled, prefs.BudgetEnabled, prefs.BudgetThreshold, prefs.Generation, expectedRevision, string(models), string(skills))
 		if updateErr != nil {
 			return AccountPreferences{}, updateErr
 		}

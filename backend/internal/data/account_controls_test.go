@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -52,5 +53,28 @@ func TestProjectSettledCreditsRejectsBadID(t *testing.T) {
 	_, err := (&Store{}).ProjectSettledCredits(context.Background(), "workspace", "not-a-uuid")
 	if err == nil || !strings.Contains(err.Error(), "项目编号无效") {
 		t.Fatal(err)
+	}
+}
+
+func TestNormalizeStarredSkillIds(t *testing.T) {
+	prefs := DefaultAccountPreferences()
+	bad := []string{"bad id"}
+	prefs.StarredSkillIds = &bad
+	if _, err := NormalizeAccountPreferences(prefs); err == nil {
+		t.Fatal("whitespace skill id accepted")
+	}
+	ok := []string{"skill-a", "skill-b", "skill-a"}
+	prefs.StarredSkillIds = &ok
+	got, err := NormalizeAccountPreferences(prefs)
+	if err != nil || got.StarredSkillIds == nil || len(*got.StarredSkillIds) != 2 || (*got.StarredSkillIds)[0] != "skill-a" {
+		t.Fatal(got, err)
+	}
+	over := make([]string, 65)
+	for i := range over {
+		over[i] = "skill-" + strconv.Itoa(i)
+	}
+	prefs.StarredSkillIds = &over
+	if _, err = NormalizeAccountPreferences(prefs); err == nil {
+		t.Fatal("65 skills accepted")
 	}
 }
