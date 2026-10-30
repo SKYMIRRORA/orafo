@@ -76,12 +76,30 @@ func posterRuntimeAbsent(err error) bool {
 		if de.Code == "artboard_runtime_unavailable" {
 			return true
 		}
+		if de.Code == "invalid_argument" && (strings.Contains(de.Message, "renderer-profile") || strings.Contains(de.Message, "画板导出未配置")) {
+			return true
+		}
 		if de.Code == "artboard_render_failed" {
 			msg := de.Message
 			return strings.Contains(msg, "ARTBOARD_RENDER_FAILED") || strings.Contains(msg, "ENOENT") || strings.Contains(msg, "renderer-profile.json") || strings.Contains(msg, "runtime-dependency-manifest.json")
 		}
 	}
 	return false
+}
+
+func TestLocalNodeRendererMissingProfile(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "cli.mjs"), []byte("// test stub\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, err := LocalNodeRenderer(dir)
+	if err == nil {
+		t.Fatal("expected missing renderer-profile.json to fail")
+	}
+	var de *domain.Error
+	if !errors.As(err, &de) || de.Code != "invalid_argument" || !strings.Contains(de.Message, "画板导出未配置") {
+		t.Fatalf("got %v", err)
+	}
 }
 
 func pngHasText(img image.Image) bool {

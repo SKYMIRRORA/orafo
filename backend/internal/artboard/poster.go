@@ -85,6 +85,9 @@ func LocalNodeRenderer(directory string) (Renderer, error) {
 	if _, err = os.Stat(filepath.Join(directory, "cli.mjs")); err != nil {
 		return Renderer{}, domain.E("artboard_runtime_unavailable", err.Error())
 	}
+	if _, err = os.Stat(filepath.Join(directory, "renderer-profile.json")); err != nil {
+		return Renderer{}, domain.E("invalid_argument", "画板导出未配置：缺少 renderer-profile.json，无法导出成品图")
+	}
 	renderer := Renderer{NodePath: node, Directory: directory}
 	if runtime.GOOS == "windows" {
 		renderer.Env = windowsNodeEnv(node)

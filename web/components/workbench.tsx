@@ -129,7 +129,7 @@ import { cancelRun, createSpeechRun, getRun, generationBlocker, getUsage, imageC
 import { useProductionVersion } from '@/lib/orafo/use-production';
 import { downloadFilmSubtitles } from '@/lib/orafo/film-export';
 import { filmExportOpenBlockedReason } from '@/lib/orafo/film-timeline-feedback';
-import { posterExportFile, posterExportPages, requestPosterExport } from '@/lib/orafo/poster-export';
+import { downloadPosterExport, posterExportErrorMessage, posterExportPages } from '@/lib/orafo/poster-export';
 import { agentNames, alignMove, alignSelection, arrangePipeline, boxFromPoints, canLinkNodes, canvasNodeIds, captureNodeClipboard, collectGraph, displayTitle, distributeSelection, duplicateNodes, edgePath, emptyImageIds, facingAnchors, fillMissingPositions, findNode, formatDuration, graphEdges, layoutCharacter, layoutScene, linkRefusal, movedFar, neighborShot, nextCardPosition, nextShotPosition, NODE_CLIPBOARD_MARKER, NODE_SIZE, nodeAnchor, nodeLabels, nodesInBox, normalizeProject, parseImportedProject, pasteNodeClipboard, placeNodes, relatedEdges, removeNodes, reorderShots, shotNodeSize, linkSequence, unlinkSequence, toggleNodeLink, updateNode, visualStyles, type Asset, type AlignEdge, type GraphNode, type GuideLine, type NodeClipboard, type Point, type PosterLayout, type Project, type ProjectReference, type Shot } from '@/lib/studio';
 
 type PendingImageGeneration = { ids: string[]; count: number; useReferences?: boolean; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId; referenceSnapshot: ProjectReference[]; referenceBasis: Record<string, string>; referencePlans: Record<string, ImageReferencePlan> };
@@ -2785,22 +2785,33 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   const pages = posterExportPages(projectRef.current.shots, posterCard.id, layout);
   setExportingPoster(true);
   try {
-   const file = posterExportFile(pages.length);
-   const blob = await requestPosterExport(projectRef.current.id, pages);
-   const url = URL.createObjectURL(blob);
-   const link = document.createElement('a');
-   link.href = url;
-   link.download = file.filename;
-   link.click();
-   setTimeout(() => URL.revokeObjectURL(url), 1000);
+   await downloadPosterExport(projectRef.current.id, pages);
    toast.success('图文已导出');
-  } catch {
-   toast.error('导出没有完成，可以再试一次');
+  } catch (error) {
+   toast.error(posterExportErrorMessage(error));
   } finally {
    setExportingPoster(false);
   }
  }
- function exportProject() {
+ async function exportProject() {
+  const posters = projectRef.current.shots.filter(item => item.kind === 'poster');
+  if (posters.length) {
+   if (exportingPoster) return;
+   const openId = posterCard?.id ?? posters[0].id;
+   const open = posters.find(item => item.id === openId) ?? posters[0];
+   const layout = (posterCard && posterCard.id === openId ? posterCard.layout : open.layout) ?? { width: 1080, height: 1080, background: '#141414', elements: [] };
+   const pages = posterExportPages(projectRef.current.shots, openId, layout);
+   setExportingPoster(true);
+   try {
+    await downloadPosterExport(projectRef.current.id, pages);
+    toast.success('图文已导出');
+   } catch (error) {
+    toast.error(posterExportErrorMessage(error));
+   } finally {
+    setExportingPoster(false);
+   }
+   return;
+  }
   const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
