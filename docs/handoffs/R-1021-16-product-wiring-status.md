@@ -55,7 +55,7 @@
 | member vs personal 边界 | **已接（Batch D，`2577f3479`）**：`personal-member-boundary` 围栏；个人私写拒写。**隔离已验 (unit/mock)**；**主台未验** |
 | 硬滚动同步 / relativeOffset 恢复 | **仍不硬同步**（产品已定「提示非硬同步」）。**Batch F 薄切片**：tip「跳到该序号」用户主动 soft jump；`reportReadThrough` 可 PUT `relativeOffset`；**不**在打开时按远端 tip 强制 scrollTop |
 | DeletionMarker pending 写入 | **已接薄切片（Batch F，mig 159）**：DELETE 同事务写 `personal_conversation_deletion_markers`（`processing_state=pending`）；客户端 `knownDeletions` 会话内 soft refuse。**隔离已验**（harness PG + unit）。**未宣称**异步清理 / 导出撤权 / outbox 扫墓 |
-| 跨设备附件 / 20·40·4000 迁离 / DeletionMarker 异步 / 节点删·fork | **Batch H**：DeletionMarker **async cleanup** 薄 worker（空 `affected_refs` → done / `ran_empty`；隔离 PG）。**仍非** export revoke / outbox / 全链路；**仍非**节点删·fork。硬滚动 auto sync 仍 residual（soft-only） |
+| 跨设备附件 / 20·40·4000 迁离 / DeletionMarker 异步 / 节点删·fork | **Batch H+I**：async cleanup 空 refs（`ran_empty`）+ **export revoke** export-kind refs（`ran_refs`；隔离 PG）。**仍非** outbox tombstone / 全链路；**仍非**节点删·fork。硬滚动 auto sync 仍 residual（soft-only） |
 
 **R-1021-16 诚实状态（Batch F）**：服务端个人删除 / read-state / fork、客户端 read-state 钩子、**个人删+fork UI**、member 边界、**soft jump + relativeOffset PUT**、**DeletionMarker pending（159）** 已齐（隔离/unit/PG）。余下明确大项：硬滚动 auto sync、DeletionMarker 异步全链路、节点删/fork、附件同步、迁离 20/40/4000、主台双账号验收。见 [Batch F](2026-10-30-personal-agent-batch-F-soft-jump-deletion-marker.md) / [Batch E ledger](2026-10-30-personal-agent-batch-E-ledger.md)。
 
@@ -81,3 +81,12 @@
 - `ProcessPersonalDeletionMarkerOnce`: claim pending empty `affected_refs` with `FOR UPDATE SKIP LOCKED` → processing → done (`ran_empty`). No new mig (159 schema enough; next free ≥161 unused).
 - Export revoke / outbox tombstone remain `not_ready`. Full chain not claimed.
 - Labels: **隔离已验** vs **主台未验**. No five-tier fake upgrade.
+
+## Personal-agent Batch I note (2026-10-31 Asia/Singapore)
+
+- Chose **B** DeletionMarker **export revoke** thin worker over **A** hard-scroll (product still soft-only tip; auto hard sync residual).
+- `ProcessPersonalDeletionMarkerExportRevokeOnce`: claim pending export-kind-only `affected_refs` with `FOR UPDATE SKIP LOCKED` → processing → done (`ran_refs`, `backup_expiry_status=export_refs_revoked`). No new mig (159 schema enough; next free ≥161 unused).
+- Outbox tombstone remains `not_ready` (outbox/mixed refs stay pending). Full chain not claimed.
+- Labels: **隔离已验** vs **主台未验**. No five-tier fake upgrade.
+- Feat `96217c360`; handoff `2026-10-31-personal-agent-batch-I-export-revoke.md`.
+
