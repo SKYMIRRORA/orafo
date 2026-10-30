@@ -37,7 +37,7 @@ Handoffs: `2026-10-30n`, `2026-10-30o`, `2026-10-30p`.
 
 | ID / gap | Status | Why leftover | Tipability |
 | --- | --- | --- | --- |
-| **W06-return-keep** | **PASS** (30v live) | Minimal archive-row fixture + live archive open-project leave + return keeps search/media/order. Handoff +String.fromCharCode(96)+2026-10-30v+String.fromCharCode(96)+. | Residual closed as honest PASS (no product tip). |
+| **W06-return-keep** | **PASS** (30v live) | Minimal archive-row fixture + live archive open-project leave + return keeps search/media/order. Handoff `2026-10-30v`. | Residual closed as honest PASS (no product tip). |
 | listDenied / activeList | **PASS** (30t live) | tip `f4a95cdd6` live-confirmed studio-home + `#assets/` forbidden; unit 11/11 | Closed residual as live PASS; no product retip. |
 
 ### B. Page-design-audit still open (outside this kit)
