@@ -10,6 +10,7 @@ import (
 )
 
 // registerAdminTasks mounts under the same developer+owner council group.
+// Transition is owner/demo thin slice only (four states); not a real agent dispatch loop.
 func (s *Server) registerAdminTasks(r chi.Router) {
 	r.Get("/council/admin-tasks", func(w http.ResponseWriter, r *http.Request) {
 		projectID := r.URL.Query().Get("projectId")
@@ -64,6 +65,7 @@ func (s *Server) registerAdminTasks(r chi.Router) {
 		w.Header().Set("Cache-Control", "private, no-store")
 		respond(w, 200, out)
 	})
+	// Owner/demo: POST transition advances running -> needs_you|blocked|done for acceptance; no agent workers.
 	r.Post("/council/admin-tasks/{id}/transition", func(w http.ResponseWriter, r *http.Request) {
 		var in data.AdminTaskTransitionInput
 		if !knowledgeDecode(w, r, &in, "status", "summary") {

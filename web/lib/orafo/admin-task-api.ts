@@ -67,6 +67,7 @@ export const adminTaskApi = {
     ),
   continue: async (id: string, body: AdminTaskContinueBody) =>
     normalizeAdminTask(await api.request<AdminTask>('POST', `/council/admin-tasks/${validId(id)}/continue`, { option: body.option.trim() })),
+  /** Owner/demo path: POST transition (not real agent dispatch). */
   transition: async (id: string, body: AdminTaskTransitionBody) =>
     normalizeAdminTask(
       await api.request<AdminTask>('POST', `/council/admin-tasks/${validId(id)}/transition`, {

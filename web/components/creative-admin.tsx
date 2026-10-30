@@ -167,7 +167,7 @@ export function CreativeAdmin(props: {
     }
   };
 
-  /** Demo controls for P0 acceptance of four states (internal only; not user product copy). */
+  /** Owner/demo thin slice: advance four states for acceptance. Does NOT run a real agent dispatch loop. */
   const demoTransition = async (status: AdminTaskStatus) => {
     if (!selected || selected.status !== 'running') return;
     setError('');
@@ -219,8 +219,8 @@ export function CreativeAdmin(props: {
             {props.projectTitle ? ` 当前项目：${props.projectTitle}` : null}
           </p>
           {persistMode === 'local' ? (
-            <p className="creative-admin-persist-note" role="status">
-              当前仅本机会话暂存；服务端未接通时不会跨设备保留。
+            <p className="creative-admin-persist-note" role="status" data-persist="local">
+              当前为标注的本机会话暂存（sessionStorage）；服务端未接通，不会跨设备保留，也未假装已持久化。
             </p>
           ) : null}
         </div>
@@ -347,16 +347,26 @@ export function CreativeAdmin(props: {
               ) : null}
 
               {selected.status === 'running' ? (
-                <div className="creative-admin-demo" aria-label="演示状态迁移">
-                  <span className="creative-admin-demo-label">演示推进（验收用）</span>
+                <div
+                  className="creative-admin-demo"
+                  aria-label="Owner 演示状态迁移（非真实智能体闭环）"
+                  data-demo-path="owner-transition"
+                  data-agent-loop="false"
+                >
+                  <div className="creative-admin-demo-copy">
+                    <span className="creative-admin-demo-label">Owner / 演示路径（验收用）</span>
+                    <p className="creative-admin-demo-note" role="note">
+                      这里只是人工推进四态，不是真实智能体派工或自动执行闭环。
+                    </p>
+                  </div>
                   <button type="button" className="secondary-button" disabled={busy} onClick={() => void demoTransition('needs_you')}>
-                    模拟要你拍板
+                    演示：要你拍板
                   </button>
                   <button type="button" className="secondary-button" disabled={busy} onClick={() => void demoTransition('blocked')}>
-                    模拟卡住
+                    演示：卡住
                   </button>
                   <button type="button" className="secondary-button" disabled={busy} onClick={() => void demoTransition('done')}>
-                    模拟完成
+                    演示：完成
                   </button>
                 </div>
               ) : null}

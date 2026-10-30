@@ -163,6 +163,7 @@ export function validateAdminTask(task: Partial<AdminTask> & { status?: string }
   return '';
 }
 
+/** Create running AdminTask. Initial dispatch event is owner/demo journal only (no live agent loop). */
 export function createAdminTask(input: CreateAdminTaskInput): AdminTask {
   const now = input.now ?? new Date().toISOString();
   const goal = input.goal.trim();
@@ -202,7 +203,7 @@ export function createAdminTask(input: CreateAdminTaskInput): AdminTask {
   return task;
 }
 
-/** Apply a terminal or decision status transition and append a history event. */
+/** Owner/demo status transition: append history. Not a real agent dispatch/expand loop. */
 export function applyAdminTaskTransition(
   task: AdminTask,
   next: {

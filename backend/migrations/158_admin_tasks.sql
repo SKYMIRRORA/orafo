@@ -1,4 +1,5 @@
 -- Creative Admin (创作管理员) P0 task journal. Workspace-owner scoped like council;
+-- Numbering lock: 158 = admin_tasks (153 reserved for account starred on main; do not renumber to 153).
 -- document jsonb holds AdminTask including folded Brief and action history.
 -- Does not enter project snapshots or grant payment / G-04 / GPU / harness.
 CREATE TABLE admin_tasks (

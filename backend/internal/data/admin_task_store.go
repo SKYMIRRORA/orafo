@@ -23,7 +23,8 @@ type AdminTaskContinueInput struct {
 	Option string `json:"option"`
 }
 
-// AdminTaskTransitionInput applies a status transition (demo / admin surface).
+// AdminTaskTransitionInput applies an owner/demo status transition only.
+// P0: not a real agent dispatch/expand loop — owner advances four states for acceptance.
 type AdminTaskTransitionInput struct {
 	Status          AdminTaskStatus `json:"status"`
 	Summary         string          `json:"summary"`
@@ -41,13 +42,14 @@ type AdminTaskList struct {
 
 func adminTaskInvalid(message string) error { return domain.E("invalid_argument", message) }
 
-// ApplyAdminTaskTransition mirrors the FE applyAdminTaskTransition helper.
+// ApplyAdminTaskTransition mirrors the FE helper.
+// Owner/demo path only: advances running -> needs_you|blocked|done; does not claim agent workers ran.
 func ApplyAdminTaskTransition(task AdminTask, in AdminTaskTransitionInput, now time.Time) (AdminTask, error) {
 	if !validAdminStatus(in.Status) {
 		return AdminTask{}, adminTaskInvalid("任务状态无效")
 	}
 	if task.Status != AdminTaskRunning && in.Status != AdminTaskRunning {
-		// P0 demo path only advances from running into terminal/decision states.
+		// Owner/demo thin slice: only running may enter needs_you|blocked|done (no agent loop).
 		if in.Status == AdminTaskNeedsYou || in.Status == AdminTaskBlocked || in.Status == AdminTaskDone {
 			if task.Status != AdminTaskRunning {
 				return AdminTask{}, adminTaskInvalid("只有进行中的任务能切到该状态")
@@ -262,6 +264,8 @@ func (s *Store) ContinueAdminTaskPersisted(ctx context.Context, p Principal, id 
 	return next, tx.Commit(ctx)
 }
 
+// TransitionAdminTask persists an owner/demo status change (developer+owner council).
+// Honest P0: does not enqueue agents or expand Brief — surface state only.
 func (s *Store) TransitionAdminTask(ctx context.Context, p Principal, id string, in AdminTaskTransitionInput, now time.Time) (AdminTask, error) {
 	out := AdminTask{}
 	if !domain.ValidID(id) {
