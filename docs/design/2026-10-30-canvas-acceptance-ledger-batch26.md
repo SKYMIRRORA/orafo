@@ -10,7 +10,7 @@ Hard avoid: poster/workbench 导出 (mod-5 owns); layer-animation*; product rewr
 
 | SHA | Role |
 | --- | --- |
-| *(this tip)* | Batch26 ledger tip |
+| 8ffdbd046 | Batch26 ledger tip |
 | `dcf5ea621` / `eeeb7e9ed` / `75619dd49` | Batch25 follow-up (mod-5) + annotate + ledger |
 | `59db7702e` / `7f5f9dc80` | Batch24 annotate + ledger |
 | `07fc31f2b` / `9da1a4c2d` / `99fba1c70` | Batch23 BOM-strip + annotate + ledger |
@@ -148,7 +148,7 @@ Batch26 is **read-only inventory**. No Page status upgrades for canvas mega IDs 
 
 ## Commit tip
 
-- Ledger tip: *(this commit)* — `docs(canvas): Batch26 acceptance ledger — mem-2/feat-b/mod-2/o11/o8/o9/33`
+- Ledger tip: 8ffdbd046 — `docs(canvas): Batch26 acceptance ledger — mem-2/feat-b/mod-2/o11/o8/o9/33`
 - Base at Batch26 start: `dcf5ea621` (Batch25 follow-up / mod-5 FYI)
 - Prior: Batch25 ledger `75619dd49` · annotate `eeeb7e9ed` · mod-5 follow-up `dcf5ea621`
 - Local only — do not push.
