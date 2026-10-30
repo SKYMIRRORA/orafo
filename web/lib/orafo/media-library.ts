@@ -2,6 +2,7 @@ import { api, OrafoApiError, type Http } from "./http";
 import { assetUrl, snapshotToProject, TAG } from "./mapping";
 import { getSnapshot, sendCommand } from "./projects";
 import type { AssetRow, Session, Snapshot, TakeRow } from "./types";
+import { shownError } from "./shown-error";
 
 export type LibraryMedia = "text" | "image" | "audio" | "video";
 export type LibraryAssetRow = AssetRow & { sha256?: string; size?: number; createdAt?: string; metadata?: Record<string, unknown> };
@@ -216,5 +217,5 @@ export function libraryError(error: unknown) {
     const messages: Record<string, string> = { network: "上传连接中断，已确认的分片仍会保留。可以重新选择原文件继续。", media_probe_failed: "文件已传输，但音视频探测失败；请检查原件和本机 FFmpeg。", storage_quota_exceeded: "工作室可用空间不足，请减少待上传文件。", unsupported_format: "文件实际格式无法识别，未登记为可用素材。", checksum_mismatch: "文件校验不符，未登记为可用素材。", upload_not_writable: "这项上传已停止接收内容，请刷新状态。" };
     return messages[error.code] ?? "素材操作没有完成，请刷新状态后重试。";
   }
-  return error instanceof Error ? error.message : "素材操作没有完成，请重试。";
+  return shownError(error, "素材操作没有完成，请重试。");
 }

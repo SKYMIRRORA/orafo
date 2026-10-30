@@ -16,10 +16,11 @@ import { AssetOrganizationFiles } from './asset-organization-files';
 import {readTrashedAssetIds} from '@/lib/orafo/asset-catalog';
 import {useOriginalReadRecovery} from '@/lib/orafo/use-original-read-recovery';
 import './asset-management.css';
+import { shownError } from '@/lib/orafo/shown-error';
 
 type Metadata = MetadataValues & {assetId:string;revision:number};
 type FileRow = StorageFile & {metadata?:Metadata};
-const message = (reason:unknown) => reason instanceof Error ? reason.message : '读取失败，请重试';
+const message = (reason:unknown) => shownError(reason, '读取失败，请重试');
 const endpoint = (id:string) => `/projects/${encodeURIComponent(id)}`;
 
 export default function AssetManagement({onBack,onOpenProject}:{onBack:()=>void;onOpenProject:(id:string)=>void}) {

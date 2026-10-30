@@ -12,6 +12,7 @@ import { useLocalConversationDraft } from '@/lib/orafo/use-local-conversation-dr
 import { cacheScopeNamespace, useCacheScope } from '@/lib/orafo/cache';
 import { listProjectRows } from '@/lib/orafo/projects';
 import { projectListPhaseFromError, projectListState, type ProjectListPhase } from '@/lib/orafo/project-list-state';
+import { shownError } from '@/lib/orafo/shown-error';
 import { agentCardLine, agentMark, agentTone } from '@/lib/orafo/agent-presentation';
 import { systemAgentTags, type SystemAgentDefinition } from '@/lib/orafo/developer-agent-catalog';
 import { ResourceTags } from './resource-tags';
@@ -76,7 +77,7 @@ function MemberStudio({ agent, onBack, onOpenProject, backLabel = '全部智能�
       if (!alive) return;
       setProjects([]);
       setListPhase(projectListPhaseFromError(cause));
-      setProjectError(cause instanceof Error ? cause.message : '项目列表暂时没有读出来。可先讨论，或重新读取后选择项目。');
+      setProjectError(shownError(cause, '项目列表暂时没有读出来。可先讨论，或重新读取后选择项目。'));
     });
     return () => { alive = false; };
   }, [namespace, projectReload]);
