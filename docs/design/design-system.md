@@ -265,3 +265,27 @@ home / community / inspiration（非画布）：`studio-home-*`、`studio-shell`
 ## 14. Site-2 account / settings / login / developer shells
 
 Date: 2026-10-30 Asia/Singapore. Non-canvas shells under account, workspace-settings, login-security, and developer: wrap remaining bare globals / accent hex with existing --ds-* + fallback (same pattern as Site-1 / Batch2-3). Skipped already-done account-card-theme.css (Batch2) and workspace-settings.css (Batch3). No new token names; no --canvas-* leakage. Details: [R-1030 handoff](../handoffs/R-1030-frontend-design-standard.md).
+
+## 15. Site-3 help / personal / transfer shells + mod-4 candidate tokens
+
+Date: 2026-10-30 Asia/Singapore. Non-canvas shells: help / personal-center / transfer (plus settings-adjacent personal-agent-settings inspect). Pattern: `var(--ds-*, var(--existing[, #hex]))`. No new `--ds-*` names. No `--canvas-*` leak. Details: [R-1030 handoff](../handoffs/R-1030-frontend-design-standard.md).
+
+### 15.1 Candidate tokens (mod-4 near-miss; docs only)
+
+Gaps left in canvas-surfaces / creation-skill-panel / creation-mode-menu with no dedicated `--ds-*` yet. **Candidates only** — do not invent colors; promote to `design-tokens.css` only when an exact LibTV/authority match already exists.
+
+| Gap | Where (file / area) | Current value | Mapping / status |
+| --- | --- | --- | --- |
+| dim | `canvas-tokens.css` `--canvas-dim`; `canvas-surfaces.css` `--text-4: var(--canvas-dim)` | `#8c8c8c` | Exact match to existing `--ds-text-4` — use that; **no new token** |
+| type-hint | `globals.css` `--type-hint`; `canvas-surfaces.css` menu shortcut / node-edit-hint `font-size` | `12px` | Exact match to existing `--ds-font-size-sm` — use that; **no new token** |
+| recording red | `creation-mode-menu.css` `.composer-mic.is-recording`; also `canvas-composer.css` | `#8d3a3a` (bg) + `#fff` | **needs design decision** — not `--ds-danger` (`#f0b6a8`) |
+| brief green | `creation-mode-menu.css` `.home-brief` | `#9fb0a6` | **needs design decision** — muted green-gray; near `--ds-text-3` hue-shifted |
+| menu / dialog shadow | `canvas-surfaces.css` menus/modals; `creation-mode-menu.css`; `canvas-tokens.css` `--canvas-shadow-menu` / `--canvas-shadow-dialog` | e.g. `0 12px 36px #0000004d`, `0 16px 48px #00000066`, `0 12px 36px #00000050` | **needs design decision** — no `--ds-shadow-*` yet; keep canvas-local |
+| skill saved green | `creation-skill-panel.css` `.creation-skill-saved` | `#afe1c4` | **needs design decision** — near seal `#aaf5d9`, not exact |
+| skill primary button | `creation-skill-panel.css` footer `.primary-button` | bg `#b8edce` / hover `#d0f7df` / ink `#17251d` | **needs design decision** — near `--ds-accent` / `--ds-accent-ink`, not exact |
+| skill compare accent | `creation-skill-panel.css` `.creation-skill-compare section:last-child > span` | `#a2ddbc` | **needs design decision** |
+| skill focus ring | `creation-skill-panel.css` textarea/button `:focus-visible` | `#b4f1d0` | **needs design decision** — near seal |
+| destructive menu ink | `canvas-surfaces.css` menu item `[data-variant="destructive"]` | `#e3aaa3` | **needs design decision** — near `--ds-danger` `#f0b6a8` |
+| confirm danger fill | `canvas-surfaces.css` `.canvas-danger` | `#b65f59` | **needs design decision** |
+
+LibTV authority anchors remain `#141414` / `#212121` / `#2e2e2e` / `#363636` + cyan accents; product seal `#aaf5d9`. No promotion this batch.

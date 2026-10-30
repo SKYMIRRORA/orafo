@@ -103,3 +103,26 @@
 - **Pattern**: `var(--ds-*, var(--existing[, #hex]))` or `var(--ds-*, #hex)`; only names from `design-tokens.css`.
 - **Audit notes**: no `#141414`/`#212121`/`#2e2e2e`/`#363636` hardcodes left in these shells that needed remap; remaining custom hex are product-local (e.g. purple media/runner chrome, gold warnings) and stay as hex. No double wraps; no `--canvas-*` introduced.
 - **CLEAR**: Site-2 remaps + docs on this WT tip; no push.
+
+## Site-3 / help-personal-transfer shells + mod-4 candidate table
+
+- **Date**: 2026-10-30 Asia/Singapore
+- **Scope**: Non-canvas help / personal-center / transfer shell CSS -> existing `--ds-*` + fallback; docs-only **candidate** table for mod-4 near-miss gaps (canvas-surfaces / creation-skill-panel / creation-mode-menu). No push. No new invented `--ds-*` unless exact LibTV/authority match (none promoted this tip).
+- **Skipped (already Batch2/3 / Site-2)**:
+  - `web/components/account-card-theme.css` (Batch2)
+  - `web/components/workspace-settings.css` (Batch3)
+  - Site-2 remapped account / login-security / developer shells
+- **Also skipped**:
+  - `web/components/assistant/personal-agent-settings.css` — inspected; no bare shell globals / `#aaf5d9` to wrap; product-local greens (`#c8ebd3` etc.) stay hex (**needs design decision**, not promoted)
+  - `web/components/assistant/personal-agent-workspace.css` — product `--paw-*` surface, outside this shell batch
+  - canvas CSS remaps (candidates documented only); payment / G-04 / Decision / GPU
+- **Remapped files**:
+  - `web/components/help-center.css` (local `--help-*` aliases + bare shell vars / seal / font-sans)
+  - `web/components/help-support.css`
+  - `web/components/legacy-help-center.css`
+  - `web/components/function-help.css` (`--ring` focus -> `--ds-accent` + fallback)
+  - `web/components/personal-center.css` (shell vars + solid `#aaf5d9`; membership gold / legacy avatar / alpha `#aaf5d926` stay product-local)
+  - `web/components/transfer-center.css` (font-sans + seal accent tab underline)
+- **Pattern**: `var(--ds-*, var(--existing[, #hex]))` or `var(--ds-*, #hex)`; only names from `design-tokens.css`.
+- **Candidate table**: see `docs/design/design-system.md` section 15.1 (dim / type-hint already covered by `--ds-text-4` / `--ds-font-size-sm`; recording red / brief green / shadows / skill greens / destructive fills = needs design decision).
+- **CLEAR**: Site-3 remaps + candidate docs on this WT tip; no push.
