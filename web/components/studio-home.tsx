@@ -21,6 +21,7 @@ import './studio-home-polish.css';
 import './studio-home-ia.css';
 import { ResilientImage } from './resilient-image';
 import { recentProjectsWithoutResume } from '@/lib/orafo/creation-page-navigation';
+import { projectListState, type ProjectListPhase } from '@/lib/orafo/project-list-state';
 interface StudioHomeProps {
  draftScope?: readonly string[];
  mode: Mode; setMode: (m: Mode) => void; prompt: string; setPrompt: (v: string) => void;
@@ -32,7 +33,7 @@ interface StudioHomeProps {
  skills: Skill[]; onSkill: (s: Skill) => void; onSkills: () => void;
  onOpenDirector: (preset: string) => void;
  onOpenMessage?: (id: string) => void;
- listPhase: 'loading' | 'error' | 'ready'; onRetryProjects: () => void;
+ listPhase: ProjectListPhase; listDenied?: boolean; onRetryProjects: () => void;
 }
 export default function StudioHome(props: StudioHomeProps) {
  type HomeOptions = { style: string; ratio: string; count: PosterCount; duration: 30 | 60 | 90 | 600; creative: CreativeMode; scriptTask?: ScriptTask; skillId?: string };
@@ -64,6 +65,9 @@ export default function StudioHome(props: StudioHomeProps) {
  const input = useRef<HTMLTextAreaElement>(null);
  const recent = recentProjectsWithoutResume(props.projects, props.resumeWork.map(item => item.project.id));
  const primaryResume = props.resumeWork[0] ?? null;
+ const listPhase: ProjectListPhase = props.listDenied ? 'forbidden' : props.listPhase;
+ const projectEmpty = projectListState({ phase: listPhase, count: props.projects.length, query: '' });
+ const listReady = listPhase === 'ready';
  const fit = (el: HTMLTextAreaElement) => { el.style.height = '0'; el.style.height = `${Math.min(200, Math.max(56, el.scrollHeight))}px`; };
  const choice = { mode: creative, task: scriptTask };
  const preview = props.prompt.trim() ? resolveCreation({ text: props.prompt, choice, style, ratio, count, duration, explicitKind: modeExplicit ? props.mode : undefined }) : null;
@@ -100,7 +104,7 @@ export default function StudioHome(props: StudioHomeProps) {
  ];
  return <div className="new-studio-home concept-home studio-home-polish home-ia-v2">
   {props.draftScope && <EditorDraftStatus snapshot={optionsDraft.snapshot} onRestore={restoreOptions} />}
-  {props.listPhase === 'loading' ? <section className="home-primary-cta" aria-label="正在读取项目"><div className="home-primary-copy"><p className="home-primary-kicker">正在读取</p><h1>继续创作</h1><p>项目列表正在读取，稍候就会显示继续创作与最近项目。</p></div></section> : props.listPhase === 'error' ? <section className="home-primary-cta" aria-label="项目读取失败"><div className="home-primary-copy"><p className="home-primary-kicker">项目暂时没有读出来</p><h1>继续创作</h1><p>继续创作与最近项目暂时不可用，你的工程都还在。</p></div><div className="home-primary-actions"><button type="button" className="secondary-button" onClick={props.onRetryProjects}>再试一次</button></div></section> : primaryResume && <section className="home-primary-cta" aria-label="继续创作">
+  {listPhase === 'loading' ? <section className="home-primary-cta" aria-label={projectEmpty?.title ?? '正在读取项目'}><div className="home-primary-copy"><p className="home-primary-kicker">正在读取</p><h1>继续创作</h1><p>项目列表正在读取，稍候就会显示继续创作与最近项目。</p></div></section> : listPhase === 'error' ? <section className="home-primary-cta" aria-label="项目读取失败" role="alert"><div className="home-primary-copy"><p className="home-primary-kicker">{projectEmpty?.title ?? '项目暂时没有读出来，可以再试一次'}</p><h1>继续创作</h1><p>继续创作与最近项目暂时不可用，你的工程都还在。这不是空列表。</p></div><div className="home-primary-actions"><button type="button" className="secondary-button" onClick={props.onRetryProjects}>{projectEmpty?.action ?? '再试一次'}</button></div></section> : listPhase === 'forbidden' ? <section className="home-primary-cta" aria-label={projectEmpty?.title ?? '当前账号没有权限查看这些项目'} role="alert"><div className="home-primary-copy"><p className="home-primary-kicker">{projectEmpty?.title ?? '当前账号没有权限查看这些项目'}</p><h1>继续创作</h1><p>这不是空列表，也不是读取失败。请核对工作室成员权限；有权限的项目仍保留在原处。</p></div></section> : primaryResume && <section className="home-primary-cta" aria-label="继续创作">
    <div className="home-primary-copy">
     <p className="home-primary-kicker">继续上次</p>
     <h1>{displayTitle(primaryResume.project.title)}</h1>
@@ -141,9 +145,9 @@ export default function StudioHome(props: StudioHomeProps) {
    </div></div>
   </section>
   {props.resumeWork.length > 1 && <section className="resume-strip resume-strip-quiet"><div className="section-row"><h2>其他未完成</h2></div><div className="resume-rail">{props.resumeWork.slice(1).map(item => <button className="resume-card" key={item.project.id} onClick={() => props.onProject(item.project)}>{item.project.cover ? <ResilientImage src={item.project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(item.project.title)}</strong><small>{item.label}</small></span></button>)}</div></section>}
-  {!primaryResume && recent.length > 0 && <section className="resume-strip"><div className="section-row"><h2>继续创作</h2><button onClick={props.onProjects}>所有项目</button></div><div className="resume-rail">{recent.map(project => <button className="resume-card" key={project.id} onClick={() => props.onProject(project)}>{project.cover ? <ResilientImage src={project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(project.title)}</strong><small>{modeNames[project.kind]} · {relativeTime(project.updatedAt)}</small></span></button>)}</div></section>}
-  {primaryResume && recent.length > 0 && <section className="resume-strip resume-strip-quiet"><div className="section-row"><h2>最近项目</h2><button onClick={props.onProjects}>所有项目</button></div><div className="resume-rail">{recent.map(project => <button className="resume-card" key={project.id} onClick={() => props.onProject(project)}>{project.cover ? <ResilientImage src={project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(project.title)}</strong><small>{modeNames[project.kind]} · {relativeTime(project.updatedAt)}</small></span></button>)}</div></section>}
-   {!primaryResume && recent.length === 0 && <section className="resume-strip resume-strip-empty" aria-label="项目空态"><div className="section-row"><h2>继续创作</h2><button type="button" onClick={props.onProjects}>所有项目</button></div><p className="home-projects-empty" role="status">还没有项目。写一句话开始第一部，或展开下方灵感与模板。</p><div className="home-projects-empty-actions"><button type="button" className="secondary-button" onClick={() => input.current?.focus()}>写一句话开始</button><button type="button" className="secondary-button" onClick={() => setDiscoveryOpen(true)}>看看灵感与模板</button></div></section>}
+  {listReady && !primaryResume && recent.length > 0 && <section className="resume-strip"><div className="section-row"><h2>继续创作</h2><button onClick={props.onProjects}>所有项目</button></div><div className="resume-rail">{recent.map(project => <button className="resume-card" key={project.id} onClick={() => props.onProject(project)}>{project.cover ? <ResilientImage src={project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(project.title)}</strong><small>{modeNames[project.kind]} · {relativeTime(project.updatedAt)}</small></span></button>)}</div></section>}
+  {listReady && primaryResume && recent.length > 0 && <section className="resume-strip resume-strip-quiet"><div className="section-row"><h2>最近项目</h2><button onClick={props.onProjects}>所有项目</button></div><div className="resume-rail">{recent.map(project => <button className="resume-card" key={project.id} onClick={() => props.onProject(project)}>{project.cover ? <ResilientImage src={project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(project.title)}</strong><small>{modeNames[project.kind]} · {relativeTime(project.updatedAt)}</small></span></button>)}</div></section>}
+   {listReady && !primaryResume && recent.length === 0 && <section className="resume-strip resume-strip-empty" aria-label="项目空态"><div className="section-row"><h2>继续创作</h2><button type="button" onClick={props.onProjects}>所有项目</button></div><p className="home-projects-empty" role="status">{projectEmpty?.title ?? "还没有项目"}。写一句话开始第一部，或展开下方灵感与模板。</p><div className="home-projects-empty-actions"><button type="button" className="secondary-button" onClick={() => input.current?.focus()}>写一句话开始</button><button type="button" className="secondary-button" onClick={() => setDiscoveryOpen(true)}>看看灵感与模板</button></div></section>}
   <section className={"home-discover-panel" + (discoveryOpen ? " is-open" : "")}>
    <button type="button" className="home-discover-toggle" aria-expanded={discoveryOpen} onClick={() => setDiscoveryOpen(v => !v)}>
     <span>发现更多起点</span>
