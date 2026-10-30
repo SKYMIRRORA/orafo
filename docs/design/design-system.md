@@ -253,3 +253,7 @@
 ## 11. Batch2 试点
 
 web/components/account-card-theme.css 将账号卡 --account-surface-* 桥到 --ds-*（保留 globals/hex 回退）。全站迁移仍不在本批。详见 [R-1030 handoff](../handoffs/R-1030-frontend-design-standard.md)。
+
+## 12. Batch3 试点与 CLEAR
+
+web/components/workspace-settings.css 关键表面色桥到 --ds-*（保留回退）。设计标准试点轨 **CLEAR**；全站迁移另派。详见 [R-1030 handoff](../handoffs/R-1030-frontend-design-standard.md)。
