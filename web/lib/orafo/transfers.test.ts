@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { DownloadTransferRow, UploadTransferRow } from '../../components/transfer-center';
-import { checkTransferProject, loadTransferUploads, readDownloadHandoffs, recordDownloadHandoff, retainTransferProjectFilter, type TransferUpload } from './transfers';
+import { checkTransferProject, loadTransferUploads, readDownloadHandoffs, recordDownloadHandoff, retainTransferProjectFilter, transferListEmptyCopy, type TransferUpload } from './transfers';
 import type { ProjectRow } from './types';
 import type { LibraryUploadListing } from './media-library';
 
@@ -130,5 +130,32 @@ describe('transfer display', () => {
     expect(html).not.toContain('下载完成');
     expect(html).not.toContain('href=');
     expect(html).toContain('打开原项目');
+  });
+});
+
+
+describe('transferListEmptyCopy', () => {
+  it('keeps W08 scope visible on true empty upload list and does not pretend archives are here', () => {
+    const empty = transferListEmptyCopy({ pane: 'uploads', query: '', projectId: 'all', state: 'all' });
+    expect(empty.filtered).toBe(false);
+    expect(empty.title).toBe('还没有读到上传记录');
+    expect(empty.description).toContain('未归档项目当前方案');
+    expect(empty.description).toContain('200');
+    expect(empty.description).toContain('回原项目核对');
+  });
+
+  it('uses filter-miss copy instead of upload nudge when search or project/state filters empty the list', () => {
+    const empty = transferListEmptyCopy({ pane: 'uploads', query: 'foo', projectId: 'all', state: 'all' });
+    expect(empty.filtered).toBe(true);
+    expect(empty.title).toBe('没有匹配的记录');
+    expect(empty.description).toContain('清除筛选');
+    expect(empty.description).not.toContain('从资产库上传原件后');
+  });
+
+  it('keeps download empty honest about browser handoff without claiming disk save or re-download', () => {
+    const empty = transferListEmptyCopy({ pane: 'downloads', query: '', projectId: 'all', state: 'all' });
+    expect(empty.filtered).toBe(false);
+    expect(empty.description).toContain('不确认浏览器是否已保存到磁盘');
+    expect(empty.description).toContain('不提供自动重下链接');
   });
 });

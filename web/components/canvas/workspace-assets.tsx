@@ -326,11 +326,11 @@ export function WorkspaceAssets({variant="page",railCollapsed,onToggleRail,proje
   const shownKinds=(Object.keys(kindNames)as AssetKind[]).filter(value=>value===kind||assets.some(asset=>asset.kind===value));
   const purposeValue:LibraryPurpose=preview?.tags?.includes("voice")?"voice":preview?.tags?.includes("prop")?"prop":preview?.tags?.includes("blocking")?"blocking":"general";
   let emptyTitle="这里还没有素材",emptyDescription="上传图片、音频、视频或文字原件，或在画布中继续创作。";
-  if(query.trim()){emptyTitle="没有找到匹配素材";emptyDescription="试试名称、文件名、描述、用途或标签中的词语。";}
+  if(query.trim()){emptyTitle="没有找到匹配素材";emptyDescription="试试名称、文件名、描述、用途或标签中的词语；或清除筛选后再看。";}
   else if(adoption==="adopted"){emptyTitle=kind==="all"?"还没有已采用素材":`还没有已采用的${kindNames[kind]}`;emptyDescription="可以在全部候选中检查结果。音视频的采用仍由对应创作入口处理。";}
   else if(adoption==="unadopted"){emptyTitle="还没有未采用候选";emptyDescription="这里按真实版本的采用状态筛选，与新候选的未读提示分开。";}
-  else if(media!=="all"){emptyTitle=`还没有${mediaNames[media]}素材`;}
-  else if(kind!=="all"){emptyTitle=`还没有${kindNames[kind]}素材`;}
+  else if(media!=="all"){emptyTitle=`还没有${mediaNames[media]}素材`;emptyDescription="当前媒体筛选没有结果。可清除筛选看看其他类型，或上传对应原件。";}
+  else if(kind!=="all"){emptyTitle=`还没有${kindNames[kind]}素材`;emptyDescription="当前类型筛选没有结果。可清除筛选看看其他类型，或上传对应原件。";}
 
   const quotaNote=formatLibraryUploadQuota(uploadQuota);
 

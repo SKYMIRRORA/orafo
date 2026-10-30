@@ -77,3 +77,33 @@ export function retainTransferProjectFilter(projectId: string, projects: readonl
   if (projectId === 'all') return 'all';
   return projects.some(project => project.id === projectId) ? projectId : 'all';
 }
+
+/** Honest empty copy for transfer list: distinguish filter miss vs true empty, and keep W08 scope visible. */
+export function transferListEmptyCopy(input: {
+  pane: 'uploads' | 'downloads';
+  query: string;
+  projectId: string;
+  state: string;
+}): { title: string; description: string; filtered: boolean } {
+  const filtered = Boolean(input.query.trim() || input.projectId !== 'all' || input.state !== 'all');
+  if (filtered) {
+    return {
+      title: '没有匹配的记录',
+      description: '当前筛选没有结果。可清除筛选后再看；上传仍只覆盖未归档项目当前方案（每项目最近最多 200 项），下载仅本浏览器已接入交付。',
+      filtered: true,
+    };
+  }
+  if (input.pane === 'uploads') {
+    return {
+      title: '还没有读到上传记录',
+      description: '从资产库上传原件后，可在这里核对上传状态。只展示未归档项目当前方案；每项目最近最多 200 项，更早、其他方案或归档项目请回原项目核对。',
+      filtered: false,
+    };
+  }
+  return {
+    title: '这里还没有下载交付记录',
+    description: '从已接入的下载入口交给浏览器后，记录会出现在这里。本页不确认浏览器是否已保存到磁盘，也不提供自动重下链接。',
+    filtered: false,
+  };
+}
+
