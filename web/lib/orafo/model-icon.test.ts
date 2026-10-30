@@ -14,12 +14,6 @@ const marks: Record<string, string | null> = {
   "minimax-h3-highspeed": "minimax",
   "minimax-h3-lite": "minimax",
   "minimax-h3-max": "minimax",
-  "lib-image-2.5-pro": null,
-  "lib-image-2.5-fast": null,
-  "lib-image": null,
-  "general-image-pro": null,
-  "general-image-v2.1": null,
-  "general-image-v2": null,
   "seedream-5.0-pro": "jimeng",
   "image-01": "minimax",
   "image-01-live": "minimax",
@@ -45,6 +39,9 @@ describe("model icons", () => {
   });
 
   it("keeps a later channel model on its own supplier", () => {
+    // Desk-only nil-endpoint placeholders (G-03) are not in fallbackCatalog; icons stay unset.
+    expect(resolveModelIcon("lib-image")).toBeNull();
+    expect(resolveModelIcon("general-image-pro")).toBeNull();
     expect(resolveModelIcon("minimax-h3-max")).toBe("minimax");
     expect(resolveModelIcon("wan3.0-video")).toBe("wan");
     expect(resolveModelIcon("doubao-seedance-2-5-260628")).toBe("jimeng");
