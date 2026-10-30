@@ -19,7 +19,7 @@ const sourceSchema = z.object({ reference: projectKnowledgeReferenceSchema, docu
 export type ProjectKnowledgeSource = z.infer<typeof sourceSchema>;
 const capsSchema = z.object({ maxEntries: z.number().int().min(1).max(3), maxCharacters: z.number().int().min(1).max(12000) });
 const scopeFields = { projectId: uuid, branchId: uuid, targetObjectId: uuid, taskType: z.string() };
-const sourcePageSchema = z.object({ ...scopeFields, sources: array(sourceSchema), truncated: z.boolean(), caps: capsSchema });
+const sourcePageSchema = z.object({ ...scopeFields, sources: array(sourceSchema), truncated: z.boolean(), hasMore: z.boolean(), nextCursor: uuid.optional(), caps: capsSchema });
 export type ProjectKnowledgeSourcePage = z.infer<typeof sourcePageSchema>;
 const previewSchema = z.object({ ...scopeFields, queryDigest: sha, usable: z.boolean(), selection: projectKnowledgeSelectionSchema, sources: array(sourceSchema), caps: capsSchema, blockingCodes: array(z.string()), createdAt: z.string() });
 export type ProjectKnowledgePreview = z.infer<typeof previewSchema>;
@@ -75,9 +75,9 @@ export class DramaProjectKnowledgeClient {
     const { reference, document } = source, permission = document.modelInputPermission;
     if (document.id !== reference.knowledgeId || document.revision !== reference.revision || document.status !== 'verified' || !document.verifiedAt || !permission || permission.status !== 'allowed' || permission.revision !== reference.permissionRevision || !permission.basis?.trim() || !permission.sourceDigest || !uuid.safeParse(permission.grantedBy).success || !permission.grantedAt || Date.parse(document.expiresAt) <= Date.now() || !Number.isFinite(Date.parse(document.expiresAt)) || permission.validUntil && (!Number.isFinite(Date.parse(permission.validUntil)) || Date.parse(permission.validUntil) <= Date.now())) throw new ProjectKnowledgeError('stale', '原知识或模型输入许可已变化、过期或尚未确认；请重新读取来源，没有自动替换引用。');
   }
-  async sources(taskType: ProjectContextTaskType, query = '') {
+  async sources(taskType: ProjectContextTaskType, query = '', after = '') {
     requireProjectContextTask(taskType);
-    const params = this.query(); params.set('taskType', taskType); if (query.trim()) params.set('query', query.trim());
+    const params = this.query(); params.set('taskType', taskType); if (query.trim()) params.set('query', query.trim()); if (after.trim()) params.set('after', after.trim());
     const parsed = sourcePageSchema.safeParse(await this.http.request('GET', `/runtime/drama-agents/v1/knowledge-sources?${params}`)); if (!parsed.success) throw invalid(); const value = parsed.data; this.checkScope(value, taskType); value.sources.forEach(source => this.checkSource(source)); if (new Set(value.sources.map(source => source.reference.knowledgeId)).size !== value.sources.length) throw invalid(); return value;
   }
   private checkPreview(raw: unknown, op: ProjectKnowledgeOperation) {

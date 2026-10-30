@@ -58,6 +58,8 @@ type DramaKnowledgeSourcePage struct {
 	TaskType       string                 `json:"taskType"`
 	Sources        []data.KnowledgeSource `json:"sources"`
 	Truncated      bool                   `json:"truncated"`
+	HasMore        bool                   `json:"hasMore"`
+	NextCursor     string                 `json:"nextCursor,omitempty"`
 	Caps           DramaKnowledgeCaps     `json:"caps"`
 }
 

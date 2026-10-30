@@ -19,7 +19,7 @@ function harness() {
   const previews = new Map<string, ProjectKnowledgePreview>(); let lost = false, unavailable = false, foreign = false, invalidSource = false;
   const request = vi.fn(async (method: string, path: string, body?: any): Promise<unknown> => {
     requests.push({ method, path, body });
-    if (path.includes('/knowledge-sources?')) return { projectId: foreign ? id(33) : scope.projectId, branchId: scope.branchId, targetObjectId: scope.targetId, taskType: 'episode.draft', sources: invalidSource ? [{ ...source, document: { ...source.document, modelInputPermission: undefined } }] : [source], truncated: true, caps: { maxEntries: 3, maxCharacters: 12000 } };
+    if (path.includes('/knowledge-sources?')) return { projectId: foreign ? id(33) : scope.projectId, branchId: scope.branchId, targetObjectId: scope.targetId, taskType: 'episode.draft', sources: invalidSource ? [{ ...source, document: { ...source.document, modelInputPermission: undefined } }] : [source], truncated: true, hasMore: true, nextCursor: undefined, caps: { maxEntries: 3, maxCharacters: 12000 } };
     if (method === 'POST') {
       expect([...values.values()].some(value => value.includes(body.id) && value.includes('"state":"pending"'))).toBe(true);
       const preview: ProjectKnowledgePreview = { projectId: scope.projectId, branchId: scope.branchId, targetObjectId: scope.targetId, taskType: body.taskType, queryDigest: await projectKnowledgeDigest(body.goal), selection: { schemaVersion: 1, pin: { id: body.id, digest: sha('d') }, entries: body.entries, inherited: false }, sources: [source], usable: true, caps: { maxEntries: 3, maxCharacters: 12000 }, blockingCodes: [], createdAt: '2026-10-25T00:03:00Z' };

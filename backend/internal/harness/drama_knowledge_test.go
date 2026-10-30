@@ -169,7 +169,7 @@ func TestDramaKnowledgePGOriginalPreviewPrepareAdmitExactAndWithdraw(t *testing.
 	if err != nil {
 		t.Fatal(err)
 	}
-	page, err := a.Repo.DramaKnowledgeSources(ctx, scope, target, "episode.draft", "tone")
+	page, err := a.Repo.DramaKnowledgeSources(ctx, scope, target, "episode.draft", "tone", "")
 	if err != nil || len(page.Sources) != 1 || page.Sources[0].Reference != ref {
 		t.Fatal(page, err)
 	}
@@ -258,7 +258,7 @@ func TestDramaKnowledgePGConcurrentOriginalPreviewAndNoWriteReads(t *testing.T) 
 	ctx := context.Background()
 	target, other := create("同一批次原目标。"), create("另一个目标。")
 	scope := dramaGuardScope(a, p.WorkspaceID, project.ID, project.BranchID, p.UserID, target)
-	if _, err := a.Repo.DramaKnowledgeSources(ctx, scope, target, "episode.draft", ""); err == nil {
+	if _, err := a.Repo.DramaKnowledgeSources(ctx, scope, target, "episode.draft", "", ""); err == nil {
 		t.Fatal("default disabled role read workspace source bodies")
 	}
 	d := creativeTeamTestDefinition("episode_writer", "固定知识仅作创作建议。")
@@ -306,7 +306,7 @@ func TestDramaKnowledgePGConcurrentOriginalPreviewAndNoWriteReads(t *testing.T) 
 		t.Fatal("preview performed execution or duplicate write", previews, runs, attempts, prepares)
 	}
 	for i := 0; i < 2; i++ {
-		if _, err = a.Repo.DramaKnowledgeSources(ctx, scope, target, in.TaskType, ""); err != nil {
+		if _, err = a.Repo.DramaKnowledgeSources(ctx, scope, target, in.TaskType, "", ""); err != nil {
 			t.Fatal(err)
 		}
 		if _, err = a.Repo.DramaKnowledgePreviewRecord(ctx, scope, target, in.TaskType, pin.ID, imageHash([]byte(strings.TrimSpace(in.Goal)))); err != nil {

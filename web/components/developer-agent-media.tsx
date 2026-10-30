@@ -142,7 +142,14 @@ function MediaWorkspace({ scope, sourceRevision, snapshot, active = true, onMana
   }, [active, client, execution, original, denied]);
 
   if (denied) return <section className="developer-agent-media dam-denied" role="alert"><h2>开发者权限已失效</h2><p>原媒体要求与身份保留在原账号下；当前没有再次发送。重新取得权限后可继续核对原任务。返回总览再进入本页可再次核对。</p></section>;
-  if (!client || !scope) return null;
+  if (!client || !scope) {
+    return <section className="developer-agent-media" aria-label="同岗位媒体制作">
+      <div className="dam-status" role="status">
+        <h2>同岗位媒体制作</h2>
+        <p>先在上方选择工程与来源对象后，才能核对媒体授权并制作。未选择来源时不显示占位能力。</p>
+      </div>
+    </section>;
+  }
   if (!policy || !capability || !visible) {
     const unauthorized = !!policy && (policy.personaId !== scope.personaId || policy.capabilities.length === 0);
     return <section className="developer-agent-media" aria-label="同岗位媒体制作">

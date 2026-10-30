@@ -40,11 +40,11 @@ func TestDramaKnowledgeRecipePGFixedSlotCapsDirectPinsAndStoppedHistory(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
-	page, err := a.Repo.DramaKnowledgeSources(ctx, scope, target, taskType, "", selected)
+	page, err := a.Repo.DramaKnowledgeSources(ctx, scope, target, taskType, "", "", selected)
 	if err != nil || page.Caps.MaxEntries != 1 || len(page.Sources) != 1 {
 		t.Fatal("recipe used current standalone retrieval policy", page, err)
 	}
-	if _, err = a.Repo.DramaKnowledgeSources(ctx, scope, target, taskType, ""); err == nil {
+	if _, err = a.Repo.DramaKnowledgeSources(ctx, scope, target, taskType, "", ""); err == nil {
 		t.Fatal("omitted selection inherited recipe knowledge permission")
 	}
 	// A selected slot's memory policy also stays v1 when the current standalone

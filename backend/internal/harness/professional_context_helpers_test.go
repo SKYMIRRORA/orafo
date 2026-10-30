@@ -40,7 +40,7 @@ func professionalContextSelect(t *testing.T, a *Activities, scope Scope, target,
 	if err != nil {
 		t.Fatal(err)
 	}
-	sources, err := a.Repo.DramaKnowledgeSources(ctx, scope, target, task, "tone")
+	sources, err := a.Repo.DramaKnowledgeSources(ctx, scope, target, task, "tone", "")
 	if err != nil || len(sources.Sources) != 1 || sources.Sources[0].Reference != ref {
 		t.Fatal("professional knowledge source picker", sources, err)
 	}

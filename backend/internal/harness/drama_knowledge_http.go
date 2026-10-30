@@ -92,7 +92,7 @@ func knowledgeQuery(r *http.Request, keys []string, optional map[string]bool) (u
 
 func (s *Service) dramaKnowledgeSourcesHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
-	q, err := knowledgeQuery(r, []string{"projectId", "branchId", "targetObjectId", "taskType", "query", "teamRecipeSelection"}, map[string]bool{"query": true, "teamRecipeSelection": true})
+	q, err := knowledgeQuery(r, []string{"projectId", "branchId", "targetObjectId", "taskType", "query", "after", "teamRecipeSelection"}, map[string]bool{"query": true, "after": true, "teamRecipeSelection": true})
 	if err != nil {
 		knowledgeHTTPError(w, err)
 		return
@@ -111,7 +111,7 @@ func (s *Service) dramaKnowledgeSourcesHTTP(w http.ResponseWriter, r *http.Reque
 		writeDramaError(w, knowledgeInvalid(parseErr.Error()))
 		return
 	}
-	out, err := s.Repo.DramaKnowledgeSources(r.Context(), scope, q.Get("targetObjectId"), q.Get("taskType"), q.Get("query"), selected)
+	out, err := s.Repo.DramaKnowledgeSources(r.Context(), scope, q.Get("targetObjectId"), q.Get("taskType"), q.Get("query"), q.Get("after"), selected)
 	if err != nil {
 		knowledgeHTTPError(w, err)
 		return

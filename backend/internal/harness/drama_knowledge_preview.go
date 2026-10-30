@@ -152,7 +152,7 @@ func validateDramaKnowledgeRecord(scope Scope, target, taskType, goal string, s 
 	return nil
 }
 
-func (r *Repository) DramaKnowledgeSources(ctx context.Context, scope Scope, target, taskType, query string, selection ...*creativeteam.RuntimeSelection) (DramaKnowledgeSourcePage, error) {
+func (r *Repository) DramaKnowledgeSources(ctx context.Context, scope Scope, target, taskType, query, after string, selection ...*creativeteam.RuntimeSelection) (DramaKnowledgeSourcePage, error) {
 	var selected *creativeteam.RuntimeSelection
 	if len(selection) > 0 {
 		selected = selection[0]
@@ -182,11 +182,11 @@ func (r *Repository) DramaKnowledgeSources(ctx context.Context, scope Scope, tar
 		return out, err
 	}
 	out.Caps = DramaKnowledgeCaps{e, c}
-	v, err := data.ListKnowledgeSourcesTx(ctx, tx, knowledgePrincipal(scope), query)
+	v, err := data.ListKnowledgeSourcesTx(ctx, tx, knowledgePrincipal(scope), query, after)
 	if err != nil {
 		return out, err
 	}
-	out.Sources, out.Truncated = v.Sources, v.Truncated
+	out.Sources, out.Truncated, out.HasMore, out.NextCursor = v.Sources, v.Truncated, v.HasMore, v.NextCursor
 	return out, tx.Commit(ctx)
 }
 

@@ -27,8 +27,10 @@ type KnowledgeSource struct {
 }
 
 type KnowledgeSources struct {
-	Sources   []KnowledgeSource `json:"sources"`
-	Truncated bool              `json:"truncated"`
+	Sources    []KnowledgeSource `json:"sources"`
+	Truncated  bool              `json:"truncated"`
+	HasMore    bool              `json:"hasMore"`
+	NextCursor string            `json:"nextCursor,omitempty"`
 }
 
 func KnowledgeMemeSourceDigest(m KnowledgeMeme) string {
@@ -130,16 +132,28 @@ func ReadKnowledgeReferencesTx(ctx context.Context, tx pgx.Tx, p Principal, refs
 	return out, nil
 }
 
-func ListKnowledgeSourcesTx(ctx context.Context, tx pgx.Tx, p Principal, query string) (KnowledgeSources, error) {
+func ListKnowledgeSourcesTx(ctx context.Context, tx pgx.Tx, p Principal, query, after string) (KnowledgeSources, error) {
 	out := KnowledgeSources{Sources: []KnowledgeSource{}}
 	if !validMemeText(query, 200) {
 		return out, knowledgeInvalid("知识查询不能超过200字符")
 	}
+	if after != "" && (len(after) != 36 || !domain.ValidID(after)) {
+		return out, knowledgeInvalid("知识续读游标无效")
+	}
 	if err := LockKnowledgeReferencesTx(ctx, tx, p); err != nil {
 		return out, err
 	}
+	if after != "" {
+		var exists bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM knowledge_memes WHERE workspace_id=$1 AND id=$2::uuid)`, p.WorkspaceID, after).Scan(&exists); err != nil {
+			return out, err
+		}
+		if !exists {
+			return out, knowledgeInvalid("知识续读游标不在当前工作区")
+		}
+	}
 	query = strings.ToLower(strings.Join(strings.Fields(query), " "))
-	rows, err := tx.Query(ctx, `SELECT document FROM knowledge_memes WHERE workspace_id=$1 AND document->>'status'='verified' AND (document->>'expiresAt')::timestamptz>now() AND document#>>'{modelInputPermission,status}'='allowed' AND ($2='' OR NOT EXISTS(SELECT 1 FROM unnest(string_to_array($2,' ')) AS terms(term) WHERE strpos(lower(COALESCE(document->>'title','') || ' ' || COALESCE(document->>'summary','') || ' ' || COALESCE(document->>'mechanism','') || ' ' || COALESCE((document->'tags')::text,'') || ' ' || COALESCE((document->'characters')::text,'') || ' ' || COALESCE((document->'uses')::text,'') || ' ' || COALESCE((document->'pitfalls')::text,'')),term)=0)) ORDER BY (document->>'observedAt')::timestamptz DESC,id LIMIT 501`, p.WorkspaceID, query)
+	rows, err := tx.Query(ctx, `SELECT document FROM knowledge_memes WHERE workspace_id=$1 AND document->>'status'='verified' AND (document->>'expiresAt')::timestamptz>now() AND document#>>'{modelInputPermission,status}'='allowed' AND ($2='' OR NOT EXISTS(SELECT 1 FROM unnest(string_to_array($2,' ')) AS terms(term) WHERE strpos(lower(COALESCE(document->>'title','') || ' ' || COALESCE(document->>'summary','') || ' ' || COALESCE(document->>'mechanism','') || ' ' || COALESCE((document->'tags')::text,'') || ' ' || COALESCE((document->'characters')::text,'') || ' ' || COALESCE((document->'uses')::text,'') || ' ' || COALESCE((document->'pitfalls')::text,'')),term)=0)) AND ($3='' OR ((document->>'observedAt')::timestamptz, id) < (SELECT (document->>'observedAt')::timestamptz, id FROM knowledge_memes WHERE workspace_id=$1 AND id=$3::uuid)) ORDER BY (document->>'observedAt')::timestamptz DESC,id LIMIT 501`, p.WorkspaceID, query, after)
 	if err != nil {
 		return out, err
 	}
@@ -147,23 +161,27 @@ func ListKnowledgeSourcesTx(ctx context.Context, tx pgx.Tx, p Principal, query s
 	count := 0
 	for rows.Next() {
 		var raw []byte
-		var m KnowledgeMeme
+		var meme KnowledgeMeme
 		if err = rows.Scan(&raw); err != nil {
 			return out, err
 		}
 		count++
 		if count > 500 {
 			out.Truncated = true
+			out.HasMore = true
+			if len(out.Sources) > 0 {
+				out.NextCursor = out.Sources[len(out.Sources)-1].Reference.KnowledgeID
+			}
 			break
 		}
-		if err = json.Unmarshal(raw, &m); err != nil {
+		if err = json.Unmarshal(raw, &meme); err != nil {
 			return out, err
 		}
-		ref, e := KnowledgeReferenceForMeme(m, time.Now().UTC())
+		ref, e := KnowledgeReferenceForMeme(meme, time.Now().UTC())
 		if e != nil {
 			continue
 		}
-		out.Sources = append(out.Sources, KnowledgeSource{Reference: ref, Document: m})
+		out.Sources = append(out.Sources, KnowledgeSource{Reference: ref, Document: meme})
 	}
 	return out, rows.Err()
 }

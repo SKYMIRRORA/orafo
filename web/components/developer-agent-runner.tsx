@@ -207,7 +207,7 @@ function AgentRunWorkspace({ selectionRequest, active = true, onManagePersona, o
       <header className="dar-heading"><div><h2 ref={heading} tabIndex={-1}>运行此岗位</h2><p>读取工程中的真实来源，生成此岗位的文字专业方案或审阅。</p></div></header>
       {error
         ? <div className="dar-status dar-status-error" role="alert"><h2>未能读取运行目录</h2><p>{error}</p><button type="button" className="dar-inline" onClick={() => { setError(''); catalogLoaded.current = false; setCatalog(null); setCatalogTick(value => value + 1); }}><RefreshCw size={14} />重新读取运行目录</button></div>
-        : <div className="dar-status" role="status"><p><LoaderCircle size={15} />正在读取服务端任务目录与工程列表…</p></div>}
+        : <div className="dar-status" role="status"><h2>正在读取运行目录</h2><p><LoaderCircle size={15} />正在读取服务端任务目录与工程列表…</p></div>}
     </section>;
   }
   const frozen = prepared?.frozen;
