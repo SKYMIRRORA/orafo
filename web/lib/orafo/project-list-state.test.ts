@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { projectListPartialLoadNotice, projectListState } from "./project-list-state";
+import { projectListPhaseFromError, projectListState } from "./project-list-state";
 
 const leaked = "read failed http://127.0.0.1:8790 localhost token=secret";
 
@@ -11,7 +11,7 @@ describe("projectListState", () => {
   });
 
   it("keeps loading ahead of a search that has not settled", () => {
-    expect(projectListState({ phase: "loading", count: 0, query: "雾" })).toEqual({ title: "正在读取项目" });
+    expect(projectListState({ phase: "loading", count: 0, query: "影" })).toEqual({ title: "正在读取项目" });
   });
 
   it("shows the retry copy on error and drops the caught message", () => {
@@ -40,22 +40,42 @@ describe("projectListState", () => {
     expect(JSON.stringify(result)).not.toMatch(/http:\/\/|localhost|token=/);
   });
 
+  it("shows forbidden copy with no retry or create action", () => {
+    const result = projectListState({ phase: "forbidden", count: 0, query: "", message: leaked });
+    expect(result).toEqual({ title: "当前账号没有权限查看这些项目" });
+    expect(result).not.toHaveProperty("action");
+    const text = JSON.stringify(result);
+    expect(text).not.toContain(leaked);
+    expect(text).not.toContain("再试一次");
+    expect(text).not.toContain("新建");
+    expect(text).not.toContain("还没有项目");
+  });
+
+  it("keeps forbidden ahead of a non-empty search query", () => {
+    expect(projectListState({ phase: "forbidden", count: 0, query: "影" })).toEqual({
+      title: "当前账号没有权限查看这些项目",
+    });
+  });
+
   it("returns no empty state when the list is ready and has projects", () => {
     expect(projectListState({ phase: "ready", count: 2, query: "" })).toBeNull();
-    expect(projectListState({ phase: "ready", count: 1, query: "雾" })).toBeNull();
+    expect(projectListState({ phase: "ready", count: 1, query: "影" })).toBeNull();
     expect(projectListState({ phase: "loading", count: 1, query: "" })).toBeNull();
     expect(projectListState({ phase: "error", count: 1, query: "", message: leaked })).toBeNull();
+    expect(projectListState({ phase: "forbidden", count: 1, query: "" })).toBeNull();
   });
 });
 
-describe("projectListPartialLoadNotice", () => {
-  it("is silent when nothing failed", () => {
-    expect(projectListPartialLoadNotice(0, 3)).toBeNull();
-    expect(projectListPartialLoadNotice(-1, 3)).toBeNull();
+describe("projectListPhaseFromError", () => {
+  it("maps 401 and 403 to forbidden, not error", () => {
+    expect(projectListPhaseFromError({ status: 401 })).toBe("forbidden");
+    expect(projectListPhaseFromError({ status: 403 })).toBe("forbidden");
   });
 
-  it("names omitted failures without leaking secrets", () => {
-    expect(projectListPartialLoadNotice(2, 5)).toBe("有 2 个工程暂时读不出，已从列表省略；可稍后刷新再试。");
-    expect(projectListPartialLoadNotice(3, 3)).toBe("本页 3 个工程都暂时读不出，可以稍后刷新再试。");
+  it("maps other failures to error", () => {
+    expect(projectListPhaseFromError({ status: 500 })).toBe("error");
+    expect(projectListPhaseFromError({ status: 404 })).toBe("error");
+    expect(projectListPhaseFromError(new Error("offline"))).toBe("error");
+    expect(projectListPhaseFromError(null)).toBe("error");
   });
 });

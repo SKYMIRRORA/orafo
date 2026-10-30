@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useEditorDraft } from '@/lib/orafo/use-editor-draft';
-import { generalCreationPlatformBoundaryNote, gridSplitNotLandedNotice, homeVisualReviewBoundaryNote, remakeEvidenceNotLandedNotice } from '@/lib/orafo/canvas-module-boundaries';
 import { draftObject, draftString } from '@/lib/orafo/editor-draft';
 import { EditorDraftStatus } from './editor-draft-status';
 import { ChevronDown, Paperclip, Play, X } from 'lucide-react';
@@ -18,10 +17,11 @@ import { displayTitle, modeNames, visualStyles, type Asset, type Idea, type Mode
 import { HotTemplates } from '@/components/director/hot-templates';
 import { MessageAttention } from '@/components/platform-messages';
 import type { HotFilter } from '@/lib/orafo/hot-templates';
-import { HonestThumb } from './honest-thumb';
-import { recentProjectsExcludingResume } from '@/lib/orafo/recent-projects-rail';
 import './studio-home-polish.css';
 import './studio-home-ia.css';
+import { ResilientImage } from './resilient-image';
+import { recentProjectsWithoutResume } from '@/lib/orafo/creation-page-navigation';
+import { projectListState, type ProjectListPhase } from '@/lib/orafo/project-list-state';
 interface StudioHomeProps {
  draftScope?: readonly string[];
  mode: Mode; setMode: (m: Mode) => void; prompt: string; setPrompt: (v: string) => void;
@@ -33,7 +33,7 @@ interface StudioHomeProps {
  skills: Skill[]; onSkill: (s: Skill) => void; onSkills: () => void;
  onOpenDirector: (preset: string) => void;
  onOpenMessage?: (id: string) => void;
- listPhase: 'loading' | 'error' | 'ready'; onRetryProjects: () => void;
+ listPhase: ProjectListPhase; listDenied?: boolean; onRetryProjects: () => void;
 }
 export default function StudioHome(props: StudioHomeProps) {
  type HomeOptions = { style: string; ratio: string; count: PosterCount; duration: 30 | 60 | 90 | 600; creative: CreativeMode; scriptTask?: ScriptTask; skillId?: string };
@@ -63,8 +63,11 @@ export default function StudioHome(props: StudioHomeProps) {
  const [templateFilter, setTemplateFilter] = useState<HotFilter>('recommend');
  const [discoveryOpen, setDiscoveryOpen] = useState(false);
  const input = useRef<HTMLTextAreaElement>(null);
- const recent = recentProjectsExcludingResume(props.projects, props.resumeWork.map(item => item.project.id));
+ const recent = recentProjectsWithoutResume(props.projects, props.resumeWork.map(item => item.project.id));
  const primaryResume = props.resumeWork[0] ?? null;
+ const listPhase: ProjectListPhase = props.listDenied ? 'forbidden' : props.listPhase;
+ const projectEmpty = projectListState({ phase: listPhase, count: props.projects.length, query: '' });
+ const listReady = listPhase === 'ready';
  const fit = (el: HTMLTextAreaElement) => { el.style.height = '0'; el.style.height = `${Math.min(200, Math.max(56, el.scrollHeight))}px`; };
  const choice = { mode: creative, task: scriptTask };
  const preview = props.prompt.trim() ? resolveCreation({ text: props.prompt, choice, style, ratio, count, duration, explicitKind: modeExplicit ? props.mode : undefined }) : null;
@@ -101,7 +104,7 @@ export default function StudioHome(props: StudioHomeProps) {
  ];
  return <div className="new-studio-home concept-home studio-home-polish home-ia-v2">
   {props.draftScope && <EditorDraftStatus snapshot={optionsDraft.snapshot} onRestore={restoreOptions} />}
-  {props.listPhase === 'loading' ? <section className="home-primary-cta" aria-label="正在读取项目"><div className="home-primary-copy"><p className="home-primary-kicker">正在读取</p><h1>继续创作</h1><p>项目列表正在读取，稍候就会显示继续创作与最近项目。</p></div></section> : props.listPhase === 'error' ? <section className="home-primary-cta" aria-label="项目读取失败"><div className="home-primary-copy"><p className="home-primary-kicker">项目暂时没有读出来</p><h1>继续创作</h1><p>继续创作与最近项目暂时不可用，你的工程都还在。</p></div><div className="home-primary-actions"><button type="button" className="secondary-button" onClick={props.onRetryProjects}>再试一次</button></div></section> : primaryResume && <section className="home-primary-cta" aria-label="继续创作">
+  {listPhase === 'loading' ? <section className="home-primary-cta" aria-label={projectEmpty?.title ?? '正在读取项目'}><div className="home-primary-copy"><p className="home-primary-kicker">正在读取</p><h1>继续创作</h1><p>项目列表正在读取，稍候就会显示继续创作与最近项目。</p></div></section> : listPhase === 'error' ? <section className="home-primary-cta" aria-label="项目读取失败" role="alert"><div className="home-primary-copy"><p className="home-primary-kicker">{projectEmpty?.title ?? '项目暂时没有读出来，可以再试一次'}</p><h1>继续创作</h1><p>继续创作与最近项目暂时不可用，你的工程都还在。这不是空列表。</p></div><div className="home-primary-actions"><button type="button" className="secondary-button" onClick={props.onRetryProjects}>{projectEmpty?.action ?? '再试一次'}</button></div></section> : listPhase === 'forbidden' ? <section className="home-primary-cta" aria-label={projectEmpty?.title ?? '当前账号没有权限查看这些项目'} role="alert"><div className="home-primary-copy"><p className="home-primary-kicker">{projectEmpty?.title ?? '当前账号没有权限查看这些项目'}</p><h1>继续创作</h1><p>这不是空列表，也不是读取失败。请核对工作室成员权限；有权限的项目仍保留在原处。</p></div></section> : primaryResume && <section className="home-primary-cta" aria-label="继续创作">
    <div className="home-primary-copy">
     <p className="home-primary-kicker">继续上次</p>
     <h1>{displayTitle(primaryResume.project.title)}</h1>
@@ -118,8 +121,8 @@ export default function StudioHome(props: StudioHomeProps) {
    {primaryResume && <h2 className="home-greeting home-greeting-quiet"><span>或者新开一句</span></h2>}
    <div className="studio-composer"><div className="prompt-surface">
     {(props.reference || skill) && <div className="prompt-attachments">
-     {props.reference && <div className="prompt-reference"><HonestThumb src={props.reference.image} alt="参考图片" kind="reference" placeholderClassName="resume-placeholder" /><span>参考图片 · 工程创建时写入</span><button aria-label="移除参考图片" onClick={props.onRemoveReference}><X size={12} /></button></div>}
-     {skill && <div className="prompt-skill-chip"><button type="button" onClick={() => props.onSkill(skill)}><span className="skill-capsule-art"><HonestThumb src={skill.image} kind="skill" placeholderClassName="resume-placeholder" /></span><span>{skill.name}</span></button><button type="button" aria-label="取消技能" onClick={() => setSkill(null)}><X size={11} /></button></div>}
+     {props.reference && <div className="prompt-reference"><ResilientImage src={props.reference.image} alt="参考图片" /><span>参考图片 · 工程创建时写入</span><button aria-label="移除参考图片" onClick={props.onRemoveReference}><X size={12} /></button></div>}
+     {skill && <div className="prompt-skill-chip"><button type="button" onClick={() => props.onSkill(skill)}><span className="skill-capsule-art"><ResilientImage src={skill.image} alt="" /></span><span>{skill.name}</span></button><button type="button" aria-label="取消技能" onClick={() => setSkill(null)}><X size={11} /></button></div>}
     </div>}
     <textarea data-draft-field="home-prompt" className="home-idea" data-voice-ignore ref={el => { input.current = el; if (el) fit(el); }} value={props.prompt} onChange={event => { props.setPrompt(event.target.value); fit(event.target); }} onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) { event.preventDefault(); start(); } }} maxLength={4000} aria-label="你的创作想法" placeholder={skill ? skill.example : placeholder} />
     <div className="prompt-dock">
@@ -141,10 +144,10 @@ export default function StudioHome(props: StudioHomeProps) {
     </div>
    </div></div>
   </section>
-  {props.resumeWork.length > 1 && <section className="resume-strip resume-strip-quiet"><div className="section-row"><h2>其他未完成</h2></div><div className="resume-rail">{props.resumeWork.slice(1).map(item => <button className="resume-card" key={item.project.id} onClick={() => props.onProject(item.project)}>{<HonestThumb src={item.project.cover} kind="cover" placeholderClassName="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(item.project.title)}</strong><small>{item.label}</small></span></button>)}</div></section>}
-  {!primaryResume && recent.length > 0 && <section className="resume-strip"><div className="section-row"><h2>继续创作</h2><button onClick={props.onProjects}>所有项目</button></div><div className="resume-rail">{recent.map(project => <button className="resume-card" key={project.id} onClick={() => props.onProject(project)}>{<HonestThumb src={project.cover} kind="cover" placeholderClassName="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(project.title)}</strong><small>{modeNames[project.kind]} · {relativeTime(project.updatedAt)}</small></span></button>)}</div></section>}
-  {primaryResume && recent.length > 0 && <section className="resume-strip resume-strip-quiet"><div className="section-row"><h2>最近项目</h2><button onClick={props.onProjects}>所有项目</button></div><div className="resume-rail">{recent.map(project => <button className="resume-card" key={project.id} onClick={() => props.onProject(project)}>{<HonestThumb src={project.cover} kind="cover" placeholderClassName="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(project.title)}</strong><small>{modeNames[project.kind]} · {relativeTime(project.updatedAt)}</small></span></button>)}</div></section>}
-   {!primaryResume && recent.length === 0 && <section className="resume-strip resume-strip-empty" aria-label="项目空态"><div className="section-row"><h2>继续创作</h2><button type="button" onClick={props.onProjects}>所有项目</button></div><p className="home-projects-empty" role="status">还没有项目。写一句话开始第一部，或展开下方灵感与模板。</p><div className="home-projects-empty-actions"><button type="button" className="secondary-button" onClick={() => input.current?.focus()}>写一句话开始</button><button type="button" className="secondary-button" onClick={() => setDiscoveryOpen(true)}>看看灵感与模板</button></div></section>}
+  {props.resumeWork.length > 1 && <section className="resume-strip resume-strip-quiet"><div className="section-row"><h2>其他未完成</h2></div><div className="resume-rail">{props.resumeWork.slice(1).map(item => <button className="resume-card" key={item.project.id} onClick={() => props.onProject(item.project)}>{item.project.cover ? <ResilientImage src={item.project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(item.project.title)}</strong><small>{item.label}</small></span></button>)}</div></section>}
+  {listReady && !primaryResume && recent.length > 0 && <section className="resume-strip"><div className="section-row"><h2>继续创作</h2><button onClick={props.onProjects}>所有项目</button></div><div className="resume-rail">{recent.map(project => <button className="resume-card" key={project.id} onClick={() => props.onProject(project)}>{project.cover ? <ResilientImage src={project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(project.title)}</strong><small>{modeNames[project.kind]} · {relativeTime(project.updatedAt)}</small></span></button>)}</div></section>}
+  {listReady && primaryResume && recent.length > 0 && <section className="resume-strip resume-strip-quiet"><div className="section-row"><h2>最近项目</h2><button onClick={props.onProjects}>所有项目</button></div><div className="resume-rail">{recent.map(project => <button className="resume-card" key={project.id} onClick={() => props.onProject(project)}>{project.cover ? <ResilientImage src={project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(project.title)}</strong><small>{modeNames[project.kind]} · {relativeTime(project.updatedAt)}</small></span></button>)}</div></section>}
+   {listReady && !primaryResume && recent.length === 0 && <section className="resume-strip resume-strip-empty" aria-label="项目空态"><div className="section-row"><h2>继续创作</h2><button type="button" onClick={props.onProjects}>所有项目</button></div><p className="home-projects-empty" role="status">{projectEmpty?.title ?? "还没有项目"}。写一句话开始第一部，或展开下方灵感与模板。</p><div className="home-projects-empty-actions"><button type="button" className="secondary-button" onClick={() => input.current?.focus()}>写一句话开始</button><button type="button" className="secondary-button" onClick={() => setDiscoveryOpen(true)}>看看灵感与模板</button></div></section>}
   <section className={"home-discover-panel" + (discoveryOpen ? " is-open" : "")}>
    <button type="button" className="home-discover-toggle" aria-expanded={discoveryOpen} onClick={() => setDiscoveryOpen(v => !v)}>
     <span>发现更多起点</span>
@@ -153,24 +156,22 @@ export default function StudioHome(props: StudioHomeProps) {
    </button>
    {discoveryOpen && <div className="home-discover-body">
     <section className="creation-paths" aria-label="创作起点">
-     <button className="creation-path path-imagine" onClick={() => { chooseMode('image'); props.setPrompt('一只蓝眼睛的白色小猫，戴着星星吊坠，在发光的森林里寻找一封信。'); }}><img src="/images/reference-v2/imagination-cat.webp" alt="" /><span><h2>图片</h2><p>把这句填进输入框</p></span></button>
-     <button className="creation-path path-product" onClick={() => pickSkill('product-ad')}><img src="/images/reference-v2/spring-perfume.webp" alt="" /><span><h2>商品图</h2><p>用一张参考延展画面</p></span></button>
-     <button className="creation-path path-film" onClick={() => pickSkill('story-short')}><img src="/images/reference-v2/rain-city.webp" alt="" /><span><h2>短片</h2><p>用一个故事做成分镜</p></span></button>
+     <button className="creation-path path-imagine" onClick={() => { chooseMode('image'); props.setPrompt('一只蓝眼睛的白色小猫，戴着星星吊坠，在发光的森林里寻找一封信。'); }}><ResilientImage src="/images/reference-v2/imagination-cat.webp" alt="" /><span><h2>图片</h2><p>把这句填进输入框</p></span></button>
+     <button className="creation-path path-product" onClick={() => pickSkill('product-ad')}><ResilientImage src="/images/reference-v2/spring-perfume.webp" alt="" /><span><h2>商品图</h2><p>用一张参考延展画面</p></span></button>
+     <button className="creation-path path-film" onClick={() => pickSkill('story-short')}><ResilientImage src="/images/reference-v2/rain-city.webp" alt="" /><span><h2>短片</h2><p>用一个故事做成分镜</p></span></button>
     </section>
-    <section className="creative-tools" aria-label="创作工具">{tools.map(item => <button className={`creative-tool tool-${item.art}`} key={item.name} onClick={() => { if (item.art === 'prints') chooseMode('image'); else if (item.art === 'video') chooseMode('video'); else if (item.art === 'brand') pickSkill('product-ad'); else if (item.art === 'storyboard') { toast.info(gridSplitNotLandedNotice()); pickSkill('grid'); } else { toast.info(remakeEvidenceNotLandedNotice()); props.onRemake(); } }}>
+    <section className="creative-tools" aria-label="创作工具">{tools.map(item => <button className={`creative-tool tool-${item.art}`} key={item.name} onClick={() => { if (item.art === 'prints') chooseMode('image'); else if (item.art === 'video') chooseMode('video'); else if (item.art === 'brand') pickSkill('product-ad'); else if (item.art === 'storyboard') pickSkill('grid'); else props.onRemake(); }}>
      <span className={`tool-visual visual-${item.art}`} aria-hidden="true">
-      {item.art === 'prints' && <><img src="/images/desert.jpg" alt="" /><img src="/images/ocean.jpg" alt="" /><i>+</i></>}
-      {item.art === 'video' && <><img src="/images/reference-v2/rain-city.webp" alt="" /><Play size={18} /></>}
-      {item.art === 'brand' && <><b>Aa</b><img src="/images/reference-v2/spring-perfume.webp" alt="" /><i /><i /><i /></>}
-      {item.art === 'storyboard' && ['rain-city', 'orbital-anime', 'spring-perfume'].map(name => <img key={name} src={`/images/reference-v2/${name}.webp`} alt="" />)}
+      {item.art === 'prints' && <><ResilientImage src="/images/desert.jpg" alt="" /><ResilientImage src="/images/ocean.jpg" alt="" /><i>+</i></>}
+      {item.art === 'video' && <><ResilientImage src="/images/reference-v2/rain-city.webp" alt="" /><Play size={18} /></>}
+      {item.art === 'brand' && <><b>Aa</b><ResilientImage src="/images/reference-v2/spring-perfume.webp" alt="" /><i /><i /><i /></>}
+      {item.art === 'storyboard' && ['rain-city', 'orbital-anime', 'spring-perfume'].map(name => <ResilientImage key={name} src={`/images/reference-v2/${name}.webp`} alt="" />)}
       {item.art === 'timeline' && <><span /><span /><span /><i /></>}
      </span><strong>{item.name}</strong>
     </button>)}</section>
     <section className="studio-discover"><div className="section-row"><div className="discovery-heading"><h2>灵感现场</h2><div className="discovery-filters" aria-label="灵感分类">{[{ id: 'all', name: '推荐' }, { id: 'film', name: '影片' }, { id: 'ad', name: '设计' }, { id: 'fantasy', name: '图像' }].map(item => <button key={item.id} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.name}</button>)}</div></div><div className="discovery-actions"><button onClick={props.onExplore}>查看全部</button><button className="discovery-community" onClick={() => { history.pushState(null, '', '#community'); window.dispatchEvent(new HashChangeEvent('hashchange')); }}>去社区看真实作品</button></div></div>
      <p className="discovery-sample-note" role="note">以下为平台创意示例，不是社区真实作品；真实发布与点赞数据在创作者社区。</p>
-     <p className="home-visual-boundary" role="note">{homeVisualReviewBoundaryNote()}</p>
-     <p className="home-platform-boundary" role="note">{generalCreationPlatformBoundaryNote()}</p>
-     <div className="editorial-gallery">{visibleIdeas.map(idea => <button className="editorial-item" key={idea.id} onClick={() => props.onIdea(idea)}><div className="editorial-image"><HonestThumb src={idea.image} alt={idea.title} kind="idea" loading="lazy" placeholderClassName="resume-placeholder" /><span className="idea-category">{idea.label}</span></div><div className="editorial-caption"><h3>{idea.title}</h3><small><span className="creator-initial">{idea.author.slice(0, 1)}</span>{idea.author}<em>· 示例</em></small></div></button>)}</div>
+     <div className="editorial-gallery">{visibleIdeas.map(idea => <button className="editorial-item" key={idea.id} onClick={() => props.onIdea(idea)}><div className="editorial-image"><ResilientImage src={idea.image} alt={idea.title} loading="lazy" /><span className="idea-category">{idea.label}</span></div><div className="editorial-caption"><h3>{idea.title}</h3><small><span className="creator-initial">{idea.author.slice(0, 1)}</span>{idea.author}<em>· 示例</em></small></div></button>)}</div>
     </section>
     <HotTemplates filter={templateFilter} onFilter={setTemplateFilter} onSkill={id => { const next = props.skills.find(item => item.id === id); if (next) props.onUseSkill(next, ''); }} onDirector={props.onOpenDirector} />
    </div>}

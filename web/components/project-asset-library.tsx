@@ -6,23 +6,25 @@ import { FolderOpen, RefreshCw } from "lucide-react";
 import { useSession } from "@/components/auth-gate";
 import { WorkspaceAssets } from "@/components/canvas/workspace-assets";
 import { loadProjectAssetLibrary, recoverProjectAssetOperations, setProjectAssetReference } from "@/lib/orafo/project-asset-library";
-import { setCanvasOpenIntent } from "@/lib/orafo/canvas-open-intent";
 import { projectAssetBindings, projectReferenceRemovalPlan } from "@/lib/orafo/project-asset-references";
 import { snapshotReferences } from "@/lib/orafo/mapping";
 import { libraryAssetSourceProject, libraryError } from "@/lib/orafo/media-library";
 import type { Project } from "@/lib/studio";
+import { projectListState, type ProjectListPhase } from "@/lib/orafo/project-list-state";
 import type { WorkspaceAsset } from "@/lib/orafo/workspace-assets";
 import "./project-asset-library.css";
 
 type LoadedLibrary = Awaited<ReturnType<typeof loadProjectAssetLibrary>>;
 
-export function ProjectAssetLibrary({ projects, projectId, loadingProjects, listError, onRetryList, onSelectProject, onOpenProject, onRefreshProject, onCreateProject }: {
-  projects: Project[]; projectId: string; loadingProjects?: boolean; listError?: boolean; onRetryList?: () => void;
+export function ProjectAssetLibrary({ projects, projectId, loadingProjects, listError, listDenied, onRetryList, onSelectProject, onOpenProject, onRefreshProject, onCreateProject }: {
+  projects: Project[]; projectId: string; loadingProjects?: boolean; listError?: boolean; listDenied?: boolean; onRetryList?: () => void;
   onSelectProject: (id: string) => void;
   onOpenProject: (project: Project, isCurrent: () => boolean) => void | Promise<void>;
   onRefreshProject?: (id: string) => Promise<void>;
   onCreateProject: () => void;
 }) {
+  const listPhase: ProjectListPhase = listDenied ? "forbidden" : listError ? "error" : loadingProjects ? "loading" : "ready";
+  const projectEmpty = projectListState({ phase: listPhase, count: projects.length, query: "" });
   const { session } = useSession();
   const [loaded, setLoaded] = useState<LoadedLibrary | null>(null);
   const [loading, setLoading] = useState(false);
@@ -125,7 +127,7 @@ export function ProjectAssetLibrary({ projects, projectId, loadingProjects, list
     {error && <p className="project-asset-error" role="alert">{error}</p>}
     {notice && <p className="project-asset-notice" role="status">{notice}</p>}
     {loaded && <div className="project-asset-recovery"><button type="button" disabled={pending} onClick={() => { void recover(); }}>查询待核对的参考操作</button></div>}
-    {!projects.length ? <div className="empty-state"><FolderOpen size={30}/><h2>{listError ? "项目列表没有读出来" : loadingProjects ? "正在读取项目" : "先选择一个作品项目"}</h2>{listError ? <><p>素材仍在各自项目中，只是项目列表暂时读不出来。</p><button type="button" className="secondary-button" onClick={onRetryList}><RefreshCw size={14}/>重新读取项目</button></> : !loadingProjects && <><p>素材保存在所属项目中，上传后可在该项目画布继续使用。</p><button type="button" className="primary-button" onClick={onCreateProject}>创建项目</button></>}</div> : !selected ? <div className="empty-state"><h2>请选择当前工作室中的项目</h2><p>不会读取其他工作室或未获授权项目的素材。</p></div> : !loaded ? <div className="empty-state"><h2>{loading ? "正在读取项目原件" : "素材暂时无法读取"}</h2>{!loading && <button type="button" className="secondary-button" onClick={() => { void refresh().catch(() => undefined); }}><RefreshCw size={14}/>重新读取</button>}</div> : <WorkspaceAssets key={scopeKey} project={loaded.project} candidates={loaded.candidates} selectedId="" onFocus={cardId => { setCanvasOpenIntent({ kind: "focus", projectId: loaded.project.id, cardId }); void openProject(); }} onOpenScript={() => { setCanvasOpenIntent({ kind: "script", projectId: loaded.project.id }); void openProject(); }} onOpenPoster={cardId => { setCanvasOpenIntent({ kind: "poster", projectId: loaded.project.id, cardId }); void openProject(); }} onRefresh={() => refresh(true)} onToggleProjectReference={toggleReference} projectReferenceAssetIds={snapshotReferences(loaded.snapshot).map(row => row.assetId)} projectReferenceSourceCounts={bindingCounts} projectReferenceSourceProjects={Object.fromEntries(loaded.snapshot.assets.flatMap(asset => { const owner = libraryAssetSourceProject(loaded.snapshot, asset.id); return owner ? [[asset.id, owner]] : []; }))} referenceBusy={pending}/>
+    {!projects.length ? <div className="empty-state" role={listPhase === "error" || listPhase === "forbidden" ? "alert" : "status"}><FolderOpen size={30}/><h2>{projectEmpty?.title ?? "正在读取项目"}</h2>{listPhase === "error" ? <><p>素材仍在各自项目中，只是项目列表暂时读不出来。这不是空列表。</p><div className="empty-state-actions"><button type="button" className="secondary-button" onClick={onRetryList}><RefreshCw size={14}/>{projectEmpty?.action ?? "再试一次"}</button></div></> : listPhase === "forbidden" ? <p>这不是空列表，也不是读取失败。请核对工作室成员权限；有权限的项目素材仍保留在原处。</p> : listPhase === "ready" ? <><p>素材保存在所属项目中，上传后可在该项目画布继续使用。</p><div className="empty-state-actions"><button type="button" className="primary-button" onClick={onCreateProject}>创建项目</button></div></> : null}</div> : !selected ? <div className="empty-state"><h2>请选择当前工作室中的项目</h2><p>不会读取其他工作室或未获授权项目的素材。</p></div> : !loaded ? <div className="empty-state"><h2>{loading ? "正在读取项目原件" : "素材暂时无法读取"}</h2>{!loading && <div className="empty-state-actions"><button type="button" className="secondary-button" onClick={() => { void refresh().catch(() => undefined); }}><RefreshCw size={14}/>重新读取</button></div>}</div> : <WorkspaceAssets key={scopeKey} project={loaded.project} candidates={loaded.candidates} selectedId="" onFocus={() => { void openProject(); }} onOpenScript={() => { void openProject(); }} onOpenPoster={() => { void openProject(); }} onRefresh={() => refresh(true)} onToggleProjectReference={toggleReference} projectReferenceAssetIds={snapshotReferences(loaded.snapshot).map(row => row.assetId)} projectReferenceSourceCounts={bindingCounts} projectReferenceSourceProjects={Object.fromEntries(loaded.snapshot.assets.flatMap(asset => { const owner = libraryAssetSourceProject(loaded.snapshot, asset.id); return owner ? [[asset.id, owner]] : []; }))} referenceBusy={pending}/>
     }
   </section>;
 }
