@@ -207,7 +207,9 @@
 }
 
 .concept-home.studio-home-polish .home-visual-boundary,
-.home-visual-boundary {
+.concept-home.studio-home-polish .home-platform-boundary,
+.home-visual-boundary,
+.home-platform-boundary {
   margin: 8px 0 0;
   color: #8f9793;
   font-size: 12px;

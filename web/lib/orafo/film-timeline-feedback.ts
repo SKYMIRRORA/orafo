@@ -43,3 +43,13 @@ export function timelineRedoUnavailableNotice(): string {
 export function timelineJlCutUnavailableNotice(): string {
   return "J/L 切尚未开放。画面与声音切点目前一起移动，不能单独错开。";
 }
+
+/** M-时间线 residual：帧准/重采样尚未开放（毫秒原速 ≠ 帧准）。 */
+export function timelineFrameAccurateUnavailableNotice(): string {
+  return "帧准确裁剪与重采样尚未开放。当前精剪按毫秒原速移动切点，不会按素材帧率对齐或重采样。";
+}
+
+/** M-时间线 residual：跨轨字幕随动尚未开放。 */
+export function timelineCrossTrackSubtitlesUnavailableNotice(): string {
+  return "跨轨字幕随动尚未开放。本轨波纹、插入或覆盖不会自动带动字幕或其他轨道。";
+}

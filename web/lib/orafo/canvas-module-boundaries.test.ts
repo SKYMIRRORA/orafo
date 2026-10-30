@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   canvasAgentVisualReplyBoundaryNote,
   canvasControlsMediaMatrixBoundaryNote,
+  generalCreationPlatformBoundaryNote,
+  gridSplitNotLandedNotice,
   homeVisualReviewBoundaryNote,
+  remakeEvidenceNotLandedNotice,
   storyboardProfessionalBoundaryNote,
 } from "./canvas-module-boundaries";
 
@@ -34,5 +37,20 @@ describe("canvas module boundary disclosures", () => {
     expect(note).toMatch(/工具准备/);
     expect(note).toMatch(/末轮真实视觉回复尚未完成/);
     expect(note).toMatch(/不能把整条智能体链报成已全过/);
+  });
+
+  it("keeps general creation platform as rules-only", () => {
+    const note = generalCreationPlatformBoundaryNote();
+    expect(note).toMatch(/只定规则/);
+    expect(note).toMatch(/不会启动平台规格/);
+    expect(note).not.toMatch(/平台已落地|五场景已交付/);
+  });
+
+  it("discloses grid split and remake evidence as not landed", () => {
+    expect(gridSplitNotLandedNotice()).toMatch(/宫格切分尚未落地/);
+    expect(gridSplitNotLandedNotice()).toMatch(/创作提示词/);
+    expect(gridSplitNotLandedNotice()).not.toMatch(/已切开|宫格已落地/);
+    expect(remakeEvidenceNotLandedNotice()).toMatch(/拉片证据尚未落地/);
+    expect(remakeEvidenceNotLandedNotice()).not.toMatch(/证据链已建立|拉片已落地/);
   });
 });

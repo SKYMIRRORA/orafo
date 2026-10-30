@@ -106,7 +106,7 @@ import { canvasObjectTextApplyMessage, canvasObjectTextApplyRefusal } from '@/li
 import type { ProjectProduction } from '@/lib/orafo/production';
 import { getSnapshot, stillFrameOffered } from '@/lib/orafo/projects';
 import { stillFrameBlockedReason, stillFramePlacedNotice } from '@/lib/orafo/still-frame-feedback';
-import { canvasControlsMediaMatrixBoundaryNote, storyboardProfessionalBoundaryNote } from '@/lib/orafo/canvas-module-boundaries';
+import { canvasControlsMediaMatrixBoundaryNote, remakeEvidenceNotLandedNotice, storyboardProfessionalBoundaryNote } from '@/lib/orafo/canvas-module-boundaries';
 import type { PlannedCommand } from '@/lib/orafo/diff';
 import type { Snapshot } from '@/lib/orafo/types';
 import type { FilmTimelineView } from '@/lib/orafo/timeline';
@@ -3144,7 +3144,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   if (action === 'script-adapt') { startScript('adaptation'); return; }
   if (action === 'edit') { setSmartEditOpen(true); return; }
   if (action === 'director') { openDirector(); return; }
-  if (action === 'frames') { void openTimeline(); return; }
+  if (action === 'frames') { toast.info(remakeEvidenceNotLandedNotice()); void openTimeline(); return; }
   if (action === 'audio') {
    const point = at ?? placeMenuRef.current?.world;
    const cardW = shotNodeSize(projectRef.current.ratio).width;
