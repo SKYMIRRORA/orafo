@@ -157,3 +157,38 @@ Tip after land: 1787d9058c889034a37c0a2b11b61d2f6fd39406 (this handoff amend may
 - `backend/internal/httpapi/server.go` (wire register)
 - `backend/internal/httpapi/openapi.go` (wire OpenAPI)
 - `docs/handoffs/R-1030-rag-track-a.md`
+
+---
+
+## Batch2 (2026-10-30 Asia/Singapore) — approved follow-up
+
+**Admin decisions applied**
+
+1. UI must label `local_keyword_standin` / keyword stand-in — never "vector RAG".
+2. `knowledge_permission_unavailable` → **HTTP 403** (code unchanged); empty/no-hit/bad args stay **400**.
+3. Durable **PG keyword/tsvector** thin slice landed; embedding/cloud vector still **blocked**.
+4. Non-`model_input` purposes still require per-axis grants — missing rights deny (Batch2 still only accepts `model_input`).
+
+### Contract delta for rag-2
+
+| Item | Change |
+| --- | --- |
+| Request/response field names | **Unchanged** (`status`, `engine`, `hits`, `matchedDocuments`, `deniedOrUnknownMatched`, …) |
+| `engine` value | Still `local_keyword_standin` |
+| `knowledge_permission_unavailable` | HTTP **403** (was default 400) |
+| Storage | Chunks now durable in `knowledge_retrieve_chunks` (keyword `search_text` + `tsvector('simple')`) |
+
+### Landed
+
+- `fail()` maps `knowledge_permission_unavailable` → 403; unit test `TestKnowledgePermissionUnavailableHTTPStatus`
+- Migration `154_knowledge_retrieve_chunks.sql`
+- `data.BuildKnowledgeRetrieveChunks` / `SyncKnowledgeRetrieveIndexTx` / `SearchKnowledgeRetrieveChunksTx` / `SyncAndSearchKnowledgeRetrieve`
+- `Service.Retrieve` syncs PG index then keyword-searches; grant/withdraw hooks upsert/delete chunks
+- OpenAPI documents 403 for permission unavailable
+
+### Residual
+
+- No `ORAFO_TEST_DATABASE_URL` in this agent run → PG integration tests for index sync **not executed** here; pure unit tests cover builders + HTTP status + in-memory retrieve
+- Cloud embeddings / vector similarity still blocked (no key)
+- Multi-axis analyze/index/adapt/export/share grants not implemented
+- Chinese FTS: `simple` tsvector is durable scaffolding; primary matcher remains `strpos` on `search_text` (same honesty as Batch1 keyword)

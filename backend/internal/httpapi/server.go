@@ -539,7 +539,7 @@ func fail(w http.ResponseWriter, r *http.Request, e error) {
 	case "unauthenticated", "auth_scope_changed":
 		status = 401
 		w.Header().Set("Cache-Control", "private, no-store")
-	case "forbidden", "csrf_failed", "actor_mismatch", "scope_mismatch":
+	case "forbidden", "csrf_failed", "actor_mismatch", "scope_mismatch", "knowledge_permission_unavailable":
 		status = 403
 	case "not_found", "asset_missing":
 		status = 404

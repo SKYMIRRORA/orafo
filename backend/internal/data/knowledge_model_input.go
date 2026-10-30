@@ -137,6 +137,18 @@ func (s *Store) KnowledgeModelInputCommand(ctx context.Context, p Principal, id 
 	if e = dramacontext.InvalidateKnowledgeTx(ctx, tx, p.WorkspaceID, id, in.Action == "withdraw"); e != nil {
 		return out, e
 	}
+	// Durable keyword/tsvector retrieve index: grant upserts allowed chunks; withdraw deletes.
+	if in.Action == "grant" {
+		chunks, _, e := BuildKnowledgeRetrieveChunks(m, now)
+		if e != nil {
+			return out, e
+		}
+		if e = ReplaceKnowledgeRetrieveChunksTx(ctx, tx, p.WorkspaceID, chunks); e != nil {
+			return out, e
+		}
+	} else if e = DeleteKnowledgeRetrieveChunksTx(ctx, tx, p.WorkspaceID, id); e != nil {
+		return out, e
+	}
 	out = KnowledgeModelInputReceipt{in.CommandID, id, in.Action, m.Revision, permission.Revision, status, permission.SourceDigest, now}
 	raw, _ = json.Marshal(out)
 	if _, e = tx.Exec(ctx, `INSERT INTO knowledge_model_input_commands(command_id,workspace_id,actor_id,knowledge_id,action,request_hash,result_meta) VALUES($1,$2,$3,$4,$5,$6,$7)`, in.CommandID, p.WorkspaceID, p.UserID, id, in.Action, hash, raw); e != nil {
