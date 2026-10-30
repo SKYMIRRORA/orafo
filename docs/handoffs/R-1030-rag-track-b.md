@@ -684,4 +684,4 @@ go test ./internal/httpapi/ -count=1 -run "KnowledgeRetrieveHTTPBoundary|Knowled
 - Align Track A Batch7：`e141fa47ff7bc3e6822e1d1cfb6a38db3971670f`
 - Align Track A Batch8：`08c924329c63e82f49de6c868f03b79ed1b80b49`
 - Align Track A Batch9 parked：`c345ebd5f97ff4d25ab1fa6a1836d66ac718e160`
-- Batch8 docs tip：（填本提交 SHA）
+- Batch8 docs tip:016ff635fd8bf99a065be8f03b81c304dea84c7c
