@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-30T06:58:30.950Z",
+  "updatedAt": "2026-10-30T06:59:50.594Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -3094,9 +3094,10 @@
       "visibility": {
         "required": true
       },
-      "updatedAt": "2026-10-30T06:54:47.760Z",
+      "updatedAt": "2026-10-30T06:59:50.594Z",
       "reviewBy": "2026-10-31T06:54:47.762Z",
-      "nextAction": "完成当前组合的类型/生产构建、Go15组/桥13、CLI407+4原skip及分源浏览器回归；精确C提交后由后继D固定同C任务记录，正常推GitHub master+任务ref并回读，再由E记实际结果。新代码无共享部署/真实GPU/收费，另一实体源ACK和用户评阅仍待，不把自有验收页当主站。"
+      "nextAction": "当前真实源码C=cfbfac62f620427d0f09e7d48f7a09ae010c9ccf已提交，含模型读取/移动端、setter原Run受理、默认关闭原生SoVITS桥、861合同与同轮文档修复。后继D本身包含同C+需求+handoff任务记录，随后正常atomic推GitHub master+任务ref并精确回读，再以E登记实际D；当前未push不预写成功。隔离分源全验证通过，云CI仍按准确SHA读取启动注释，另一实体源ACK、主站新版/视觉/商业仍未过，不更改运行服务或收费。",
+      "sourceCommit": "cfbfac62f620427d0f09e7d48f7a09ae010c9ccf"
     },
     {
       "id": "github-actions-billing-startup",
