@@ -145,9 +145,18 @@
 
 验证：全 Web 回归 5406 通过/1 原 skip（0 失败）；typecheck 仅并行会话 model-catalog.ts 一处 WIP 错误。
 
+### 第十九批（R-1029-05 G-02/H-03/H-04；本批只交非画布，B-03/D1–D6 交给 o6）
+
+47. **G-02**：小拍非图文场景也固定用 `localPanel`（快捷指令/草稿/语音/停止），不再在非海报场景切到 `personal-agent-compact` 空壳；个人智能体仍由标题栏入口打开。
+48. **H-03**：核对已在 `team-scope-picker` 落地——真实 `GET /projects` + `GET /projects/{id}/branches`，本批未再改（库里有）。
+49. **H-04**：开发者智能体运行 `control(admission, pause|cancel)` → `POST /runtime/runs/{id}/inputs`（`messageId/kind/expectedPlanRevision`）；读回执缺 `planRevision` 抛 invalid；终态返回 false；UI 提供「暂停后续／停止后续」+`.dar-run-controls`。测试含 pause/cancel 带 revision、终态拒绝、缺 revision 拒绝（developer-agent-runner 31/31）。
+
+验证：`vitest lib/orafo/developer-agent-runner.test.ts` 31/31。画布相关 B-03/D1–D6 本批未动（Kane 交 o6）。
+
 ### 下一项（按队列）
 
-- B-03（素材库三按钮真实定位）、G-02/G-03、H-03/H-04 逐条；D5-01 服务端部分；C-02 服务端持久化（待 CLI 迁移窗口）。
+- B-03（素材库三按钮真实定位）与 D1–D6 画布连通：由 o6 承接，本会话停手。
+- G-03；D5-01 服务端部分；C-02 服务端持久化（待 CLI 迁移窗口）。
 - 旧 64 项审计剩余与 32 组总交接继续。
 
 ## 交付记录

@@ -229,4 +229,31 @@ describe('developer professional execution original identity', () => {
     expect(memory.get(key)).not.toContain('原文资料');
     expect(request).toHaveBeenCalledTimes(2);
   });
+  it('sends pause/cancel inputs with the read plan revision and refuses finished runs (H-04)', async () => {
+    const ad = { commandId: id(60), planId: id(60), taskId: id(11), generation: 1, runId: id(12), inputDigest: '5'.repeat(64) };
+    const run = (state: string, planRevision = 3) => ({ id: ad.runId, state, scope: { projectId: scope.projectId, branchId: scope.branchId }, planRevision });
+    const request = vi.fn(async (method: string, path: string, body?: unknown) => {
+      if (method === 'GET' && path === `/runtime/runs/${ad.runId}`) return run('running');
+      if (method === 'POST' && path === `/runtime/runs/${ad.runId}/inputs`) return { inputs: [body] };
+      return {};
+    });
+    const client = new DeveloperAgentRunClient(scope, { current: () => current, authorize: async () => true, http: { request: request as never }, storage });
+    await expect(client.control(ad, 'pause')).resolves.toBe(true);
+    await expect(client.control(ad, 'cancel')).resolves.toBe(true);
+    const posts = request.mock.calls.filter(([method, path]) => method === 'POST' && path.endsWith('/inputs'));
+    expect(posts).toHaveLength(2);
+    expect(posts[0][2]).toMatchObject({ kind: 'pause', expectedPlanRevision: 3 });
+    expect(posts[1][2]).toMatchObject({ kind: 'cancel', expectedPlanRevision: 3 });
+    const finished = vi.fn(async (method: string, path: string) => method === 'GET' && path === `/runtime/runs/${ad.runId}` ? run('succeeded') : {});
+    const done = new DeveloperAgentRunClient(scope, { current: () => current, authorize: async () => true, http: { request: finished as never }, storage });
+    await expect(done.control(ad, 'cancel')).resolves.toBe(false);
+    expect(finished.mock.calls.every(row => row[0] === 'GET')).toBe(true);
+  });
+  it('refuses control when planRevision is missing (H-04)', async () => {
+    const ad = { commandId: id(60), planId: id(60), taskId: id(11), generation: 1, runId: id(12), inputDigest: '5'.repeat(64) };
+    const request = vi.fn(async () => ({ id: ad.runId, state: 'running', scope: { projectId: scope.projectId, branchId: scope.branchId } }));
+    const client = new DeveloperAgentRunClient(scope, { current: () => current, authorize: async () => true, http: { request: request as never }, storage });
+    await expect(client.control(ad, 'pause')).rejects.toThrow('回执');
+    expect(request.mock.calls.every(row => row[0] === 'GET')).toBe(true);
+  });
 });
