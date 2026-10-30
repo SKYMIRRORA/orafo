@@ -1,4 +1,5 @@
-import type { ProfessionalArtifactRead } from '@/lib/orafo/drama-professional';
+import type { ProfessionalArtifactRead } from '@/lib/orafo/drama-professional'
+import { dramaSurfaceScopeNote } from '@/lib/orafo/drama-surface-honesty';
 import {
   professionalWritingAdoptEvidenceWarning,
   professionalWritingEvidenceLists,
@@ -21,7 +22,7 @@ export function DramaProfessionalWritingPreview({ read }: { read: ProfessionalAr
   const evidenceLists = professionalWritingEvidenceLists(read);
   return <section className="drama-candidate drama-professional" aria-label="专业文字方案与报告">
     <header><h3>{report.taskType === 'professional.episode_writer' ? '专业写作方案' : '专业方案独审'} · 第 {read.artifact.generation} 代</h3><span>方案记录</span></header>
-    <p className="drama-note">专业方案提供创作建议。要改动原稿，须另行准备正文修订、独立复验，再由作者明确采用。</p>
+    <p className="drama-note" role="note">{dramaSurfaceScopeNote()}</p><p className="drama-note">专业方案提供创作建议。要改动原稿，须另行准备正文修订、独立复验，再由作者明确采用。</p>
     <section aria-label="professional-read-evidence" data-testid="professional-read-evidence"><h4>来源读取软校验</h4><p className="drama-note" role="status">{professionalWritingResultEvidenceNote(read, citesSources)}</p>{(evidenceLists.sourceRefIds.length > 0 || evidenceLists.readReceiptIds.length > 0) && <details className="drama-fulltext"><summary>来源与实际读取回执</summary><ul>{evidenceLists.sourceRefIds.map(id => <li key={`src-${id}`}>来源 {id}</li>)}</ul><ul>{evidenceLists.readReceiptIds.map(id => <li key={`read-${id}`}>读取回执 {id}</li>)}</ul><p className="drama-note">面板软校验不代替服务端 drama.professional.input.read 门禁；不扩媒体或 DAG。</p></details>}</section>
     <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{payload.summary}</p>
     {payload.kind === 'professional_episode_writing_plan' ? <>

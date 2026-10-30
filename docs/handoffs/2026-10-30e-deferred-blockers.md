@@ -20,3 +20,5 @@ Shipped this batch (honesty / a11y / smokes):
 - Personal-agent + director tab `aria-controls` / `tabpanel` / roving `tabIndex`
 - `web/lib/orafo/surface-a11y-smoke.test.ts`
 - page-design-audit E16 note update (director/PAW association readable; full arrow-key matrix still 待验)
+
+Follow-up: `docs/handoffs/2026-10-30f-deferred-blockers.md`（UI gate wiring + drama multi-panel honesty + X6/X8/X11 close-as-far-as-code）。

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { readDramaCompletion, type DramaCompletion } from '@/lib/orafo/drama-completion';
 import { dramaTaskLabel, type DramaScope } from '@/lib/orafo/drama-production';
+import { dramaSurfaceScopeNote } from '@/lib/orafo/drama-surface-honesty';
 import './drama-completion.css';
 
 const states: Record<string,string> = { succeeded: '运行成功', running: '执行中', queued: '排队中', failed: '运行失败', cancelled: '已取消', waiting_external: '结果待核对', interrupted: '结果待核对', waiting_input: '等待补充', waiting_approval: '等待确认', blocked: '等待处理' };
@@ -39,5 +40,5 @@ export function DramaCompletionPanel({ scope, planId, planRevision }: { scope: D
     catch (cause) { if (request === epoch.current) setError(cause instanceof Error ? cause.message : '完成证据暂时无法读取，请保留原任务后重试。'); }
     finally { if (request === epoch.current) setBusy(false); }
   };
-  return <details className="drama-completion"><summary>完成证据与剩余关口</summary><p className="drama-note">从服务端读取原记录，不创建任务或调用模型。</p><button type="button" disabled={busy} onClick={() => void read()}>{busy ? '正在读取原证据' : '读取完成证据'}</button>{error && <p className="drama-error" role="alert">{error}</p>}{report && <DramaCompletionEvidence report={report} />}</details>;
+  return <details className="drama-completion"><summary>完成证据与剩余关口</summary><p className="drama-note" role="note">{dramaSurfaceScopeNote()}</p><p className="drama-note">从服务端读取原记录，不创建任务或调用模型。</p><button type="button" disabled={busy} onClick={() => void read()}>{busy ? '正在读取原证据' : '读取完成证据'}</button>{error && <p className="drama-error" role="alert">{error}</p>}{report && <DramaCompletionEvidence report={report} />}</details>;
 }

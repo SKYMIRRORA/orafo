@@ -15,6 +15,7 @@ import {
 import { getSessionScope } from '@/lib/orafo/session-scope';
 import { navigateHash } from '@/lib/orafo/community-routing';
 import { modelDeskHonestyLead } from '@/lib/orafo/billing-ledger-honesty';
+import { externalCapabilityUnavailableNote } from '@/lib/orafo/external-capability-gates';
 import { ResourceTags } from './resource-tags';
 import './model-management.css';
 import DecisionWorkbench from './decision-workbench';
@@ -390,6 +391,9 @@ export default function ModelManagement() {
             <>
               <p className="model-management-lead">
                 {modelDeskHonestyLead()}
+              </p>
+              <p className="model-management-lead" role="note">
+                {externalCapabilityUnavailableNote('minimax-paid')}
               </p>
               <p className="model-management-count">
                 {view

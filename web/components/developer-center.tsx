@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import ModelManagement from './model-management';
 import { useSession } from './auth-gate';
+import { externalCapabilityUnavailableNote } from '@/lib/orafo/external-capability-gates';
 import Council from './council';
 import PlatformConsole from './platform-console';
 import TransferCenter from './transfer-center';
@@ -102,7 +103,7 @@ export const DEVELOPER_TOOL_PURPOSE: Record<DeveloperTool, string> = {
 export function DeveloperOverview({ onSelect }: { onSelect: (tool: DeveloperTool) => void }) {
   return <section className="developer-home" aria-label="开发者中心">
     <div className="developer-overview">
-      <header className="developer-overview-head"><h1>开发者中心</h1><p>选择一项工具继续。指向已不存在入口的旧书签会回到这里，六项工具都可直接进入。</p></header>
+      <header className="developer-overview-head"><h1>开发者中心</h1><p>选择一项工具继续。指向已不存在入口的旧书签会回到这里，六项工具都可直接进入。</p><p className="developer-overview-note" role="note">{externalCapabilityUnavailableNote("shared-deploy")}</p></header>
       <div className="developer-overview-grid">
         {DEVELOPER_TOOLS.map(item => <button key={item.id} type="button" className="developer-overview-card" onClick={() => onSelect(item.id)}><strong>{item.name}</strong><span>{DEVELOPER_TOOL_PURPOSE[item.id]}</span></button>)}
       </div>

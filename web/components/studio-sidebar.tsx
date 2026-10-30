@@ -150,13 +150,13 @@ function StudioSidebarBody(props: {
      ))}
      <RailButton label="素材库" active={props.assetView} onClick={props.onAssets} tip={tip} tipDetail="工作室级素材与资产，与画布内「项目素材」不同"><Images size={glyph}/>{wide && <span>素材库</span>}</RailButton>
      {wide && <span className="side-section-label">创作</span>}
-     <RailButton label="画布工作台" onClick={props.onCanvas} tip={tip} tipDetail="打开空白画布开始创作"><LayoutTemplate size={glyph}/>{wide && <span>画布工作台</span>}</RailButton>
+     <RailButton label="画布工作台" onClick={props.onCanvas} tip={tip} tipDetail="打开空白画布开始创作；与侧栏素材库、项目内素材分列"><LayoutTemplate size={glyph}/>{wide && <span>画布工作台</span>}</RailButton>
      <RailButton label="3D导演台" active={props.view === 'director'} onClick={() => props.onNavigate('director')} tip={tip} tipDetail="素模站位与机位预览；上传模型与全景背景尚未接入"><Box size={glyph}/>{wide && <span>3D导演台</span>}</RailButton>
-     <RailButton label="创作资源" active={props.view === 'tools' || props.view === 'skills' || props.view === 'skill'} onClick={() => props.onNavigate('skills')} tip={tip} tipDetail="技能与专用工具合集入口；与灵感广场、知识库分列"><Sparkles size={glyph}/>{wide && <span>创作资源</span>}</RailButton>
+     <RailButton label="创作资源" active={props.view === 'tools' || props.view === 'skills' || props.view === 'skill'} onClick={() => props.onNavigate('skills')} tip={tip} tipDetail="技能/专用工具/插件连接合集；创作团队在开发者中心，不在此执行"><Sparkles size={glyph}/>{wide && <span>创作资源</span>}</RailButton>
      {wide && <span className="side-section-label">探索</span>}
-     <RailButton label="创作知识库" active={props.view === 'knowledge'} onClick={() => props.onNavigate('knowledge')} tip={tip} tipDetail="方法、规范与参考文档"><BookOpen size={glyph}/>{wide && <span>创作知识库</span>}</RailButton>
+     <RailButton label="创作知识库" active={props.view === 'knowledge'} onClick={() => props.onNavigate('knowledge')} tip={tip} tipDetail="方法、规范与参考文档；与灵感广场、创作者社区、创作资源分列"><BookOpen size={glyph}/>{wide && <span>创作知识库</span>}</RailButton>
      <RailButton label="灵感广场" active={props.view === 'explore' && !props.assetView} onClick={() => props.onNavigate('explore')} tip={tip} tipDetail="浏览案例与灵感，不等于知识库"><Compass size={glyph}/>{wide && <span>灵感广场</span>}</RailButton>
-     <RailButton label="创作者社区" active={false} onClick={() => { history.pushState(null, '', '#community'); window.dispatchEvent(new HashChangeEvent('hashchange')); }} tip={tip} tipDetail="看公开作品与做法，也可以发布自己的"><Users size={glyph}/>{wide && <span>创作者社区</span>}</RailButton>
+     <RailButton label="创作者社区" active={false} onClick={() => { history.pushState(null, '', '#community'); window.dispatchEvent(new HashChangeEvent('hashchange')); }} tip={tip} tipDetail="看公开作品与做法，也可发布；不等于灵感广场或创作知识库"><Users size={glyph}/>{wide && <span>创作者社区</span>}</RailButton>
     </nav>
    </SidebarContent>
    <SidebarFooter className="side-footer">

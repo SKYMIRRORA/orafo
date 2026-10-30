@@ -16,3 +16,9 @@ Related:
 - Drama unfinished task types: `docs/ops/drama-first-batch-remaining-stubs.md` (not MiniMax).
 
 Standing rule: never flip `available: true` without real keys/GPU/shared infra evidence opened this turn.
+
+UI entry points citing these gates (2026-10-30f):
+- MuseTalk: `ugc-lipsync-form.tsx` (engine unavailable footnote) + `creative-tools.tsx` (directory note + selected heading)
+- MiniMax paid: `model-management.tsx` desk lead note
+- Shared deploy: `developer-center.tsx` overview + `platform-console.tsx` Ops backup article
+

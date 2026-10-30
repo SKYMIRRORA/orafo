@@ -24,7 +24,7 @@ import {
 } from "@/lib/orafo/platform-console";
 import { webRelease } from "@/lib/orafo/release";
 import "./platform-console.css";
-
+import { externalCapabilityUnavailableNote } from '@/lib/orafo/external-capability-gates';
 const DEPTH_KEY = "orafo.console.depth";
 const OUTCOMES: { id: ConsoleOutcome | "all"; label: string }[] = [
   { id: "all", label: "全部" },
@@ -162,6 +162,7 @@ function Ops({ data, admission, release, metrics, onUnknown }: { data: ConsoleSn
       <p>坏了能不能找回来</p>
       <h2>备份还没有接到这一页</h2>
       <p>备份时点尚无已核完成回执。工作进程持久心跳见下方，未采样或过期均明确显示未知。不能从这里发起恢复。</p>
+      <p className="platform-quiet" role="note">{externalCapabilityUnavailableNote("shared-deploy")}</p>
     </article>
     <ConsoleObservations packet={data?.observations ?? null}/>
   </div>;

@@ -18,7 +18,7 @@ describe("ED5/X6/X8 surface a11y smokes (source-level)", () => {
     expect(src).toContain("素模站位与机位预览");
     expect(src).toContain("工作室通知与平台消息");
     expect(src).toContain("使用说明与支持入口");
-    expect(src).toContain("技能与专用工具合集入口");
+    expect(src).toContain("技能/专用工具/插件连接合集");
     expect(src).toContain("工作室与账户设置");
   });
 
@@ -62,4 +62,53 @@ describe("ED5/X6/X8 surface a11y smokes (source-level)", () => {
     }
     expect(honesty).not.toContain("producer.plan");
   });
+
+  it("sidebar tipDetails distinguish community/canvas/knowledge/skills (X6 deepen)", () => {
+    const src = read("components/studio-sidebar.tsx");
+    expect(src).toContain("与侧栏素材库、项目内素材分列");
+    expect(src).toContain("与灵感广场、创作者社区、创作资源分列");
+    expect(src).toContain("不等于灵感广场或创作知识库");
+    expect(src).toContain("创作团队在开发者中心，不在此执行");
+  });
+
+  it("help-center tabs associate controls with tabpanels (X8)", () => {
+    const src = read("components/help-center.tsx");
+    expect(src).toContain('id="help-tab-docs"');
+    expect(src).toContain('aria-controls="help-panel-docs"');
+    expect(src).toContain('id="help-tab-recovery"');
+    expect(src).toContain('aria-controls="help-panel-feedback"');
+    expect(src).toContain('role="tabpanel"');
+    expect(src).toContain("tabIndex={!support && selected !== 'recovery' ? 0 : -1}");
+  });
+
+  it("creative tools / model desk / developer / platform cite external capability gates", () => {
+    const creative = read("components/creative-tools.tsx");
+    expect(creative).toContain("externalCapabilityUnavailableNote");
+    expect(creative).toContain("'musetalk-gpu'");
+    expect(creative).toContain("正在核对口型引擎");
+    const models = read("components/model-management.tsx");
+    expect(models).toContain("externalCapabilityUnavailableNote");
+    expect(models).toContain("'minimax-paid'");
+    const developer = read("components/developer-center.tsx");
+    expect(developer).toContain("externalCapabilityUnavailableNote");
+    expect(developer).toContain('"shared-deploy"');
+    const consoleSrc = read("components/platform-console.tsx");
+    expect(consoleSrc).toContain("externalCapabilityUnavailableNote");
+    expect(consoleSrc).toContain('"shared-deploy"');
+  });
+
+  it("drama surfaces carry unfinished-control honesty beyond plan composer", () => {
+    for (const rel of [
+      "components/canvas/drama-completion.tsx",
+      "components/canvas/drama-professional-writing.tsx",
+      "components/canvas/drama-project-knowledge.tsx",
+      "components/canvas/drama-project-memory.tsx",
+      "components/canvas/drama-rework-panel.tsx",
+    ]) {
+      const src = read(rel);
+      expect(src).toContain("dramaSurfaceScopeNote");
+      expect(src).toContain('role="note"');
+    }
+  });
+
 });

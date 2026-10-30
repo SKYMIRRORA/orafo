@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, LoaderCircle, RefreshCw } from "lucide-react";
 import type { Project } from "@/lib/studio";
 import { FunctionHelp, useHelpPreservedOperation } from "@/components/function-help";
+import { dramaSurfaceScopeNote } from "@/lib/orafo/drama-surface-honesty";
 import { snapshotToProject } from "@/lib/orafo/mapping";
 import type { Session, Snapshot } from "@/lib/orafo/types";
 import { DramaProductionClient, DramaProductionError, DramaPayloadDeletedError, type DramaPurgedCandidate, dramaAccessDenied, dramaAdoptionProblem, dramaAdoptionReadbackMatches, dramaArtifactCurrent, dramaArtifactType, dramaPurgedCandidateRoute, dramaScope, dramaShotAdoptionProblem, dramaTaskBudget, dramaTaskLabel, type DramaArtifact, type DramaCandidateRead, type DramaFinding, type DramaOperation, type DramaPlan, type DramaPrepared, type DramaReview, type DramaShotCandidate, type DramaWorkflowTaskType } from "@/lib/orafo/drama-production";
@@ -604,6 +605,7 @@ export function DramaReworkPanel(props: DramaReworkPanelProps) {
   try { if (plan) handoff = client.pendingHandoff(plan); } catch { /* The action path reports journal failures and refuses writes. */ }
   return <div ref={root} className="drama-rework-workspace" aria-label="文字返工与审校">
     <header className="drama-workspace-header" style={{ flexWrap: "wrap" }}><div><h2>文字返工与审校</h2><p>{props.project.script.title} · 原任务与候选保留在当前工程</p></div><FunctionHelp topic="script" compact /><button type="button" onClick={() => navigation && props.onReturnToTeam ? props.onReturnToTeam({ navigation, ...(navigationExecution ? { execution: navigationExecution } : {}) }) : props.onClose()}><ArrowLeft size={15} />{navigation && props.onReturnToTeam ? '返回项目协作' : '返回文稿'}</button></header>
+    <p className="drama-note" role="note">{dramaSurfaceScopeNote()}</p>
     {navigation && <ProjectTeamCreativeContext navigation={navigation} included={navigationIncluded} problem={navigationProblem || navigationGoalProblem} busy={!!busy || !!pending} saved={navigationDraft.snapshot.saved}
       onInclude={() => void perform("核对事项范围", async () => { const snapshot = await verifyNavigation(); if (!snapshot) return; teamCreativeTaskGoal(navigation, snapshot, instruction); setBasis(snapshot); navigationDraft.client.setValue({ navigation, included: true }); setPrepared(null); setConfirmed(false); setHumanConfirmed(false); setNotice("事项范围已加入下一次准备，原要求草稿保留；没有执行模型或复制确认。"); })}
       onClear={() => { navigationDraft.client.setValue(null); setNavigationPreparedCommand(null); setNavigationExecution(null); setNavigationProblem(''); setPrepared(null); setConfirmed(false); setHumanConfirmed(false); }}

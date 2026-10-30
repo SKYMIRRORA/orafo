@@ -123,7 +123,7 @@ R-1027-10已把首页/项目/灵感重复帮助收为侧栏当前说明；R-1028
 | W03 / P2 / 冻结缺口，现已修复 | 超2,000份直接禁用全选，没有原因与替代路径 | `web/components/asset-management.tsx:92` | 禁用原因可读，提供分批，不能扩大选择范围 |
 | W04 / P2 / 优化 | 使用记录只回项目，未定位对应候选、片段或卡片 | `web/components/asset-library.tsx:122` | 原引用可定位到对象，撤回/不可见有安全回退 |
 | W05 / P1 / 恢复优化 | 待核对导入仅文字与原操作ID，用户需自行到工程菜单重新找入口 | `web/components/storage-space.tsx:201` | 直达原操作核对，保持原ID/只GET，不自动续传或重派 |
-| W06 / P1 / 待验（状态未改） | 已列归档文件并能回项目，跨归档跳转和回存储后的位置保持仍需实测；2026-10-30d 未改存储跳转 | `web/components/storage-space.tsx:205-207` | 归档文件→工程→返回，筛选/分页/滚动/权限一致；不能据源码称跳转坏了 |
+| W06 / P1 / 待验（源码不可关 · 2026-10-30f） | 已列归档文件并能回项目；跨归档跳转与回存储位置保持**须实页核对**，源码审查不能单独关闭 | `web/components/storage-space.tsx:205-207` | 归档文件→工程→返回，筛选/分页/滚动/权限一致；不能据源码称跳转坏了 |
 | W07 / P2 / 优化 | 刷新传输记录会重置项目筛选为全部 | `web/components/transfer-center.tsx:44-47` | 刷新保留有效范围，仅身份变化或不可见时回退 |
 | W08 / P2 / 范围优化 | 上传记录只活动工程当前方案、每工程200条，没有更早/归档/旧方案继续读取 | `web/components/transfer-center.tsx:62` | 口径持续清楚，提供日期/范围或原历史入口 |
 | W09 / P2 / 优化 | 下载仅浏览器交接与回工程，缺原交付/重下直达；项目筛选依赖上传项目列表 | `web/components/transfer-center.tsx:25-26,60,62` | 可核原文件版本与重下，归档项目可筛；不声称浏览器已落盘 |
@@ -149,14 +149,14 @@ R-1027-10已把首页/项目/灵感重复帮助收为侧栏当前说明；R-1028
 | E06 / P2 / 优化 | 视频/动漫化选素材主要是工程与原件下拉，缺原片预览、时长格式及同名区分 | `web/components/creative-tools.tsx:101-106` | 运行前核选中来源、名称/ID和事实，减少错选 |
 | E07 / P2 / 优化 | 视频增强只有结果播放器和事实，缺原片/候选并排同步对比 | `web/components/creative-video-form.tsx:102-110` | 同一时间对比运动、细节、音轨；仍为未采用候选 |
 | E08 / P2 / 优化 | 口型有双来源检查和结果播放，缺原音频/原片/候选对照审阅 | `web/components/ugc-lipsync-form.tsx:139-147` | 可原音试听和同时间对比，人工核嘴型/延迟/面部稳定 |
-| E09 / P1 / 待验（状态未改） | 12项专用工具已接；三宽与报价矩阵仍需按项补验；2026-10-30d 未宣称已验 | `docs/design/2026-10-20-module-progress.md:66`；`web/components/local-tools.tsx:27,66` | 原10项+人物+口型分别实页1440/390/320；商业品质独立，不把小样当交付 |
+| E09 / P1 / 待验（源码不可关 · 2026-10-30f） | 12项专用工具已接；三宽与报价矩阵**须实页按项补验**，源码不能单独关闭 | `docs/design/2026-10-20-module-progress.md:66`；`web/components/local-tools.tsx:27,66` | 原10项+人物+口型分别实页1440/390/320；商业品质独立，不把小样当交付 |
 | E10 / P2 / 已接，有边界 | 已读原Run存在且类型正确的参数、冻结attempt与原operation账本；未采集配置默认/覆盖层 | `backend/internal/harness/run_diagnostics.go`；`web/components/run-diagnostics.tsx` | 费用原int64十进制文本，held/缺账不猜结算；Go真Cookie/PG10与普通App4分列，缺字段不变0 |
 | E11 / P2 / 已接，有边界 | 已接原attempt/事件/provider编号时间线；尚无HTTP细粒度跨度或分布式trace | `backend/internal/harness/run_diagnostics_http.go`；`web/components/run-diagnostics.tsx` | 独立fresh developer Cookie前后核范围，最多32attempt/200events；原unknown只读、不重派，缺跨度明确未采集 |
 | E12 / P2 / 优化 | 仅最近24工程/200运行，虽有口径提示，但无更早记录与服务端日期检索 | `web/lib/orafo/platform-console.ts:7-8,547-576` | 超范围仍能定位指定旧Run，统计不冒全量 |
 | E13 / P2 / 优化 | 知识库最多500匹配，已有诚实提示，API无cursor，大库导航仍受限 | `web/components/knowledge-library.tsx:197`；`web/lib/orafo/knowledge.ts:26-32` | 分页或服务端时间/来源检索，选择版本/许可保持 |
 | E14 / P2 / 优化 | 智囊团历史集中原生下拉，缺日期/引擎/状态筛选与跨日报待办概览 | `web/components/council.tsx:363` | 可定位某日失败/某行动，沿原报告读取，不复制权威正文 |
 | E15 / P2 / 已知边界 | 人工处理说明只在RAM，刷新关闭丢失；页面已明确说明，但可改善离页提示/草稿 | `web/components/council.tsx:362` | 写说明后离页清楚保存范围；恢复先查原GET，不恢复审批或自动提交 |
-| E16 / P2 / 部分推进 | 参数台分区/日志账本 + 导演台分区 + 个人智能体对话/节点 tab 已补 `aria-controls`/`tabpanel`/`tabIndex`；完整方向键矩阵仍待专项核对 | `platform-console.tsx`（30d）；`director-console.tsx` / `personal-agent-workspace.tsx`（2026-10-30e） | tab↔panel 关联可读；完整方向键/三页矩阵仍非本批 |
+| E16 / P2 / 部分推进（2026-10-30f） | 参数台 + 导演台 + 个人智能体 + **帮助中心四分区** tab 已补 `aria-controls`/`tabpanel`/`tabIndex`；**完整方向键矩阵仍待验（源码不可关）** | `platform-console.tsx`（30d）；`director-console.tsx` / `personal-agent-workspace.tsx`（2026-10-30e） | tab↔panel 关联可读；完整方向键/三页矩阵仍非本批 |
 | E17 / P1 / 待上线评阅 | 新团队/成员详情已有配置、persona历史、多轮及9资源工具，shared fresh兼容发布、视觉和商业品质仍分列 | `docs/handoffs/R-1028-08-team-agent-studio.md:36,38,52,62` | 按唯一共享窗口后核实际版本、两目录同成员历史、刷新范围、未启用及失权保稿；不重复开发 |
 | E18 / P2 / 待实页判定 | agent studio/执行/导演台有较多局部硬编码色板字号，是否可见不统一需同主页对比 | `web/components/agent-studio.css:1`；`web/components/assistant/execution-workbench.css:1`；`web/components/director/director-console.css:5-23` | 以主页为权威核字体/面层/文字/线/按钮各状态；不机械换字体或另造皮肤 |
 | E19 / P2 / 优化 | 六项本机工具已有草稿与输入失效保护；填示例前可保留原输入或提供撤销 | `web/components/local-utility-workbench.tsx:101` | 编辑过的输入可找回，结果仍绑定当前输入；不是已证数据丢失故障 |
@@ -239,6 +239,6 @@ R-1027-10已把首页/项目/灵感重复帮助收为侧栏当前说明；R-1028
 
 ## 状态更新（2026-10-30d）
 
-- X11：W06/E09 仍为待验（本批未做实页矩阵；源码不可单独关闭）；E16 参数台/导演台/个人智能体 tab↔panel 关联已部分推进（2026-10-30e），完整方向键矩阵仍待验。
+- X11：W06/E09 仍为待验且**源码不可单独关闭**（需实页）；E16 参数台/导演台/个人智能体/帮助中心 tab↔panel 已部分推进（2026-10-30e/f），完整方向键矩阵仍待验。
 - X10：探活路径见 `docs/ops/health-probes.md` 与 `web/lib/orafo/health-probes.ts`。
 - 不把「待验」改成 Fixed。
