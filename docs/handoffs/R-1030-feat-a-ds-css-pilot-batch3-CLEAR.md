@@ -10,7 +10,7 @@ Constraint: **No push/PR**
 - Path: C:\Users\qianye\Documents\ChatGPT\orafo-feat-a-wt
 - Branch: eat-a/honesty-empty-error-20261030
 - Parent tip (accepted prior pilot CLEAR): 25cc67a8d
-- Tip SHA (this batch): see git HEAD after commit below
+- Tip SHA (this batch): `a58e03456` / `a58e034566bda6fc15b3e7b8c235efb25b82ab89`
 - **Never push. Never amend prior tips.**
 
 ## Design-std source (read-only)
