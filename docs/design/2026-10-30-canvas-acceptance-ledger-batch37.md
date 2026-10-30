@@ -10,8 +10,8 @@ Hard avoid: poster/workbench export ownership (mod-5 owns export paths; this bat
 
 | SHA | Role |
 | --- | --- |
-| (this commit) | Batch37 ledger tip |
-| (annotate after Page) | Batch37 annotate (tip SHA + Page 6b) |
+| Ţe0a34c\ | Batch37 ledger tip |
+| (annotate after this) | Batch37 annotate (tip SHA + Page 6b) |
 | `d72c57be0` / `64592e5c3` / `b444a47fa` | Batch36 annotate SHA fill + annotate + ledger |
 | `88e22ad39` / `0a0d4d9f1` | Batch35 annotate SHA fill + ledger |
 
@@ -160,7 +160,7 @@ Batch37 is **read-only inventory**. No Page canvas mega upgrades. No product cod
 
 ## Commit tip
 
-- Ledger tip: (fill after commit)
-- Annotate: (fill after Page order 6b)
+- Ledger tip: 542e0a34c (full 542e0a34cb56063ce270d7c546c7f853bb16bb16) - docs(canvas): Batch37 acceptance ledger - mem-2 B15/mod-5 parked + personal-I/o9 B33/o8 + E16 residual
+- Annotate: (fill after this commit with annotate SHA + Page 6b)
 - Base HEAD: `d72c57be0` · Prior ledger `b444a47fa` · annotate `64592e5c3`
 - Local only - do not push.
