@@ -153,3 +153,12 @@ Batch O note (2026-10-31 Asia/Singapore)
 - Labels: **isolation verified** vs **desk not verified** (dual-account WAITING). No five-tier fake upgrade.
 - Feat SHA / handoff `2026-10-31-personal-agent-batch-P-continuous-scroll-persist.md` (confirm `git log -1`).
 
+## Personal-agent Batch Q note (2026-10-31 Asia/Singapore)
+
+- Shipped **node conversation sync-fork thin slice**: mig **162** (`source_conversation_id` uuid FK + fork_through_* + digest + request_id); harness `ForkNodeConversation` idempotent; digest `node_fork_prefix_v1`; HTTP POST `/node-conversations/{threadID}/forks` returns honesty (`syncFork=applied`; DeletionMarker / async / export / outbox / cron / fullChain = `not_ready`).
+- Client honesty: `personal-node-boundary` fork kind=`thin` + `data-node-fork=thin-prefix`. Residual refuse string for full-chain pretend. Do **not** edit conversation-history* (mod-3) / mem-2.
+- **Not claimed:** node DeletionMarker table/cron, async full-chain, dual-account / 主台 cross-device sync (WAITING).
+- No payment / G-04 / Decision / GPU / image / Meter. No push of 159+160+161+162.
+- Labels: **隔离已验** vs **主台未验** (dual-account WAITING). No five-tier fake upgrade.
+- Feat SHA / handoff `2026-10-31-personal-agent-batch-Q-node-fork.md` (confirm `git log -1`).
+
