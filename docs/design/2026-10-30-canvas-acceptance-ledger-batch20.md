@@ -88,6 +88,6 @@ Batch20 is **read-only inventory**. No Page status upgrades for canvas mega IDs.
 
 ## Commit tip
 
-(filled after local commit)
-
-Base before this commit: `67f7296cb`. Local only — do not push.
+- Ledger: `6dd151809` (`docs(canvas): Batch20 acceptance ledger — …`)
+- Base at Batch20 start intent: `67f7296cb` (Batch19 annotate); HEAD immediately before ledger commit: `afd3fb221`
+- Local only — do not push.
