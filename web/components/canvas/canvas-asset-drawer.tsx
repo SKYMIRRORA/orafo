@@ -151,7 +151,7 @@ export function CanvasAssetDrawer({ open, project, candidates, selectedId, selec
           </button>
           {item.kind !== "script" && <button type="button" className="canvas-asset-delete" aria-label={`删除${item.title}`} title={`删除${item.title}`} onClick={() => onDelete?.(item.id)}><Trash2 size={14} /></button>}
         </div>;
-      }) : <div className="canvas-asset-empty"><p>{boardEmpty}</p>{hasFilters && <button type="button" onClick={clearFilters}>清除筛选</button></div>)}
+      }) : <div className="canvas-asset-empty"><p>{boardEmpty}</p>{hasFilters && <button type="button" onClick={clearFilters}>清除筛选</button>}</div>)}
       {tab === "assets" && <>
         {libraryMiss && <p className="canvas-asset-note">原件库暂时读不到，先显示画布上已有的素材。</p>}
         {loading && !assetRows.length ? <p className="canvas-asset-empty">正在读取素材</p> : assetRows.length ? assetRows.map(asset => {
@@ -163,7 +163,7 @@ export function CanvasAssetDrawer({ open, project, candidates, selectedId, selec
             <span className="canvas-asset-copy"><strong>{asset.title || "未命名素材"}</strong><small>{mediaNames[asset.media]}{asset.adopted ? " · 已采用" : ""}</small></span>
             {warnings.length > 0 && <AlertTriangle size={13} className="canvas-asset-warn" aria-label={warnings.join("、")} />}
           </button>;
-        }) : <div className="canvas-asset-empty"><p>{assetEmpty}</p>{hasFilters && <button type="button" onClick={clearFilters}>清除筛选</button></div>}
+        }) : <div className="canvas-asset-empty"><p>{assetEmpty}</p>{hasFilters && <button type="button" onClick={clearFilters}>清除筛选</button>}</div>}
       </>}
     </div>
     <div className="canvas-asset-foot">

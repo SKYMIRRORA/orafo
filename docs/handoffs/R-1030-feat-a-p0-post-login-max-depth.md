@@ -31,3 +31,7 @@ Includes new snapshot-cache cases (localStorage path + post-login unavailable ac
 - No live Playwright re-probe this turn (no fake W06 green)
 - No push; payment/G-04/GPU/harness untouched
 - Batch-4 resource-tags remains parked at `ce3428769` + `docs/handoffs/R-1030-feat-a-batch4-PARK.md`
+
+## Live re-verify 2026-10-30n
+
+**CLEAR** on tip `5b28f5131` with local `canvas-asset-drawer.tsx` missing-`}` syntax fix (SPA unblock only). `probe-post-login.json`: login 200, dashboard `#home`, rootLen≫0, maxDepth=false. W06/E09/E16 live pages still BLOCKED (separate auth-suite flake).

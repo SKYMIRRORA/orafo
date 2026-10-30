@@ -242,3 +242,8 @@ R-1027-10已把首页/项目/灵感重复帮助收为侧栏当前说明；R-1028
 - X11：W06/E09 仍为待验（本批未做实页矩阵）；E16 参数台 tab↔panel 关联已部分推进，导演台/个人智能体仍待验。
 - X10：探活路径见 `docs/ops/health-probes.md` 与 `web/lib/orafo/health-probes.ts`。
 - 不把「待验」改成 Fixed。
+
+## 2026-10-30n live re-verify (agent 33)
+
+- **login / post-auth max-depth:** CLEAR on base tip `5b28f5131` after local JSX brace unblock in `canvas-asset-drawer.tsx` (syntax only). Evidence: `.local/live-reverify-20261030/probe-post-login.json` (login 200, `#home`, rootLen≫0, maxDepth=false). Contrast 30m BLOCKED.
+- **W06 / E09 / E16:** remain **待验 / BLOCKED** — Playwright soft `3 passed` is **not** Fixed; auth-card wait timeout; no reliable authenticated matrix. Do **not** mark Fixed.
