@@ -55,7 +55,7 @@
 | member vs personal 边界 | **已接（Batch D，`2577f3479`）**：`personal-member-boundary` 围栏；个人私写拒写。**隔离已验 (unit/mock)**；**主台未验** |
 | 硬滚动同步 / relativeOffset 恢复 | **Batch K when-present** + **Batch L tip-not-ahead restore**：tip-ahead → when-present （tip 路径 `relativeOffset:0`）；tip NOT ahead + persisted anchor/fraction → one-shot restore + re-PUT measured；`data-sync` 诚实升级（hard-scroll-* / `relative-offset-restore*`）。**仍非**无条件全量硬同步 / 连续 scroll-persist |
 | DeletionMarker pending 写入 | **已接薄切片（Batch F，mig 159）**：DELETE 同事务写 `personal_conversation_deletion_markers`（`processing_state=pending`）；客户端 `knownDeletions` 会话内 soft refuse。**隔离已验**（harness PG + unit）。**未宣称**异步清理 / 导出撤权 / outbox 扫墓 |
-| 跨设备附件 / 20·40·4000 迁离 / DeletionMarker 异步 / 节点删·fork | **Batch H+I+J**：async cleanup 空 refs（`ran_empty`）+ export revoke export-kind（`ran_refs`）+ **outbox tombstone** outbox-kind（`ran_refs`；隔离 PG）。**仍非** mixed-kind 诚实态 / cron 全链路；**仍非**节点删·fork。**Batch K+L**：when-present + tip-not-ahead relativeOffset restore（隔离 unit）；无条件全量硬同步仍 residual |
+| 跨设备附件 / 20·40·4000 迁离 / DeletionMarker 异步 / 节点删·fork | **Batch H+I+J+M**：async cleanup 空 refs（`ran_empty`）+ export revoke export-kind（`ran_refs`）+ outbox tombstone outbox-kind（`ran_refs`）+ **mixed-kind 诚实态**（`partial`/`refused`/`error`/`empty`，inspect 不 done）。**仍非** cron 全链路；**仍非**节点删·fork。**Batch K+L**：when-present + tip-not-ahead relativeOffset restore（隔离 unit）；无条件全量硬同步仍 residual |
 
 **R-1021-16 诚实状态（Batch F）**：服务端个人删除 / read-state / fork、客户端 read-state 钩子、**个人删+fork UI**、member 边界、**soft jump + relativeOffset PUT**、**DeletionMarker pending（159）** 已齐（隔离/unit/PG）。余下明确大项：硬滚动 auto sync、DeletionMarker 异步全链路、节点删/fork、附件同步、迁离 20/40/4000、主台双账号验收。见 [Batch F](2026-10-30-personal-agent-batch-F-soft-jump-deletion-marker.md) / [Batch E ledger](2026-10-30-personal-agent-batch-E-ledger.md)。
 
@@ -111,6 +111,15 @@
 - Chose **A** relativeOffset restore when tip NOT ahead over **B** DeletionMarker mixed-kind honesty.
 - Helpers: `planRelativeOffsetRestore` / `scheduleRelativeOffsetRestore` / `measureTurnRelativeOffset`; workspace restore effect + honesty banner; tip-ahead path still `relativeOffset:0`.
 - `data-sync` honesty: `relative-offset-restore` / `relative-offset-restore-awaiting` / `relative-offset-restore-applied`. Never claim global hard sync complete.
-- Option B mixed-kind DeletionMarker honesty still residual (no fake full-chain/cron). No new mig (157-160 locked; >=161 unused).
+- Mixed-kind DeletionMarker honesty shipped in Batch M (was Option B residual). No new mig (157-160 locked; >=161 unused).
 - Labels: **隔离已验** vs **主台未验**. No five-tier fake upgrade.
 - Feat SHA `5b9a51238`; handoff `2026-10-31-personal-agent-batch-L-relative-offset-restore.md` (confirm `git log -1`).
+
+## Personal-agent Batch M note (2026-10-31 Asia/Singapore)
+
+- Shipped DeletionMarker **mixed-kind honesty** thin slice (L residual Option B): classify + client honesty envelopes + harness `InspectPersonalDeletionMarkerMixedKindOnce`.
+- Mixed export+outbox → `partial` residuals, stay `pending`; unknown → `refused`; unreadable → `error`; empty → `empty`. Never advances to done / full-chain / cron.
+- H/I/J kind-only workers still skip mixed. `deletionMarkerClaimsFullChain` requires `ran_*` on all three paths (partial does not count).
+- No new mig (157-160 locked; >=161 unused). Bypass residuals: unconditional hard sync / continuous scroll-persist / node hard delete.
+- Labels: **隔离已验** vs **主台未验** (主台 dual-account WAITING). No five-tier fake upgrade.
+- Feat SHA / handoff `2026-10-31-personal-agent-batch-M-mixed-kind-honesty.md` (confirm `git log -1`).
