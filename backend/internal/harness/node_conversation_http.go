@@ -22,6 +22,7 @@ func (s *Service) nodeConversationRoutes(r chi.Router) {
 	r.Post("/node-conversations/{threadID}/notices", s.createNodeConversationNotice)
 	r.Post("/node-conversations/{threadID}/archive-operations", s.archiveNodeConversation)
 	r.Get("/node-conversations/{threadID}/archive-operations/{operationID}", s.getNodeConversationArchiveOperation)
+	r.Delete("/node-conversations/{threadID}", s.deleteNodeConversation)
 }
 func nodeDecode(w http.ResponseWriter, r *http.Request, v any, required []string) error {
 	w.Header().Set("Cache-Control", "private, no-store")
@@ -164,6 +165,10 @@ func (s *Service) getNodeConversation(w http.ResponseWriter, r *http.Request) {
 		writeError(w, err)
 		return
 	}
+	if c.Deleted {
+		writeError(w, nodeConversationDeletedErr())
+		return
+	}
 	out, err := s.Repo.NodeConversationDetail(r.Context(), scope, c.ID, cursor, limit)
 	if err != nil {
 		writeError(w, err)
@@ -186,6 +191,10 @@ func (s *Service) getNodeConversationOriginal(w http.ResponseWriter, r *http.Req
 	scope, c, err := s.nodeAccess(r, chi.URLParam(r, "threadID"))
 	if err != nil {
 		writeError(w, err)
+		return
+	}
+	if c.Deleted {
+		writeError(w, nodeConversationDeletedErr())
 		return
 	}
 	id := chi.URLParam(r, "turnID")

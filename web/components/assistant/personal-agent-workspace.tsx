@@ -32,7 +32,7 @@ import {
 } from '@/lib/orafo/node-trajectory-harness';
 import { turnMemoryNote } from '@/lib/orafo/personal-archive';
 import { fetchPersonalMemoryPrefs, personalMemoryPrefsLoadErrorMessage, personalMemoryPrefsSaveErrorMessage, personalMemoryPrefsSurface, putPersonalMemoryPrefs, type PersonalMemoryPrefs } from '@/lib/orafo/personal-memory-prefs';
-import { personalNodeHardDeleteRefused } from '@/lib/orafo/personal-node-boundary';
+import { personalNodeHardDeleteDataAttr, personalNodeHardDeleteHonestyNote } from '@/lib/orafo/personal-node-boundary';
 import { deletionMarkerFullChainRefused, pendingDeletionMarkerHonesty } from '@/lib/orafo/personal-deletion-marker';
 import { compileWorkSheet } from '@/lib/orafo/work-details';
 import type { PersonalAgentRuntimeController } from '@/lib/orafo/use-personal-agent-runtime';
@@ -616,7 +616,7 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
           {member && !memberRangeUnresolved && <MemberTargetPicker namespace={namespace} conversationId={controller.currentConversationId} scope={chosenScope} disabled={controller.working || preparing} onChange={chooseScope} onBlocked={setMemberTargetError} />}
           {!member && <p className="paw-memory-note" data-surface={memoryPrefsKind}>{memoryPrefsError ? memoryPrefsError : memoryPrefsLoading ? '正在读取个人记忆偏好…' : turnMemoryNote(useMemories)}</p>}
           {!member && <p className="paw-sr-only" data-deletion-marker-honesty={pendingDeletionMarkerHonesty().processingState}>{deletionMarkerFullChainRefused()}</p>}
-          {!member && <p className="paw-sr-only" data-node-hard-delete="refused">{personalNodeHardDeleteRefused()}</p>}
+          {!member && <p className="paw-sr-only" data-node-hard-delete={personalNodeHardDeleteDataAttr()}>{personalNodeHardDeleteHonestyNote()}</p>}
           {context && (context.projectId !== chosenScope?.projectId || context.branchId !== chosenScope?.branchId || context.targetObjectId !== chosenScope?.targetObjectId) && <button className="paw-use-context" type="button" disabled={controller.working || preparing} onClick={() => chooseScope({ ...context })}>使用当前项目与选中对象</button>}
           <div className="paw-input-shell"><textarea data-draft-field="personal-input" ref={field} aria-label={member ? `给${name}的请求` : '给个人智能体的请求'} disabled={controller.loading || draftStatus?.server?.canEdit === false} placeholder={active ? '这轮正在处理，可以查看节点记录' : unknown ? '先核对上一条请求的接收结果' : '想一起完成什么？'} rows={2} maxLength={4000} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); void send(); } }} /><div className="paw-compose-bottom"><small>{preparing ? '正在保存并核对项目内容' : member ? '成员对话自动保留，制作提案由你确认' : !useMemories ? '本次不读取个人资料和记忆' : scopeId ? '使用已保存的项目内容' : '个人对话 · 自动保留'}</small><button type="submit" className="paw-send" aria-label={member ? `发送给${name}` : '发送给个人智能体'} disabled={disabled || !input.trim()}>{controller.working || preparing ? <LoaderCircle className="paw-spin" size={16} /> : <ArrowUp size={17} />}</button></div></div>
           {draftStatus && <ConversationDraftStatus {...draftStatus} />}
