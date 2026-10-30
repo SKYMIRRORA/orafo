@@ -66,3 +66,11 @@
 - 未完成清单 §3 / §26 与品牌交接同步
 
 本批另交：个人同步删除（154）、read-state（155）、个人 ConversationThread fork lineage（156 + POST forks）、**客户端 read-state 钩子**（GET/PUT + tip 提示）。Batch C/D 另交：**个人删确认+fork UI**、member 边界（隔离 unit；主台未验）。不冒充：DeletionMarker 异步清理、节点删除/fork、历史自动合并前缀、硬滚动同步、主台验收、跨设备附件、迁离 20/40/4000、工程 forkConversationThrough 冒充 POST forks。
+
+## Personal-agent Batch G note (2026-10-31 Asia/Singapore)
+
+- Hard-scroll: soft-jump copy honesty only — **自动硬滚动未就绪**; do not claim hard sync.
+- DeletionMarker: mig **159** pending retained; async/export/outbox honesty states only (not workers).
+- Node delete/fork: refuse/confirm headers on personal surfaces only — **禁假硬删**; no `conversation-history*` edits.
+- Prefs: mig **160** + GET/PUT `/api/v1/personal-agent/preferences` (`personalMemoryEnabled`) for mem-2; see Batch G handoff.
+- Labels: **隔离已验** vs **主台未验**. No five-tier fake upgrade.
