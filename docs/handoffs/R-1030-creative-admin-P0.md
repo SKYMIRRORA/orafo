@@ -118,3 +118,53 @@ worktree: <path>
 - Page：创作管理员全案（P0 开发规格验收表）
 - 既有 council：R-1020-31；勿顺手开 Decision/G-04
 - 个人智能体：独立轨；不替代本入口
+
+## 8. Batch 进度与本地验证（编码轨）
+
+> 更新：2026-10-30（Asia/Singapore）Batch4 — 仅文档与已落地 tip 对齐；**勿 push**。
+
+### 已落地 tip（本地 worktree，未 push）
+
+| Batch | tip（短） | 内容 |
+| --- | --- | --- |
+| docs | `1de854ce6` | P0 规格 + 本 handoff |
+| Batch1 | `ce49729a2` | council permissions on overview |
+| Batch2 | `554f66fcf` | 单一入口 + AdminTask 四态 + 历史 + needs_you（FE 域） |
+| Batch3 | `e7de9da3` | AdminTask 持久化：migration 153 + store + HTTP/OpenAPI + FE API（API 不可用时标注 local fallback） |
+| Batch4 | （本 tip） | 隔离临时 Postgres 上跑通 store/HTTP+CSRF；本 handoff 补 howToTry / residual |
+
+### howToTry（产品语言；UI 勿暴露 tip/worktree）
+
+1. 开发者白名单 + 当前工作区 **owner** 浏览器会话（与 council 同边界；Bearer 拒绝）。
+2. 打开任一项目 → 侧栏/智囊团旁点 **「创作管理员」**（个人助手入口仍在且不承担全项目调度）。
+3. 输入一句话目标 → 创建进行中任务，可见派工行动历史；Brief 用户侧折叠为「执行计划」。
+4. 演示态切换（owner/demo，诚实非真实智能体闭环）：要你拍板（2–4 白话选项）→ 选一项续跑回进行中；已完成须填「怎么试用」；卡住须填原因 + 下一步。
+5. 后端已 migrate **153** 且会话可用时走 API；不可用时 UI `data-persist` 标为本地会话缓存（sessionStorage），**不静默假装已持久化**。
+6. 本地验证 AdminTask 持久化（**仅临时库**，勿迁共享/线上库）：
+   - 起隔离容器示例：`docker run -d --name orafo-admin-task-b4-YYYYMMDD -e POSTGRES_USER=orafo -e POSTGRES_PASSWORD=orafo -e POSTGRES_DB=orafo -p 127.0.0.1:<free>:5432 postgres:16-alpine`
+   - **仅测试进程**设 `ORAFO_TEST_DATABASE_URL=postgres://orafo:orafo@127.0.0.1:<free>/orafo?sslmode=disable`（fixture 会在该库 migrate，含 153）
+   - `go test ./internal/data/ -run TestAdminTaskStore -count=1 -v`
+   - `go test ./internal/httpapi/ -run TestAdminTask -count=1 -v`（含 OpenAPI + HTTP Auth/CSRF create/continue）
+   - 测完可 `docker rm -f` 该容器；**禁止**对 `55432` / `orafo-v1-postgres` / 其它共享栈执行 migrate
+
+### Batch4 实测（本机）
+
+- 临时库：Docker `orafo-admin-task-b4-20261030` → `127.0.0.1:55493`（`postgres:16-alpine`，用户/库 `orafo`）
+- `ORAFO_TEST_DATABASE_URL`：**仅**上述 `go test` 进程环境变量；未写入共享 `.env` / 生产配置
+- `TestAdminTaskStoreCreateListContinueTransition` PASS
+- `TestAdminTaskStoreRejectsBannedGoal` PASS
+- `TestAdminTaskOpenAPI` PASS
+- `TestAdminTaskHTTPAuthCSRFCreateContinue` PASS
+
+### Residual（诚实未完成 / 边界）
+
+1. Transition 仍是 **owner/demo 表面**，不是真实 agent dispatch/expand 闭环。
+2. API 不可用时仍用 **标注的** sessionStorage fallback（`data-persist`），跨设备/清会话会丢本地副本。
+3. 共享/线上库 **未** 应用 migration 153（本轨硬停：仅临时库）。
+4. 仍禁止：支付 / G-04·Decision 产品启用 / GPU / harness；勿动个人助手与 mod-3 归档路径。
+5. 分支相对 origin 仍 ahead/behind；**默认不 push**。
+6. 临时 Docker PG 测完后应清理；勿与 `orafo-v1-postgres-1:55432` 等共享栈混用。
+
+### Blockers
+
+- 无（Batch4 目标：隔离库 + store/HTTP 绿 + handoff 更新）。若仅有共享/线上库可用 → **停**、不 migrate、向管理员报阻断。
