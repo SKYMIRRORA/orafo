@@ -11,7 +11,7 @@ Hard avoid: poster/workbench export ownership (mod-5 owns export paths; this bat
 | SHA | Role |
 | --- | --- |
 | `d9b321d64` | Batch38 ledger tip |
-| *(annotate this commit)* | Batch38 annotate (tip SHA + Page 6c) |
+| `7f087935a` | Batch38 annotate (tip SHA + Page 6c) |
 | `6866601b2` / `3a400e7e5` / `d1aa54d51` / `542e0a34c` | Batch37 tips-table + annotate SHA fill + annotate + ledger |
 | `d72c57be0` / `64592e5c3` / `b444a47fa` | Batch36 annotate SHA fill + annotate + ledger |
 
@@ -160,7 +160,7 @@ Batch38 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 ## Commit tip
 
 - Ledger tip: d9b321d64 (full d9b321d64c756ba24ca13dd53ddc954076afbfc5) - docs(canvas): Batch38 acceptance ledger - 33 Overall PASS 957c379df + personal-I/o8/o9 B34 + parked
-- Annotate: *(this commit)* fills tip SHA after Page order 6c
+- Annotate: 7f087935a (full 7f087935ae92bdfdca6949d820a72bf74df09562) fills tip SHA after Page order 6c
 - Base HEAD: `6866601b2` · Prior ledger `542e0a34c` · Batch37 annotate chain `d1aa54d51`/`3a400e7e5`
 - Page: order **6c** — 33 Overall PASS on `957c379df` (supersedes `9339f5e1d`)
 - Local only - do not push.
