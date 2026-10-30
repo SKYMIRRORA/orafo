@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30T03:41:22.057Z",
+  "generatedAt": "2026-10-30T03:45:56.219Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -305,7 +305,7 @@
     {
       "path": "docs/design/2026-10-28-page-design-audit.md",
       "label": "操作细项引用依据",
-      "sha256": "bedd1c02504a63f528898859215d2ed0e156bc91abd4d60d71f6f84ebf147b95"
+      "sha256": "f4a2efccd89babac441be4e6eb3108610c9a26a2aec27131e64adedddd757f0f"
     },
     {
       "path": "docs/studio/provider-integrations.md",
