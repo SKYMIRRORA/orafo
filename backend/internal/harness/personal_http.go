@@ -201,7 +201,7 @@ func (s *Service) personalRoutes(router chi.Router) {
 				"asyncCleanup":     "not_ready",
 				"exportRevoke":     "not_ready",
 				"outboxTombstone":  "not_ready",
-				"note":             "DeletionMarker pending at DELETE; async cleanup ProcessPersonalDeletionMarkerOnce; export revoke ProcessPersonalDeletionMarkerExportRevokeOnce; outbox tombstone ProcessPersonalDeletionMarkerOutboxTombstoneOnce; mixed/cron full chain not claimed",
+				"note":             "DeletionMarker pending at DELETE; async cleanup ProcessPersonalDeletionMarkerOnce; export revoke ProcessPersonalDeletionMarkerExportRevokeOnce; outbox tombstone ProcessPersonalDeletionMarkerOutboxTombstoneOnce; mixed-kind honesty InspectPersonalDeletionMarkerMixedKindOnce (partial/refused, stays pending); cron/full chain not claimed",
 			},
 		})
 	})
