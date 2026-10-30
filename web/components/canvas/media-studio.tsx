@@ -9,6 +9,9 @@ import { ComposerMic } from "@/components/canvas/composer-mic";
 import { insertDictationText } from "@/lib/orafo/dictation";
 import { RATIOS } from "@/lib/orafo/mapping";
 import { getComposerModels, getComposerModelsServerSnapshot, subscribeComposerModels, writeComposerModel } from "@/lib/orafo/composer-picks";
+import { studioComposeAudioField } from "@/lib/orafo/media-studio-audio";
+import { AudioOutputMenu } from "@/components/canvas/node-look";
+import { DEFAULT_AUDIO_OUTPUT, type AudioOutput } from "@/lib/orafo/node-look";
 import { activeIntents, IMAGE_INTENTS, pickModel, STUDIO_LIMIT, studioHint, toggleIntent, useModelCatalog, VIDEO_INTENTS, type CatalogModel, type MediaComposeRequest, type MediaKind } from "@/lib/orafo/model-catalog";
 import type { WorkspaceAssetReference } from "@/lib/orafo/workspace-assets";
 import { AiPreviewFrame } from "@/components/ai-preview-mark";
@@ -55,9 +58,19 @@ export function StudioCompose({ kind, value, onChange, onSubmit, ratio, onRatio,
   const intents = kind === "image" ? IMAGE_INTENTS : kind === "video" ? VIDEO_INTENTS : [];
   const active = activeIntents(value, intents);
   const ready = value.trim().length > 0 && value.trim().length <= limit && !busy && !!selected;
+  const [audioOutput, setAudioOutput] = useState<AudioOutput>(DEFAULT_AUDIO_OUTPUT);
   const submit = () => {
     if (!ready || !selected) return;
-    onSubmit({ modality: kind, text: value.trim(), modelId: selected.id, modelName: selected.name, ready: selected.ready, capability: selected.capability, configuredModel: selected.configuredModel });
+    onSubmit({
+      modality: kind,
+      text: value.trim(),
+      modelId: selected.id,
+      modelName: selected.name,
+      ready: selected.ready,
+      capability: selected.capability,
+      configuredModel: selected.configuredModel,
+      ...(kind === "audio" ? { audio: studioComposeAudioField(audioOutput, selected) } : {}),
+    });
   };
   return <form className="media-studio-compose" data-studio={kind} onSubmit={event => { event.preventDefault(); submit(); }}>
     {showTools && intents.length > 0 && <div className="media-studio-tools" role="group" aria-label={kind === "video" ? "视频调整" : "画面调整"}>{intents.map(item => {
@@ -78,7 +91,7 @@ export function StudioCompose({ kind, value, onChange, onSubmit, ratio, onRatio,
             {RATIOS.map(item => <DropdownMenuItem key={item} data-selected={ratio === item} onSelect={() => onRatio(item)}>{item}{ratio === item && <Check size={14} />}</DropdownMenuItem>)}
           </DropdownMenuContent>
         </DropdownMenu> : <span className="media-ratio-trigger">{ratio}</span>)}
-        {kind === "audio" && <span className="media-ratio-trigger">中文</span>}
+        {kind === "audio" && <AudioOutputMenu value={audioOutput} onChange={setAudioOutput} />}
         </div>
         <div className="media-studio-dispatch">
         <ComposerMic available={!!canDictate} disabled={!!busy} onText={spoken => {
