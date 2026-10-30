@@ -9,6 +9,7 @@ import { visualStyles } from '@/lib/studio';
 import type { CreationStart } from '@/lib/orafo/creation-brief';
 import { buildDramaCreativeBrief, evergreenDramaMechanisms, type DramaMemeSelection } from '@/lib/orafo/drama-creative';
 import { effectiveMemeStatus, filterKnowledgeMemes, formatKnowledgeTime, isCertainKnowledgeRejection, knowledge, knowledgeContentMatches, knowledgeMemeSelection, knowledgeMemeModelSelection, knowledgeSingleLineList, knowledgeSourceStatus, mergeKnowledgeCatalog, parseKnowledgeSingleLineList, memeStatusNames, safeKnowledgeSourceUrl, validateKnowledgeInput, KnowledgePermissionClient, knowledgePermissionState, knowledgePermissionOperationsForCard, type KnowledgePermissionOperation, type KnowledgeLibrary as LibraryData, type KnowledgeMeme, type MemeFilter, type MemeImport } from '@/lib/orafo/knowledge';
+import { knowledgeRetrieve, knowledgeRetrieveSurface, knowledgeLibraryListSurface, type KnowledgeRetrieveHit, type KnowledgeRetrieveResponse } from '@/lib/orafo/knowledge-retrieve';
 import './knowledge-library.css';
 import './canvas/drama-project-knowledge.css';
 
@@ -42,6 +43,12 @@ export default function KnowledgeLibrary({ onCreate, canManage = false, namespac
  const [importOpen, setImportOpen] = useState(false);
  const [editing, setEditing] = useState<KnowledgeMeme | null>(null);
  const [restoredImport, setRestoredImport] = useState<MemeImport | null>(null);
+ const [retrieveQuery, setRetrieveQuery] = useState('');
+ const [retrieveSubmitted, setRetrieveSubmitted] = useState(false);
+ const [retrieveLoading, setRetrieveLoading] = useState(false);
+ const [retrieveResponse, setRetrieveResponse] = useState<KnowledgeRetrieveResponse | null>(null);
+ const [retrieveError, setRetrieveError] = useState<unknown | null>(null);
+ const retrieveVersion = useRef(0);
  const [briefOpen, setBriefOpen] = useState(false);
  const mounted = useRef(false);
  const readVersion = useRef(0);
@@ -198,6 +205,24 @@ export default function KnowledgeLibrary({ onCreate, canManage = false, namespac
   finally { busyRef.current = ''; if (mounted.current) setBusy(''); }
  };
 
+ const listSurface = knowledgeLibraryListSurface({ loadState, hasData: !!data, visibleCount: visible.length, query, filterAll: filter === 'all' });
+ const retrieveSurface = knowledgeRetrieveSurface({ query: retrieveQuery, loading: retrieveLoading, response: retrieveResponse, error: retrieveError, submitted: retrieveSubmitted });
+ const runRetrieve = async () => {
+  const version = ++retrieveVersion.current;
+  setRetrieveSubmitted(true);
+  setRetrieveLoading(true);
+  setRetrieveError(null);
+  setRetrieveResponse(null);
+  try {
+   const next = await knowledgeRetrieve.retrieve({ query: retrieveQuery, limit: 8 });
+   if (!mounted.current || version !== retrieveVersion.current) return;
+   setRetrieveResponse(next);
+  } catch (error) {
+   if (mounted.current && version === retrieveVersion.current) setRetrieveError(error);
+  } finally {
+   if (mounted.current && version === retrieveVersion.current) setRetrieveLoading(false);
+  }
+ };
  const sourceStatus = knowledgeSourceStatus(data, notice);
  return <div className="knowledge-library knowledge-library-editorial">
   <header className="knowledge-heading"><div><h1>热梗知识库</h1><p>核验出处和时效。选最多 3 个梗，写成短剧。</p></div><FunctionHelp topic="knowledge" /><button type="button" className="knowledge-create-link" onClick={() => creativeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Clapperboard size={17} />写短剧</button></header>
@@ -215,7 +240,7 @@ export default function KnowledgeLibrary({ onCreate, canManage = false, namespac
   <div className="knowledge-filters"><label>来源站点<select aria-label="筛选知识来源站点" value={sourceFilter} onChange={event => setSourceFilter(event.target.value)}><option value="">当前返回的全部来源</option>{sourceOptions.map(source => <option key={source} value={source}>{source}</option>)}</select></label><label>发现于此日期之后<input type="date" aria-label="筛选知识发现日期" value={observedAfter} onChange={event => setObservedAfter(event.target.value)} /></label><p role="status">当前返回范围内 {visible.length} 条匹配</p>{(sourceFilter || observedAfter) && <button type="button" onClick={() => { setSourceFilter(''); setObservedAfter(''); }}>清除来源与日期筛选</button>}</div>
   <div className={`knowledge-reading${active ? ' has-detail' : ''}`}>
    <section className="knowledge-results" aria-label="热梗列表" aria-busy={loadState === 'loading'}>
-    {loadState === 'loading' && !data ? <div className="knowledge-empty"><RefreshCw size={24} className="knowledge-spinning" /><h2>正在读取知识库</h2></div> : loadState === 'error' ? <div className="knowledge-empty"><BookOpen size={26} /><h2>知识库暂时没有读出来</h2><button type="button" className="secondary-button" onClick={() => void load()}>重新读取</button></div> : !visible.length ? <div className="knowledge-empty"><Search size={26} /><h2>{query ? '没有找到这个梗' : filter === 'all' ? '先把有出处的灵感放进来' : '这个状态下还没有记录'}</h2><p>{query ? '试试人物类型或剧情机制。' : '可以检查新梗、带来源导入，也可以先用下面的常青机制写故事。'}</p></div> : pageItems.map(meme => {
+    {listSurface.kind === 'loading' ? <div className="knowledge-empty"><RefreshCw size={24} className="knowledge-spinning" /><h2>{listSurface.title}</h2></div> : listSurface.kind === 'load-error' ? <div className="knowledge-empty"><BookOpen size={26} /><h2>{listSurface.title}</h2><p>{listSurface.detail}</p><button type="button" className="secondary-button" onClick={() => void load()}>重新读取</button></div> : listSurface.kind !== 'ready' ? <div className="knowledge-empty"><Search size={26} /><h2>{listSurface.title}</h2><p>{listSurface.detail}</p></div> : pageItems.map(meme => {
      const status = effectiveMemeStatus(meme);
      return <article key={meme.id} className={`knowledge-meme${activeId === meme.id ? ' is-selected' : ''}`}><button type="button" className="knowledge-meme-open" aria-expanded={activeId === meme.id} onClick={() => setActiveId(activeId === meme.id ? null : meme.id)}><div><span className="knowledge-status" data-status={status}>{memeStatusNames[status]}</span><span className="knowledge-meme-date">发现 {formatKnowledgeTime(meme.observedAt)}</span></div><h2>{meme.title}</h2><p>{meme.summary}</p><footer><span>{meme.tags.slice(0, 3).join(' · ') || meme.mechanism || '待补充剧情机制'}</span><ChevronRight size={16} /></footer></button><span className="knowledge-meme-use">{selectedIds.includes(meme.id) && <Check size={13} />}有效至 {formatKnowledgeTime(meme.expiresAt)}</span></article>;
     })}
@@ -224,6 +249,18 @@ export default function KnowledgeLibrary({ onCreate, canManage = false, namespac
   </div>
   {!!visible.length && <nav className="knowledge-filters" aria-label="知识结果分页"><button type="button" disabled={currentPage <= 1} onClick={() => setResultPage(currentPage - 1)}>上一页</button><span role="status">本批第 {currentPage} / {totalPages} 页 · 每页24条</span><button type="button" disabled={currentPage >= totalPages} onClick={() => setResultPage(currentPage + 1)}>下一页</button></nav>}
   <nav className="knowledge-filters" aria-label="服务端知识批次"><button type="button" disabled={!previousPages.length || loadState==='loading' || !currentResponse} onClick={() => setPagePosition({binding:pageBinding,cursor:previousPages.at(-1)??'',previous:previousPages.slice(0,-1)})}>读取上一批知识</button><span role="status">当前第 {previousPages.length+1} 批 · 原搜索条件不变{!currentResponse&&' · 正在核对本批，先保留上次结果'}</span><button type="button" disabled={!data?.nextCursor || loadState==='loading'||!currentResponse} onClick={() => { if(data?.nextCursor) setPagePosition({binding:pageBinding,cursor:data.nextCursor,previous:[...previousPages,pageCursor]}); }}>继续读取下一批知识</button>{pageCursor && <button type="button" onClick={() => setPagePosition({binding:pageBinding,cursor:'',previous:[]})}>从第一页重新读取</button>}</nav>
+  <section className="knowledge-retrieve-panel" aria-label="知识检索对话">
+   <header><span><Search size={18} /><h2>知识检索</h2></span><small>仅返回当前允许模型输入的片段；无许可时不会伪装成功</small></header>
+   <form className="knowledge-retrieve-form" onSubmit={event => { event.preventDefault(); void runRetrieve(); }}>
+    <label className="knowledge-search knowledge-retrieve-search"><Search size={16} /><input aria-label="检索知识库问题" placeholder="例如：职场信息差怎么写进短剧" value={retrieveQuery} maxLength={200} onChange={event => { setRetrieveQuery(event.target.value); if (retrieveSubmitted) { setRetrieveSubmitted(false); setRetrieveResponse(null); setRetrieveError(null); } }} />{retrieveQuery && <button type="button" aria-label="清除检索内容" onClick={() => { setRetrieveQuery(''); setRetrieveSubmitted(false); setRetrieveResponse(null); setRetrieveError(null); }}><X size={15} /></button>}</label>
+    <button type="submit" className="primary-button" disabled={retrieveLoading || !retrieveQuery.trim()}>{retrieveLoading ? '正在检索' : '检索'}</button>
+   </form>
+   <div className={`knowledge-retrieve-status is-${retrieveSurface.kind}`} role="status" aria-live="polite" data-model-input-succeeded={retrieveSurface.modelInputSucceeded ? 'true' : 'false'}>
+    <p>{retrieveSurface.message}</p>
+    {retrieveSurface.showRetry && <button type="button" className="knowledge-text-button" disabled={retrieveLoading} onClick={() => void runRetrieve()}>重新检索</button>}
+   </div>
+   {retrieveSurface.showHits && retrieveResponse?.hits?.length ? <ul className="knowledge-retrieve-hits">{retrieveResponse.hits.map((hit: KnowledgeRetrieveHit) => <li key={hit.chunkId}><header><span>{hit.field}</span><small>相关度 {hit.score}</small></header><p>{hit.text}</p><footer><button type="button" className="knowledge-text-button" onClick={() => setActiveId(hit.reference.knowledgeId)}>打开原条目</button></footer></li>)}</ul> : null}
+  </section>
   <section className="knowledge-evergreen"><header><h2>常青创作机制</h2><span>公开简介里反复出现的写法，不代表热度或完播率</span></header><div>{evergreenDramaMechanisms.map(item => <button type="button" key={item.id} aria-pressed={selectedIds.includes(item.id)} onClick={() => toggleSelection(item)}><span className="knowledge-evergreen-icon">{selectedIds.includes(item.id) ? <Check size={16} /> : <Plus size={16} />}</span><span><strong>{item.title}</strong><small>{item.mechanism}</small></span></button>)}</div></section>
   <section className="knowledge-creative" ref={creativeRef} aria-label="短剧创作要求"><header><span><Clapperboard size={19} /><h2>编写短剧</h2></span><FunctionHelp topic="knowledge" /><small>最多选 3 个灵感</small></header><div className="knowledge-chosen">{selectedIds.length ? selectedIds.map(id => { const pick = selected.find(item => item.id === id); const previous = catalog[id]; return <button type="button" key={id} onClick={() => { creativeVersion.current++; delete selectedRevisions.current[id]; setSelectedIds(ids => ids.filter(value => value !== id)); }}>{pick?.title || previous?.title || '已失效灵感'}{pick?.status === 'candidate' ? ' · 待核验' : !pick ? ' · 请移除' : ''}<X size={13} /></button>; }) : <p>可以加入上面的梗或机制，也可以直接写下原创故事。</p>}</div><label className="knowledge-idea-label">故事想法<textarea value={idea} maxLength={1600} onChange={event => { creativeVersion.current++; setIdea(event.target.value); }} placeholder="例如，一位总替同事收拾烂摊子的新人，发现今天全公司都在等他犯错……" /></label><div className="knowledge-creative-options"><label>单集时长<select value={duration} onChange={event => { creativeVersion.current++; setDuration(Number(event.target.value) as 30 | 60 | 90); }}><option value={30}>30 秒</option><option value={60}>60 秒</option><option value={90}>90 秒</option></select></label><label>想给谁看<input value={audience} maxLength={100} onChange={event => { creativeVersion.current++; setAudience(event.target.value); }} placeholder="如 职场新人、悬疑爱好者" /></label></div><div className="knowledge-creative-options"><label>视觉风格<select aria-label="知识库视觉风格" value={style} onChange={event => { creativeVersion.current++; setStyle(event.target.value); }}>{visualStyles.map(value => <option key={value} value={value}>{value}</option>)}</select></label><label>画面比例<select aria-label="知识库画面比例" value={ratio} onChange={event => { creativeVersion.current++; setRatio(event.target.value); }}><option value="9:16">9:16 · 竖屏</option><option value="16:9">16:9 · 横屏</option><option value="1:1">1:1 · 方形</option><option value="2.35:1">2.35:1 · 宽银幕</option></select></label></div>{(previewInvalid || invalidSelection || modelInputBlocked) && <p className="knowledge-creative-error" role="alert">{previewInvalid ? brief : invalidSelection ? '有灵感已过期或归档，请从上方移除后再编写。' : '所选知识须已核验、模型输入许可仍有效且与选入版本一致。故事和选择保留；请在原知识卡核对许可或移除后重新选入。'}</p>}<details open={briefOpen} className="knowledge-brief-preview" onToggle={event => setBriefOpen(event.currentTarget.open)}><summary>查看完整创作要求<ChevronRight size={14} /></summary><pre>{brief}</pre><button type="button" className="knowledge-text-button" disabled={!idea.trim() || previewInvalid || invalidSelection} onClick={async () => { try { await navigator.clipboard.writeText(brief); setNotice('创作要求已复制。'); } catch { setNotice('无法访问剪贴板，可以选中上方创作要求复制。'); } }}><Copy size={14} />复制创作要求</button></details><footer><p>点击后创建新项目并生成文字方案。画面、视频与配音由你在画布中继续制作。</p><button type="button" className="primary-button" disabled={!idea.trim() || !!busy || invalidSelection || modelInputBlocked || previewInvalid} onClick={() => void create()}>{busy === 'create' ? '正在准备短剧' : '用这些灵感编写短剧'}</button></footer></section>
  </div>;

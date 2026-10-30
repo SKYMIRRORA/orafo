@@ -1,0 +1,147 @@
+import { describe, expect, it } from 'vitest';
+import { createHttp, OrafoApiError } from './http';
+import {
+  KNOWLEDGE_RETRIEVE_ENGINE,
+  KNOWLEDGE_RETRIEVE_PURPOSE,
+  createKnowledgeRetrieveClient,
+  knowledgeLibraryListSurface,
+  knowledgeRetrieveCopy,
+  knowledgeRetrieveErrorSurface,
+  knowledgeRetrieveSurface,
+  normalizeRetrieveQuery,
+  validateRetrieveQuery,
+  type KnowledgeRetrieveResponse,
+} from './knowledge-retrieve';
+
+const hitResponse: KnowledgeRetrieveResponse = {
+  status: 'ok',
+  engine: KNOWLEDGE_RETRIEVE_ENGINE,
+  query: '职场 信息差',
+  purpose: KNOWLEDGE_RETRIEVE_PURPOSE,
+  hits: [{
+    chunkId: 'k1:summary:1',
+    field: 'summary',
+    text: '上司和新人都理解错了任务',
+    score: 3,
+    reference: {
+      knowledgeId: '11111111-1111-1111-1111-111111111111',
+      revision: 2,
+      documentDigest: 'a'.repeat(64),
+      permissionRevision: 1,
+      permissionDigest: 'b'.repeat(64),
+    },
+  }],
+  matchedDocuments: 1,
+  deniedOrUnknownMatched: 0,
+};
+
+describe('knowledge retrieve client contract', () => {
+  it('POSTs purpose=model_input to /knowledge/retrieve with trimmed query', async () => {
+    let request: RequestInit | undefined;
+    let url = '';
+    const client = createKnowledgeRetrieveClient(createHttp({
+      fetchImpl: async (input, init) => {
+        url = String(input);
+        request = init;
+        return new Response(JSON.stringify(hitResponse), { headers: { 'Content-Type': 'application/json' } });
+      },
+    }));
+    const out = await client.retrieve({ query: '  职场   信息差  ', limit: 5 });
+    expect(url).toBe('/api/v1/knowledge/retrieve');
+    expect(request?.method).toBe('POST');
+    expect(JSON.parse(String(request?.body))).toEqual({
+      query: '职场 信息差',
+      purpose: 'model_input',
+      limit: 5,
+    });
+    expect(out.status).toBe('ok');
+    expect(out.hits).toHaveLength(1);
+  });
+});
+
+describe('knowledge retrieve surface honesty', () => {
+  it('keeps idle copy before submit and validates empty / overlong query', () => {
+    expect(normalizeRetrieveQuery('  a  b  ')).toBe('a b');
+    expect(validateRetrieveQuery('')).toBe(knowledgeRetrieveCopy.emptyQuery);
+    expect(validateRetrieveQuery('字'.repeat(201))).toContain('200');
+    expect(knowledgeRetrieveSurface({
+      query: '', loading: false, response: null, error: null, submitted: false,
+    })).toMatchObject({ kind: 'idle', modelInputSucceeded: false, message: knowledgeRetrieveCopy.idle });
+    expect(knowledgeRetrieveSurface({
+      query: '   ', loading: false, response: null, error: null, submitted: true,
+    }).kind).toBe('empty-query');
+  });
+
+  it('marks loading and never claims model_input success without hits', () => {
+    expect(knowledgeRetrieveSurface({
+      query: '职场', loading: true, response: null, error: null, submitted: true,
+    })).toMatchObject({ kind: 'loading', modelInputSucceeded: false, message: knowledgeRetrieveCopy.loading });
+    expect(knowledgeRetrieveSurface({
+      query: '职场', loading: false, response: { ...hitResponse, status: 'no_hit', hits: [] }, error: null, submitted: true,
+    })).toMatchObject({ kind: 'no-hit', modelInputSucceeded: false, showHits: false, message: knowledgeRetrieveCopy.noHit });
+  });
+
+  it('treats successful hits as the only model_input success path', () => {
+    const surface = knowledgeRetrieveSurface({
+      query: '职场', loading: false, response: hitResponse, error: null, submitted: true,
+    });
+    expect(surface.kind).toBe('ok');
+    expect(surface.modelInputSucceeded).toBe(true);
+    expect(surface.showHits).toBe(true);
+    expect(surface.message).toContain(knowledgeRetrieveCopy.okPrefix);
+    expect(surface.message).toContain('本地关键词');
+  });
+
+  it('maps 404 to not-wired and permission codes without fake success', () => {
+    expect(knowledgeRetrieveErrorSurface(new OrafoApiError(404, { code: 'not_found', message: 'missing' }))).toMatchObject({
+      kind: 'not-wired',
+      message: knowledgeRetrieveCopy.notWired,
+      modelInputSucceeded: false,
+    });
+    expect(knowledgeRetrieveErrorSurface(new OrafoApiError(403, { code: 'knowledge_permission_unavailable', message: 'denied' }))).toMatchObject({
+      kind: 'permission-unavailable',
+      message: knowledgeRetrieveCopy.permissionUnavailable,
+      modelInputSucceeded: false,
+      showHits: false,
+    });
+    expect(knowledgeRetrieveErrorSurface(new OrafoApiError(403, { code: 'forbidden', message: 'no' }))).toMatchObject({
+      kind: 'no-permission',
+      modelInputSucceeded: false,
+    });
+    expect(knowledgeRetrieveErrorSurface(new OrafoApiError(0, { code: 'network', message: 'down' }))).toMatchObject({
+      kind: 'load-error',
+      modelInputSucceeded: false,
+      showRetry: true,
+    });
+  });
+
+  it('keeps user-visible retrieve copy free of tip/worktree/SHA/agent jargon', () => {
+    const banned = /tip|worktree|SHA|rag-?1|rag-?2|track-?[ab]|Batch\d|agent/i;
+    for (const value of Object.values(knowledgeRetrieveCopy)) {
+      expect(value).not.toMatch(banned);
+    }
+  });
+});
+
+describe('knowledge library list surface honesty', () => {
+  it('covers loading, load failure, empty library, and filtered empty', () => {
+    expect(knowledgeLibraryListSurface({
+      loadState: 'loading', hasData: false, visibleCount: 0, query: '', filterAll: true,
+    })).toMatchObject({ kind: 'loading', title: '正在读取知识库' });
+    expect(knowledgeLibraryListSurface({
+      loadState: 'error', hasData: false, visibleCount: 0, query: '', filterAll: true,
+    })).toMatchObject({ kind: 'load-error', title: '知识库暂时没有读出来' });
+    expect(knowledgeLibraryListSurface({
+      loadState: 'ready', hasData: true, visibleCount: 0, query: '', filterAll: true,
+    })).toMatchObject({ kind: 'empty', title: '先把有出处的灵感放进来' });
+    expect(knowledgeLibraryListSurface({
+      loadState: 'ready', hasData: true, visibleCount: 0, query: '不存在', filterAll: true,
+    })).toMatchObject({ kind: 'filtered-empty', title: '没有找到这个梗' });
+    expect(knowledgeLibraryListSurface({
+      loadState: 'ready', hasData: true, visibleCount: 0, query: '', filterAll: false,
+    }).kind).toBe('filtered-empty');
+    expect(knowledgeLibraryListSurface({
+      loadState: 'ready', hasData: true, visibleCount: 2, query: '', filterAll: true,
+    }).kind).toBe('ready');
+  });
+});
