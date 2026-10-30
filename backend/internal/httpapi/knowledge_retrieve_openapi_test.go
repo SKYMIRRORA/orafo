@@ -55,3 +55,58 @@ func TestKnowledgeRetrieveOpenAPIMatchStrategyAndIndexFailedHonesty(t *testing.T
 		}
 	}
 }
+
+
+func TestKnowledgeOpenAPIErrorCodeTable(t *testing.T) {
+	paths, schemas := domain.Row{}, domain.Row{}
+	registerKnowledgeRetrieveOpenAPI(paths, schemas)
+	registerKnowledgeMemesOpenAPI(paths, schemas)
+	_ = schemas
+	want := map[string]int{
+		"knowledge_permission_unavailable": 403,
+		"knowledge_unavailable":            400,
+		"not_implemented":                  404,
+		"invalid_argument":                 400,
+		"forbidden":                        403,
+		"not_found":                        404,
+		"revision_conflict":                409,
+		"unauthenticated":                  401,
+	}
+	check := func(opName string, op domain.Row) {
+		t.Helper()
+		raw, ok := op["x-orafo-knowledge-error-codes"]
+		if !ok || raw == nil {
+			t.Fatalf("%s missing x-orafo-knowledge-error-codes", opName)
+		}
+		rows, ok := raw.([]domain.Row)
+		if !ok || len(rows) == 0 {
+			t.Fatalf("%s error-code table type/empty: %T", opName, raw)
+		}
+		got := map[string]int{}
+		for _, row := range rows {
+			code, _ := row["code"].(string)
+			httpStatus, _ := row["http"].(int)
+			if code == "" || httpStatus == 0 {
+				t.Fatalf("%s bad row %+v", opName, row)
+			}
+			got[code] = httpStatus
+		}
+		for code, status := range want {
+			if got[code] != status {
+				t.Fatalf("%s code %s http=%d want %d", opName, code, got[code], status)
+			}
+		}
+	}
+	post := paths["/knowledge/retrieve"].(domain.Row)["post"].(domain.Row)
+	check("POST /knowledge/retrieve", post)
+	get := paths["/knowledge/memes"].(domain.Row)["get"].(domain.Row)
+	check("GET /knowledge/memes", get)
+	del := paths["/knowledge/memes/{id}"].(domain.Row)["delete"].(domain.Row)
+	check("DELETE /knowledge/memes/{id}", del)
+	upload := paths["/knowledge/upload"].(domain.Row)["post"].(domain.Row)
+	check("POST /knowledge/upload", upload)
+	getSummary, _ := get["summary"].(string)
+	if !strings.Contains(getSummary, "archived") {
+		t.Fatalf("GET /knowledge/memes summary must document archived exclusion: %q", getSummary)
+	}
+}

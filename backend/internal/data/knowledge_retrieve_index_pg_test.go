@@ -360,4 +360,44 @@ func TestKnowledgeRetrieveArchivedExcludedFromCorpusAndIndex(t *testing.T) {
 			t.Fatalf("archived knowledge still returned as hit: %+v", h)
 		}
 	}
+
+	// List API used alongside retrieve must agree: default + status=verified never surface archived as live/indexable.
+	defaultList, err := s.KnowledgeMemes(ctx, p, "", "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	verifiedList, err := s.KnowledgeMemes(ctx, p, "", "verified", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, item := range append(append([]KnowledgeMeme{}, defaultList.Items...), verifiedList.Items...) {
+		if item.ID == allowed.ID {
+			t.Fatalf("list leaked archived meme as live (status=%s filter path)", item.Status)
+		}
+		if item.Status == "archived" {
+			t.Fatalf("default/verified list leaked archived status: %s", item.ID)
+		}
+	}
+	archivedList, err := s.KnowledgeMemes(ctx, p, "", "archived", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	foundArchived := false
+	for _, item := range archivedList.Items {
+		if item.ID == allowed.ID {
+			foundArchived = true
+			if item.Status != "archived" {
+				t.Fatalf("explicit archived filter returned non-archived status: %s", item.Status)
+			}
+		}
+	}
+	if !foundArchived {
+		t.Fatal("explicit status=archived must still return soft-archived management row")
+	}
+	// Corpus and live list views agree: archived id absent from both.
+	for _, d := range docs2 {
+		if d.ID == allowed.ID {
+			t.Fatal("corpus/list agreement broken: id still in corpus")
+		}
+	}
 }
