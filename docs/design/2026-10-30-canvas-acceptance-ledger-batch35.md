@@ -153,6 +153,6 @@ Batch35 is **read-only inventory**. No Page canvas mega upgrades. No product cod
 ## Commit tip
 
 - Ledger tip: 0a0d4d9f1 (full 0a0d4d9f1d0c010b69bd2e03a47cefb316878b13) - docs(canvas): Batch35 acceptance ledger — feat-b/o11/personal-H/33/mod-5/o9/o8
-- Annotate: (this commit) fills tip SHA after Page order 5z
+- Annotate: 744aa70d7 fills tip SHA after Page order 5z
 - Base HEAD: `e2741eadb` · Prior ledger `0bf419fc1` · annotate `87cf7f1c2`
 - Local only - do not push.
