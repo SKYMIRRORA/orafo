@@ -78,7 +78,7 @@ func registerCreativeTeamOpenAPI(paths, schemas domain.Row) {
 		}
 		item[method] = o
 	}
-	op("get", "/catalog", "Read reviewed personas, specialties, recipe templates and actual tool availability", "", "Catalog", nil)
+	op("get", "/catalog", "Read reviewed personas, specialties, recipe templates and tool availability. Personas/recipes are orchestration — not a billable media factory; paid media still goes through media/gateway runs.", "", "Catalog", nil)
 	op("get", "/documents", "Read immutable versions and separate active pointer", "", "Documents", []domain.Row{q("kind", true, rwfEnum("definition", "recipe")), q("key", true, StringSchema()), q("cursor", false, StringSchema()), q("limit", false, rwfInt(1, 100))})
 	op("post", "/documents", "Save a new immutable configuration revision using head CAS", "SaveInput", "CommandReceipt", nil)
 	op("post", "/documents/{kind}/{key}/actions", "Validate, stage, explicitly activate, disable or retire a fixed version", "ActionInput", "CommandReceipt", nil)

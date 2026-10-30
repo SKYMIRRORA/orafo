@@ -14,6 +14,9 @@ type CatalogModel struct {
 	Wait            string   `json:"wait"`
 	Capability      string   `json:"capability,omitempty"`
 	Ready           bool     `json:"ready"`
+	Purchasable     bool     `json:"purchasable"`
+	FixtureOnly     bool     `json:"fixtureOnly,omitempty"`
+	Placeholder     bool     `json:"placeholder,omitempty"`
 	ConfiguredModel string   `json:"configuredModel,omitempty"`
 	RecordedOn      string   `json:"recordedOn"`
 	BillingModes    []string `json:"billingModes,omitempty"`
@@ -153,6 +156,10 @@ func (g *Gateway) ModelCatalog() []CatalogModel {
 	}
 	out := []CatalogModel{}
 	for _, row := range catalogFrom(g, g.modelMetas()) {
+		// G-03: nil-endpoint placeholders never enter the public selection menu.
+		if row.Placeholder {
+			continue
+		}
 		if row.Modality == "image" || row.Modality == "video" || row.Modality == "audio" {
 			out = append(out, row)
 		}
@@ -327,6 +334,15 @@ func missingUpstream(caps []Capability, metas []modelMeta) []string {
 	return missing
 }
 
+func catalogModelFixtureOnly(id string) bool {
+	switch {
+	case strings.HasPrefix(id, "seedance-"), strings.HasPrefix(id, "wan-"), strings.HasPrefix(id, "vidu-"):
+		return true
+	default:
+		return false
+	}
+}
+
 func catalogFrom(g *Gateway, metas []modelMeta) []CatalogModel {
 	caps := g.Capabilities()
 	result := make([]CatalogModel, 0, len(metas)+3)
@@ -335,14 +351,31 @@ func catalogFrom(g *Gateway, metas []modelMeta) []CatalogModel {
 			continue
 		}
 		item := CatalogModel{ID: meta.id, Modality: meta.modality, Name: meta.name, Summary: meta.summary, Wait: meta.wait, RecordedOn: ModelCatalogRecordedOn}
+		if len(meta.endpoints) == 0 {
+			// G-03: endpoints=nil is documentation-only; never Ready/purchasable.
+			item.Placeholder = true
+			item.Verification = "placeholder_no_endpoints"
+			item.Ready = false
+			item.Purchasable = false
+			result = append(result, item)
+			continue
+		}
+		item.FixtureOnly = catalogModelFixtureOnly(meta.id)
+		if item.FixtureOnly && item.Verification == "" {
+			item.Verification = "fixture_only_unverified_production_output"
+		}
 		if draftAllows(g, meta) {
 			if cap, ok := g.matchAbility(caps, meta); ok {
 				item.Ready = true
 				item.Capability = cap.ID
-				item.Verification = cap.Verification
+				if cap.Verification != "" {
+					item.Verification = cap.Verification
+				}
 				item.ConfiguredModel = cap.Model
 			}
 		}
+		// G-04: fixture-only rows may be Ready for demos but are not purchasable.
+		item.Purchasable = item.Ready && !item.FixtureOnly && !item.Placeholder
 		result = append(result, item)
 	}
 	for _, extra := range []struct{ modality, capability, id, summary string }{
@@ -377,6 +410,16 @@ func catalogFrom(g *Gateway, metas []modelMeta) []CatalogModel {
 		if result[i].Ready {
 			result[i].BillingModes, result[i].ActiveBilling = g.billingForLegacyChannel(result[i].Capability)
 		}
+		if result[i].Placeholder {
+			result[i].Ready = false
+			result[i].Purchasable = false
+			continue
+		}
+		if result[i].FixtureOnly {
+			result[i].Purchasable = false
+			continue
+		}
+		result[i].Purchasable = result[i].Ready
 	}
 	return result
 }

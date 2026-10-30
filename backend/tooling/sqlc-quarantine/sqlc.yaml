@@ -1,0 +1,10 @@
+version: "2"
+sql:
+  - engine: "postgresql"
+    queries: "queries"
+    schema: "migrations/001_core.sql"
+    gen:
+      go:
+        package: "sqlc"
+        out: "internal/data/sqlc"
+        sql_package: "pgx/v5"

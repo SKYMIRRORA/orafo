@@ -106,6 +106,55 @@ func resolveDecisionEndpoint(endpoint, provider string) string {
 	return root + "/compatible-mode/v1/systemone"
 }
 
+// DecisionDiagnostics reports why Decision is or is not available (G-02).
+// Production must not silently treat Decision as enabled without enable+channel+quote.
+type DecisionDiagnostics struct {
+	Enabled           bool     `json:"enabled"`
+	ChannelConfigured bool     `json:"channelConfigured"`
+	QuoteConfigured   bool     `json:"quoteConfigured"`
+	Available         bool     `json:"available"`
+	Provider          string   `json:"provider,omitempty"`
+	Model             string   `json:"model,omitempty"`
+	Missing           []string `json:"missing,omitempty"`
+	Reason            string   `json:"reason"`
+}
+
+func (g *Gateway) DecisionDiagnostics() DecisionDiagnostics {
+	d := DecisionDiagnostics{
+		Enabled: DecisionEnabled(),
+		Reason:  "决策单独运行需明确启用、配置通道与版本化价格，并确认原报价；不会在既有智能体中额外派发。",
+	}
+	if g == nil {
+		d.Missing = []string{"gateway", "ORAFO_DECISION_ENABLED", "ORAFO_DECISION_ENDPOINT", "ORAFO_DECISION_API_KEY", "ORAFO_DECISION_PRICE_VERSION", "ORAFO_DECISION_INPUT_CREDITS_PER_MILLION"}
+		return d
+	}
+	d.Provider = g.DecisionProvider
+	d.Model = g.Decision.Model
+	d.ChannelConfigured = channelValid(g.Decision) && decisionProviderOK(g.DecisionProvider)
+	d.QuoteConfigured = g.DecisionPriceVersion != "" && len(g.DecisionPriceVersion) <= 128 && g.DecisionInputCreditsPerMillion > 0 && g.DecisionInputCreditsPerMillion <= 1_000_000_000
+	if !d.Enabled {
+		d.Missing = append(d.Missing, "ORAFO_DECISION_ENABLED")
+	}
+	if !channelValid(g.Decision) {
+		d.Missing = append(d.Missing, "ORAFO_DECISION_ENDPOINT", "ORAFO_DECISION_API_KEY")
+	}
+	if !decisionProviderOK(g.DecisionProvider) {
+		d.Missing = append(d.Missing, "ORAFO_DECISION_PROVIDER")
+	}
+	if g.DecisionPriceVersion == "" || len(g.DecisionPriceVersion) > 128 {
+		d.Missing = append(d.Missing, "ORAFO_DECISION_PRICE_VERSION")
+	}
+	if g.DecisionInputCreditsPerMillion < 1 || g.DecisionInputCreditsPerMillion > 1_000_000_000 {
+		d.Missing = append(d.Missing, "ORAFO_DECISION_INPUT_CREDITS_PER_MILLION")
+	}
+	d.Available = d.Enabled && d.ChannelConfigured && d.QuoteConfigured
+	if d.Available {
+		d.Missing = nil
+		d.Reason = "决策通道已启用且报价已配置"
+	}
+	return d
+}
+
 func DecisionEnabled() bool {
 	v := strings.ToLower(strings.TrimSpace(os.Getenv("ORAFO_DECISION_ENABLED")))
 	switch v {
@@ -121,13 +170,14 @@ func (g *Gateway) DecisionAvailable() bool {
 }
 
 func (g *Gateway) decisionCapability() Capability {
+	diag := g.DecisionDiagnostics()
 	c := Capability{
 		ID:           "decision.systemone",
 		Modality:     "decision",
 		Model:        g.Decision.Model,
-		Available:    g.DecisionAvailable() && g.DecisionPriceVersion != "" && len(g.DecisionPriceVersion) <= 128 && g.DecisionInputCreditsPerMillion > 0 && g.DecisionInputCreditsPerMillion <= 1_000_000_000,
+		Available:    diag.Available,
 		Verification: "runtime_requires_explicit_quote",
-		Reason:       "决策单独运行需明确启用、配置通道与版本化价格，并确认原报价；不会在既有智能体中额外派发。",
+		Reason:       diag.Reason,
 		MaxOutputs:   1,
 		Cancellation: "local_request_only_remote_outcome_may_be_unknown",
 		Controls:     []string{"state", "questions"},
@@ -135,6 +185,9 @@ func (g *Gateway) decisionCapability() Capability {
 			"state":     {Type: "any", Required: true},
 			"questions": {Type: "object", Required: true, Maximum: decisionMaxQuestions},
 		},
+	}
+	if !diag.Available && len(diag.Missing) > 0 {
+		c.Reason = c.Reason + " 缺失配置：" + strings.Join(diag.Missing, ",")
 	}
 	return c
 }

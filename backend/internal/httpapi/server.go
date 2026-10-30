@@ -126,7 +126,13 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			fail(w, r, e)
 			return
 		}
-		respond(w, 200, domain.Row{"status": "ready", "database": "postgresql"})
+		payReady, payMissing := billingPaymentDiagnostics()
+		respond(w, 200, domain.Row{
+			"status":                "ready",
+			"database":              "postgresql",
+			"billingPaymentReady":   payReady,
+			"billingPaymentMissing": payMissing,
+		})
 	})
 	r.Get("/health/version", s.version)
 	r.Route("/api/v1", func(r chi.Router) {
