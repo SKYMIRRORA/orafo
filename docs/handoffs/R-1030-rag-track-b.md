@@ -116,7 +116,7 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 | 列表 / 导入入口 | shipped | 空态/筛空可点「带来源导入」；工具栏导入在空库时强调 |
 | 检索结果展示 | shipped | 命中列表 + `deniedOrUnknownMatched` 旁注 |
 | design tokens | shipped | 从 design-std 复制 `docs/design/design-system.md` + `web/styles/design-tokens.css`；`globals.css` `@import`；仅 knowledge-library CSS 做 `--ds-*` 试点 |
-| vitest | shipped | `knowledge-retrieve.test.ts` + `knowledge.test.ts` |
+| vitest | shipped | `knowledge-retrieve.test.ts` + `knowledge.test.ts` → **37 passed** |
 | 浏览器烟雾 | **主台未验** | 本机前端 :3000=200；对运行中后端 `POST /api/v1/knowledge/retrieve`=**404**（栈未挂 Track A 路由）。未对 rag-1 工作树做交互式浏览器 E2E |
 
 ### 变更文件
@@ -410,8 +410,8 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 ### 本地 tip（不 push）
 
 - Batch5 tip HEAD：`df6d95580d597278a08fe4c5e470fc6197da30b6` / substantive `58ca088600791f3d1d85396d79b58e3d64ceeb71`
-- Batch6 substantive：（本批 feat 提交后填）
-- Batch6 tip HEAD：（本批 handoff 提交后填）
+- Batch6 substantive：（superseded by WIRE `dba35b42267615077fa2666541c736b369f476e2`；placeholder parent `383174f1e2a5fab781cd16fbe701c8e1ee43ff34`）
+- Batch6 tip HEAD：（placeholder era；WIRE tip `9047462431fd3d3112044977107d9b4e8141867e`）
 
 
 ---
@@ -456,7 +456,7 @@ Placeholder tip `383174f1e2a5fab781cd16fbe701c8e1ee43ff34`（Batch6 empty-error 
 | archived 列表空态 | shipped | 管理视图 ≠ 空库 |
 | Error-code aliases | shipped | revision_conflict / unauthenticated 等 |
 | Batch6 placeholder 诚实空错 | 保持 | unavailable vs no_hit；详情待补充注 |
-| vitest | shipped | `knowledge-retrieve.test.ts` + `knowledge.test.ts` |
+| vitest | shipped | `knowledge-retrieve.test.ts` + `knowledge.test.ts` → **37 passed** |
 | 浏览器 | **主台未验** | 与裁定一致 |
 
 ### 变更文件
@@ -475,7 +475,7 @@ Placeholder tip `383174f1e2a5fab781cd16fbe701c8e1ee43ff34`（Batch6 empty-error 
 npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 ```
 
-（在 `web/` 执行）→ 见本批 tip 记录。
+（在 `web/` 执行）→ **37 passed**（Asia/Singapore 2026-10-30）。
 
 ### 测点（Batch6 WIRE）
 
@@ -501,6 +501,6 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 
 - Batch5 tip HEAD：`df6d95580d597278a08fe4c5e470fc6197da30b6` / substantive `58ca088600791f3d1d85396d79b58e3d64ceeb71`
 - Batch6 placeholder（superseded parent）：`383174f1e2a5fab781cd16fbe701c8e1ee43ff34`
-- Batch6 WIRE substantive：dba35b42267615077fa2666541c736b369f476e2
-- Batch6 WIRE tip HEAD：（本批 handoff 提交后填）
+- Batch6 WIRE substantive：`dba35b42267615077fa2666541c736b369f476e2`
+- Batch6 WIRE tip HEAD：`9047462431fd3d3112044977107d9b4e8141867e`
 - Align Track A：`050c2b5e44b7c6275d10296d8f6d60cffe5224e0` + `1dee7127e7d34bcc5c71514db989b7c50199aa0d`
