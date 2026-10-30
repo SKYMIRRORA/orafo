@@ -1,4 +1,4 @@
-﻿# Canvas acceptance ledger - Batch36 (o6)
+# Canvas acceptance ledger - Batch36 (o6)
 
 AS_OF: 2026-10-31 ~00:46 Asia/Singapore - Batch36 docs-only ledger (new file; **not** Batch35 amend). Base HEAD: `88e22ad39` (Batch35 annotate SHA fill) / annotate `744aa70d7` / Batch35 ledger tip `0a0d4d9f1`. Local only - **do not push**. **merge/push still NOT authorized.**
 
@@ -11,6 +11,7 @@ Hard avoid: poster/workbench export ownership (mod-5 owns export paths; this bat
 | SHA | Role |
 | --- | --- |
 | b444a47fa | Batch36 ledger tip |
+| `64592e5c3` | Batch36 annotate (tip SHA + Page 6a) |
 | `88e22ad39` / `744aa70d7` / `0a0d4d9f1` | Batch35 annotate SHA fill + annotate + ledger |
 | `e2741eadb` / `0bf419fc1` | Batch34 fixup + ledger |
 
@@ -155,6 +156,6 @@ Batch36 is **read-only inventory**. No Page canvas mega upgrades. No product cod
 ## Commit tip
 
 - Ledger tip: b444a47fa (full b444a47fa495d5bfa678476f699b50e0bc0bb244) - docs(canvas): Batch36 acceptance ledger — o11/feat-b parked + mem-2 B14/mod-5/o9 B32/o8
-- Annotate: (this commit) fills tip SHA after Page order 6a
+- Annotate: 64592e5c3 fills tip SHA after Page order 6a
 - Base HEAD: `88e22ad39` · Prior ledger `0a0d4d9f1` · annotate `744aa70d7`
 - Local only - do not push.
