@@ -71,6 +71,6 @@ feat-b closeout tips have **canvas-title D5-05～09** to mark done (evidence abo
 
 ## Commit tip
 
-`0ba0d25cd` — docs(design): canvas acceptance ledger batch18 — feat-b D5-05～09 GREEN, 制作卡 mega stays open
+`0ba0d25cd` / annotate `69078e49c` — docs(design): canvas acceptance ledger batch18 — feat-b D5-05～09 GREEN, 制作卡 mega stays open
 
-Base before this commit: `2510ff69e`. Annotate of this tip SHA follows. Local only — do not push.
+Base before this commit: `2510ff69e`. Local only — do not push.
