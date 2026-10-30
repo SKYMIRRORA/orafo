@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30T07:39:30.177Z",
+  "generatedAt": "2026-10-30T07:41:20.164Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -100,7 +100,7 @@
     {
       "path": "docs/design/2026-10-28-page-completion-implementation.md",
       "label": "操作细项引用依据",
-      "sha256": "ebbba7a3d6ff011d6482fe1040ad23596ce18eaf4c09ab257afccd781cb90e30"
+      "sha256": "6a792ea4c5734ca3124387979a703cd5c042c197ea935931b4664370af02002a"
     },
     {
       "path": "docs/design/2026-10-20-canvas-agent-tools.md",
@@ -10240,7 +10240,7 @@
       "boundary": "自动计划仅普通图像；视频/音频/剧本沿原流程，unknown暂停查原ID，不自动采用。",
       "source": {
         "path": "docs/design/2026-10-28-page-completion-implementation.md",
-        "line": 187,
+        "line": 193,
         "anchor": "- 有界出图复用原ImageBatchJournal/WebLock、批次API、完整quoteToken及原childRun；源内容/模型/价目变化先重新准备，unknown/中断只GET。停止须核同一Run/project/branch/单对象/模态/goal。无新迁移或后门授权。"
       },
       "basis": "2026-10-28 R-1028-09，前端原报价/源版本/批次journal与后端原批次受理接通，真实App专项和ImageBatch回归通过。",
@@ -20318,7 +20318,7 @@
       "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
       "source": {
         "path": "docs/design/2026-10-28-page-completion-implementation.md",
-        "line": 183,
+        "line": 189,
         "anchor": "- `153_account_authoring_features.sql`：本人/工作室创作设置、私有技能和声明式扩展CAS；兑换码哈希、原请求回执与积分grant事务。同一code每actor仅一次，原签发raw只首次返回。`GET/PUT /auth/authoring`、`POST/GET /billing/redemption-codes/{requestID}`（POST为集合）、`POST/GET /billing/redemption-requests/{requestID}`（POST为集合）。每类资源最多20；技能指令64 KiB，扩展16 KiB；不执行导入代码。"
       },
       "relations": [],
@@ -20348,7 +20348,7 @@
       "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
       "source": {
         "path": "docs/design/2026-10-28-page-completion-implementation.md",
-        "line": 133,
+        "line": 139,
         "anchor": "| WB01 | 权益兑换 | owner显式兑当前工作室，开发者兼owner签发；原ID/到期/次数/哈希/原子grant已接，丢响应GET原回执 |"
       },
       "relations": [],
@@ -20378,7 +20378,7 @@
       "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
       "source": {
         "path": "docs/design/2026-10-28-page-completion-implementation.md",
-        "line": 186,
+        "line": 192,
         "anchor": "- `GET /projects/{projectID}/spending`：fresh成员/工程事务核验，以`runtime_attempt.operation_id`及转写job原ID精确连账本；不按字符串前缀猜归因。未归因的工作室记录不塞给某项目。提醒配置复用本人authoring文档，不加另一份账本。"
       },
       "relations": [],
@@ -20408,7 +20408,7 @@
       "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
       "source": {
         "path": "docs/design/2026-10-28-page-completion-implementation.md",
-        "line": 187,
+        "line": 193,
         "anchor": "- 有界出图复用原ImageBatchJournal/WebLock、批次API、完整quoteToken及原childRun；源内容/模型/价目变化先重新准备，unknown/中断只GET。停止须核同一Run/project/branch/单对象/模态/goal。无新迁移或后门授权。"
       },
       "relations": [],
@@ -20438,7 +20438,7 @@
       "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
       "source": {
         "path": "docs/design/2026-10-28-page-completion-implementation.md",
-        "line": 185,
+        "line": 191,
         "anchor": "- `156_account_security_commands.sql`：本人改密码/撤销其他会话/原command GET；当前cookie保留方便找原回执。bcrypt至少12，限制校验频率，密码不入journal。新登录最终会话入库和改密码共用user锁复核原hash，阻止旧密码并发登录尾窗；Bearer和别人的会话均拒绝。"
       },
       "relations": [],
@@ -20468,7 +20468,7 @@
       "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
       "source": {
         "path": "docs/design/2026-10-28-page-completion-implementation.md",
-        "line": 188,
+        "line": 194,
         "anchor": "- OBJ最多1 MiB、1500顶点/2000三角面，单片场总4000面；全景最多16 MiB/32MP、2:1 JPEG/PNG/WebP，保存1024×512压缩副本；本机片场最多200。支持数字/指针变换、JSON备份及实际视角全景投影；截图等待背景像素读出。晚到文件/截图在scene/编辑/身份/页面变化后拒绝落入新稿或下载。"
       },
       "relations": [],
@@ -20498,7 +20498,7 @@
       "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
       "source": {
         "path": "docs/design/2026-10-28-page-completion-implementation.md",
-        "line": 91,
+        "line": 97,
         "anchor": "| W05 | 存储点原导入ID直达独立只读核对；committed明确开原projectId | 不构造ZIP Entry、不动另一份pending、0POST |"
       },
       "relations": [],
@@ -20528,7 +20528,7 @@
       "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
       "source": {
         "path": "docs/design/2026-10-28-page-completion-implementation.md",
-        "line": 88,
+        "line": 94,
         "anchor": "| W02 | 整理原件搜索、排序、50项分页 | 原选择可跨页保留 |"
       },
       "relations": [],
@@ -20558,7 +20558,7 @@
       "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
       "source": {
         "path": "docs/design/2026-10-28-page-completion-implementation.md",
-        "line": 184,
+        "line": 190,
         "anchor": "- `154_workspace_support.sql`：真实渠道、处理事件、补充说明；原反馈正文不覆盖。`155_billing_change_schedule.sql`：非收费到期预约，仅保存计划。订单/反馈/消息/知识/上传历史采用稳定keyset，不拿当前页过滤冒全库搜索。"
       },
       "relations": [],
@@ -20588,7 +20588,7 @@
       "basis": "2026-10-28已实际实施，隔离App及真实独立PG分批验收；最终组合与共享发布按固定交接分别核。",
       "source": {
         "path": "docs/design/2026-10-28-page-completion-implementation.md",
-        "line": 189,
+        "line": 195,
         "anchor": "- 水印仅当前同源PNG/JPEG/WebP/AVIF原图；有界流32 MiB、解码24MP。原件GET携冻结actor/workspace，编码后fresh核cookie Session身份及内存凭证；无notice的换actor/工作室/凭证亦停止下载。PNG为新文件，不改原件。"
       },
       "relations": [],
