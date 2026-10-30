@@ -10,7 +10,7 @@ Hard avoid: poster/workbench 导出 (mod-5); layer-animation*; product rewrites 
 
 | SHA | Role |
 | --- | --- |
-| LEDGER_TIP_PLACEHOLDER | Batch25 ledger tip (this commit) |
+| 75619dd49 | Batch25 ledger tip (this commit) |
 | `59db7702e` / `7f5f9dc80` | Batch24 annotate + ledger |
 | `07fc31f2b` / `9da1a4c2d` / `99fba1c70` | Batch23 BOM-strip + annotate + ledger |
 | `5b4f59d38` / `d0730136a` | Batch22 annotate + ledger |
@@ -143,6 +143,6 @@ Batch25 is **read-only inventory**. No Page status upgrades for canvas mega IDs 
 
 ## Commit tip
 
-- Ledger tip: LEDGER_TIP_PLACEHOLDER — `docs(canvas): Batch25 acceptance ledger — mod-4/mem/feat-b/o8/mod-2/33`
+- Ledger tip: 75619dd49 — `docs(canvas): Batch25 acceptance ledger — mod-4/mem/feat-b/o8/mod-2/33`
 - Base at Batch25 start: `59db7702e` (Batch24 annotate)
 - Local only — do not push.
