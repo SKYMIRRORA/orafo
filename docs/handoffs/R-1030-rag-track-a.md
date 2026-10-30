@@ -2,6 +2,7 @@
 
 Worktree: `C:\Users\qianye\Documents\ChatGPT\orafo\.local\rag1-20261030`  
 Branch: `rag1/track-a-retrieve`  
+Tip (land commit): `1787d9058c889034a37c0a2b11b61d2f6fd39406`  
 Owner: Track A (API / data / retrieve / permissions)  
 Out of scope: `web/components/knowledge-library*` (rag-2 UI), o6 canvas, mod-*, personal-agent, payment/G-04/Decision/GPU/deepseek-harness  
 **NO push / NO PR**
@@ -117,7 +118,14 @@ go test ./internal/knowledge/ -count=1 -run "Retrieve|IndexModelInput"
 go test ./internal/httpapi/ -count=1 -run "KnowledgeRetrieveOpenAPI"
 ```
 
-Outcomes filled after local run in §6 tip commit note.
+**GREEN** (Asia/Singapore 2026-10-30):
+
+`	ext
+ok  	orafo/internal/knowledge	(~3.8–8.1s)   # Retrieve|IndexModelInput
+ok  	orafo/internal/httpapi	(~8.0s)         # KnowledgeRetrieveOpenAPI
+`
+
+Tip after land: 1787d9058c889034a37c0a2b11b61d2f6fd39406 (this handoff amend may bump tip).
 
 ## 5) Residual / blockers (honest)
 
