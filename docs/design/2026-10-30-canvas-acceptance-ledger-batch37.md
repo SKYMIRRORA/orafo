@@ -10,8 +10,8 @@ Hard avoid: poster/workbench export ownership (mod-5 owns export paths; this bat
 
 | SHA | Role |
 | --- | --- |
-| 542e0a34c | Batch37 ledger tip |
-| d1aa54d51 | Batch37 annotate (tip SHA + Page 6b) |
+| `542e0a34c` | Batch37 ledger tip |
+| `d1aa54d51` | Batch37 annotate (tip SHA + Page 6b) |
 | `d72c57be0` / `64592e5c3` / `b444a47fa` | Batch36 annotate SHA fill + annotate + ledger |
 | `88e22ad39` / `0a0d4d9f1` | Batch35 annotate SHA fill + ledger |
 
