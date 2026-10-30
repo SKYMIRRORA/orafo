@@ -501,6 +501,6 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 
 - Batch5 tip HEAD：`df6d95580d597278a08fe4c5e470fc6197da30b6` / substantive `58ca088600791f3d1d85396d79b58e3d64ceeb71`
 - Batch6 placeholder（superseded parent）：`383174f1e2a5fab781cd16fbe701c8e1ee43ff34`
-- Batch6 WIRE substantive：（本批 feat 提交后填）
+- Batch6 WIRE substantive：dba35b42267615077fa2666541c736b369f476e2
 - Batch6 WIRE tip HEAD：（本批 handoff 提交后填）
 - Align Track A：`050c2b5e44b7c6275d10296d8f6d60cffe5224e0` + `1dee7127e7d34bcc5c71514db989b7c50199aa0d`
