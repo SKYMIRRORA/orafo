@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OrafoApiError, type Http } from './http';
 import { LocalConversationDraftStore } from './local-conversation-draft';
-import { personalImageQuote, PersonalAgentRuntimeClient, type PersonalConversation, type PersonalConversationDetail, type PersonalImageProposal, type PersonalRun, type PersonalTurn } from './personal-agent-runtime';
+import { computePersonalForkSourceDigest, personalImageQuote, PersonalAgentRuntimeClient, type PersonalConversation, type PersonalConversationDetail, type PersonalImageProposal, type PersonalRun, type PersonalTurn } from './personal-agent-runtime';
 
 const C = '11111111-1111-4111-8111-111111111111';
 const T = '22222222-2222-4222-8222-222222222222';
@@ -71,7 +71,38 @@ function server(initial?: PersonalConversationDetail) {
       const next: PersonalTurn = { id: value.id as string, text: value.text as string, run: { ...run('queued'), id: value.runId as string, scope: { ...(value.projectId ? { projectId: value.projectId as string, branchId: value.branchId as string, objectIds: value.targetObjectId ? [value.targetObjectId as string] : [] } : {}) } }, createdAt: NOW, proposals: [] };
       detail.turns.push(next); return { turn: structuredClone(next) };
     }
+    const forks = new RegExp(`^${ROOT}/([^/]+)/forks$`).exec(path);
+    if (forks && method === 'POST') {
+      const sourceId = forks[1];
+      const source = conversations.get(sourceId);
+      if (!source) throw new OrafoApiError(404, { code: 'not_found', message: 'missing' });
+      const throughTurnId = String(value.throughTurnId);
+      const through = source.turns.find(row => row.id === throughTurnId);
+      if (!through) throw new OrafoApiError(404, { code: 'PERSONAL_FORK_TURN_NOT_FOUND', message: 'missing turn' });
+      if (!['succeeded', 'failed', 'cancelled'].includes(through.run.state)) throw new OrafoApiError(409, { code: 'PERSONAL_FORK_BOUNDARY_CONFLICT', message: 'active' });
+      const conversation = head(value.id as string);
+      conversations.set(conversation.id, { conversation, turns: [] });
+      return {
+        conversation,
+        fork: {
+          requestId: value.requestId,
+          conversationId: conversation.id,
+          sourceConversationId: sourceId,
+          forkThroughTurnId: throughTurnId,
+          forkThroughSeq: Number(through.historyOrder ?? 1),
+          sourceDigest: String(value.expectedSourceDigest),
+        },
+      };
+    }
     const view = new RegExp(`^${ROOT}/([^/]+)$`).exec(path);
+    if (view && method === 'DELETE') {
+      const found = conversations.get(view[1]);
+      if (!found) throw new OrafoApiError(404, { code: 'not_found', message: 'missing' });
+      const expected = Number(value.expectedRevision);
+      if (found.conversation.revision !== expected) throw new OrafoApiError(409, { code: 'PERSONAL_CONVERSATION_REVISION_CONFLICT', message: 'revision' });
+      conversations.delete(view[1]);
+      return { deletion: { conversationId: view[1], deleted: true, deletionEpoch: 1, revision: expected + 1, deletedAt: NOW } };
+    }
     if (view && method === 'GET') {
       const found = conversations.get(view[1]);
       if (!found) throw new OrafoApiError(404, { code: 'not_found', message: 'missing' });
@@ -1004,6 +1035,87 @@ describe('personal conversation read-state hooks', () => {
     await agent.initialize();
     await agent.reportReadThrough(T);
     expect(backend.request.mock.calls.some(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state'))).toBe(false);
+    agent.dispose();
+  });
+});
+
+describe('personal conversation delete and fork (R16)', () => {
+  it('deletes with CAS expectedRevision, prunes list, and opens the next conversation', async () => {
+    const other = head(Q);
+    const backend = server({ conversation: { ...head(), revision: 2 }, turns: [{ ...turn('succeeded'), historyOrder: '1' }] });
+    backend.conversations.set(Q, { conversation: other, turns: [] });
+    const agent = client(backend);
+    await agent.initialize();
+    expect(agent.getSnapshot().currentConversationId).toBe(C);
+    await agent.deleteConversation(C);
+    expect(backend.request.mock.calls.some(([method, path, body]) => method === 'DELETE' && path === `${ROOT}/${C}` && (body as { expectedRevision: number }).expectedRevision === 2)).toBe(true);
+    expect(agent.getSnapshot().conversations.map(row => row.id)).toEqual([Q]);
+    expect(agent.getSnapshot().currentConversationId).toBe(Q);
+    expect(backend.conversations.has(C)).toBe(false);
+    agent.dispose();
+  });
+
+  it('rejects member-mode delete and fork without writing', async () => {
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '1' }] });
+    const agent = client(backend, { personaId: 'episode_writer' });
+    await agent.initialize();
+    const writesBefore = backend.request.mock.calls.filter(([method]) => method !== 'GET').length;
+    await expect(agent.deleteConversation(C)).rejects.toThrow(/成员对话/);
+    await expect(agent.forkConversation(T)).rejects.toThrow(/成员对话/);
+    expect(backend.request.mock.calls.filter(([method]) => method !== 'GET')).toHaveLength(writesBefore);
+    agent.dispose();
+  });
+
+  it('forks from a completed turn with digest and opens the fork without posting a new Run', async () => {
+    const sourceTurns = [{ ...turn('succeeded'), historyOrder: '1' }];
+    const backend = server({ conversation: head(), turns: sourceTurns });
+    const forkId = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+    const requestId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+    const values = [forkId, requestId];
+    let index = 0;
+    const agent = new PersonalAgentRuntimeClient('workspace:user', backend.http, {
+      storage: storage(),
+      id: () => values[index++] ?? crypto.randomUUID(),
+    });
+    await agent.initialize();
+    if (agent.getSnapshot().currentConversationId !== C) await agent.openConversation(C);
+    const { digest } = await computePersonalForkSourceDigest(C, T, agent.getSnapshot().detail!.turns);
+    await agent.forkConversation(T);
+    const forkCall = backend.request.mock.calls.find(([method, path]) => method === 'POST' && path === `${ROOT}/${C}/forks`);
+    expect(forkCall?.[2]).toMatchObject({ id: forkId, requestId, throughTurnId: T, expectedSourceDigest: digest });
+    expect(backend.request.mock.calls.some(([method, path]) => method === 'POST' && String(path).endsWith('/messages'))).toBe(false);
+    expect(agent.getSnapshot().currentConversationId).toBe(forkId);
+    agent.dispose();
+  });
+
+  it('loads older prefix before forking when an older-turns cursor remains', async () => {
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '2' }] });
+    const fallback = backend.request.getMockImplementation()!;
+    backend.request.mockImplementation((method, path, body) => {
+      if (method === 'GET' && path === `${ROOT}/${C}`) return Promise.resolve({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '2' }], olderCursor: 'older-prefix' });
+      if (method === 'GET' && path === `${ROOT}/${C}?cursor=older-prefix`) {
+        return Promise.resolve({
+          conversation: head(),
+          turns: [{ id: Q, text: '更早一轮', run: { ...run('succeeded'), id: CHILD }, createdAt: NOW, historyOrder: '1', proposals: [] }],
+          olderCursor: null,
+        });
+      }
+      return fallback(method, path, body);
+    });
+    const forkId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+    const requestId = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
+    const values = [forkId, requestId];
+    let index = 0;
+    const agent = new PersonalAgentRuntimeClient('workspace:user', backend.http, {
+      storage: storage(),
+      id: () => values[index++] ?? crypto.randomUUID(),
+    });
+    await agent.initialize();
+    expect(agent.getSnapshot().olderTurnsCursor).toBe('older-prefix');
+    await agent.forkConversation(T);
+    expect(backend.request.mock.calls.some(([method, path]) => method === 'GET' && String(path).includes('cursor=older-prefix'))).toBe(true);
+    expect(backend.request.mock.calls.some(([method, path]) => method === 'POST' && String(path).endsWith('/forks'))).toBe(true);
+    expect(agent.getSnapshot().currentConversationId).toBe(forkId);
     agent.dispose();
   });
 });
