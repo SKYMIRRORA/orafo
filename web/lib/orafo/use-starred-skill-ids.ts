@@ -10,6 +10,7 @@ import {
 } from "./composer-picks";
 
 const PAGE_STAR_PREFIX = "orafo.skills.starred.v1.";
+const EMPTY_SERVER_STARRED: string[] = [];
 
 function subscribeStarred(listener: () => void) {
   const unsubAccount = subscribeAccountControls(listener);
@@ -56,12 +57,14 @@ export function useStarredSkillIds(validIds: readonly string[]) {
   const validRef = useRef(validIds);
   validRef.current = validIds;
   const getSnapshot = useCallback(() => readStarredSkillIds(validRef.current), [validKey]);
-  const starredSkillIds = useSyncExternalStore(subscribeStarred, getSnapshot, () => [] as string[]);
+  const starredSkillIds = useSyncExternalStore(subscribeStarred, getSnapshot, () => EMPTY_SERVER_STARRED);
 
   useEffect(() => {
     const session = getSessionScope();
-    if (session.phase !== "active") return;
-    migrateLegacyPageStarredSkillIds(session.workspaceId, session.actorId, validRef.current);
+    if (session.phase !== "active" || !session.identity) return;
+    const [workspaceId, userId] = session.identity.split(":");
+    if (!workspaceId || !userId) return;
+    migrateLegacyPageStarredSkillIds(workspaceId, userId, validRef.current);
   }, [validKey]);
 
   const writeStarredSkillIds = useCallback((ids: readonly string[]) => writeStarredSkillIdsHelper(ids, validRef.current), [validKey]);

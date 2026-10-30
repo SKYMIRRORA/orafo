@@ -110,28 +110,43 @@ export function clearComposerModels() {
   publish(EMPTY);
 }
 
+const EMPTY_STARRED: string[] = [];
+let starredSnapshot: string[] = EMPTY_STARRED;
+
+/** Keep useSyncExternalStore getSnapshot referentially stable across renders. */
+function cacheStarredSnapshot(next: string[]): string[] {
+  if (next.length === starredSnapshot.length && next.every((id, index) => id === starredSnapshot[index])) {
+    return starredSnapshot;
+  }
+  starredSnapshot = next.length === 0 ? EMPTY_STARRED : next;
+  return starredSnapshot;
+}
+
 export function parseStarredSkillIds(raw: string | null, valid: readonly string[]) {
   try {
     const parsed = JSON.parse(raw ?? "null") as unknown;
-    if (!Array.isArray(parsed)) return [];
+    if (!Array.isArray(parsed)) return EMPTY_STARRED;
     const allowed = new Set(valid);
-    return parsed.filter((id): id is string => typeof id === "string" && allowed.has(id));
+    const next = parsed.filter((id): id is string => typeof id === "string" && allowed.has(id));
+    return next.length === 0 ? EMPTY_STARRED : next;
   } catch {
-    return [];
+    return EMPTY_STARRED;
   }
 }
 
 export function readStarredSkillIds(valid: readonly string[]) {
   const account = readAccountControlsState();
   // Authenticated stars belong to this actor/workspace via /account/preferences.
+  // Always cache: parseStarredSkillIds allocates, and a fresh [] after login
+  // was tripping React getSnapshot-should-be-cached -> Maximum update depth.
   if (account.phase !== "unavailable") {
-    return parseStarredSkillIds(JSON.stringify(account.value.starredSkillIds ?? []), valid);
+    return cacheStarredSnapshot(parseStarredSkillIds(JSON.stringify(account.value.starredSkillIds ?? []), valid));
   }
-  if (getSessionScope().phase !== "unknown") return [];
+  if (getSessionScope().phase !== "unknown") return cacheStarredSnapshot(EMPTY_STARRED);
   try {
-    return parseStarredSkillIds(globalThis.localStorage?.getItem(STAR_KEY) ?? null, valid);
+    return cacheStarredSnapshot(parseStarredSkillIds(globalThis.localStorage?.getItem(STAR_KEY) ?? null, valid));
   } catch {
-    return [];
+    return cacheStarredSnapshot(EMPTY_STARRED);
   }
 }
 
