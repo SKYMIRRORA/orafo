@@ -59,7 +59,7 @@ func TestPublishedQuotes(t *testing.T) {
 	if err != nil || local.Credits != 1 || local.SKU != "image.local.qwen21" {
 		t.Fatal(local, err)
 	}
-	for _, c := range []Call{{Modality: "dictation", Model: "qwen3-asr-flash"}, {Modality: "asr", Model: "asr-1.0"}, {Modality: "video", Model: "wan3.0-video-prime", DurationSeconds: 5, Resolution: "720P"}, {Modality: "video", Model: "viduq4-preview", DurationSeconds: 5, Resolution: "720p"}, {Modality: "text", Model: "other", InputTokens: 10, OutputTokens: 10}} {
+	for _, c := range []Call{{Modality: "dictation", Model: "qwen3-asr-flash"}, {Modality: "asr", Model: "asr-1.0"}, {Modality: "video", Model: "wan3.0-video-prime", DurationSeconds: 5, Resolution: "720P"}, {Modality: "video", Model: "viduq4-preview", DurationSeconds: 5, Resolution: "720p"}, {Modality: "text", Model: "other", InputTokens: 10, OutputTokens: 10}, {Modality: "image", Model: "comfy-local", Images: 1, Width: 1024, Height: 1024}} {
 		if _, err = QuoteCall(c); err == nil {
 			t.Fatal("unpriced call quoted", c)
 		}

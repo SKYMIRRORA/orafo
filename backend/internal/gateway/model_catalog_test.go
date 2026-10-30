@@ -219,6 +219,22 @@ func TestFixtureOnlyVideoModelsNotPurchasable(t *testing.T) {
 	}
 }
 
+func TestModelDeskComfyLocalWaitAndBoundChannel(t *testing.T) {
+	empty := findManaged(t, (&Gateway{}).ModelDesk(), "comfy-local")
+	if empty.Ready || empty.Wait != "2min" || empty.Vendor != "selfhosted" || len(empty.Endpoints) != 1 || empty.Endpoints[0] != "image.comfy" || len(empty.BoundChannels) != 0 {
+		t.Fatal(empty)
+	}
+	g := &Gateway{ComfyImage: Channel{Endpoint: "http://127.0.0.1:8188", Model: "comfy-local", APIKey: "k", AllowHTTP: true}}
+	ready := findManaged(t, g.ModelDesk(), "comfy-local")
+	if !ready.Ready || ready.Wait != "2min" || len(ready.BoundChannels) != 1 || ready.BoundChannels[0].Type != "comfy" || ready.BoundChannels[0].Name != "ComfyUI 本机" {
+		t.Fatal(ready)
+	}
+	blocked := &Gateway{ComfyImage: Channel{Endpoint: "http://10.0.0.5:8188", Model: "comfy-local", APIKey: "k", AllowHTTP: true}}
+	if findManaged(t, blocked.ModelDesk(), "comfy-local").Ready {
+		t.Fatal("non-loopback http comfy must not be Ready on desk")
+	}
+}
+
 func TestModelDeskProjectsWaitForDecisionRows(t *testing.T) {
 	g := &Gateway{}
 	row := findManaged(t, g.ModelDesk(), "decision-model-preview")

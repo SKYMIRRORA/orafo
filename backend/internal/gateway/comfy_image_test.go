@@ -188,3 +188,14 @@ func TestComfyImageRejectsNonImageOutput(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestComfyImageRejectsUnsupportedSize(t *testing.T) {
+	g := &Gateway{ComfyImage: Channel{Endpoint: "http://127.0.0.1:8188", Model: "comfy-local", APIKey: "k", AllowHTTP: true}}
+	err := g.Validate(comfyReq("comfy-local", "512x512", "test"))
+	if err == nil {
+		t.Fatal("unsupported comfy size accepted")
+	}
+	if ge, ok := err.(*Error); !ok || ge.Code != "CONTROL_UNSUPPORTED" {
+		t.Fatal(err)
+	}
+}
