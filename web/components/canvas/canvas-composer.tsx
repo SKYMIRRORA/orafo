@@ -11,6 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import type { AiJob } from '@/lib/ai-contract';
 import { agentNames, nodeLabels, skills, type ChatTurn, type NodeKind, type StoryCard } from '@/lib/studio';
 import { isCreationSkillId } from '@/lib/orafo/creation-skills';
+import { composerInputLocked } from '@/lib/orafo/canvas-composer-gates';
 import './canvas-composer.css';
 
 type CanvasComposerProps = {
@@ -71,6 +72,9 @@ type CanvasComposerProps = {
  references?: { entityId: string; url: string }[];
  onAddReference?: (file: File) => void;
  onRemoveReference?: (entityId: string) => void;
+ readOnlyReason?: string | null;
+ canEdit?: boolean;
+ canSubmit?: boolean;
 };
 
 export function GenerateCountDialog({ open, cards, count, quote, pending, blocked, onOpenChange, onConfirm }: { open: boolean; cards: number; count: number; quote?: string | null; pending?: boolean; blocked?: string | null; onOpenChange: (open: boolean) => void; onConfirm: () => void }) {
@@ -120,6 +124,7 @@ const durations = [2, 3, 4, 5, 6, 8, 10, 12, 15];
 
 export function CanvasComposer(props: CanvasComposerProps) {
  const speechHint = props.speechBlocked?.includes('ORAFO_TTS_') ? '配音服务尚未配置' : props.speechBlocked;
+ const gates = composerInputLocked({ readOnlyReason: props.readOnlyReason, canEdit: props.canEdit, canSubmit: props.canSubmit });
  const box = useRef<HTMLTextAreaElement>(null);
  const lineBox = useRef<HTMLTextAreaElement>(null);
  const captionBox = useRef<HTMLTextAreaElement>(null);
@@ -211,7 +216,7 @@ export function CanvasComposer(props: CanvasComposerProps) {
      <div className="composer-subject-copy">
       <small>{multi ? `${props.selectionCount} 个节点` : agentNames[props.kind]}</small>
       {props.onTitle
-       ? <input aria-label="节点名称" maxLength={50} value={props.title} onChange={event => props.onTitle?.(event.target.value)} />
+       ? <input aria-label="节点名称" maxLength={50} value={props.title} disabled={gates.editBlocked} title={gates.reason} onChange={event => props.onTitle?.(event.target.value)} />
        : <strong>{props.title || '未命名'}</strong>}
      </div>
     </div>
@@ -233,7 +238,9 @@ export function CanvasComposer(props: CanvasComposerProps) {
      className="canvas-prompt"
      aria-label={agent ? '给 Agent 的要求' : '提示词'}
      value={value}
-     onChange={event => { write(event.target.value); fit(event.target); }}
+     disabled={gates.editBlocked}
+     title={gates.reason}
+     onChange={event => { if (gates.editBlocked) return; write(event.target.value); fit(event.target); }}
      onKeyDown={event => {
       if (event.key === 'Escape' && slash != null) {
        event.preventDefault();
@@ -247,7 +254,7 @@ export function CanvasComposer(props: CanvasComposerProps) {
       }
       if (event.key === 'Enter' && (event.ctrlKey || event.metaKey || agent && !event.shiftKey) && !event.nativeEvent.isComposing) {
        event.preventDefault();
-       if (props.job?.status !== 'running') props.onSubmit();
+       if (props.job?.status !== 'running' && !gates.submitBlocked) props.onSubmit();
       }
      }}
      maxLength={agent ? 2000 : 4000}
@@ -349,8 +356,8 @@ export function CanvasComposer(props: CanvasComposerProps) {
     </div>}
     <div className="composer-actions">
      {agent
-      ? <button className="prompt-submit" aria-label="发送" disabled={!props.assistant.trim() || props.job?.status === 'running'} onClick={props.onSubmit}><ArrowUp size={16} /></button>
-      : <button className="composer-run" onClick={props.onSubmit} disabled={props.job?.status === 'running' || (props.kind !== 'script' && (!!props.generateBlocked || !!props.quoteBlocked || !!props.quotePending))} title={props.kind !== 'script' ? props.quoteBlocked ?? props.generateBlocked ?? undefined : undefined}>{props.kind === 'script' ? '生成分镜' : props.quotePending ? '正在核价' : `生成 ${props.count ?? 2} 张${props.quoteLabel ? ` · ${props.quoteLabel}` : ''}`}</button>}
+      ? <button className="prompt-submit" aria-label="发送" disabled={!props.assistant.trim() || props.job?.status === 'running' || gates.submitBlocked} title={gates.submitReason} onClick={props.onSubmit}><ArrowUp size={16} /></button>
+      : <button className="composer-run" onClick={props.onSubmit} disabled={props.job?.status === 'running' || gates.submitBlocked || (props.kind !== 'script' && (!!props.generateBlocked || !!props.quoteBlocked || !!props.quotePending))} title={gates.submitReason ?? (props.kind !== 'script' ? props.quoteBlocked ?? props.generateBlocked ?? undefined : undefined)}>{props.kind === 'script' ? '生成分镜' : props.quotePending ? '正在核价' : `生成 ${props.count ?? 2} 张${props.quoteLabel ? ` · ${props.quoteLabel}` : ''}`}</button>}
     </div>
    </div>
   </section>

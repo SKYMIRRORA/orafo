@@ -483,7 +483,7 @@ export function DramaReworkPanel(props: DramaReworkPanelProps) {
     const epoch = ++selection.current; setRead(null); setShotRead(null); setProfessionalRead(null); setWritingPlanContext(null); setBridgeReviewId(''); setShotRequirement(""); setHumanConfirmed(false); setConfirmedAdoption(null);
     const next = await client.readCandidate(plan, artifact);
     if (!alive.current || epoch !== selection.current) return;
-    setRead(next); setPrepared(null); changeTaskType("script.recheck");
+    setRead(next); setPrepared(null);
   }
   async function choosePurgedCandidate(artifact: DramaArtifact) {
     if (!plan) return;
@@ -496,7 +496,7 @@ export function DramaReworkPanel(props: DramaReworkPanelProps) {
     const epoch = ++selection.current; setRead(null); setShotRead(null); setProfessionalRead(null); setWritingPlanContext(null); setBridgeReviewId(''); setShotRequirement(""); setHumanConfirmed(false); setConfirmedAdoption(null);
     const next = await client.readShotCandidate(plan, artifact);
     if (!alive.current || epoch !== selection.current) return;
-    setShotRead(next); setPrepared(null); changeTaskType("shot.revise");
+    setShotRead(next); setPrepared(null);
   }
   async function chooseProfessional(artifact: DramaArtifact) {
     if (!plan) return;

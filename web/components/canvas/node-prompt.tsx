@@ -9,7 +9,7 @@ import { insertDictationText } from "@/lib/orafo/dictation";
 import { getComposerModels, getComposerModelsServerSnapshot, subscribeComposerModels, writeComposerModel } from "@/lib/orafo/composer-picks";
 import { generationQuoteLabel, quoteError, quoteGeneration, type GenerationQuote } from "@/lib/orafo/generation-quote";
 import { audioCardModels, pickModel, STUDIO_LIMIT, studioHint, toggleIntent, useModelCatalog, type MediaComposeRequest } from "@/lib/orafo/model-catalog";
-import { audioSpeechLanguage, DEFAULT_AUDIO_OUTPUT, spokenAudioText, type AudioOutput } from "@/lib/orafo/node-look";
+import { audioSpeechLanguage, DEFAULT_AUDIO_OUTPUT, polishAudioDescription, spokenAudioText, type AudioOutput } from "@/lib/orafo/node-look";
 import { fillNodePrompt, isAudioNode, isEditNode, nodeStudioKind, referenceFacts, type NodeStudio } from "@/lib/orafo/node-studio";
 import { ScriptDocumentCard } from "@/components/canvas/script-document-card";
 import { scriptNodeSummary } from "@/lib/orafo/script-document";
@@ -135,7 +135,6 @@ export function NodePrompt(props: {
   const [tools, setTools] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [textHeight, setTextHeight] = useState(96);
-  const [audioModelId, setAudioModelId] = useState<string>();
   const savedModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getComposerModelsServerSnapshot);
   const panel = useRef<HTMLElement>(null);
   const editbar = useRef<HTMLDivElement>(null);
@@ -144,12 +143,11 @@ export function NodePrompt(props: {
   const mediaKind = studio === "video" || studio === "audio" ? studio : "image";
   const catalogKind = studio === "audio" ? "audio" : studio === "video" ? "video" : "image";
   const cardModels = audioCardModels(models);
-  const modelId = audioCard ? (savedModels.audio ?? "seed-audio-1.0") : catalogKind === "audio" ? audioModelId : savedModels[catalogKind];
+  const modelId = (audioCard || catalogKind === "audio") ? (savedModels.audio ?? "seed-audio-1.0") : savedModels[catalogKind];
   const model = audioCard ? (cardModels.find(item => item.id === modelId) ?? cardModels[0]) : pickModel(models, catalogKind, modelId);
   const chooseModel = (id: string) => {
-    if (audioCard) writeComposerModel("audio", id);
+    if (audioCard || catalogKind === "audio") writeComposerModel("audio", id);
     else if (catalogKind === "image" || catalogKind === "video") writeComposerModel(catalogKind, id);
-    else setAudioModelId(id);
   };
   const limit = audioCard ? 2000 : studio === "script" ? 24000 : studio === "text" ? 8000 : !lineStudio && props.valueLimit ? props.valueLimit : STUDIO_LIMIT[mediaKind];
   const speech = audioCard && !!model?.ready;
@@ -348,7 +346,7 @@ export function NodePrompt(props: {
       window.removeEventListener("resize", schedule);
     };
   }, [mounted, hasBar]);
-  useEffect(() => { setTools(false); setAudioModelId(undefined); }, [props.nodeId]);
+  useEffect(() => { setTools(false); }, [props.nodeId]);
   const [autoCite, setAutoCite] = useState(false);
   useEffect(() => {
     try { setAutoCite(localStorage.getItem("orafo.node-look.auto-cite") === "1"); } catch { /* 这台浏览器可以不记 */ }
@@ -502,7 +500,12 @@ export function NodePrompt(props: {
           <ModelMenu models={cardModels} selectedId={model?.id} onSelect={chooseModel} mark="wave" quiet />
           <AudioOutputMenu value={props.audioOutput ?? DEFAULT_AUDIO_OUTPUT} onChange={next => props.onAudioOutput?.(next)} />
           <div className="node-prompt-dispatch">
-            <button type="button" className="node-audio-tool" title="描述润色还没接上" onClick={() => toast.info("描述润色还没接上，这句话保持原样。")}>文<sup>A</sup></button>
+            <button type="button" className="node-audio-tool" title="整理音频描述" aria-label="整理音频描述" onClick={() => {
+              const result = polishAudioDescription(shown);
+              if (!result.changed) { toast.info("描述已经够清楚，没有改动。"); return; }
+              write(result.text);
+              toast.success("已整理描述");
+            }}>文<sup>A</sup></button>
             <button type="button" className="node-audio-tool" aria-label="引用音频" title="用 @ 引用画布上的节点" onClick={openMentions}><AtSign size={15} /></button>
             <span className="node-audio-count">{Array.from(shown).length}/{limit}</span>
             {speech && audioQuote ? <span className="node-prompt-cost" title={generationQuoteLabel(audioQuote)}><Zap size={14} aria-hidden="true" />{generationQuoteLabel(audioQuote).match(/\d+/)?.[0]}</span> : null}
@@ -536,7 +539,7 @@ export function NodePrompt(props: {
           {(studio === "image" || studio === "video") && <span className="node-look-split" aria-hidden="true" />}
           {(studio === "image" || studio === "video") && <LookSettings studio={studio} ratio={props.ratio} onRatio={props.onRatio} count={studio === "image" ? props.count : undefined} onCount={studio === "image" ? props.onCount : undefined} duration={studio === "video" ? props.duration : undefined} onDuration={studio === "video" && props.onDuration ? seconds => props.onDuration?.(Math.max(4, Math.min(15, seconds))) : undefined} />}
           {studio === "image" && freePrompt && <RecipeButton value={shown} limit={limit} onChange={write} onRatio={props.onRatio} onCount={props.onCount} />}
-          {studio === "audio" && <span className="node-prompt-model">中文</span>}
+          {studio === "audio" && <AudioOutputMenu value={props.audioOutput ?? DEFAULT_AUDIO_OUTPUT} onChange={next => props.onAudioOutput?.(next)} />}
           {studio === "video" && props.movement !== undefined && props.onMovement && <NodeMovementControl movement={props.movement} onMovement={props.onMovement} />}
           {studio !== "image" && props.onUpload && <button type="button" className="node-prompt-model" onClick={props.onUpload}>参考</button>}
           <div className="node-prompt-dispatch">

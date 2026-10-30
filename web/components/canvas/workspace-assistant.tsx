@@ -173,12 +173,10 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
   document.addEventListener("pointerdown", close, true);
   return () => document.removeEventListener("pointerdown", close, true);
  }, [mentionOpen]);
- const [audioModelId, setAudioModelId] = useState<string>();
  const savedModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getComposerModelsServerSnapshot);
  const {controls:accountControls,client:controlsClient,state:controlsState,captureCurrent: captureControls}=useAccountControls();
  const models = useModelCatalog();
- const studioModel = props.studio === 'audio' ? audioModelId : props.studio ? savedModels[props.studio] : undefined;
- useEffect(() => { setAudioModelId(undefined); }, [props.studio]);
+ const studioModel = props.studio === 'audio' ? savedModels.audio : props.studio ? savedModels[props.studio] : undefined;
  const currentMode = MODES.find(item => item.key === props.mode) ?? MODES[0];
  const modeDescription = props.mode === 'screenwriter' && props.task === 'adaptation' ? '把已有故事改编成可拍的剧本，人物和结局先保住' : props.mode === 'screenwriter' && props.task === 'original' ? '从一句话写成原创剧本，先写背景、人物和大纲' : currentMode.description;
  const totalTasks = props.summary.running + props.summary.failed + props.summary.waiting;
@@ -398,7 +396,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
   {!props.initial && props.kind !== 'script' && props.generateBlocked && <p className="workspace-capability-note">{props.generateBlocked}</p>}
   {accountControls.generation === 'automatic' && <p className="workspace-capability-note" role="status">自动准备偏好已选择，以偏好保存状态为准。不会自动派发；发送仍需确认报价，没有连续运行。</p>}
   {['saving','unknown','error','conflict'].includes(controlsState.phase)&&<AccountControlsStatus captureCurrent={captureControls}/>}
-  {props.studio ? <StudioCompose kind={props.studio} value={props.instruction} onChange={props.onInstruction} onSubmit={request => props.onStudioSubmit?.(request)} ratio={props.ratio} onRatio={props.onRatio} canDictate={props.canDictate} busy={props.busy} models={models} modelId={studioModel} onModel={id => { if (props.studio === 'image' || props.studio === 'video') writeComposerModel(props.studio, id); else setAudioModelId(id); }} focusToken={props.focusToken} /> : <form className="workspace-chat-compose" onSubmit={event => { event.preventDefault(); if (mentionOpen) return; if (ready) props.onSend(); }}>
+  {props.studio ? <StudioCompose kind={props.studio} value={props.instruction} onChange={props.onInstruction} onSubmit={request => props.onStudioSubmit?.(request)} ratio={props.ratio} onRatio={props.onRatio} canDictate={props.canDictate} busy={props.busy} models={models} modelId={studioModel} onModel={id => { if (props.studio === 'image' || props.studio === 'video' || props.studio === 'audio') writeComposerModel(props.studio, id); }} focusToken={props.focusToken} /> : <form className="workspace-chat-compose" onSubmit={event => { event.preventDefault(); if (mentionOpen) return; if (ready) props.onSend(); }}>
    {mentionOpen && <div id="workspace-mentions" className="workspace-mention" role="listbox" aria-label="引用节点">
     {mentions.length === 0 ? <p>没有名称相符的节点</p> : mentions.map((item, index) => <button type="button" role="option" aria-selected={index === Math.min(mentionIndex, mentions.length - 1)} key={item.id} onMouseDown={event => event.preventDefault()} onClick={() => pickMention(item)}><small>{nodeLabels[item.kind]}</small><span>{item.title || '未命名'}</span></button>)}
    </div>}

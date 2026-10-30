@@ -79,6 +79,17 @@ export function spokenAudioText(text: string) {
   return text.replace(/@[^\s@]+/g, " ").replace(/\s+/g, " ").trim();
 }
 
+/** Local 文A tidy for audio descriptions — collapses noise; not a model rewrite. */
+export function polishAudioDescription(text: string): { text: string; changed: boolean } {
+  const original = text;
+  let next = text.replace(/ /g, " ").replace(/[ \t\f\v]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  const stripped = next.replace(/^(?:请|帮我|帮忙)?(?:生成|做|写|来)?(?:一段|一句|一个)?(?:音频|配音|语音|旁白|口播)?(?:描述|文案)?[：:,，\s]*/u, "").trim();
+  if (stripped) next = stripped;
+  next = next.replace(/\s+([，。！？；、,.!?])/g, "$1").replace(/([，。！？；])(?!\s|$)/g, "$1 ").replace(/ +/g, " ").trim();
+  if (!next) return { text: original, changed: false };
+  return { text: next, changed: next !== original };
+}
+
 export type RecipeSource = "picture" | "links";
 export type PromptRecipe = { group: string; id: string; label: string; text: string; ratio?: (typeof IMAGE_RATIOS)[number]; count?: (typeof IMAGE_COUNTS)[number]; source?: RecipeSource };
 
