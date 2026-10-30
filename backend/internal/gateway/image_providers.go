@@ -92,6 +92,9 @@ func (g *Gateway) imageRoutes() []imageRoute {
 	if channelValid(g.LocalImage) && g.LocalImage.Model == "qwen-image-2.1" {
 		routes = append(routes, imageRoute{ID: "qwen-image-2.1", Protocol: "local", Model: g.LocalImage.Model, Adapter: localImageAdapter, Channel: g.LocalImage, MaxRefs: 1, PromptRunes: 2000})
 	}
+	if comfyImageValid(g.ComfyImage) {
+		routes = append(routes, imageRoute{ID: "comfy-local", Protocol: "comfy", Model: g.ComfyImage.Model, Adapter: comfyImageAdapter, Channel: g.ComfyImage, MaxRefs: 0, PromptRunes: 2000})
+	}
 	return routes
 }
 
@@ -137,6 +140,9 @@ func (route imageRoute) configurationID() string {
 func (g *Gateway) namedImageCapabilities() []Capability {
 	out := []Capability{}
 	for _, route := range g.imageRoutes() {
+		if route.ID == "comfy-local" {
+			continue
+		}
 		id := "image.qwen"
 		switch route.ID {
 		case "image-01-live":
@@ -148,6 +154,11 @@ func (g *Gateway) namedImageCapabilities() []Capability {
 		}
 		out = append(out, Capability{ID: id, Modality: "image", Model: route.Model, Available: true, Verification: "adapter_implemented_live_unverified", MaxOutputs: 1, Cancellation: "local_request_only_remote_outcome_may_be_unknown", Controls: []string{"prompt", "size"}})
 	}
+	comfy := Capability{ID: "image.comfy", Modality: "image", Model: comfyLocalModelID, Available: comfyImageValid(g.ComfyImage), Verification: "adapter_implemented_live_unverified", MaxOutputs: 1, Cancellation: "local_request_only_remote_outcome_may_be_unknown", Controls: []string{"prompt", "size"}}
+	if !comfy.Available {
+		comfy.Reason = "Configure a self-hosted ComfyUI endpoint (ORAFO_COMFY_BASE_URL, ORAFO_COMFY_MODEL, ORAFO_COMFY_API_KEY); https or loopback http only."
+	}
+	out = append(out, comfy)
 	return out
 }
 
@@ -200,6 +211,13 @@ func namedImageSizeAllowed(route imageRoute, size string) bool {
 			return false
 		}
 		return width*8 >= height && height*8 >= width
+	case "comfy":
+		switch size {
+		case "1024x1024", "1536x1024", "1024x1536":
+			return true
+		default:
+			return false
+		}
 	default:
 		return false
 	}
@@ -230,6 +248,9 @@ func (g *Gateway) generateNamedImage(ctx context.Context, r Request) (Result, er
 	route, ok := g.lookupImageProvider(r.ImageProvider)
 	if !ok {
 		return Result{}, &Error{"PROVIDER_NOT_CONFIGURED", "这个图像模型还没有配置。", "not_dispatched", false}
+	}
+	if route.Protocol == "comfy" {
+		return g.generateComfyImage(ctx, r)
 	}
 	body := namedImageBody(route, r)
 	payload, err := json.Marshal(body)

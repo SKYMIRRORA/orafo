@@ -50,6 +50,23 @@ func comfyImageFromEnv() Channel {
 	return Channel{Endpoint: endpoint, Model: model, APIKey: key, AllowHTTP: true}
 }
 
+// comfyImageValid is true only when the channel is configured, the model is
+// the pilot id, and the endpoint is https or loopback http. Non-loopback http
+// stays unavailable even if AllowHTTP was set by a test or misconfig.
+func comfyImageValid(c Channel) bool {
+	if c.Model != comfyLocalModelID || !channelValid(c) {
+		return false
+	}
+	u, err := url.Parse(c.Endpoint)
+	if err != nil {
+		return false
+	}
+	if u.Scheme == "https" {
+		return true
+	}
+	return u.Scheme == "http" && loopbackHost(u.Hostname())
+}
+
 // comfyWorkflowTemplate is the fixed SDXL text-to-image workflow. The adapter
 // replaces the prompt text and latent size; every other node is constant.
 var comfyWorkflowTemplate = map[string]any{
