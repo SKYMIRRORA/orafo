@@ -41,6 +41,8 @@ func catalogAudio(model string) string {
 		return "eleven-music"
 	case "mureka-v8":
 		return "mureka"
+	case "gptsovits-v2":
+		return "sovits"
 	default:
 		return ""
 	}
@@ -56,6 +58,8 @@ func (g *Gateway) speechChannel(model string) Channel {
 		return g.AudioEleven
 	case "mureka":
 		return g.AudioMureka
+	case "sovits":
+		return g.AudioSovits
 	default:
 		return g.Speech
 	}
@@ -69,7 +73,7 @@ func (g *Gateway) catalogAudioCapabilities() []Capability {
 	one := func(id, model string, channel Channel) Capability {
 		return Capability{ID: id, Modality: "speech", Model: model, Available: channelValid(channel), Verification: "adapter_implemented_live_unverified", MaxOutputs: 1, Cancellation: "local_only_completed_audio_can_be_recovered", Controls: []string{"text", "language", "sampleRate", "format"}}
 	}
-	return []Capability{
+	caps := []Capability{
 		one("audio.seed", "seed-audio-1.0", g.AudioSeed),
 		one("audio.minimax-hd", "speech-2.8-hd", g.AudioMinimax),
 		one("audio.minimax-turbo", "speech-2.8-turbo", g.AudioMinimax),
@@ -79,6 +83,7 @@ func (g *Gateway) catalogAudioCapabilities() []Capability {
 		one("audio.eleven-music", "music_v2_5", g.AudioEleven),
 		one("audio.mureka", "mureka-8", g.AudioMureka),
 	}
+	return append(caps, g.sovitsCapability())
 }
 
 func (g *Gateway) validateCatalogAudio(r Request) error {
@@ -134,6 +139,10 @@ func (g *Gateway) validateCatalogAudio(r Request) error {
 		if !channelValid(g.AudioMureka) {
 			return &Error{"PROVIDER_NOT_CONFIGURED", "Mureka is not configured.", "not_dispatched", false}
 		}
+	case "sovits":
+		if err := g.validateSovitsAudio(r, rate, format); err != nil {
+			return err
+		}
 	default:
 		return bad("This audio model has no adapter.")
 	}
@@ -188,6 +197,8 @@ func (g *Gateway) createCatalogAudio(ctx context.Context, r Request) (ProviderJo
 		return g.createElevenMusic(ctx, r)
 	case "mureka":
 		return g.createMureka(ctx, r)
+	case "sovits":
+		return g.createSovitsAudio(ctx, r)
 	default:
 		return ProviderJob{}, nil, &Error{"CONTROL_UNSUPPORTED", "This audio model has no adapter.", "not_dispatched", false}
 	}
