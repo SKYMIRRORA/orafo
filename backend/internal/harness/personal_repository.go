@@ -36,12 +36,23 @@ func personalAuthority(ctx context.Context, q branchQuery, scope Scope, write bo
 	return nil
 }
 func scanPersonalConversation(row rowScanner) (v PersonalConversation, e error) {
-	e = row.Scan(&v.ID, &v.Title, &v.Revision, &v.CreatedAt, &v.UpdatedAt, &v.PersonaID)
+	var sourceID, throughTurn, digest string
+	var throughSeq int64
+	e = row.Scan(&v.ID, &v.Title, &v.Revision, &v.CreatedAt, &v.UpdatedAt, &v.PersonaID, &sourceID, &throughTurn, &throughSeq, &digest)
+	if e != nil {
+		return
+	}
+	if sourceID != "" {
+		v.SourceConversationID = sourceID
+		v.ForkThroughTurnID = throughTurn
+		v.ForkThroughSeq = throughSeq
+		v.ForkSourceDigest = digest
+	}
 	return
 }
 
-const personalConversationColumns = `id,title,revision,created_at,updated_at,persona_id`
-const personalConversationProjection = `id,CASE WHEN title='新对话' THEN COALESCE((SELECT left(t.text,30) FROM personal_agent_turns t WHERE t.conversation_id=personal_agent_conversations.id ORDER BY t.created_at,t.id LIMIT 1),title) ELSE title END,revision,created_at,updated_at,persona_id`
+const personalConversationColumns = `id,title,revision,created_at,updated_at,persona_id,COALESCE(source_conversation_id,''),COALESCE(fork_through_turn_id,''),COALESCE(fork_through_seq,0),COALESCE(fork_source_digest,'')`
+const personalConversationProjection = `id,CASE WHEN title='新对话' THEN COALESCE((SELECT left(t.text,30) FROM personal_agent_turns t WHERE t.conversation_id=personal_agent_conversations.id ORDER BY t.created_at,t.id LIMIT 1),title) ELSE title END,revision,created_at,updated_at,persona_id,COALESCE(source_conversation_id,''),COALESCE(fork_through_turn_id,''),COALESCE(fork_through_seq,0),COALESCE(fork_source_digest,'')`
 
 func (r *Repository) PersonalConversation(ctx context.Context, scope Scope, id string) (PersonalConversation, error) {
 	if e := personalAuthority(ctx, r.Pool, scope, false); e != nil {
