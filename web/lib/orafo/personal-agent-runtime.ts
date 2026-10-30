@@ -165,6 +165,45 @@ export function turnIdForReadSeq(turns: { id: string; historyOrder?: string }[],
   const match = turns.find(row => row.historyOrder === want);
   return match?.id ?? null;
 }
+
+/** Batch P: in-memory cursor for read-state PUT de-dupe (includes offset for same-seq persist). */
+export type PersonalReadReportCursor = {
+  conversationId: string;
+  lastReadSeq: number;
+  revision: number;
+  deviceId: string;
+  anchorItemId: string;
+  relativeOffset: number;
+};
+
+/**
+ * Batch P same-seq PUT gate: allow offset/anchor updates when lastReadSeq is unchanged.
+ * Skips only true duplicates or when local cursor is already ahead of the requested seq.
+ */
+export function shouldSkipSameSeqReadStatePut(input: {
+  report: PersonalReadReportCursor | null | undefined;
+  conversationId: string;
+  lastReadSeq: number;
+  anchorItemId: string;
+  relativeOffset: number;
+}): 'put' | 'skip_duplicate' | 'skip_ahead' {
+  const report = input.report;
+  if (!report || report.conversationId !== input.conversationId || report.revision <= 0) return 'put';
+  if (report.lastReadSeq > input.lastReadSeq) return 'skip_ahead';
+  if (report.lastReadSeq < input.lastReadSeq) return 'put';
+  const sameAnchor = (report.anchorItemId || '') === input.anchorItemId;
+  const sameOffset = normalizeReadRelativeOffset(report.relativeOffset) === normalizeReadRelativeOffset(input.relativeOffset);
+  if (sameAnchor && sameOffset) return 'skip_duplicate';
+  return 'put';
+}
+
+/** Batch P honesty envelope for reportReadThrough (empty / applied / skipped / conflict / error). */
+export type ReportReadThroughResult =
+  | { status: 'empty'; reason: 'disposed' | 'no_conversation' | 'deleted' | 'no_device' | 'no_anchor' | 'no_seq' }
+  | { status: 'skipped'; reason: 'duplicate' | 'ahead' }
+  | { status: 'applied'; lastReadSeq: number; relativeOffset: number; revision: number; sameSeq: boolean }
+  | { status: 'conflict'; reason: 'remote_ahead' | 'stale_view' }
+  | { status: 'error'; message: string };
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
@@ -340,7 +379,7 @@ export class PersonalAgentRuntimeClient {
   private readonly pendingSubmissions = new Map<string, PersonalPendingSubmission>();
   private readonly pendingControls = new Map<string, PendingControl>();
 
-  private readReport: { conversationId: string; lastReadSeq: number; revision: number; deviceId: string } | null = null;
+  private readReport: PersonalReadReportCursor | null = null;
   /** In-session soft refuse after DELETE; not the async DeletionMarker worker. */
   private knownDeletions = new Map<string, PersonalConversationDeletion>();
   private readSyncVersion = 0;
@@ -544,8 +583,8 @@ export class PersonalAgentRuntimeClient {
       if (view !== this.view || syncVersion !== this.readSyncVersion || this.snapshot.currentConversationId !== conversationId) return;
       const state = body.readState == null ? null : readStateRow(body.readState, conversationId);
       const tip = body.tip == null ? null : readTipRow(body.tip);
-      if (state) this.readReport = { conversationId, lastReadSeq: state.lastReadSeq, revision: state.revision, deviceId };
-      else this.readReport = { conversationId, lastReadSeq: -1, revision: 0, deviceId };
+      if (state) this.readReport = { conversationId, lastReadSeq: state.lastReadSeq, revision: state.revision, deviceId, anchorItemId: state.anchorItemId, relativeOffset: normalizeReadRelativeOffset(state.relativeOffset) };
+      else this.readReport = { conversationId, lastReadSeq: -1, revision: 0, deviceId, anchorItemId: '', relativeOffset: 0 };
       this.publish({ readState: state, readTip: tip, readStateError: null });
     } catch (error) {
       if (this.disposed || epoch !== this.epoch || view !== this.view || syncVersion !== this.readSyncVersion) return;
@@ -555,24 +594,37 @@ export class PersonalAgentRuntimeClient {
     }
   }
 
-  /** Advances this device tip through the latest loaded turn when the reader is at the bottom. Tip UI is separate; this is not hard scroll sync. */
-  reportReadThrough = async (anchorTurnId?: string, relativeOffset: number = 0) => {
-    if (this.disposed || this.accessDenied || this.mutation) return;
+  /**
+   * Advances this device tip / persists relativeOffset.
+   * Batch P: same lastReadSeq may PUT when relativeOffset or anchor changes (continuous scroll-persist).
+   * Tip UI is separate; this is not hard scroll sync / cross-device GREEN.
+   */
+  reportReadThrough = async (anchorTurnId?: string, relativeOffset: number = 0): Promise<ReportReadThroughResult> => {
+    if (this.disposed || this.accessDenied || this.mutation) return { status: 'empty', reason: 'disposed' };
     const conversationId = this.snapshot.currentConversationId, detail = this.snapshot.detail;
-    if (!conversationId || !detail || detail.conversation.id !== conversationId) return;
+    if (!conversationId || !detail || detail.conversation.id !== conversationId) return { status: 'empty', reason: 'no_conversation' };
     if (this.knownDeletions.has(conversationId)) {
       this.publish({ readStateError: '这段对话已删除，阅读位置不再上报。' });
-      return;
+      return { status: 'empty', reason: 'deleted' };
     }
     const deviceId = this.readDeviceId();
-    if (!deviceId) return;
+    if (!deviceId) return { status: 'empty', reason: 'no_device' };
     const turns = detail.turns;
     const anchor = anchorTurnId ? turns.find(row => row.id === anchorTurnId) : turns.at(-1);
-    if (!anchor) return;
+    if (!anchor) return { status: 'empty', reason: 'no_anchor' };
     const lastReadSeq = historyOrderSeq(anchor.historyOrder);
-    if (lastReadSeq == null) return;
+    if (lastReadSeq == null) return { status: 'empty', reason: 'no_seq' };
     const offset = normalizeReadRelativeOffset(relativeOffset);
-    if (this.readReport?.conversationId === conversationId && this.readReport.lastReadSeq >= lastReadSeq && this.readReport.revision > 0) return;
+    const gate = shouldSkipSameSeqReadStatePut({
+      report: this.readReport,
+      conversationId,
+      lastReadSeq,
+      anchorItemId: anchor.id,
+      relativeOffset: offset,
+    });
+    if (gate === 'skip_duplicate') return { status: 'skipped', reason: 'duplicate' };
+    if (gate === 'skip_ahead') return { status: 'skipped', reason: 'ahead' };
+    const sameSeq = !!(this.readReport && this.readReport.conversationId === conversationId && this.readReport.lastReadSeq === lastReadSeq && this.readReport.revision > 0);
     const epoch = this.epoch, view = this.view;
     const putOnce = async (expectedRevision: number) => {
       const body = object(await this.http.request('PUT', `${ROOT}/${conversationId}/read-state`, {
@@ -589,24 +641,40 @@ export class PersonalAgentRuntimeClient {
       catch (error) {
         if (!(error instanceof OrafoApiError) || error.code !== 'PERSONAL_READ_STATE_REVISION_CONFLICT') throw error;
         const refreshed = object(await this.http.request('GET', `${ROOT}/${conversationId}/read-state?deviceId=${encodeURIComponent(deviceId)}`));
-        this.current(epoch); if (view !== this.view || this.snapshot.currentConversationId !== conversationId) return;
+        this.current(epoch); if (view !== this.view || this.snapshot.currentConversationId !== conversationId) return { status: 'conflict', reason: 'stale_view' };
         const current = refreshed.readState == null ? null : readStateRow(refreshed.readState, conversationId);
         const tip = refreshed.tip == null ? null : readTipRow(refreshed.tip);
-        if (current && current.lastReadSeq >= lastReadSeq) {
-          this.readReport = { conversationId, lastReadSeq: current.lastReadSeq, revision: current.revision, deviceId };
+        if (current && current.lastReadSeq > lastReadSeq) {
+          // Remote tip is ahead — do not overwrite with an older seq (honest conflict boundary).
+          this.readReport = { conversationId, lastReadSeq: current.lastReadSeq, revision: current.revision, deviceId, anchorItemId: current.anchorItemId, relativeOffset: normalizeReadRelativeOffset(current.relativeOffset) };
           this.publish({ readState: current, readTip: tip, readStateError: null });
-          return;
+          return { status: 'conflict', reason: 'remote_ahead' };
         }
-        state = await putOnce(current?.revision ?? 0);
-        this.publish({ readTip: tip });
+        if (current && current.lastReadSeq === lastReadSeq) {
+          const sameAnchor = current.anchorItemId === anchor.id;
+          const sameOffset = normalizeReadRelativeOffset(current.relativeOffset) === offset;
+          if (sameAnchor && sameOffset) {
+            this.readReport = { conversationId, lastReadSeq: current.lastReadSeq, revision: current.revision, deviceId, anchorItemId: current.anchorItemId, relativeOffset: normalizeReadRelativeOffset(current.relativeOffset) };
+            this.publish({ readState: current, readTip: tip, readStateError: null });
+            return { status: 'skipped', reason: 'duplicate' };
+          }
+          // Batch P: same-seq conflict with different offset/anchor — retry CAS PUT.
+          state = await putOnce(current.revision);
+          this.publish({ readTip: tip });
+        } else {
+          state = await putOnce(current?.revision ?? 0);
+          this.publish({ readTip: tip });
+        }
       }
-      this.current(epoch); if (view !== this.view || this.snapshot.currentConversationId !== conversationId) return;
-      this.readReport = { conversationId, lastReadSeq: state.lastReadSeq, revision: state.revision, deviceId };
+      this.current(epoch); if (view !== this.view || this.snapshot.currentConversationId !== conversationId) return { status: 'conflict', reason: 'stale_view' };
+      this.readReport = { conversationId, lastReadSeq: state.lastReadSeq, revision: state.revision, deviceId, anchorItemId: state.anchorItemId, relativeOffset: normalizeReadRelativeOffset(state.relativeOffset) };
       this.publish({ readState: state, readStateError: null });
+      return { status: 'applied', lastReadSeq: state.lastReadSeq, relativeOffset: normalizeReadRelativeOffset(state.relativeOffset), revision: state.revision, sameSeq };
     } catch (error) {
-      if (this.disposed || epoch !== this.epoch || view !== this.view || this.snapshot.currentConversationId !== conversationId) return;
+      if (this.disposed || epoch !== this.epoch || view !== this.view || this.snapshot.currentConversationId !== conversationId) return { status: 'conflict', reason: 'stale_view' };
       const message = error instanceof PersonalRuntimeError || error instanceof OrafoApiError ? error.message : '阅读位置暂时无法保存。';
       this.publish({ readStateError: message });
+      return { status: 'error', message };
     }
   };
 

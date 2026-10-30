@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OrafoApiError, type Http } from './http';
 import { LocalConversationDraftStore } from './local-conversation-draft';
-import { computePersonalForkSourceDigest, normalizeReadRelativeOffset, personalImageQuote, PersonalAgentRuntimeClient, turnIdForReadSeq, type PersonalConversation, type PersonalConversationDetail, type PersonalImageProposal, type PersonalRun, type PersonalTurn } from './personal-agent-runtime';
+import { computePersonalForkSourceDigest, normalizeReadRelativeOffset, personalImageQuote, PersonalAgentRuntimeClient, shouldSkipSameSeqReadStatePut, turnIdForReadSeq, type PersonalConversation, type PersonalConversationDetail, type PersonalImageProposal, type PersonalRun, type PersonalTurn } from './personal-agent-runtime';
 
 const C = '11111111-1111-4111-8111-111111111111';
 const T = '22222222-2222-4222-8222-222222222222';
@@ -1039,6 +1039,96 @@ describe('personal conversation read-state hooks', () => {
   });
 });
 
+
+
+describe('personal read-state same-seq continuous persist PUT (Batch P)', () => {
+  const DEVICE = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+
+  it('PUTs same lastReadSeq when relativeOffset changes', async () => {
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '4' }] });
+    const agent = client(backend, { deviceId: DEVICE });
+    await agent.initialize();
+    await agent.reportReadThrough(T, 0.1);
+    const putsBefore = backend.request.mock.calls.filter(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state')).length;
+    const result = await agent.reportReadThrough(T, 0.55);
+    const putsAfter = backend.request.mock.calls.filter(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state')).length;
+    expect(putsAfter).toBe(putsBefore + 1);
+    expect(result).toMatchObject({ status: 'applied', sameSeq: true, relativeOffset: 0.55, lastReadSeq: 4 });
+    expect(agent.getSnapshot().readState).toMatchObject({ lastReadSeq: 4, relativeOffset: 0.55 });
+    const lastPut = [...backend.request.mock.calls].reverse().find(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state'));
+    expect(lastPut?.[2]).toMatchObject({ lastReadSeq: 4, relativeOffset: 0.55, expectedRevision: 1 });
+    agent.dispose();
+  });
+
+  it('skips true duplicate same-seq same-offset PUT (honest skipped)', async () => {
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '4' }] });
+    const agent = client(backend, { deviceId: DEVICE });
+    await agent.initialize();
+    await agent.reportReadThrough(T, 0.25);
+    const putsBefore = backend.request.mock.calls.filter(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state')).length;
+    const result = await agent.reportReadThrough(T, 0.25);
+    const putsAfter = backend.request.mock.calls.filter(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state')).length;
+    expect(putsAfter).toBe(putsBefore);
+    expect(result).toEqual({ status: 'skipped', reason: 'duplicate' });
+    agent.dispose();
+  });
+
+  it('retries same-seq offset PUT after PERSONAL_READ_STATE_REVISION_CONFLICT', async () => {
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '5' }] });
+    const agent = client(backend, { deviceId: DEVICE });
+    await agent.initialize();
+    await agent.reportReadThrough(T, 0.1);
+    const fallback = backend.request.getMockImplementation()!;
+    let puts = 0;
+    backend.request.mockImplementation((method, path, body) => {
+      if (method === 'PUT' && String(path).endsWith('/read-state')) {
+        puts += 1;
+        if (puts === 1) {
+          backend.readStates.set(`${C}:${DEVICE}`, { deviceId: DEVICE, anchorItemId: T, relativeOffset: 0.1, lastReadSeq: 5, revision: 9, updatedAt: NOW });
+          return Promise.reject(new OrafoApiError(409, { code: 'PERSONAL_READ_STATE_REVISION_CONFLICT', message: 'revision conflict' }));
+        }
+      }
+      return fallback(method, path, body);
+    });
+    const result = await agent.reportReadThrough(T, 0.7);
+    expect(puts).toBe(2);
+    expect(result).toMatchObject({ status: 'applied', sameSeq: true, relativeOffset: 0.7, lastReadSeq: 5 });
+    expect(agent.getSnapshot().readState).toMatchObject({ lastReadSeq: 5, relativeOffset: 0.7, revision: 10 });
+    agent.dispose();
+  });
+
+  it('returns conflict remote_ahead without overwriting older seq', async () => {
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '3' }] });
+    const agent = client(backend, { deviceId: DEVICE });
+    await agent.initialize();
+    const fallback = backend.request.getMockImplementation()!;
+    let puts = 0;
+    backend.request.mockImplementation((method, path, body) => {
+      if (method === 'PUT' && String(path).endsWith('/read-state')) {
+        puts += 1;
+        if (puts === 1) {
+          backend.readStates.set(`${C}:${DEVICE}`, { deviceId: DEVICE, anchorItemId: T, relativeOffset: 0, lastReadSeq: 9, revision: 4, updatedAt: NOW });
+          return Promise.reject(new OrafoApiError(409, { code: 'PERSONAL_READ_STATE_REVISION_CONFLICT', message: 'revision conflict' }));
+        }
+      }
+      return fallback(method, path, body);
+    });
+    const result = await agent.reportReadThrough(T, 0.4);
+    expect(puts).toBe(1);
+    expect(result).toEqual({ status: 'conflict', reason: 'remote_ahead' });
+    expect(agent.getSnapshot().readState).toMatchObject({ lastReadSeq: 9, revision: 4 });
+    agent.dispose();
+  });
+
+  it('classifies shouldSkipSameSeqReadStatePut gate', () => {
+    const base = { conversationId: C, lastReadSeq: 4, revision: 2, deviceId: DEVICE, anchorItemId: T, relativeOffset: 0.2 };
+    expect(shouldSkipSameSeqReadStatePut({ report: base, conversationId: C, lastReadSeq: 4, anchorItemId: T, relativeOffset: 0.2 })).toBe('skip_duplicate');
+    expect(shouldSkipSameSeqReadStatePut({ report: base, conversationId: C, lastReadSeq: 4, anchorItemId: T, relativeOffset: 0.8 })).toBe('put');
+    expect(shouldSkipSameSeqReadStatePut({ report: base, conversationId: C, lastReadSeq: 3, anchorItemId: T, relativeOffset: 0.8 })).toBe('skip_ahead');
+    expect(shouldSkipSameSeqReadStatePut({ report: base, conversationId: C, lastReadSeq: 5, anchorItemId: T, relativeOffset: 0 })).toBe('put');
+    expect(shouldSkipSameSeqReadStatePut({ report: null, conversationId: C, lastReadSeq: 4, anchorItemId: T, relativeOffset: 0.2 })).toBe('put');
+  });
+});
 
 describe('personal read-state soft jump helpers + relativeOffset (Batch F)', () => {
   it('normalizes relativeOffset and maps lastReadSeq to turn id without hard-scroll', () => {
