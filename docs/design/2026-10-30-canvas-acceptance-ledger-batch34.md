@@ -10,7 +10,7 @@ Hard avoid: poster/workbench export ownership (mod-5 owns export paths); layer-a
 
 | SHA | Role |
 | --- | --- |
-| *(this commit)* | Batch34 ledger tip |
+| 0bf419fc1 | Batch34 ledger tip |
 | `eb4bbd8eb` / `b02780e26` | Batch33 annotate + ledger |
 | `9f085970d` / `fd610e0b5` | Batch32 annotate + ledger |
 
@@ -152,7 +152,7 @@ Batch34 is **read-only inventory**. No Page canvas mega upgrades. No product cod
 
 ## Commit tip
 
-- Ledger tip: *(fills after commit)* - docs(canvas): Batch34 acceptance ledger — mem-2 B13/feat-b/o11/o9/mod-5 + o3/o8 refresh
+- Ledger tip: 0bf419fc1 (full 0bf419fc1b17cf597c73572cf5ca2f884237d583) - docs(canvas): Batch34 acceptance ledger — mem-2 B13/feat-b/o11/o9/mod-5 + o3/o8 refresh
 - Annotate: fills tip SHA after Page order 5y
 - Base HEAD: `eb4bbd8eb` · Prior ledger `b02780e26`
 - Local only - do not push.
