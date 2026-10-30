@@ -148,7 +148,9 @@ function ScopedScriptSetterWorkspace(props: ScriptSetterWorkspaceProps) {
   if (!catalog) return <ScriptSetterWaiting onClose={props.onClose}>{catalogError ? <><p role="alert">{catalogError}</p><button type="button" onClick={() => setCatalogEpoch(current => current + 1)}>重新读取设定目录</button></> : <><p role="status">正在读取设定目录和私有草稿</p><div className="script-setter-loading-lines" aria-hidden="true"><i /><i /><i /></div></>}</ScriptSetterWaiting>;
   // R-1029-05 D4-01：确认按钮的禁用与提交前置同源，并常驻缺哪一步的说明。
   const confirmGap = (() => {
-    if (acceptedRun !== null) return '写作已受理，无需再次提交。';
+    if (acceptedRun !== null) return confirmedRun === acceptedRun
+      ? '写作已受理，无需再次提交。'
+      : '原写作结果仍待核对，请先核对原任务编号，不要重复提交。';
     if (!previewReady) return '先点「解析预览」，核对设定后再写一场分镜。';
     if (!preview) return '设定已修改，请重新解析这一版。';
     if (sending || props.busy) return '上一次写作仍在进行。';

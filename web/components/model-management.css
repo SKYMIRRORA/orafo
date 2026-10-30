@@ -27,7 +27,7 @@
 .model-management-missing-trigger{display:inline-flex;align-items:center;gap:6px}
 .model-management-missing-trigger small{min-width:1.4em;padding:1px 6px;border-radius:999px;background:color-mix(in oklab,#7eb6ff 22%,var(--surface-2));color:var(--text);font-size:11px;line-height:16px;text-align:center}
 
-.model-management-message{margin:0 0 12px}
+.model-management-message{margin:0 0 12px;overflow-wrap:anywhere}
 .model-management-pending{margin:0 0 14px;padding:14px 16px;border:1px solid color-mix(in oklab,#e5bc62 45%,transparent);border-radius:12px;background:color-mix(in oklab,#e5bc62 8%,transparent)}
 .model-management-pending strong{font-size:14px}
 .model-management-pending p{margin:8px 0;overflow-wrap:anywhere;color:var(--text-2)}
@@ -233,6 +233,13 @@
   .model-management-table{min-width:640px}
   .model-management button{min-height:40px}
   .model-management-edit,.model-management-copy,.model-management-reset,.model-management-primary-actions>button{min-height:36px}
+  .model-management .model-management-editor .model-management-actions>button,
+  .model-management .model-management-detail-bar>button{min-height:44px}
+  .model-management .model-management-capsule .skill-row-open{min-height:0;padding:0;border:0;background:transparent;align-items:stretch;white-space:normal}
+  .model-management-capsule .skill-row-copy strong{padding-right:0;white-space:normal;overflow-wrap:anywhere}
+  .model-management-capsule .model-management-capsule-meta{padding-right:0}
+  .model-management-capsule .skill-row-actions{position:static;justify-content:flex-start;margin-top:8px}
+  .model-management-capsule .skill-row-actions>button{min-width:44px;min-height:44px}
 }
 
 /* Skill-family capsules for model desk */

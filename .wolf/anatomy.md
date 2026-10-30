@@ -2017,3 +2017,7 @@
 - `web/lib/orafo/director-environment.ts` — Camera-oriented equirectangular raster and awaited export pixels
 - `docs/design/2026-10-28-page-completion-implementation.md` — R-1028-09 64 audit items and 47 source controls implementation/limits
 - `scripts/check-page-completion-tests.mjs` — Required real-PG page completion tests inventory and zero-skip JSON gate
+
+- `deploy/gptsovits-bridge/bridge.py` — Native api_v2.py adapter with fixed-weight initialization, request receipt cache and ffmpeg output normalization; shared deployment remains separate.
+- `deploy/gptsovits-bridge/test_bridge.py` — Offline stock-service loopback, authenticated receipts, resampling and failure-boundary verification.
+- `deploy/gptsovits-bridge/README.md` — Environment, native endpoints, matching configuration and explicit recovery/deployment limits.

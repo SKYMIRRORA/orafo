@@ -128,7 +128,7 @@ test('undo restores a deleted stage beside later edits, then retires the one loc
 
 test('button and keyboard object deletion retain one explicit undo while later scene edits remain current', async ({ page }) => {
  await open(page); await newStage(page, '物体恢复测试');
- const list = page.getByRole('complementary', { name: '片场清单', exact: true });
+ const list = page.getByRole('tabpanel', { name: '清单', exact: true });
  await list.getByRole('button', { name: '素模', exact: true }).click(); await expect(page.getByRole('status')).toHaveText('本页片场已保存到当前浏览器。');
  const original = JSON.parse((await raw(page))!).boxes[0].actors.find((actor: { kind: string }) => actor.kind === 'figure');
  await list.getByRole('button', { name: '删除', exact: true }).click(); await expect(list.getByRole('button', { name: '人物 1', exact: true })).toHaveCount(0);

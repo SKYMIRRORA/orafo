@@ -1752,3 +1752,8 @@ budget_tokens: 2000
 - [2026-10-28 R-1028-09] 旧stash重新提交可能回退后交付的typed设定器/成员工作台与进度。合最新ref仍须逐hunk保留实际后续成果；用函数AST摘要和真实原ID恢复核对，不能让自动合并删除等于用户改口。
 - [2026-10-28 R-1028-09] 保护隐私下载要核原件expected principal，并在编码之后比较fresh cookie Session身份和内存credential；只读auth/session但忽略返回值挡不住无notice的同actor新凭证。财务晚回执必须匹配open epoch/原请求body及操作符号，不能清后继unknown。
 - [2026-10-28 R-1028-09] 新外部模型适配器默认关闭且独立配置，不借TTS密钥、模型YES或恢复路径绕授权/报价/Meter。尚无持久原回执时，保适配器库里有，不接自动生产。
+
+- [2026-10-30 R09对齐] 同一组件两个独立GET资源不得共用可递增代次；否则一项成功读取会吞掉另一项的response及finally，永久loading。待核原Run ID不代表confirmedRun，界面受理提示必须同ID确认后才成立。
+- [2026-10-30 SoVITS] 原生api_v2是固定服务端参考音频/语言输入与binary WAV，不是voice/base64 JSON。新私有桥默认关闭，provider本地原ID回执不冒应用Runtime未知恢复；丢响应不得第二POST。
+
+- [2026-10-30 R-1028-09] 新增页面上下文须进入help frame capture/restore/render并冻结async原frameId；仅hash不足以区分同路由帮助目标。文本原稿CRLF与textarea显示LF要只映射DOM选区，不写原稿；手机工具显隐用命名动作，禁止nth-last-child误藏新控件。模型资料草稿不得落通道密钥。

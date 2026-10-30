@@ -117,7 +117,8 @@ export default function ModelManagement() {
   const [channelChecks, setChannelChecks] = useState<Record<string, string>>({});
   const locked = useRef(false);
   const alive = useRef(true);
-  const epoch = useRef(0);
+  const catalogEpoch = useRef(0);
+  const keysEpoch = useRef(0);
 
   useLayoutEffect(() => { if (draft) editingDraft.client.setValue(draft); }, [draft, editingDraft.client]);
   function openDraft(next: ModelMetadata) {
@@ -136,7 +137,7 @@ export default function ModelManagement() {
     navigateHash('developer/models');
   }
 
-  useEffect(() => { alive.current = true; return () => { alive.current = false; epoch.current++; }; }, []);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; catalogEpoch.current++; keysEpoch.current++; }; }, []);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
@@ -175,36 +176,36 @@ export default function ModelManagement() {
     && getSessionScope().identity === scopeKey;
 
   async function reload() {
-    const ticket = ++epoch.current;
+    const ticket = ++catalogEpoch.current;
     const initial = getSessionScope();
     setLoading(true);
     try {
       const next = await api.request<ModelManagementView>('GET', '/developer/models');
-      if (ticket === epoch.current && current(initial)) setView(next);
+      if (ticket === catalogEpoch.current && current(initial)) setView(next);
     } catch (error) {
-      if (ticket === epoch.current && current(initial)) setMessage(modelManagementError(error));
+      if (ticket === catalogEpoch.current && current(initial)) setMessage(modelManagementError(error));
     } finally {
-      if (ticket === epoch.current && current(initial)) setLoading(false);
+      if (ticket === catalogEpoch.current && current(initial)) setLoading(false);
     }
   }
 
   useEffect(() => { void reload(); }, [scopeKey]);
 
   async function loadKeys() {
-    const ticket = ++epoch.current;
+    const ticket = ++keysEpoch.current;
     const initial = getSessionScope();
     setKeysLoading(true); setMessage('');
     try {
       const next = await api.request<{ slots: ChannelKeySlot[] }>('GET', '/developer/models/channel-keys');
-      if (ticket === epoch.current && current(initial)) {
+      if (ticket === keysEpoch.current && current(initial)) {
         setKeySlots(next.slots ?? []);
         setKeyDrafts({});
         setKeysStatus(null);
       }
     } catch (error) {
-      if (ticket === epoch.current && current(initial)) { setMessage(channelKeyError(error)); setKeySlots([]); setKeysStatus({ kind: 'error', text: channelKeyError(error) }); }
+      if (ticket === keysEpoch.current && current(initial)) { setMessage(channelKeyError(error)); setKeySlots([]); setKeysStatus({ kind: 'error', text: channelKeyError(error) }); }
     } finally {
-      if (ticket === epoch.current && current(initial)) setKeysLoading(false);
+      if (ticket === keysEpoch.current && current(initial)) setKeysLoading(false);
     }
   }
 
@@ -319,9 +320,10 @@ export default function ModelManagement() {
   }
 
   function beginMissingEdit(row: ModelMetadata) {
-    if (!openDraft(row)) return;
+    if (!openDraft(row)) return false;
     setOpenedId(null);
     navigateHash('developer/models');
+    return true;
   }
   const missingRows = view?.missingMetadata ?? [];
   const filteredMissing = missingRows.filter(row => {
@@ -598,7 +600,7 @@ export default function ModelManagement() {
                       <strong>{row.upstream || row.name}</strong>
                       <small>{row.endpoint || '未填写端点'}{row.modality ? ` · ${MODALITY_LABEL[row.modality] ?? row.modality}` : ''}</small>
                     </div>
-                    <button type="button" disabled={editLocked} onClick={() => { setMissingOpen(false); setDraft(row); }}>补充资料</button>
+                    <button type="button" disabled={editLocked} onClick={() => { if (beginMissingEdit(row)) setMissingOpen(false); }}>补充资料</button>
                   </li>
                 ))}
               </ul>

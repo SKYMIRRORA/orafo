@@ -31,6 +31,16 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-30 UTC最终新组合：已接PR15 cdc，完整Web5438（另3原条件skip）/Studio/整仓类型/标准2937构建、同包model10与原稿恢复8通过；根Node269、CLI407（另4原skip）、Go15组/桥13分别通过。GitHub最新134/134头逐SHA一致，14条新/变动分支取舍含另负责人153–156候选保留。云CI付款启动停点、唯一维护方共享部署、用户视觉/商业及另一机ACK仍明确未过。 现行依据仍为R-1021-09/R-1027-11/R-1028-10及固定交接。
+
+
+- 2026-10-30 UTC，R-1020-15当前来源补齐：[原作者末轮验收回执](docs/handoffs/R-1020-15-canvas-agent-wave2.md)已从a5c6窄收。下文10-20/21的“待答/121/最后回复未完成”是当时检查点，后到作者已有末轮只读M3与最终188积分记录；本轮仅接来源，不新调用、不追加费用或把旧failed擦成成功，不冒今天主站或用户视觉验收。
+
+
+- 2026-10-30 UTC（本地10-29），R-1021-09/R-1027-11/R-1028-10继续：已核GitHub133个head并逐SHA校正12分支取舍，保旧树/合并；修当前模型目录读取竞态、移动端真实触点/换行及原Run未核实却误报受理，补默认关闭SoVITS原生binary预设桥、861操作合同/双types/CLI与R15作者末轮回执。源码/隔离验收、实际C2/head145与源码146–152、云CI账单启动停点、用户视觉和另一实体ACK分别留证；本轮不冒共享发布/商业质量或两机签收。详见[代码文档对齐](docs/handoffs/2026-10-28-code-document-alignment.md)。
+
+
+
 - 2026-10-30，R-1018-14/R-1026-02：源码已由唯一CLI正常原子交付master及integration双ref并精确回读d795c628aa32778e5833a6a478112d941b0c4c63（同39d树）。3个失败CI run/7job均未启动、steps=[]，GitHub付款/额度annotation保红；本地门与云CI分列。860/SQL146–152未部署，actual e91/145+global845、旧host817未刷新；恢复仅方案，本批paid/native/adopt0。 不改GitHub账单/额度、workflow或重派CI；按[R14主交接](docs/handoffs/R-1018-14-cli-mcp.md#2026-10-30-源码主线交付已回读)接续，历史待发布口径只属原时点。
 
 
@@ -768,3 +778,5 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-29，R-1018-09、R-1018-10同目标继续：原20秒局部ZIP已真实API导入/刷新/26媒体SHA及再导出核对，新lineage不恢复旧Run、费用或批准；原卷不动，CUA未实页验。长段当前状态及四类实际首派入口已同步复核，父输入在原GET前冻结、锁内/claim后再核；本地0POST同意图恢复先持久清许可，旧unknown仅GET，257过/1原条件skip及类型/独审通过；只改运镜不得误挡，原unknown/1026不重派、真实30秒/10分钟及普通门禁不升档。固定交接`docs/handoffs/R-1018-09-continuity-and-ten-minute.md`。
 
 - 2026-10-30，R-1028-09继续：64项审计与WorkBuddy47行已在独立源码实接，e790组合13规格110项全过；本次先固定a96304ec，再从最新6e3a独立整合账号/数据库/页面重叠。新主线已有功能和原数据/回执保持，新组合须重新验证；源、共享部署、用户视觉和另一实体ACK分别留证。见docs/design/2026-10-28-page-completion-implementation.md及docs/handoffs/R-1028-09-page-design-audit.md。
+
+- 2026-10-30，R-1028-09：64项与WorkBuddy47行已逐项实施对照，最新e786与同包124/原PG恢复通过。保原稿/原ID/两类兑换隔离、main偏好与plan-intent单一权威、元数据草稿不存密钥、帮助资源按帧隔离；不把本机包或测试当共享156/商业/视觉/实体ACK，不接管原脏树或扩大收费/采用。见docs/handoffs/R-1028-09-page-design-audit.md。

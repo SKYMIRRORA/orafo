@@ -230,6 +230,9 @@
 .is-library .topbar{border-bottom-color:rgba(255,255,255,.06)}
 .topbar-start{display:flex;align-items:center;gap:8px;min-width:64px}
 .topbar-start>strong{font-size:15px;font-weight:520;letter-spacing:-.02em;color:#f4f4f5}
+.topbar .studio-nav-crumb{min-width:0}
+.topbar .studio-nav-crumb-link,.topbar .studio-nav-crumb>span{flex:none;white-space:nowrap}
+.topbar .studio-nav-crumb>strong{min-width:0}
 .topbar-tools{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
 .is-developer .topbar-tools .developer-type-nav{display:flex;flex:1;width:100%;min-width:0;overflow:hidden}
 .is-developer .topbar-tools .developer-type-nav button{flex:1 1 0;min-width:0;padding:0 8px}
@@ -243,6 +246,12 @@
 @media(max-width:767px){
   .is-developer .topbar-tools .developer-type-nav{overflow-x:auto}
   .is-developer .topbar-tools .developer-type-nav button{flex:0 0 auto;min-width:80px;padding:0 12px}
+}
+@media(max-width:480px){
+  .is-developer .topbar{display:flex;flex-wrap:wrap}
+  .is-developer .topbar-start{flex:1 1 144px;min-width:0}
+  .is-developer .topbar .top-actions{flex:none;margin-left:auto}
+  .is-developer .topbar-tools{flex:1 0 100%;order:1;min-width:0}
 }
 .top-actions{display:flex;gap:8px;align-items:center;margin-left:auto}
 .top-actions>button{width:32px;height:32px;font-size:13px;color:var(--text-3);border-radius:8px}

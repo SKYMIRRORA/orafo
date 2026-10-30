@@ -270,7 +270,7 @@ test('邀请读取错误不伪装成空列表，重试不影响成员和不产�
     const dialog = await openManagement(page, 'members');
     await expect(dialog.locator('.account-access-row').filter({ hasText: f.owner.name })).toBeVisible();
     await dialog.getByRole('tab', { name: '邀请', exact: true }).click();
-    const inviteSection = dialog.getByRole('region', { name: '工作室邀请', exact: true });
+    const inviteSection = dialog.getByRole('tabpanel', { name: '邀请', exact: true });
     await expect(inviteSection.getByText('当前没有符合条件的邀请。', { exact: true })).toBeVisible();
     // Opening a tab may intentionally refresh its initial read. Fail the visible
     // explicit refresh so this case checks an actual displayed error state.
