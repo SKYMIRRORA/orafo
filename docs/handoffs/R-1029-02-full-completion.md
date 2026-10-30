@@ -145,6 +145,24 @@
 
 验证：全 Web 回归 5406 通过/1 原 skip（0 失败）；typecheck 仅并行会话 model-catalog.ts 一处 WIP 错误。
 
+### 第十八批（R-1029-05 H-04，已入主线）
+
+43. **H-04**：开发者「确认并运行此岗位」后可暂停/停止。实现（本会话写入 control/controlRun/测试，并行会话补齐 planRevision 缺失守卫与第 4 条测试）随其 PR #12 合入 origin/master `3ca172ee`：control 先读原运行核对 scope 与 planRevision 再发 `/runtime/runs/{id}/inputs`，已结束返回 false，缺 planRevision 拒绝；页面新增「暂停后续/停止后续」并立即按原回执刷新。本会话本地收据 6299b548 因内容已被主线覆盖，不再重复推送。
+
+验证：origin/master 精确回读 3ca172ee；定向 30/30。
+
+### 第十九批（本会话并发闭环核验，R-1029-05）
+
+并行会话与本会话交替推进后，逐项核验闭环事实（不再重复实现）：
+
+- **G-02**：小拍非图文场景固定 localPanel，随 PR #12 入 master `3ca172ee`。
+- **G-03**：消息深链补拉无 owner 短路，directFetch 四态＋「重新读取」＋仅缺失才提示归档/筛选，master `3ca172ee` 回读确认。
+- **H-03**：运行与评价/版本比较的工程/分支手填 ID 已改选择器（ScopeFields 选择＋手动回退），team-scope-picker lib 与测试入库。
+- **H-04**：见第十八批，已入 master。
+- **B-03/A-04/D1-01/D1-04**：由 o6 画布批次实现（canvas-open-intent → workbench focusNode/openScript/setPosterEditId 等），本会话核验其意图通道真实存在、不重做。
+
+验证：全 Web 回归 5429 通过/1 原 skip/0 失败；typecheck 仅并行会话 model-catalog.ts(171) 一处既有错误，本会话相关文件零错误。
+
 ### 第十九批（R-1029-05 G-02/H-03/H-04；本批只交非画布，B-03/D1–D6 交给 o6）
 
 47. **G-02**：小拍非图文场景也固定用 `localPanel`（快捷指令/草稿/语音/停止），不再在非海报场景切到 `personal-agent-compact` 空壳；个人智能体仍由标题栏入口打开。
