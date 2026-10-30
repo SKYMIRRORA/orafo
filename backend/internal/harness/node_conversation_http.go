@@ -23,6 +23,7 @@ func (s *Service) nodeConversationRoutes(r chi.Router) {
 	r.Post("/node-conversations/{threadID}/archive-operations", s.archiveNodeConversation)
 	r.Get("/node-conversations/{threadID}/archive-operations/{operationID}", s.getNodeConversationArchiveOperation)
 	r.Delete("/node-conversations/{threadID}", s.deleteNodeConversation)
+	r.Post("/node-conversations/{threadID}/forks", s.forkNodeConversation)
 }
 func nodeDecode(w http.ResponseWriter, r *http.Request, v any, required []string) error {
 	w.Header().Set("Cache-Control", "private, no-store")
