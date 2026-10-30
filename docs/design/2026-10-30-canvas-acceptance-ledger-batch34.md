@@ -1,4 +1,4 @@
-﻿# Canvas acceptance ledger - Batch34 (o6)
+# Canvas acceptance ledger - Batch34 (o6)
 
 AS_OF: 2026-10-31 ~00:29 Asia/Singapore - Batch34 docs-only ledger (new file; **not** Batch33 amend). Base HEAD: `eb4bbd8eb` (Batch33 annotate) / Batch33 ledger tip `b02780e26`. Local only - **do not push**. **merge/push still NOT authorized.**
 
@@ -153,6 +153,6 @@ Batch34 is **read-only inventory**. No Page canvas mega upgrades. No product cod
 ## Commit tip
 
 - Ledger tip: 0bf419fc1 (full 0bf419fc1b17cf597c73572cf5ca2f884237d583) - docs(canvas): Batch34 acceptance ledger — mem-2 B13/feat-b/o11/o9/mod-5 + o3/o8 refresh
-- Annotate: fills tip SHA after Page order 5y
+- Annotate: 87cf7f1c2 fills tip SHA after Page order 5y; encoding fixup follows
 - Base HEAD: `eb4bbd8eb` · Prior ledger `b02780e26`
 - Local only - do not push.
