@@ -141,17 +141,16 @@ function MediaWorkspace({ scope, sourceRevision, snapshot, active = true, onMana
     return () => window.clearTimeout(timer);
   }, [active, client, execution, original, denied]);
 
-  if (denied) return <section className="developer-agent-media" role="alert"><p>开发者权限已失效，原媒体要求与身份保留；当前没有再次发送。</p></section>;
+  if (denied) return <section className="developer-agent-media dam-denied" role="alert"><h2>开发者权限已失效</h2><p>原媒体要求与身份保留在原账号下；当前没有再次发送。重新取得权限后可继续核对原任务。返回总览再进入本页可再次核对。</p></section>;
   if (!client || !scope) return null;
   if (!policy || !capability || !visible) {
     const unauthorized = !!policy && (policy.personaId !== scope.personaId || policy.capabilities.length === 0);
     return <section className="developer-agent-media" aria-label="同岗位媒体制作">
       {error
-        ? <p className="dam-error" role="alert">{error}</p>
+        ? <div className="dam-status dam-status-error" role="alert"><h2>未能读取媒体授权</h2><p>{error}</p><button type="button" className="dam-inline" disabled={!!busy} onClick={() => setRefresh(value => value + 1)}><RefreshCw size={14} />重新读取媒体授权</button></div>
         : unauthorized
-          ? <p role="status">当前岗位未开通同岗位媒体制作，或媒体授权与岗位不一致。</p>
-          : <p role="status">正在读取媒体授权…</p>}
-      {(error || unauthorized) && <button type="button" className="dam-inline" disabled={!!busy} onClick={() => setRefresh(value => value + 1)}><RefreshCw size={14} />重新读取媒体授权</button>}
+          ? <div className="dam-status" role="status"><h2>当前岗位未开通媒体制作</h2><p>媒体授权与岗位不一致，或尚未开通同岗位媒体制作。本页不显示占位能力。</p><button type="button" className="dam-inline" disabled={!!busy} onClick={() => setRefresh(value => value + 1)}><RefreshCw size={14} />重新读取媒体授权</button></div>
+          : <div className="dam-status" role="status"><p><LoaderCircle size={15} />正在读取媒体授权…</p></div>}
     </section>;
   }
   const modeParameters = controls?.parameters;

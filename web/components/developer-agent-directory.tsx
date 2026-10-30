@@ -47,6 +47,9 @@ function SystemAgentDirectory({ onOpenProject }: Props) {
   window.addEventListener('popstate', sync);
   return () => { window.removeEventListener('hashchange', sync); window.removeEventListener('popstate', sync); };
  }, []);
+ useEffect(() => {
+  if (!visible.length && (query || tag)) requestAnimationFrame(() => listHeading.current?.focus({ preventScroll: true }));
+ }, [visible.length, query, tag]);
  function openAgentCard(agent: SystemAgentDefinition) { navigateHash(`developer/agents/${agent.personaId}`); }
  function reset() { setQuery(''); setTag(''); search.current?.focus(); }
  function leavePage() { navigateHash('developer/agents'); }
@@ -61,7 +64,7 @@ function SystemAgentDirectory({ onOpenProject }: Props) {
     <p className="sad-count" role="status">{visible.length} / {SYSTEM_AGENT_CATALOG.length} 个岗位</p>
    </div>
    <div className="sad-filter-row"><label className="sad-mobile-type"><span>职责分类</span><select aria-label="智能体用途" value={tag} onChange={event => setTag(event.target.value)}><option value="">全部岗位</option>{categories.map(option => <option key={option.tag} value={option.tag}>{option.tag}</option>)}</select></label><p>{tag || '全部职责'} · 显示 {visible.length} 个{query && <span>搜索“{query}”</span>}</p>{(tag || query) && <button type="button" onClick={reset}>重置筛选</button>}</div>
-   {!visible.length ? <div className="sad-empty" role="status"><h2 ref={listHeading} tabIndex={-1}>没有匹配的岗位</h2><p>换个职责分类或关键词；清除筛选后可回到全部 {SYSTEM_AGENT_CATALOG.length} 个系统岗位。</p><button type="button" onClick={reset}>清除筛选</button></div> : <div className="sad-grid" aria-label="系统岗位列表">
+   {!visible.length ? <div className="sad-empty" role="status" aria-live="polite"><h2 ref={listHeading} tabIndex={-1}>{query ? `没有匹配「${query}」的岗位` : tag ? `「${tag}」分类下没有岗位` : '没有可显示的岗位'}</h2><p>{query || tag ? `当前筛选没有结果。清除筛选后可回到全部 ${SYSTEM_AGENT_CATALOG.length} 个系统岗位。` : '目录为空。本页不使用占位岗位。'}</p>{(query || tag) ? <button type="button" onClick={reset}>清除筛选</button> : null}</div> : <div className="sad-grid" aria-label="系统岗位列表">
     <h2 className="sad-grid-label" ref={listHeading} tabIndex={-1}>全部岗位</h2>
     {visible.map(agent => {
      const [ground, ink] = agentTone(agent.personaId);

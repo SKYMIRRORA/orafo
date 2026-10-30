@@ -43,7 +43,7 @@ function AgentRunWorkspace({ selectionRequest, active = true, onManagePersona, o
   const [prepared, setPrepared] = useState<AgentRunPrepared | null>(null), [confirmed, setConfirmed] = useState(false);
   const [admission, setAdmission] = useState<AgentRunAdmission | null>(null), [execution, setExecution] = useState<AgentRunExecution | null>(null);
   const [operations, setOperations] = useState<AgentRunOperation[]>([]), [busy, setBusy] = useState(''), [error, setError] = useState('');
-  const [denied, setDenied] = useState(false), [refresh, setRefresh] = useState(0), [loadingSource, setLoadingSource] = useState(false);
+  const [denied, setDenied] = useState(false), [refresh, setRefresh] = useState(0), [catalogTick, setCatalogTick] = useState(0), [loadingSource, setLoadingSource] = useState(false);
   const alive = useRef(true), deniedRef = useRef(false), actionLock = useRef(false), actionEpoch = useRef(0), projectEpoch = useRef(0), clientEpoch = useRef(0);
   const ramDrafts = useRef(new Map<string, string>()), heading = useRef<HTMLHeadingElement>(null);
   const source = snapshot?.entities.find(row => row.id === targetId);
@@ -86,10 +86,10 @@ function AgentRunWorkspace({ selectionRequest, active = true, onManagePersona, o
     void (async () => {
       if (!await authorize.current()) return;
       const [raw, rows] = await Promise.all([api.request('GET', '/developer/creative-team/catalog'), listProjectRows('active')]);
-      if (live && alive.current && !deniedRef.current) { catalogLoaded.current = true; setCatalog(parseAgentRunCatalog(raw)); setProjects(rows); }
+      if (live && alive.current && !deniedRef.current) { catalogLoaded.current = true; setCatalog(parseAgentRunCatalog(raw)); setProjects(rows); setError(''); }
     })().catch(caught => { if (live && alive.current) { if (caught instanceof OrafoApiError && [401, 403].includes(caught.status)) rejectAccess(); else setError(agentRunError(caught)); } });
     return () => { live = false; };
-  }, []);
+  }, [catalogTick]);
   useEffect(() => {
     if (!active) { loadedConfiguration.current = ''; return; }
     const queryKey = `${personaId}:${refresh}`; if (loadedConfiguration.current === queryKey) return;
@@ -201,18 +201,26 @@ function AgentRunWorkspace({ selectionRequest, active = true, onManagePersona, o
     return () => window.clearTimeout(timer);
   }, [active, denied, client, admission, execution]);
 
-  if (denied) return <section className="developer-agent-runner dar-denied" role="alert"><ShieldCheck size={22} /><h2>开发者权限已失效</h2><p>原要求与操作身份保留在原账号下。重新取得权限后，可查询原任务继续核对。</p></section>;
+  if (denied) return <section className="developer-agent-runner dar-denied" role="alert"><ShieldCheck size={22} /><h2>开发者权限已失效</h2><p>原要求与操作身份保留在原账号下。重新取得权限后，可查询原任务继续核对。返回总览再进入本页可再次核对。</p></section>;
+  if (!catalog) {
+    return <section className="developer-agent-runner" aria-label="运行系统智能体">
+      <header className="dar-heading"><div><h2 ref={heading} tabIndex={-1}>运行此岗位</h2><p>读取工程中的真实来源，生成此岗位的文字专业方案或审阅。</p></div></header>
+      {error
+        ? <div className="dar-status dar-status-error" role="alert"><h2>未能读取运行目录</h2><p>{error}</p><button type="button" className="dar-inline" onClick={() => { setError(''); catalogLoaded.current = false; setCatalog(null); setCatalogTick(value => value + 1); }}><RefreshCw size={14} />重新读取运行目录</button></div>
+        : <div className="dar-status" role="status"><p><LoaderCircle size={15} />正在读取服务端任务目录与工程列表…</p></div>}
+    </section>;
+  }
   const frozen = prepared?.frozen;
   const frozenRef = prepared?.preparationPolicy.definitionRef ?? selectedDefinitionRef;
   const sourceValue = frozen ?? (source ? { title: source.title, type: source.type, revision: source.revision, content: source.content ?? '', properties: source.properties ?? {}, assets: snapshot?.takes.filter(take => take.entityId === source.id).map(take => snapshot.assets.find(asset => asset.id === take.assetId)).filter(Boolean) } : null);
   return <section className="developer-agent-runner" aria-label="运行系统智能体">
     <header className="dar-heading"><div><h2 ref={heading} tabIndex={-1}>运行{persona?.title || '此岗位'}</h2><p>读取工程中的真实来源，生成此岗位的文字专业方案或审阅。</p></div><button type="button" onClick={() => onManagePersona(personaId)}><Settings2 size={15} />管理此岗位</button></header>
-    {busy && <p className="dar-feedback" role="status"><LoaderCircle size={15} />{busy}</p>}{error && <p className="dar-feedback dar-error" role="alert">{error}</p>}
+    {busy && <p className="dar-feedback" role="status"><LoaderCircle size={15} />{busy}</p>}{error && <div className="dar-feedback dar-error" role="alert"><p>{error}</p><button type="button" className="dar-inline" disabled={!!busy} onClick={() => { setError(''); setRefresh(value => value + 1); }}><RefreshCw size={14} />重新读取</button></div>}
     <div className="dar-layout">
       <div className="dar-request">
         <section className="dar-section"><h3>本次团队与岗位</h3><label className="dar-field">采用哪份团队配方<select aria-label="本次团队配方" value={recipeKey} disabled={!!busy||!!prepared||pending} onChange={event=>{setPrepared(null);setConfirmed(false);setRecipeSlotId('');setRecipeKey(event.target.value);}}><option value="">独立岗位，沿当前生效定义</option>{catalog?.recipeTemplates.map(recipe=><option key={recipe.workType} value={recipe.workType}>{recipe.displayName}</option>)}</select></label>{recipeKey&&recipeSlots.length>1&&<label className="dar-field">本次只运行哪个成员<select aria-label="本次团队槽位" value={recipeSlotId} disabled={!!busy||!!prepared||pending} onChange={event=>{setRecipeSlotId(event.target.value);setMemory(null);setKnowledge(null);setConfirmed(false);}}><option value="">请选择本次成员</option>{recipeSlots.map(slot=><option key={slot.slotId} value={slot.slotId}>{slot.memberName} · {slot.slotId} · 定义 v{slot.definitionRef.revision}</option>)}</select></label>}{recipeKey&&<p className="dar-note">{recipeSelection&&recipeSlot?`固定配方 v${recipeSelection.recipeRef.revision} · ${recipeSlot.memberName} · 槽位 ${recipeSlot.slotId} · 岗位定义 v${recipeSlot.definitionRef.revision}`:recipeDocument?'请核对团队已启用，并明确选择本岗位的专业文字槽位。':'正在读取所选团队的固定生效版本。'}这里只准备所选岗位一次文字任务，其他成员不会自动运行。</p>}</section>
         <section className="dar-section"><h3>工程与读取来源</h3><label className="dar-field">用于哪个工程<select aria-label="智能体运行工程" value={projectId} disabled={!!busy || !!prepared || pending} onChange={event => setProjectId(event.target.value)}><option value="">选择已有工程</option>{projects.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
-          {!projects.length && catalog && <p className="dar-note">当前没有可用工程。先创建工程并加入实际内容，再运行此岗位。</p>}
+          {!projects.length && <div className="dar-empty" role="status"><h3>当前没有可用工程</h3><p>先创建工程并加入实际内容，再运行此岗位。本页不使用占位工程。</p></div>}
           {loadingSource && <p className="dar-note" role="status">正在读取工程来源…</p>}
           {snapshot && <><label className="dar-field">读取哪个对象<select aria-label="智能体运行来源对象" value={targetId} disabled={!!busy || !!prepared || pending} onChange={event => setTargetId(event.target.value)}><option value="">选择本分支的真实对象</option>{snapshot.entities.map(row => <option key={row.id} value={row.id}>{row.title || '未命名对象'} · {row.type} · v{row.revision}</option>)}</select></label>{!snapshot.entities.length && <p className="dar-note">此工程还没有来源对象。<button type="button" onClick={() => onOpenProject(projectId)}>打开工程添加真实输入</button></p>}</>}
           {sourceValue && <details className="dar-source"><summary><FileText size={15} />{prepared ? '本次固定的来源快照' : '核对将读取的文字、属性与素材元信息'}</summary><pre>{format(sourceValue)}</pre><p>素材元信息不代表已经看过图像、听过声音或生成媒体。</p></details>}

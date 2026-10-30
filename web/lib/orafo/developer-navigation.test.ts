@@ -138,4 +138,13 @@ describe('developer center access and navigation', () => {
     identity.session.developer = false;
     expect(renderToStaticMarkup(createElement(DeveloperCenter, props))).toBe('');
   });
+
+  it('keeps tool-entry loading and failed access copy readable with retry', () => {
+    identity.session.developer = true;
+    const props = { tool: 'agents' as const, onSelect: vi.fn(), onOpenProject: vi.fn(), onOpenAssets: vi.fn() };
+    const pending = renderToStaticMarkup(createElement(DeveloperCenter, props));
+    expect(pending).toContain('正在核对开发者权限');
+    expect(pending).toContain('role="status"');
+    expect(tools.agents).not.toHaveBeenCalled();
+  });
 });

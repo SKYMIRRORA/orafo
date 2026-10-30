@@ -36,3 +36,10 @@
 .developer-overview-card span{font-size:13px;line-height:1.55;color:var(--muted-foreground,#9aa3ab)}
 .developer-overview-card:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
 @media(max-width:767px){.developer-overview-grid{grid-template-columns:1fr}}
+
+.developer-access-status h2{margin:0 0 8px;color:var(--text);font-size:18px;font-weight:600;line-height:28px}
+.developer-access-status.is-failed{color:var(--text)}
+.developer-access-status.is-failed p{color:var(--text-3);font-size:13px;line-height:22px}
+.developer-overview-empty{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:40px 8px;color:var(--muted-foreground,#9aa3ab)}
+.developer-overview-empty h2{margin:0;color:var(--text);font-size:18px;font-weight:600;line-height:28px}
+.developer-overview-empty p{margin:0;font-size:13px;line-height:22px}

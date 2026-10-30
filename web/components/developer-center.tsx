@@ -49,7 +49,7 @@ export default function DeveloperCenter(props: Props) {
     <header className="developer-home-start"><DeveloperToolSelector tool={props.tool} onChange={props.onSelect}/></header>
     <div className="developer-home-meta"><FunctionHelp topic={props.tool === 'agents' ? 'developer-agents' : 'developer'}/></div>
     {props.tool === 'console' && <LoginMethodSettingsPanel accessReady={check?.key === key && check.ready}/>}
-    {check?.key === key && check.ready ? <DeveloperTools {...props}/> : <div className="developer-access-status" role="status">{check?.key === key && check.failed ? <><p>开发者权限暂时无法核对，可以重试。</p><button type="button" className="secondary-button" onClick={() => setAttempt(value => value + 1)}>重新核对</button></> : '正在核对开发者权限…'}</div>}
+    {check?.key === key && check.ready ? <DeveloperTools {...props}/> : <div className={"developer-access-status" + (check?.key === key && check.failed ? " is-failed" : "")} role={check?.key === key && check.failed ? "alert" : "status"}>{check?.key === key && check.failed ? <><h2>开发者权限暂时无法核对</h2><p>可以重试；核对通过前不会打开工具内容。</p><button type="button" className="secondary-button" onClick={() => setAttempt(value => value + 1)}>重新核对</button></> : <p>正在核对开发者权限…</p>}</div>}
   </section>;
 }
 
@@ -103,9 +103,11 @@ export function DeveloperOverview({ onSelect }: { onSelect: (tool: DeveloperTool
   return <section className="developer-home" aria-label="开发者中心">
     <div className="developer-overview">
       <header className="developer-overview-head"><h1>开发者中心</h1><p>维护入口集中在此。选择一项工具继续；指向已不存在入口的旧书签也会回到这里，六项工具都可直接进入。</p></header>
-      <div className="developer-overview-grid">
-        {DEVELOPER_TOOLS.map(item => <button key={item.id} type="button" className="developer-overview-card" onClick={() => onSelect(item.id)}><strong>{item.name}</strong><span>{DEVELOPER_TOOL_PURPOSE[item.id]}</span></button>)}
-      </div>
+      {!DEVELOPER_TOOLS.length
+        ? <div className="developer-overview-empty" role="status"><h2>当前没有可进入的工具</h2><p>开发者中心工具列表为空。这不是加载失败，本页不使用占位入口。</p></div>
+        : <div className="developer-overview-grid">
+            {DEVELOPER_TOOLS.map(item => <button key={item.id} type="button" className="developer-overview-card" onClick={() => onSelect(item.id)}><strong>{item.name}</strong><span>{DEVELOPER_TOOL_PURPOSE[item.id]}</span></button>)}
+          </div>}
     </div>
   </section>;
 }

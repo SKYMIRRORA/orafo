@@ -12,3 +12,11 @@
 .developer-agent-media .dam-modes button[aria-pressed=true]{border:0;border-bottom:2px solid var(--seal);border-radius:0;background:transparent;color:var(--seal)}
 .developer-agent-media :is(.dam-field,.dam-check,.dam-details summary,.dam-feedback,.dam-journal summary){color:var(--text-2)}
 .developer-agent-media .dam-journal article{border-bottom-color:var(--line)}
+
+.dam-denied{padding:28px 0}
+.dam-denied h2{margin:0 0 8px;font-size:18px;font-weight:600;line-height:1.5}
+.dam-denied p{margin:0;color:var(--dam-muted);font-size:13px;line-height:1.85}
+.dam-status{padding:18px 0;color:var(--dam-muted);font-size:13px;line-height:1.85}
+.dam-status h2{margin:0 0 8px;color:var(--dam-ink,var(--text));font-size:18px;font-weight:600;line-height:1.5}
+.dam-status p{margin:0 0 12px;display:flex;align-items:center;gap:7px}
+.dam-status-error h2,.dam-status-error p{color:#a64e5f}

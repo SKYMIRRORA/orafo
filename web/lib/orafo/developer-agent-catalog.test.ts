@@ -59,6 +59,8 @@ describe('read-only system agent definitions', () => {
     expect(filterSystemAgents(SYSTEM_AGENT_CATALOG, '配音', '剧本')).toEqual([]);
     expect(filterSystemAgents(SYSTEM_AGENT_CATALOG, '没有这份系统定义')).toEqual([]);
     expect(filterSystemAgents(SYSTEM_AGENT_CATALOG, '', '不存在的标签')).toEqual([]);
+    // Honest empty search: no fabricated rows when query/tag miss.
+    expect(filterSystemAgents(SYSTEM_AGENT_CATALOG, 'zzz-no-such-agent-token')).toHaveLength(0);
     expect(filterSystemAgents(SYSTEM_AGENT_CATALOG, '，。！？')).toEqual(SYSTEM_AGENT_CATALOG);
     expect(filterSystemAgents(SYSTEM_AGENT_CATALOG, '', '声音').every(row => SYSTEM_AGENT_CATALOG.includes(row))).toBe(true);
     expect(JSON.stringify(SYSTEM_AGENT_CATALOG)).toBe(original);
