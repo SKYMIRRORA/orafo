@@ -1,6 +1,6 @@
-# gptsovits-v2 价目方案（只定规则，待按原门批准）
+# gptsovits-v2 价目方案（2026-10-30 已按原门批准并实施）
 
-2026-10-30，R-1029-04 进度前进配套。适配器已入库（audio.sovits / gptsovits-v2，提交 20e6e7c1），本方案只定规则：**未经批准不写任何价目代码**，未批准前该模型无公开单价，QuoteCall 会返回 price_unavailable、不会发给引擎（现适配器的安全兜底即如此）。
+2026-10-30，R-1029-04 进度前进配套。适配器已入库（audio.sovits / gptsovits-v2，恢复提交 2cb02e00）。2026-10-30 用户明确批准本方案，价目已实施：未批准前 QuoteCall 返回 price_unavailable 不发引擎的安全兜底仍保留（空文本、未配置引擎时不派发）。
 
 ## 1 现状依据（2026-10-30 源码事实）
 
@@ -13,16 +13,17 @@
 | 项 | 值 |
 | --- | --- |
 | 计费单位 | 字符（与现有 speech 计价同维度，UsageCertainty 已是 characters_known_price_unknown） |
-| 单价 | 1 里/千字符，不足千字符按 1 里（单次最低 1 里） |
+| 单价 | 1 里/千字符（沿用 rounded 四舍五入到千；不足 1 里按 1 里，单次最低 1 里） |
 | 单次上限 | ≤2000 字符（适配器 validateCatalogAudio 现有上限，不新增上限维度） |
 | SKU | `speech.sovits.local` |
-| 价目版本 | 批准实施时新起版本号（如 `sovits-local-2026-10-30`），不改 api-cost-2026-10-19 旧版本 |
+| 价目版本 | 已起用 sovits-local-2026-10-30，不改 api-cost-2026-10-19 旧版本 |
 | 双轨计费 | 不挂订阅/按量双轨；billingForLegacyChannel 对 audio.sovits 保持 BillingUnknown（本地引擎没有供应商侧账单） |
 
-## 3 拟落点（批准后实施，本轮不写）
+## 3 实施回执（已批准）
 
-- `pricelist.go` 的 `case "speech"` 增加：`strings.HasPrefix(c.Model, "gptsovits-v2")` → `item("speech.sovits.local", c.Model, rounded(int64(c.Characters), 1, 1_000), true)`，Characters<1 仍返回 price_unavailable。
-- 配套测试：`pricelist_test.go` 增加先红后绿（未加分支前报价失败 → 加后 40 字报 1 里、1001 字报 2 里、空文本 price_unavailable）。
+- `pricelist.go` 的 `case "speech"` 已增加 gptsovits-v2 前缀分支：`item("speech.sovits.local", c.Model, rounded(int64(c.Characters), 1, 1_000), true)`，版本 sovits-local-2026-10-30，Characters<1 仍 price_unavailable。
+- 配套测试 TestSovitsLocalSpeechQuote 先红后绿：红例为「这个模型还没有公开单价」（price_unavailable），实施后 40 字报 1 里、1500 字报 2 里、空文本拒绝；pricelist 整包 exit0。
+- 注：整包验证期间并行会话遗留的未完成 probe.go（11:12，引用了不存在的 unavailable）阻断包编译，本轮临时移至 .local 取红绿证据后原样放回，该缺陷非本轮引入。
 - 主站确认框沿原「写出本次积分和价目版本」链路（R-1015-03/R-1019-04），不另开 UI。
 
 ## 4 授权链与验收（原门）
