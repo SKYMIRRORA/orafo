@@ -360,3 +360,65 @@ go test ./internal/httpapi/ -count=1 -run "TestKnowledgeUploadAndHardDeleteNotIm
 ### Decisions needed
 
 None blocking. Optional: whether rag-2 UI should show a distinct empty-state when upload/DELETE return `not_implemented`, vs only exposing soft-archive + import flows.
+
+
+## Batch6 (2026-10-30 Asia/Singapore) — Archived exclusion regressions + error-code table
+
+### Landed
+
+1. **Archived exclusion regressions (list + corpus agree)**
+   - Extended PG `TestKnowledgeRetrieveArchivedExcludedFromCorpusAndIndex`: after soft-archive, `KnowledgeMemes` default list and `status=verified` exclude the id (and never leak `status=archived` as live); explicit `status=archived` still returns the management row; retrieve corpus + search remain free of the id/chunks/hits.
+   - Complementary HTTP `TestKnowledgeHTTPArchivedExcludedFromDefaultAndVerifiedList`: import → verify → PATCH archived → default/`status=verified` list omit id; `status=archived` returns it.
+   - List SQL already excluded archived when status filter empty; verified filter cannot match archived CASE mapping. No production list-path bug found; regressions lock the contract for rag-2.
+
+2. **Track A knowledge error-code → HTTP status table**
+   - Documented in OpenAPI via `x-orafo-knowledge-error-codes` on `POST /knowledge/retrieve`, `GET /knowledge/memes`, `DELETE /knowledge/memes/{id}`, `POST /knowledge/upload` (shared helper `knowledgeTrackAErrorCodeTable`).
+   - Unit table `TestKnowledgeTrackAErrorCodeHTTPStatusTable` mirrors `fail()`/`server.go` for codes handlers actually emit (no invented codes).
+   - OpenAPI test `TestKnowledgeOpenAPIErrorCodeTable` asserts the extension + archived list summary honesty.
+
+### Error-code table (contract for rag-2)
+
+| Error.code | HTTP | When |
+| --- | --- | --- |
+| `knowledge_permission_unavailable` | **403** | Retrieve: lexical matches exist but none have current `model_input`; hits empty; never fake-send body |
+| `knowledge_unavailable` | **400** | Retrieve: allowed matches failed chunk/index build; no fake hits |
+| `not_implemented` | **404** | `DELETE /knowledge/memes/{id}` hard delete; `POST /knowledge/upload` dedicated upload — never fake success |
+| `invalid_argument` | **400** | Empty/bad retrieve query, unsupported purpose, bad limit, bad meme JSON/fields/status filter |
+| `forbidden` | **403** | Invalid principal or insufficient membership/editor role |
+| `not_found` | **404** | Meme id missing in workspace |
+| `revision_conflict` | **409** | Meme/import/model-input CAS conflict or refresh lease takeover |
+| `unauthenticated` | **401** | Missing/invalid session or bearer (middleware) |
+
+Default `fail()` status is 400 unless listed above. Soft-archive remains `PATCH status=archived` (not an error).
+
+### List / archive behavior (contract for rag-2)
+
+| Surface | Archived behavior |
+| --- | --- |
+| Retrieve corpus (`ListKnowledgeRetrieveCorpus`) | `status='verified'` + unexpired only — archived never present |
+| Durable chunks / retrieve hits | Cleared on archive; no hit leak |
+| `GET /knowledge/memes` (empty status) | Excludes archived (SQL + post-filter) |
+| `GET /knowledge/memes?status=verified` | Never returns archived as verified/live |
+| `GET /knowledge/memes?status=archived` | Soft-archived management rows only — not live/indexable corpus |
+
+### Tests (Asia/Singapore 2026-10-30)
+
+```text
+go test ./internal/httpapi/ -count=1 -run "KnowledgeRetrieve|KnowledgeNotImplemented|KnowledgePermission|KnowledgeUnavailable|KnowledgeOpenAPI|KnowledgeUpload|KnowledgeMemes|KnowledgeHTTPArchived|KnowledgeTrackAError"
+# GREEN (plus focused unit suites)
+
+# Isolated PG (ephemeral docker; torn down after):
+go test ./internal/data/ -count=1 -run "TestKnowledgeRetrieveArchivedExcludedFromCorpusAndIndex|KnowledgeRetrieve"
+# GREEN
+```
+
+### Residual
+
+- Embedding / cloud vector path still blocked
+- Multi-axis grants still not built
+- No Chinese FTS / segmenter in Track A
+- Hard delete and dedicated binary upload remain intentionally unimplemented (honest 404)
+
+### Decisions needed
+
+None blocking.

@@ -2,6 +2,25 @@ package httpapi
 
 import "orafo/internal/domain"
 
+
+// knowledgeTrackAErrorCodeTable documents Track A knowledge Error.code → HTTP status
+// as mapped by fail()/server.go. Only codes knowledge handlers actually emit.
+func knowledgeTrackAErrorCodeTable() []domain.Row {
+	row := func(code string, httpStatus int, when string) domain.Row {
+		return domain.Row{"code": code, "http": httpStatus, "when": when}
+	}
+	return []domain.Row{
+		row("knowledge_permission_unavailable", 403, "POST /knowledge/retrieve: lexical matches exist but none have current model_input; hits empty; never fake-send body"),
+		row("knowledge_unavailable", 400, "POST /knowledge/retrieve: allowed matches failed chunk/index build; no fake hits"),
+		row("not_implemented", 404, "DELETE /knowledge/memes/{id} hard delete; POST /knowledge/upload dedicated upload — never fake success"),
+		row("invalid_argument", 400, "Malformed/empty retrieve query, unsupported purpose, bad limit, bad meme JSON/fields/status filter"),
+		row("forbidden", 403, "Invalid principal or insufficient membership/editor role for knowledge mutations"),
+		row("not_found", 404, "GET/PATCH meme id missing in workspace"),
+		row("revision_conflict", 409, "Meme/import/model-input CAS conflict or refresh lease takeover"),
+		row("unauthenticated", 401, "Missing/invalid session or bearer (middleware)"),
+	}
+}
+
 func registerKnowledgeRetrieveOpenAPI(paths, schemas domain.Row) {
 	text := func(max int) domain.Row { return domain.Row{"type": "string", "maxLength": max} }
 	schemas["KnowledgeRetrieveRequest"] = obj(domain.Row{
@@ -34,9 +53,9 @@ func registerKnowledgeRetrieveOpenAPI(paths, schemas domain.Row) {
 	schemas["KnowledgeRetrieveResponse"].(domain.Row)["description"] = "Successful keyword retrieve. no_hit returns empty hits (HTTP 200) including empty corpus. knowledge_permission_unavailable is HTTP 403 when matches exist but none have current model_input; knowledge_unavailable (HTTP 400) when allowed matches failed chunk/index build. Hits never invented; body never fake-sent."
 	responses := domain.Row{
 		"200":     domain.Row{"description": "Retrieve result; Cache-Control: private, no-store.", "content": domain.Row{"application/json": domain.Row{"schema": ref("KnowledgeRetrieveResponse")}}},
-		"400":     domain.Row{"description": "invalid_argument (empty/bad query, unsupported purpose, bad limit) or knowledge_unavailable (allowed match failed chunk/index build; no fake hits)", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
+		"400":     domain.Row{"description": "Error.code invalid_argument (HTTP 400) or knowledge_unavailable (HTTP 400). See x-orafo-knowledge-error-codes.", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
 		"401":     domain.Row{"description": "Unauthenticated", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
-		"403":     domain.Row{"description": "forbidden or knowledge_permission_unavailable (lexical matches without current model_input; hits empty; never fake-send)", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
+		"403":     domain.Row{"description": "Error.code forbidden (HTTP 403) or knowledge_permission_unavailable (HTTP 403). See x-orafo-knowledge-error-codes.", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
 		"503":     domain.Row{"description": "Store/dependency unavailable (including index sync failure — never fake hits)", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
 		"default": domain.Row{"description": "Structured error", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
 	}
@@ -47,6 +66,7 @@ func registerKnowledgeRetrieveOpenAPI(paths, schemas domain.Row) {
 		"responses":                      responses,
 		"security":                       []domain.Row{{"sessionCookie": []string{}}, {"bearerAuth": []string{}}},
 		"x-orafo-request-body-max-bytes": 64 << 10,
+		"x-orafo-knowledge-error-codes":  knowledgeTrackAErrorCodeTable(),
 	}
 	paths["/knowledge/retrieve"] = domain.Row{"post": op}
 }

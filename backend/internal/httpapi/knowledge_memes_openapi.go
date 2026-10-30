@@ -47,8 +47,10 @@ func registerKnowledgeMemesOpenAPI(paths, schemas domain.Row) {
 		return out
 	}
 	schemas["MemeRefreshRequest"] = obj(domain.Row{})
-	get := operation("Search current workspace memes with query-bound keyset cursor; expiry is evaluated at read time; filters run before the page limit", "", "KnowledgeMemes", "200")
+	get := operation("Search current workspace memes with query-bound keyset cursor; expiry is evaluated at read time; filters run before the page limit. Empty status excludes archived (consistent with retrieve corpus: verified+unexpired only). Explicit status=archived returns soft-archived management rows — never live/indexable corpus.", "", "KnowledgeMemes", "200")
 	get["parameters"] = []domain.Row{{"name": "q", "in": "query", "schema": text(200)}, {"name": "status", "in": "query", "schema": domain.Row{"type": "string", "enum": []string{"candidate", "verified", "expired", "archived"}}}, {"name": "mechanism", "in": "query", "schema": text(1000)}, {"name": "cursor", "in": "query", "schema": text(2048)}, {"name": "limit", "in": "query", "schema": domain.Row{"type": "integer", "minimum": 1, "maximum": 500}}}
+	get["x-orafo-knowledge-error-codes"] = knowledgeTrackAErrorCodeTable()
+
 	paths["/knowledge/memes"] = domain.Row{"get": get}
 	paths["/knowledge/memes/refresh"] = domain.Row{"post": operation("Editor checks fixed public Douyin/Bilibili sources; durable lease, one-minute cooldown, bounded requests; no model calls or automatic verification", "MemeRefreshRequest", "KnowledgeMemes", "200")}
 	paths["/knowledge/memes/import"] = domain.Row{"post": operation("Editor imports a sourced candidate with stable UUID; exact retries return current record, differing bodies conflict; server does not fetch submitted URLs", "KnowledgeMemeInput", "KnowledgeMeme", "201")}
@@ -62,7 +64,8 @@ func registerKnowledgeMemesOpenAPI(paths, schemas domain.Row) {
 			"404":     domain.Row{"description": "not_implemented â€” hard delete unavailable; soft-archive via PATCH status=archived", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
 			"default": domain.Row{"description": "Structured error", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
 		},
-		"security": []domain.Row{{"sessionCookie": []string{}}, {"bearerAuth": []string{}}},
+		"security":                       []domain.Row{{"sessionCookie": []string{}}, {"bearerAuth": []string{}}},
+		"x-orafo-knowledge-error-codes": knowledgeTrackAErrorCodeTable(),
 	}
 	paths["/knowledge/memes/{id}"].(domain.Row)["delete"] = deleteOp
 	uploadOp := domain.Row{
@@ -74,6 +77,7 @@ func registerKnowledgeMemesOpenAPI(paths, schemas domain.Row) {
 		},
 		"security":                       []domain.Row{{"sessionCookie": []string{}}, {"bearerAuth": []string{}}},
 		"x-orafo-request-body-max-bytes": 64 << 10,
+		"x-orafo-knowledge-error-codes":  knowledgeTrackAErrorCodeTable(),
 	}
 	paths["/knowledge/upload"] = domain.Row{"post": uploadOp}
 	paths["/knowledge/memes/automation"] = domain.Row{"post": operation("Editor opts this workspace into or out of server collection every 30 minutes; disabled by default, restarts preserve consent", "SetMemeAutomation", "KnowledgeMemes", "200")}
