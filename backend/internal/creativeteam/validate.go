@@ -122,7 +122,8 @@ func ValidateDefinition(d Definition) ValidationReport {
 	if d.OperationIDs == nil || len(d.OperationIDs) > 64 {
 		r.Add("operations_required", "operationIds", "操作清单须为有限数组", true)
 	}
-	ops := drama.Catalog().Operations
+	runtimeCatalog := drama.Catalog()
+	ops := runtimeCatalog.Operations
 	seen := map[string]bool{}
 	for _, id := range d.OperationIDs {
 		if seen[id] {
@@ -192,6 +193,7 @@ func ValidateRecipe(d Recipe) ValidationReport {
 	seen := map[string]bool{}
 	taskSeen := map[string]bool{}
 	writer, reviewer := "", ""
+	runtimeCatalog := drama.Catalog()
 	for _, s := range d.Slots {
 		path := "slots." + s.SlotID
 		if !keyPattern.MatchString(s.SlotID) || seen[s.SlotID] || !cleanText(s.MemberName, 100) {
@@ -216,7 +218,7 @@ func ValidateRecipe(d Recipe) ValidationReport {
 				r.Add("specialty_requires_explicit_entry", path, "专项任务须独立选择专业画像和真实来源，不可加入通用配方", true)
 			}
 			found := false
-			for _, t := range drama.Catalog().Tasks {
+			for _, t := range runtimeCatalog.Tasks {
 				if t.TaskType == tt && p.Definition.RoleID != nil && t.RoleID == *p.Definition.RoleID {
 					found = true
 					if !t.Available {
@@ -252,7 +254,8 @@ func CheckTask(d Definition, taskType string) error {
 	if !r.Valid || !r.Executable {
 		return fmt.Errorf("definition is not executable")
 	}
-	for _, t := range drama.Catalog().Tasks {
+	runtimeCatalog := drama.Catalog()
+	for _, t := range runtimeCatalog.Tasks {
 		if t.TaskType != taskType {
 			continue
 		}
@@ -260,7 +263,7 @@ func CheckTask(d Definition, taskType string) error {
 			return fmt.Errorf("task role unavailable")
 		}
 		for _, op := range t.OperationIDs {
-			for _, registered := range drama.Catalog().Operations {
+			for _, registered := range runtimeCatalog.Operations {
 				if registered.OperationID == op && registered.Available && !contains(d.OperationIDs, op) {
 					return fmt.Errorf("required operation missing: %s", op)
 				}

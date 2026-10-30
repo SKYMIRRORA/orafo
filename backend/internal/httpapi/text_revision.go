@@ -92,7 +92,10 @@ func decodeTextAwareCommand(w http.ResponseWriter, r *http.Request, c *domain.Co
 // an old cookie/token still belongs to this selected workspace.
 func (s *Server) textRevisionFreshReply(r *http.Request) error {
 	p, _ := Principal(r)
-	session, _ := Session(r)
+	session, ok := Session(r)
+	if !ok {
+		return domain.E("authentication_required", "未登录或会话已过期")
+	}
 	fresh, e := s.Store.Authenticate(r.Context(), session.Token, strings.HasPrefix(r.Header.Get("Authorization"), "Bearer "))
 	if e != nil {
 		return e

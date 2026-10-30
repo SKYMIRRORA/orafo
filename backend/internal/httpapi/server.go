@@ -82,6 +82,18 @@ func Session(r *http.Request) (data.Session, bool) {
 	s, ok := r.Context().Value(sessionKey).(data.Session)
 	return s, ok
 }
+
+// requireSession fails closed with 401 when the request lacks an authenticated
+// session. Authenticated route groups inject the session before handlers run,
+// so reaching the missing branch means a route-registration defect; never
+// continue with a zero-value principal.
+func requireSession(w http.ResponseWriter, r *http.Request) (data.Session, bool) {
+	s, ok := Session(r)
+	if !ok {
+		fail(w, r, domain.E("authentication_required", "未登录或会话已过期"))
+	}
+	return s, ok
+}
 func New(store *data.Store, assetService *assets.Service) *Server {
 	if assetService != nil {
 		store.MediaCandidateVerifier = assetService.VerifyMediaCandidateBytes
@@ -159,7 +171,10 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			s.registerPrivateContactAuth(r)
 			r.Get("/auth/session", func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Cache-Control", "private, no-store")
-				ss, _ := Session(r)
+				ss, ok := requireSession(w, r)
+				if !ok {
+					return
+				}
 				respond(w, 200, ss)
 			})
 			s.registerPersonalAgent(r)
@@ -858,7 +873,10 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 	heartbeat := time.NewTicker(15 * time.Second)
 	defer heartbeat.Stop()
 	for {
-		ss, _ := Session(r)
+		ss, ok := Session(r)
+		if !ok {
+			return
+		}
 		if _, e := s.Store.Authenticate(r.Context(), ss.Token, strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ")); e != nil {
 			return
 		}

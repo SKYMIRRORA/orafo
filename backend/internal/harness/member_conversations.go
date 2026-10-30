@@ -17,6 +17,13 @@ func memberPersonaValid(id string) bool {
 	return ok && p.Available && p.Definition.RoleID != nil && *p.Definition.RoleID == id
 }
 
+// Frozen bounded conversation contract for member discussions. These bounds are
+// part of the binding identity; changing them requires a new schema revision.
+const (
+	memberConversationMaxOutputTokens      = 4000
+	memberConversationMaxDurationSeconds   = 900
+)
+
 func memberBindingPolicy(run Run) (creativeteam.ConversationPolicy, error) {
 	b := run.PersonalAgent
 	invalid := func() (creativeteam.ConversationPolicy, error) {
@@ -38,7 +45,7 @@ func memberBindingPolicy(run Run) (creativeteam.ConversationPolicy, error) {
 		return invalid()
 	}
 	policy := creativeteam.EffectiveConversationPolicy(*d)
-	if run.Budget.MaxSteps != policy.MaxSteps || run.Budget.MaxOutputTokens != 4000 || run.Budget.MaxDurationSeconds != 900 || run.Scope.AllowGeneration || run.Scope.ProjectID != "" || run.Scope.BranchID != "" || len(run.Scope.ObjectIDs) != 0 {
+	if run.Budget.MaxSteps != policy.MaxSteps || run.Budget.MaxOutputTokens != memberConversationMaxOutputTokens || run.Budget.MaxDurationSeconds != memberConversationMaxDurationSeconds || run.Scope.AllowGeneration || run.Scope.ProjectID != "" || run.Scope.BranchID != "" || len(run.Scope.ObjectIDs) != 0 {
 		return invalid()
 	}
 	seen := map[string]bool{}

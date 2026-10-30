@@ -221,6 +221,11 @@ func (r *Repository) ExperimentReview(ctx context.Context, scope Scope, experime
 			return out, e
 		}
 		value := ExperimentReviewOutput{Label: label, State: run.State, InputTokens: run.Result.InputTokens, OutputTokens: run.Result.OutputTokens, UsageCertainty: run.Result.UsageCertainty, CostStatus: "unreported"}
+		var held, settled, released int
+		if e = r.Pool.QueryRow(ctx, `SELECT count(*) FILTER (WHERE h.status='held'), count(*) FILTER (WHERE h.status='settled'), count(*) FILTER (WHERE h.status='released') FROM billing_holds h JOIN runtime_attempts a ON a.operation_id=h.operation_id WHERE a.run_id=$1 AND h.workspace_id::text=$2`, sample.RunID, scope.WorkspaceID).Scan(&held, &settled, &released); e != nil {
+			return out, e
+		}
+		value.CostStatus = experimentCostStatusFromCounts(held, settled, released)
 		var resultID string
 		e = r.Pool.QueryRow(ctx, `SELECT id FROM runtime_prompt_experiment_results WHERE sample_id=$1 AND NOT deleted ORDER BY created_at,id LIMIT 1`, sample.ID).Scan(&resultID)
 		if e == nil {

@@ -136,6 +136,12 @@ export function councilReportStateLabel(state?: string) {
   return state === 'succeeded' || state === 'completed' || state === 'ready' ? '已生成 · 待审' : councilStateLabel(state);
 }
 
+/** Terminal report states count as closed for the history overview; anything
+ * else (queued, running, unknown, waiting) stays open until it settles. */
+export function councilReportClosed(state?: string) {
+  return state === 'succeeded' || state === 'completed' || state === 'ready' || state === 'failed' || state === 'cancelled';
+}
+
 export function councilActionsEditable(report: Pick<CouncilReport, 'state'> | null) {
   return report?.state === 'succeeded';
 }

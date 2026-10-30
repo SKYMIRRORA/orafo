@@ -1,6 +1,7 @@
 package harness
 
 import (
+	"fmt"
 	"math"
 	"sort"
 	"strings"
@@ -8,6 +9,14 @@ import (
 	"orafo/internal/domain"
 	"orafo/internal/gateway"
 	"orafo/internal/pricelist"
+)
+
+// Speech quote character bounds: the default channel accepts a short line,
+// catalog audio channels accept a longer narrated segment. Both are preview
+// estimates; the worker re-freezes the same bounds against the original quote.
+const (
+	quoteSpeechCharacterDefaultLimit = 600
+	quoteSpeechCharacterCatalogLimit  = 2000
 )
 
 // QuoteItem is one group of identical provider calls the user is about to confirm.
@@ -126,14 +135,14 @@ func quoteItem(g *gateway.Gateway, item QuoteItem) (QuoteLine, bool, string, err
 		}
 	case "speech":
 		estimate = true
-		limit := 600
+		limit := quoteSpeechCharacterDefaultLimit
 		if gateway.CatalogAudio(item.Model) != "" {
-			limit = 2000
+			limit = quoteSpeechCharacterCatalogLimit
 		}
 		if item.Characters < 1 || item.Characters > limit || item.Edit || item.ReferenceImages != 0 || item.Size != "" || item.DurationSeconds != 0 || item.Resolution != "" || item.FirstFrame {
-			message := "配音报价只接受 1 到 600 个字符"
-			if limit == 2000 {
-				message = "这段音频报价只接受 1 到 2000 个字符"
+			message := fmt.Sprintf("配音报价只接受 1 到 %d 个字符", quoteSpeechCharacterDefaultLimit)
+			if limit == quoteSpeechCharacterCatalogLimit {
+				message = fmt.Sprintf("这段音频报价只接受 1 到 %d 个字符", quoteSpeechCharacterCatalogLimit)
 			}
 			return QuoteLine{}, false, "", domain.E("invalid_argument", message)
 		}

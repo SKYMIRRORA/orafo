@@ -29,7 +29,11 @@ func (s *Server) clipAudioFadesCheck(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, e)
 		return
 	}
-	session, _ := Session(r)
+	session, ok := Session(r)
+	if !ok {
+		fail(w, r, domain.E("authentication_required", "未登录或会话已过期"))
+		return
+	}
 	fresh, e := s.Store.Authenticate(ctx, session.Token, strings.HasPrefix(r.Header.Get("Authorization"), "Bearer "))
 	if e != nil {
 		fail(w, r, e)

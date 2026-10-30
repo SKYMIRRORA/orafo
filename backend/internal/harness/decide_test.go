@@ -52,11 +52,11 @@ func TestDecisionOrchestrationUnavailableKeepsOriginalOrderAndZeroWire(t *testin
 	if _, ok := DecideNoul(context.Background(), g, "state", "q", "yes?"); ok {
 		t.Fatal("unaccounted noul enabled")
 	}
-	ordered := PrioritizeToolCalls(context.Background(), g, "state", calls)
+	ordered := PreserveToolCallOrder(context.Background(), g, "state", calls)
 	if !reflect.DeepEqual(ordered, calls) || &ordered[0] != &calls[0] || wires.Load() != 0 {
 		t.Fatal("original calls changed or decision dispatched", ordered, wires.Load())
 	}
-	unchanged := PrioritizeToolCalls(context.Background(), &gateway.Gateway{}, "state", calls)
+	unchanged := PreserveToolCallOrder(context.Background(), &gateway.Gateway{}, "state", calls)
 	if unchanged[0].Function.Name != "a_tool" {
 		t.Fatal("fallback must keep original order")
 	}

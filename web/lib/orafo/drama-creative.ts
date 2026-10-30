@@ -12,7 +12,10 @@ export type DramaMemeSelection = {
   expiresAt?: string;
 };
 
-/** Original writing exercises, deliberately separate from observed internet trends. */
+/** Original writing exercises, deliberately separate from observed internet
+ * trends. This list is reviewed evergreen reference material with no backend
+ * data source; it is not live hot-meme data and must not be presented as such.
+ * The knowledge memes library keeps its own verified/expiring entries. */
 export const evergreenDramaMechanisms: DramaMemeSelection[] = [
   { id: "evergreen-status", title: "身份错位", status: "evergreen", mechanism: "双方对彼此身份的判断不同，同一个动作在两个人眼里有不同含义。", uses: ["先让观众看到一个可误读的动作，再让人物因误读作出有代价的选择，最后用先前出现的物件揭开身份。"], pitfalls: ["身份揭晓之前要有线索，不能临时增加万能身份解决全部问题。"], sourceUrls: [] },
   { id: "evergreen-literal", title: "把话当真", status: "evergreen", mechanism: "一个人说场面话，另一个人按字面执行，逼出双方真实需求。", uses: ["让一句客套话变成具体任务，任务执行过头引发冲突，结尾让说话的人承担自己那句话的后果。"], pitfalls: ["人物必须有按字面执行的动机，不能只靠所有人突然变笨。"], sourceUrls: [] },

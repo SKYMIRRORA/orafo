@@ -110,7 +110,10 @@ func (s *Server) readAssetReferenceReport(r *http.Request, project string, limit
 	if err != nil {
 		return domain.AssetReferenceScanResult{}, nil, err
 	}
-	ss, _ := Session(r)
+	ss, ok := Session(r)
+	if !ok {
+		return domain.AssetReferenceScanResult{}, nil, domain.E("authentication_required", "未登录或会话已过期")
+	}
 	fresh, err := s.Store.Authenticate(ctx, ss.Token, strings.HasPrefix(r.Header.Get("Authorization"), "Bearer "))
 	if err != nil {
 		return domain.AssetReferenceScanResult{}, nil, assetReferenceReadError(err)

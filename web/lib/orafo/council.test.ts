@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api, OrafoApiError } from './http';
-import { availableActionStates, councilActionsEditable, councilActionStates, councilActionExecutionLabel, councilConfigCallRange, chooseCouncilProfile, validateCouncilConfig, councilApi, councilDailyStatus, councilDiscussionProgress, councilError, councilObservedAt, councilObservedInput, councilRepairNotes, councilRepairReason, councilRepairRecorded, councilSemanticReviewTarget, councilReportStateLabel, councilSourceUrl, councilStateLabel, councilStale, councilValidationLabel, councilWhen, councilWriteUncertain, isCouncilRepairPhase, validateCouncilRepairNotes, validateCouncilSignal, type CouncilAction, type CouncilConfig, type CouncilMember, type CouncilRepairIntent, type CouncilReport, type CouncilSignal } from './council';
+import { availableActionStates, councilActionsEditable, councilActionStates, councilActionExecutionLabel, councilConfigCallRange, chooseCouncilProfile, validateCouncilConfig, councilApi, councilDailyStatus, councilDiscussionProgress, councilError, councilObservedAt, councilObservedInput, councilRepairNotes, councilRepairReason, councilRepairRecorded, councilSemanticReviewTarget, councilReportStateLabel, councilReportClosed, councilSourceUrl, councilStateLabel, councilStale, councilValidationLabel, councilWhen, councilWriteUncertain, isCouncilRepairPhase, validateCouncilRepairNotes, validateCouncilSignal, type CouncilAction, type CouncilConfig, type CouncilMember, type CouncilRepairIntent, type CouncilReport, type CouncilSignal } from './council';
 
 const id = 'ddfb3093-b421-4a2b-bc1a-bc1866c14fd1';
 const reportId = 'a8db873b-0a94-4f9a-87ac-123456789abc';
@@ -124,6 +124,18 @@ describe('live council discussion and daily schedule', () => {
     expect(councilValidationLabel('owner_review_rejected')).not.toContain('格式');
     expect(councilValidationLabel('invalid_synthesis')).toContain('格式或引用');
     expect(councilValidationLabel('private arbitrary error')).not.toContain('private');
+  });
+
+  it('classifies only terminal report states as closed for the history overview', () => {
+    expect(councilReportClosed('succeeded')).toBe(true);
+    expect(councilReportClosed('completed')).toBe(true);
+    expect(councilReportClosed('ready')).toBe(true);
+    expect(councilReportClosed('failed')).toBe(true);
+    expect(councilReportClosed('cancelled')).toBe(true);
+    expect(councilReportClosed('queued')).toBe(false);
+    expect(councilReportClosed('running')).toBe(false);
+    expect(councilReportClosed('unknown_outcome')).toBe(false);
+    expect(councilReportClosed(undefined)).toBe(false);
   });
 
   it('keeps prior action candidates read only until the report succeeds', () => {

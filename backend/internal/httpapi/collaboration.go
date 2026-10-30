@@ -158,7 +158,11 @@ func (s *Server) collaborationEvents(w http.ResponseWriter, r *http.Request) {
 			return
 		case <-ticker.C:
 		}
-		ss, _ := Session(r)
+		ss, ok := Session(r)
+		if !ok {
+			emit("access-revoked", domain.Row{"code": "authentication_required", "message": "登录已过期"})
+			return
+		}
 		fresh, err := s.Store.Authenticate(r.Context(), ss.Token, strings.HasPrefix(r.Header.Get("Authorization"), "Bearer "))
 		if err != nil {
 			kind, payload := collaborationStreamError(err)

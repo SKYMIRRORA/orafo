@@ -35,6 +35,10 @@
 .pa-section-head h4 { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 13px; font-weight: 500; }
 .pa-section-head h4 span, .pa-section-head > small { color: #839088; font-size: 11px; font-weight: 400; }
 .pa-section-head > button { min-height: 32px; padding: 4px 8px; background: transparent; border-color: transparent; color: #919b94; }
+.pa-memory-filter { display: flex; gap: 8px; margin-bottom: 10px; }
+.pa-memory-filter input { flex: 1; min-width: 0; min-height: 34px; padding: 4px 10px; border: 1px solid #ffffff14; border-radius: 8px; background: #ffffff08; color: #e8ecea; font-size: 13px; }
+.pa-memory-filter input::placeholder { color: #6f7a72; }
+.pa-memory-filter select { min-height: 34px; padding: 4px 8px; border: 1px solid #ffffff14; border-radius: 8px; background: #ffffff08; color: #e8ecea; font-size: 13px; }
 .pa-memory-add { display: flex; gap: 8px; }
 .pa-memory-add > button { flex-shrink: 0; }
 .personal-agent-settings .pa-open-workspace { margin: 16px 0 0; min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: #f2f5f4; color: #161a18; font-size: 13px; font-weight: 500; }

@@ -16,7 +16,10 @@ import (
 )
 
 func (s *Server) projectCreationAuthCurrent(r *http.Request, p data.Principal) error {
-	ss, _ := Session(r)
+	ss, ok := Session(r)
+	if !ok {
+		return domain.E("authentication_required", "未登录或会话已过期")
+	}
 	fresh, e := s.Store.Authenticate(r.Context(), ss.Token, strings.HasPrefix(r.Header.Get("Authorization"), "Bearer "))
 	if e != nil {
 		return e

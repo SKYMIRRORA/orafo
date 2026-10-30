@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"strings"
+	"sync"
 
 	"orafo/internal/drama"
 )
@@ -29,13 +30,38 @@ func DefaultLimits() map[string]int64 {
 	}
 }
 
-func Catalog() CatalogSnapshot {
+// catalogState builds the derived catalog exactly once per process. The embedded
+// source is compile-time reviewed by the parity test, so a parse failure is a
+// build invariant violation: it surfaces once, at first use, instead of being
+// re-parsed (and re-panicking) on every request path.
+var catalogState struct {
+	sync.Once
+	err      error
+	snapshot CatalogSnapshot
+}
+
+func ensureCatalog() error {
+	catalogState.Do(func() { catalogState.err = loadCatalog() })
+	return catalogState.err
+}
+
+// mustCatalog is the fail-fast accessor shared by all in-package readers. It
+// never mutates the cached snapshot; callers needing an isolated copy use
+// Catalog().
+func mustCatalog() CatalogSnapshot {
+	if err := ensureCatalog(); err != nil {
+		panic("creativeteam catalog initialization failed: " + err.Error())
+	}
+	return catalogState.snapshot
+}
+
+func loadCatalog() error {
 	var source struct {
 		Personas          []struct{ PersonaID, Name, Title, Purpose, ProfessionalPrompt string }
 		SpecialtyProfiles []SpecialtyProfile
 	}
 	if err := json.Unmarshal(catalogJSON, &source); err != nil {
-		panic(err)
+		return err
 	}
 	runtime := drama.Catalog()
 	out := CatalogSnapshot{Personas: []Persona{}, SpecialtyProfiles: source.SpecialtyProfiles, RecipeTemplates: []Recipe{}, Runtime: runtime, Policy: PublicPolicy}
@@ -96,18 +122,42 @@ func Catalog() CatalogSnapshot {
 		}
 		out.RecipeTemplates = append(out.RecipeTemplates, r)
 	}
+	catalogState.snapshot = out
+	return nil
+}
+
+// Catalog returns an isolated copy of the derived snapshot. Callers may mutate
+// the returned value; the cached registry stays immutable.
+func Catalog() CatalogSnapshot {
+	src := mustCatalog()
+	raw, err := json.Marshal(src)
+	if err != nil {
+		panic("creativeteam catalog serialization failed: " + err.Error())
+	}
+	var out CatalogSnapshot
+	if err = json.Unmarshal(raw, &out); err != nil {
+		panic("creativeteam catalog serialization failed: " + err.Error())
+	}
 	return out
 }
 func PersonaByID(id string) (Persona, bool) {
-	for _, p := range Catalog().Personas {
+	for _, p := range mustCatalog().Personas {
 		if p.PersonaID == id {
-			return p, true
+			raw, err := json.Marshal(p)
+			if err != nil {
+				panic("creativeteam catalog serialization failed: " + err.Error())
+			}
+			var out Persona
+			if err = json.Unmarshal(raw, &out); err != nil {
+				panic("creativeteam catalog serialization failed: " + err.Error())
+			}
+			return out, true
 		}
 	}
 	return Persona{}, false
 }
 func KnownWorkType(id string) bool {
-	for _, r := range Catalog().RecipeTemplates {
+	for _, r := range mustCatalog().RecipeTemplates {
 		if r.WorkType == id {
 			return true
 		}

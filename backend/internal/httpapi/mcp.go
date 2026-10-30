@@ -96,7 +96,10 @@ func (s *Server) callTool(r *http.Request, name string, args json.RawMessage) (a
 			return nil, e
 		}
 		if name == "workspace.inspect" {
-			ss, _ := Session(r)
+			ss, ok := Session(r)
+			if !ok {
+				return nil, domain.E("authentication_required", "未登录或会话已过期")
+			}
 			return domain.Row{"user": ss.User, "workspace": ss.Workspace}, nil
 		}
 		projects, e := s.Store.ListProjects(r.Context(), p)

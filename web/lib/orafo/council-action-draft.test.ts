@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CouncilActionDraftSession } from './council-action-draft';
+import { CouncilActionDraftSession, useCouncilDraftStorage } from './council-action-draft';
 import { activateSessionScope, clearSessionScope } from './session-scope';
 import type { CacheScope } from './cache/scope';
 import type { Session } from './types';
@@ -67,5 +67,33 @@ describe('pure user action drafts across developer rechecks', () => {
   expect(a.read(id(41), id(42))!.verification).toBe('A继续输入');
   activateSessionScope({ ...session, user: { ...session.user, id: id(43) } });
   a.edit(id(41), id(42), 3, { verification: 'A晚到写入B' }); expect(a.read(id(41), id(42))).toBeUndefined();
+ });
+ describe('session storage persistence across a refresh', () => {
+  const slots = new Map<string, string>();
+  beforeEach(() => {
+   slots.clear();
+   useCouncilDraftStorage({ getItem: key => slots.get(key) ?? null, setItem: (key, value) => { slots.set(key, value); }, removeItem: key => { slots.delete(key); } });
+  });
+  afterEach(() => useCouncilDraftStorage(null));
+  it('keeps the explicit edit after a fresh session is constructed, and clears it with the draft', () => {
+   const a = store(); a.edit(id(71), id(72), 3, { verification: '刷新前写下的处理说明' });
+   const refreshed = store();
+   expect(refreshed.getSnapshot().some(item => item.reportId === id(71) && item.actionId === id(72))).toBe(true);
+   expect(refreshed.read(id(71), id(72))?.verification).toBe('刷新前写下的处理说明');
+   expect([...slots.keys()].some(key => key.startsWith('orafo:council-action-drafts:'))).toBe(true);
+   refreshed.clear(id(71), id(72));
+   expect(refreshed.read(id(71), id(72))).toBeUndefined();
+   expect([...slots.values()].every(value => !value.includes(id(71)))).toBe(true);
+  });
+  it('ignores a corrupt slot and keeps later edits working', () => {
+   const a = store(); a.edit(id(81), id(82), 3, { verification: '正常输入' });
+   for (const key of [...slots.keys()]) slots.set(key, '[{"broken":true');
+   const refreshed = store();
+   expect(refreshed.getSnapshot().some(item => item.reportId === id(81))).toBe(true);
+   expect(refreshed.read(id(81), id(82))?.verification).toBe('正常输入');
+   refreshed.edit(id(81), id(82), 3, { verification: '损坏存储后的新输入' });
+   expect(refreshed.read(id(81), id(82))?.verification).toBe('损坏存储后的新输入');
+   refreshed.clear(id(81), id(82));
+  });
  });
 });

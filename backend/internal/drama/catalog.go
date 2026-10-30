@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"sort"
 	"strings"
 	"sync"
 
@@ -23,6 +24,28 @@ var contractFS embed.FS
 
 var initialTasks = map[string]bool{"episode.draft": true, "episode.revise": true, "script.audit": true, "script.recheck": true, "shot.plan": true, "shot.revise": true}
 var initialOperations = map[string]bool{"drama.script.revision.read": true, "drama.script.draft.propose": true, "drama.script.patch.propose": true, "drama.review.findings.submit": true, "drama.capabilities.read": true, "drama.scene.design.propose": true, "drama.scene.coverage.propose": true, "drama.shots.plan.propose": true}
+var initialRoles = map[string]bool{"episode_writer": true, "script_reviewer": true, "director": true}
+
+// InitialTaskTypes and InitialRoleIDs expose the first-batch executable
+// contract as a single source. Any allowlist derived from them (project
+// collaboration metadata filtering) must call these instead of maintaining a
+// second hand-written copy that can silently drift.
+func InitialTaskTypes() []string {
+	out := make([]string, 0, len(initialTasks))
+	for task := range initialTasks {
+		out = append(out, task)
+	}
+	sort.Strings(out)
+	return out
+}
+func InitialRoleIDs() []string {
+	out := make([]string, 0, len(initialRoles))
+	for role := range initialRoles {
+		out = append(out, role)
+	}
+	sort.Strings(out)
+	return out
+}
 var state struct {
 	sync.Once
 	err         error
@@ -88,7 +111,7 @@ func load() error {
 		return err
 	}
 	for i := range roles {
-		roles[i].Available = roles[i].RoleID == "episode_writer" || roles[i].RoleID == "script_reviewer" || roles[i].RoleID == "director"
+		roles[i].Available = initialRoles[roles[i].RoleID]
 		if !roles[i].Available {
 			roles[i].AvailabilityReason = "first_batch_not_implemented"
 		}

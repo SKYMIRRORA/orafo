@@ -93,6 +93,7 @@ export const HOOK_GROUPS: HookGroup[] = [
 ];
 
 const KEY = "orafo:hooks";
+const NOTES_KEY = "orafo:hooks:notes";
 
 type Store = { getItem(key: string): string | null; setItem(key: string, value: string): void };
 type Stored = { version: 1; disableAllHooks: boolean; enabled: Partial<Record<ActiveHookEvent, boolean>> };
@@ -119,6 +120,32 @@ function store(): Store {
 
 function safeGet(): string {
   try { return store().getItem(KEY) ?? ""; } catch { return ""; }
+}
+
+function safeGetNotes(): string {
+  try { return store().getItem(NOTES_KEY) ?? ""; } catch { return ""; }
+}
+
+function isHookNote(value: unknown): value is HookNote {
+  if (!value || typeof value !== "object") return false;
+  const record = value as { event?: unknown; detail?: unknown; surface?: unknown; at?: unknown };
+  return ACTIVE_HOOKS.includes(record.event as ActiveHookEvent) && typeof record.detail === "string" && (record.surface === "对话" || record.surface === "工作流" || record.surface === "工具") && typeof record.at === "number";
+}
+
+function loadNotes(): HookNote[] {
+  const raw = safeGetNotes();
+  if (!raw) return [];
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!Array.isArray(value)) return [];
+    return value.filter(isHookNote).slice(0, 12);
+  } catch {
+    return [];
+  }
+}
+
+function persistNotes() {
+  try { store().setItem(NOTES_KEY, JSON.stringify(notes)); } catch { return; }
 }
 
 function emptyStored(): Stored {
@@ -205,6 +232,7 @@ export function noteHook(event: ActiveHookEvent, detail: string, surface: HookSu
     const text = detail.trim().slice(0, 80);
     if (!text) return false;
     notes = [{ event, detail: text, surface, at: Date.now() }, ...notes].slice(0, 12);
+    persistNotes();
     refresh();
     return true;
   } catch {
@@ -219,9 +247,33 @@ export function latestHookNote(event: ActiveHookEvent): HookNote | undefined {
 /** Tests inject storage. Production leaves this unset and uses localStorage. */
 export function useHookStore(next: Store | null) {
   backing = next;
-  notes = [];
+  notes = loadNotes();
   cachedKey = "\0";
   refresh();
 }
 
+// A change from another tab refreshes enablement and recent notes. The write
+// side of this module never dispatches a synthetic storage event, so a tab
+// only receives its peers' updates.
+export function resyncHooksFromStorage() {
+  notes = loadNotes();
+  cachedKey = "\0";
+  refresh();
+}
+let storageSyncInstalled = false;
+function installStorageSync() {
+  if (storageSyncInstalled) return;
+  storageSyncInstalled = true;
+  try {
+    globalThis.addEventListener?.("storage", event => {
+      if (event.key !== KEY && event.key !== NOTES_KEY) return;
+      resyncHooksFromStorage();
+    });
+  } catch {
+    storageSyncInstalled = false;
+  }
+}
+
+installStorageSync();
+notes = loadNotes();
 refresh();
