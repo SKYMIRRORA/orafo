@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowLeftRight, BookOpen, Check, ChevronRight, Clock3, FileCheck2, Layers3, LoaderCircle, RefreshCw, Search, ShieldCheck, SlidersHorizontal, Users, X } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, BookOpen, Check, ChevronRight, Clock3, FileCheck2, FlaskConical, Layers3, LoaderCircle, RefreshCw, Search, ShieldCheck, SlidersHorizontal, Users, X } from 'lucide-react';
 import { useSession } from './auth-gate';
 import { CreativeTeamClient, parseTeamCatalog, parseTeamComparison, parseTeamDocument, parseTeamEvaluations, parseTeamPreview, parseTeamTrace, parseTeamTraces, teamDefinitionSchema, teamError, teamJSON, teamQuery, teamRecipeSchema, type TeamAction, type TeamCatalog, type TeamComparison, type TeamDefinition, type TeamDocumentKind, type TeamDocumentView, type TeamDraft, type TeamEvaluations, type TeamIdentity, type TeamOperation, type TeamPreview, type TeamRecipe, type TeamRevision, type TeamTraceDetail, type TeamTraceList } from '@/lib/orafo/creative-team-center';
 import { filterTeamPersonas, filterTeamRecipes, teamPersonaTags, teamRecipeTags } from '@/lib/orafo/creative-team-tags';
@@ -9,6 +9,7 @@ import { TeamFixedCaseBuilder } from './creative-team-fixed-case';
 import { teamFixedCaseComparison, teamFixedCaseComparisonMatches, teamFixedCaseComparisonProblem, type TeamFixedCase } from '@/lib/orafo/creative-team-fixed-case';
 import { MEMBER_CONVERSATION_TOOLS } from '@/lib/orafo/creative-team-center';
 import { loadTeamScopeBranches, loadTeamScopeProjects, type TeamScopeBranch, type TeamScopeProject } from '@/lib/orafo/team-scope-picker';
+import { ExperimentsClient, experimentResultURL, type ExperimentDetail, type ExperimentSummary } from '@/lib/orafo/experiments';
 import { newRecipeSlot, recipeDefinitionSelectable, recipeSlotTasks } from '@/lib/orafo/team-recipe-editor';
 import { SYSTEM_AGENT_CATALOG } from '@/lib/orafo/developer-agent-catalog';
 import { agentCardLine, agentMark, agentTone } from '@/lib/orafo/agent-presentation';
@@ -114,7 +115,7 @@ function TeamWorkspace({ identity, current, recheck, onOpenProject, selectionReq
   const [query, setQuery] = useState('');
   const [tag, setTag] = useState('');
   const [kind, setKind] = useState<TeamDocumentKind>('definition');
-  const [tab, setTab] = useState<'definitions' | 'traces' | 'comparison'>('definitions');
+  const [tab, setTab] = useState<'definitions' | 'traces' | 'comparison' | 'experiments'>('definitions');
   const [comparisonCase, setComparisonCase] = useState<TeamFixedCase | null>(null);
   const [confirmVersion, setConfirmVersion] = useState(false);
   const requested = useRef(selectionRequest); requested.current = selectionRequest;
@@ -218,7 +219,7 @@ function TeamWorkspace({ identity, current, recheck, onOpenProject, selectionReq
   if (denied) return <section className="creative-team-center ct-denied" role="alert"><ShieldCheck size={22} /><h1>开发者权限已失效</h1><p>原维护草稿与操作身份保留在原账号下。重新取得权限后可回到原修订继续核对。</p></section>;
   return <section className={`creative-team-center${embedded ? ' is-embedded ct-member-editor' : ''}`} aria-label="创作团队中心">
     <header className="ct-head"><div>{embedded ? <h2>岗位与团队配置</h2> : <h1>创作团队</h1>}<p>保存独立修订，核对已保存版本，再明确启用或停止新派发。</p></div><span className="ct-access"><ShieldCheck size={15} />开发者维护</span></header>
-    {!embedded && <nav className="ct-tabs" aria-label="创作团队分区">{([{ id: 'definitions', name: '岗位与配方', Icon: SlidersHorizontal }, { id: 'traces', name: '运行与评价', Icon: Layers3 }, { id: 'comparison', name: '版本比较', Icon: ArrowLeftRight }] as const).map(item => <button key={item.id} type="button" aria-current={tab === item.id ? 'page' : undefined} onClick={() => setTab(item.id)}><item.Icon size={16} />{item.name}</button>)}</nav>}
+    {!embedded && <nav className="ct-tabs" aria-label="创作团队分区">{([{ id: 'definitions', name: '岗位与配方', Icon: SlidersHorizontal }, { id: 'traces', name: '运行与评价', Icon: Layers3 }, { id: 'comparison', name: '版本比较', Icon: ArrowLeftRight }, { id: 'experiments', name: '团队实验', Icon: FlaskConical }] as const).map(item => <button key={item.id} type="button" aria-current={tab === item.id ? 'page' : undefined} onClick={() => setTab(item.id)}><item.Icon size={16} />{item.name}</button>)}</nav>}
     {busy && <p className="ct-feedback" role="status"><LoaderCircle size={15} />{busy}</p>}{error && <p className="ct-feedback ct-error" role="alert">{error}</p>}{notice && <p className="ct-feedback" role="status"><Check size={15} />{notice}</p>}
     {!catalog ? <p className="ct-empty" role="status">{error ? '目录未读出。可重新打开此工具核对服务与权限。' : '正在读取真实岗位与执行目录…'}</p> : <>
       {tab === 'definitions' && <div className="ct-layout">
@@ -248,6 +249,7 @@ function TeamWorkspace({ identity, current, recheck, onOpenProject, selectionReq
         </div></details></aside>
       </div>}
       {tab === 'traces' && <TracePanel client={client} onOpenProject={onOpenProject} perform={perform} busy={!!busy} onOperations={showOperations} onComparison={openCaseComparison} />}
+      {tab === 'experiments' && <ExperimentPanel perform={perform} busy={!!busy} />}
       {tab === 'comparison' && <ComparisonPanel client={client} selection={selection} view={view} perform={perform} busy={!!busy} candidate={comparisonCase} onReadVersions={readMoreVersions} onClearCandidate={() => setComparisonCase(null)} />}
     </>}
   </section>;
@@ -393,6 +395,34 @@ function TracePanel({ client, onOpenProject, perform, busy, onOperations, onComp
       <form className="ct-evaluation" aria-label="原任务人工评价" onSubmit={event => { event.preventDefault(); evaluate(); }}><h3>人工评价此原代次</h3><p className="ct-muted">评价不采用产物、不关闭独立finding、不发布配置。{!detail.trace.definitionRef && '内置旧任务没有固定可评价定义，保留其原运行。'}</p>{evaluationError && <p className="ct-error" role="alert">{evaluationError}</p>}<fieldset disabled={busy || !detail.trace.definitionRef}><div className="ct-two-fields"><label className="ct-field">评分<select aria-label="人工评价评分" value={score} onChange={event => editEvaluation({ score: event.target.value })}><option value="">明确选择0–5分</option>{[0, 1, 2, 3, 4, 5].map(value => <option key={value} value={value}>{value}</option>)}</select></label><label className="ct-field">结论<select value={verdict} onChange={event => editEvaluation({ verdict: event.target.value })}><option value="pass">通过</option><option value="needs_revision">需修改</option><option value="reject">退回</option></select></label></div><label className="ct-field">绑定实际产物（可选）<select value={artifactId} onChange={event => editEvaluation({ artifactId: event.target.value })}><option value="">评价整个原代次</option>{detail.entries.filter(entry => entry.kind === 'artifact').map(entry => <option key={entry.id} value={entry.artifactId || entry.id}>{entry.artifactId || entry.id}</option>)}</select></label><label className="ct-field">评价依据<textarea aria-label="人工评价依据" maxLength={4000} rows={4} value={comment} onChange={event => editEvaluation({ comment: event.target.value })} /></label><button className="ct-primary" type="submit" disabled={!evaluationPersisted || score === '' || !comment.trim()}>保存人工评价</button></fieldset></form>
       {evaluations && <section><h3>已记录的人评</h3>{evaluations.evaluations.filter(row => row.taskId === detail.trace.taskId && row.generation === detail.trace.generation).map(row => <article className="ct-human-review" key={row.commandId}><strong>{row.score} / 5 · {row.verdict}</strong><p>{row.comment}</p><small>{time(row.createdAt)} · {row.commandId}</small><button type="button" disabled={busy} onClick={() => setFixedEvaluation(row)}>整理为固定评测候选</button></article>)}<Coverage value={evaluations.coverage} /></section>}
       {fixedEvaluation && fixedEvaluation.taskId === detail.trace.taskId && fixedEvaluation.generation === detail.trace.generation && <TeamFixedCaseBuilder key={`${projectId}:${branchId}:${fixedEvaluation.commandId}`} client={client} projectId={projectId} branchId={branchId} detail={detail} evaluation={fixedEvaluation} busy={busy} perform={perform} onComparison={onComparison} />}
+    </section>}
+  </section>;
+}
+function ExperimentPanel({ perform, busy }: { perform: Perform; busy: boolean }) {
+  const [projectId, setProjectId] = useState('');
+  const [projects, setProjects] = useState<TeamScopeProject[]>([]);
+  const [list, setList] = useState<ExperimentSummary[] | null>(null);
+  const [detail, setDetail] = useState<ExperimentDetail | null>(null);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [confirmStop, setConfirmStop] = useState(false);
+  const client = useMemo(() => new ExperimentsClient(), []);
+  useEffect(() => {
+    let alive = true;
+    void loadTeamScopeProjects().then(rows => { if (alive) setProjects(rows); }).catch(() => { if (alive) setError('工程列表暂时无法读取，请稍后重试。'); });
+    return () => { alive = false; };
+  }, []);
+  const load = () => { if (!projectId) return; void perform('正在读取团队实验', async () => { setDetail(null); setConfirmStop(false); setList(await client.list(projectId)); }); };
+  const open = (experimentId: string) => void perform('正在读取实验详情', async () => { setDetail(await client.detail(experimentId, projectId)); });
+  const stop = (experiment: ExperimentDetail) => { if (!confirmStop) { setConfirmStop(true); return; } const target = `${experiment.id}:${experiment.revision}`; void perform('正在请求停止实验', async () => { const receipt = await client.stop({ commandId: crypto.randomUUID(), projectId, experimentId: experiment.id, expectedRevision: experiment.revision }) as { commandId?: string; state?: string }; setNotice(`原停止请求已提交：${String(receipt.commandId ?? '编号待核对')}（${String(receipt.state ?? '状态待核对')}）。只取消未准入样本，进行中样本保留原对账。`); setConfirmStop(false); await client.list(projectId).then(next => { if (target === `${experiment.id}:${experiment.revision}`) setList(next); }).catch(() => undefined); setDetail(null); }, true); };
+  return <section className="ct-insights" aria-label="团队实验工作台"><header><h2>团队实验工作台</h2><p>只读当前作者有权访问的实验。准备、接受与评测命令仍沿原开发者流程；本面板只读取、核对原编号与请求停止。没有实验时不会创建演示数据。</p></header>
+    <label className="ct-field">原工程<select aria-label="实验工程选择" value={projectId} onChange={event => { setProjectId(event.target.value); setList(null); setDetail(null); setConfirmStop(false); }}><option value="">选择当前账号有权访问的工程</option>{projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
+    <div className="ct-save-actions"><button type="button" disabled={busy || !projectId} onClick={load}>读取实验列表</button>{projectId && <button type="button" disabled={busy} onClick={() => load()}>重新读取</button>}</div>
+    {error && <p className="ct-error" role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
+    {list && <div className="ct-trace-table-wrap"><table className="ct-trace-table"><thead><tr><th>实验问题</th><th>基线/候选</th><th>样本状态</th><th>费用</th><th>操作</th></tr></thead><tbody>{list.map(row => <tr key={row.id}><td><button type="button" disabled={busy} onClick={() => open(row.id)}>{row.question}<small>v{row.revision} · {row.stopped ? '已停止' : '进行中'}</small></button></td><td><small>r{row.baselineRevision} → r{row.candidateRevision}</small></td><td>{Object.entries(row.counts).map(([state, count]) => <small key={state}>{state} {count}</small>)}</td><td>{row.costStatus}</td><td><button type="button" disabled={busy} onClick={() => open(row.id)}>读取详情</button></td></tr>)}</tbody></table>{!list.length && <p className="ct-empty">此工程没有已保存的实验。</p>}</div>}
+    {detail && <section className="ct-trace-detail"><h3>{detail.question}</h3><dl className="ct-trace-identities">{[['实验编号', detail.id], ['计划编号', detail.planId], ['基线修订', detail.baselineRevision], ['候选修订', detail.candidateRevision], ['请求上限', String(detail.requestLimit)], ['输出上限', String(detail.outputTokenLimit)], ['费用状态', detail.costStatus], ['已登记评阅', detail.reviews.length ? `${detail.reviews.length} 份` : '暂无']].map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl><p className="ct-note">评测标准：{detail.rubric}</p><p className="ct-note">输入样例 {detail.inputs.length} 条{detail.repetitions ? `，重复 ${detail.repetitions} 次` : ''}。样本状态 {Object.entries(detail.counts).map(([state, count]) => `${state} ${count}`).join('、') || '尚无'}。本面板不构造 A/B 映射，不把样本结果当作采纳决定。</p>
+      {!detail.stopped && <div className="ct-save-actions"><button type="button" disabled={busy} onClick={() => stop(detail)}>{confirmStop ? '再次点击确认停止（只取消未准入样本）' : '请求停止实验'}</button>{confirmStop && <button type="button" disabled={busy} onClick={() => setConfirmStop(false)}>取消</button>}</div>}
+      {detail.reviews.length > 0 && <section><h3>已登记评阅</h3><ul className="ct-trace-entries">{detail.reviews.map(reviewId => <li key={reviewId}><strong>评阅 {reviewId}</strong><span><button type="button" disabled={busy} onClick={() => window.open(experimentResultURL(detail.id, reviewId, 'A', projectId), '_blank', 'noopener')}>下载 A 结果</button> <button type="button" disabled={busy} onClick={() => window.open(experimentResultURL(detail.id, reviewId, 'B', projectId), '_blank', 'noopener')}>下载 B 结果</button></span><small>下载会登记原审计记录，不改变实验状态。</small></li>)}</ul></section>}
     </section>}
   </section>;
 }
