@@ -79,3 +79,27 @@
 - **Community 桥**：`--community-bg/surface/raised/line/text/muted/mint` → `--ds-bg/surface/surface-2/line/text/text-3/accent`（各带 hex 回退）；消费侧仍用 `--community-*`。
 - **校验**：无双重包裹 `var(--ds-x, var(--ds-x, …))`；无 `--canvas-*` 泄漏进壳层；所用 `--ds-*` 均已在 `design-tokens.css` 定义。
 - **未改**：画布 CSS、支付、G-04、Decision、GPU；本 WT 默认勿 push。
+
+## Site-2 / account-settings-login-developer shells (non-canvas)
+
+- **Date**: 2026-10-30 Asia/Singapore
+- **Scope**: account / workspace-settings / login-security / developer non-canvas shell CSS -> `--ds-*` same fallback pattern; no canvas leak; no invented tokens; independent WT; no push.
+- **Skipped (already Batch2/3)**:
+  - `web/components/account-card-theme.css` (Batch2)
+  - `web/components/workspace-settings.css` (Batch3)
+- **Also skipped**:
+  - `web/components/assistant/personal-agent-settings.css` (assistant product area, outside Site-2 admin scope)
+  - canvas CSS; payment / G-04 / Decision / GPU
+- **Remapped files**:
+  - `web/components/account-access.css` (font-sans + accent hex)
+  - `web/components/account-center.css` (bare shell vars + font-sans)
+  - `web/components/account-security-panel.css` (font-sans only; colors already via `--account-surface-*` from Batch2 theme)
+  - `web/components/login-security.css`
+  - `web/components/legacy-account-pages.css`
+  - `web/components/developer-center.css` (incl. closest-map `panel`/`muted-foreground`/`surface-raised` -> existing `--ds-surface` / `--ds-text-3` / `--ds-surface-2`)
+  - `web/components/developer-agent-directory.css`
+  - `web/components/developer-agent-media.css` (shell aliases on dark overrides / local `--dam-*`)
+  - `web/components/developer-agent-runner.css` (shell aliases on local `--dar-*`)
+- **Pattern**: `var(--ds-*, var(--existing[, #hex]))` or `var(--ds-*, #hex)`; only names from `design-tokens.css`.
+- **Audit notes**: no `#141414`/`#212121`/`#2e2e2e`/`#363636` hardcodes left in these shells that needed remap; remaining custom hex are product-local (e.g. purple media/runner chrome, gold warnings) and stay as hex. No double wraps; no `--canvas-*` introduced.
+- **CLEAR**: Site-2 remaps + docs on this WT tip; no push.
