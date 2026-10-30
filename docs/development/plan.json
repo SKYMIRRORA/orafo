@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-30T06:59:50.594Z",
+  "updatedAt": "2026-10-30T07:01:21.890Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -3094,10 +3094,19 @@
       "visibility": {
         "required": true
       },
-      "updatedAt": "2026-10-30T06:59:50.594Z",
+      "updatedAt": "2026-10-30T07:01:21.890Z",
       "reviewBy": "2026-10-31T06:54:47.762Z",
-      "nextAction": "当前真实源码C=cfbfac62f620427d0f09e7d48f7a09ae010c9ccf已提交，含模型读取/移动端、setter原Run受理、默认关闭原生SoVITS桥、861合同与同轮文档修复。后继D本身包含同C+需求+handoff任务记录，随后正常atomic推GitHub master+任务ref并精确回读，再以E登记实际D；当前未push不预写成功。隔离分源全验证通过，云CI仍按准确SHA读取启动注释，另一实体源ACK、主站新版/视觉/商业仍未过，不更改运行服务或收费。",
-      "sourceCommit": "cfbfac62f620427d0f09e7d48f7a09ae010c9ccf"
+      "nextAction": "实际C=cfbfac62f620427d0f09e7d48f7a09ae010c9ccf、D=3d18246f9c0415efb0bbc9b85f1aed8e421d9e4c已正常atomic推master与任务ref并两ref完整SHA回读，本机独立源码接收已登记；另一实体ACK/主站新版/视觉及商业仍未过，active保持。当前D的Source五job及Feature均账单/额度启动前失败、steps=[]；Plan master被原concurrency取消，同SHA任务分支Plan亦账单失败。后继E仅记该实证，不自称自身SHA已推或云CI通过；最终E普通推送后精确读CI，不循环重派/改runner/账单或扩费用。",
+      "sourceCommit": "cfbfac62f620427d0f09e7d48f7a09ae010c9ccf",
+      "deliveryCommit": "3d18246f9c0415efb0bbc9b85f1aed8e421d9e4c",
+      "acknowledgements": [
+        {
+          "kind": "source",
+          "machine": "current",
+          "commit": "3d18246f9c0415efb0bbc9b85f1aed8e421d9e4c",
+          "receivedAt": "2026-10-30T07:01:21.890Z"
+        }
+      ]
     },
     {
       "id": "github-actions-billing-startup",
@@ -3107,8 +3116,8 @@
       "machine": "GitHub Actions",
       "branch": "refs/heads/codex/code-document-alignment-20261030",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
-      "updatedAt": "2026-10-30T06:54:47.760Z",
-      "blocker": "当前Source/Features/Plan均因GitHub recent account payments failed or spending limit启动前拒绝；job steps=[]，无云测试执行。",
+      "updatedAt": "2026-10-30T07:01:21.890Z",
+      "blocker": "D3d18246f准确Source五job与Feature及任务分支Plan均因recent account payments failed or spending limit未启动，steps=[]/runner空；master Plan按原concurrency取消。未执行任何云测试。",
       "resumeWhen": "账户有权维护者修复付款或spending limit后，原完整工作流在准确交付SHA上实际completed/success。",
       "nextAction": "本轮正常源码push可触发既有CI，逐job读准确SHA及annotation；若仍同停点如实保失败，不改账户/runner/额度、不删原门、不循环手动重派。"
     }
