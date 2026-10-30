@@ -582,3 +582,106 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 - Align Track A Batch7 CLEAR:`e141fa47ff7bc3e6822e1d1cfb6a38db3971670f`
 - Batch7 CLEAR substantive/docs tip:`2b4b0a75f93af2828236b9920686cf3c6a08fcae`
 - Batch7 tip HEAD:`6e91bc0d1599ddd20dc65025db2fc438e9ec9a82`
+
+
+---
+
+## Batch8（2026-10-30 Asia/Singapore）— 主台薄烟雾 + Track A tip 对齐（无假绿）
+
+### 对齐 Track A tips
+
+| Tip | SHA | Note for Track B |
+| --- | --- | --- |
+| Track A Batch7 CLEAR | `e141fa47ff7bc3e6822e1d1cfb6a38db3971670f` | Boundary / outcomes；retrieve/list CLEAR |
+| Track A Batch8 CLEAR-by-inventory | `08c924329c63e82f49de6c868f03b79ed1b80b49` | CLEAR inventory + grant-ingest OpenAPI；无新 retrieve 字段 |
+| Track A Batch9 parked | `c345ebd5f97ff4d25ab1fa6a1836d66ac718e160` | OpenAPI sync（PATCH error-codes）；**主台烟雾 checklist**；Track A parked |
+| Track B Batch7 tip HEAD（本批起点） | `afc721a9fa3f8220ff7bd8db2afab9f63bfd5252` | Batch7 CLEAR + tip SHA backtick restore |
+
+运行时行为以 Batch7/8 tips 为准；Batch9 提供 checklist + OpenAPI 薄同步，不要求新 UI 字段。  
+**Contract 未变**：`purpose=model_input`；`matchStrategy=strpos_and_tsvector_simple`（CJK=`strpos` only）；hard DELETE / dedicated upload 仍 **404 `not_implemented`**。UI 不发明 purpose 切换 / sitewide `--ds-*` / CJK 变更 / embedding·multi-axis·硬删成功。
+
+### 主台薄烟雾（按 Track A Batch9 checklist，诚实探测）
+
+Checklist 源：`rag1` `docs/handoffs/R-1030-rag-track-a.md` Batch9（keyed `e141fa47…` / `08c92432…`；cite `c345ebd5…`）。
+
+#### A. 可达目标探测
+
+| Target | Path | HTTP / body | Note |
+| --- | --- | --- | --- |
+| orafo-studio FRONT `:8089` | `GET /` | **200** HTML | FRONT 可达 |
+| orafo-studio API proxy `:8089` | `GET/POST /api/v1/knowledge/*` | **502** empty | 主台 API 代理后端未就绪 |
+| suyuan `:8080` | `GET /healthz` | **200** `env=prod` | **非 orafo**；勿当主台 |
+| suyuan `:8080` | knowledge retrieve/list/upload/DELETE/PATCH | **404** empty | 无关产品 |
+| live-verify API `:8790` | `GET /api/v1/knowledge/memes` | **401** | memes 路由在；需会话 |
+| live-verify `:8790` | `POST /api/v1/knowledge/retrieve` | **404** empty | **未挂** Track A retrieve |
+| live-verify `:8790` | `POST /api/v1/knowledge/upload` | **404** empty | 非 `not_implemented` JSON 体（路由未挂） |
+| live-verify `:8790` | `DELETE …/memes/{id}` | **405** | 非 Batch5 stub |
+| live-verify `:8790` | `PATCH …/memes/{id}` | **401** | soft-archive 路径在；未做已认证联调 |
+| FRONT vite `:5175` | live-reverify WT | **200** | 无关 WT |
+
+#### B. Checklist 条目 vs 本批结果
+
+| # | Checklist（A Batch9） | 主台/本机结果 | Verdict |
+| --- | --- | --- | --- |
+| 1 | Retrieve `no_hit` 200 + engine/matchStrategy | 主台 API 502；live-verify retrieve 404 | **阻断** — 未跑到业务体 |
+| 2 | Retrieve bad-args → 400 `invalid_argument` | 同上 | **阻断** |
+| 3 | Retrieve denied → 403 `knowledge_permission_unavailable` | 同上 | **阻断** |
+| 4 | Retrieve index-failed → 400 `knowledge_unavailable` | 同上 | **阻断** |
+| 5 | Soft-archive：list/corpus 不把 archived 当 live | studio 502；live-verify PATCH 401（无会话） | **阻断** — 未完成已认证联调 |
+| 6 | DELETE → 404 `not_implemented` | live-verify **405**（未挂 stub）；studio 502 | **阻断**（本机非 tip 栈） |
+| 7 | upload → 404 `not_implemented` | live-verify 404 empty（非 tip 体）；studio 502 | **阻断** |
+| 8 | OpenAPI error-codes + retrieve-outcomes（retrieve/list/PATCH/DELETE/upload/grant） | 主台未取到 OpenAPI | **阻断** 主台；见下 rag1 in-process |
+| 9 | 禁区：不冒烟 embedding / multi-axis / CJK FTS / 硬删成功 / 专用上传成功 | 遵守 | **OK**（未碰） |
+
+#### C. rag1 WT route-presence（不等于主台联调）
+
+对 tip `c345ebd5…`（含祖先 `08c92432…` / `e141fa47…`）in-process：
+
+```text
+go test ./internal/httpapi/ -count=1 -run "KnowledgeRetrieveHTTPBoundary|KnowledgeUploadAndHardDeleteNotImplemented|KnowledgeHTTPArchivedExcluded|KnowledgeTrackAError|KnowledgeRetrieveOpenAPI|KnowledgeOpenAPI|KnowledgePermission|KnowledgeUnavailable|KnowledgeNotImplemented|KnowledgeModelInputOpenAPI"
+```
+
+→ **GREEN**（Asia/Singapore 2026-10-30）。覆盖 checklist 1–8 的单元/HTTP 形状；**不是**主台浏览器/已认证联调。
+
+**总判**：**主台未验（WAITING）**。不伪造 E2E 绿。未 merge / 未 push。
+
+### Outcomes 产品文案
+
+- 运行时映射已覆盖 ok / no_hit / 403 / 400 / 404 等；Batch9 无新 retrieve 字段。
+- **本批无 web 源码改动**（无小缺口，不从 OpenAPI 发明状态）。
+
+### 本批改动
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| UI / CSS / retrieve client | **无代码改动** | 对照 A Batch7–9 无产品缺口 |
+| 主台烟雾 | **WAITING** | checklist 1–8 主台阻断见表 |
+| rag1 route-presence | shipped（证据） | tip `c345ebd5…` HTTP/OpenAPI tests GREEN |
+| handoff | shipped | 本 Batch8 段 + checklist 对照 |
+| vitest | shipped | `knowledge-retrieve` + `knowledge` → **37 passed** |
+
+### 测点 / 阻断（Batch8）
+
+1. HEAD 起于 `afc721a9f…`；无 web diff。
+2. 烟雾按 A Batch9 checklist；主台 **WAITING**。
+3. Cite tips：`e141fa47…` + `08c92432…` + parked `c345ebd5…`。
+4. purpose / CJK / hard-delete·upload stub / bans 保持。
+5. vitest **37 passed**。
+6. no push / no amend / no fake green。
+
+### Residuals / 需 orafo管理员
+
+1. **主台 E2E** — 将 Track A tip（≥`e141fa47…`，推荐挂 `08c92432…` 或 parked `c345ebd5…`）挂进可代理主台 API 后，按 Batch9 checklist 1–8 做**已认证**联调。
+2. hard DELETE / dedicated upload — 长期 stub 或排期？
+3. 非 `model_input` purpose — 等 A；UI 不发明。
+4. sitewide `--ds-*` — 等 design-std。
+5. CJK segmenter — 等 A 新 tip。
+6. OpenAPI outcomes 是否进帮助 — 维持运行时映射，除非管理员要求显式挂表。
+
+### 本地 tip（不 push）
+
+- Batch7 tip HEAD（起点）：`afc721a9fa3f8220ff7bd8db2afab9f63bfd5252`
+- Align Track A Batch7：`e141fa47ff7bc3e6822e1d1cfb6a38db3971670f`
+- Align Track A Batch8：`08c924329c63e82f49de6c868f03b79ed1b80b49`
+- Align Track A Batch9 parked：`c345ebd5f97ff4d25ab1fa6a1836d66ac718e160`
+- Batch8 docs tip：（填本提交 SHA）
