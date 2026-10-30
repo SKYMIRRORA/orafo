@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-30T15:21:20.193Z",
+  "updatedAt": "2026-10-30T15:22:18.433Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -3128,8 +3128,8 @@
       "machine": "GitHub Actions",
       "branch": "refs/heads/codex/code-document-alignment-20261030",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
-      "updatedAt": "2026-10-30T07:01:21.890Z",
-      "blocker": "D3d18246f准确Source五job与Feature及任务分支Plan均因recent account payments failed or spending limit未启动，steps=[]/runner空；master Plan按原concurrency取消。未执行任何云测试。",
+      "updatedAt": "2026-10-30T15:22:18.433Z",
+      "blocker": "本轮Da818a79f准确Source五job与Feature/任务分支Plan均因GitHub recent account payments failed or spending limit未启动，runner空/steps=[]；master Plan按原concurrency取消，未执行云测试。",
       "resumeWhen": "账户有权维护者修复付款或spending limit后，原完整工作流在准确交付SHA上实际completed/success。",
       "nextAction": "本轮正常源码push可触发既有CI，逐job读准确SHA及annotation；若仍同停点如实保失败，不改账户/runner/额度、不删原门、不循环手动重派。"
     },
@@ -3148,10 +3148,19 @@
       "visibility": {
         "required": true
       },
-      "updatedAt": "2026-10-30T15:21:20.193Z",
+      "updatedAt": "2026-10-30T15:22:18.433Z",
       "reviewBy": "2026-10-31T15:09:46.400Z",
-      "nextAction": "真实源码C=22b5a6909b8be1700dfcd55bc76613a77c4e321e已提交39份精确路径，正常ff接01abe、六处恢复/账号/草稿修复及全部冻结隔离验收均已完成。当前后继D固定同C/requirement/handoff任务记录，随后正常atomic推master与任务ref、精确回读后E登记实际D；未执行的push/准确CI/另一实体ACK/共享可见不预签。不新增费用/GPU调用或代替用户视觉商业认可。",
-      "sourceCommit": "22b5a6909b8be1700dfcd55bc76613a77c4e321e"
+      "nextAction": "实际C=22b5a6909b8be1700dfcd55bc76613a77c4e321e、同C记录D=a818a79f3c087be7a328115aaf63ab7cc8e81190已正常atomic推GitHub master及任务ref并完整双SHA回读，本机current source ACK已登记。隔离App126、PG34/45、Node269和全套分源验收已完成；active余关为另一实体源ACK、唯一维护方共享新版/真实GPU与专业品质/用户视觉。D准确Source五job与Feature/分支Plan因账单0step失败，master Plan原concurrency取消；E仅登记此已发生实证，最终E普通推回后读准确SHA CI，不自引未来commit或手动重派/改runner/账户。",
+      "sourceCommit": "22b5a6909b8be1700dfcd55bc76613a77c4e321e",
+      "deliveryCommit": "a818a79f3c087be7a328115aaf63ab7cc8e81190",
+      "acknowledgements": [
+        {
+          "kind": "source",
+          "machine": "current",
+          "commit": "a818a79f3c087be7a328115aaf63ab7cc8e81190",
+          "receivedAt": "2026-10-30T15:22:18.433Z"
+        }
+      ]
     }
   ]
 }
