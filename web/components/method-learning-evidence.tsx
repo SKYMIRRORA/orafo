@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { methodLearningEvidenceFromCase, type MethodLearningEvidence } from '@/lib/orafo/method-learning-evidence';
 import { getSessionScope } from '@/lib/orafo/session-scope';
+import { shownError } from '@/lib/orafo/shown-error';
 
 type Props = { projectId: string; actorId: string; value?: MethodLearningEvidence; onChange: (value: MethodLearningEvidence | undefined) => void; disabled?: boolean };
 
@@ -20,7 +21,7 @@ export function MethodLearningEvidenceEditor({ projectId, actorId, value, onChan
       const selected = await methodLearningEvidenceFromCase(text, actorId, projectId, value);
       if (!current()) return;
       onChange(selected); setText('');
-    } catch (reason) { if (current()) setError(reason instanceof Error ? reason.message : '候选元数据无法核对，尚未选入。'); }
+    } catch (reason) { if (current()) setError(shownError(reason, '候选元数据无法核对，尚未选入。')); }
     finally { if (alive.current) setReading(false); }
   }
   return <fieldset disabled={disabled || reading} className="skill-author-learning" aria-label="方法学习来源与复用确认"><legend>选入原评价作为学习来源</legend>

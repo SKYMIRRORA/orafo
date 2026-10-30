@@ -6,6 +6,7 @@ import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/u
 import {EditorDraftStatus} from '@/components/editor-draft-status';
 import {useEditorDraft} from '@/lib/orafo/use-editor-draft';
 import {getSessionScope} from '@/lib/orafo/session-scope';
+import {shownError} from '@/lib/orafo/shown-error';
 import {SkillAuthoringLauncher} from '@/components/skill-authoring-operations';
 import {MethodReuseClient,type MethodInstallAction,type MethodInstallPreview,type MethodInstallView,type MethodSkill,type MethodSourcePage} from '@/lib/orafo/method-reuse-center';
 import './method-reuse-center.css';
@@ -15,7 +16,7 @@ const draftSchema=z.object({sourceId:z.string().max(300),version:z.string().max(
 function parseDraft(v:unknown){const r=draftSchema.safeParse(v);return r.success?r.data:null;}
 const actions:Record<MethodInstallAction,string>={'install.add':'添加此固定版本','install.enable':'启用原固定版本','install.disable':'停用此方法','install.remove':'从项目移除','install.select_version':'切换到所选版本'};
 const statuses:Record<string,string>={enabled:'已启用',disabled:'未启用',removed:'已移除',published:'已发布',deprecated:'已弃用',revoked:'已撤销'};
-const shown=(e:unknown)=>e instanceof Error?e.message:'本次未完成，原选择和编号保持。';
+const shown=(e:unknown)=>shownError(e,'本次未完成，原选择和编号保持。');
 function describe(v:unknown){if(v===undefined)return '未设置';if(typeof v==='string')return v;return JSON.stringify(v,null,2);}
 
 export function MethodReuseCenterLauncher(props:Props){const[open,setOpen]=useState(false);return <><button type="button" className="personal-agent-canvas-entry" aria-label="项目方法复用" title="项目方法复用" disabled={props.disabled} onClick={()=>setOpen(true)}><Library size={17}/></button><Dialog open={open} onOpenChange={setOpen}><DialogContent className="method-reuse-dialog canvas-surface" style={{inset:0,margin:'auto',height:'fit-content',translate:'none',transform:'none'}}><DialogTitle>项目方法复用</DialogTitle><DialogDescription>查看内置与项目已发布方法，明确选择固定版本并核对实际依赖。添加、启用和切换彼此独立，历史制作保留原版本。</DialogDescription>{open&&<MethodReuseCenterPanel key={[props.projectId,...props.draftScope].join(':')} {...props}/>}</DialogContent></Dialog></>}

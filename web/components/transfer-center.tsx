@@ -3,6 +3,7 @@ import { ArrowDownToLine, ArrowUpFromLine, ArrowUpRight, Check, FileText, Folder
 import { useSession } from './auth-gate';
 import { checkTransferProject, loadTransferHistory, readDownloadHandoffs, transferBytes, TRANSFERS_CHANGED, uploadTransferLabel, type DownloadHandoff, type TransferUpload, type TransferUploads } from '../lib/orafo/transfers';
 import {libraryFileUrl} from '@/lib/orafo/media-library';
+import { shownError } from '@/lib/orafo/shown-error';
 import {WorkspaceLoading} from './workspace-list-controls';
 import './transfer-center.css';
 
@@ -15,7 +16,7 @@ export function UploadTransferRow({ item, onOpenProject }: { item: TransferUploa
     if (opening) return;
     setOpening(true); setNotice('');
     try { await checkTransferProject(item); if (mounted.current) onOpenProject(item.projectId); }
-    catch (cause) { if (mounted.current) setNotice(cause instanceof Error && cause.message.startsWith('当前方案已变化') ? cause.message : '原项目暂时无法核对，请刷新记录后重试。'); }
+    catch (cause) { if (mounted.current) setNotice(shownError(cause, '原项目暂时无法核对，请刷新记录后重试。')); }
     finally { if (mounted.current) setOpening(false); }
   };
   const percent = Math.min(100, Math.max(0, Math.floor(item.receivedBytes / item.size * 100)));

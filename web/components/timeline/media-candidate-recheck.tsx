@@ -3,6 +3,7 @@ import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {z} from 'zod';
 import {EditorDraftStatus} from '@/components/editor-draft-status';
 import {useEditorDraft} from '@/lib/orafo/use-editor-draft';
+import {shownError} from '@/lib/orafo/shown-error';
 import {MediaCandidateReviewClient,mediaCandidateReviewSchema,mediaReviewHash,type MediaReview,type MediaReviewScope,type MediaReviewSource,type MediaReviewView} from '@/lib/orafo/media-candidate-review';
 import {MediaCandidateRecheckClient,newMediaRecheckDocument,validateMediaRecheckForSave,mediaRecheckStatusLabel} from '@/lib/orafo/media-candidate-recheck';
 import type {MediaRecheckSource,MediaRecheckObservation} from '@/lib/orafo/media-candidate-recheck-model';
@@ -12,7 +13,7 @@ type Props=MediaReviewScope&{original:MediaReviewView;choices:MediaReviewSource[
 const draftSchema=z.object({id:z.string().uuid(),revision:z.number().int().nonnegative().safe(),takeId:z.string(),document:mediaCandidateReviewSchema.nullable()}).strict();
 type Draft=z.infer<typeof draftSchema>;
 const parse=(v:unknown):Draft|null=>{const out=draftSchema.safeParse(v);return out.success?out.data:null;};
-const message=(e:unknown)=>e instanceof Error?e.message:'复验未完成，原输入和原编号保留。';
+const message=(e:unknown)=>shownError(e,'复验未完成，原输入和原编号保留。');
 export function MediaCandidateRecheckPanel(props:Props){
  const fixed={id:props.original.id,revision:props.original.revision,digest:props.original.digest};
  const local=useEditorDraft([...props.draftScope,'media-candidate-recheck',fixed.id,String(fixed.revision),fixed.digest],parse);
