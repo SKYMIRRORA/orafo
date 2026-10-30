@@ -13,7 +13,7 @@ import { composerGeneration, getComposerModels, getComposerModelsServerSnapshot,
 import { useModelCatalog, type MediaComposeRequest, type MediaKind } from '@/lib/orafo/model-catalog';
 import { ComposerPicks } from '@/components/canvas/composer-picks';
 import { CreationModeMenu } from '@/components/canvas/creation-mode-menu';
-import { ConversationHistory, ConversationMessageOrigin, ConversationRecordControls, NodeConversationViewTabs, NodeTrajectoryList, useNodeRecordView, type NodeConversationHistoryControls, type NodeConversationMessage } from '@/components/canvas/conversation-history';
+import { ConversationHistory, ConversationMessageOrigin, ConversationRecordControls, NodeConversationViewTabs, NodeTrajectoryList, useNodeRecordView, type NodeConversationHistoryControls, type NodeConversationMessage, type NodeFocusRunRequest } from '@/components/canvas/conversation-history';
 import type { NodeConversationTurn } from '@/lib/orafo/node-conversation-history';
 import { DirectorSettings } from '@/components/canvas/director-settings';
 import { insertDictationText } from '@/lib/orafo/dictation';
@@ -97,6 +97,7 @@ export type WorkspaceAssistantProps = {
  onProgress: () => void;
  onFocusTask: (cardId: string) => void;
  activity?: ReactNode;
+ focusRunRequest?: NodeFocusRunRequest | null;
 };
 
 function citedMentions<T extends { id: string; title: string }>(text: string, items: T[]) {
@@ -139,7 +140,7 @@ function Message({ turn, mentions, onLocate, onReadRun, onShowNodeRecord, focuse
 
 export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
  const frame = useRef<HTMLElement>(null);
- const record = useNodeRecordView(props.activeConversationId);
+ const record = useNodeRecordView(props.activeConversationId, props.focusRunRequest);
  const composeActionFocus = useRef<'input' | 'skill' | null>(null);
  const log = useRef<HTMLDivElement>(null);
  useEffect(() => { /* wave-b-focus-scroll */

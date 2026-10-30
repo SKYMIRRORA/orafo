@@ -7,7 +7,7 @@ import { ArrowUpRight, FolderOpen, Layers, Settings2, ShieldCheck } from 'lucide
 import './workspace-settings.css';
 import './account-card-theme.css';
 
-export function WorkspaceOverview({ userName, workspaceName, owner, projectCount, hooksLabel, onAssets, onHooks, children }: {
+export function WorkspaceOverview({ userName, workspaceName, owner, projectCount, hooksLabel, onAssets, onHooks, onAccount, children }: {
  userName: string;
  workspaceName: string;
  owner: boolean;
@@ -15,6 +15,7 @@ export function WorkspaceOverview({ userName, workspaceName, owner, projectCount
  hooksLabel: string;
  onAssets: () => void;
  onHooks: () => void;
+ onAccount?: () => void;
  children: ReactNode;
 }) {
  return <section className="workspace-overview account-card-surface" aria-label="工作室概况">
@@ -25,6 +26,7 @@ export function WorkspaceOverview({ userName, workspaceName, owner, projectCount
   <div className="workspace-overview-resources account-surface-card" aria-label="工作室资源">
    <div className="workspace-resource-metric"><FolderOpen size={18}/><span>当前项目</span><strong>{projectCount}<small>个</small></strong></div>
    <button type="button" className="workspace-resource-action" onClick={onAssets}><Layers size={18}/><span>创作素材</span><strong>按项目查看<ArrowUpRight size={16}/></strong></button>
+   {onAccount && <button type="button" className="workspace-resource-action" onClick={onAccount}><Settings2 size={18}/><span>个人中心</span><strong>账户与账单<ArrowUpRight size={16}/></strong></button>}
   </div>
   <section className="workspace-overview-preferences account-surface-card" aria-label="工作室偏好">
    <h2>工作室偏好</h2>
@@ -32,7 +34,7 @@ export function WorkspaceOverview({ userName, workspaceName, owner, projectCount
    <div className="workspace-overview-appearance"><span>界面外观</span><span><i/>炭黑与薄荷绿</span></div>
   </section>
   <details className="workspace-overview-usage account-surface-card"><summary>用量与模型状态</summary><div>{children}</div></details>
-  <p className="workspace-overview-note">这里显示当前登录的工作室。项目与素材沿各自的保存记录继续，切换页面不会开始制作。</p>
+  <p className="workspace-overview-note">此处是工作室设置：资源概览、Hooks 与用量。账户资料、会员与账单在个人中心（#account），两边字段不共用同一表单。</p>
  </section>;
 }
 

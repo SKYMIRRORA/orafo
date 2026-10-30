@@ -29,9 +29,9 @@ export const AUDIT_LABELS: Record<typeof AUDIT_CATEGORIES[number], string> = { c
 const checkSchema = z.object({ category: z.enum(AUDIT_CATEGORIES), status: z.enum(["checked", "issue", "not_assessable"]), message: text(1000), evidence: z.array(evidenceSchema).max(12) }).strict();
 const auditSchema = z.object({ version: z.literal(1), sourceHash: digest, proposalHash: digest, checks: z.array(checkSchema).length(AUDIT_CATEGORIES.length) }).strict();
 const sourceSchema = z.object({ version: z.literal(1), projectId: uuid, branchId: uuid, scriptId: uuid, documentHash: digest, sectionHash: digest, offsetUnit: z.literal("unicode_scalar"), title: text(300), headingPath: z.array(text(300)).min(1).max(20), start: z.number().int().nonnegative(), end: z.number().int().positive(), quote: z.string().min(1).max(40_000), beats: z.array(z.object({ id: text(80), start: z.number().int().nonnegative(), end: z.number().int().positive(), quote: text(24_000) }).strict()).min(1).max(120) }).strict();
-const draftSchema = z.object({ id: uuid, source: sourceSchema, proposal: proposalSchema, proposalHash: digest, planRunId: uuid, shotSources: z.array(z.object({ id: uuid, promptHash: digest }).strict()).min(1).max(36), audit: auditSchema.extend({ runId: uuid }).nullable(), materials: z.record(key, z.object({ entityId: uuid, state: z.enum(["created", "referenced"]), revision: z.number().int().positive() }).strict()), reviewedAt: z.string().datetime().optional(), reviewerId: uuid.optional(), shotsApplied: z.boolean().optional() }).strict();
+const draftSchema = z.object({ id: uuid, source: sourceSchema, proposal: proposalSchema, proposalHash: digest, planRunId: uuid, shotSources: z.array(z.object({ id: uuid, promptHash: digest }).strict()).min(1).max(36), audit: auditSchema.extend({ runId: uuid }).nullable(), materials: z.record(key, z.union([z.object({ entityId: uuid, state: z.enum(["created", "referenced"]), revision: z.number().int().positive() }).strict(), z.object({ entityId: z.literal(""), state: z.literal("skipped"), revision: z.literal(0) }).strict()])), reviewedAt: z.string().datetime().optional(), reviewerId: uuid.optional(), shotsApplied: z.boolean().optional() }).strict();
 export type PreparationAudit = z.infer<typeof auditSchema> & { runId: string };
-export type MaterialProgress = { entityId: string; state: "created" | "referenced"; revision: number };
+export type MaterialProgress = { entityId: string; state: "created" | "referenced" | "skipped"; revision: number };
 export type PreparationDraft = { id: string; source: ScriptSourcePin; proposal: PreparationProposal; proposalHash: string; planRunId: string; shotSources: { id: string; promptHash: string }[]; audit: PreparationAudit | null; materials: Record<string, MaterialProgress>; reviewedAt?: string; reviewerId?: string; shotsApplied?: boolean };
 export type PreparationNote = { draft: PreparationDraft; revision: number; placed: boolean };
 export type PreparationJob = { runId: string; kind: "plan" | "audit"; projectId: string; branchId: string; scriptId: string; source: ScriptSourcePin; shotSources: { id: string; promptHash: string }[]; draft?: PreparationDraft; createdAt: number; state?: "pending" | "unknown" | "succeeded" | "failed" | "cancelled" };
@@ -260,7 +260,7 @@ async function writeRecord(account: Session, draft: PreparationDraft): Promise<P
   const previous = existing ? decodeNote(existing, snap) : null;
   if (previous) {
     if (previous.draft.proposalHash !== draft.proposalHash) fail("准备文档已被另一份方案更新，请重新读取。");
-    for (const [key, material] of Object.entries(previous.draft.materials)) if (draft.materials[key] && draft.materials[key].entityId !== material.entityId) fail("这项材料已经明确绑定，请重新读取已有决定。");
+    for (const [key, material] of Object.entries(previous.draft.materials)) if (draft.materials[key]?.entityId && material.entityId && draft.materials[key].entityId !== material.entityId) fail("这项材料已经明确绑定，请重新读取已有决定。");
     draft = { ...draft, materials: { ...previous.draft.materials, ...draft.materials }, shotsApplied: previous.draft.shotsApplied || draft.shotsApplied };
   }
   const content = JSON.stringify({ format: "orafo-preparation-v1", draft });
@@ -281,7 +281,7 @@ export async function saveReviewedPreparation(project: Project, branchId: string
   } catch (error) { throw safe(error); }
 }
 
-export async function applyPreparationSubject(project: Project, branchId: string, draft: PreparationDraft, subjectKey: string, choice: "create" | "reference", expectedReferenceRevision?: number): Promise<PreparationNote> {
+export async function applyPreparationSubject(project: Project, branchId: string, draft: PreparationDraft, subjectKey: string, choice: "create" | "reference" | "skip", expectedReferenceRevision?: number): Promise<PreparationNote> {
   try {
     if (!await preparationCurrent(project, branchId, draft)) fail(STALE);
     const account = await session();
@@ -292,6 +292,9 @@ export async function applyPreparationSubject(project: Project, branchId: string
     if (!note?.draft.reviewedAt || note.draft.proposalHash !== draft.proposalHash || !preparationReviewable(note.draft)) fail("请先保存这份方案的审阅决定，再逐项创建或引用。");
     const subject = draft.proposal.subjects.find((item) => item.key === subjectKey);
     if (!subject) fail();
+    // R-1029-05 D4-06：跳过不需要的材料建议——不建对象、不引用，只记录决定，
+    // 并在写入分镜前置里视为已处理。
+    if (choice === "skip") return await writeRecord(account, { ...note.draft, materials: { ...note.draft.materials, [subject.key]: { entityId: "", state: "skipped", revision: 0 } } });
     const entityId = choice === "reference" ? subject.existingId : await preparationId(`preparation-subject:${draft.id}:${subject.key}`);
     if (!entityId) fail("这项建议没有可引用的已有对象。");
     let entity = snap.entities.find((item) => item.id === entityId);

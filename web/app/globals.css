@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 @import "tw-animate-css";
 @import "../vendor/shadcn-tailwind-4.13.0.css";
 @import "../components/studio-shell.css";
@@ -1355,6 +1355,12 @@ button:focus-visible,a:focus-visible{outline-color:var(--seal)}
 .visual-timeline i{position:absolute;width:1px;background:var(--seal);top:2px;bottom:2px;left:48px}.visual-timeline i:before{content:'';position:absolute;top:0;left:-3px;border-top:5px solid var(--seal);border-left:3px solid transparent;border-right:3px solid transparent}
 .concept-home .studio-discover{margin-top:0}
 .discovery-heading{display:flex;align-items:center;gap:30px}
+/* R-1029-05 I4-03：灵感现场示例标注与社区入口 */
+.discovery-actions{display:flex;align-items:center;gap:10px}
+.discovery-actions .discovery-community{border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:12px;color:var(--text-3);cursor:pointer;background:transparent}
+.discovery-actions .discovery-community:hover{color:var(--text)}
+.discovery-sample-note{margin:6px 0 12px;font-size:12px;color:var(--text-3)}
+.editorial-caption small em{margin-left:6px;font-style:normal;color:var(--text-3)}
 .section-row h2{font-family:inherit;font-size:19px;font-weight:600;letter-spacing:-.02em}
 .section-row>button{gap:8px;font-size:12px;color:var(--text-3)}
 .discovery-filters{display:flex;gap:24px}
@@ -1807,3 +1813,13 @@ html[data-appearance="light"] :is(.poster-editor,.poster-repaint){background:var
 .editor-missing h2{margin:0 0 8px;font-size:18px}
 .editor-missing p{margin:0 0 16px;color:var(--muted-foreground,#9aa3ab);font-size:14px}
 
+
+
+.studio-nav-crumb{display:flex;align-items:center;gap:8px;color:#e0e6e3;font-size:13px;min-width:0}
+.studio-nav-crumb-link{appearance:none;background:none;border:0;padding:0;color:#89958e;cursor:pointer;font:inherit}
+.studio-nav-crumb-link:hover{color:#e0e6e3;text-decoration:underline}
+.studio-nav-crumb>strong{font-weight:600;color:#e0e6e3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.canvas-nav-crumb{display:flex;align-items:center;gap:4px;color:var(--text-3,#89958e);font-size:12px;margin-left:4px}
+.canvas-nav-crumb-link{appearance:none;background:none;border:0;padding:0;color:inherit;cursor:pointer;font:inherit}
+.canvas-nav-crumb-link:hover{color:var(--text-1,#e0e6e3);text-decoration:underline}
+@media(max-width:767px){.canvas-nav-crumb{display:none}.studio-nav-crumb>strong{max-width:40vw}}

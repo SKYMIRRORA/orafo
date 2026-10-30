@@ -37,6 +37,12 @@ export function CanvasProjectBar({ title, onBack, onHome, onCreate, onDelete, on
      <DropdownMenuItem disabled={!onDelete} onSelect={() => onDelete?.()}>删除项目</DropdownMenuItem>
     </DropdownMenuContent>
    </DropdownMenu>
+   <nav className="canvas-nav-crumb" aria-label="当前位置">
+    <button type="button" className="canvas-nav-crumb-link" onClick={onHome ?? onBack}>创作空间</button>
+    <ChevronRight size={12} aria-hidden="true" />
+    <button type="button" className="canvas-nav-crumb-link" onClick={onBack}>全部项目</button>
+    <ChevronRight size={12} aria-hidden="true" />
+   </nav>
    <span className="bar-divider" />
    <input aria-label="项目名称" value={title} maxLength={60} onChange={event => onTitle(event.target.value)} onBlur={() => { if (!title.trim()) onTitle('未命名项目'); }} />
    <button type="button" className="canvas-icon" disabled={!canUndo} aria-label="撤销" onClick={onUndo}><Undo2 size={14} /></button>

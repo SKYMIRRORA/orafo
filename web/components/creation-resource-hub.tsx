@@ -30,6 +30,7 @@ export default function CreationResourceHub({ pane, filter, query, starred, onOp
   renderCreativeTool?: (id: string) => ReactNode;
 }) {
   return <section className="creation-resource-hub crh" aria-label="创作资源">
+    <p className="crh-entry-note" role="note">技能是可试用的创作模板与流程；工具是本机创作能力目录；插件与连接只管理外接服务。开发者中心里的「创作团队」配置成员权限，不在此列表执行。</p>
     <div hidden={pane !== 'skills'}>
       <SkillLibrary embedded skills={catalogSkills} filter={filter} query={query} starred={starred} onOpen={onOpenSkill} onTry={onUseSkill} onStar={onStarSkill} onClearQuery={onClearQuery} />
     </div>

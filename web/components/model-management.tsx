@@ -104,6 +104,7 @@ export default function ModelManagement() {
   const [missingQuery, setMissingQuery] = useState('');
   const [keysOpen, setKeysOpen] = useState(false);
   const [keySlots, setKeySlots] = useState<ChannelKeySlot[] | null>(null);
+  const [keysStatus, setKeysStatus] = useState<{ kind: 'error' | 'ok'; text: string } | null>(null);
   const [keyDrafts, setKeyDrafts] = useState<Record<string, string>>({});
   const [keysLoading, setKeysLoading] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -176,9 +177,10 @@ export default function ModelManagement() {
       if (ticket === epoch.current && current(initial)) {
         setKeySlots(next.slots ?? []);
         setKeyDrafts({});
+        setKeysStatus(null);
       }
     } catch (error) {
-      if (ticket === epoch.current && current(initial)) setMessage(channelKeyError(error));
+      if (ticket === epoch.current && current(initial)) { setMessage(channelKeyError(error)); setKeySlots([]); setKeysStatus({ kind: 'error', text: channelKeyError(error) }); }
     } finally {
       if (ticket === epoch.current && current(initial)) setKeysLoading(false);
     }
@@ -198,10 +200,11 @@ export default function ModelManagement() {
       if (!current(initial)) return;
       setKeySlots(next.slots ?? []);
       setKeyDrafts({});
+      setKeysStatus({ kind: 'ok', text: `已更新 ${updates.length} 个通道钥匙槽（仅掩码回显）。` });
       setMessage(`已更新 ${updates.length} 个通道钥匙槽（仅掩码回显）。`);
       await reload();
     } catch (error) {
-      if (current(initial)) setMessage(channelKeyError(error));
+      if (current(initial)) { setMessage(channelKeyError(error)); setKeysStatus({ kind: 'error', text: channelKeyError(error) }); }
     } finally {
       locked.current = false; if (alive.current) setBusy(false);
     }
@@ -209,6 +212,7 @@ export default function ModelManagement() {
 
   async function openKeys() {
     setKeysOpen(true);
+    setKeysStatus(null);
     await loadKeys();
   }
   async function checkChannel(channel: string) {
@@ -584,6 +588,8 @@ export default function ModelManagement() {
             </header>
             {keysLoading || !keySlots ? (
               <p role="status">正在读取钥匙槽…</p>
+            ) : keysStatus?.kind === 'error' ? (
+              <div role="alert" className="model-management-key-error"><p>{keysStatus.text}</p><button type="button" disabled={keysLoading} onClick={() => { void loadKeys(); }}>重新读取钥匙槽</button></div>
             ) : (
               <ul className="model-management-key-slots">
                 {keySlots.map(slot => (
@@ -613,6 +619,7 @@ export default function ModelManagement() {
                 ))}
               </ul>
             )}
+            {keysStatus?.kind === 'ok' && <p role="status">{keysStatus.text}</p>}
             <div className="model-management-actions">
               <button type="button" disabled={busy || keysLoading} onClick={() => void saveKeys()}>{busy ? '正在保存…' : '保存钥匙'}</button>
               <button type="button" disabled={busy} onClick={() => void loadKeys()}>重新读取掩码</button>
