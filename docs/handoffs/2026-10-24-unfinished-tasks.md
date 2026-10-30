@@ -82,7 +82,7 @@
 
 ### 5 个人智能体主台完整验收
 
-关联 R-1020-35。2026-10-30/31 Batches A–G 审计交接：`2026-10-30-personal-agent-batch-{A,B,C,D}-*.md`、[Batch E ledger](2026-10-30-personal-agent-batch-E-ledger.md)、[Batch F soft-jump + DeletionMarker pending](2026-10-30-personal-agent-batch-F-soft-jump-deletion-marker.md)、[Batch G honesty + prefs](2026-10-30-personal-agent-batch-G-honesty-prefs.md)。**五档不假升：隔离证据 ≠ 主台验收。**
+关联 R-1020-35。2026-10-30/31 Batches A–H 审计交接：`2026-10-30-personal-agent-batch-{A,B,C,D}-*.md`、[Batch E ledger](2026-10-30-personal-agent-batch-E-ledger.md)、[Batch F soft-jump + DeletionMarker pending](2026-10-30-personal-agent-batch-F-soft-jump-deletion-marker.md)、[Batch G honesty + prefs](2026-10-30-personal-agent-batch-G-honesty-prefs.md)、[Batch H DeletionMarker async cleanup](2026-10-31-personal-agent-batch-H-deletion-marker-async.md)。**五档不假升：隔离证据 ≠ 主台验收。**
 
 - **已经完成：** 固定源码验收与主台临时记忆新增、更正、启停、重复启用拒绝、刷新回读；验收两条记忆最后均停用。
 - **隔离已验 / 隔离部分已验（2026-10-30/31 A–G；均标 主台未验）：**
@@ -91,11 +91,12 @@
   - C 个人会话删除确认 + fork UI（unit/mock）；阅读 tip 仍为软提示非硬滚动（见 Batch C）。
   - D member vs personal 客户端边界（unit/mock）；member 下拒个人私写；settings/memory-intent 仅轻量 `:member:` 命名空间拒绝，未打 mem-*（见 Batch D）。
   - F 软跳到上次读到 + `relativeOffset` PUT 路径；DeletionMarker **pending** 同事务写入（mig **159**）+ 会话内 soft refuse（unit/mock + harness PG）。**仍非**硬滚动自动同步；**仍非** DeletionMarker 异步清理/导出撤权/outbox 扫墓；节点删/fork 未做（见 Batch F）。
-  - G hard-scroll 诚实收口（「仅软跳提示…自动硬滚动未就绪」）；DeletionMarker async/export/outbox **空错/拒绝态**（code-only，保留 mig **159**）；node delete·fork **拒绝头**（禁假硬删）；**prefs GET/PUT** `/personal-agent/preferences` 字段 `personalMemoryEnabled`（mig **160**）+ 非禁区 `personal-memory-prefs.ts` 供 mem-2；workspace 勾选改走真实 API（见 Batch G）。**仍非**硬滚动 worker / DeletionMarker 异步全链路 / 节点硬删产品。
-- **未完成（主台未验及大项）：** 共享主台 / 双账号浏览器上的 NL 记忆审阅→POST、模型实际读取记忆正文、零费用遗忘后新 Run 无旧文；原报价确认、图像任务及费用/刷新找回（不冒充已恢复）；DeletionMarker **异步全链路**、硬滚动 auto sync、节点删/fork 产品路径；mem-* 记忆管理页改写（prefs API 已就绪，见 Batch G / mem-2 接线）。两项冲突/读取提示只有本机修复草案。
+  - G hard-scroll 诚实收口（「仅软跳提示…自动硬滚动未就绪」）；DeletionMarker async/export/outbox **空错/拒绝态**（code-only，保留 mig **159**）；node delete·fork **拒绝头**（禁假硬删）；**prefs GET/PUT** `/personal-agent/preferences` 字段 `personalMemoryEnabled`（mig **160**）+ 非禁区 `personal-memory-prefs.ts` 供 mem-2；workspace 勾选改走真实 API（见 Batch G）。
+  - H DeletionMarker **async cleanup 薄 worker**：`ProcessPersonalDeletionMarkerOnce` 仅处理空 `affected_refs`（pending→processing→done / `ran_empty`）；export revoke / outbox 仍 `not_ready`；**不宣称全链路**；硬滚动 auto sync 仍 residual（产品仍 soft-only）（见 Batch H）。**仍非**硬滚动 worker / 导出撤权 / outbox 扫墓 / 节点硬删产品。
+- **未完成（主台未验及大项）：** 共享主台 / 双账号浏览器上的 NL 记忆审阅→POST、模型实际读取记忆正文、零费用遗忘后新 Run 无旧文；原报价确认、图像任务及费用/刷新找回（不冒充已恢复）；DeletionMarker **导出撤权 / outbox 扫墓**（async cleanup 空 refs 薄片已交 Batch H，非全链路）、硬滚动 auto sync、节点删/fork 产品路径；mem-* 记忆管理页改写（prefs API 已就绪，见 Batch G / mem-2 接线）。两项冲突/读取提示只有本机修复草案。
 - **下一步：** 主台专项复验上述隔离项；零费用生命周期与双账号隔离先验。支付/图像商业恢复与旧任务另轨。沿用户决定，原负责人完成集成后再安排受控部署。
 - **完成标准：** 原报价与批准绑定，unknown 沿原 child 查询；关闭/遗忘后没有继续消费失效记忆；草稿和晚到响应不串用户。旧商业额度已经耗尽，新增调用另报实际报价。**不能把隔离 unit/PG PASS 写成主台已验。**
-- **来源：** 原目录 `docs/handoffs/R-1020-35-personal-agent-main.md`，主台预检及未验清单；A–G 审计 tip 见各 handoff；E ledger `4236f995b`；F `9b5f04a7a`；G 见本批 tip（确认 `git log -1`）。
+- **来源：** 原目录 `docs/handoffs/R-1020-35-personal-agent-main.md`，主台预检及未验清单；A–H 审计 tip 见各 handoff；E ledger `4236f995b`；F `9b5f04a7a`；G `147ec20cf`；H 见本批 tip（确认 `git log -1`）。
 
 ### 6 产品团队原529任务与真实自主执行
 
