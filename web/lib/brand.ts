@@ -8,3 +8,5 @@ export const BRAND_NAME = BRAND_ZH;
 export const BRAND_PAIR = `${BRAND_ZH} · ${BRAND_EN}`;
 /** Collapsed rail / community latin mark letter (was O for ORAFO). */
 export const BRAND_MARK_LETTER = 's';
+/** Personal-center plugin preference chrome (latin product mark). */
+export const BRAND_PLUGIN_LABEL = `${BRAND_EN} Plugin`;
