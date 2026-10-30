@@ -2,16 +2,22 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   applyHardScrollWhenPresent,
   applyRelativeOffsetRestore,
+  applyUnconditionalHardSyncWhenPresent,
   hardScrollAttemptKey,
   hardScrollDataSyncAttr,
   hardScrollTipCopy,
   measureTurnRelativeOffset,
+  planContinuousScrollPersist,
   planHardScrollAutoSync,
   planRelativeOffsetRestore,
+  planUnconditionalHardSync,
   relativeOffsetRestoreAttemptKey,
   relativeOffsetRestoreCopy,
   relativeOffsetRestoreDataSyncAttr,
   tipAheadOfLocal,
+  unconditionalHardSyncAttemptKey,
+  unconditionalHardSyncCopy,
+  unconditionalHardSyncDataSyncAttr,
 } from './personal-hard-scroll';
 
 const C = '11111111-1111-4111-8111-111111111111';
@@ -173,5 +179,155 @@ describe('personal relativeOffset restore when tip not ahead (Batch L)', () => {
     expect(measureTurnRelativeOffset(container, T3)).toBe(0.5);
     expect(measureTurnRelativeOffset(container, T1)).toBe(0);
     expect(measureTurnRelativeOffset(null, T3)).toBe(0);
+  });
+});
+
+
+describe('personal unconditional hard sync (Batch N)', () => {
+  it('plans tip-ahead path when tip is ahead and turn resolves', () => {
+    const turns = [
+      { id: T1, historyOrder: '1' },
+      { id: T3, historyOrder: '3' },
+    ];
+    const plan = planUnconditionalHardSync({
+      conversationId: C,
+      tipLastReadSeq: 3,
+      localLastReadSeq: 1,
+      anchorItemId: T1,
+      relativeOffset: 0.9,
+      turns,
+    });
+    expect(plan.shouldAttempt).toBe(true);
+    expect(plan.path).toBe('tip-ahead');
+    expect(plan.tipAhead).toBe(true);
+    expect(plan.turnId).toBe(T3);
+    expect(plan.relativeOffset).toBe(0);
+    expect(plan.reason).toBe('ready');
+  });
+
+  it('plans relative-offset path when tip is not ahead and anchor is loaded', () => {
+    const turns = [{ id: T3, historyOrder: '3' }];
+    const plan = planUnconditionalHardSync({
+      conversationId: C,
+      tipLastReadSeq: 3,
+      localLastReadSeq: 3,
+      anchorItemId: T3,
+      relativeOffset: 0.4,
+      turns,
+    });
+    expect(plan.shouldAttempt).toBe(true);
+    expect(plan.path).toBe('relative-offset');
+    expect(plan.tipAhead).toBe(false);
+    expect(plan.turnId).toBe(T3);
+    expect(plan.relativeOffset).toBe(0.4);
+  });
+
+  it('stays awaiting when tip-ahead target turn is not loaded (honest when-present boundary)', () => {
+    const plan = planUnconditionalHardSync({
+      conversationId: C,
+      tipLastReadSeq: 9,
+      localLastReadSeq: 1,
+      anchorItemId: T1,
+      turns: [{ id: T1, historyOrder: '1' }],
+    });
+    expect(plan.shouldAttempt).toBe(false);
+    expect(plan.path).toBe('tip-ahead');
+    expect(plan.reason).toBe('awaiting_element');
+  });
+
+  it('stays awaiting when relative-offset anchor is missing from loaded turns', () => {
+    const plan = planUnconditionalHardSync({
+      conversationId: C,
+      tipLastReadSeq: 3,
+      localLastReadSeq: 3,
+      anchorItemId: T1,
+      relativeOffset: 0.2,
+      turns: [{ id: T3, historyOrder: '3' }],
+    });
+    expect(plan.shouldAttempt).toBe(false);
+    expect(plan.path).toBe('relative-offset');
+    expect(plan.reason).toBe('awaiting_element');
+  });
+
+  it('keeps unconditional data-sync honesty without claiming cross-device / main-desk done', () => {
+    expect(unconditionalHardSyncDataSyncAttr('soft')).toBe('soft-only');
+    expect(unconditionalHardSyncDataSyncAttr('armed')).toBe('unconditional-hard-sync');
+    expect(unconditionalHardSyncDataSyncAttr('awaiting')).toBe('unconditional-hard-sync-awaiting');
+    expect(unconditionalHardSyncDataSyncAttr('applied')).toBe('unconditional-hard-sync-applied');
+    const copy = unconditionalHardSyncCopy('armed', {
+      path: 'tip-ahead',
+      tipAhead: true,
+      tipSeq: 3,
+      relativeOffset: 0,
+    });
+    expect(copy).toContain('无条件');
+    expect(copy).toContain('tip-ahead');
+    expect(copy).not.toContain('跨设备/主台同步完成');
+    expect(unconditionalHardSyncCopy('applied', {
+      path: 'relative-offset',
+      tipAhead: false,
+      tipSeq: 3,
+      relativeOffset: 0.2,
+    })).toContain('非跨设备/主台全量硬同步完成');
+    expect(unconditionalHardSyncAttemptKey({
+      conversationId: C,
+      path: 'tip-ahead',
+      turnId: T3,
+      tipSeq: 3,
+      relativeOffset: 0,
+    })).toBe(`${C}:tip-ahead:${T3}:3:0`);
+  });
+
+  it('applies unconditional when-present scroll for tip-ahead path', () => {
+    const scrollTo = vi.fn();
+    const container = {
+      clientTop: 0,
+      querySelector: (sel: string) => {
+        if (sel === `[data-turn-id="${T3}"]`) {
+          return { offsetTop: 300, offsetHeight: 100 };
+        }
+        return null;
+      },
+      scrollTo,
+    } as unknown as HTMLElement;
+    const plan = planUnconditionalHardSync({
+      conversationId: C,
+      tipLastReadSeq: 3,
+      localLastReadSeq: 1,
+      turns: [{ id: T3, historyOrder: '3' }],
+    });
+    expect(applyUnconditionalHardSyncWhenPresent(container, plan)).toBe('scrolled');
+    expect(scrollTo).toHaveBeenCalledWith({ top: 300, behavior: 'auto' });
+    expect(applyUnconditionalHardSyncWhenPresent(container, { ...plan, shouldAttempt: false })).toBe('skipped');
+  });
+
+  it('plans continuous scroll-persist only when not followLatest and tip not ahead', () => {
+    expect(planContinuousScrollPersist({
+      conversationId: C,
+      tipLastReadSeq: 3,
+      localLastReadSeq: 1,
+      followLatest: false,
+      visibleTurnId: T3,
+      relativeOffset: 0.5,
+    }).reason).toBe('tip_ahead');
+    expect(planContinuousScrollPersist({
+      conversationId: C,
+      tipLastReadSeq: 3,
+      localLastReadSeq: 3,
+      followLatest: true,
+      visibleTurnId: T3,
+      relativeOffset: 0.5,
+    }).reason).toBe('follow_latest');
+    const ready = planContinuousScrollPersist({
+      conversationId: C,
+      tipLastReadSeq: 3,
+      localLastReadSeq: 3,
+      followLatest: false,
+      visibleTurnId: T3,
+      relativeOffset: 0.55,
+    });
+    expect(ready.shouldPersist).toBe(true);
+    expect(ready.turnId).toBe(T3);
+    expect(ready.relativeOffset).toBe(0.55);
   });
 });

@@ -1,6 +1,7 @@
-/** Batch K/L: bounded hard-scroll + relativeOffset restore helpers (personal-agent).
+/** Batch K/L/N: hard-scroll + relativeOffset restore + unconditional when-present planner (personal-agent).
  * Batch K: tip-ahead when-present auto sync. Batch L: restore persisted relativeOffset when tip is NOT ahead.
- * Does not claim full cross-device hard sync, mixed DeletionMarker chain, or unconditional force-scroll.
+ * Batch N: unconditional open-path hard sync planner (tip-ahead OR relative-offset) with when-present / tip-ahead boundary honesty.
+ * Does not claim full cross-device / main-desk hard sync, continuous scroll-persist completeness, or mixed DeletionMarker chain.
  */
 import { normalizeReadRelativeOffset, turnIdForReadSeq } from './personal-agent-runtime';
 
@@ -260,4 +261,281 @@ export function scheduleRelativeOffsetRestore(
   onResult: (result: HardScrollApplyResult) => void,
 ): () => void {
   return scheduleHardScrollWhenPresent(getContainer, hardScrollPlanFromRelativeOffsetRestore(plan), onResult);
+}
+
+
+// --- Batch N: unconditional hard sync (when-present; tip-ahead / relative-offset path honesty) ---
+
+export type UnconditionalHardSyncPath = 'tip-ahead' | 'relative-offset';
+
+export type UnconditionalHardSyncDataSync =
+  | 'soft-only'
+  | 'unconditional-hard-sync'
+  | 'unconditional-hard-sync-awaiting'
+  | 'unconditional-hard-sync-applied';
+
+export type UnconditionalHardSyncReason =
+  | 'no_conversation'
+  | 'no_target'
+  | 'awaiting_element'
+  | 'ready';
+
+export type UnconditionalHardSyncPlan = {
+  conversationId: string;
+  path: UnconditionalHardSyncPath | null;
+  tipAhead: boolean;
+  tipSeq: number;
+  turnId: string | null;
+  relativeOffset: number;
+  shouldAttempt: boolean;
+  reason: UnconditionalHardSyncReason;
+  tipPlan: HardScrollPlan | null;
+  restorePlan: RelativeOffsetRestorePlan | null;
+};
+
+/**
+ * Unconditional open-path planner: always pick tip-ahead hard-scroll OR relativeOffset restore when a target exists.
+ * Still when-present gated at apply time; never claims cross-device / main-desk sync complete.
+ */
+export function planUnconditionalHardSync(input: {
+  conversationId: string | null | undefined;
+  tipLastReadSeq: number | null | undefined;
+  localLastReadSeq: number | null | undefined;
+  anchorItemId: string | null | undefined;
+  relativeOffset?: unknown;
+  turns: { id: string; historyOrder?: string }[];
+}): UnconditionalHardSyncPlan {
+  const conversationId = typeof input.conversationId === 'string' ? input.conversationId : '';
+  const tipAhead = tipAheadOfLocal(input.tipLastReadSeq, input.localLastReadSeq);
+  const tipSeq =
+    input.tipLastReadSeq != null && Number.isSafeInteger(input.tipLastReadSeq) && input.tipLastReadSeq >= 1
+      ? input.tipLastReadSeq
+      : 0;
+  if (!conversationId) {
+    return {
+      conversationId: '',
+      path: null,
+      tipAhead,
+      tipSeq,
+      turnId: null,
+      relativeOffset: 0,
+      shouldAttempt: false,
+      reason: 'no_conversation',
+      tipPlan: null,
+      restorePlan: null,
+    };
+  }
+
+  if (tipAhead) {
+    const tipPlan = planHardScrollAutoSync({
+      conversationId,
+      tipLastReadSeq: input.tipLastReadSeq,
+      localLastReadSeq: input.localLastReadSeq,
+      turns: input.turns,
+      relativeOffset: 0,
+    });
+    if (tipPlan.reason === 'no_turn') {
+      return {
+        conversationId,
+        path: 'tip-ahead',
+        tipAhead: true,
+        tipSeq: tipPlan.tipSeq,
+        turnId: null,
+        relativeOffset: tipPlan.relativeOffset,
+        shouldAttempt: false,
+        reason: 'awaiting_element',
+        tipPlan,
+        restorePlan: null,
+      };
+    }
+    if (tipPlan.shouldAttempt && tipPlan.turnId) {
+      return {
+        conversationId,
+        path: 'tip-ahead',
+        tipAhead: true,
+        tipSeq: tipPlan.tipSeq,
+        turnId: tipPlan.turnId,
+        relativeOffset: tipPlan.relativeOffset,
+        shouldAttempt: true,
+        reason: 'ready',
+        tipPlan,
+        restorePlan: null,
+      };
+    }
+    return {
+      conversationId,
+      path: null,
+      tipAhead: true,
+      tipSeq: tipPlan.tipSeq,
+      turnId: null,
+      relativeOffset: tipPlan.relativeOffset,
+      shouldAttempt: false,
+      reason: 'no_target',
+      tipPlan,
+      restorePlan: null,
+    };
+  }
+
+  const restorePlan = planRelativeOffsetRestore({
+    conversationId,
+    tipLastReadSeq: input.tipLastReadSeq,
+    localLastReadSeq: input.localLastReadSeq,
+    anchorItemId: input.anchorItemId,
+    relativeOffset: input.relativeOffset,
+    turns: input.turns,
+  });
+  if (restorePlan.reason === 'anchor_missing_in_turns') {
+    return {
+      conversationId,
+      path: 'relative-offset',
+      tipAhead: false,
+      tipSeq,
+      turnId: null,
+      relativeOffset: restorePlan.relativeOffset,
+      shouldAttempt: false,
+      reason: 'awaiting_element',
+      tipPlan: null,
+      restorePlan,
+    };
+  }
+  if (restorePlan.shouldAttempt && restorePlan.turnId) {
+    return {
+      conversationId,
+      path: 'relative-offset',
+      tipAhead: false,
+      tipSeq,
+      turnId: restorePlan.turnId,
+      relativeOffset: restorePlan.relativeOffset,
+      shouldAttempt: true,
+      reason: 'ready',
+      tipPlan: null,
+      restorePlan,
+    };
+  }
+  return {
+    conversationId,
+    path: null,
+    tipAhead: false,
+    tipSeq,
+    turnId: null,
+    relativeOffset: restorePlan.relativeOffset,
+    shouldAttempt: false,
+    reason: 'no_target',
+    tipPlan: null,
+    restorePlan,
+  };
+}
+
+export function unconditionalHardSyncAttemptKey(
+  plan: Pick<UnconditionalHardSyncPlan, 'conversationId' | 'path' | 'turnId' | 'tipSeq' | 'relativeOffset'>,
+): string {
+  return `${plan.conversationId}:${plan.path ?? 'none'}:${plan.turnId ?? ''}:${plan.tipSeq}:${plan.relativeOffset}`;
+}
+
+/** data-sync umbrella — never claim cross-device / main-desk / full hard sync done. */
+export function unconditionalHardSyncDataSyncAttr(
+  status: 'soft' | 'armed' | 'awaiting' | 'applied',
+): UnconditionalHardSyncDataSync {
+  if (status === 'applied') return 'unconditional-hard-sync-applied';
+  if (status === 'awaiting') return 'unconditional-hard-sync-awaiting';
+  if (status === 'armed') return 'unconditional-hard-sync';
+  return 'soft-only';
+}
+
+export function unconditionalHardSyncCopy(
+  status: 'soft' | 'armed' | 'awaiting' | 'applied',
+  plan: Pick<UnconditionalHardSyncPlan, 'path' | 'tipAhead' | 'tipSeq' | 'relativeOffset'>,
+): string {
+  const pathLabel =
+    plan.path === 'tip-ahead'
+      ? `tip-ahead 路径（序号 ${plan.tipSeq}）`
+      : plan.path === 'relative-offset'
+        ? `relativeOffset 路径（${plan.relativeOffset}）`
+        : plan.tipAhead
+          ? 'tip-ahead 边界'
+          : '非 tip-ahead 边界';
+  if (status === 'applied') {
+    return `打开时无条件 when-present 硬同步已应用（${pathLabel}）— 非跨设备/主台全量硬同步完成`;
+  }
+  if (status === 'awaiting') {
+    return `打开时无条件硬同步等待目标轮次进页（${pathLabel}）— DOM 缺失时不假滚；非跨设备/主台已验`;
+  }
+  if (status === 'armed') {
+    return `打开时无条件 when-present 硬同步已武装（${pathLabel}）— 目标在页内才滚；不宣称跨设备/主台同步`;
+  }
+  return `打开时无条件硬同步未武装（${pathLabel}）— soft-only；不宣称跨设备/主台硬同步`;
+}
+
+/** Map unconditional plan → HardScrollPlan for shared when-present apply/schedule. */
+export function hardScrollPlanFromUnconditional(plan: UnconditionalHardSyncPlan): HardScrollPlan {
+  if (plan.path === 'tip-ahead' && plan.tipPlan) return plan.tipPlan;
+  if (plan.path === 'relative-offset' && plan.restorePlan) {
+    return hardScrollPlanFromRelativeOffsetRestore(plan.restorePlan);
+  }
+  return {
+    conversationId: plan.conversationId,
+    tipSeq: plan.tipSeq,
+    turnId: plan.turnId,
+    relativeOffset: plan.relativeOffset,
+    shouldAttempt: plan.shouldAttempt,
+    reason: plan.shouldAttempt ? 'ready' : 'no_turn',
+  };
+}
+
+export function applyUnconditionalHardSyncWhenPresent(
+  container: HTMLElement | null | undefined,
+  plan: UnconditionalHardSyncPlan,
+  opts?: { behavior?: ScrollBehavior },
+): HardScrollApplyResult {
+  if (!plan.shouldAttempt) return 'skipped';
+  return applyHardScrollWhenPresent(container, hardScrollPlanFromUnconditional(plan), opts);
+}
+
+export function scheduleUnconditionalHardSyncWhenPresent(
+  getContainer: () => HTMLElement | null | undefined,
+  plan: UnconditionalHardSyncPlan,
+  onResult: (result: HardScrollApplyResult) => void,
+): () => void {
+  return scheduleHardScrollWhenPresent(getContainer, hardScrollPlanFromUnconditional(plan), onResult);
+}
+
+// --- Batch N optional helper: continuous scroll-persist (planner only; PUT same-seq gate may still block) ---
+
+export type ContinuousScrollPersistPlan = {
+  conversationId: string;
+  turnId: string | null;
+  relativeOffset: number;
+  shouldPersist: boolean;
+  reason: 'no_conversation' | 'follow_latest' | 'tip_ahead' | 'no_anchor' | 'ready';
+};
+
+/**
+ * Plan a continuous relativeOffset persist while the user scrolls.
+ * Tip-ahead opens stay on tip path (no continuous overwrite). followLatest skips.
+ * Caller must still honor read-state PUT gates (same lastReadSeq may refuse offset-only updates).
+ */
+export function planContinuousScrollPersist(input: {
+  conversationId: string | null | undefined;
+  tipLastReadSeq: number | null | undefined;
+  localLastReadSeq: number | null | undefined;
+  followLatest: boolean;
+  visibleTurnId: string | null | undefined;
+  relativeOffset: unknown;
+}): ContinuousScrollPersistPlan {
+  const conversationId = typeof input.conversationId === 'string' ? input.conversationId : '';
+  const offset = normalizeReadRelativeOffset(input.relativeOffset ?? 0);
+  if (!conversationId) {
+    return { conversationId: '', turnId: null, relativeOffset: offset, shouldPersist: false, reason: 'no_conversation' };
+  }
+  if (input.followLatest) {
+    return { conversationId, turnId: null, relativeOffset: offset, shouldPersist: false, reason: 'follow_latest' };
+  }
+  if (tipAheadOfLocal(input.tipLastReadSeq, input.localLastReadSeq)) {
+    return { conversationId, turnId: null, relativeOffset: offset, shouldPersist: false, reason: 'tip_ahead' };
+  }
+  const turnId = typeof input.visibleTurnId === 'string' ? input.visibleTurnId.trim() : '';
+  if (!turnId) {
+    return { conversationId, turnId: null, relativeOffset: offset, shouldPersist: false, reason: 'no_anchor' };
+  }
+  return { conversationId, turnId, relativeOffset: offset, shouldPersist: true, reason: 'ready' };
 }

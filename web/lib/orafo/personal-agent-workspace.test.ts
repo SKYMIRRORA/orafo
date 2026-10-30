@@ -134,6 +134,12 @@ describe('personal history controls', () => {
     expect(html).toContain('data-turn-id="22222222-2222-4222-8222-222222222222"');
     expect(html).not.toContain('硬滚动同步已完成');
     expect(html).not.toContain('仅软跳提示，非硬同步；自动硬滚动未就绪');
+    // Batch N: unconditional umbrella honesty on tip-ahead path.
+    expect(html).toContain('data-unconditional-hard-sync="armed"');
+    expect(html).toContain('data-unconditional-path="tip-ahead"');
+    expect(html).toContain('data-unconditional-sync="unconditional-hard-sync"');
+    expect(html).toContain('无条件');
+    expect(html).toContain('不宣称跨设备/主台同步');
   });
 
   it('marks awaiting honesty when tip turn is not in the loaded page (Batch K)', () => {
@@ -187,6 +193,11 @@ describe('personal history controls', () => {
     expect(html).toContain('非无条件全量硬同步');
     expect(html).not.toContain('硬滚动同步已完成');
     expect(html).not.toContain('data-sync="hard-scroll-when-present"');
+    // Batch N: unconditional umbrella honesty on relative-offset path.
+    expect(html).toContain('data-unconditional-hard-sync="armed"');
+    expect(html).toContain('data-unconditional-path="relative-offset"');
+    expect(html).toContain('data-unconditional-sync="unconditional-hard-sync"');
+    expect(html).toContain('relativeOffset 路径');
   });
 
   it('marks relativeOffset restore awaiting when anchor turn is not loaded (Batch L)', () => {
@@ -212,6 +223,32 @@ describe('personal history controls', () => {
     expect(html).toContain('data-sync="relative-offset-awaiting-element"');
     expect(html).toContain('锚点轮次不在当前页');
     expect(html).not.toContain('硬滚动同步已完成');
+  });
+
+  it('shows unconditional hard-sync awaiting honesty when tip turn missing (Batch N)', () => {
+    const turn = {
+      id: '22222222-2222-4222-8222-222222222222',
+      text: 'hello',
+      run: { id: '33333333-3333-4333-8333-333333333333', state: 'succeeded', planRevision: 1, scope: {}, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' },
+      createdAt: '2026-10-18T00:00:00Z',
+      historyOrder: '1',
+      proposals: [],
+    };
+    const html = page({
+      conversations: [{ id: '11111111-1111-4111-8111-111111111111', title: 't', revision: 1, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' }],
+      currentConversationId: '11111111-1111-4111-8111-111111111111',
+      detail: {
+        conversation: { id: '11111111-1111-4111-8111-111111111111', title: 't', revision: 1, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' },
+        turns: [turn as never],
+      },
+      readTip: { lastReadSeq: 9, deviceId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', updatedAt: '2026-10-18T00:00:00Z' },
+      readState: { conversationId: '11111111-1111-4111-8111-111111111111', deviceId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', anchorItemId: turn.id, relativeOffset: 0, lastReadSeq: 1, revision: 1, updatedAt: '2026-10-18T00:00:00Z' },
+    });
+    expect(html).toContain('data-unconditional-hard-sync="awaiting"');
+    expect(html).toContain('data-unconditional-path="tip-ahead"');
+    expect(html).toContain('data-unconditional-sync="unconditional-hard-sync-awaiting"');
+    expect(html).toContain('DOM 缺失时不假滚');
+    expect(html).not.toContain('跨设备/主台同步完成');
   });
 
   it('ignores miswired personal settings under member preview', () => {
