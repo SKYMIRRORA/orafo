@@ -6,6 +6,7 @@ import { getBilling, type BillingAccount } from "@/lib/orafo/billing";
 import { listProjectRows } from "@/lib/orafo/projects";
 import { libraryError, listLibraryUploads, uploadLibraryFile, type LibraryUpload, type LibraryUploadListing, type LibraryUploadProgress } from "@/lib/orafo/media-library";
 import { cancelOriginalStorageUpload, listStorageFiles, readOriginalStorageUpload, storageBytes, storageCapacity, storageExactBytes, storageUploadExpired, validateStorageUploads, type StorageFile, type StorageFiles, type StorageFileFilter } from "@/lib/orafo/storage-space";
+import { emptyStorageFileFilter, readStorageSpaceFilters, rememberStorageSpaceFilters } from "@/lib/orafo/storage-space-filters";
 import { readArchiveImportOperationById, type ArchiveImportOperation } from "@/lib/orafo/project-archive-import";
 import type { ProjectRow, Session } from "@/lib/orafo/types";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
@@ -14,7 +15,7 @@ import "./account-card-theme.css";
 import "./storage-space.css";
 
 const statusNames: Record<string, string> = { uploading: "等待继续上传", checking: "服务端检查中", completed: "已完成", failed: "失败", cancelled: "已取消", expired: "已过期" };
-const emptyFilter: StorageFileFilter = { media: "all", query: "", order: "size" };
+const emptyFilter: StorageFileFilter = emptyStorageFileFilter();
 
 function FileIcon({ mime }: { mime: string }) {
   const Icon = mime.startsWith("image/") ? ImageIcon : mime.startsWith("video/") ? Video : mime.startsWith("audio/") ? AudioLines : FileText;
@@ -33,8 +34,10 @@ export default function StorageSpace({ session, onAssets, onOpenProject, onMembe
   const [billingAt, setBillingAt] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
   const [tab, setTab] = useState<"files" | "uploads">("files");
-  const [filter, setFilter] = useState<StorageFileFilter>(emptyFilter);
-  const [search, setSearch] = useState("");
+  const identity = `${session.workspace.id}:${session.user.id}`;
+  const initialKeep = readStorageSpaceFilters(identity);
+  const [filter, setFilter] = useState<StorageFileFilter>(initialKeep?.filter ?? emptyFilter);
+  const [search, setSearch] = useState(initialKeep?.search ?? "");
   const [files, setFiles] = useState<StorageFiles | null>(null);
   const [fileRows, setFileRows] = useState<StorageFile[]>([]);
   const [selectedFile, setSelectedFile] = useState<StorageFile | null>(null);
@@ -60,7 +63,6 @@ export default function StorageSpace({ session, onAssets, onOpenProject, onMembe
   const controller = useRef<AbortController | null>(null);
   const operationLock = useRef(false);
   const lifecycle = useRef(0);
-  const identity = `${session.workspace.id}:${session.user.id}`;
   const writable = session.role === "owner" || session.role === "editor";
 
   useEffect(() => {
@@ -68,9 +70,18 @@ export default function StorageSpace({ session, onAssets, onOpenProject, onMembe
     setBilling(null); setBillingAt(null); setBillingError(false); setFiles(null); setFileRows([]); setSelectedFile(null);
     setProjects([]); setProjectId(""); setUploads(null); setActiveUpload(null); setCancelTarget(null);
     setUploadError(""); setUploadActionError(""); setUploadNotice(""); setOperation(null); setProgress(null);
-    setSearch(""); setFilter(emptyFilter); operationLock.current = false;
+    const kept = readStorageSpaceFilters(identity);
+    const nextSearch = kept?.search ?? "";
+    const nextFilter = kept?.filter ?? emptyFilter;
+    setSearch(previous => previous === nextSearch ? previous : nextSearch);
+    setFilter(previous => JSON.stringify(previous) === JSON.stringify(nextFilter) ? previous : nextFilter);
+    operationLock.current = false;
     return () => { lifecycle.current++; controller.current?.abort(); operationLock.current = false; };
   }, [identity]);
+
+  useEffect(() => {
+    rememberStorageSpaceFilters(identity, { filter, search });
+  }, [identity, filter, search]);
 
   useEffect(() => {
     let current = true;

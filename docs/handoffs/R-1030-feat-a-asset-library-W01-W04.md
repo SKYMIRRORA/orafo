@@ -136,6 +136,15 @@ Backlog: 已列归档文件并能回项目；跨归档跳转和回存储后的�
 
 **待验**（env 不允许真页）。最小 repro 与 gaps 如上。Agent 33：**勿**因本文件把 W06 Fixed。
 
+### W06 code slice (2026-10-30 feat-a; live matrix still pending)
+
+- Confirmed: prior StorageSpace had **no** sessionStorage/localStorage keep; `useState(emptyFilter)` + identity reset; `#editor` unmount via `page.tsx` `view==='storage'&&<StorageSpace ...>` dropped filter/search.
+- Approach: **minimal sessionStorage keep** (not honest-prompt) ? smaller honest product slice, mirrors `studio-return`.
+- Files: `web/lib/orafo/storage-space-filters.ts` (+ `.test.ts`); call site `web/components/storage-space.tsx` (restore on mount/identity; remember filter+search).
+- Vitest: `npx vitest run lib/orafo/storage-space-filters.test.ts` ? **3 passed**.
+- Keeps filter `{media,query,order}` + search draft per `workspace:user` scope. Cursor/scroll/page still **not** kept ? live matrix remains pending / 待验 (do not Fixed).
+
+
 ---
 
 ## What was yielded
