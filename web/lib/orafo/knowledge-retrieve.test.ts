@@ -18,6 +18,7 @@ import {
   knowledgeRetrieveSurface,
   knowledgeSoftArchiveSurface,
   knowledgeCorpusEmptyHonesty,
+  knowledgeUnimplementedManageNote,
   KNOWLEDGE_SOFT_ARCHIVE_UI_MODE,
   normalizeRetrieveQuery,
   validateRetrieveQuery,
@@ -241,6 +242,12 @@ describe('knowledge manage upload/delete failure honesty', () => {
     expect(knowledgeUploadFailureMessage(new OrafoApiError(409, { code: 'conflict', message: 'x' }))).toMatchObject({
       kind: 'conflict', message: knowledgeManageCopy.uploadCertainConflict,
     });
+    expect(knowledgeUploadFailureMessage(new OrafoApiError(409, { code: 'revision_conflict', message: 'x' }))).toMatchObject({
+      kind: 'conflict', message: knowledgeManageCopy.uploadCertainConflict,
+    });
+    expect(knowledgeUploadFailureMessage(new OrafoApiError(401, { code: 'unauthenticated', message: 'x' }))).toMatchObject({
+      kind: 'no-permission', message: knowledgeManageCopy.uploadCertainForbidden,
+    });
     expect(knowledgeUploadFailureMessage(new OrafoApiError(400, { code: 'invalid_argument', message: 'x' }))).toMatchObject({
       kind: 'invalid', message: knowledgeManageCopy.uploadCertainInvalid,
     });
@@ -248,6 +255,13 @@ describe('knowledge manage upload/delete failure honesty', () => {
       kind: 'uncertain', message: knowledgeManageCopy.uploadUncertain,
     });
     expect(knowledgeManageCopy.uploadUncertain).toMatch(/不要把这次当作导入成功/);
+    expect(knowledgeUploadFailureMessage(new OrafoApiError(404, { code: 'not_implemented', message: 'upload stub' }))).toMatchObject({
+      kind: 'invalid', message: knowledgeManageCopy.uploadNotImplemented,
+    });
+    expect(knowledgeManageCopy.uploadNotImplemented).toMatch(/尚未实现|未实现/);
+    expect(knowledgeManageCopy.uploadNotImplemented).toMatch(/不要把 404|不要把.*当作上传成功/);
+    expect(knowledgeUnimplementedManageNote('dedicated-upload')).toBe(knowledgeManageCopy.uploadNotImplemented);
+    expect(knowledgeUnimplementedManageNote('hard-delete')).toBe(knowledgeManageCopy.deleteNotImplemented);
   });
 
   it('maps archive/delete failures without claiming hard delete', () => {
@@ -256,6 +270,12 @@ describe('knowledge manage upload/delete failure honesty', () => {
     });
     expect(knowledgeDeleteFailureMessage(new OrafoApiError(409, { code: 'conflict', message: 'x' }))).toMatchObject({
       kind: 'conflict', message: knowledgeManageCopy.deleteCertainConflict,
+    });
+    expect(knowledgeDeleteFailureMessage(new OrafoApiError(409, { code: 'revision_conflict', message: 'x' }))).toMatchObject({
+      kind: 'conflict', message: knowledgeManageCopy.deleteCertainConflict,
+    });
+    expect(knowledgeDeleteFailureMessage(new OrafoApiError(401, { code: 'unauthenticated', message: 'x' }))).toMatchObject({
+      kind: 'no-permission', message: knowledgeManageCopy.deleteCertainForbidden,
     });
     expect(knowledgeDeleteFailureMessage(new OrafoApiError(500, { code: 'internal', message: 'x' }))).toMatchObject({
       kind: 'uncertain', message: knowledgeManageCopy.deleteUncertain,
@@ -267,21 +287,20 @@ describe('knowledge manage upload/delete failure honesty', () => {
 });
 
 
-describe('Batch6 soft-archive placeholder + empty-error honesty', () => {
-  it('keeps soft-archive UI as honest placeholder (待后端) and never claims wired success', () => {
-    expect(KNOWLEDGE_SOFT_ARCHIVE_UI_MODE).toBe('placeholder');
+describe('Batch6 soft-archive WIRE + empty-error honesty', () => {
+  it('wires soft-archive UI to PATCH status=archived and keeps hard-delete unimplemented honesty', () => {
+    expect(KNOWLEDGE_SOFT_ARCHIVE_UI_MODE).toBe('wired');
     const surface = knowledgeSoftArchiveSurface();
-    expect(surface.mode).toBe('placeholder');
-    expect(surface.canSubmit).toBe(false);
-    expect(surface.buttonLabel).toContain(knowledgeManageCopy.softArchiveWaiting);
-    expect(surface.buttonLabel).toMatch(/待后端/);
-    expect(surface.note).toMatch(/待后端/);
-    expect(surface.note).toMatch(/不会假装归档成功|不会把未接线或 404 当成已归档/);
-    expect(surface.note).not.toMatch(/已归档成功|硬删除成功/);
-    const wired = knowledgeSoftArchiveSurface('wired');
-    expect(wired.canSubmit).toBe(true);
-    expect(wired.buttonLabel).toBe('归档这条记录');
-    expect(wired.note).toBe(knowledgeManageCopy.deleteNotHard);
+    expect(surface.mode).toBe('wired');
+    expect(surface.canSubmit).toBe(true);
+    expect(surface.buttonLabel).toBe('归档这条记录');
+    expect(surface.note).toBe(knowledgeManageCopy.deleteNotHard);
+    expect(surface.note).toMatch(/软归档|archived/);
+    expect(surface.note).not.toMatch(/硬删除成功|已彻底删除/);
+    const placeholder = knowledgeSoftArchiveSurface('placeholder');
+    expect(placeholder.canSubmit).toBe(false);
+    expect(placeholder.buttonLabel).toMatch(/待后端/);
+    expect(placeholder.note).toMatch(/不会假装归档成功|不会把未接线或 404 当成已归档/);
   });
 
   it('maps hard-delete / not_implemented 404 without faking archive success', () => {
@@ -356,16 +375,44 @@ describe('Batch6 soft-archive placeholder + empty-error honesty', () => {
     expect(knowledgeManageCopy.emptyCorpusVsRetrieveDetail).toMatch(/空库不等于检索无命中/);
   });
 
+  it('maps Track A error-code aliases revision_conflict and unauthenticated cheaply', () => {
+    expect(knowledgeRetrieveErrorSurface(new OrafoApiError(401, { code: 'unauthenticated', message: 'x' }))).toMatchObject({
+      kind: 'no-permission', showHits: false, modelInputSucceeded: false,
+    });
+    expect(knowledgeRetrieveErrorSurface(new OrafoApiError(409, { code: 'revision_conflict', message: 'x' }))).toMatchObject({
+      kind: 'load-error', showHits: false, showRetry: true, modelInputSucceeded: false,
+    });
+  });
+
+  it('treats archived filter empty as manage-view, not ordinary empty corpus', () => {
+    const archivedEmpty = knowledgeLibraryListSurface({
+      loadState: 'ready', hasData: true, visibleCount: 0, query: '', filterAll: false, filterArchived: true,
+    });
+    expect(archivedEmpty.kind).toBe('filtered-empty');
+    expect(archivedEmpty.title).toBe(knowledgeManageCopy.archivedFilterEmptyTitle);
+    expect(archivedEmpty.detail).toMatch(/管理视图|不等于空库/);
+    expect(archivedEmpty.detail).toMatch(/不是检索无命中|不等于检索/);
+    const ordinaryEmpty = knowledgeLibraryListSurface({
+      loadState: 'ready', hasData: true, visibleCount: 0, query: '', filterAll: true,
+    });
+    expect(ordinaryEmpty.kind).toBe('empty');
+    expect(ordinaryEmpty.title).toBe(knowledgeManageCopy.emptyCorpusTitle);
+    expect(ordinaryEmpty.title).not.toBe(archivedEmpty.title);
+  });
+
   it('keeps Batch6 user-visible manage/soft-archive copy free of tip/worktree/SHA jargon', () => {
     const banned = /tip|worktree|SHA|rag-?1|rag-?2|track-?[ab]|Batch\d|agent/i;
     for (const key of [
       'softArchivePlaceholderButton',
+      'uploadNotImplemented',
       'softArchivePlaceholderNote',
       'softArchiveWaiting',
       'deleteNotImplemented',
       'emptyCorpusVsRetrieveDetail',
       'detailEmptyPartsNote',
       'emptyCorpusDetail',
+      'archivedFilterEmptyTitle',
+      'archivedFilterEmptyDetail',
     ] as const) {
       expect(knowledgeManageCopy[key]).not.toMatch(banned);
     }

@@ -132,8 +132,10 @@ export function validateRetrieveQuery(query: string): string | null {
 }
 
 /** Map HTTP / API failures into an honest retrieve surface.
- * Track A: knowledge_permission_unavailable → HTTP 403; knowledge_unavailable → HTTP 400 (no fake hits);
- * invalid_argument → 400; engine remains local_keyword_standin. 404 / network → labeled unreachable fallback only.
+ * Align Track A tips 050c2b5e / 1dee7127 (x-orafo-knowledge-error-codes):
+ * knowledge_permission_unavailable→403, knowledge_unavailable→400, not_implemented→404,
+ * invalid_argument→400, forbidden→403, not_found→404, revision_conflict→409, unauthenticated→401.
+ * Engine remains local_keyword_standin. 404 / network → labeled unreachable fallback only; never fake hits.
  */
 export function knowledgeRetrieveErrorSurface(error: unknown): KnowledgeRetrieveSurface {
   if (error instanceof OrafoApiError) {
@@ -164,12 +166,21 @@ export function knowledgeRetrieveErrorSurface(error: unknown): KnowledgeRetrieve
         modelInputSucceeded: false,
       };
     }
-    if ([401, 403].includes(error.status) || error.code === 'forbidden' || error.code === 'unauthorized') {
+    if ([401, 403].includes(error.status) || error.code === 'forbidden' || error.code === 'unauthorized' || error.code === 'unauthenticated') {
       return {
         kind: 'no-permission',
         message: knowledgeRetrieveCopy.noPermission,
         showHits: false,
         showRetry: false,
+        modelInputSucceeded: false,
+      };
+    }
+    if (error.status === 409 || error.code === 'revision_conflict' || error.code === 'conflict') {
+      return {
+        kind: 'load-error',
+        message: knowledgeRetrieveCopy.loadError,
+        showHits: false,
+        showRetry: true,
         modelInputSucceeded: false,
       };
     }
@@ -287,9 +298,9 @@ export function createKnowledgeRetrieveClient(http: Http = api) {
 export const knowledgeRetrieve = createKnowledgeRetrieveClient();
 
 /** Manage-face honesty for upload/list/delete against existing meme APIs (no invented endpoints).
- * Upload = POST /knowledge/memes/import; soft archive = PATCH status=archived when Track A Batch5 tip is present.
- * Batch6: soft-archive UI stays honest placeholder (待后端) until rag-1 Batch5 tip; never fake success on 404.
- * Hard DELETE / dedicated upload remain not_implemented — never claim purge/storage success.
+ * Soft archive = PATCH /knowledge/memes/{id} status=archived (Track A Batch5 tip; real; clears retrieve chunks).
+ * Curated text import = POST /knowledge/memes/import (still valid).
+ * Dedicated POST /knowledge/upload and hard DELETE /knowledge/memes/{id} = not_implemented HTTP 404 — never fake success.
  */
 export const knowledgeManageCopy = {
   listLoading: '正在读取知识库',
@@ -308,6 +319,7 @@ export const knowledgeManageCopy = {
   uploadCertainInvalid: '内容未保存，请核对字段限制、来源和有效期后重试。',
   uploadUncertain: '保存结果暂未确认。本次内容已保留，可核对记录或重试同一次保存。不要把这次当作导入成功。',
   uploadSessionBlocked: '浏览器暂时无法保留这次提交，尚未发送。请允许会话存储后重试。',
+  uploadNotImplemented: '专用知识文件上传尚未实现（未实现）。请继续用带来源导入；不要把 404 或未接线当作上传成功。',
   deleteCertainForbidden: '当前账户不能归档知识记录，请联系工作室管理员。',
   deleteCertainConflict: '记录已有更新，归档未完成。请重新读取后再试。',
   deleteCertainInvalid: '归档未完成，请核对后再试。不要把这次当作已删除。',
@@ -319,6 +331,8 @@ export const knowledgeManageCopy = {
   softArchiveWaiting: '待后端',
   emptyCorpusVsRetrieveDetail: '空库不等于检索无命中（no_hit），也不等于索引不可用（unavailable）。',
   detailEmptyPartsNote: '待补充项表示本条拆解尚未写全，不是检索无命中，也不是索引不可用。',
+  archivedFilterEmptyTitle: '当前没有已归档记录',
+  archivedFilterEmptyDetail: '已归档是管理视图，不等于空库，也不是检索无命中或索引不可用。默认/已核验列表与检索语料不展示已归档为可检索内容。',
 } as const;
 
 export type KnowledgeManageFailureKind = 'no-permission' | 'conflict' | 'invalid' | 'uncertain';
@@ -326,13 +340,18 @@ export type KnowledgeManageFailureKind = 'no-permission' | 'conflict' | 'invalid
 /** Map import/review upload failures. Certain 4xx never look like success; uncertain keep pending content. */
 export function knowledgeUploadFailureMessage(error: unknown): { kind: KnowledgeManageFailureKind; message: string } {
   if (error instanceof OrafoApiError) {
-    if ([401, 403].includes(error.status) || error.code === 'forbidden' || error.code === 'unauthorized') {
+    if ([401, 403].includes(error.status) || error.code === 'forbidden' || error.code === 'unauthorized' || error.code === 'unauthenticated') {
       return { kind: 'no-permission', message: knowledgeManageCopy.uploadCertainForbidden };
     }
-    if (error.status === 409 || error.code === 'conflict') {
+    if (error.status === 409 || error.code === 'conflict' || error.code === 'revision_conflict') {
       return { kind: 'conflict', message: knowledgeManageCopy.uploadCertainConflict };
     }
-    if ([400, 404, 413, 415, 422, 429].includes(error.status) || error.code === 'invalid_argument' || error.code === 'not_found') {
+    // Track A Batch5: POST /knowledge/upload → HTTP 404 code=not_implemented — never fake dedicated upload success.
+    // Curated import (POST /knowledge/memes/import) keeps existing invalid mapping for ordinary 4xx.
+    if (error.code === 'not_implemented') {
+      return { kind: 'invalid', message: knowledgeManageCopy.uploadNotImplemented };
+    }
+    if ([400, 404, 413, 415, 422, 429].includes(error.status) || error.code === 'invalid_argument' || error.code === 'not_found' || error.code === 'http_404') {
       return { kind: 'invalid', message: knowledgeManageCopy.uploadCertainInvalid };
     }
   }
@@ -342,10 +361,10 @@ export function knowledgeUploadFailureMessage(error: unknown): { kind: Knowledge
 /** Map archive (soft-delete) failures. Never claim hard-delete success or treat 404 as archived. */
 export function knowledgeDeleteFailureMessage(error: unknown): { kind: KnowledgeManageFailureKind; message: string } {
   if (error instanceof OrafoApiError) {
-    if ([401, 403].includes(error.status) || error.code === 'forbidden' || error.code === 'unauthorized') {
+    if ([401, 403].includes(error.status) || error.code === 'forbidden' || error.code === 'unauthorized' || error.code === 'unauthenticated') {
       return { kind: 'no-permission', message: knowledgeManageCopy.deleteCertainForbidden };
     }
-    if (error.status === 409 || error.code === 'conflict') {
+    if (error.status === 409 || error.code === 'conflict' || error.code === 'revision_conflict') {
       return { kind: 'conflict', message: knowledgeManageCopy.deleteCertainConflict };
     }
     if (error.code === 'not_implemented' || error.status === 404 || error.code === 'not_found' || error.code === 'http_404') {
@@ -360,12 +379,12 @@ export function knowledgeDeleteFailureMessage(error: unknown): { kind: Knowledge
 
 /**
  * Soft-archive UI gate for Track B.
- * Batch6: rag-1 Batch5 tip not committed in sibling worktree → honest placeholder only (待后端).
- * When Track A Batch5 tip lands with real PATCH status=archived, flip to 'wired' and call review(..., 'archived').
- * Never fake success on 404 / not_implemented.
+ * Wired to Track A tips 050c2b5e (PATCH status=archived soft archive) + 1dee7127 (archived excluded from default/verified list + retrieve corpus; error-code table).
+ * DELETE /knowledge/memes/{id} and POST /knowledge/upload remain not_implemented (HTTP 404) — never fake success.
+ * Mode 'placeholder' retained only as a test/fallback path; default is 'wired'.
  */
 export type KnowledgeSoftArchiveUiMode = 'placeholder' | 'wired';
-export const KNOWLEDGE_SOFT_ARCHIVE_UI_MODE: KnowledgeSoftArchiveUiMode = 'placeholder';
+export const KNOWLEDGE_SOFT_ARCHIVE_UI_MODE: KnowledgeSoftArchiveUiMode = 'wired';
 
 export function knowledgeSoftArchiveSurface(mode: KnowledgeSoftArchiveUiMode = KNOWLEDGE_SOFT_ARCHIVE_UI_MODE): {
   mode: KnowledgeSoftArchiveUiMode;
@@ -412,12 +431,14 @@ export function knowledgeLibraryListSurface(input: {
   visibleCount: number;
   query: string;
   filterAll: boolean;
+  /** When true, empty list is archived manage-view — not ordinary empty corpus / not retrieve no_hit. */
+  filterArchived?: boolean;
   error?: unknown | null;
 }): { kind: KnowledgeLibraryListSurfaceKind; title: string; detail: string } {
   if (input.loadState === 'loading' && !input.hasData) {
     return { kind: 'loading', title: knowledgeManageCopy.listLoading, detail: '' };
   }
-  if (input.loadState === 'no-permission' || (input.loadState === 'error' && input.error instanceof OrafoApiError && ([401, 403].includes(input.error.status) || input.error.code === 'forbidden' || input.error.code === 'unauthorized'))) {
+  if (input.loadState === 'no-permission' || (input.loadState === 'error' && input.error instanceof OrafoApiError && ([401, 403].includes(input.error.status) || input.error.code === 'forbidden' || input.error.code === 'unauthorized' || input.error.code === 'unauthenticated'))) {
     return { kind: 'no-permission', title: knowledgeManageCopy.listNoPermission, detail: knowledgeManageCopy.listNoPermissionDetail };
   }
   if (input.loadState === 'error') {
@@ -427,10 +448,19 @@ export function knowledgeLibraryListSurface(input: {
     if (input.query.trim()) {
       return { kind: 'filtered-empty', title: knowledgeManageCopy.filteredEmptyTitle, detail: knowledgeManageCopy.filteredEmptyDetail };
     }
+    if (input.filterArchived) {
+      return { kind: 'filtered-empty', title: knowledgeManageCopy.archivedFilterEmptyTitle, detail: knowledgeManageCopy.archivedFilterEmptyDetail };
+    }
     if (input.filterAll) {
       return { kind: 'empty', title: knowledgeManageCopy.emptyCorpusTitle, detail: knowledgeManageCopy.emptyCorpusDetail };
     }
     return { kind: 'filtered-empty', title: knowledgeManageCopy.filteredStatusEmptyTitle, detail: knowledgeManageCopy.filteredStatusEmptyDetail };
   }
   return { kind: 'ready', title: '', detail: '' };
+}
+
+/** Honest empty/unimplemented note for Track A Batch5 stubs (hard DELETE / dedicated upload). */
+export function knowledgeUnimplementedManageNote(kind: 'hard-delete' | 'dedicated-upload'): string {
+  if (kind === 'hard-delete') return knowledgeManageCopy.deleteNotImplemented;
+  return knowledgeManageCopy.uploadNotImplemented;
 }

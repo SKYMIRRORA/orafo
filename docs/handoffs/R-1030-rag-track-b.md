@@ -332,4 +332,175 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 
 - Batch4 tip HEAD：`61132af5013e486387588801fbc6420e380e2a44` / substantive `8a26ae5140213859dc240d7151d224d260d515a6`
 - Batch5 substantive：`58ca088600791f3d1d85396d79b58e3d64ceeb71`
-- Batch5 tip HEAD：`2384225d8a78752845e43eb2ad96c8143943663a`
+- Batch5 tip HEAD：`df6d95580d597278a08fe4c5e470fc6197da30b6`
+
+
+---
+
+## Batch6（2026-10-30 Asia/Singapore）— 详情/列表空错残留诚实 + 软归档占位
+
+### 管理员裁定（本批锁定，未改）
+
+| 项 | 裁定 |
+| --- | --- |
+| 主台 Track A retrieve / E2E | **延期** — 保持 **主台未验**；不伪造绿 |
+| 硬删除 | **等 Track A** — DELETE 仍 `not_implemented`；UI 不把 404 当已删除 |
+| 全站 `--ds-*` / payment / G-04 / Decision / GPU / harness | **不碰** |
+| 短剧创作区旁检索入口 | **不加** |
+| purpose | 仍固定 `model_input`；**无切换** |
+| 引擎 | 关键词检索替身 / `local_keyword_standin`；禁止向量 RAG |
+
+### Soft-archive vs rag-1 Batch5 tip
+
+- 核对 `.local/rag1-20261030`：committed tip 仍为 Batch4 `77d8cc84cb56b6adb84dd5437e84cff397189b1e`；Batch5（OpenAPI honesty + soft archive 文档 + DELETE/upload `not_implemented`）仅在 **未提交工作区**，**无 Batch5 tip SHA**。
+- 因此本批软归档 UI = **honest placeholder（待后端）**：按钮禁用并标「归档这条记录（待后端）」；详情注记说明不会假装归档成功 / 不会把 404 当已归档。
+- **未**把占位伪装成接线成功。待 rag-1 Batch5 tip 提交后，将 `KNOWLEDGE_SOFT_ARCHIVE_UI_MODE` 切到 `wired` 再走真实 `PATCH status=archived`。
+
+### 交付
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| unavailable vs no_hit | shipped | 文案互斥区分；200 空 hits 且 `indexFailedMatched>0` → 客户端映射 `unavailable`（非 no_hit） |
+| `indexFailedMatched` | shipped | 结果区旁注保持；unavailable 也可展示 matchStrategy 注 |
+| 列表空库诚实 | shipped | empty 详情明确：空库 ≠ no_hit ≠ unavailable |
+| 详情空错诚实 | shipped | 待补充 ≠ 检索无命中 ≠ 索引不可用；软归档占位注记 |
+| 软归档 UI | **placeholder** | 待后端；404/`not_implemented` → `deleteNotImplemented`，永不假成功 |
+| Batch1–5 诚实 | 保持 | 403 permission / standin / matchStrategy / purpose 无切换 |
+| vitest | shipped | `knowledge-retrieve.test.ts` + `knowledge.test.ts` → **35 passed** |
+| 浏览器 | **主台未验** | 与裁定一致 |
+
+### 变更文件
+
+- `web/lib/orafo/knowledge-retrieve.ts`
+- `web/lib/orafo/knowledge-retrieve.test.ts`
+- `web/components/knowledge-library.tsx`
+- `web/components/knowledge-library.css`
+- `docs/handoffs/R-1030-rag-track-b.md`（本段）
+
+未改：backend · payments · G-04 · Decision · GPU · harness · o6 / mod-* / personal-agent-workspace。不 push / 不 PR / 不 amend BOM 历史。不在用户文案写 tip / worktree / SHA。
+
+### 验证
+
+```text
+npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
+```
+
+（在 `web/` 执行）→ **35 passed**（Asia/Singapore 2026-10-30）。
+
+### 测点（Batch6）
+
+1. 软归档按钮文案含「待后端」、`disabled`、不触发 `review(..., archived)`。
+2. 详情 `data-soft-archive-mode=placeholder` 注记：不假装归档成功 / 不把 404 当已归档。
+3. retrieve `kind=no-hit` 且 `indexFailedMatched=0` → `data-empty-distinction=no_hit`；文案含「不是索引不可用」。
+4. retrieve 空 hits + `indexFailedMatched>0`（或 HTTP 400 `knowledge_unavailable`）→ `kind=unavailable` / `data-empty-distinction=unavailable`；文案含「不是无命中」；`modelInputSucceeded=false`。
+5. `indexFailedMatched>0` 旁注仍展示且不声称检索成功。
+6. 列表空库详情含「不等于检索无命中 / 不等于索引不可用」。
+7. 详情「待补充」注：不是检索无命中、不是索引不可用。
+8. DELETE/`not_implemented`/404 → `deleteNotImplemented`；永不「已删除成功」。
+9. 403 `knowledge_permission_unavailable` / 关键词替身 / matchStrategy 注 / purpose 固定无切换 — Batch1–5 回归。
+10. 用户可见文案无 tip / worktree / SHA / rag-* / Batch* 内部词。
+
+### Residuals / 需 orafo管理员
+
+1. **主台 E2E** 仍延期（**主台未验**）。
+2. rag-1 **Batch5 tip 提交后**再把软归档从 placeholder 切到 wired（真实 PATCH archived）；硬删除仍等 Track A。
+3. 全站 `--ds-*` 仍归 design-std。
+4. 非 `model_input` purpose 仍不开放 UI 切换。
+
+### 本地 tip（不 push）
+
+- Batch5 tip HEAD：`df6d95580d597278a08fe4c5e470fc6197da30b6` / substantive `58ca088600791f3d1d85396d79b58e3d64ceeb71`
+- Batch6 substantive：（本批 feat 提交后填）
+- Batch6 tip HEAD：（本批 handoff 提交后填）
+
+
+---
+
+## Batch6 follow-up（2026-10-30 Asia/Singapore）— soft-archive **WIRE**
+
+### Alignment（Track A tips — BOTH）
+
+| Tip | SHA | Contract used by Track B |
+| --- | --- | --- |
+| Soft-archive + stubs | `050c2b5e44b7c6275d10296d8f6d60cffe5224e0` | `PATCH /knowledge/memes/{id}` `status=archived` → real soft archive；`DELETE …/memes/{id}` → 404 `not_implemented`；`POST /knowledge/upload` → 404 `not_implemented` |
+| Error codes + archived exclusion | `1dee7127e7d34bcc5c71514db989b7c50199aa0d` | OpenAPI `x-orafo-knowledge-error-codes`；default/`status=verified` list 不含 archived 为 live；retrieve corpus = verified+unexpired only；`status=archived` 仅管理视图 |
+
+Placeholder tip `383174f1e2a5fab781cd16fbe701c8e1ee43ff34`（Batch6 empty-error honesty + soft-archive **placeholder**）为本 follow-up 的 **parent**，已被本批 **WIRE** 提交 supersede（不 amend）。
+
+### 产品 UX（空 / 加载 / 失败 / archived）
+
+- 软归档按钮：`KNOWLEDGE_SOFT_ARCHIVE_UI_MODE='wired'` → 可提交 → 真实 `knowledge.review(..., 'archived')`（PATCH）；成功/失败诚实映射；**永不**假装硬删除成功。
+- 硬删除 / 专用上传：工具栏注记 + failure map → `not_implemented` / 404 诚实空态；继续用「带来源导入」与软归档。
+- 列表：`filter=archived` 空态用管理视图文案（`archivedFilterEmpty*`），**不等于**普通空库，也不等于 retrieve `no_hit` / `unavailable`。
+- 检索：`knowledge_unavailable` / `indexFailedMatched` ≠ `no_hit`；archived 条目不在可检索语料（后端 tip；前端不伪造 hits）。
+
+### Error-code 客户端廉价映射（对齐 tip `1dee7127e7…`）
+
+| Error.code | HTTP | Client surface |
+| --- | --- | --- |
+| `knowledge_permission_unavailable` | 403 | retrieve → permission-unavailable |
+| `knowledge_unavailable` | 400 | retrieve → unavailable |
+| `not_implemented` | 404 | manage upload/delete → notImplemented copy |
+| `invalid_argument` | 400 | retrieve empty-query / upload invalid |
+| `forbidden` | 403 | no-permission |
+| `not_found` | 404 | retrieve not-wired；delete → notImplemented honesty |
+| `revision_conflict` | 409 | manage conflict；retrieve load-error+retry |
+| `unauthenticated` | 401 | no-permission（与 unauthorized 同路径） |
+
+### 交付
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| 软归档 UI | **wired** | PATCH status=archived；诚实 success/fail |
+| DELETE / dedicated upload | shipped | 404 `not_implemented` 空/失败态 |
+| archived 列表空态 | shipped | 管理视图 ≠ 空库 |
+| Error-code aliases | shipped | revision_conflict / unauthenticated 等 |
+| Batch6 placeholder 诚实空错 | 保持 | unavailable vs no_hit；详情待补充注 |
+| vitest | shipped | `knowledge-retrieve.test.ts` + `knowledge.test.ts` |
+| 浏览器 | **主台未验** | 与裁定一致 |
+
+### 变更文件
+
+- `web/lib/orafo/knowledge-retrieve.ts`
+- `web/lib/orafo/knowledge-retrieve.test.ts`
+- `web/components/knowledge-library.tsx`
+- `web/components/knowledge-library.css`
+- `docs/handoffs/R-1030-rag-track-b.md`（本段）
+
+未改：backend · payments · G-04 · Decision · GPU · harness · o6 / mod-* / personal-agent-workspace。不 push / 不 PR / 不 amend BOM 历史。不在用户文案写 tip / worktree / SHA。
+
+### 验证
+
+```text
+npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
+```
+
+（在 `web/` 执行）→ 见本批 tip 记录。
+
+### 测点（Batch6 WIRE）
+
+1. `KNOWLEDGE_SOFT_ARCHIVE_UI_MODE==='wired'`；按钮可点、文案「归档这条记录」、触发 `review(..., 'archived')`（PATCH）；详情 `data-soft-archive-mode=wired`。
+2. 软归档失败：403/401/`unauthenticated` → 无权限文案；409/`revision_conflict` → 冲突；404/`not_implemented` → 硬删除未实现；**永不**「已删除成功」。
+3. 专用上传 `not_implemented` → `uploadNotImplemented`；工具栏注记含 dedicated-upload + hard-delete。
+4. 列表 `filter=archived` 且 0 条 → 管理视图空态（≠ 空库 title）。
+5. 默认/已核验筛选不把 archived 当 live（client `filterKnowledgeMemes` + 后端 tip）。
+6. retrieve `no_hit`（indexFailed=0）与 `unavailable`（indexFailed>0 / `knowledge_unavailable`）互斥；不伪造 hits。
+7. retrieve `unauthenticated`→no-permission；`revision_conflict`→load-error+retry。
+8. 403 `knowledge_permission_unavailable` / 关键词替身 / matchStrategy / purpose 固定 — Batch1–5 回归。
+9. 用户可见文案无 tip / worktree / SHA / rag-* / Batch* 内部词。
+10. placeholder 路径仅作测试/回退：`knowledgeSoftArchiveSurface('placeholder')` 仍禁用。
+
+### Residuals / 需 orafo管理员
+
+1. **主台 E2E** 仍延期（**主台未验**）。
+2. 硬删除 / 二进制专用上传仍等 Track A 实现（当前诚实 404）。
+3. 全站 `--ds-*` 仍归 design-std。
+4. 非 `model_input` purpose 仍不开放 UI 切换。
+
+### 本地 tip（不 push）
+
+- Batch5 tip HEAD：`df6d95580d597278a08fe4c5e470fc6197da30b6` / substantive `58ca088600791f3d1d85396d79b58e3d64ceeb71`
+- Batch6 placeholder（superseded parent）：`383174f1e2a5fab781cd16fbe701c8e1ee43ff34`
+- Batch6 WIRE substantive：（本批 feat 提交后填）
+- Batch6 WIRE tip HEAD：（本批 handoff 提交后填）
+- Align Track A：`050c2b5e44b7c6275d10296d8f6d60cffe5224e0` + `1dee7127e7d34bcc5c71514db989b7c50199aa0d`

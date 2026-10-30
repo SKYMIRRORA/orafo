@@ -578,3 +578,13 @@
 .knowledge-library-editorial .knowledge-soft-archive-note[data-soft-archive-mode="placeholder"]{
   color: var(--ds-warning, #d6b277);
 }
+
+.knowledge-upload-unimplemented-note{
+  margin: var(--ds-space-2, 8px) 0 var(--ds-space-3, 12px);
+  font-size: var(--ds-font-size-sm, 12px);
+  line-height: var(--ds-line-height-sm, 1.7);
+  color: var(--ds-text-4, var(--text-4));
+}
+.knowledge-library-editorial .knowledge-upload-unimplemented-note{
+  color: var(--ds-text-4, var(--text-4));
+}
