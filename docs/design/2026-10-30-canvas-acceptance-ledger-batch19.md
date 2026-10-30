@@ -89,6 +89,6 @@ Hosts still missing (admin may assign honesty-toast only if a host appears): DD-
 
 ## Commit tip
 
-b2217a5e — docs(design): canvas acceptance ledger batch19 — 非薄片 M/DD inventory CLEAR-验收待命
+`ab2217a5e` / annotate `e8af6c1b5` — docs(design): canvas acceptance ledger batch19 — 非薄片 M/DD inventory CLEAR-验收待命
 
 Base before this commit: `33ddd3122`. Local only — do not push.
