@@ -20,6 +20,13 @@
 
 对本 agent「可干净提交、有测试、不碰禁区」的非画布缺口：**仍无诚实可继续编码项**（本文件仅刷新状态，无产品行为变更）。
 
+## C-02 测试 / 私有 migrate（本切片）
+
+详见 `docs/handoffs/R-1030-non-canvas-c02-starred-tests.md`：
+
+- **不重复造测试**：PG CAS+list 已有 `backend/internal/data/starred_skills_preferences_compat_pg_test.go`（无 `ORAFO_TEST_DATABASE_URL` → Skip）；另有 normalize / HTTP prefs CAS / FE / OpenAPI 字段。
+- **私有库 mig 153**：手写步骤在该 handoff；**未**对本机或共享库执行 migrate；**未**改 153/154/155。
+
 ## 剩余 blocker
 
 1. **C-02 E2E**：仅在**私有** `DATABASE_URL` 应用 `153_account_starred_skill_ids.sql`（`cd backend; go run ./cmd/migrate` 或 `npm run db:migrate`），再验账号偏好落库。勿动共享库。**不**改 153/154/155 文件。
