@@ -11,7 +11,7 @@ Hard avoid: poster/workbench export ownership (mod-5 owns export paths; this bat
 | SHA | Role |
 | --- | --- |
 | `b75171ddc` | Batch49 ledger tip |
-| `(fill after annotate)` | Batch49 annotate (tip SHA + Page 6n) |
+| `efacca8f1` | Batch49 annotate (tip SHA + Page 6n) |
 | `cf4dcbfb2` / `7854c3cc3` | Batch48 ledger + residual annotate (HEAD) |
 | `c7f78407c` / `10640ffe8` | Batch47 ledger + SHA fill annotate |
 
@@ -172,7 +172,7 @@ Batch49 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 ## Commit tip
 
 - Ledger tip: `b75171ddc` — docs(canvas): Batch49 acceptance ledger — personal-O e1941f6d1/008159066 + mig 161 no-push OUT + 30w parked e35fc913b + o8 b46 5bc87939b + o9 B47 ead180ffc + W06/W05/E19/listDenied carried
-- Annotate: (fill after Page 6n)
+- Annotate: `efacca8f1` — docs(canvas): Batch49 annotate — tip b75171ddc + Page 6n + personal-O/mig161/30w parked
 - Base HEAD: `7854c3cc3` · Prior ledger `cf4dcbfb2` · Batch48 residual `7854c3cc3`
 - Page: https://cursor.com/canvas/store-3aa09140-d4d4-4d26-8584-a2aa0dfe78ad/c57ce0ae-0e03-404e-9a4d-6d075cad1bfe order **6n** - personal-O + mig 161 lock + 30w parked + o8 batch46 + o9 Batch47
 - Status: CLEAR-验收待命 (parallels WAITING; personal-O honest pending mig 161 OUT; 30w parked; no fake GREEN)
@@ -182,5 +182,5 @@ Batch49 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 ## Local commits
 
 - tip `b75171ddc` ledger
-- annotate (fill) after Page 6n
+- annotate `efacca8f1` after Page 6n
 - Local only - do not push.
