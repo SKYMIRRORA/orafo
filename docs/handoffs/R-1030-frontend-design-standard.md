@@ -42,3 +42,15 @@
 ## 残余
 
 全站 token 迁移、浅色主题、自动对比度门禁、图标资产治理、把历史 `#75DCCA` 调研色从文档读者心智中清除（正文已声明以 `#aaf5d9` 为准）。
+
+## Batch2 试点（非全站）
+
+- tip: 见本批后续提交（CSS 试点 e301c71ad；本文档同批补记）。
+- **试点文件**：web/components/account-card-theme.css（账号卡片壳层；被账号中心 / 安全面板等 ccount-card-surface 消费，非画布）。
+- **做法**：将 --account-surface-* 的色 / 边 / 焦点 / 圆角 / 字体改为优先 ar(--ds-*)，并保留 ar(--bg|/surface|/seal…) 与 hex 回退，避免旧构建缺 --ds-* 时崩色。
+- **未改**：ccount-center.css 内零星硬编码（如 #ffffff08）、会员金 --account-surface-gold、画布、支付相关页。
+- **迁移注意**：
+  1. 先改共享主题桥（本文件），再按页清硬编码。
+  2. 壳层用 --ds-*；画布仍只用 --canvas-*。
+  3. 回退链建议：--ds-* → 旧 globals → hex。
+  4. 目视账号卡 / 账号中心首屏与焦点环即可；不做对比度 CI、不做浅色、不换图标。
