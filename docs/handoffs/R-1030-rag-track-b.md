@@ -331,4 +331,5 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 ### 本地 tip（不 push）
 
 - Batch4 tip HEAD：`61132af5013e486387588801fbc6420e380e2a44` / substantive `8a26ae5140213859dc240d7151d224d260d515a6`
-- Batch5 substantive / tip：见本批提交后 `git rev-parse HEAD`
+- Batch5 substantive：`58ca088600791f3d1d85396d79b58e3d64ceeb71`
+- Batch5 tip HEAD：`2384225d8a78752845e43eb2ad96c8143943663a`
