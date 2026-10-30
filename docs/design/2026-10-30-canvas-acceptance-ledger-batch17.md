@@ -57,6 +57,6 @@ Bonus honesty (not separate canvas IDs): `projectsListEmptyNotice` / `capability
 
 ## Commit tip
 
-(filled after commit) — docs(canvas): Batch17 acceptance reconcile ledger (feat-c D6-01～05)
+ae9c98fe9 — docs(canvas): Batch17 acceptance reconcile ledger (feat-c D6-01～05)
 
-Base before this commit: current HEAD (includes `8fa506548`). Local only — do not push.
+Base before this commit: 8fa506548. Local only — do not push.
