@@ -10,7 +10,7 @@ Hard avoid: poster/workbench export ownership (mod-5 owns export paths; this bat
 
 | SHA | Role |
 | --- | --- |
-| `(ledger tip after commit)` | Batch50 ledger tip |
+| `ac9026689` | Batch50 ledger tip |
 | `(annotate after Page 6o)` | Batch50 annotate (tip SHA + Page 6o) |
 | `b75171ddc` / `2eabedb57` | Batch49 ledger + SHA fill annotate (HEAD) |
 | `cf4dcbfb2` / `7854c3cc3` | Batch48 ledger + residual annotate |
@@ -176,7 +176,7 @@ Batch50 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 
 ## Commit tip
 
-- Ledger tip: `(pending)` — docs(canvas): Batch50 acceptance ledger — personal-P 21ee7e784/e77a15c78 + no mig 162 + o8 b50 fa09b9338 + o9 B49 865fb6bef + personal-O/mig161 + W06/W05/E19/listDenied/30w carried
+- Ledger tip: `ac9026689` — docs(canvas): Batch50 acceptance ledger — personal-P 21ee7e784/e77a15c78 + no mig 162 + o8 b50 fa09b9338 + o9 B49 865fb6bef + personal-O/mig161 + W06/W05/E19/listDenied/30w carried
 - Annotate: `(pending)` — docs(canvas): Batch50 annotate — tip … + Page 6o + personal-P/no-162
 - Base HEAD: `2eabedb57` · Prior ledger `b75171ddc` · Batch49 SHA fill `2eabedb57`
 - Page: https://cursor.com/canvas/store-3aa09140-d4d4-4d26-8584-a2aa0dfe78ad/c57ce0ae-0e03-404e-9a4d-6d075cad1bfe order **6o** - personal-P + no mig 162 + o8 batch50 + o9 Batch49
@@ -186,6 +186,6 @@ Batch50 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 
 ## Local commits
 
-- tip `(pending)` ledger
+- tip `ac9026689` ledger
 - annotate `(pending)` after Page 6o
 - Local only - do not push.
