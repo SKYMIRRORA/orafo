@@ -1,6 +1,6 @@
 ﻿# Canvas acceptance ledger - Batch55 (o6)
 
-AS_OF: 2026-10-31 ~03:16 Asia/Singapore - Batch55 docs-only ledger tip `PENDING_TIP` / annotate `PENDING_ANN` (new file; **not** Batch54 amend). Base HEAD was `04c7a7677` (Batch54 sha-fill) / prior tip `a243bfa34` · annotate `2e385edd8`. Local only - **do not push**. **merge/push still NOT authorized.**
+AS_OF: 2026-10-31 ~03:16 Asia/Singapore - Batch55 docs-only ledger tip `ba7cfbfd5` / annotate `PENDING_ANN` (new file; **not** Batch54 amend). Base HEAD was `04c7a7677` (Batch54 sha-fill) / prior tip `a243bfa34` · annotate `2e385edd8`. Local only - **do not push**. **merge/push still NOT authorized.**
 
 Scope: verify listed Batch55 tip SHAs on disk; classify **OUT→WAITING**. **CRITICAL personal-agent O/P/Q carried + Batch R PARKED (docs only):** personal-O feat **`e1941f6d1`** / docs **`008159066`** carried (**mig 161** sibling OUT no-push). personal-P tip feat **`21ee7e784`** / docs **`e77a15c78`** carried (**no mig 162** on tip; same-seq PUT; isolation PASS; dual-account / 主台 WAITING). **Batch Q** tips **`eee0f76a8`/`daf67b42b`** — **mig 162 已落** sibling; main HEAD still no 162 (≤153); **OUT→WAITING** / **162 no-push**. **Batch R PARKED** docs tip **`877492bc3`** — **CLEAR-by-inventory** (no thin slice left outside 禁区/WAITING; K–Q isolation CLEAR; dual-account WAITING; no agent-33 steps) — do **NOT** mark Batch R as 进行中; do **NOT** invent feat tip; do **NOT** edit mig from acceptance. **33 status note (no fake CLEAR/GREEN regression):** Batch38 recorded **Overall PASS** on tip `957c379df` (W06/E09/E16 kit). Tip `172bb5ac1` (30q leftovers inventory) carried. Tip **`2ac02677e` W06-return-keep PASS** carried (supersedes PARTIAL `b15ca0944`). Tip **`1cc3e65d2` E19 PASS** carried. Tip **`d8ff2f9c2`/`4e4d79a07` listDenied PASS** carried (code tip still **`f4a95cdd6`**). Tip **`d1e2df12e` W05 PASS** carried. Tip **`e35fc913b` 30w CLEAR-by-inventory parked** — inventory OPEN sweep **done** (do **NOT** mark 进行中 anymore); dual-account still **WAITING**. Do **NOT** invent Overall re-score / do **NOT** fake HEAD GREEN. **Parked honesty - do not invent CLEAR:** mem-2 B15 tip `3795560f5` **parked**; mod-5 leak inventory tip `4c32f5861` **parked**; carry o11 brand / feat-b honesty parked; **+ 33 30w `e35fc913b` parked**; **+ personal-agent R `877492bc3` parked**. **o8** batch67 **`ccb5f5ef0`** (Batch55 advance) + batch66 **`a0cb744ef`** + batch65 **`6ad3b5983`** + batch64 **`9b607fbf5`** (**batch68 reassigned** - status note only; do not invent CLEAR). **o9 Batch55** **`a69d19f0a`** (Batch55 advance) + B54 **`4ed804169`** + B53 **`17f6d1c93`** (**Batch56 reassigned** - status note only; do not invent CLEAR). **mig 159 + 160 + 161 + 162 no-push** until sequencing authorized; **personal-P still no mig 162**; **Batch Q mig 162 已落** sibling tips `eee0f76a8`/`daf67b42b` (main no 162; no-push). **No product UI / mig edits.** Prefer skip vitest. No fake GREEN.
 
@@ -10,8 +10,8 @@ Hard avoid: poster/workbench export ownership (mod-5 owns export paths; this bat
 
 | SHA | Role |
 | --- | --- |
-| `PENDING_TIP` | Batch55 ledger tip |
-| `PENDING_ANN` | Batch55 annotate (tip `PENDING_TIP` + Page 6t) |
+| `ba7cfbfd5` | Batch55 ledger tip |
+| `PENDING_ANN` | Batch55 annotate (tip `ba7cfbfd5` + Page 6t) |
 | `04c7a7677` | Batch54 sha-fill (base HEAD) |
 | `a243bfa34` / `2e385edd8` | Batch54 ledger + annotate |
 | `3915135f6` / `652260306` / `e812d6c5a` | Batch53 ledger + annotate + Q honesty |
