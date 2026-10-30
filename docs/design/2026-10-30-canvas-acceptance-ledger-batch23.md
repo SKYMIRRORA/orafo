@@ -1,4 +1,4 @@
-# Canvas acceptance ledger - Batch23 (o6)
+﻿# Canvas acceptance ledger - Batch23 (o6)
 
 AS_OF: 2026-10-30 Asia/Singapore — read-only acceptance reconcile + **mig lock correction**. Base: Batch22 annotate tip `5b4f59d38` (ledger `d0730136a`). Local only — **do not push**. **merge/push still NOT authorized.**
 
@@ -10,7 +10,7 @@ Hard avoid: poster/workbench 导出; layer-animation*; feat-b/c product rewrites
 
 | SHA | Role |
 | --- | --- |
-| *(this tip)* | Batch23 ledger tip |
+| `99fba1c70` | Batch23 ledger tip |
 | `5b4f59d38` / `d0730136a` | Batch22 annotate + ledger |
 | `dd6862d83` / `94daf69bf` | Batch21 annotate + ledger |
 | `e15cd9369` / `6dd151809` | Batch20 annotate + ledger |
@@ -146,6 +146,6 @@ Batch23 is **read-only inventory** + **mig lock correction**. No Page status upg
 
 ## Commit tip
 
-- Ledger tip: (this commit) — `docs(canvas): Batch23 acceptance ledger — mig lock + Site-4/mod-2/33/feat-a`
+- Ledger tip: `99fba1c70` — `docs(canvas): Batch23 acceptance ledger — mig lock + Site-4/mod-2/33/feat-a`
 - Base at Batch23 start: `5b4f59d38` (Batch22 annotate)
 - Local only — do not push.
