@@ -12,6 +12,7 @@ import type { Capability } from '@/lib/orafo/runtime';
 import { resourceTagOptions } from '@/lib/orafo/resource-tags';
 import { ResourceTagFilter, ResourceTags } from './resource-tags';
 import './creative-tool-directory.css';
+import { BRAND_EN, BRAND_NAME } from '@/lib/brand';
 
 const categories = [
   { id: 'all', name: '全部工具', Icon: Grid2X2 },
@@ -81,7 +82,7 @@ function ConnectionDetailContent({ tool, engine, state, onRefresh, onPrepare, pr
     <div className="cpd-topbar"><DialogClose className="cpd-back"><ArrowLeft size={15} aria-hidden="true" />插件与连接</DialogClose><FunctionHelp topic="connection-detail" /><DialogClose className="ctd-close" aria-label="关闭详情"><X size={19} /></DialogClose></div>
     <div className="cpd-content">
       <header className="cpd-header">
-        <div className="cpd-heading-row"><div className="cpd-identity"><ConnectionIcon tool={tool} large /><div><DialogTitle className="cpd-title">{engineName(tool)}</DialogTitle><p className="cpd-subtitle">{tool.englishName}</p><div className="cpd-byline"><span>ORAFO</span><span>{tool.connectionKind || (modelConnection ? '模型服务' : '本地引擎')}</span></div></div></div><div className="cpd-desktop-action">{prepareButton('cpd-primary')}</div></div>
+        <div className="cpd-heading-row"><div className="cpd-identity"><ConnectionIcon tool={tool} large /><div><DialogTitle className="cpd-title">{engineName(tool)}</DialogTitle><p className="cpd-subtitle">{tool.englishName}</p><div className="cpd-byline"><span>{BRAND_EN}</span><span>{tool.connectionKind || (modelConnection ? '模型服务' : '本地引擎')}</span></div></div></div><div className="cpd-desktop-action">{prepareButton('cpd-primary')}</div></div>
         <DialogDescription className="cpd-intro">{profile?.description || tool.summary}</DialogDescription>
         <div className="cpd-use-tags"><ResourceTags tags={directoryTags(tool)} /></div>
       </header>
@@ -198,7 +199,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
             const gaps = creative ? creativeToolCapabilityGaps(creative, capabilities) : [];
             return <button type="button" className={`ctd-card${isEngine ? ' ctd-connection-card' : ''}`} key={tool.id} aria-label={`查看${isEngine ? engineName(tool) : tool.name}详情`} onClick={event => { lastCard.current = event.currentTarget; setDetail(tool); }}>
               {isEngine && <span className="ctd-connection-type">{isModelConnection(tool) ? '模型' : '引擎'}</span>}
-              <div className="ctd-card-top">{isEngine ? <ConnectionIcon tool={tool} /> : <ToolIcon tool={tool} />}<div className="ctd-card-identity"><span className="ctd-card-name"><h3>{isEngine ? engineName(tool) : tool.name}</h3>{embedded && <ResourceTags tags={directoryTags(tool)} />}{embedded && <span className="crh-card-action" aria-hidden="true">详情</span>}</span><span className="ctd-card-publisher">{tool.englishName}</span></div>{!isEngine && <span className="ctd-card-kind" title="ORAFO 内置工具"><Box size={15} aria-hidden="true" /></span>}</div>
+              <div className="ctd-card-top">{isEngine ? <ConnectionIcon tool={tool} /> : <ToolIcon tool={tool} />}<div className="ctd-card-identity"><span className="ctd-card-name"><h3>{isEngine ? engineName(tool) : tool.name}</h3>{embedded && <ResourceTags tags={directoryTags(tool)} />}{embedded && <span className="crh-card-action" aria-hidden="true">详情</span>}</span><span className="ctd-card-publisher">{tool.englishName}</span></div>{!isEngine && <span className="ctd-card-kind" title={`${BRAND_NAME}内置工具`}><Box size={15} aria-hidden="true" /></span>}</div>
               <p>{profile?.description || tool.summary}</p>
               {builtinDirectoryLabel(pluginPreferences, tool.id) && <span className="ctd-status" data-state="unavailable">未启用</span>}
               {embedded ? <>
@@ -220,7 +221,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
           <div className="ctd-detail-top"><span>工具详情</span><FunctionHelp topic={detail.group === 'utilities' ? 'local-utility' : 'tool-detail'} /><DialogClose className="ctd-close" aria-label="关闭详情"><X size={19} /></DialogClose></div>
           <div className="ctd-detail-scroll">
             <div className="ctd-detail-identity"><ToolIcon tool={detail} large /><div><DialogTitle className="ctd-detail-title">{detail.name}</DialogTitle><span className="ctd-detail-subtitle">{detail.englishName}</span></div></div>
-            <div className="ctd-detail-tags"><span>{groupName(detail.group)}</span><span>{detail.group === 'video' ? '本地处理' : 'ORAFO 内置工具'}</span></div>
+            <div className="ctd-detail-tags"><span>{groupName(detail.group)}</span><span>{detail.group === 'video' ? '本地处理' : `${BRAND_NAME}内置工具`}</span></div>
             <div className="ctd-detail-use-tags"><ResourceTags tags={directoryTags(detail)} /></div>
             <DialogDescription className="ctd-detail-description">{detail.summary}</DialogDescription>
             {detail.group === 'video' && <section className="ctd-detail-section"><h3>连接状态</h3><div className="ctd-connection-detail"><span className="ctd-status" data-state={detailState.kind}>{detailState.label}</span><p>{detailState.description}</p>{detailEngine?.engine && <dl><dt>处理引擎</dt><dd>{detailEngine.engine}</dd></dl>}{onRefresh && <button type="button" className="ctd-inline-button" onClick={onRefresh}><RefreshCw size={14} />重新检查连接</button>}</div></section>}

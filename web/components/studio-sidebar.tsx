@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { Code2, BookOpen, Box, ClipboardList, Compass, FolderOpen, HelpCircle, Images, LayoutDashboard, LayoutTemplate, Mail, PanelLeft, Plus, Settings2, Sparkles, ListChecks, Users } from 'lucide-react';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarProvider, useSidebar } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { BRAND_NAME, BRAND_MARK_LETTER } from '@/lib/brand';
 
 const COLLAPSE_SETTLE_MS = 150;
 const SIDEBAR_AUTO_COLLAPSE = 1024;
@@ -115,14 +116,14 @@ function StudioSidebarBody(props: {
   <div className={shell} style={collapsed && wide ? { width: 'var(--sidebar-width)', flexShrink: 0, alignSelf: 'flex-start' } : undefined}>
    <SidebarHeader className="side-brand">
     {wide && (
-     <button type="button" className="brand-home" onClick={() => props.onNavigate('home')} aria-label="ORAFO 首页">
+     <button type="button" className="brand-home" onClick={() => props.onNavigate('home')} aria-label={`${BRAND_NAME} 首页`}>
       <span className="brand-mark"><svg width="27" height="27" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M12 3 2 14l10 11 10-11L12 3Z" stroke="currentColor" strokeWidth="1.7"/><path d="M16 3 6 14l10 11 10-11L16 3Z" stroke="currentColor" strokeWidth="1.7"/></svg></span>
-      <span className="brand-name">ORAFO</span>
+      <span className="brand-name">{BRAND_NAME}</span>
      </button>
     )}
     {!isMobile && (
      <RailButton className="sidebar-toggle" label={wide ? '收起侧边栏' : '展开侧边栏'} expanded={!collapsed} onClick={toggleSidebar} tip>
-      {!wide && <span className="rail-mark" aria-hidden="true">O</span>}
+      {!wide && <span className="rail-mark" aria-hidden="true">{BRAND_MARK_LETTER}</span>}
       <PanelLeft className="panel-icon" size={glyph} />
      </RailButton>
     )}

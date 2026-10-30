@@ -11,6 +11,7 @@ import HelpSupport, { type SupportMode } from './help-support';
 import apifox from '../../docs/help/apifox.json';
 import './account-card-theme.css';
 import './help-center.css';
+import { BRAND_NAME } from '@/lib/brand';
 
 const orderedArticles = helpCategories.flatMap(category => helpArticles.filter(article => article.category === category));
 const starts = [
@@ -117,7 +118,7 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
     navigationPending.current = true;
     setNavigationNotice({ text: `正在打开${helpActions[id].label.replace(/^(打开|查看)/, '')}…`, failed: false });
     try {
-      const result = onNavigate ? await onNavigate(id) : { ok: false, message: '当前阅读页面不能直接打开功能，请回到 ORAFO 站内帮助使用此入口。' };
+      const result = onNavigate ? await onNavigate(id) : { ok: false, message: `当前阅读页面不能直接打开功能，请回到 ${BRAND_NAME} 站内帮助使用此入口。` };
       if (attempt !== navigationAttempt.current || !currentPage.current.open) return;
       navigationPending.current = false;
       if (result.ok) { resumeEntry.current = { article: selected, id, index: entryIndex }; navigationSucceeded.current = true; changeOpen(false); }
@@ -228,7 +229,7 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
       <DialogDescription className="sr-only">阅读操作说明、搜索问题，随时返回当前创作。</DialogDescription>
       <header className="help-docs-header">
         <button type="button" ref={menuTrigger} className="help-icon-button help-menu-trigger" aria-label="打开文档目录" onClick={() => { menuChoice.current = false; setMenuOpen(true); }}><Menu size={21}/></button>
-        <button type="button" className="help-brand" aria-label="返回帮助首页" onClick={() => openDocument(null)}><BookOpen size={25}/><strong>ORAFO</strong><span className="help-brand-divider"/><span>帮助文档</span></button>
+        <button type="button" className="help-brand" aria-label="返回帮助首页" onClick={() => openDocument(null)}><BookOpen size={25}/><strong>{BRAND_NAME}</strong><span className="help-brand-divider"/><span>帮助文档</span></button>
         <button type="button" ref={searchTrigger} className="help-search-trigger" aria-label="搜索帮助" onClick={() => setSearchOpen(true)}><Search size={17}/><span>搜索文档、功能或问题</span><kbd>Ctrl K</kbd></button>
         <button type="button" className="help-return" aria-label="关闭帮助" onClick={() => changeOpen(false)}><ArrowLeft size={16}/><span>返回创作</span></button>
       </header>
