@@ -20,8 +20,8 @@ type PersonalConversationDeletion struct {
 }
 
 // PersonalDeletionMarkerAsyncResult is the DeletionMarker worker receipt
-// (Batch H async-cleanup empty-refs; Batch I export-revoke for export-kind refs).
-// Outbox tombstone remains residual - never claimed as full chain here.
+// (Batch H async-cleanup empty-refs; Batch I export-revoke; Batch J outbox tombstone).
+// Full chain is never claimed by a single thin worker.
 type PersonalDeletionMarkerAsyncResult struct {
 	Processed         bool      `json:"processed"`
 	Idle              bool      `json:"idle"`
@@ -32,7 +32,7 @@ type PersonalDeletionMarkerAsyncResult struct {
 	ProcessingState   string    `json:"processingState,omitempty"`
 	AsyncCleanup      string    `json:"asyncCleanup,omitempty"` // ran_empty | not_ready
 	ExportRevoke      string    `json:"exportRevoke"`             // ran_refs | not_ready
-	OutboxTombstone   string    `json:"outboxTombstone"`          // always not_ready in Batch I
+	OutboxTombstone   string    `json:"outboxTombstone"`          // ran_refs | not_ready (Batch J outbox-kind)
 	AffectedRefsCount int       `json:"affectedRefsCount,omitempty"`
 	Note              string    `json:"note"`
 	ProcessedAt       time.Time `json:"processedAt,omitempty"`
@@ -85,8 +85,8 @@ func (r *Repository) DeletePersonalConversation(ctx context.Context, scope Scope
 	if err != nil {
 		return out, err
 	}
-	// Thin DeletionMarker write: pending only. Async cleanup is a separate worker (Batch H);
-	// export revoke / outbox sweep still not claimed.
+	// Thin DeletionMarker write: pending only. Async cleanup / export revoke / outbox tombstone
+	// are separate workers (Batch H/I/J); DELETE envelope stays residual not_ready.
 	_, err = tx.Exec(ctx, `INSERT INTO personal_conversation_deletion_markers (workspace_id, actor_id, conversation_id, deletion_epoch, deleted_at, affected_refs, processing_state, backup_expiry_status) VALUES ($1,$2,$3,$4,$5,'[]'::jsonb,'pending','unset') ON CONFLICT DO NOTHING`, scope.WorkspaceID, scope.ActorID, id, out.DeletionEpoch, out.DeletedAt)
 	if err != nil {
 		return out, err
@@ -288,6 +288,118 @@ func (r *Repository) ProcessPersonalDeletionMarkerExportRevokeOnce(ctx context.C
 	out.OutboxTombstone = "not_ready"
 	out.ProcessedAt = time.Now().UTC()
 	out.Note = "export revoke ran for export-kind affected_refs -> done (marker-local); outbox tombstone still not_ready (full chain not claimed)"
+	return out, nil
+}
+
+
+
+// ProcessPersonalDeletionMarkerOutboxTombstoneOnce claims one pending marker whose
+// non-empty affected_refs are all kind=outbox, then pending -> processing -> done.
+// Batch J thin slice: marker-local outbox-ref tombstone receipt only. No personal
+// outbox store invented, no fake hard delete, no export revoke, no full-chain claim.
+// Mixed / export-kind refs stay pending (residual for other workers / mixed path).
+func (r *Repository) ProcessPersonalDeletionMarkerOutboxTombstoneOnce(ctx context.Context) (PersonalDeletionMarkerAsyncResult, error) {
+	out := PersonalDeletionMarkerAsyncResult{
+		AsyncCleanup:    "not_ready",
+		ExportRevoke:    "not_ready",
+		OutboxTombstone: "not_ready",
+		Note:            "DeletionMarker outbox tombstone thin slice: outbox-kind affected_refs only; mixed/export not claimed",
+	}
+	tx, err := r.Pool.Begin(ctx)
+	if err != nil {
+		return out, err
+	}
+	defer tx.Rollback(ctx)
+
+	var workspaceID, actorID, conversationID string
+	var deletionEpoch int64
+	var refsRaw []byte
+	// Outbox-kind-only pending rows. Export/mixed stay unclaimed (no false starve).
+	err = tx.QueryRow(ctx, `
+		SELECT workspace_id, actor_id, conversation_id, deletion_epoch, affected_refs
+		FROM personal_conversation_deletion_markers
+		WHERE processing_state = 'pending'
+		  AND affected_refs IS NOT NULL
+		  AND jsonb_typeof(affected_refs) = 'array'
+		  AND jsonb_array_length(affected_refs) > 0
+		  AND NOT EXISTS (
+		    SELECT 1 FROM jsonb_array_elements(affected_refs) AS elem
+		    WHERE COALESCE(elem->>'kind', '') <> 'outbox'
+		  )
+		ORDER BY deleted_at ASC
+		FOR UPDATE SKIP LOCKED
+		LIMIT 1`).Scan(&workspaceID, &actorID, &conversationID, &deletionEpoch, &refsRaw)
+	if errors.Is(err, pgx.ErrNoRows) {
+		out.Idle = true
+		out.Note = "no non-empty pending DeletionMarker for outbox tombstone; idle (mixed still residual)"
+		return out, tx.Commit(ctx)
+	}
+	if err != nil {
+		return out, err
+	}
+
+	var refs []map[string]any
+	if err = json.Unmarshal(refsRaw, &refs); err != nil {
+		out.WorkspaceID, out.ActorID, out.ConversationID = workspaceID, actorID, conversationID
+		out.DeletionEpoch = deletionEpoch
+		out.ProcessingState = "pending"
+		out.Note = "affected_refs JSON unreadable; left pending (no fake outbox tombstone)"
+		return out, tx.Commit(ctx)
+	}
+	if len(refs) == 0 {
+		out.WorkspaceID, out.ActorID, out.ConversationID = workspaceID, actorID, conversationID
+		out.DeletionEpoch = deletionEpoch
+		out.ProcessingState = "pending"
+		out.AffectedRefsCount = 0
+		out.Note = "empty affected_refs after parse; use ProcessPersonalDeletionMarkerOnce (Batch H), not outbox tombstone"
+		return out, tx.Commit(ctx)
+	}
+	outboxOnly := true
+	for _, ref := range refs {
+		kind, _ := ref["kind"].(string)
+		if kind != "outbox" {
+			outboxOnly = false
+			break
+		}
+	}
+	out.WorkspaceID, out.ActorID, out.ConversationID = workspaceID, actorID, conversationID
+	out.DeletionEpoch = deletionEpoch
+	out.AffectedRefsCount = len(refs)
+	if !outboxOnly {
+		// Leave pending: mixed or export-kind refs need other workers / mixed residual.
+		out.ProcessingState = "pending"
+		out.Note = "non-outbox affected_refs left pending; mixed / export kinds not claimed by outbox tombstone"
+		return out, tx.Commit(ctx)
+	}
+
+	_, err = tx.Exec(ctx, `
+		UPDATE personal_conversation_deletion_markers
+		SET processing_state = 'processing'
+		WHERE workspace_id=$1 AND actor_id=$2 AND conversation_id=$3 AND deletion_epoch=$4
+		  AND processing_state = 'pending'`, workspaceID, actorID, conversationID, deletionEpoch)
+	if err != nil {
+		return out, err
+	}
+	// Marker-local tombstone: stamp backup_expiry_status so receipt is durable without
+	// inventing a personal outbox store or performing fake hard delete.
+	_, err = tx.Exec(ctx, `
+		UPDATE personal_conversation_deletion_markers
+		SET processing_state = 'done', backup_expiry_status = 'outbox_refs_tombstoned'
+		WHERE workspace_id=$1 AND actor_id=$2 AND conversation_id=$3 AND deletion_epoch=$4
+		  AND processing_state = 'processing'`, workspaceID, actorID, conversationID, deletionEpoch)
+	if err != nil {
+		return out, err
+	}
+	if err = tx.Commit(ctx); err != nil {
+		return out, err
+	}
+	out.Processed = true
+	out.ProcessingState = "done"
+	out.OutboxTombstone = "ran_refs"
+	out.AsyncCleanup = "not_ready"
+	out.ExportRevoke = "not_ready"
+	out.ProcessedAt = time.Now().UTC()
+	out.Note = "outbox tombstone ran for outbox-kind affected_refs -> done (marker-local); export revoke / asyncCleanup still not_ready (full chain not claimed)"
 	return out, nil
 }
 

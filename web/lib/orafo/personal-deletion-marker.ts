@@ -1,7 +1,7 @@
 /**
- * Honest DeletionMarker residual surfaces (Batch G/H/I).
+ * Honest DeletionMarker residual surfaces (Batch G/H/I/J).
  * Mig 159 pending marker already ships; Batch H async-cleanup for empty affected_refs; Batch I export-revoke for
- * export-kind refs. Outbox tombstone remains NOT ready —
+ * export-kind refs; Batch J outbox-tombstone for outbox-kind refs. Mixed-kind chain / cron remain residual —
  * refuse or empty honestly, never pretend full chain done.
  */
 
@@ -9,7 +9,7 @@ export type DeletionMarkerProcessingState = 'pending' | 'processing' | 'done' | 
 
 export type DeletionMarkerResidualKind = 'asyncCleanup' | 'exportRevoke' | 'outboxTombstone';
 
-/** Residual honesty. `ran_empty` = Batch H empty-refs; `ran_refs` = Batch I export revoke. */
+/** Residual honesty. `ran_empty` = Batch H empty-refs; `ran_refs` = Batch I export / Batch J outbox. */
 export type DeletionMarkerResidualStatus = 'not_ready' | 'empty' | 'refused' | 'error' | 'ran_empty' | 'ran_refs';
 
 export type PersonalDeletionMarkerHonesty = {
@@ -54,6 +54,18 @@ export function exportRevokeRanRefsHonesty(): PersonalDeletionMarkerHonesty {
   };
 }
 
+
+/** Honesty after Batch J outbox-tombstone worker ran for outbox-kind affected_refs. */
+export function outboxTombstoneRanRefsHonesty(): PersonalDeletionMarkerHonesty {
+  return {
+    processingState: 'done',
+    asyncCleanup: 'not_ready',
+    exportRevoke: 'not_ready',
+    outboxTombstone: 'ran_refs',
+    note: 'outbox 扫墓已对 outbox 类 affected_refs 推进(pending→done，marker-local)；导出撤权 / 异步清理仍未就绪，不宣称全链路',
+  };
+}
+
 export function parseDeletionMarkerHonesty(value: unknown): PersonalDeletionMarkerHonesty | null {
   if (!value || typeof value !== 'object') return null;
   const row = value as Record<string, unknown>;
@@ -75,7 +87,9 @@ export function deletionMarkerResidualMessage(kind: DeletionMarkerResidualKind, 
     kind === 'asyncCleanup' ? '异步清理' : kind === 'exportRevoke' ? '导出撤权' : 'outbox 扫墓';
   switch (status) {
     case 'ran_refs':
-      return `${label}已对 export 类 refs 推进(ran_refs)；outbox 扫墓仍未就绪，不宣称全链路`;
+      return kind === 'outboxTombstone'
+        ? `${label}已对 outbox 类 refs 推进(ran_refs)；导出撤权 / 异步清理仍未就绪，不宣称全链路`
+        : `${label}已对 export 类 refs 推进(ran_refs)；outbox 扫墓仍未就绪，不宣称全链路`;
     case 'ran_empty':
       return `${label}已对空 affected_refs 执行（ran_empty）；不表示导出撤权或 outbox 扫墓已完成。`;
     case 'empty':
