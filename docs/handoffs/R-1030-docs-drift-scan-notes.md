@@ -44,3 +44,35 @@
 
 - 无业务文档薄修（无可安全证伪项）。
 - 本文件单文件 commit；未 push。
+
+
+## Batch6–8 摘要（已落地）
+
+| 批 | commit | 文档 | 要点 |
+| --- | --- | --- | --- |
+| Batch6 | `653d72c0468e7c67dac76be245804126aad0f8c7` | `docs/help/articles/tools-and-plugins.md` | 「四项尚未接入」→ 四项**专用流程**（补帧/超分看引擎就绪；长期人物与 UGC 口型用专用表单） |
+| Batch7 | `7e11e6702b888343d0683c2e5bfb1e33c346a147` | `docs/studio/asset-cross-project-usage-gap.md` | PF18.4 usage-impact / web asset-use 已落地的日期证伪注；不改历史缺口表原文 |
+| Batch8 | `4034be9215e832688e6442b6c1a5d567d0c7e2c5` | `docs/help/function-map.json` | 四项 `tools.unavailable.*` 的 capability/boundaries/effects/sources 与专用流程对齐 |
+
+### 管理员拍板（Batch8 后）
+
+- 功能表 id **保持** `tools.unavailable.characters` / `ugc-lipsync` / `video-smoothing` / `video-upscaler`。
+- **暂不**迁名为 `tools.dedicated.*`（避免连锁改 coverage / 导航 / 冻结证据键）。
+
+## Batch9 矩阵 / evidence 对齐扫描
+
+范围：`docs/studio/requirements-matrix.md` + `docs/studio/requirements-evidence.json`，对照 Batch6–8 已证伪的四项专用流程与 PF18.4。
+
+| 检查 | 结果 |
+| --- | --- |
+| 矩阵是否仍写四项工具「缺 / 尚未接入」 | **无**。矩阵无对应「本机工具页四项」条目；不虚构需求行。 |
+| `尚无完成证据` 却已有 evidence 键 | **0** 条错配。 |
+| PF18.4 | 矩阵已挂路径与 partial 实际说明；与 evidence `partial` 一致（Batch7 缺口文证伪注已覆盖「API/UI 已有」）。 |
+| CV18 / CV22「口型」尚无完成证据 | **诚实**：画布循环/场级口型规格 ≠ 创作工具 UGC 口型专用表单；不把工具页接线冒充 CV 验收。 |
+| 历史 delivery-audit / gap 发现表原文 | **未改**（按批规可慎加证伪注；本批无新增表内注必要项）。 |
+
+### 本批交付
+
+- 仅追加本扫描笔记；矩阵 / evidence **无改动**（无可安全证伪的「仍写缺」行）。
+- 跳过支付 / Comfy / o6 / 工程脑图脏冲突；未动 `knowledge_reference.go`；未碰 poster/workbench/artboard。
+- Batch9 **CLEAR**（笔记收口）；未 push。
