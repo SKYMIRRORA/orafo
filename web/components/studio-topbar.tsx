@@ -35,6 +35,7 @@ export type StudioTopbarProps = {
   owner: boolean;
   billingProfile: PersonalCenterActions;
   onNewProject: () => void;
+  onHome?: () => void;
 };
 
 export function StudioTopbar(props: StudioTopbarProps) {
@@ -42,16 +43,26 @@ export function StudioTopbar(props: StudioTopbarProps) {
     view, filter, projectFilter, onProjectFilter, onFilter, skillFilter, onSkillFilter,
     skillFilters, libraryFilters, resourcePane, onResourcePane, developerTool, onDeveloperTool,
     viewTitle, searchSlot, onArchiveImport, messageUnread, onMessages,
-    billingNavigationRequest, workspaceId, owner, billingProfile, onNewProject,
+    billingNavigationRequest, workspaceId, owner, billingProfile, onNewProject, onHome,
   } = props;
+  const crumbParent = view !== "home" && view !== "editor" && onHome;
   return (
     <header className={`topbar${view === "projects" ? " topbar-projects" : ""}`}>
       <div className="topbar-start">
         <SidebarTrigger className="mobile-trigger" />
         {view === "home" && <span className="home-breadcrumb"><Aperture size={16} /><i />创作空间</span>}
-        {(view === "tools" || view === "skills")
+        {crumbParent && (
+          <nav className="studio-nav-crumb" aria-label="当前位置">
+            <button type="button" className="studio-nav-crumb-link" onClick={onHome}>创作空间</button>
+            <span aria-hidden="true">›</span>
+            {(view === "tools" || view === "skills")
+              ? <CreationResourceSelector pane={resourcePane} onChange={onResourcePane} />
+              : <strong>{viewTitle}</strong>}
+          </nav>
+        )}
+        {!crumbParent && (view === "tools" || view === "skills")
           ? <CreationResourceSelector pane={resourcePane} onChange={onResourcePane} />
-          : view !== "home" && <strong>{viewTitle}</strong>}
+          : !crumbParent && view !== "home" && <strong>{viewTitle}</strong>}
       </div>
       <div className="topbar-tools">
         {view === "developer" && <DeveloperTypeNav tool={developerTool} onChange={onDeveloperTool} />}

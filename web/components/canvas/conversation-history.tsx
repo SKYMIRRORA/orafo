@@ -306,10 +306,17 @@ export function NodeTrajectoryList({ turns, focusRunId, onReadRun, onFocusRun, o
  </div>;
 }
 
-export function useNodeRecordView(activeConversationId?: string) {
+export type NodeFocusRunRequest = { id: string; runId: string; view?: NodeRecordView };
+
+export function useNodeRecordView(activeConversationId?: string, focusRequest?: NodeFocusRunRequest | null) {
  const [view, setView] = useState<NodeRecordView>('chat');
  const [focusRunId, setFocusRunId] = useState<string | null>(null);
  useEffect(() => { setView('chat'); setFocusRunId(null); }, [activeConversationId]);
+ useEffect(() => {
+  if (!focusRequest?.runId) return;
+  setFocusRunId(focusRequest.runId);
+  setView(focusRequest.view ?? 'nodes');
+ }, [focusRequest?.id, focusRequest?.runId, focusRequest?.view]);
  const showNodeRecord = (runId: string) => { setFocusRunId(runId); setView('nodes'); };
  const showChatRecord = (runId: string) => { setFocusRunId(runId); setView('chat'); };
  const focusRun = (runId: string | null) => { setFocusRunId(runId); };

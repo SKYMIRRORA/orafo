@@ -90,7 +90,7 @@ export default function AccountCenter(props: AccountCenterProps) {
   finally { setLeaving(false); }
  }
  return <main className="account-center account-card-surface" aria-label="个人中心">
-  <header className="account-heading"><div><p>账号与工作室</p><h1>个人中心</h1><p className="account-heading-description">管理账户资料、创作资源与工作室。</p></div><div className="account-heading-actions"><button className="account-text-button account-refresh" aria-label="刷新账户信息" disabled={loading} onClick={()=>setVersion(value=>value+1)}><RefreshCw size={16}/></button><button className="account-text-button" onClick={props.onSettings}><Settings2 size={16}/>工作室设置</button></div></header>
+  <header className="account-heading"><div><p>账号与工作室</p><h1>个人中心</h1><p className="account-heading-description">账户资料、会员与账单在此管理。工作室 Hooks 与用量请点「工作室设置」打开设置对话框，两边入口已交叉链接。</p></div><div className="account-heading-actions"><button className="account-text-button account-refresh" aria-label="刷新账户信息" disabled={loading} onClick={()=>setVersion(value=>value+1)}><RefreshCw size={16}/></button><button className="account-text-button" onClick={props.onSettings}><Settings2 size={16}/>工作室设置</button></div></header>
   <section className="account-identity-card account-surface-card" aria-label="账户资料">
   <section className="account-profile" aria-label="当前账号">
    <AccountAvatar name={shownName} className="account-avatar"/>

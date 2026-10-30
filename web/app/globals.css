@@ -1807,3 +1807,13 @@ html[data-appearance="light"] :is(.poster-editor,.poster-repaint){background:var
 .editor-missing h2{margin:0 0 8px;font-size:18px}
 .editor-missing p{margin:0 0 16px;color:var(--muted-foreground,#9aa3ab);font-size:14px}
 
+
+
+.studio-nav-crumb{display:flex;align-items:center;gap:8px;color:#e0e6e3;font-size:13px;min-width:0}
+.studio-nav-crumb-link{appearance:none;background:none;border:0;padding:0;color:#89958e;cursor:pointer;font:inherit}
+.studio-nav-crumb-link:hover{color:#e0e6e3;text-decoration:underline}
+.studio-nav-crumb>strong{font-weight:600;color:#e0e6e3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.canvas-nav-crumb{display:flex;align-items:center;gap:4px;color:var(--text-3,#89958e);font-size:12px;margin-left:4px}
+.canvas-nav-crumb-link{appearance:none;background:none;border:0;padding:0;color:inherit;cursor:pointer;font:inherit}
+.canvas-nav-crumb-link:hover{color:var(--text-1,#e0e6e3);text-decoration:underline}
+@media(max-width:767px){.canvas-nav-crumb{display:none}.studio-nav-crumb>strong{max-width:40vw}}

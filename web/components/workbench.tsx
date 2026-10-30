@@ -204,6 +204,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  };
  const [workspaceView, setWorkspaceViewState] = useState<WorkspaceView>(initialViewDraft?.view??'dialogue');
  const [assistantFocus, setAssistantFocus] = useState(0);
+ const [focusRunRequest, setFocusRunRequest] = useState<{ id: string; runId: string; view?: 'chat' | 'nodes' } | null>(null);
  const workspaceViewRef = useRef(workspaceView);
  workspaceViewRef.current = workspaceView;
  const setWorkspaceView = (view: WorkspaceView) => {
@@ -1850,6 +1851,15 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   requireCurrent();
   return previewScriptSetter(scope, selection);
  }
+ function syncScriptSetterFocus(runId?: string) {
+  const scriptId = projectRef.current.script.id;
+  setSelectedIds([scriptId]);
+  setAuxiliarySelectedId('');
+  setDescriptionActive(false);
+  setChatOpen(true);
+  setAssistantFocus(value => value + 1);
+  if (runId) setFocusRunRequest({ id: crypto.randomUUID(), runId, view: 'nodes' });
+ }
  async function submitScriptSetterForNode(selection: ScriptSetterSelectionV2, preview: ScriptSetterPreview): Promise<{ accepted: boolean; runId?: string; error?: string }> {
   let journal: ScriptSetterSubmissionJournal | undefined;
   try {
@@ -1907,7 +1917,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
      onPrepared: (runId, sourceHash) => { requireCurrent(); if (!activeJournal.patch(submitted, { runId, sourceHash, state: 'submitting' })) throw new ScriptSetterProtocolError(); },
      onStarted: runId => {
       started = true;
-      try { activeJournal.patch(submitted, { runId, state: 'accepted' }); }
+      try { activeJournal.patch(submitted, { runId, state: 'accepted' }); syncScriptSetterFocus(runId); }
       finally { resolveStarted({ accepted: true, runId }); }
      },
      onRejected: (_id, error) => { if (error?.status !== 409 || error.code.startsWith('SCRIPT_SETTER_')) activeJournal.patch(submitted, { state: 'refused' }); },
@@ -1963,6 +1973,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
     assertApplicationCurrent();
     await onRefresh?.();
     journal.patch(record, { state: 'resolved' });
+    syncScriptSetterFocus(runId);
     return { accepted: true, runId };
    });
   } catch (error) { return { accepted: false, runId, error: scriptSetterErrorMessage(error) }; }
@@ -2055,7 +2066,10 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
      await new ScriptSetterApplicationJournal(cache, { projectId: current.id, branchId, scriptEntityId: current.script.id }, runId, { assertCurrent: assertApplicationCurrent }).apply(result.scriptSetterRef);
      assertApplicationCurrent();
      await onRefresh?.();
-     if (!controller.signal.aborted && conversationScopeCurrent() && projectRef.current.id === current.id) setJob(current.script.id);
+     if (!controller.signal.aborted && conversationScopeCurrent() && projectRef.current.id === current.id) {
+      setJob(current.script.id);
+      syncScriptSetterFocus(runId);
+     }
      return { accepted: true, runId };
     }
    }
@@ -3156,14 +3170,16 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  }
  if (intent === 'script-write') { setSelectedIds([id]); openScript(); return; }
  if (intent === 'script-from-play') {
-  focusNodeComposer(id);
+  setSelectedIds([projectRef.current.script.id]);
+  focusNodeComposer(projectRef.current.script.id);
   setScriptSetterKey(value => value + 1);
   setScriptSeed('把这段故事写成可拍的分镜脚本。每一镜写清景别、人物、动作和台词。\n');
   toast.info('补充故事，解析设定后确认写一场。');
   return;
  }
  if (intent === 'script-from-cast') {
-  focusNodeComposer(id);
+  setSelectedIds([projectRef.current.script.id]);
+  focusNodeComposer(projectRef.current.script.id);
   const names = projectRef.current.characters.map(item => item.title.trim()).filter(Boolean);
   if (!names.length) { toast.info('还没有角色。先添加角色，再按角色写分镜脚本。'); return; }
   const cache = batchScopeRef.current;
@@ -3605,6 +3621,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   <div hidden={workspaceView === 'workflow' && (!!selectedAuxiliary || !chatOpen)}>{readOnlyConversation ?? <WorkspaceAssistant
    initial={initialView}
    focusToken={assistantFocus}
+   focusRunRequest={focusRunRequest}
    onSkills={onSkills}
    onCreationSkill={onUseCreationSkill}
    onStartScript={startScript}
