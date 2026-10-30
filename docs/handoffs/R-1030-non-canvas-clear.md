@@ -1,41 +1,35 @@
-# 非画布 coding-side CLEAR（2026-10-30 Asia/Singapore）
+# 非画布 coding-side CLEAR（复扫 2026-10-30 Asia/Singapore）
 
 分支：`fix/backend-module-defects-followup-2026-10-30`  
-当前 tip：`8698ccbc9`（含本 agent 的 `8e264a102` D5-01 只读 revisit API + C-02 FE hook；之后有他人 developer/H-04 提交；**无 push/PR**）
+复扫 tip：`c62c6d090`（本 agent 落地基线仍为 `8e264a102` D5-01 只读 API + C-02 FE hook；CLEAR 收据原 tip `5c58a932`；其后 o6 Batch5–9 已合入同分支；**无 push/PR**）
 
-范围门闩（orafo管理员 / parent 确认）：**NON-CANVAS only**；跳过 canvas/B-03/D1–D6/workbench timeline/storyboard/production-card/ports/成片（o6）；跳过 G-04 / Decision 产品启用 / payment；跳过 deepseek-harness / GPU；跳过他人并行脏树；迁移仅私有 `DATABASE_URL`。
+范围门闩：**NON-CANVAS only**；跳过 G-04 / Decision 产品启用 / payment；跳过 canvas/o6（含制作卡/ports/成片）；跳过 deepseek-harness / GPU；不改编号/内容 migrations **153/154/155**；跳过他人并行脏树；迁移仅私有 `DATABASE_URL`。
 
-## 扫描结论
+## 复扫结论（仍 CLEAR）
 
-请求路径 `docs/design/2026-10-29-页面交互缺口审计.md` **仓库内不存在**（含 untracked 检索无「缺口」文件名）。实际对照：
+对照 `2026-10-28-page-design-audit.md`、R-1029-02、R-1030 non-canvas handoffs、`2026-10-30d-deferred-blockers.md`，以及 tip 上已落地文件：
 
-| 来源 | 用途 |
-|------|------|
-| `docs/design/2026-10-28-page-design-audit.md` | 64 项页面审计快照；大量为「优化建议 / 待验 / 范围待设计」，非已批准编码切片 |
-| `docs/handoffs/R-1029-02-full-completion.md` | R-1029-05 队列；下一项多为画布 P2（o6）与已记 C-02 迁移 / D5 画布 UI |
-| `docs/handoffs/R-1030-non-canvas-g03-c02-d5.md` | G-03 库里有；C-02 服务端+mig153；D5 当时仅文档 |
-| `docs/handoffs/R-1030-non-canvas-d5-c02-wire.md` | D5 API + C-02 FE 接线已落地（`8e264a102`） |
-| `docs/handoffs/2026-10-30d-deferred-blockers.md` | 支付 / GPU / MiniMax / 共享部署 / 统一账本等诚实停放 |
+| 项 | 状态 |
+|----|------|
+| G-03 目录诚实 | 库里有（先前核实） |
+| C-02 服务端 CAS + mig **153** 文件 + FE `useStarredSkillIds` / page 接线 | 编码侧已闭环；**私有库 migrate E2E 仍 blocker** |
+| D5-01 只读 HTTP/OpenAPI（本 agent） | `8e264a102` 已合 |
+| D5-01 FE 回看（o6 Batch8 `668319c4d`） | 小说失联空态 list/get 旧总纲；客户端 `web/lib/orafo/entity-revisions.ts`；**未改 revisions 服务端** |
+| 审计「待验 / 优化建议 / 范围待设计」 | 非已批准薄片，不发明实现 |
+| 支付 / GPU / MiniMax / 共享部署 / 统一账本 | 诚实停放 |
 
-本 agent 编码侧非画布薄片（G-03 核实、C-02 服务端+FE、D5-01 只读 API）**已闭环**。审计里剩余条目要么属 o6 画布、要么属 ops/迁移/待验/规格未批、要么属支付·GPU·harness 禁区——**不再发明半截实现**。
+对本 agent「可干净提交、有测试、不碰禁区」的非画布缺口：**仍无诚实可继续编码项**（本文件仅刷新状态，无产品行为变更）。
 
-## CLEAR：本 agent 编码侧非画布
+## 剩余 blocker
 
-对「可在本机干净提交、有测试、不碰禁区」的非画布缺口：**无诚实可继续项**。
+1. **C-02 E2E**：仅在**私有** `DATABASE_URL` 应用 `153_account_starred_skill_ids.sql`（`cd backend; go run ./cmd/migrate` 或 `npm run db:migrate`），再验账号偏好落库。勿动共享库。**不**改 153/154/155 文件。
+2. **其余画布**（D5-05..09、制作卡、timeline/storyboard/ports/成片等）：仍 **o6**（D5-01 FE 回看已由 o6 落地，不再列为本 agent 缺口）。
+3. **G-04 / Decision 产品启用 / payment**：仍不做、不伪完成。
+4. **站外禁区**：deepseek-harness、MuseTalk/GPU、MiniMax 付费凭证、共享部署密钥窗口。
+5. **他人并行脏树**（约 360+ 本地脏路径，含 `.wolf` / harness / design dumps / `.tmp-o6-*` 等）：勿碰。
 
-## 剩余 blocker（非本批伪完成）
+## 明确不发明
 
-1. **C-02 E2E**：仅在**私有** `DATABASE_URL` 上应用迁移 `153_account_starred_skill_ids.sql`（`cd backend; go run ./cmd/migrate` 或根目录 `npm run db:migrate`），再验账号偏好落库。勿动共享库。
-2. **D5-01 画布回看 UI**（及 B-03 / D1–D6 / timeline / 制作卡等）：交 **o6**。
-3. **G-04 / Decision 产品启用 / payment**：仍不做、不伪完成（诚实门闩已在 catalog/ready；产品开启属 ops）。
-4. **站外禁区**：deepseek-harness、MuseTalk/GPU、MiniMax 付费凭证、共享部署密钥窗口——见 `2026-10-30d-deferred-blockers.md`。
-5. **他人并行脏树**：`.wolf` / harness / design dumps / `developer-*` mid-edit / `studio-sidebar`（若仍属他人）——勿碰。
-
-## 不发明的例子（避免误开工）
-
-- 审计「待验」项（W06 存储跳转、E09 三宽矩阵等）→ 要实页证据，不是再写一套代码冒充。
-- W15 找回密码等「范围待设计」→ 先规格，不偷偷做半截安全流。
-- Comfy / SoVITS / GPU 接线 → 硬件与凭证 blocker，不造假 stub。
-- 统一账本 API / 真支付轨 → Kane 明确停放。
-
-— 本文件即 CLEAR 收据；无产品行为变更。
+- 不为「测试覆盖率」补空洞用例冒充进展。
+- 不把私有库 migrate 写成已在本机执行（未执行）。
+- 不接 Comfy/SoVITS/GPU stub、不启 Decision/payment。
