@@ -9,7 +9,7 @@ import { visualStyles } from '@/lib/studio';
 import type { CreationStart } from '@/lib/orafo/creation-brief';
 import { buildDramaCreativeBrief, evergreenDramaMechanisms, type DramaMemeSelection } from '@/lib/orafo/drama-creative';
 import { effectiveMemeStatus, filterKnowledgeMemes, formatKnowledgeTime, isCertainKnowledgeRejection, knowledge, knowledgeContentMatches, knowledgeMemeSelection, knowledgeMemeModelSelection, knowledgeSingleLineList, knowledgeSourceStatus, mergeKnowledgeCatalog, parseKnowledgeSingleLineList, memeStatusNames, safeKnowledgeSourceUrl, validateKnowledgeInput, KnowledgePermissionClient, knowledgePermissionState, knowledgePermissionOperationsForCard, type KnowledgePermissionOperation, type KnowledgeLibrary as LibraryData, type KnowledgeMeme, type MemeFilter, type MemeImport } from '@/lib/orafo/knowledge';
-import { knowledgeRetrieve, knowledgeRetrieveSurface, knowledgeRetrieveDeniedNote, knowledgeLibraryListSurface, type KnowledgeRetrieveHit, type KnowledgeRetrieveResponse } from '@/lib/orafo/knowledge-retrieve';
+import { knowledgeRetrieve, knowledgeRetrieveSurface, knowledgeRetrieveDeniedNote, knowledgeLibraryListSurface, knowledgeRetrieveCopy, type KnowledgeRetrieveHit, type KnowledgeRetrieveResponse } from '@/lib/orafo/knowledge-retrieve';
 import './knowledge-library.css';
 import './canvas/drama-project-knowledge.css';
 
@@ -251,11 +251,12 @@ export default function KnowledgeLibrary({ onCreate, canManage = false, namespac
   {!!visible.length && <nav className="knowledge-filters" aria-label="知识结果分页"><button type="button" disabled={currentPage <= 1} onClick={() => setResultPage(currentPage - 1)}>上一页</button><span role="status">本批第 {currentPage} / {totalPages} 页 · 每页24条</span><button type="button" disabled={currentPage >= totalPages} onClick={() => setResultPage(currentPage + 1)}>下一页</button></nav>}
   <nav className="knowledge-filters" aria-label="服务端知识批次"><button type="button" disabled={!previousPages.length || loadState==='loading' || !currentResponse} onClick={() => setPagePosition({binding:pageBinding,cursor:previousPages.at(-1)??'',previous:previousPages.slice(0,-1)})}>读取上一批知识</button><span role="status">当前第 {previousPages.length+1} 批 · 原搜索条件不变{!currentResponse&&' · 正在核对本批，先保留上次结果'}</span><button type="button" disabled={!data?.nextCursor || loadState==='loading'||!currentResponse} onClick={() => { if(data?.nextCursor) setPagePosition({binding:pageBinding,cursor:data.nextCursor,previous:[...previousPages,pageCursor]}); }}>继续读取下一批知识</button>{pageCursor && <button type="button" onClick={() => setPagePosition({binding:pageBinding,cursor:'',previous:[]})}>从第一页重新读取</button>}</nav>
   <section className="knowledge-retrieve-panel" aria-label="知识检索对话">
-   <header><span><Search size={18} /><h2>知识检索</h2></span><small>关键词检索替身（local_keyword_standin）· 不是向量检索 · 仅返回当前允许模型输入的片段</small></header>
+   <header><span><Search size={18} /><h2>知识检索</h2></span><small>关键词检索替身（local_keyword_standin）· 不是向量检索 · 仅返回当前允许模型输入的片段 · 无用途切换</small></header>
    <form className="knowledge-retrieve-form" onSubmit={event => { event.preventDefault(); void runRetrieve(); }}>
     <label className="knowledge-search knowledge-retrieve-search"><Search size={16} /><input aria-label="检索知识库问题" placeholder="例如：职场信息差怎么写进短剧" value={retrieveQuery} maxLength={200} onChange={event => { setRetrieveQuery(event.target.value); if (retrieveSubmitted) { setRetrieveSubmitted(false); setRetrieveResponse(null); setRetrieveError(null); } }} />{retrieveQuery && <button type="button" aria-label="清除检索内容" onClick={() => { setRetrieveQuery(''); setRetrieveSubmitted(false); setRetrieveResponse(null); setRetrieveError(null); }}><X size={15} /></button>}</label>
     <button type="submit" className="primary-button" disabled={retrieveLoading || !retrieveQuery.trim()}>{retrieveLoading ? '正在检索' : '检索'}</button>
    </form>
+   <p className="knowledge-retrieve-purpose-note">{knowledgeRetrieveCopy.purposeFixedNote}</p>
    <div className={`knowledge-retrieve-status is-${retrieveSurface.kind}`} role="status" aria-live="polite" data-model-input-succeeded={retrieveSurface.modelInputSucceeded ? 'true' : 'false'}>
     <p>{retrieveSurface.message}</p>
     {retrieveSurface.showRetry && <button type="button" className="knowledge-text-button" disabled={retrieveLoading} onClick={() => void runRetrieve()}>重新检索</button>}

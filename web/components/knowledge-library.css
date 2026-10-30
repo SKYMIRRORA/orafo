@@ -310,3 +310,127 @@
 @media (prefers-reduced-motion: reduce){
   .knowledge-library{transition-duration:var(--ds-duration, 0ms)}
 }
+
+
+/* Batch3 design-tokens pilot continuation (--ds-* with shell fallbacks). Knowledge library only; not sitewide. */
+.knowledge-library{
+  padding: var(--ds-space-3, 12px) var(--ds-space-2, 8px) var(--ds-space-12, 48px);
+}
+.knowledge-library button:focus-visible,
+.knowledge-library summary:focus-visible,
+.knowledge-library a:focus-visible{
+  outline: var(--ds-focus-ring, 2px solid var(--ds-text-2, #c8c8c8));
+  outline-offset: var(--ds-space-1, 4px);
+}
+.knowledge-heading{
+  gap: var(--ds-space-6, 24px);
+  margin-bottom: var(--ds-space-8, 32px);
+}
+.knowledge-kicker{
+  gap: var(--ds-space-2, 8px);
+  font-size: var(--ds-font-size-sm, 12px);
+  color: var(--ds-text-3, var(--text-3));
+}
+.knowledge-heading h1{
+  font-size: var(--ds-font-size-xl, 24px);
+  line-height: var(--ds-line-height-tight, 1.25);
+  margin: 0 0 var(--ds-space-2, 8px);
+  color: var(--ds-text, var(--text));
+}
+.knowledge-heading p{
+  font-size: var(--ds-font-size-base, 14px);
+  color: var(--ds-text-3, var(--text-3));
+  line-height: var(--ds-line-height-loose, 1.75);
+}
+.knowledge-discovery{
+  gap: var(--ds-space-6, 24px);
+  padding: var(--ds-space-6, 24px) 0;
+  border-top: 1px solid var(--ds-line, var(--line));
+  border-bottom: 1px solid var(--ds-line, var(--line));
+}
+.knowledge-search{
+  min-height: var(--ds-touch-size, 44px);
+  padding: 0 var(--ds-space-3, 12px);
+  gap: var(--ds-space-2, 8px);
+  border-radius: var(--ds-radius-md, 8px);
+  background: var(--ds-surface, var(--surface));
+  color: var(--ds-text-3, var(--text-3));
+}
+.knowledge-search input{
+  color: var(--ds-text, var(--text));
+  font-size: var(--ds-font-size-sm, 12px) !important;
+}
+.knowledge-filters{
+  gap: var(--ds-space-2, 8px);
+  margin: var(--ds-space-4, 16px) 0 var(--ds-space-2, 8px);
+}
+.knowledge-filters button{
+  min-height: var(--ds-touch-size, 44px);
+  border-radius: var(--ds-radius-sm, 4px);
+  padding: 0 var(--ds-space-3, 12px);
+  font-size: var(--ds-font-size-sm, 12px) !important;
+  color: var(--ds-text-3, var(--text-3));
+}
+.knowledge-filters button.is-active{
+  background: var(--ds-surface-3, var(--surface-3));
+  color: var(--ds-text, var(--text));
+}
+.knowledge-meme{
+  border-bottom: 1px solid var(--ds-line, var(--line));
+}
+.knowledge-meme.is-selected,
+.knowledge-meme-open:hover{
+  background: color-mix(in srgb, var(--ds-text, #fff) 2.5%, transparent);
+}
+.knowledge-meme h2{
+  font-size: var(--ds-font-size-md, 16px);
+  line-height: var(--ds-line-height-normal, 1.5);
+  margin: var(--ds-space-3, 12px) 0 var(--ds-space-2, 8px);
+  color: var(--ds-text, var(--text));
+}
+.knowledge-meme p{
+  font-size: var(--ds-font-size-sm, 12px);
+  color: var(--ds-text-3, var(--text-3));
+  line-height: var(--ds-line-height-loose, 1.75);
+}
+.knowledge-detail{
+  top: var(--ds-space-5, 20px);
+  background: var(--ds-surface, var(--surface));
+  padding: var(--ds-space-4, 16px) var(--ds-space-5, 20px) var(--ds-space-5, 20px);
+  border-radius: var(--ds-radius-md, 8px);
+  color: var(--ds-text, var(--text));
+}
+.knowledge-detail h2{
+  font-size: var(--ds-font-size-lg, 18px);
+  line-height: var(--ds-line-height-normal, 1.5);
+  color: var(--ds-text, var(--text));
+}
+.knowledge-detail-summary,
+.knowledge-detail-part p,
+.knowledge-detail-part li{
+  font-size: var(--ds-font-size-base, 14px);
+  line-height: var(--ds-line-height-loose, 1.75);
+  color: var(--ds-text-3, var(--text-3));
+}
+.knowledge-evergreen{
+  margin-top: var(--ds-space-10, 40px);
+  padding-top: var(--ds-space-8, 32px);
+  border-top: 1px solid var(--ds-line, var(--line));
+}
+.knowledge-retrieve-purpose-note{
+  margin: var(--ds-space-2, 8px) 0 0;
+  font-size: var(--ds-font-size-sm, 12px);
+  line-height: var(--ds-line-height-normal, 1.5);
+  color: var(--ds-text-4, var(--text-4));
+}
+.knowledge-library-editorial .knowledge-retrieve-purpose-note{
+  color: var(--ds-text-3, var(--text-3));
+}
+.knowledge-library-editorial .knowledge-search{
+  background: var(--ds-surface, var(--surface));
+  border-radius: var(--ds-radius-md, 8px);
+}
+.knowledge-library-editorial .knowledge-detail{
+  background: var(--ds-surface, var(--surface));
+  border-radius: var(--ds-radius-xl, 16px);
+}

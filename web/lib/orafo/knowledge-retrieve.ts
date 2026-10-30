@@ -74,6 +74,8 @@ export const knowledgeRetrieveCopy = {
   deniedPartial: '另有词面匹配条目因缺少模型输入许可未返回正文。',
   engineLabel: '关键词检索替身',
   engineId: 'local_keyword_standin',
+  /** Honest: UI does not offer a purpose switch; retrieve always uses model_input. */
+  purposeFixedNote: '当前仅按模型输入用途检索；本页不提供其他用途切换。',
 } as const;
 
 /** User-facing engine label. Never call this 向量 RAG. */

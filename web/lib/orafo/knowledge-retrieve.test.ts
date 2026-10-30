@@ -146,6 +146,16 @@ describe('knowledge retrieve surface honesty', () => {
       expect(value).not.toMatch(banned);
     }
   });
+
+  it('states purpose is fixed to model_input and does not invent a purpose switch', () => {
+    expect(KNOWLEDGE_RETRIEVE_PURPOSE).toBe('model_input');
+    expect(knowledgeRetrieveCopy.purposeFixedNote).toContain('模型输入');
+    expect(knowledgeRetrieveCopy.purposeFixedNote).toMatch(/不提供.*用途切换|无用途切换/);
+    expect(knowledgeRetrieveCopy.purposeFixedNote).not.toMatch(/向量\s*RAG|选择用途|切换用途控件/);
+    // Idle still honest about keyword stand-in; purpose note is separate UI copy.
+    expect(knowledgeRetrieveCopy.idle).toContain('关键词检索替身');
+    expect(knowledgeRetrieveCopy.idle).not.toMatch(/向量\s*RAG/);
+  });
 });
 
 describe('knowledge library list surface honesty', () => {

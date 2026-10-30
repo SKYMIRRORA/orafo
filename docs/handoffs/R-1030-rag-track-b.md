@@ -92,6 +92,7 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 - Follow-up（本纠偏）：`10ba01ce77c1778163916fe234b979ceca7a21e1`
 - Batch1 handoff tip：`92557e0905103da6f3e1946e5fd19f4a6712e86c`
 - Batch2 tip：c99d679378d669593c65ae5e4b4dbbc17d9b0245
+- Batch2 handoff tip：`f6937727191359fb7217bf30a83b89583c8e525a`
 
 ---
 
@@ -145,3 +146,50 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 2. 检索入口是否也要出现在短剧创作区旁（仍仅知识库页内）— 待管理员定。
 3. 非 `model_input` purpose 仍不开放 UI 切换（与 Track A 一致）。
 4. design-tokens 试点仅 knowledge-library；全站 `--ds-*` 归 design-std / 后续批。
+
+
+---
+
+## Batch3（2026-10-30 Asia/Singapore）— `--ds-*` 续试点 + purpose 诚实说明
+
+### 管理员裁定（本批锁定）
+
+| 项 | 裁定 |
+| --- | --- |
+| 主台 Track A retrieve 烟雾 | **延期** — 不做假浏览器 E2E；retrieve 仍 404 时保持 **主台未验** |
+| 检索入口是否放在短剧创作旁 | **不加** — 仅知识库页内 |
+| 全站 `--ds-*` | **归 design-std 范围** — Track B 仅继续 knowledge-library 薄试点 |
+
+### 交付
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| `--ds-*` 试点续 | shipped | `knowledge-library.css` 续把 heading / discovery / search / filters / meme / detail / evergreen / purpose 注记接到 `--ds-*`（仍带 shell fallback）；非整页重绘、不全站 |
+| 非 `model_input` purpose | shipped | **不提供**用途切换控件；文案诚实说明「当前仅按模型输入用途检索；本页不提供其他用途切换」；请求仍固定 `purpose=model_input` |
+| 403 / `local_keyword_standin` / 关键词检索替身 | 保持 | 不声称向量 RAG；`knowledge_permission_unavailable` 仍按 HTTP 403 映射；`modelInputSucceeded` 规则不变 |
+| vitest | shipped | `knowledge-retrieve.test.ts` + `knowledge.test.ts`（见验证） |
+| 浏览器 | **主台未验** | 与裁定一致：主栈未挂 Track A 时不伪造 E2E |
+
+### 变更文件
+
+- `web/lib/orafo/knowledge-retrieve.ts`（`purposeFixedNote`）
+- `web/lib/orafo/knowledge-retrieve.test.ts`（purpose 固定 / 无切换控件断言）
+- `web/components/knowledge-library.tsx`（展示 purpose 注记；无 select/switch）
+- `web/components/knowledge-library.css`（Batch3 `--ds-*` 续试点 + purpose 注记样式）
+- `docs/handoffs/R-1030-rag-track-b.md`（本段）
+
+未改：backend · payments · G-04 · Decision · GPU · harness · o6 / mod-* / personal-agent-workspace。不 push / 不 PR / 不 amend BOM 历史。不在用户文案写 tip / worktree / SHA。
+
+### 验证
+
+```text
+npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
+```
+
+（在 `web/` 执行）
+
+### Residuals / 需 orafo管理员
+
+1. 主台 retrieve 路由合入后的真实浏览器核对仍延期（本批不代验）。
+2. 全站 `--ds-*` 仍归 design-std；本批不扩到 knowledge-library 以外。
+3. 其他 purpose（非 `model_input`）若未来开放，需管理员另定契约与文案；本批 UI **故意不提供**切换。
