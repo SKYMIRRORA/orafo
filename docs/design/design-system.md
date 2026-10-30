@@ -1,4 +1,4 @@
-﻿# ORAFO 前端设计标准（LibTV）
+# ORAFO 前端设计标准（LibTV）
 
 2026-10-30 · design-std Batch1。以 LibTV 工作台视觉 / 交互密度为权威，对照现行 web 样式落文档与可执行 token；**不是**抄竞品文案或品牌。
 
@@ -293,3 +293,57 @@ LibTV authority anchors remain `#141414` / `#212121` / `#2e2e2e` / `#363636` + c
 ## 16. Site-4 token aliases + next non-canvas shells
 
 Date: 2026-10-30 Asia/Singapore. Part A: admin decisions on section 15.1 — map recording/destructive to `--ds-danger` (thin `--ds-recording`); map brief/skill greens to `--ds-success` (= `--ds-accent` hue family, thin `--ds-brief`); **no** `--ds-shadow-*` (not measurable from LibTV refs). Part B: settings-adjacent / shell-chrome remaps with `var(--ds-*, var(--existing[, #hex]))`. No canvas remaps. No payment/G-04/Decision/GPU. Details: [R-1030 handoff](../handoffs/R-1030-frontend-design-standard.md).
+## 17. Site-5 权威文档收口（主线可 GREEN 条件 + audits）
+
+Date: 2026-10-30 Asia/Singapore. Docs-only wrap after §16. No new `--ds-*` hues. No `--ds-shadow-*`. No canvas remaps. No payment / G-04 / Decision / GPU. No hard-migrate of leftover shell hex (list only). Details: [R-1030 handoff](../handoffs/R-1030-frontend-design-standard.md).
+
+### 17.1 主线可 GREEN 条件（tracks / modules must wait on this tip）
+
+Other tracks may **not** claim design-std / `--ds-*` / shell-token **GREEN** until the conditions below are satisfied relative to **this tip** (design-std Site-5 on `design/libtv-frontend-standard`: design-system + `design-tokens.css` Batch1–Site-4 aliases). Derived from R-1030 + §15.1 + Site-1..4 deferred lists — not new process.
+
+| # | Track / module | Must wait because | GREEN only when |
+| --- | --- | --- | --- |
+| 1 | **Canvas remaps** (`creation-mode-menu`, `creation-skill-panel`, `canvas-surfaces`, `canvas-composer`, related) | Site-4 promoted aliases (`--ds-recording` / `--ds-brief` / `--ds-success` / `--ds-danger` maps) but **canvas file remaps deferred** (§15.1 / §16) | A dispatched canvas remap batch lands **on or after** this tip; still keep `--canvas-*` runtime; no invented hues |
+| 2 | **Canvas / shell shadow near-miss** | `--ds-shadow-*` **still candidate** (admin: LibTV refs not measurable); canvas keeps `--canvas-shadow-menu` / `--canvas-shadow-dialog`; shell keeps `--shadow` | Do **not** claim unified shadow-token GREEN; promote only after measurable LibTV values exist |
+| 3 | **Deferred Site-4 shell batch** (`skill-detail.css`, `ui-surface-polish.css`, `creative-team-center.css`, `creation-resource-hub.css`, `asset-library.css`, `director-console` if present) | Explicitly deferred in Site-4; `skill-detail` still has palette hex (see §17.3) | Remap with existing `--ds-*` + fallback on/after this tip; list-only hex in §17.3 is **not** a migrate |
+| 4 | **邻壳 leftover-hex offenders** (§17.3) | Site-1..4 skipped these hardcodes; Site-5 lists only | Claim shell palette GREEN only after a future dispatched migrate; do not invent tokens mid-flight |
+| 5 | **Any new shell / module CSS** consuming surface palette | Authority is `--ds-*` (+ layer fallback) on this branch | New code uses `var(--ds-*, …)`; bare `#141414` / `#212121` / `#2e2e2e` / `#363636` (and close shell greys) without fallback = not GREEN |
+| 6 | **Assistant personal-agent product greens** | Site-3: product-local greens (`#c8ebd3` etc.) stay hex; **needs design decision**, not promoted | Not GREEN via `--ds-*` until admin maps to existing hue family (same rule as brief/skill) |
+| 7 | **Push / merge consumers** | This WT **not pushed**; merge **not** authorized | Do not claim “design-system on master” GREEN until authorized push/merge |
+| 8 | **Banned surfaces** (payment / billing rails, G-04, Decision workbench, GPU / MuseTalk hardware paths) | Standing ban in design-system intro + R-1030 | **N/A** — out of design-std GREEN scope; business blockers stay in deferred-blockers handoffs |
+
+**Already unblocked on this tip (may consume `--ds-*` with fallback):** Batch2 `account-card-theme`, Batch3 `workspace-settings`, Site-1 home/community/inspiration, Site-2 account/login-security/developer, Site-3 help/personal/transfer, Site-4 settings-adjacent shells (storage/model/platform-messages/auth-gate/activity/console/skill-library/light-appearance/knowledge-library). Consumers of those files depend on this branch tip (or later) for the fallbacks.
+
+### 17.2 Spacing / radius / font audit vs `design-tokens.css`
+
+Status only. **Do not invent** new token values. Shadows remain candidate (see §15.1).
+
+| Axis | Already in `design-tokens.css` | Still candidate / gap (no invent) | N/A |
+| --- | --- | --- | --- |
+| **Spacing** | `--ds-space-1`…`4`, `5`(20), `6`/`8`/`10`/`12` (4px grid) | globals lacks `--space-5` (bridge via `--ds-space-5` OK); canvas `--canvas-space-5` = **24px** while `--ds-space-5` = **20** / `--ds-space-6` = **24** — naming mismatch, keep canvas-local; do not rename inventively | Magic layout percents (65/35, 1080px max) stay density guidance (§4.4), not tokens |
+| **Radius** | `--ds-radius-sm` 4 / `md` 8 / `lg` 12 / `xl` 16 / `full` | globals `--r-md: 10px`, `--radius-sm: 6px` have **no** exact `--ds-*` twin; canvas `--canvas-radius-dialog: 20px` (doc allows 16–20) has no `--ds-radius-2xl`; keep shell/canvas-local until authority measures one value | Capsule `9999px` already `--ds-radius-full` |
+| **Font size** | `--ds-font-size-xs`…`2xl` (11/12/14/16/18/24/32) + line-heights | globals `--type-ui: 13px`, `--type-title: 20px`; LibTV menu ~**17px** (§3) — **no** matching `--ds-font-size-*`; map nearest existing or keep local; do not add 13/17/20 without measured authority | `--type-hint: 12px` = `--ds-font-size-sm` (confirmed §15.1) |
+| **Font stack** | `--ds-font-sans` / `--ds-font-mono` | — | Product icon fonts / skill art typefaces stay local |
+| **Control / touch** | `--ds-control-height` 40 / `-sm` 32 / `--ds-touch-size` 44 | — | — |
+| **Shadows** | **None** (`--ds-shadow-*` not promoted) | Still **candidate** (§15.1); canvas `--canvas-shadow-*`, shell `--shadow` | — |
+
+**Verdict:** Spacing grid + core type scale + control heights are **in tokens**. Remaining gaps are **shell/canvas local mismatches** (10px/6px radius, 13/17/20px type, canvas space-5 naming, dialog 20px) and **shadows** — document only; default remains docs-only (no token file edit this tip).
+
+### 17.3 邻壳漏网 hex（list only — do NOT hard-migrate）
+
+Non-canvas scan for leftover LibTV/shell palette hardcodes (`#141414` `#212121` `#2e2e2e` `#363636` and close greys `#1a1a1a` `#292929` `#343434`) that Site-1..4 skipped. **List only.** Excludes `design-tokens.css` fallbacks, canvas CSS, payment/G-04/Decision/GPU.
+
+| File | Hits (approx) | Notes |
+| --- | --- | --- |
+| `web/app/globals.css` | `#363636` (skill chrome), `#1a1a1a` (graph/poster), `#141414` (poster frame) | Shell skill/doc + graph leftovers; not a Site-1..4 remap target |
+| `web/components/skill-detail.css` | `#363636`, `#343434` | Deferred Site-4 shell; top offender among deferred batch |
+| `web/components/feature-progress.css` | `#343434` (tabs/modules/records) | Progress surface; not prior site batch |
+| `web/components/project-archive-import.css` | `#292929` (file/button bg) | Near raised; list only |
+| `web/components/creative-tools.css` | `#363636` (support-tools border) | Creative-tools shell |
+| `web/components/markdown-viewer.css` | `#292929` (inline code bg) | Viewer chrome |
+| `web/components/assistant/xiaopai.css` | `#141414` (preview frame bg) | Assistant product; outside Site-1..4 shells |
+| `web/components/transfer-center.css` | `#343434` (upload progress track) | Site-3 remapped accents; progress track still hard grey |
+| `web/components/personal-center.css` | `#343434` (mode-switch track) | Site-3 remapped; mode chrome still hard grey |
+
+Deferred Site-4 files with **0** of these palette hex on scan: `ui-surface-polish.css`, `creative-team-center.css`, `creation-resource-hub.css`, `asset-library.css` (may still use bare globals — future remap batch, not this list). `director-console.css` **missing** in this WT path.
+

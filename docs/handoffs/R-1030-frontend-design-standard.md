@@ -1,4 +1,4 @@
-﻿# R-1030 前端设计标准（LibTV）handoff
+# R-1030 前端设计标准（LibTV）handoff
 
 - 日期：2026-10-30（Asia/Singapore）
 - 分支：`design/libtv-frontend-standard`
@@ -161,3 +161,25 @@
 - **Pattern**: `var(--ds-*, var(--existing[, #hex]))` or `var(--ds-*, #hex)`; only names from `design-tokens.css` (incl. new aliases).
 - **Docs**: `docs/design/design-system.md` section 15.1 updated + section 16 Site-4 note.
 - **CLEAR**: Site-4 remaps + aliases on this WT tip; no push.
+## Site-5 / docs authority wrap (GREEN checklist + audits)
+
+- **Date**: 2026-10-30 Asia/Singapore
+- **Scope**: Docs-only 权威文档收口 after design-system §16. Independent WT. No push. No CloudAgent. No PR. No canvas remaps. No payment/G-04/Decision/GPU. No inventing tokens. Shadows stay candidate (admin). Leftover shell hex **list only** — no hard-migrate.
+- **Base tip**: Site-4 `43cbc7b3c46990e336caa06a9b1c233916308b83` (`43cbc7b3c`)
+- **Docs**:
+  - `docs/design/design-system.md` — new **§17** (17.1 主线可 GREEN 条件; 17.2 spacing/radius/font audit; 17.3 邻壳漏网 hex pointer)
+  - this handoff Site-5 section
+- **Token file**: untouched (default docs-only; no exact missing-name invent; shadows not added)
+- **§17.1 GREEN wait summary** (tracks must wait on this tip / design-system+tokens on this branch):
+  1. Canvas remaps (aliases ready; files deferred) — no canvas `--ds-*` GREEN until dispatched remap
+  2. Shadow near-miss — `--ds-shadow-*` still candidate; no unified shadow GREEN
+  3. Deferred Site-4 shells (`skill-detail`, ui-surface-polish, creative-team-center, creation-resource-hub, asset-library, director-console if present)
+  4. §17.3 leftover-hex offenders — migrate only on future dispatch
+  5. New shell CSS — must use `--ds-*` + fallback; bare LibTV greys = not GREEN
+  6. personal-agent product greens — design decision pending (Site-3 stance)
+  7. Push/merge consumers — branch not pushed; merge not authorized
+  8. Banned surfaces — N/A for design-std GREEN
+- **Already OK to consume `--ds-*` on this tip**: Batch2–3 + Site-1..4 remapped shells listed in §17.1
+- **§17.2 spacing/radius/font verdict**: core 4px space grid, type scale xs–2xl, radii sm–full, control/touch heights **already in** `design-tokens.css`. Gaps stay **candidate/local**: globals 10px/6px radius, type 13/20px, LibTV ~17px menu, canvas space-5 naming (24 vs ds-5=20), canvas dialog radius 20px, shadows. No new token values invented.
+- **§17.3 leftover-hex top offenders** (list only): `globals.css`, `skill-detail.css`, `feature-progress.css`, `project-archive-import.css`, `creative-tools.css`, `markdown-viewer.css`, `assistant/xiaopai.css`, plus residual `#343434` in `transfer-center.css` / `personal-center.css`
+- **CLEAR**: Site-5 docs wrap on this WT tip; no push.
