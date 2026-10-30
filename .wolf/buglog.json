@@ -24339,6 +24339,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T14:04:38.703Z"
+    },
+    {
+      "id": "page-final-concurrent-main-billing-20261029",
+      "timestamp": "2026-10-30T06:15:36.365Z",
+      "error_message": "最终推送被并发主线拒绝；新计费failover旧源401可触发第二供应商POST",
+      "file": "backend/internal/gateway/billing_channel.go",
+      "root_cause": "自动双通道循环会变更未报价的route/model/account，原回执和共享provider生命周期不足以保留第一次调用归属。正常transport timeout/5xx原本已unknown，不泛化为已证二次调用。",
+      "fix": "保持普通单通道显式配置，最多派发一次；原Job/fingerprint恢复，不变全局provider。旧源401负控实际失败、修后115top/335含子过并1原live skip，语音PG3过0skip。新main后到另审；普通push拒绝不force。",
+      "tags": [
+        "R-1028-09",
+        "billing",
+        "concurrency"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T06:15:36.365Z"
     }
   ]
 }

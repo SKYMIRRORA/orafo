@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T14:04:38.703Z",
+  "updatedAt": "2026-10-30T06:15:36.365Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2113,10 +2113,10 @@
     },
     {
       "ref": "refs/remotes/origin/master",
-      "commit": "f2c0e99036014fae841ee975cb89a3568fe36b70",
+      "commit": "e790de57e9fafe83a44f9d4d6e82be987409e047",
       "disposition": "integrated",
-      "reason": "已审6后到提交：保新模型卡/详情/类型上传/显式developer进度门，窄修旧stash对已交R01设定器/R08成员和文档回退；新decision默认关闭/独立配置，未计价和无原回执自动调用撤出。最终来源与实际组合验证见同任务交接。",
-      "reviewedAt": "2026-10-28T13:52:49.147Z",
+      "reason": "本节点已审合e790：保显式新模型ID，关闭未报价且无原回执的自动计费切换与全局provider变更；实际401旧源负控第二POST、修后单派发及原语音恢复通过。后到6e3a尚未整合，不用该回执覆盖新主线。",
+      "reviewedAt": "2026-10-30T06:15:36.365Z",
       "handoff": "docs/handoffs/R-1028-09-page-design-audit.md"
     }
   ],
@@ -2585,9 +2585,9 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/page-design-audit-20261028",
       "handoff": "docs/handoffs/R-1028-09-page-design-audit.md",
-      "nextAction": "最终源码C884824184eec9e017dc4a9fa7ac8bd5e5ecc5b59包含0f功能节点、a0ba安全窄合主线和最终CLI目录；同包110及本机完整验证均通过。此后D固定同C计划/交接，再普通atomic推master/任务分支、回读并查对应Actions；共享146兼容发布/视觉/商业品质/实体ACK仍独立。",
-      "updatedAt": "2026-10-28T14:04:38.703Z",
-      "reviewBy": "2026-10-29T13:52:49.190Z",
+      "nextAction": "已验证e790快照：同一真实App 13spec/110项全过，0skip/flaky；计费单通道保护gateway115top/335含子通过及1原live skip，语音真PG3/0skip。D644正常atomic push被并发主线拒绝、两ref未改；现固定此组合，再独立审合最新6e3a主线1123文件与迁移143–152冲突并重新验证。共享部署、视觉、商业品质及另一实体ACK独立。",
+      "updatedAt": "2026-10-30T06:15:36.365Z",
+      "reviewBy": "2026-10-31T06:15:36.366Z",
       "visibility": {
         "required": true
       },

@@ -285523,6 +285523,22 @@
       "RuntimeWorkflowSource_orafo_internal_gateway_ManagedModel": {
         "additionalProperties": false,
         "properties": {
+          "activeBilling": {
+            "type": "string"
+          },
+          "billingModes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "boundChannels": {
             "anyOf": [
               {

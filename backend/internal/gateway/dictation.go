@@ -26,7 +26,8 @@ type DictationInput struct {
 }
 
 func qwenDictationModel(model string) bool {
-	if model == "qwen3-asr-flash" {
+	switch model {
+	case "qwen3-asr-flash", "qwen-audio-3.0-asr-flash":
 		return true
 	}
 	rest, ok := strings.CutPrefix(model, "qwen3-asr-flash-")
@@ -111,7 +112,7 @@ func inspectDictationWAV(data []byte) error {
 	return nil
 }
 
-// Dictate sends one synchronous Qwen3-ASR-Flash request. It does not retry.
+// Dictate sends one synchronous Qwen ASR request on the frozen original channel. It does not retry.
 func (g *Gateway) Dictate(ctx context.Context, in DictationInput) (string, error) {
 	if err := inspectDictationWAV(in.Data); err != nil {
 		return "", err

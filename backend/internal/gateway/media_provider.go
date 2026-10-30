@@ -69,6 +69,12 @@ func configureMedia(g *Gateway) *Gateway {
 	g.VideoProtocol = os.Getenv("ORAFO_VIDEO_PROVIDER")
 	g.VideoDraft = os.Getenv("ORAFO_VIDEO_DRAFT") == "true"
 	g.Dictation = dictationChannel()
+	// Optional billing tracks do not enable or replace the original runtime route.
+	g.ASRTrack = resolveMiniMaxTrack("ORAFO_ASR", false, minimaxDefaultAPIRoot, "asr-1.0")
+	g.VideoTrack = resolveMiniMaxTrack("ORAFO_VIDEO", true, minimaxDefaultAPIRoot, "MiniMax-H3")
+	g.SpeechTrack = resolveDashScopeSpeechTrack()
+	g.AudioMinimaxTrack = resolveMiniMaxTrack("ORAFO_AUDIO_MINIMAX", false, minimaxDefaultAPIRoot, "speech-2.8-hd")
+	g.DictationTrack = resolveDashScopeDictationTrack(g.SpeechTrack)
 	return g
 }
 

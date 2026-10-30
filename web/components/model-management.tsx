@@ -3,7 +3,7 @@ import { useEditorDraft } from '@/lib/orafo/use-editor-draft';
 import { EditorDraftStatus } from './editor-draft-status';
 import { useSession } from './auth-gate';
 import { api } from '@/lib/orafo/http';
-import { invalidateModelCatalog, type ManagedModel } from '@/lib/orafo/model-catalog';
+import { invalidateModelCatalog, modelBillingHint, type ManagedModel } from '@/lib/orafo/model-catalog';
 import { editableModel, modelManagementError, modelSaveKey, modelSaveRejectedBeforeWrite, parsePendingModelSave, parseModelMetadataDraft, type ModelMetadata, type ModelMetadataSave, type ModelManagementView } from '@/lib/orafo/model-management';
 import { getSessionScope } from '@/lib/orafo/session-scope';
 import './model-management.css';
@@ -30,6 +30,7 @@ const ENDPOINT_IO: Record<string, { input: string; output: string }> = {
   'audio.tts': { input: '一句台词。', output: '候选配音。' },
 };
 const STATE_LABEL = { ready: '已接入', recorded: '已记录', stopped: '已停用' } as const;
+
 const MODALITY_LABEL: Record<string, string> = { image: '图片', video: '视频', audio: '音频', text: '文本', dictation: '听写', transcription: '转写', decision: '决策' };
 type ModelState = keyof typeof STATE_LABEL;
 type Filters = { vendor: string; modality: string; state: string; tag: string };
@@ -221,6 +222,7 @@ function listed(items: string[]) {
 
 function ModelCard({ row, vendor, vendorId, locked, onOpen, onEdit }: { row: ManagedModel; vendor: string; vendorId: string; locked: boolean; onOpen: () => void; onEdit: () => void }) {
   const state = modelState(row);
+  const billing = modelBillingHint(row);
   const tags = splitTags(row.tags);
   const channels = row.boundChannels?.map(item => item.name).filter(Boolean) ?? [];
   const endpoints = row.endpoints?.filter(Boolean) ?? [];
@@ -243,7 +245,7 @@ function ModelCard({ row, vendor, vendorId, locked, onOpen, onEdit }: { row: Man
       </dl>
     </button>
     <button type="button" className="model-management-copy" aria-label="复制名称" title="复制名称" onClick={() => void navigator.clipboard.writeText(row.name).catch(() => undefined)}><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9A1.5 1.5 0 0 0 3.5 10.5H5.5"/></svg></button>
-    <div className="model-management-card-foot"><span><i className={`model-management-dot is-${state}`}/>{STATE_LABEL[state]}</span><button type="button" disabled={locked} onClick={onEdit}>编辑<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div>
+    <div className="model-management-card-foot"><span><i className={`model-management-dot is-${state}`}/>{STATE_LABEL[state]}</span>{billing ? <span className="model-management-billing" title={billing.detail}>{billing.label}</span> : null}<button type="button" disabled={locked} onClick={onEdit}>编辑<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div>
   </li>;
 }
 
@@ -253,6 +255,7 @@ function ModelDetail({ row, vendor, vendorId, locked, onBack, onEdit }: { row: M
   const patterns = row.patterns?.filter(Boolean) ?? [];
   const channels = row.boundChannels?.filter(item => item.name) ?? [];
   const tags = splitTags(row.tags);
+  const billing = modelBillingHint(row);
   const statusNote = row.status === 0 ? '资料已停用。新的发送会被拦住。已经发出的任务和未知结果仍按原编号查询。' : endpoints.length === 0 ? '没有端点。这个名字只留在菜单里，发送时仍会说通道没接上。' : row.ready ? '端点已经对上活着的通道。有没有密钥、能不能报价，还要各自核对。' : '资料还在，但当前通道没有接住这个上游名字。';
   return <article className={`model-management-detail is-${state}`} aria-label={`${row.name} 的详情`}>
     <div className="model-management-detail-bar"><button type="button" onClick={onBack}>返回列表</button><button type="button" disabled={locked} onClick={onEdit}>编辑资料</button></div>
@@ -266,6 +269,7 @@ function ModelDetail({ row, vendor, vendorId, locked, onBack, onEdit }: { row: M
       <section><h3>供应商</h3><dl><div><dt>名称</dt><dd>{vendor || '未标供应商'}</dd></div><div><dt>编号</dt><dd>{vendorId || '未填写'}</dd></div></dl></section>
       <section><h3>接入状态</h3><dl><div><dt>当前</dt><dd>{STATE_LABEL[state]}</dd></div><div><dt>含义</dt><dd>{statusNote}</dd></div></dl><p>启用只放开资料这一层的新发送。结果不自动采用。这页不写价目。</p></section>
       <section><h3>接入方式</h3><dl><div><dt>端点</dt><dd>{endpoints.length ? endpoints.join('、') : '未填写'}</dd></div><div><dt>通道</dt><dd>{channels.length ? channels.map(item => `${item.name}${item.type ? ` · ${item.type}` : ''}`).join('、') : '还没有绑到活着的通道'}</dd></div></dl><p>密钥和地址留在通道上，不出现在这页。</p></section>
+      <section><h3>计费提示</h3><dl><div><dt>当前配置</dt><dd>{billing?.label ?? '未接入或已停用，暂无当前计费提示'}</dd></div></dl><p>{billing?.detail ?? '资料中的模型名称和标签不代表可用额度、实际计费或已启用自动备用通道。'}</p></section>
       <section><h3>配置信息</h3><dl><div><dt>菜单编号</dt><dd>{row.id}</dd></div><div><dt>资料</dt><dd>{row.syncOfficial ? '内置资料' : `第 ${row.revision ?? 0} 版`}</dd></div><div><dt>标签</dt><dd>{tags.length ? tags.join('、') : '没有标签'}</dd></div><div><dt>登记</dt><dd>{row.missing ? '通道上有这个名字，资料还没补上' : '资料已登记'}</dd></div></dl></section>
       <section><h3>模型参数</h3><dl><div><dt>类型</dt><dd>{MODALITY_LABEL[row.modality] ?? row.modality}</dd></div><div><dt>上游模型名</dt><dd>{row.upstream || '未对上'}</dd></div><div><dt>名称规则</dt><dd>{NAME_RULE[row.nameRule] ?? '未填写'}</dd></div><div><dt>匹配名字</dt><dd>{patterns.length ? patterns.join('、') : '未填写'}</dd></div></dl><p>尺寸、步数和单价不记在这张资料上。</p></section>
       <section className="is-wide"><h3>输入输出</h3>{endpoints.length === 0 ? <p>没有端点，不接收生成请求，也不返回文件。</p> : <ul>{endpoints.map(endpoint => { const io = ENDPOINT_IO[endpoint]; return <li key={endpoint}><strong>{endpoint}</strong><dl><div><dt>输入</dt><dd>{io?.input ?? '这条端点没有单独的输入说明。'}</dd></div><div><dt>输出</dt><dd>{io?.output ?? '未采用的候选结果。'}</dd></div></dl></li>; })}</ul>}<p>候选结果不自动采用。</p></section>

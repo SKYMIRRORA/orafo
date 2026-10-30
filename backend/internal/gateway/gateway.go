@@ -142,10 +142,19 @@ type Gateway struct {
 	QwenImage, LocalImage                              Channel
 	Decision                                           Channel
 	DecisionProvider                                   string
+	// Dual-track billing: subscription preferred with paygo fallback (video prefers paygo).
+	TextTrack, ImageTrack, ASRTrack, VideoTrack    DualTrack
+	SpeechTrack, DictationTrack, AudioMinimaxTrack DualTrack
+	QwenImageTrack                                 DualTrack
 }
 
 func gatewayFromEnv() *Gateway {
 	g := configureMedia(&Gateway{Text: Channel{Endpoint: os.Getenv("ORAFO_TEXT_ENDPOINT"), Model: os.Getenv("ORAFO_TEXT_MODEL"), APIKey: os.Getenv("ORAFO_TEXT_API_KEY"), AllowHTTP: os.Getenv("ORAFO_ALLOW_HTTP_PROVIDER") == "true"}, Image: Channel{Endpoint: os.Getenv("ORAFO_IMAGE_ENDPOINT"), Model: os.Getenv("ORAFO_IMAGE_MODEL"), APIKey: os.Getenv("ORAFO_IMAGE_API_KEY"), AllowHTTP: os.Getenv("ORAFO_ALLOW_HTTP_PROVIDER") == "true"}, Client: &http.Client{Timeout: 180 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return errors.New("provider redirects are disabled") }}, ImageResponseFormat: os.Getenv("ORAFO_IMAGE_RESPONSE_FORMAT"), TextTokenParameter: os.Getenv("ORAFO_TEXT_TOKEN_PARAMETER"), TextThinking: os.Getenv("ORAFO_TEXT_THINKING"), ImageEditEndpoint: os.Getenv("ORAFO_IMAGE_EDIT_ENDPOINT"), ImageEditAllowHTTP: os.Getenv("ORAFO_ALLOW_HTTP_PROVIDER") == "true", ImageEditProtocol: os.Getenv("ORAFO_IMAGE_EDIT_PROTOCOL"), ImageEditModel: os.Getenv("ORAFO_IMAGE_EDIT_MODEL"), ImageEditAPIKey: os.Getenv("ORAFO_IMAGE_EDIT_API_KEY"), ImageProtocol: os.Getenv("ORAFO_IMAGE_PROTOCOL")})
+	// Optional tracks are configuration metadata only. The explicitly configured
+	// original channel stays frozen until independent approval/receipt contracts exist.
+	g.TextTrack = resolveMiniMaxTrack("ORAFO_TEXT", false, minimaxDefaultAPIRoot, "MiniMax-M3")
+	g.ImageTrack = resolveMiniMaxTrack("ORAFO_IMAGE", false, minimaxDefaultAPIRoot, "image-01")
+	g.QwenImageTrack = resolveDashScopeQwenImageTrack()
 	g.QwenImage = qwenImageFromEnv()
 	g.LocalImage = localImageFromEnv()
 	g.Decision, g.DecisionProvider = decisionFromEnv()
@@ -362,6 +371,7 @@ func (g *Gateway) Generate(ctx context.Context, r Request) (Result, error) {
 	}
 	return result, err
 }
+
 func (g *Gateway) send(ctx context.Context, r Request, req *http.Request) (Result, error) {
 	client, err := g.requestClient(r.Modality)
 	if err != nil {

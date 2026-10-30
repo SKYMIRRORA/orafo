@@ -63,7 +63,7 @@ func (g *Gateway) ValidateTranscription(in TranscriptionInput) error {
 	return nil
 }
 
-// Transcribe sends exactly one POST. Callers must journal before dispatch,
+// Transcribe sends one POST per billing attempt. Callers must journal before dispatch,
 // spool complete responses and reconcile uncertain outcomes without resending.
 func (g *Gateway) Transcribe(ctx context.Context, in TranscriptionInput) (Transcript, error) {
 	if e := g.ValidateTranscription(in); e != nil {
@@ -132,6 +132,7 @@ func (g *Gateway) Transcribe(ctx context.Context, in TranscriptionInput) (Transc
 	}
 	return result, nil
 }
+
 func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
 
 // TranscriptionModelIdentity binds admission to this adapter's configured model.

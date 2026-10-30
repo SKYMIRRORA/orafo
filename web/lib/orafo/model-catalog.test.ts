@@ -1,13 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { activeIntents, applyCatalog, audioCardModels, deskSections, fallbackCatalog, IMAGE_INTENTS, pickModel, readyUpstream, studioHint, toggleIntent, VIDEO_INTENTS, type CatalogModel } from "./model-catalog";
+import { activeIntents, applyCatalog, audioCardModels, deskSections, fallbackCatalog, IMAGE_INTENTS, modelBillingHint, pickModel, readyUpstream, studioHint, toggleIntent, VIDEO_INTENTS, type CatalogModel } from "./model-catalog";
 
-const recorded = ["seedance-2.5", "seedance-2.5-sample", "seedance-2.0", "wan-3.0", "wan-3.0-prime", "vidu-q4", "minimax-h3", "minimax-h3-max", "lib-image-2.5-pro", "lib-image-2.5-fast", "lib-image", "general-image-pro", "general-image-v2.1", "general-image-v2", "seedream-5.0-pro", "image-01", "image-01-live", "qwen-image-3.0-pro", "qwen-image-3.0", "qwen-image-2.1", "seed-audio-1.0", "minimax-speech-2.8-hd", "minimax-speech-2.8-turbo", "eleven-v3", "eleven-music-v3", "mureka-v8", "qwen3-tts"];
+const recorded = ["seedance-2.5", "seedance-2.5-sample", "seedance-2.0", "wan-3.0", "wan-3.0-prime", "vidu-q4", "minimax-h3", "minimax-h3-highspeed", "minimax-h3-lite", "minimax-h3-max", "lib-image-2.5-pro", "lib-image-2.5-fast", "lib-image", "general-image-pro", "general-image-v2.1", "general-image-v2", "seedream-5.0-pro", "image-01", "image-01-live", "qwen-image-3.0-pro", "qwen-image-3.0", "qwen-image-2.1", "seed-audio-1.0", "minimax-speech-2.8-hd", "minimax-speech-2.8-turbo", "minimax-speech-2.6-hd", "minimax-speech-2.6-turbo", "eleven-v3", "eleven-music-v3", "mureka-v8", "qwen3-tts"];
 
 describe("model catalog", () => {
-  it("keeps the 2026-10-18 menu and does not mark the fallback ready", () => {
+  it('shows only a single configured billing prediction and never promotes stored tracks to fallback routing', () => {
+    expect(modelBillingHint({ ready: true, billingModes: ['subscription'], activeBilling: 'subscription' })?.label).toBe('单通道 · 订阅推测');
+    expect(modelBillingHint({ ready: true, billingModes: ['paygo'], activeBilling: 'paygo' })?.label).toBe('单通道 · 按量推测');
+    for (const row of [
+      { billingModes: ['subscription', 'paygo'], activeBilling: 'subscription' },
+      { billingModes: ['subscription'], activeBilling: 'paygo' },
+      { billingModes: ['free'], activeBilling: 'free' },
+      { activeBilling: 'paygo' },
+      {},
+    ]) expect(modelBillingHint({ ready: true, ...row })?.label).toBe('单通道 · 计费待核对');
+    for (const state of [{ ready: false }, { ready: true, status: 0 }]) {
+      expect(modelBillingHint({ ...state, billingModes: ['paygo'], activeBilling: 'paygo' })).toBeNull();
+    }
+  });
+
+  it("keeps the 2026-10-28 menu and does not mark the fallback ready", () => {
     const list = fallbackCatalog();
     expect(list.map(item => item.id)).toEqual(recorded);
-    expect(list.every(item => !item.ready && item.recordedOn === "2026-10-18")).toBe(true);
+    expect(list.every(item => !item.ready && item.recordedOn === "2026-10-28")).toBe(true);
   });
 
   it("uses the server list, including a configured model that is not in the fallback", () => {

@@ -8,7 +8,7 @@ import { parseEnvFile, serializeEnvFile } from "./lib/env-file.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const envPath = path.join(root, "backend", ".env.local");
 
-const MODEL_PREFIXES = ["ORAFO_TEXT_", "ORAFO_IMAGE_", "ORAFO_VIDEO_", "ORAFO_TTS_", "ORAFO_ASR_", "ORAFO_DECISION_"];
+const MODEL_PREFIXES = ["ORAFO_TEXT_", "ORAFO_IMAGE_", "ORAFO_VIDEO_", "ORAFO_TTS_", "ORAFO_ASR_", "ORAFO_DECISION_", "ORAFO_DASHSCOPE_", "ORAFO_DICTATION_", "ORAFO_QWEN_IMAGE_", "ORAFO_AUDIO_MINIMAX_"];
 const MODEL_EXTRA = ["ORAFO_ALLOW_HTTP_PROVIDER"];
 
 function containerEnv(name) {
@@ -55,7 +55,22 @@ export function initLocalEnv({ force = false } = {}) {
     values[key] = value;
     models += 1;
   }
-  writeFileSync(envPath, "# Local secrets for the Go backend. Never commit this file.\n# ORAFO_COOKIE_SECURE=false keeps local HTTP cookies working; set true in production HTTPS / reverse-proxy deployments.\n" + serializeEnvFile(values), { encoding: "utf8" });
+  const billingHints = [
+    "",
+    "# Dual billing (optional second track). Do not invent fake keys — fill when you have them.",
+    "# MiniMax: sk-cp- = Token Plan subscription; sk-api- = paygo. Existing ORAFO_*_API_KEY is classified by prefix.",
+    "# ORAFO_TEXT_PAYGO_API_KEY=",
+    "# ORAFO_IMAGE_PAYGO_API_KEY=",
+    "# ORAFO_ASR_PAYGO_API_KEY=",
+    "# ORAFO_VIDEO_SUBSCRIPTION_API_KEY=",
+    "# ORAFO_AUDIO_MINIMAX_PAYGO_API_KEY=",
+    "# DashScope Token Plan: sk-sp- on token-plan host only (never on dashscope.aliyuncs.com).",
+    "# ORAFO_DASHSCOPE_TOKEN_PLAN_API_KEY=",
+    "# ORAFO_DASHSCOPE_TOKEN_PLAN_ENDPOINT=https://token-plan.cn-beijing.maas.aliyuncs.com",
+    "# ORAFO_TTS_SUBSCRIPTION_MODEL=qwen-audio-3.0-tts-plus",
+    "# ORAFO_DICTATION_SUBSCRIPTION_MODEL=qwen-audio-3.0-asr-flash",
+  ].join("\n");
+  writeFileSync(envPath, "# Local secrets for the Go backend. Never commit this file.\n# ORAFO_COOKIE_SECURE=false keeps local HTTP cookies working; set true in production HTTPS / reverse-proxy deployments.\n" + serializeEnvFile(values) + billingHints + "\n", { encoding: "utf8" });
   return { created: true, models };
 }
 

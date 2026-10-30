@@ -13,7 +13,24 @@ export type CatalogModel = {
   ready: boolean;
   configuredModel?: string;
   recordedOn: string;
+  /** A prediction from the configured primary channel; never a fallback policy. */
+  billingModes?: string[];
+  activeBilling?: string;
 };
+
+/** Older servers may still describe two stored tracks. Do not present them as
+ * active routing or verified provider-account billing. */
+export function modelBillingHint(row: { ready: boolean; status?: number; activeBilling?: string; billingModes?: string[] }) {
+  if (!row.ready || row.status === 0) return null;
+  const single = row.billingModes?.length === 1 && row.billingModes[0] === row.activeBilling;
+  const mode = single && (row.activeBilling === 'subscription' || row.activeBilling === 'paygo') ? row.activeBilling : null;
+  return {
+    label: mode === 'subscription' ? '单通道 · 订阅推测' : mode === 'paygo' ? '单通道 · 按量推测' : '单通道 · 计费待核对',
+    detail: mode
+      ? '根据当前单通道的凭证格式和接入配置推测，尚未核对供应商账户、套餐余额或实际账单。发送仍需核对原报价；不会自动换到另一计费通道。'
+      : '当前按已配置的单通道发送，计费方式尚不能确认。发送前核对通道配置与原报价；保存双轨配置不会启用自动兜底。',
+  };
+}
 
 export type MediaComposeRequest = {
   modality: MediaKind;
@@ -29,7 +46,7 @@ export type MediaComposeRequest = {
   audio?: { language: "Chinese" | "English"; speech: boolean; model?: string; sampleRate?: number; format?: string };
 };
 
-export const MODEL_CATALOG_RECORDED_ON = "2026-10-18";
+export const MODEL_CATALOG_RECORDED_ON = "2026-10-28";
 
 export const STUDIO_LIMIT: Record<MediaKind, number> = { image: 2000, video: 2000, audio: 600 };
 
@@ -54,6 +71,8 @@ const FALLBACK: CatalogModel[] = [
   ["wan-3.0-prime", "video", "Wan 3.0 Prime", "视频生成", "1min"],
   ["vidu-q4", "video", "Vidu Q4 Preview", "预览通道", "3min"],
   ["minimax-h3", "video", "Minimax H3", "当前视频通道", "2min"],
+  ["minimax-h3-highspeed", "video", "Minimax H3 Highspeed", "质量与速度平衡，仅 768P", "2min"],
+  ["minimax-h3-lite", "video", "Minimax H3 Lite", "轻量视频，480P/768P", "2min"],
   ["minimax-h3-max", "video", "Minimax H3 Max", "更长的动作和 480P", "2min"],
   ["lib-image-2.5-pro", "image", "Lib Image 2.5 Pro", "精准生成与编辑，复杂指令稳定还原", "30s"],
   ["lib-image-2.5-fast", "image", "Lib Image 2.5 Fast", "更快的出图", "20s"],
@@ -70,6 +89,8 @@ const FALLBACK: CatalogModel[] = [
   ["seed-audio-1.0", "audio", "Seed Audio 1.0", "多模态音频生成，支持人声、音效、音乐一体化创作", ""],
   ["minimax-speech-2.8-hd", "audio", "Minimax-speech-2.8-hd", "语音", ""],
   ["minimax-speech-2.8-turbo", "audio", "Minimax-speech-2.8-turbo", "语音", ""],
+  ["minimax-speech-2.6-hd", "audio", "Minimax-speech-2.6-hd", "语音 2.6 HD", ""],
+  ["minimax-speech-2.6-turbo", "audio", "Minimax-speech-2.6-turbo", "语音 2.6 Turbo", ""],
   ["eleven-v3", "audio", "Eleven V3", "语音", ""],
   ["eleven-music-v3", "audio", "Eleven Music V3", "音乐", ""],
   ["mureka-v8", "audio", "Mureka V8", "音乐", ""],
@@ -89,6 +110,8 @@ const WIRED: Record<string, { capability: string; models: string[] }[]> = {
   "qwen-image-3.0": [{ capability: "image.qwen", models: ["qwen-image-3.0"] }],
   "qwen-image-2.1": [{ capability: "image.local", models: ["qwen-image-2.1"] }],
   "minimax-h3": [{ capability: "video.generate", models: ["MiniMax-H3"] }],
+  "minimax-h3-highspeed": [{ capability: "video.generate", models: ["MiniMax-H3-Highspeed"] }],
+  "minimax-h3-lite": [{ capability: "video.generate", models: ["MiniMax-H3-Lite"] }],
   "minimax-h3-max": [{ capability: "video.generate", models: ["MiniMax-H3-Max"] }],
   "wan-3.0": [{ capability: "video.generate", models: ["wan3.0-video"] }],
   "wan-3.0-prime": [{ capability: "video.generate", models: ["wan3.0-video-prime"] }],
@@ -96,10 +119,12 @@ const WIRED: Record<string, { capability: string; models: string[] }[]> = {
   "seedance-2.0": [{ capability: "video.generate", models: ["doubao-seedance-2-0-260128"] }],
   "vidu-q4": [{ capability: "video.generate", models: ["viduq4-preview"] }],
   "seedream-5.0-pro": [{ capability: "image.multireference", models: ["doubao-seedream-5-0-pro-260628"] }, { capability: "image.edit", models: ["doubao-seedream-5-0-pro-260628"] }],
-  "qwen3-tts": [{ capability: "audio.tts", models: ["qwen3-tts-flash"] }],
+  "qwen3-tts": [{ capability: "audio.tts", models: ["qwen3-tts-flash", "qwen-audio-3.0-tts-plus"] }],
   "seed-audio-1.0": [{ capability: "audio.seed", models: ["seed-audio-1.0"] }],
   "minimax-speech-2.8-hd": [{ capability: "audio.minimax-hd", models: ["speech-2.8-hd"] }],
   "minimax-speech-2.8-turbo": [{ capability: "audio.minimax-turbo", models: ["speech-2.8-turbo"] }],
+  "minimax-speech-2.6-hd": [{ capability: "audio.minimax-2.6-hd", models: ["speech-2.6-hd"] }],
+  "minimax-speech-2.6-turbo": [{ capability: "audio.minimax-2.6-turbo", models: ["speech-2.6-turbo"] }],
   "eleven-v3": [{ capability: "audio.eleven", models: ["eleven_v3"] }],
   "eleven-music-v3": [{ capability: "audio.eleven-music", models: ["music_v2_5"] }],
   "mureka-v8": [{ capability: "audio.mureka", models: ["mureka-8"] }],
@@ -189,7 +214,7 @@ export type ModelDesk = {
 };
 
 export type ManagedModel = Omit<CatalogModel, 'modality'> & {
-  modality: MediaKind | 'text' | 'dictation' | 'transcription';
+  modality: MediaKind | 'text' | 'dictation' | 'transcription' | 'decision';
   revision?: number;
   patterns?: string[];
   vendor: string;
@@ -201,6 +226,8 @@ export type ManagedModel = Omit<CatalogModel, 'modality'> & {
   upstream?: string;
   boundChannels: { name: string; type: string }[];
   missing: boolean;
+  billingModes?: string[];
+  activeBilling?: string;
 };
 
 export function readyUpstream(models: CatalogModel[], id?: string) {

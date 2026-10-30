@@ -3,7 +3,10 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const output = resolve(root, '.local/page-completion-final');
+const stage = process.env.ORAFO_PAGE_COMPLETION_STAGE ?? 'final';
+if (!['final', 'stage2'].includes(stage)) throw new Error('ORAFO_PAGE_COMPLETION_STAGE must be final or stage2.');
+const relativeOutput = `.local/page-completion-final${stage === 'stage2' ? '-stage2' : ''}`;
+const output = resolve(root, relativeOutput);
 // Keep 5519: the existing watermark suite verifies a real same-origin cookie.
 const origin = 'http://127.0.0.1:5519';
 process.env.ORAFO_HELP_EVIDENCE = resolve(output, 'browser');
@@ -36,8 +39,10 @@ export default defineConfig({
   outputDir: resolve(output, 'results'),
   reporter: [['line'], ['json', { outputFile: resolve(output, 'results.json') }]],
   metadata: {
+    stage,
+    expectedTests: 110,
     freezeCommand: 'node e2e/page-completion-final.build.mjs',
-    receipt: '.local/page-completion-final/build-receipt.json',
+    receipt: `${relativeOutput}/build-receipt.json`,
     boundary: 'One frozen production App; explicit synthetic HTTP fixtures; no live backend or paid providers.',
   },
   use: {
@@ -56,6 +61,7 @@ export default defineConfig({
     timeout: 90_000,
     reuseExistingServer: false,
     env: {
+      ORAFO_PAGE_COMPLETION_STAGE: stage,
       ORAFO_HELP_DIST: resolve(output, 'dist'),
       ORAFO_HELP_PORT: '5519',
       ORAFO_DEV_AUTO_LOGIN: 'false',

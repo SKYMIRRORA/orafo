@@ -125,7 +125,7 @@
 .model-management-meta div{display:flex;gap:6px;align-items:baseline;min-width:0}
 .model-management-meta dd{min-width:0;margin:0}
 .model-management-meta b{display:block;overflow:hidden;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
-.model-management-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;padding-top:8px;border-top:1px solid var(--line)}
+.model-management-card-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;padding-top:8px;border-top:1px solid var(--line)}
 .model-management-card-foot>span{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-3)}
 .model-management-card.is-ready .model-management-card-foot>span{color:var(--seal)}
 .model-management-card.is-stopped .model-management-card-foot>span{color:#e5bc62}
@@ -192,3 +192,5 @@
 }
 
 .model-management-glyph.is-modality.is-decision { color: #7c5cff; }
+
+.model-management-card-foot>.model-management-billing{max-width:100%;font-size:12px;line-height:1.5;color:var(--text-2);border:1px solid var(--line);border-radius:999px;padding:2px 7px;overflow-wrap:anywhere;}

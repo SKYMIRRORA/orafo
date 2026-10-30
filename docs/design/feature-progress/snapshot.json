@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-28T14:02:04.053Z",
+  "generatedAt": "2026-10-30T06:15:38.756Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -100,7 +100,7 @@
     {
       "path": "docs/design/2026-10-28-page-completion-implementation.md",
       "label": "操作细项引用依据",
-      "sha256": "0a341c45f8254aedc7adeed62fc9da3b8a85cd69e0051a1f6eef5983ee9552eb"
+      "sha256": "9b20088963eaac12556a787f6658edf0f4b748fe26991dd27f852bdacc9c7c5f"
     },
     {
       "path": "docs/design/2026-10-20-canvas-agent-tools.md",

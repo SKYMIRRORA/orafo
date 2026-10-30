@@ -3,7 +3,7 @@ import { prepare } from './help-test-fixtures';
 import type { ModelMetadata, ModelMetadataSave } from '../web/lib/orafo/model-management';
 
 const section = (page: Page) => page.getByRole('region', { name: '模型管理', exact: true });
-async function fixture(page: Page, loseFirstSave = false) {
+async function fixture(page: Page, loseFirstSave = false, billing = { billingModes: ['subscription'], activeBilling: 'subscription' }) {
   const setup = await prepare(page, { developer: true });
   let row = { id: 'image-01', revision: 0, modality: 'image', name: 'image-01', summary: '原说明', tags: 'image', status: 1, vendor: 'minimax', endpoint: '', upstream: '' } satisfies ModelMetadata;
   const receipts = new Map<string, ModelMetadata>(), posts: ModelMetadataSave[] = [];
@@ -13,7 +13,7 @@ async function fixture(page: Page, loseFirstSave = false) {
       const receipt = receipts.get(url.pathname.split('/').at(-1)!);
       return route.fulfill({ status: receipt ? 200 : 404, json: receipt ?? { code: 'not_found', message: '原命令未找到' } });
     }
-    if (route.request().method() === 'GET') return route.fulfill({ json: { desk: { vendors: [{ id: 'minimax', name: 'MiniMax', count: 1 }], models: [{ ...row, ready: row.status === 1, recordedOn: '2026-10-18', wait: '', syncOfficial: row.revision === 0 ? 1 : 0, endpoints: ['image.generate'], patterns: ['image-01'], boundChannels: [], nameRule: 0, missing: false }], missing: [] }, missingMetadata: [] } });
+    if (route.request().method() === 'GET') return route.fulfill({ json: { desk: { vendors: [{ id: 'minimax', name: 'MiniMax', count: 1 }], models: [{ ...row, ...billing, ready: row.status === 1, recordedOn: '2026-10-28', wait: '', syncOfficial: row.revision === 0 ? 1 : 0, endpoints: ['image.generate'], patterns: ['image-01'], boundChannels: [], nameRule: 0, missing: false }], missing: [] }, missingMetadata: [] } });
     const request = route.request().postDataJSON() as ModelMetadataSave;
     posts.push(request);
     expect(request.metadata.id).toBe(row.id);
@@ -48,6 +48,7 @@ test('model metadata edit, stop and refreshed readback fit desktop and narrow sc
   await section(page).getByRole('button', { name: '保存资料', exact: true }).click();
   await expect(section(page).locator('.model-management-list')).toContainText(name);
   await expect(section(page).locator('.model-management-list')).toContainText('已停用');
+  await expect(section(page).locator('.model-management-billing')).toHaveCount(0);
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(section(page).getByRole('group', { name: '供应商', exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath('list-1280.png') });
@@ -65,7 +66,8 @@ test('model metadata edit, stop and refreshed readback fit desktop and narrow sc
 });
 
 test('a lost save response survives reload and recovers only the original receipt', async ({ page }) => {
-  const f = await fixture(page, true);
+  const f = await fixture(page, true, { billingModes: ['subscription', 'paygo'], activeBilling: 'subscription' });
+  await expect(section(page).locator('.model-management-billing')).toHaveText('单通道 · 计费待核对');
   await section(page).getByRole('button', { name: '编辑', exact: true }).click();
   await section(page).getByRole('textbox', { name: '显示名称', exact: true }).fill('已保存但丢回执');
   await section(page).getByRole('button', { name: '保存资料', exact: true }).click();
@@ -78,14 +80,24 @@ test('a lost save response survives reload and recovers only the original receip
   await section(page).getByRole('button', { name: '查询原保存结果', exact: true }).click();
   await expect(section(page).locator('.model-management-pending')).toHaveCount(0);
   await expect(section(page).locator('.model-management-list')).toContainText('已保存但丢回执');
+  await expect(section(page).locator('.model-management-billing')).toHaveText('单通道 · 计费待核对');
   expect(f.posts).toHaveLength(1); expect(f.receipts.has(originalID)).toBe(true); expect(f.ledger.pageErrors).toEqual([]);
 });
 
 test('clicking a model card opens its recorded detail', async ({ page }, info) => {
   await fixture(page);
+  await expect(section(page).locator('.model-management-billing')).toHaveText('单通道 · 订阅推测');
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: width === 1280 ? 900 : 568 });
+    await section(page).locator('.model-management-billing').scrollIntoViewIfNeeded();
+    const badge = (await section(page).locator('.model-management-billing').boundingBox())!;
+    expect(badge.x).toBeGreaterThanOrEqual(0); expect(badge.x + badge.width).toBeLessThanOrEqual(width + 1);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    await page.screenshot({ path: info.outputPath(`billing-config-${width}.png`) });
+  }
   await section(page).getByRole('button', { name: '查看 image-01 的详情', exact: true }).click();
   const detail = section(page).getByRole('article', { name: 'image-01 的详情', exact: true });
-  for (const name of ['供应商', '接入状态', '接入方式', '配置信息', '模型参数', '输入输出']) {
+  for (const name of ['供应商', '接入状态', '接入方式', '计费提示', '配置信息', '模型参数', '输入输出']) {
     await expect(detail.getByRole('heading', { name, exact: true })).toBeVisible();
   }
   await expect(detail).toContainText('MiniMax');
@@ -94,6 +106,9 @@ test('clicking a model card opens its recorded detail', async ({ page }, info) =
   await expect(detail).toContainText('候选图片。');
   await expect(detail).toContainText('已接入');
   await expect(detail).toContainText('精确');
+  await expect(detail).toContainText('单通道 · 订阅推测');
+  await expect(detail).toContainText('尚未核对供应商账户、套餐余额或实际账单');
+  await expect(detail).toContainText('不会自动换到另一计费通道');
   for (const width of [1280, 320]) {
     await page.setViewportSize({ width, height: width === 1280 ? 900 : 568 });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);

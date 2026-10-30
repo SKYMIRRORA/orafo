@@ -2,6 +2,7 @@
 //   node e2e/page-completion-final.build.mjs
 //   ORAFO_MEDIA_REVIEW_FFMPEG=<installed ffmpeg executable> node node_modules/@playwright/test/cli.js test -c e2e/page-completion-final.config.ts
 //   node e2e/page-completion-final.build.mjs --report
+// Set ORAFO_PAGE_COMPLETION_STAGE=stage2 for the separate post-integration package.
 // --serve only verifies and serves the already frozen package. It never builds.
 // --refresh-tests accepts e2e-only edits after checking every compiled input
 // and every package output file still exactly matches the original receipt.
@@ -12,7 +13,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const output = path.resolve(root, '.local/page-completion-final');
+const stage = process.env.ORAFO_PAGE_COMPLETION_STAGE ?? 'final';
+if (!['final', 'stage2'].includes(stage)) throw new Error('ORAFO_PAGE_COMPLETION_STAGE must be final or stage2.');
+const relativeOutput = `.local/page-completion-final${stage === 'stage2' ? '-stage2' : ''}`;
+const relativeDist = `${relativeOutput}/dist`;
+const output = path.resolve(root, relativeOutput);
 const dist = path.join(output, 'dist');
 const receiptFile = path.join(output, 'build-receipt.json');
 const mode = process.argv[2] ?? '--build';
@@ -49,7 +54,7 @@ async function outputFiles(directory = dist, prefix = '') {
 async function artifact() { return fingerprint(await outputFiles(), dist); }
 async function verify() {
   const receipt = JSON.parse(await readFile(receiptFile, 'utf8'));
-  if (receipt.schemaVersion !== 1 || receipt.dist !== '.local/page-completion-final/dist') throw new Error('Unrecognized final build receipt.');
+  if (receipt.schemaVersion !== 1 || receipt.dist !== relativeDist) throw new Error('Unrecognized final build receipt.');
   const [source, bundle] = await Promise.all([inputs(), artifact()]);
   if (source.sha256 !== receipt.inputs.sha256) throw new Error('Source/test inputs changed after freezing; explicitly build a new final package before testing.');
   if (bundle.sha256 !== receipt.artifact.sha256) throw new Error('Frozen output bytes changed; refusing to test or report an altered package.');
@@ -80,12 +85,12 @@ if (mode === '--build') {
   const after = await inputs();
   if (before.sha256 !== after.sha256) throw new Error('Source/test inputs changed during build; final package was not certified.');
   const bundle = await artifact();
-  const receipt = { schemaVersion: 1, startedAt, completedAt: new Date().toISOString(), gitHead: git('rev-parse', 'HEAD').trim(), node: process.version, dist: '.local/page-completion-final/dist', command: 'node e2e/page-completion-final.build.mjs', inputs: after, artifact: bundle };
+  const receipt = { schemaVersion: 1, stage, startedAt, completedAt: new Date().toISOString(), gitHead: git('rev-parse', 'HEAD').trim(), node: process.version, dist: relativeDist, command: 'node e2e/page-completion-final.build.mjs', environment: { ORAFO_PAGE_COMPLETION_STAGE: stage }, inputs: after, artifact: bundle };
   await writeFile(receiptFile, JSON.stringify(receipt, null, 2) + '\n', 'utf8');
-  console.log(JSON.stringify({ receipt: '.local/page-completion-final/build-receipt.json', sourceSha256: after.sha256, packageSha256: bundle.sha256, outputFiles: bundle.files.length }));
+  console.log(JSON.stringify({ stage, receipt: `${relativeOutput}/build-receipt.json`, sourceSha256: after.sha256, packageSha256: bundle.sha256, outputFiles: bundle.files.length }));
 } else if (mode === '--refresh-tests') {
   const receipt=JSON.parse(await readFile(receiptFile,'utf8'));
-  if(receipt.schemaVersion!==1||receipt.dist!=='.local/page-completion-final/dist')throw new Error('Unrecognized frozen package receipt.');
+  if(receipt.schemaVersion!==1||receipt.dist!==relativeDist)throw new Error('Unrecognized frozen package receipt.');
   const [current,bundle]=await Promise.all([inputs(),artifact()]);
   const compiled=rows=>rows.filter(row=>!row.path.startsWith('e2e/'));
   if(JSON.stringify(compiled(current.files))!==JSON.stringify(compiled(receipt.inputs.files)))throw new Error('A compiled input file changed; tests-only refresh is forbidden. Build a new package explicitly.');
@@ -120,9 +125,10 @@ if (mode === '--build') {
     }
     for (const suite of result.suites ?? []) visit(suite);
     const counts = [...files.values()].sort((a, b) => a.file.localeCompare(b.file));
-    const summary = { schemaVersion: 1, packageSha256: receipt.artifact.sha256, sourceSha256: receipt.inputs.sha256, compiledSha256: orderedHash(receipt.inputs.files.filter(row=>!row.path.startsWith('e2e/'))), testSha256: orderedHash(receipt.inputs.files.filter(row=>row.path.startsWith('e2e/'))), gitHeadAtBuild: receipt.gitHead, stats: result.stats, files: counts, boundary: 'Synthetic HTTP receipts and generated media on one frozen production App; not shared deployment, commercial calls or user visual acceptance.' };
+    const complete = result.stats?.expected === 110 && counts.length === 13 && counts.reduce((total, row) => total + row.total, 0) === 110 && !(result.errors ?? []).length && !counts.some(row => row.failed || row.skipped);
+    const summary = { schemaVersion: 1, stage, complete, packageSha256: receipt.artifact.sha256, sourceSha256: receipt.inputs.sha256, compiledSha256: orderedHash(receipt.inputs.files.filter(row=>!row.path.startsWith('e2e/'))), testSha256: orderedHash(receipt.inputs.files.filter(row=>row.path.startsWith('e2e/'))), gitHeadAtBuild: receipt.gitHead, stats: result.stats, files: counts, boundary: 'Synthetic HTTP receipts and generated media on one frozen production App; not shared deployment, commercial calls or user visual acceptance.' };
     await writeFile(path.join(output, 'final-summary.json'), JSON.stringify(summary, null, 2) + '\n', 'utf8');
     console.log(JSON.stringify(summary, null, 2));
-    if ((result.errors ?? []).length || counts.some(row => row.failed || row.skipped)) process.exitCode = 1;
-  } else console.log(JSON.stringify({ verified: true, packageSha256: receipt.artifact.sha256, sourceSha256: receipt.inputs.sha256 }));
+    if (!complete) process.exitCode = 1;
+  } else console.log(JSON.stringify({ verified: true, stage, packageSha256: receipt.artifact.sha256, sourceSha256: receipt.inputs.sha256 }));
 }
