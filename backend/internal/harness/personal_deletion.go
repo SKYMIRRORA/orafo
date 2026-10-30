@@ -2,6 +2,7 @@ package harness
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"time"
 
@@ -16,6 +17,24 @@ type PersonalConversationDeletion struct {
 	DeletionEpoch  int64     `json:"deletionEpoch"`
 	Revision       int64     `json:"revision"`
 	DeletedAt      time.Time `json:"deletedAt"`
+}
+
+// PersonalDeletionMarkerAsyncResult is the thin async-cleanup worker receipt
+// (Batch H). Export revoke and outbox tombstone remain residual — never claimed here.
+type PersonalDeletionMarkerAsyncResult struct {
+	Processed         bool      `json:"processed"`
+	Idle              bool      `json:"idle"`
+	WorkspaceID       string    `json:"workspaceId,omitempty"`
+	ActorID           string    `json:"actorId,omitempty"`
+	ConversationID    string    `json:"conversationId,omitempty"`
+	DeletionEpoch     int64     `json:"deletionEpoch,omitempty"`
+	ProcessingState   string    `json:"processingState,omitempty"`
+	AsyncCleanup      string    `json:"asyncCleanup,omitempty"` // ran_empty | not_ready
+	ExportRevoke      string    `json:"exportRevoke"`             // always not_ready in this slice
+	OutboxTombstone   string    `json:"outboxTombstone"`          // always not_ready in this slice
+	AffectedRefsCount int       `json:"affectedRefsCount,omitempty"`
+	Note              string    `json:"note"`
+	ProcessedAt       time.Time `json:"processedAt,omitempty"`
 }
 
 func personalConversationDeletedErr() error {
@@ -65,12 +84,99 @@ func (r *Repository) DeletePersonalConversation(ctx context.Context, scope Scope
 	if err != nil {
 		return out, err
 	}
-	// Thin DeletionMarker write: pending only. No async cleanup / export revoke / outbox sweep claimed.
+	// Thin DeletionMarker write: pending only. Async cleanup is a separate worker (Batch H);
+	// export revoke / outbox sweep still not claimed.
 	_, err = tx.Exec(ctx, `INSERT INTO personal_conversation_deletion_markers (workspace_id, actor_id, conversation_id, deletion_epoch, deleted_at, affected_refs, processing_state, backup_expiry_status) VALUES ($1,$2,$3,$4,$5,'[]'::jsonb,'pending','unset') ON CONFLICT DO NOTHING`, scope.WorkspaceID, scope.ActorID, id, out.DeletionEpoch, out.DeletedAt)
 	if err != nil {
 		return out, err
 	}
 	return out, tx.Commit(ctx)
+}
+
+// ProcessPersonalDeletionMarkerOnce claims one pending marker with empty
+// affected_refs and advances pending → processing → done. This is the Batch H
+// async-cleanup thin slice only. Markers with non-empty affected_refs are left
+// pending (export revoke / outbox not ready). No fake hard delete.
+func (r *Repository) ProcessPersonalDeletionMarkerOnce(ctx context.Context) (PersonalDeletionMarkerAsyncResult, error) {
+	out := PersonalDeletionMarkerAsyncResult{
+		ExportRevoke:    "not_ready",
+		OutboxTombstone: "not_ready",
+		Note:            "DeletionMarker async cleanup thin slice: empty affected_refs only; export revoke / outbox tombstone not claimed",
+	}
+	tx, err := r.Pool.Begin(ctx)
+	if err != nil {
+		return out, err
+	}
+	defer tx.Rollback(ctx)
+
+	var workspaceID, actorID, conversationID string
+	var deletionEpoch int64
+	var refsRaw []byte
+	// Prefer empty-refs pending rows. Non-empty stay residual until export/outbox land.
+	err = tx.QueryRow(ctx, `
+		SELECT workspace_id, actor_id, conversation_id, deletion_epoch, affected_refs
+		FROM personal_conversation_deletion_markers
+		WHERE processing_state = 'pending'
+		  AND (affected_refs = '[]'::jsonb OR affected_refs IS NULL OR affected_refs = 'null'::jsonb)
+		ORDER BY deleted_at ASC
+		FOR UPDATE SKIP LOCKED
+		LIMIT 1`).Scan(&workspaceID, &actorID, &conversationID, &deletionEpoch, &refsRaw)
+	if errors.Is(err, pgx.ErrNoRows) {
+		out.Idle = true
+		out.AsyncCleanup = "not_ready"
+		out.Note = "no empty-refs pending DeletionMarker; idle (export revoke / outbox still residual)"
+		return out, tx.Commit(ctx)
+	}
+	if err != nil {
+		return out, err
+	}
+
+	refsCount := 0
+	if len(refsRaw) > 0 && string(refsRaw) != "null" {
+		var refs []any
+		if json.Unmarshal(refsRaw, &refs) == nil {
+			refsCount = len(refs)
+		}
+	}
+	if refsCount != 0 {
+		// Defensive: query filtered empty, but refuse fake-complete if count drifts.
+		out.WorkspaceID, out.ActorID, out.ConversationID = workspaceID, actorID, conversationID
+		out.DeletionEpoch = deletionEpoch
+		out.AffectedRefsCount = refsCount
+		out.ProcessingState = "pending"
+		out.AsyncCleanup = "not_ready"
+		out.Note = "non-empty affected_refs left pending; export revoke / outbox tombstone not ready"
+		return out, tx.Commit(ctx)
+	}
+
+	_, err = tx.Exec(ctx, `
+		UPDATE personal_conversation_deletion_markers
+		SET processing_state = 'processing'
+		WHERE workspace_id=$1 AND actor_id=$2 AND conversation_id=$3 AND deletion_epoch=$4
+		  AND processing_state = 'pending'`, workspaceID, actorID, conversationID, deletionEpoch)
+	if err != nil {
+		return out, err
+	}
+	_, err = tx.Exec(ctx, `
+		UPDATE personal_conversation_deletion_markers
+		SET processing_state = 'done'
+		WHERE workspace_id=$1 AND actor_id=$2 AND conversation_id=$3 AND deletion_epoch=$4
+		  AND processing_state = 'processing'`, workspaceID, actorID, conversationID, deletionEpoch)
+	if err != nil {
+		return out, err
+	}
+	if err = tx.Commit(ctx); err != nil {
+		return out, err
+	}
+	out.Processed = true
+	out.WorkspaceID, out.ActorID, out.ConversationID = workspaceID, actorID, conversationID
+	out.DeletionEpoch = deletionEpoch
+	out.ProcessingState = "done"
+	out.AsyncCleanup = "ran_empty"
+	out.AffectedRefsCount = 0
+	out.ProcessedAt = time.Now().UTC()
+	out.Note = "async cleanup ran for empty affected_refs → done; export revoke / outbox tombstone still not_ready (full chain not claimed)"
+	return out, nil
 }
 
 // personalConversationPersonaLocked loads persona for delete auth, including

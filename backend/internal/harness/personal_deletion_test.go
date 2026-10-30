@@ -68,3 +68,95 @@ func TestPersonalConversationDeletionGate(t *testing.T) {
 		t.Fatalf("idempotent receipt %+v %v", again, err)
 	}
 }
+
+// TestPersonalDeletionMarkerAsyncCleanupEmptyRefs is Batch H: empty affected_refs
+// pending → processing → done. Does not claim export revoke / outbox.
+func TestPersonalDeletionMarkerAsyncCleanupEmptyRefs(t *testing.T) {
+	a, _, p, _, _ := productionFixture(t)
+	ctx := context.Background()
+	scope := Scope{WorkspaceID: p.WorkspaceID, ActorID: p.UserID}
+	c, _, err := a.Repo.CreatePersonalConversation(ctx, scope, uuid.NewString(), "异步清理待删")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err = a.Repo.PersonalConversation(ctx, scope, c.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	del, err := a.Repo.DeletePersonalConversation(ctx, scope, c.ID, c.Revision)
+	if err != nil || !del.Deleted {
+		t.Fatalf("delete: %+v %v", del, err)
+	}
+	var state string
+	err = a.Repo.Pool.QueryRow(ctx, `SELECT processing_state FROM personal_conversation_deletion_markers WHERE workspace_id=$1 AND actor_id=$2 AND conversation_id=$3 AND deletion_epoch=$4`, scope.WorkspaceID, scope.ActorID, c.ID, del.DeletionEpoch).Scan(&state)
+	if err != nil || state != "pending" {
+		t.Fatalf("pre-worker state=%q err=%v", state, err)
+	}
+
+	result, err := a.Repo.ProcessPersonalDeletionMarkerOnce(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.Processed || result.Idle || result.ProcessingState != "done" || result.AsyncCleanup != "ran_empty" {
+		t.Fatalf("worker result %+v", result)
+	}
+	if result.ConversationID != c.ID || result.DeletionEpoch != del.DeletionEpoch {
+		t.Fatalf("worker target %+v want %s epoch %d", result, c.ID, del.DeletionEpoch)
+	}
+	if result.ExportRevoke != "not_ready" || result.OutboxTombstone != "not_ready" {
+		t.Fatalf("must not claim export/outbox: %+v", result)
+	}
+	err = a.Repo.Pool.QueryRow(ctx, `SELECT processing_state FROM personal_conversation_deletion_markers WHERE workspace_id=$1 AND actor_id=$2 AND conversation_id=$3 AND deletion_epoch=$4`, scope.WorkspaceID, scope.ActorID, c.ID, del.DeletionEpoch).Scan(&state)
+	if err != nil || state != "done" {
+		t.Fatalf("post-worker state=%q err=%v", state, err)
+	}
+
+	// Second call should be idle (no more empty pending for this fixture path at least
+	// for this conversation). May process other fixtures' leftovers — accept idle or
+	// processed-other, but this conversation must stay done.
+	_, err = a.Repo.ProcessPersonalDeletionMarkerOnce(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = a.Repo.Pool.QueryRow(ctx, `SELECT processing_state FROM personal_conversation_deletion_markers WHERE workspace_id=$1 AND actor_id=$2 AND conversation_id=$3 AND deletion_epoch=$4`, scope.WorkspaceID, scope.ActorID, c.ID, del.DeletionEpoch).Scan(&state)
+	if err != nil || state != "done" {
+		t.Fatalf("idempotent stay done state=%q err=%v", state, err)
+	}
+}
+
+// TestPersonalDeletionMarkerAsyncSkipsNonEmptyRefs ensures non-empty affected_refs
+// stay pending (export/outbox residual) and are not fake-completed.
+func TestPersonalDeletionMarkerAsyncSkipsNonEmptyRefs(t *testing.T) {
+	a, _, p, _, _ := productionFixture(t)
+	ctx := context.Background()
+	scope := Scope{WorkspaceID: p.WorkspaceID, ActorID: p.UserID}
+	c, _, err := a.Repo.CreatePersonalConversation(ctx, scope, uuid.NewString(), "非空引用待删")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err = a.Repo.PersonalConversation(ctx, scope, c.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	del, err := a.Repo.DeletePersonalConversation(ctx, scope, c.ID, c.Revision)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = a.Repo.Pool.Exec(ctx, `UPDATE personal_conversation_deletion_markers SET affected_refs='[{"kind":"export","id":"x"}]'::jsonb WHERE workspace_id=$1 AND actor_id=$2 AND conversation_id=$3 AND deletion_epoch=$4`, scope.WorkspaceID, scope.ActorID, c.ID, del.DeletionEpoch)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := a.Repo.ProcessPersonalDeletionMarkerOnce(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Worker only claims empty-refs rows; this marker must remain pending.
+	if result.Processed && result.ConversationID == c.ID {
+		t.Fatalf("must not process non-empty refs: %+v", result)
+	}
+	var state string
+	err = a.Repo.Pool.QueryRow(ctx, `SELECT processing_state FROM personal_conversation_deletion_markers WHERE workspace_id=$1 AND actor_id=$2 AND conversation_id=$3 AND deletion_epoch=$4`, scope.WorkspaceID, scope.ActorID, c.ID, del.DeletionEpoch).Scan(&state)
+	if err != nil || state != "pending" {
+		t.Fatalf("non-empty must stay pending state=%q err=%v", state, err)
+	}
+}
