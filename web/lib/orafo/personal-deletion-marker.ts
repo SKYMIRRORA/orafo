@@ -1,14 +1,16 @@
 /**
- * Honest DeletionMarker residual surfaces (Batch G).
- * Mig 159 pending marker already ships; async cleanup / export revoke / outbox
- * tombstone are NOT ready — refuse or empty honestly, never pretend full chain done.
+ * Honest DeletionMarker residual surfaces (Batch G/H).
+ * Mig 159 pending marker already ships; Batch H adds async-cleanup worker for
+ * empty affected_refs only. Export revoke / outbox tombstone remain NOT ready —
+ * refuse or empty honestly, never pretend full chain done.
  */
 
 export type DeletionMarkerProcessingState = 'pending' | 'processing' | 'done' | 'failed';
 
 export type DeletionMarkerResidualKind = 'asyncCleanup' | 'exportRevoke' | 'outboxTombstone';
 
-export type DeletionMarkerResidualStatus = 'not_ready' | 'empty' | 'refused' | 'error';
+/** Residual honesty. `ran_empty` = Batch H async cleanup advanced empty-refs only. */
+export type DeletionMarkerResidualStatus = 'not_ready' | 'empty' | 'refused' | 'error' | 'ran_empty';
 
 export type PersonalDeletionMarkerHonesty = {
   processingState: DeletionMarkerProcessingState;
@@ -18,7 +20,7 @@ export type PersonalDeletionMarkerHonesty = {
   note: string;
 };
 
-/** Default honesty envelope after sync DELETE + pending marker write. */
+/** Default honesty envelope after sync DELETE + pending marker write (before worker). */
 export function pendingDeletionMarkerHonesty(): PersonalDeletionMarkerHonesty {
   return {
     processingState: 'pending',
@@ -29,13 +31,24 @@ export function pendingDeletionMarkerHonesty(): PersonalDeletionMarkerHonesty {
   };
 }
 
+/** Honesty after Batch H async-cleanup worker ran for empty affected_refs. */
+export function asyncCleanupRanEmptyHonesty(): PersonalDeletionMarkerHonesty {
+  return {
+    processingState: 'done',
+    asyncCleanup: 'ran_empty',
+    exportRevoke: 'not_ready',
+    outboxTombstone: 'not_ready',
+    note: '异步清理已对空 affected_refs 跑完（pending→done）；导出撤权 / outbox 扫墓仍未就绪，不宣称全链路完成。',
+  };
+}
+
 export function parseDeletionMarkerHonesty(value: unknown): PersonalDeletionMarkerHonesty | null {
   if (!value || typeof value !== 'object') return null;
   const row = value as Record<string, unknown>;
   const state = row.processingState;
   if (state !== 'pending' && state !== 'processing' && state !== 'done' && state !== 'failed') return null;
   const status = (v: unknown): DeletionMarkerResidualStatus =>
-    v === 'not_ready' || v === 'empty' || v === 'refused' || v === 'error' ? v : 'not_ready';
+    v === 'not_ready' || v === 'empty' || v === 'refused' || v === 'error' || v === 'ran_empty' ? v : 'not_ready';
   return {
     processingState: state,
     asyncCleanup: status(row.asyncCleanup),
@@ -49,6 +62,8 @@ export function deletionMarkerResidualMessage(kind: DeletionMarkerResidualKind, 
   const label =
     kind === 'asyncCleanup' ? '异步清理' : kind === 'exportRevoke' ? '导出撤权' : 'outbox 扫墓';
   switch (status) {
+    case 'ran_empty':
+      return `${label}已对空 affected_refs 执行（ran_empty）；不表示导出撤权或 outbox 扫墓已完成。`;
     case 'empty':
       return `${label}路径为空：尚未接入，没有可展示的完成项。`;
     case 'refused':
@@ -62,6 +77,7 @@ export function deletionMarkerResidualMessage(kind: DeletionMarkerResidualKind, 
 
 export function deletionMarkerClaimsFullChain(honesty: PersonalDeletionMarkerHonesty | null | undefined): boolean {
   if (!honesty) return false;
+  // Full chain requires all three residual paths past not_ready — ran_empty alone is not enough.
   return honesty.processingState === 'done'
     && honesty.asyncCleanup !== 'not_ready'
     && honesty.exportRevoke !== 'not_ready'
