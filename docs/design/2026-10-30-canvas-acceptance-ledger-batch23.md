@@ -1,4 +1,4 @@
-﻿# Canvas acceptance ledger - Batch23 (o6)
+# Canvas acceptance ledger - Batch23 (o6)
 
 AS_OF: 2026-10-30 Asia/Singapore — read-only acceptance reconcile + **mig lock correction**. Base: Batch22 annotate tip `5b4f59d38` (ledger `d0730136a`). Local only — **do not push**. **merge/push still NOT authorized.**
 
