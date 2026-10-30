@@ -93,7 +93,7 @@ function SupportBody({ session, mode, onFeedback }: { session: Session; mode: Su
     {mode === 'contact' ? <>
       <h2>选择适合的联系渠道</h2><p>使用问题与积分疑问可以提交站内反馈。合作咨询可选择合作类型，补充需求和你愿意提供的联系方式。</p>
       {loading && <p role="status">正在读取联系渠道…</p>}{error && <p role="alert">{error}</p>}
-      {contact && <div className="help-support-contact"><section><h3>使用支持</h3>{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : <p>还没有支持邮箱。管理员可配置 ORAFO_SUPPORT_EMAIL，配置后点「重新读取联系渠道」。现在请使用站内反馈。</p>}</section><section><h3>商务合作</h3>{contact.businessEmail ? <a href={`mailto:${contact.businessEmail}`}>{contact.businessEmail}</a> : <p>还没有商务邮箱。管理员可配置 ORAFO_BUSINESS_EMAIL，配置后点「重新读取联系渠道」。合作咨询可以先写站内反馈。</p>}</section></div>}
+      {contact && <div className="help-support-contact"><section><h3>使用支持</h3>{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : <p>还没有支持邮箱。请由管理员在本地环境配置支持邮箱后，点「重新读取联系渠道」。现在请使用站内反馈。</p>}</section><section><h3>商务合作</h3>{contact.businessEmail ? <a href={`mailto:${contact.businessEmail}`}>{contact.businessEmail}</a> : <p>还没有商务邮箱。请由管理员在本地环境配置商务邮箱后，点「重新读取联系渠道」。合作咨询可以先写站内反馈。</p>}</section></div>}
       <p className="help-support-note">邮箱链接只会在你点击后打开邮件应用，由你决定是否发送。站内不自动外发，也不承诺回复时限。</p><div className="help-support-actions"><button type="button" className="help-support-primary" onClick={onFeedback}>填写站内反馈</button><button type="button" disabled={loading} onClick={() => void loadContact()}>重新读取联系渠道</button></div>
     </> : <>
       <p>写清发生的步骤、实际结果和你期望的结果，方便核对。请勿填写密码、密钥或支付凭据。</p>

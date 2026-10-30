@@ -36,7 +36,7 @@ export function FilmExportDialog({ project, branchId, onSave, onClose, isCurrent
     if (!current()) return;
     lock.current = true; setBusy(true); setMessage("");
     try { await action(); }
-    catch (error) { if (current()) setMessage(error instanceof OrafoApiError ? `导出尚未完成（${error.code}）。原身份已保留，请核对原导出。` : error instanceof Error ? error.message : "导出尚未完成，镜头与剪辑均已保留。"); }
+    catch (error) { if (current()) setMessage(error instanceof OrafoApiError ? `导出尚未完成。原身份已保留，请核对原导出。` : error instanceof Error ? error.message : "导出尚未完成，镜头与剪辑均已保留。"); }
     finally { lock.current = false; if (current()) setBusy(false); }
   };
   useEffect(() => {
