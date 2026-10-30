@@ -10,8 +10,8 @@ Hard avoid: poster/workbench export ownership (mod-5 owns export paths; this bat
 
 | SHA | Role |
 | --- | --- |
-| *(this commit)* | Batch41 ledger tip |
-| *(annotate follow-up)* | Batch41 annotate (tip SHA + Page 6f) |
+| `269082501` | Batch41 ledger tip |
+| *(annotate this commit)* | Batch41 annotate (tip SHA + Page 6f) |
 | `3b267743d` / `f86d34211` / `a28bb6eb4` | Batch40 annotate SHA fill + annotate + ledger |
 | `1dd0c8947` / `e2bd67cbf` / `f874ac271` | Batch39 annotate SHA fill + annotate + ledger |
 
@@ -162,12 +162,16 @@ Batch41 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 
 ## Commit tip
 
-- tip: *(this commit)*
-- Page: https://cursor.com/canvas/store-3aa09140-d4d4-4d26-8584-a2aa0dfe78ad/c57ce0ae-0e03-404e-9a4d-6d075cad1bfe (Batch41 order **6f**)
+- Ledger tip: 269082501 (full 26908250141a1d181e4cc9e0a555de2440f0e684) — docs(canvas): Batch41 acceptance ledger — 33 b15ca0944 W06-return-keep PARTIAL + personal-L/o8/o9 B37 + parked
+- Annotate: *(this commit)* fills tip SHA after Page order 6f
+- Base HEAD: `3b267743d` · Prior ledger `a28bb6eb4` · Batch40 annotate chain `f86d34211`/`3b267743d`
+- Page: https://cursor.com/canvas/store-3aa09140-d4d4-4d26-8584-a2aa0dfe78ad/c57ce0ae-0e03-404e-9a4d-6d075cad1bfe order **6f** — 33 Overall PASS carried + W06-return-keep PARTIAL on `b15ca0944` + E19 进行中
 - Status: CLEAR-验收待命 (parallels WAITING; W06-return-keep PARTIAL honest; no fake GREEN)
 - 33: Overall PASS carried from Batch38 `957c379df`; tip `172bb5ac1` leftovers; tip `b15ca0944` W06-return-keep PARTIAL (无归档行; 未写 Fixed; 套件未改); E19 进行中 status note
 - mig: 153★ / 154–156 personal / 157 rag / 158 admin_tasks / **159 + 160 personal no-push**; merge NOT authorized
 
 ## Local commits
 
-(filled after commit)
+- tip `269082501` ledger
+- annotate *(this commit)* after Page 6f
+- Local only — do not push.
