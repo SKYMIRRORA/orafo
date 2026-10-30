@@ -4,15 +4,16 @@ import {snapshotFixture} from '../web/lib/orafo/fixtures';
 import {openSupport} from './support-feedback-fixtures';
 for(const width of [1440,390,320])test(`asset organization searches and pages explicit selections at ${width}`,async({page})=>{
  await page.setViewportSize({width,height:700});const snapshot=snapshotFixture();snapshot.assets=Array.from({length:2101},(_,i)=>({id:`a0000000-0000-4000-8000-${String(i+1).padStart(12,'0')}`,name:`原件-${String(i).padStart(4,'0')}.txt`,mimeType:'text/plain',size:1}));snapshot.project.name='大列表验收工程';
- await prepare(page,{listedProject:true,snapshot});
- await page.route('**/api/v1/assets/trash?*',route=>route.fulfill({json:{items:[],nextCursor:'',workspaceId:'be5a394e-780c-4c2a-b8c1-c96ddf2b9459',retainsOriginals:true,releasesQuota:false}}));
+ const prepared=await prepare(page,{listedProject:true,snapshot});
+ const expectedAssets=new Set(snapshot.assets.map(item=>item.id));
+ await page.route('**/api/v1/assets/trash/status?*',route=>{expect(route.request().method()).toBe('GET');const url=new URL(route.request().url());expect([...url.searchParams.keys()]).toEqual(['ids']);const ids=url.searchParams.get('ids')!.split(',');expect(ids.length).toBeGreaterThan(0);expect(ids.length).toBeLessThanOrEqual(100);expect(new Set(ids).size).toBe(ids.length);for(const id of ids)expect(expectedAssets.has(id)).toBe(true);return route.fulfill({json:{workspaceId:prepared.session.workspace.id,states:ids.map(assetId=>({assetId,trashed:false}))}})});
  await page.route('**/api/v1/projects/*/asset-metadata',route=>route.fulfill({json:{items:[]}}));
  await page.route('**/api/v1/projects/*/asset-organization/batches',route=>route.fulfill({json:{items:[],nextCursor:''}}));
  await page.goto('/#asset-management');await expect(page.locator('.asset-management-row')).toHaveCount(50);
  await page.getByRole('checkbox',{name:'选择本页原件',exact:true}).check();await expect(page.locator('.asset-management-project')).toContainText('已选择 50 份');
- await page.getByRole('button',{name:'下一页',exact:true}).click();await expect(page.locator('.asset-management-row').first()).toContainText('原件-0050.txt');await expect(page.getByRole('checkbox',{name:'选择本页原件',exact:true})).not.toBeChecked();
- await page.getByLabel('搜索原件',{exact:true}).fill('原件-2100');await expect(page.locator('.asset-management-row')).toHaveCount(1);await expect(page.locator('.asset-management-project')).toContainText('已选择 50 份');
- await page.getByRole('checkbox',{name:'选择本页原件',exact:true}).check();await expect(page.locator('.asset-management-project')).toContainText('已选择 51 份');
+ await page.getByRole('button',{name:'下一页原件',exact:true}).click();await expect(page.locator('.asset-management-row').first()).toContainText('原件-0050.txt');await expect(page.getByRole('checkbox',{name:'选择本页原件',exact:true})).not.toBeChecked();
+ await page.getByRole('searchbox',{name:'查找原件名称',exact:true}).fill('原件-2100');await expect(page.locator('.asset-management-row')).toHaveCount(1);await expect(page.locator('.asset-management-project')).toContainText('已选择 50 份');
+ await page.getByRole('checkbox',{name:'选择本页原件',exact:true}).check();await expect(page.locator('.asset-management-project')).toContainText('已选择 51 份');expect(prepared.ledger.writes).toEqual([]);expect(prepared.ledger.unhandled).toEqual([]);expect(prepared.ledger.pageErrors).toEqual([]);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 });
 

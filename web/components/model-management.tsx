@@ -119,6 +119,23 @@ export default function ModelManagement() {
   const alive = useRef(true);
   const epoch = useRef(0);
 
+  useLayoutEffect(() => { if (draft) editingDraft.client.setValue(draft); }, [draft, editingDraft.client]);
+  function openDraft(next: ModelMetadata) {
+    if (busy || pending) return false;
+    if (editingDraft.client.getSnapshot().value && !editingDraft.client.checkpoint()) return false;
+    setDraft(next);
+    return true;
+  }
+  function restoreDraft(id?: string) {
+    if (busy || pending) return;
+    if (id) editingDraft.client.restore(id);
+    const value = editingDraft.client.getSnapshot().value;
+    if (!value) return;
+    setOpenedId(null);
+    setDraft(value);
+    navigateHash('developer/models');
+  }
+
   useEffect(() => { alive.current = true; return () => { alive.current = false; epoch.current++; }; }, []);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -296,14 +313,14 @@ export default function ModelManagement() {
   }
 
   function beginEdit(row: ManagedModel) {
+    if (!openDraft(editableModel(row))) return;
     setOpenedId(null);
-    setDraft(editableModel(row));
     navigateHash('developer/models');
   }
 
   function beginMissingEdit(row: ModelMetadata) {
+    if (!openDraft(row)) return;
     setOpenedId(null);
-    setDraft(row);
     navigateHash('developer/models');
   }
   const missingRows = view?.missingMetadata ?? [];
@@ -410,6 +427,12 @@ export default function ModelManagement() {
       </header>
 
       {message && <p className="model-management-message" role="status">{message}</p>}
+      <EditorDraftStatus snapshot={editingDraft.snapshot} onRestore={busy || pending ? undefined : restoreDraft}/>
+      {!draft && editingDraft.snapshot.value && <aside className="model-management-pending model-management-local-draft">
+        <p>有未提交的模型资料草稿，未改变服务端配置。这里只保留模型名称、说明、标签等资料；通道钥匙不存入草稿。</p>
+        <button type="button" disabled={busy || !!pending} onClick={() => restoreDraft()}>继续编辑本机草稿</button>
+        <button type="button" disabled={busy || !!pending} onClick={() => editingDraft.client.setValue(null)}>舍弃这份本机草稿</button>
+      </aside>}
       {pending && (
         <aside className="model-management-pending">
           <strong>有一笔保存结果待核对</strong>

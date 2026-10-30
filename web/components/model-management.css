@@ -43,7 +43,7 @@
 .model-management-search svg{position:absolute;top:50%;left:12px;width:15px;height:15px;color:var(--text-3);transform:translateY(-50%);pointer-events:none}
 .model-management input:not([type=checkbox]),.model-management textarea,.model-management select{box-sizing:border-box;width:100%;min-width:0;min-height:34px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:13px}
 .model-management input::placeholder{color:var(--text-3);opacity:1}
-.model-management-search input{height:34px;min-height:34px;padding:0 64px 0 34px;border-radius:8px}
+.model-management .model-management-search input{height:34px;min-height:34px;padding:0 64px 0 34px;border-radius:8px}
 .model-management-search input::-webkit-search-cancel-button{display:none}
 .model-management-search>button,.model-management-search kbd{position:absolute;top:50%;right:8px;transform:translateY(-50%)}
 .model-management-search>button{display:grid;width:26px;height:26px;min-height:26px;padding:0;place-items:center;border:0;border-radius:6px}
@@ -269,3 +269,9 @@
 
 /* R-1029-05 H-01：通道钥匙弹窗内错误与回执 */.model-management-key-error{margin:8px 0;padding:10px 12px;border:1px solid #8a6d3b;border-radius:8px;background:#2a2417;color:#f0e3c0;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;}.model-management-key-error p{margin:0;font-size:13px;line-height:1.8;}.model-management-key-error button{min-height:32px;padding:0 10px;border:1px solid #f0e3c0;border-radius:6px;background:transparent;color:#f0e3c0;cursor:pointer;}
 .model-management-card-foot>.model-management-billing{max-width:100%;font-size:12px;line-height:1.5;color:var(--text-2);border:1px solid var(--line);border-radius:999px;padding:2px 7px;overflow-wrap:anywhere;}
+
+@media(max-width:600px){
+  .model-management .model-management-actions>button,
+  .model-management .model-management-detail-bar>button,
+  .model-management .model-management-local-draft>button{min-height:44px;min-width:44px}
+}

@@ -1,0 +1,313 @@
+/* Cross-cutting UI surface polish: shared interactive states, empty/loading/error,
+   forms, cards, and nav focus — builds on existing design tokens. */
+
+/* Shared action buttons */
+.primary-button:focus-visible,
+.create-button:focus-visible,
+.secondary-button:focus-visible{
+  outline:2px solid color-mix(in oklab,var(--seal) 70%,transparent);
+  outline-offset:2px;
+}
+.primary-button:disabled,
+.create-button:disabled,
+.secondary-button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+  filter:none;
+}
+.primary-button:active:not(:disabled),
+.create-button:active:not(:disabled){
+  filter:brightness(.96);
+}
+.secondary-button:active:not(:disabled){
+  background:var(--surface-3);
+}
+
+/* Global focus: prefer seal ring over neutral white */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible{
+  outline:2px solid color-mix(in oklab,var(--seal) 65%,transparent);
+  outline-offset:2px;
+}
+.prompt-surface textarea:focus-visible,
+.canvas-prompt:focus-visible,
+.search-field input:focus-visible{
+  outline:none;
+}
+
+/* Forms / dialogs */
+.create-dialog input:focus,
+.create-dialog textarea:focus,
+.rename-form input:focus,
+.create-dialog input:focus-visible,
+.create-dialog textarea:focus-visible,
+.rename-form input:focus-visible{
+  border-color:color-mix(in oklab,var(--seal) 55%,var(--line-strong));
+  box-shadow:0 0 0 3px color-mix(in oklab,var(--seal) 14%,transparent);
+}
+.create-dialog input:disabled,
+.create-dialog textarea:disabled,
+.rename-form input:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+  background:var(--surface-2);
+}
+.dialog-actions,
+.create-dialog form > .dialog-actions,
+.rename-form > .dialog-actions{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  gap:8px;
+  margin-top:4px;
+}
+.delete-confirm:hover:not(:disabled){
+  filter:brightness(1.06);
+}
+.delete-confirm:focus-visible{
+  outline:2px solid color-mix(in oklab,var(--danger) 70%,transparent);
+  outline-offset:2px;
+}
+
+/* Search */
+.search-field{
+  transition:border-color .14s ease,box-shadow .14s ease,background-color .14s ease;
+}
+.search-field:hover{
+  border-color:var(--line-strong);
+  color:var(--text-2);
+}
+.search-field:focus-within{
+  border-color:color-mix(in oklab,var(--seal) 50%,var(--line-strong));
+  box-shadow:0 0 0 3px color-mix(in oklab,var(--seal) 12%,transparent);
+  color:var(--text);
+}
+
+/* Empty / loading / error surfaces */
+.empty-state{
+  gap:12px;
+  padding:32px 24px;
+  text-wrap:pretty;
+}
+.empty-state h2{
+  margin:0;
+  font-weight:520;
+  letter-spacing:-.02em;
+}
+.empty-state p{
+  max-width:36em;
+  margin:0;
+  line-height:1.6;
+}
+.empty-state .primary-button,
+.empty-state .secondary-button,
+.empty-state > button{
+  margin-top:4px;
+}
+.empty-state-actions{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px;
+  margin-top:4px;
+}
+.panel-loading,
+.list-loading,
+.page-loading{
+  display:grid;
+  justify-items:center;
+  align-content:center;
+  gap:12px;
+  min-height:180px;
+  padding:28px 20px;
+  color:var(--text-3);
+  font-size:13px;
+}
+.panel-spinner,
+.list-spinner{
+  width:22px;
+  height:22px;
+  border:2px solid var(--line-strong);
+  border-top-color:var(--seal);
+  border-radius:50%;
+  animation:ui-surface-spin 0.9s linear infinite;
+}
+@keyframes ui-surface-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+  .panel-spinner,.list-spinner{animation:none;border-top-color:var(--text-3)}
+}
+.inline-error,
+.panel-error,
+.list-error{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px 12px;
+  padding:12px 14px;
+  border:1px solid color-mix(in oklab,var(--danger) 35%,var(--line));
+  border-radius:12px;
+  background:color-mix(in oklab,var(--danger) 8%,var(--surface));
+  color:var(--text-2);
+  font-size:13px;
+  line-height:1.55;
+}
+.inline-error > p,
+.panel-error > p,
+.list-error > p{
+  flex:1;
+  min-width:12em;
+  margin:0;
+  overflow-wrap:anywhere;
+}
+
+/* Cards / project tiles */
+.project-card .project-open,
+.asset-card > button:first-child,
+.inspiration-card,
+.resume-card{
+  transition:border-color .16s ease,background-color .16s ease,filter .16s ease,transform .16s ease;
+}
+.resume-card:focus-visible,
+.project-open:focus-visible,
+.inspiration-card:focus-visible,
+.asset-card > button:first-child:focus-visible,
+.creation-path:focus-visible,
+.creative-tool:focus-visible{
+  outline:2px solid color-mix(in oklab,var(--seal) 65%,transparent);
+  outline-offset:3px;
+}
+.resume-card:hover{
+  border-color:var(--line-strong);
+}
+
+/* Filter tabs: token colors */
+.filter-tabs > button{
+  transition:color .14s ease,background-color .14s ease;
+}
+.filter-tabs > button:focus-visible{
+  outline:2px solid color-mix(in oklab,var(--seal) 65%,transparent) !important;
+  outline-offset:2px;
+}
+
+/* Page headings rhythm */
+.page-heading{
+  gap:12px;
+}
+.page-heading h1{
+  min-width:0;
+}
+.library-toolbar,
+.inspiration-toolbar{
+  row-gap:12px;
+}
+
+/* Scrollbars use tokens */
+::-webkit-scrollbar-thumb{
+  background:color-mix(in oklab,var(--text-4) 55%,transparent);
+  border-radius:8px;
+}
+.app-main:hover::-webkit-scrollbar-thumb,
+.dashboard:hover::-webkit-scrollbar-thumb,
+textarea:hover::-webkit-scrollbar-thumb,
+.help-reader:hover::-webkit-scrollbar-thumb,
+.help-sidebar:hover::-webkit-scrollbar-thumb{
+  background:color-mix(in oklab,var(--text-4) 55%,transparent);
+}
+*{
+  scrollbar-width:thin;
+  scrollbar-color:color-mix(in oklab,var(--text-4) 55%,transparent) transparent;
+}
+.app-main:hover,
+.dashboard:hover,
+.help-reader:hover,
+.help-sidebar:hover{
+  scrollbar-color:color-mix(in oklab,var(--text-4) 55%,transparent) transparent;
+}
+
+/* Nav crumbs → tokens */
+.studio-nav-crumb{
+  color:var(--text);
+  font-size:13px;
+}
+.studio-nav-crumb-link{
+  color:var(--text-3);
+}
+.studio-nav-crumb-link:hover{
+  color:var(--text);
+}
+.studio-nav-crumb-link:focus-visible{
+  outline:2px solid color-mix(in oklab,var(--seal) 65%,transparent);
+  outline-offset:2px;
+  border-radius:4px;
+}
+.studio-nav-crumb > strong{
+  color:var(--text);
+}
+
+/* Tables: shared denser polish when present */
+.model-management-table th,
+.ct-directory-table th,
+.markdown-content th{
+  color:var(--text-3);
+  font-weight:520;
+}
+.model-management-table td,
+.ct-directory-table td{
+  vertical-align:middle;
+}
+.model-management-table tr:hover td,
+.ct-directory-table tbody tr:hover td{
+  background:color-mix(in oklab,var(--surface-2) 70%,transparent);
+}
+
+/* Upload zone interactive */
+.upload-zone{
+  transition:border-color .14s ease,background-color .14s ease;
+}
+.upload-zone:hover{
+  border-color:color-mix(in oklab,var(--seal) 35%,var(--line-strong));
+  background:color-mix(in oklab,var(--surface) 80%,var(--bg-elev));
+}
+.upload-zone:focus-within{
+  border-color:color-mix(in oklab,var(--seal) 50%,var(--line-strong));
+  box-shadow:0 0 0 3px color-mix(in oklab,var(--seal) 12%,transparent);
+}
+
+/* Home empty strip actions */
+.resume-strip-empty{
+  border:1px dashed var(--line);
+  border-radius:var(--r-lg);
+  background:var(--bg-elev);
+}
+.home-projects-empty{
+  color:var(--text-3);
+}
+.home-projects-empty-actions .secondary-button{
+  min-height:36px;
+}
+
+/* Unknown route / missing editor already tokenized — tighten focus */
+.unknown-route-dismiss:active:not(:disabled){
+  opacity:.85;
+}
+.editor-missing .primary-button,
+.editor-missing .secondary-button{
+  margin-right:8px;
+}
+
+@media(max-width:767px){
+  .empty-state{
+    min-height:240px;
+    padding:24px 16px;
+  }
+  .inline-error,
+  .panel-error,
+  .list-error{
+    align-items:flex-start;
+  }
+}

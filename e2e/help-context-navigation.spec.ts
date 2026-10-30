@@ -64,7 +64,7 @@ test('fresh function help overrides a previous article across pages and on a rep
   await expectDraft(input, draft, false);
   visited.push(await openShellHelp(page, 'home'));
   await closeHelp(page);
-  for (const [topic, label] of [['projects', '项目'], ['knowledge', '创作知识库：方法、规范与参考文档；与灵感广场、创作者社区、创作资源分列'], ['messages', '消息：工作室通知与平台消息；与画布内协作评论分列']] as const) {
+  for (const [topic, label] of [['projects', '项目：按工程浏览与打开项目'], ['knowledge', '创作知识库：方法、规范与参考文档；与灵感广场、创作者社区、创作资源分列'], ['messages', '消息：工作室通知与平台消息；与画布内协作评论分列']] as const) {
     await page.getByRole('button', { name: label, exact: true }).first().click();
     visited.push(topic === 'projects' ? await openShellHelp(page, topic) : await openTopic(page, topic));
     await chooseUnrelatedArticle(page);
@@ -72,7 +72,7 @@ test('fresh function help overrides a previous article across pages and on a rep
     visited.push(topic === 'projects' ? await openShellHelp(page, topic) : await openTopic(page, topic));
     await closeHelp(page);
   }
-  await page.getByRole('button', { name: '首页', exact: true }).click();
+  await page.getByRole('button', { name: '首页：工作室总览与最近创作入口', exact: true }).click();
   await openShellHelp(page, 'home');
   const source = await launch(page, 'nav.tools');
   await returnHelp(page).click();
@@ -174,7 +174,9 @@ test('Workbench script, novel, timeline, records and progress help land on their
 });
 
 test('tool material and plugin help preserve the current material, tag, search and detail instead of opening a previous document', async ({ page }) => {
-  const prepared = await prepare(page);
+  // This journey edits a writable preparation form with explicit synthetic
+  // capability receipts. The fixture still rejects every HTTP mutation.
+  const prepared = await prepare(page, { runtimeCapabilities: ['text.generate', 'image.generate', 'video.generate'].map(id => ({ id, available: true, model: 'synthetic-read-only-help' })) });
   await page.getByRole('button', { name: '创作资源：技能/专用工具/插件连接合集；创作团队在开发者中心，不在此执行', exact: true }).click();
   await page.getByRole('combobox', { name: '创作资源类型', exact: true }).selectOption('tools');
   await page.getByRole('button', { name: '查看剧本转动画详情', exact: true }).click();
@@ -258,45 +260,49 @@ test('developer function help preserves transfer filters while non-developers ca
     prepared.ledger.reads.push(url.pathname+url.search);return route.fulfill({json:{items:[],nextCursor:''}});
   });
   await page.getByRole('button', { name: '开发者中心：传输/智囊团/模型/参数台等；需开发者会话，非所有者特权', exact: true }).click();
-  const center = page.getByRole('region', { name: '开发者中心：传输/智囊团/模型/参数台等；需开发者会话，非所有者特权', exact: true });
+  const center = page.getByRole('region', { name: '开发者中心', exact: true });
   const navigation = page.getByRole('navigation', { name: '开发者工具', exact: true });
   await navigation.getByRole('button', { name: '智能体', exact: true }).click();
   const directory = center.getByRole('region', { name: '系统智能体目录', exact: true });
-  await expect(directory.getByRole('heading', { name: '全部岗位', exact: true })).toBeVisible();
+  await expect(directory).toBeVisible();
+  await expect(navigation.getByRole('button', { name: '智能体', exact: true })).toHaveAttribute('aria-current', 'page');
   const agentQuery = directory.getByRole('searchbox', { name: '搜索系统智能体', exact: true });
   const agentDraft = await capture(agentQuery, '主导演');
-  const agentTags = directory.getByRole('combobox', { name: '智能体用途', exact: true });
-  const agentRole = directory.getByRole('button', { name: /^主导演/ });
+  const agentRole = directory.getByRole('button', { name: new RegExp('^' + helpMember.title + '，' + helpMember.name + '$') });
   await expect(agentRole).toBeVisible();
   const agentTag = await agentRole.locator('.resource-tag').first().innerText();
-  expect(agentTag).not.toBe(''); await agentTags.selectOption(agentTag);
+  expect(agentTag).not.toBe('');
+  const category = directory.getByRole('complementary', { name: '智能体职责分类', exact: true });
+  const agentTagButton = category.getByRole('button').filter({ has: page.getByText(agentTag, { exact: true }) });
+  await agentTagButton.click();await expect(agentTagButton).toHaveAttribute('aria-pressed','true');
+  const visited = [await openTopic(page,'developer-agents',center)];await closeHelp(page);
+  await expectDraft(agentQuery,agentDraft,false);await expect(agentTagButton).toHaveAttribute('aria-pressed','true');
   await agentRole.click();
-  const agentDetail = directory.getByRole('article', { name: `${helpMember.title}详情`, exact: true });
+  const agentDetail = directory.getByRole('article', { name: helpMember.title+'详情', exact: true });
   await expect(agentDetail.getByRole('heading', { name: helpMember.name, exact: true })).toBeVisible();
   const prompt = agentDetail.getByRole('textbox', { name: '专业系统提示词', exact: true });
   await expect(prompt).toHaveValue(helpMember.professionalPrompt);
-  const promptDraft = await capture(prompt, helpMember.professionalPrompt);
-  // Member navigation now unmounts the directory controls. Help must preserve
-  // the actual member editor; returning to the directory must restore its values.
-  await expect(agentQuery).toHaveCount(0); await expect(agentTags).toHaveCount(0);
-  expect(await agentDraft.handle.evaluate(element => element.isConnected)).toBe(false);
-  const agentDetailDOM = await agentDetail.elementHandle();
-  const visited = [await openTopic(page, 'developer-agents', center)];
-  await page.screenshot({ path: `${evidence}/context-developer-agent-section.png` });
-  await closeHelp(page);
-  await expectDraft(prompt, promptDraft, false);
-  await expect(agentDetail).toBeVisible();
-  expect(await agentDetail.evaluate((element, previous) => element === previous, agentDetailDOM)).toBe(true);
-  await page.screenshot({ path: `${evidence}/context-developer-agent-source.png` });
-  await page.getByRole('button', { name: '帮助：使用说明与支持入口；不等于创作知识库', exact: true }).click();
-  visited.push(await expectTopic(page, 'developer-agents'));
-  await closeHelp(page);
-  await expectDraft(prompt, promptDraft, false);
-  await expect(agentDetail).toBeVisible();
-  expect(await agentDetail.evaluate((element, previous) => element === previous, agentDetailDOM)).toBe(true);
-  await agentDetail.getByRole('button', { name: '全部智能体', exact: true }).click();
-  await expect(agentQuery).toHaveValue(agentDraft.value); await expect(agentTags).toHaveValue(agentTag!);
-  await expect(agentRole).toBeVisible();
+  const promptText=helpMember.professionalPrompt+'\n本机帮助验收：未保存或启用的配置注记。';
+  const promptDraft=await capture(prompt,promptText);
+  const request=agentDetail.getByRole('textbox',{name:'给'+helpMember.name+'的请求',exact:true});
+  const requestText='主导演尚未发送的请求，保留原句。';
+  const requestDraft=await capture(request,requestText);
+  await expect(agentQuery).toHaveCount(0);expect(await agentDraft.handle.evaluate(element=>element.isConnected)).toBe(false);
+  const agentDetailDOM=await agentDetail.elementHandle();
+  visited.push(await openTopic(page,'developer-agents',center));await page.screenshot({path:evidence+'/context-developer-agent-section.png'});await closeHelp(page);
+  await expectDraft(prompt,promptDraft,false);await expectDraft(request,requestDraft,false);
+  expect(await agentDetail.evaluate((element,previous)=>element===previous,agentDetailDOM)).toBe(true);
+  await page.getByRole('button',{name:'帮助：使用说明与支持入口；不等于创作知识库',exact:true}).click();visited.push(await expectTopic(page,'developer-agents'));await closeHelp(page);
+  await expectDraft(prompt,promptDraft,false);await expectDraft(request,requestDraft,false);
+  expect(await agentDetail.evaluate((element,previous)=>element===previous,agentDetailDOM)).toBe(true);
+  await page.screenshot({path:evidence+'/context-developer-agent-source.png'});
+  await agentDetail.getByRole('button',{name:'全部智能体',exact:true}).click();
+  await expect(agentQuery).toHaveValue(agentDraft.value);await expect(agentTagButton).toHaveAttribute('aria-pressed','true');await expect(agentRole).toBeVisible();
+  // Reopening proves both actual local editors recover their own unsent bytes;
+  // no configuration save, activation or member request is sent to the API.
+  await agentRole.click();await expect(prompt).toHaveValue(promptText);await expect(request).toHaveValue(requestText);
+  await agentDetail.getByRole('button',{name:'全部智能体',exact:true}).click();
+  await expect(agentQuery).toHaveValue(agentDraft.value);await expect(agentTagButton).toHaveAttribute('aria-pressed','true');
   await navigation.getByRole('button', { name: '传输台', exact: true }).click();
   await expect(navigation.getByRole('button', { name: '传输台', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(center.getByRole('button', { name: '刷新记录', exact: true })).toBeEnabled();

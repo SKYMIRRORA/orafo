@@ -259,7 +259,7 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await chenghuai.getByRole('button',{name:'登记意向（支付未开通）',exact:true}).click();
  await expect(dialog.getByRole('region',{name:'确认订单'})).toContainText('1,260');
  await expect(dialog.getByRole('region',{name:'确认订单'})).toContainText('不会扣款或发放积分');
- await dialog.getByRole('button',{name:'保存待支付订单'}).click();
+ await dialog.getByRole('button',{name:'保存意向订单（不会支付）',exact:true}).click();
  await expect(dialog.getByRole('region',{name:'最近订单',exact:true}).getByText('待支付',{exact:true})).toBeVisible();
  expect(state.purchases).toHaveLength(1);
  expect(state.purchases[0]).toMatchObject({kind:'subscription',tier:'chenghuai',cycle:'year',credits:100000});
@@ -274,7 +274,7 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await dialog.getByRole('spinbutton',{name:'自定义积分数量'}).fill('10001');
  await expect(dialog.locator('.custom .billing-buy')).toBeDisabled();
  await dialog.getByRole('spinbutton',{name:'自定义积分数量'}).fill('100000');
- await dialog.locator('.custom .billing-buy').click();await dialog.getByRole('button',{name:'保存待支付订单'}).click();
+ await dialog.locator('.custom .billing-buy').click();await dialog.getByRole('button',{name:'保存意向订单（不会支付）',exact:true}).click();
  await expect(dialog.getByRole('region',{name:'最近订单',exact:true}).getByText('待支付',{exact:true})).toBeVisible();
  expect(state.purchases).toHaveLength(2);
  expect(state.purchases[1]).toMatchObject({kind:'topup',credits:100000});
@@ -293,7 +293,7 @@ test('membership and topup checkout, cancellation and responsive layout',async({
   const confirmation=dialog.getByRole('region',{name:'确认订单'});
   await expect(confirmation).toBeFocused();
   await expect(confirmation).toContainText('羽化 · 月付');
-  const save=confirmation.getByRole('button',{name:'保存待支付订单',exact:true});
+  const save=confirmation.getByRole('button',{name:'保存意向订单（不会支付）',exact:true});
   await save.focus();
   const saveBox=(await save.boundingBox())!;
   expect(saveBox.y,'short-screen confirmation action is below the viewport top').toBeGreaterThanOrEqual(0);

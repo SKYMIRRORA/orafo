@@ -60,7 +60,7 @@ function projectFixture(): Snapshot {
   return snapshot;
 }
 
-async function prepare(page: Page, options: { project?: boolean; listedProject?: boolean; twoProjects?: boolean; unavailable?: 403 | 404; role?: 'owner' | 'editor' | 'viewer'; developer?: boolean; startPath?: string; snapshot?: Snapshot; mutateSnapshot?: (snapshot: Snapshot) => void; managedMessages?: unknown[]; savedDraft?: string | ((scope: Record<string, string | null>) => string) } = {}) {
+async function prepare(page: Page, options: { project?: boolean; listedProject?: boolean; twoProjects?: boolean; unavailable?: 403 | 404; role?: 'owner' | 'editor' | 'viewer'; developer?: boolean; startPath?: string; snapshot?: Snapshot; mutateSnapshot?: (snapshot: Snapshot) => void; managedMessages?: unknown[]; runtimeCapabilities?: { id: string; available: boolean; model?: string }[]; savedDraft?: string | ((scope: Record<string, string | null>) => string) } = {}) {
   await mkdir(evidence, { recursive: true });
   const snapshot = options.snapshot ? structuredClone(options.snapshot) : projectFixture();
   options.mutateSnapshot?.(snapshot);
@@ -101,6 +101,9 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
     ledger.reads.push(pathname + url.search);
     if (pathname === '/api/v1/layer-animations/capabilities' && url.search === '') {
       return route.fulfill({ json: { available: false, reason: '隔离帮助夹具：未配置图层动画渲染器', engine: '', execution: 'local-media-operation', limits: { maxDurationTick: 0, maxPixels: 0, maxLayers: 0, maxTracks: 0, fps: [] } } });
+    }
+    if (pathname === '/api/v1/runtime/member-tools' && url.search === '') {
+      return route.fulfill({ status: 503, json: { code: 'fixture_member_registry_unavailable', message: '隔离帮助只读夹具：动态工具目录未接入，保留已注册工具的旧版读取方式' } });
     }
     if (pathname === '/api/v1/cache/bootstrap' || pathname === '/api/v1/cache/drafts') {
       const scope = { schemaVersion: 1, authorityId: 'df417fb5-0d37-482d-851f-991adbf98511', dataEpoch: '1', accessEpoch: '1', workspaceId: currentSession.workspace.id, actorId: currentSession.user.id, serverTime: '2026-10-25T00:00:00Z' };
@@ -162,7 +165,7 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
       '/api/v1/auth/contacts': { items: [] },
       '/api/v1/auth/security/sessions': { sessions: [], truncated: false },
       '/api/v1/projects/page': { projects: (options.project || options.listedProject) && !options.unavailable ? snapshots.map(value => value.project) : [], hasMore: false },
-      '/api/v1/runtime/capabilities': { capabilities: [] },
+      '/api/v1/runtime/capabilities': { capabilities: options.runtimeCapabilities ?? [] },
       // Explicit synthetic receipts for the current tool directory. No engine
       // or real API is used by these read-only help journeys.
       '/api/v1/creative-video/capabilities': { items: [{ id: 'video-smoothing', available: false, reason: '隔离帮助夹具：未配置专用引擎', engine: '' }, { id: 'video-upscaler', available: false, reason: '隔离帮助夹具：未配置专用引擎', engine: '' }], limits: { maxInputBytes: 104857600, maxDurationMs: 30000, maxInputPixels: 2073600, maxOutputPixels: 8294400, maxOutputFrames: 1800, maxProcessedPixels: 2000000000, wallSeconds: 600, maxOutputBytes: 104857600 }, execution: 'local-media-operation' },

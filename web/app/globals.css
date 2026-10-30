@@ -4,6 +4,7 @@
 @import "../components/studio-shell.css";
 @import "../components/studio-home-sections.css";
 @import "../components/studio-library.css";
+@import "../components/ui-surface-polish.css";
 
 :root{
   color-scheme:dark;
@@ -157,9 +158,9 @@ button svg{stroke-width:1.6}
   white-space:nowrap;
 }
 .primary-button,.create-button{background:var(--seal);color:var(--seal-ink);border:1px solid var(--seal)}
-.primary-button:hover,.create-button:hover{background:var(--seal);color:var(--seal-ink);filter:brightness(1.08)}
+.primary-button:hover:not(:disabled),.create-button:hover:not(:disabled){background:var(--seal);color:var(--seal-ink);filter:brightness(1.08)}
 .secondary-button{background:var(--surface-2);border:1px solid var(--line);color:var(--text-2)}
-.secondary-button:hover{background:var(--surface-3);border-color:var(--line-strong);color:var(--text)}
+.secondary-button:hover:not(:disabled){background:var(--surface-3);border-color:var(--line-strong);color:var(--text)}
 .full-button{width:100%}
 
 
@@ -348,7 +349,7 @@ button svg{stroke-width:1.6}
   line-height:1.6;
   outline:none;
 }
-.create-dialog input:focus,.create-dialog textarea:focus,.rename-form input:focus{border-color:var(--line-strong)}
+.create-dialog input:focus,.create-dialog textarea:focus,.rename-form input:focus{border-color:color-mix(in oklab,var(--seal) 55%,var(--line-strong));box-shadow:0 0 0 3px color-mix(in oklab,var(--seal) 14%,transparent)}
 .create-dialog textarea{resize:vertical;min-height:96px;max-height:200px;font-size:13px}
 .create-voice{display:flex;align-items:flex-start;gap:8px}.create-voice textarea{flex:1;min-width:0}
 .create-dialog input::placeholder,.create-dialog textarea::placeholder{color:var(--text-4)}

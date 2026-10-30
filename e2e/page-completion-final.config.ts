@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const stage = process.env.ORAFO_PAGE_COMPLETION_STAGE ?? 'final';
-if (!['final', 'stage2', 'stage3'].includes(stage)) throw new Error('ORAFO_PAGE_COMPLETION_STAGE must be final, stage2 or stage3.');
+const stage = process.env.ORAFO_PAGE_COMPLETION_STAGE ?? 'stage5';
+if (!['final', 'stage2', 'stage3', 'stage4', 'stage5'].includes(stage)) throw new Error('ORAFO_PAGE_COMPLETION_STAGE must be final, stage2, stage3, stage4 or stage5.');
 const relativeOutput = `.local/page-completion-final${stage === 'final' ? '' : '-' + stage}`;
 const output = resolve(root, relativeOutput);
 // Keep 5519: the existing watermark suite verifies a real same-origin cookie.
@@ -40,7 +40,7 @@ export default defineConfig({
   reporter: [['line'], ['json', { outputFile: resolve(output, 'results.json') }]],
   metadata: {
     stage,
-    expectedTests: stage === 'stage3' ? 122 : 110,
+    expectedTests: stage === 'stage5' ? 123 : stage === 'stage3' || stage === 'stage4' ? 122 : 110,
     freezeCommand: 'node e2e/page-completion-final.build.mjs',
     receipt: `${relativeOutput}/build-receipt.json`,
     boundary: 'One frozen production App; explicit synthetic HTTP fixtures; no live backend or paid providers.',

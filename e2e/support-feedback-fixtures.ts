@@ -64,7 +64,7 @@ export const supportDialog = (page: Page) => page.locator('[role="dialog"].help-
 export async function openSupport(page: Page, mode: '问题反馈' | '联系我们' = '问题反馈') {
   const help = page.getByRole('dialog', { name: '帮助中心', exact: true });
   if (!await help.isVisible()) { await page.getByRole('button', { name: '打开个人中心', exact: true }).click(); await page.getByRole('dialog', { name: '个人中心菜单', exact: true }).getByRole('button', { name: '帮助与反馈', exact: true }).click(); }
-  await expect(help).toBeVisible(); await help.locator('.help-docs-tabs').getByRole('button', { name: mode, exact: true }).click();
+  await expect(help).toBeVisible(); await help.locator('.help-docs-tabs').getByRole('tab', { name: mode, exact: true }).click();
   const dialog = supportDialog(page); await expect(dialog).toBeVisible(); return dialog;
 }
 export async function fillFeedback(dialog: Locator, title = '画布操作需要核对', body = '先打开工程，再选择节点。\n实际没有显示预览，希望保留当前输入。') {
