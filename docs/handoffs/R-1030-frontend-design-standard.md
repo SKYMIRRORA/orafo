@@ -1,0 +1,44 @@
+# R-1030 前端设计标准（LibTV）handoff
+
+- 日期：2026-10-30（Asia/Singapore）
+- 分支：`design/libtv-frontend-standard`
+- Worktree：`.local/design-std-20261030`
+- 代理：design-std
+- **勿 push**（本批默认）
+
+## 交付
+
+| 路径 | 说明 |
+| --- | --- |
+| `docs/design/design-system.md` | 权威正文（色板、字体、间距、组件态、暗色卡片、空错载、a11y、Do/Don't、映射） |
+| `docs/design/2026-10-30-frontend-design-standard-libtv.md` | 日期指针 → design-system |
+| `web/styles/design-tokens.css` | `--ds-*` 可执行骨架 |
+| `web/app/globals.css` | 增加对 design-tokens 的 `@import` |
+| `web/components/canvas/canvas-tokens.css` | `--canvas-raised` 对齐 `#2e2e2e` |
+| 本 handoff | 采用与迁移原则 |
+
+## 如何采用
+
+1. **新壳层 UI**：优先 `var(--ds-*)`；若组件已在 globals 语义下，继续 `--bg` / `--surface*` / `--seal` 亦可，二者应同色语义。
+2. **画布 / 工作台**：只用 `--canvas-*`；不要为了「统一」把节点改成 `--ds-*` 以致破坏作用域。
+3. **改色**：先改 `design-system.md` 或同步记录偏差 → 再改对应 CSS → 本地目视相关表面。
+4. **文案态**：空 / 错 / 载 / 未知跟标准 §5，与假完成禁令一致。
+5. **品牌**：somart / 梦绘星图；口号「创造你眼中的世界」；图标避通用眼 / 相机。
+
+## 旧页迁移原则
+
+- **不**借本批大刷全站 class；按页面触碰时替换硬编码色与魔法间距。
+- 壳层与画布分层保留；跨层只通过语义别名桥接（参见 account-card-theme）。
+- 禁区：支付 / G-04 / Decision / GPU；勿大改画布业务逻辑。
+- 全站迁完、对比度 CI、图标换新——后续批。
+
+## 验证（本批）
+
+- 文件存在且 UTF-8 中文可读。
+- `canvas-tokens.css` 中 `--canvas-raised: #2e2e2e`。
+- `globals.css` 含 `design-tokens.css` 的 import，且位于其它组件 import 之前或紧随 tailwind 之后、不打断既有层叠意图。
+- 未 push。
+
+## 残余
+
+全站 token 迁移、浅色主题、自动对比度门禁、图标资产治理、把历史 `#75DCCA` 调研色从文档读者心智中清除（正文已声明以 `#aaf5d9` 为准）。
