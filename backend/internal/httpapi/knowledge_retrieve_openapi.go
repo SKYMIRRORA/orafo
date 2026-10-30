@@ -15,15 +15,21 @@ func registerKnowledgeRetrieveOpenAPI(paths, schemas domain.Row) {
 		"reference": ref("KnowledgeReference"),
 	}, "chunkId", "field", "text", "score", "reference")
 	schemas["KnowledgeRetrieveResponse"] = obj(domain.Row{
-		"status":                 domain.Row{"type": "string", "enum": []string{"ok", "no_hit"}},
-		"engine":                 domain.Row{"type": "string", "const": "local_keyword_standin"},
-		"matchStrategy":          domain.Row{"type": "string", "const": "strpos_and_tsvector_simple", "description": "CJK honesty: matcher is strpos on search_text (all terms AND); ranking uses tsvector('simple') scaffolding only — not a Chinese tokenizer/segmenter engine."},
+		"status": domain.Row{"type": "string", "enum": []string{"ok", "no_hit"}},
+		"engine": domain.Row{"type": "string", "const": "local_keyword_standin"},
+		"matchStrategy": domain.Row{
+			"type": "string", "const": "strpos_and_tsvector_simple",
+			"description": "Additive honesty field for rag-2. Meaning: all query terms must appear as substrings in lowercased chunk search_text (SQL strpos AND). Ranking uses ts_rank on to_tsvector('simple', search_text) only as scaffolding. CJK: Chinese text matches via substring strpos — there is NO Chinese tokenizer, segmenter, or zh FTS config. Never label this as vector RAG or as a real CJK search engine.",
+		},
 		"query":                  text(200),
 		"purpose":                domain.Row{"type": "string", "const": "model_input"},
 		"hits":                   domain.Row{"type": "array", "items": ref("KnowledgeRetrieveHit"), "maxItems": 20},
-		"matchedDocuments":       domain.Row{"type": "integer", "minimum": 0},
-		"deniedOrUnknownMatched": domain.Row{"type": "integer", "minimum": 0},
-		"indexFailedMatched":     domain.Row{"type": "integer", "minimum": 0, "description": "Lexical matches that are allowed but failed chunk/index build (e.g. empty searchable body). Additive honesty field."},
+		"matchedDocuments":       domain.Row{"type": "integer", "minimum": 0, "description": "Count of corpus docs whose searchable blob contains all query terms (before permission/index gates)."},
+		"deniedOrUnknownMatched": domain.Row{"type": "integer", "minimum": 0, "description": "Subset of matchedDocuments lacking current model_input (knowledge_permission_unavailable). Bodies never included."},
+		"indexFailedMatched": domain.Row{
+			"type": "integer", "minimum": 0,
+			"description": "Additive honesty field for rag-2. Count of lexical matches that currently have model_input but failed chunk/index build (typical code knowledge_unavailable, e.g. empty searchable body). When hits are empty and this is >0 with deniedOrUnknownMatched=0, API returns knowledge_unavailable (HTTP 400) — never fake no_hit or invent hits.",
+		},
 	}, "status", "engine", "matchStrategy", "query", "purpose", "hits", "matchedDocuments", "deniedOrUnknownMatched", "indexFailedMatched")
 	schemas["KnowledgeRetrieveResponse"].(domain.Row)["description"] = "Successful keyword retrieve. no_hit returns empty hits (HTTP 200) including empty corpus. knowledge_permission_unavailable is HTTP 403 when matches exist but none have current model_input; knowledge_unavailable (HTTP 400) when allowed matches failed chunk/index build. Hits never invented; body never fake-sent."
 	responses := domain.Row{

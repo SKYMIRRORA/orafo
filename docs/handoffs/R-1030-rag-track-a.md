@@ -295,3 +295,68 @@ go test ./internal/data/ -count=1 -run "TestKnowledgeRetrieveChunksPGKeywordTsve
 
 None blocking for Batch4 thin slice. Optional later: whether rag-2 UI should surface `indexFailedMatched` / `knowledge_unavailable` copy distinctly from permission-denied.
 
+
+## Batch5 (2026-10-30 Asia/Singapore) — OpenAPI honesty + soft archive + upload stub
+
+### Landed
+
+1. **Documented retrieve honesty fields (OpenAPI + this handoff)**
+   - `matchStrategy` const `strpos_and_tsvector_simple`: all terms via SQL `strpos` AND on lowercased `search_text`; ranking scaffold = `to_tsvector('simple')` / `ts_rank`. **CJK honesty**: Chinese matches as substring only — **no** Chinese tokenizer, segmenter, or zh FTS config. Never label as vector RAG.
+   - `indexFailedMatched`: count of lexical matches that have `model_input` but failed chunk/index build; when hits empty and this >0 with `deniedOrUnknownMatched=0` → `knowledge_unavailable` (HTTP 400), never fake no_hit / invent hits.
+
+2. **Soft archive aligned with rag-2 (extend Patch; no parallel archive API)**
+   - Real backend already: `PATCH /api/v1/knowledge/memes/{id}` with `status=archived` retains the row, clears `model_input`, deletes durable retrieve chunks in the same tx (Batch4).
+   - OpenAPI Patch / status enum descriptions now state soft-archive semantics and that archived docs are excluded from retrieve corpus (must not pretend to be live indexed content).
+   - Corpus SQL remains `status='verified'` + unexpired only.
+   - PG test `TestKnowledgeRetrieveArchivedExcludedFromCorpusAndIndex` asserts: pre-archive hit → archive → gone from corpus, chunks=0, no hit leak.
+
+3. **Hard DELETE honesty**
+   - `DELETE /api/v1/knowledge/memes/{id}` registered; returns `Error` `code=not_implemented` HTTP **404**. Never fakes a purge. Soft-archive via PATCH instead.
+   - OpenAPI documents 404/`not_implemented` only (no 200 success for hard delete).
+
+4. **Dedicated upload honesty**
+   - No real dedicated knowledge file/document upload/storage path.
+   - `POST /api/v1/knowledge/upload` registered; returns `Error` `code=not_implemented` HTTP **404**. Does **not** fake-complete upload/storage.
+   - Curated text candidates remain `POST /knowledge/memes/import`.
+   - Fail map: `not_implemented` → HTTP 404 (alongside `not_found` / `asset_missing`).
+
+5. Still forbidden: embeddings/cloud vectors; multi-axis grants. Retrieve contract stable; archive/upload endpoints additive for rag-2.
+
+### Contract for rag-2 (Batch5 deltas)
+
+| Path / field | Behavior |
+| --- | --- |
+| `matchStrategy` | documented meaning + CJK honesty (additive; already in response) |
+| `indexFailedMatched` | documented meaning (additive; already in response) |
+| `PATCH /knowledge/memes/{id}` `status=archived` | **soft archive** (real): row kept, permission cleared, chunks deleted; excluded from retrieve corpus |
+| `DELETE /knowledge/memes/{id}` | HTTP **404** `not_implemented` — use soft archive |
+| `POST /knowledge/upload` | HTTP **404** `not_implemented` — no fake storage; use import for curated text |
+
+Retrieve request/response field names unchanged. `engine=local_keyword_standin` unchanged. `knowledge_permission_unavailable` still HTTP **403**.
+
+### Tests (Asia/Singapore 2026-10-30)
+
+```text
+go test ./internal/httpapi/ -count=1 -run "KnowledgeRetrieveOpenAPI|KnowledgeNotImplemented|KnowledgePermission|KnowledgeUnavailable|KnowledgeOpenAPI|KnowledgeRetrieveInvalid"
+# GREEN
+go test ./internal/knowledge/ -count=1 -run "Retrieve|IndexModelInput"   # GREEN
+go test ./internal/data/ -count=1 -run "BuildKnowledgeRetrieveChunks|NormalizeKnowledgeRetrieveTerms|ReplaceKnowledgeRetrieveChunksTxEmpty"  # GREEN
+
+# Isolated PG (ephemeral docker host port 55459; torn down after):
+$env:ORAFO_TEST_DATABASE_URL = "postgres://orafo:orafo_test@127.0.0.1:55459/orafo_test?sslmode=disable"
+go test ./internal/data/ -count=1 -run "TestKnowledgeRetrieveChunksPGKeywordTsvector|TestKnowledgeRetrieveChunksPermissionPatchClearsIndex|TestKnowledgeRetrieveChunksRegrantRestoresIndex|TestKnowledgeRetrieveEmptyCorpusHonestNoHit|TestKnowledgeRetrieveGrantEmptyBodyFailsHonestly|TestKnowledgeRetrieveArchivedExcludedFromCorpusAndIndex"
+# GREEN
+go test ./internal/httpapi/ -count=1 -run "TestKnowledgeUploadAndHardDeleteNotImplementedHTTP|TestKnowledgeOpenAPIHasAllRoutesAndClosedInputs|TestKnowledgeNotImplementedHTTPStatus|TestKnowledgeRetrieveOpenAPIMatchStrategy"
+# GREEN
+```
+
+### Residual
+
+- Embedding / cloud vector path still blocked
+- Multi-axis grants still not built
+- No Chinese FTS / segmenter in Track A
+- Hard delete and dedicated binary upload remain intentionally unimplemented (honest 404)
+
+### Decisions needed
+
+None blocking. Optional: whether rag-2 UI should show a distinct empty-state when upload/DELETE return `not_implemented`, vs only exposing soft-archive + import flows.

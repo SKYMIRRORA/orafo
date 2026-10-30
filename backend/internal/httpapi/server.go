@@ -541,7 +541,7 @@ func fail(w http.ResponseWriter, r *http.Request, e error) {
 		w.Header().Set("Cache-Control", "private, no-store")
 	case "forbidden", "csrf_failed", "actor_mismatch", "scope_mismatch", "knowledge_permission_unavailable":
 		status = 403
-	case "not_found", "asset_missing":
+	case "not_found", "asset_missing", "not_implemented":
 		status = 404
 	case "redeem_unconfigured":
 		status = http.StatusServiceUnavailable

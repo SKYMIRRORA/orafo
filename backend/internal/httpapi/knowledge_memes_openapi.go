@@ -30,7 +30,13 @@ func registerKnowledgeMemesOpenAPI(paths, schemas domain.Row) {
 	schemas["MemeRefreshStatus"] = obj(domain.Row{"state": domain.Row{"type": "string", "enum": []string{"idle", "running", "failed", "completed"}}, "lastAttemptAt": stamp, "lastSuccessAt": stamp, "message": text(500)}, "state", "message")
 	schemas["MemeAutomation"] = obj(domain.Row{"enabled": boolSchema(), "intervalMinutes": domain.Row{"type": "integer", "const": 30}, "nextRefreshAt": stamp}, "enabled", "intervalMinutes")
 	schemas["KnowledgeMemes"] = obj(domain.Row{"items": list(ref("KnowledgeMeme"), 500), "updatedAt": stamp, "refresh": ref("MemeRefreshStatus"), "automation": ref("MemeAutomation"), "sources": list(ref("MemeFeedStatus"), 2), "truncated": boolSchema(), "nextCursor": text(2048), "pageSize": domain.Row{"type": "integer", "minimum": 1, "maximum": 500}}, "items", "updatedAt", "refresh", "automation", "sources", "truncated")
-	schemas["PatchKnowledgeMeme"] = obj(domain.Row{"expectedRevision": domain.Row{"type": "integer", "minimum": 1}, "status": domain.Row{"type": "string", "enum": []string{"candidate", "verified", "archived"}}, "content": ref("KnowledgeMemeInput")}, "expectedRevision", "status")
+	schemas["PatchKnowledgeMeme"] = obj(domain.Row{
+		"expectedRevision": domain.Row{"type": "integer", "minimum": 1},
+		"status":           domain.Row{"type": "string", "enum": []string{"candidate", "verified", "archived"}, "description": "status=archived is soft archive: row retained, model_input cleared, durable retrieve chunks deleted in the same tx. NOT hard-delete. Archived docs are excluded from retrieve corpus and must not pretend to be live indexed content."},
+		"content":          ref("KnowledgeMemeInput"),
+	}, "expectedRevision", "status")
+	schemas["PatchKnowledgeMeme"].(domain.Row)["description"] = "Revision CAS patch for curated knowledge memes. Soft archive = status archived (preserve row; clear permission; drop retrieve index). Hard DELETE is not implemented."
+
 	schemas["SetMemeAutomation"] = obj(domain.Row{"enabled": boolSchema()}, "enabled")
 	operation := func(summary, input, output, code string) domain.Row {
 		content := func(name string) domain.Row { return domain.Row{"application/json": domain.Row{"schema": ref(name)}} }
@@ -46,7 +52,29 @@ func registerKnowledgeMemesOpenAPI(paths, schemas domain.Row) {
 	paths["/knowledge/memes"] = domain.Row{"get": get}
 	paths["/knowledge/memes/refresh"] = domain.Row{"post": operation("Editor checks fixed public Douyin/Bilibili sources; durable lease, one-minute cooldown, bounded requests; no model calls or automatic verification", "MemeRefreshRequest", "KnowledgeMemes", "200")}
 	paths["/knowledge/memes/import"] = domain.Row{"post": operation("Editor imports a sourced candidate with stable UUID; exact retries return current record, differing bodies conflict; server does not fetch submitted URLs", "KnowledgeMemeInput", "KnowledgeMeme", "201")}
-	paths["/knowledge/memes/{id}"] = domain.Row{"parameters": []domain.Row{{"name": "id", "in": "path", "required": true, "schema": UUIDSchema()}}, "patch": operation("Editor updates with revision CAS; human verification requires source, mechanism, uses, pitfalls and unexpired observation", "PatchKnowledgeMeme", "KnowledgeMeme", "200")}
+	paths["/knowledge/memes/{id}"] = domain.Row{"parameters": []domain.Row{{"name": "id", "in": "path", "required": true, "schema": UUIDSchema()}}, "patch": operation("Soft-archive or review with revision CAS. status=archived retains the row, clears model_input, and drops durable retrieve chunks (NOT hard-delete). Human verification requires source, mechanism, uses, pitfalls and unexpired observation", "PatchKnowledgeMeme", "KnowledgeMeme", "200")}
 	paths["/knowledge/memes/{id}"].(domain.Row)["get"] = operation("Read one workspace meme by UUID and evaluate expiry for creation-time revalidation", "", "KnowledgeMeme", "200")
+	// Hard delete is intentionally absent as a successful mutation; DELETE returns structured not_implemented (HTTP 404).
+	deleteOp := domain.Row{
+		"summary":     "Hard delete is not implemented — soft-archive instead",
+		"description": "Track A does not hard-delete curated knowledge rows. Use PATCH with status=archived (soft archive). This DELETE returns Error code=not_implemented HTTP 404 and never fakes a successful purge.",
+		"responses": domain.Row{
+			"404":     domain.Row{"description": "not_implemented — hard delete unavailable; soft-archive via PATCH status=archived", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
+			"default": domain.Row{"description": "Structured error", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
+		},
+		"security": []domain.Row{{"sessionCookie": []string{}}, {"bearerAuth": []string{}}},
+	}
+	paths["/knowledge/memes/{id}"].(domain.Row)["delete"] = deleteOp
+	uploadOp := domain.Row{
+		"summary":     "Dedicated knowledge document upload is not implemented",
+		"description": "No durable dedicated knowledge file/document upload/storage path exists in Track A. Do not fake-complete upload. Curated text candidates use POST /knowledge/memes/import. Returns Error code=not_implemented HTTP 404.",
+		"responses": domain.Row{
+			"404":     domain.Row{"description": "not_implemented — dedicated knowledge upload/storage unavailable; do not fake success", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
+			"default": domain.Row{"description": "Structured error", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
+		},
+		"security":                       []domain.Row{{"sessionCookie": []string{}}, {"bearerAuth": []string{}}},
+		"x-orafo-request-body-max-bytes": 64 << 10,
+	}
+	paths["/knowledge/upload"] = domain.Row{"post": uploadOp}
 	paths["/knowledge/memes/automation"] = domain.Row{"post": operation("Editor opts this workspace into or out of server collection every 30 minutes; disabled by default, restarts preserve consent", "SetMemeAutomation", "KnowledgeMemes", "200")}
 }

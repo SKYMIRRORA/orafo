@@ -63,14 +63,62 @@ func TestKnowledgeOpenAPIHasAllRoutesAndClosedInputs(t *testing.T) {
 	spec := OpenAPI()
 	paths := domain.DecodeRow(spec["paths"])
 	schemas := domain.DecodeRow(domain.DecodeRow(spec["components"])["schemas"])
-	for _, path := range []string{"/knowledge/memes", "/knowledge/memes/{id}", "/knowledge/memes/import", "/knowledge/memes/refresh", "/knowledge/memes/automation"} {
+	for _, path := range []string{"/knowledge/memes", "/knowledge/memes/{id}", "/knowledge/memes/import", "/knowledge/memes/refresh", "/knowledge/memes/automation", "/knowledge/upload"} {
 		if paths[path] == nil {
 			t.Fatal("missing knowledge route", path)
 		}
+	}
+	deleteOp, _ := domain.DecodeRow(paths["/knowledge/memes/{id}"])["delete"].(map[string]any)
+	if deleteOp == nil {
+		t.Fatal("missing DELETE /knowledge/memes/{id}")
+	}
+	if deleteOp["summary"] == nil || deleteOp["responses"] == nil {
+		t.Fatal("DELETE op incomplete")
+	}
+	resp404, _ := domain.DecodeRow(deleteOp["responses"])["404"].(map[string]any)
+	if resp404 == nil {
+		t.Fatal("DELETE must document HTTP 404 not_implemented")
+	}
+	uploadOp, _ := domain.DecodeRow(paths["/knowledge/upload"])["post"].(map[string]any)
+	if uploadOp == nil {
+		t.Fatal("missing POST /knowledge/upload")
+	}
+	uresp404, _ := domain.DecodeRow(uploadOp["responses"])["404"].(map[string]any)
+	if uresp404 == nil {
+		t.Fatal("upload must document HTTP 404 not_implemented")
 	}
 	for _, name := range []string{"KnowledgeMemeInput", "PatchKnowledgeMeme", "SetMemeAutomation", "MemeRefreshRequest"} {
 		if domain.DecodeRow(schemas[name])["additionalProperties"] != false {
 			t.Fatal("open input schema", name)
 		}
+	}
+}
+
+func TestKnowledgeUploadAndHardDeleteNotImplementedHTTP(t *testing.T) {
+	api, store := testAPI(t)
+	ss, e := store.Setup(context.Background(), "knowledge-upload-owner", "knowledge-upload-test-password")
+	if e != nil {
+		t.Fatal(e)
+	}
+	cookie := &http.Cookie{Name: "orafo_session", Value: ss.Token}
+
+	// Unauthenticated still hits auth before handler; with session+CSRF we get honest not_implemented 404.
+	w := request(api, "POST", "/api/v1/knowledge/upload", map[string]any{"filename": "x.pdf"}, cookie, ss.CSRFToken)
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("upload HTTP=%d body=%s", w.Code, w.Body.String())
+	}
+	row := asRow(t, w, 404)
+	if row["code"] != "not_implemented" {
+		t.Fatalf("upload code=%v", row["code"])
+	}
+
+	id := domain.ID()
+	w = request(api, "DELETE", "/api/v1/knowledge/memes/"+id, nil, cookie, ss.CSRFToken)
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("delete HTTP=%d body=%s", w.Code, w.Body.String())
+	}
+	row = asRow(t, w, 404)
+	if row["code"] != "not_implemented" {
+		t.Fatalf("delete code=%v", row["code"])
 	}
 }
