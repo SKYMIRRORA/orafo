@@ -5,6 +5,7 @@ import { usePersonalCommandJournal } from '@/lib/orafo/use-personal-command-jour
 import { PersonalCommandNotSentError } from '@/lib/orafo/personal-command-journal';
 import { PersonalCommandRecovery } from './personal-command-recovery';
 import { parsePersonalMemoryIntent, rankPersonalMemoryMatches, reviewedPersonalMemoryMutation, type ReviewedPersonalMemory, type PersonalMemoryMutation } from '@/lib/orafo/personal-memory-intent';
+import { isMemberAgentNamespace, personalPrivateMutationRefused } from '@/lib/orafo/personal-member-boundary';
 import './personal-memory-intent.css';
 
 export type PersonalMemoryIntentProps = { namespace: string | null; projectId?: string; text: string; onHandled: (message: string) => void; onCancel?: () => void };
@@ -26,7 +27,9 @@ export function PersonalMemoryIntent({ namespace, projectId, text, onHandled, on
  const [error, setError] = useState('');
  const [done, setDone] = useState('');
 
+ const memberScoped = isMemberAgentNamespace(namespace);
  const load = async (token: number) => {
+  if (memberScoped) { setLoading(false); setReadError(personalPrivateMutationRefused('memory')); return false; }
   setLoading(true);
   try { const out = await api.request<{ memories: ReviewedPersonalMemory[] }>('GET', '/personal-agent/memories'); if (generation.current !== token) return false; setMemories(out.memories); setReadError(''); return true; }
   catch { if (generation.current === token) setReadError('记忆暂时无法读取。原请求仍保留，没有保存或遗忘。'); return false; }
@@ -51,6 +54,7 @@ export function PersonalMemoryIntent({ namespace, projectId, text, onHandled, on
  const label = intent.kind === 'forget' ? '遗忘记忆' : replacement ? '更正个人记忆' : '记住偏好';
 
  const execute = async (command: PersonalMemoryMutation) => {
+  if (memberScoped) { setError(personalPrivateMutationRefused('memory')); return; }
   submittedId.current=String(command.body.messageId);
   const token = generation.current; setSaving(true); setError('');
   try {

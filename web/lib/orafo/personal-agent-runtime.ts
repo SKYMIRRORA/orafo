@@ -4,6 +4,7 @@ import { onSessionScope } from './session-scope';
 import { writeProtected } from './cache/protected-storage';
 import { HistorySearchError, normalizeHistorySearch, historySearchURL, verifyHistorySearchEcho } from './history-search';
 import { memberToolRegistered, loadRegisteredMemberTools } from './member-tools';
+import { conversationIsMemberBound, personalPrivateMutationRefused } from './personal-member-boundary';
 
 export type PersonalConversation = { id: string; title: string; revision: number; createdAt: string; updatedAt: string; personaId?: string };
 export type PersonalRun = {
@@ -742,11 +743,13 @@ export class PersonalAgentRuntimeClient {
     finally { this.endMutation(epoch); }
   };
   deleteConversation = async (conversationId: string) => {
-    if (this.options.personaId) throw new PersonalRuntimeError('成员对话预览不支持删除个人对话。');
+    if (this.options.personaId) throw new PersonalRuntimeError(personalPrivateMutationRefused('delete'));
     id(conversationId);
     const head = this.snapshot.conversations.find(row => row.id === conversationId)
       ?? (this.snapshot.detail?.conversation.id === conversationId ? this.snapshot.detail.conversation : undefined);
     if (!head) throw new PersonalRuntimeError('要删除的对话不在当前列表中，请重新读取。');
+    // Member-bound threads stay outside the personal-private delete entry even if listed by id.
+    if (conversationIsMemberBound(head.personaId)) throw new PersonalRuntimeError(personalPrivateMutationRefused('delete'));
     const epoch = this.beginMutation();
     let openNext: string | null = null;
     try {
@@ -780,13 +783,14 @@ export class PersonalAgentRuntimeClient {
     if (openNext) await this.openConversation(openNext);
   };
   forkConversation = async (throughTurnId: string) => {
-    if (this.options.personaId) throw new PersonalRuntimeError('成员对话预览不支持从此处另开个人对话。');
+    if (this.options.personaId) throw new PersonalRuntimeError(personalPrivateMutationRefused('fork'));
     id(throughTurnId);
     const epoch = this.beginMutation();
     let forkedId: string | null = null;
     try {
       const sourceId = this.snapshot.currentConversationId;
       if (!sourceId || !this.snapshot.detail || this.snapshot.detail.conversation.id !== sourceId) throw new PersonalRuntimeError('请先打开要另开的原对话。');
+      if (conversationIsMemberBound(this.snapshot.detail.conversation.personaId)) throw new PersonalRuntimeError(personalPrivateMutationRefused('fork'));
       let guard = 0;
       while (this.snapshot.olderTurnsCursor && !this.snapshot.turnsCursorExpired && guard++ < 64) {
         const cursor = this.snapshot.olderTurnsCursor;
