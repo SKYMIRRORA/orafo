@@ -1,6 +1,6 @@
 # Canvas acceptance ledger - Batch19 (o6)
 
-AS_OF: 2026-10-30 Asia/Singapore · inventory 非薄片 M-制作卡 / DD-* against tip `33ddd3122` (Batch18 annotate). Local only — do not push.
+AS_OF: 2026-10-30 Asia/Singapore · inventory 非薄片 M-制作卡 / DD-* against base tip `33ddd3122` -> ledger tip `ab2217a5e`. Local only — do not push.
 
 Scope: read-only ledger for M-制作卡 + DD-* Page IDs (and related partials). Cite tip/docs vs not implemented; classify 已有文档/规则-only / 未做 / 诚实阻断. **No business feature code changes.** Optional `--ds-*` CSS pilot: **skipped** (no `--ds-*` / design-std in `web/`; existing tokens are `--canvas-*`).
 
@@ -89,6 +89,6 @@ Hosts still missing (admin may assign honesty-toast only if a host appears): DD-
 
 ## Commit tip
 
-(filled after commit) — docs(design): canvas acceptance ledger batch19 — 非薄片 M/DD inventory CLEAR-验收待命
+b2217a5e — docs(design): canvas acceptance ledger batch19 — 非薄片 M/DD inventory CLEAR-验收待命
 
 Base before this commit: `33ddd3122`. Local only — do not push.
