@@ -37,7 +37,7 @@ Handoffs: `2026-10-30n`, `2026-10-30o`, `2026-10-30p`.
 
 | ID / gap | Status | Why leftover | Tipability |
 | --- | --- | --- | --- |
-| **W06-return-keep** | **PARTIAL** (30r) | Live archive tab emptyVisible=true; rows=0 open-project=0 — cannot leave `#storage` via archive→project. sessionStorage filter keep write observed on-page. No product tip. | Closed residual as honest PARTIAL; re-open only when live account has archive project row. |
+| **W06-return-keep** | **PASS** (30v live) | Minimal archive-row fixture + live archive open-project leave + return keeps search/media/order. Handoff +String.fromCharCode(96)+2026-10-30v+String.fromCharCode(96)+. | Residual closed as honest PASS (no product tip). |
 | listDenied / activeList | **PASS** (30t live) | tip `f4a95cdd6` live-confirmed studio-home + `#assets/` forbidden; unit 11/11 | Closed residual as live PASS; no product retip. |
 
 ### B. Page-design-audit still open (outside this kit)
@@ -89,7 +89,7 @@ Handoffs: `2026-10-30n`, `2026-10-30o`, `2026-10-30p`.
 
 1. **listDenied closed 30t as PASS** (live 403 wire on studio-home + `#assets/`). No product retip.
 2. **E19 closed 30s as PASS** (fill-example undo).
-3. **W06-return-keep:** closed 30r as honest **PARTIAL** (no archive project row). Re-open only when live account has an archive project row with open-project control.
+3. **W06-return-keep closed 30v as PASS** (archive-row fixture + live round-trip). No product retip.
 4. Pick next thin leftover from section B (not payment/GPU/deploy/forbidden).
 5. **Do not assign here:** W18 skeleton, payment/W10–W11, MuseTalk/MiniMax, shared deploy, Drama Available fake-complete, G-04 enable, channel-keys/o3, developer:true-only E10–E12 without a developer test account.
 
@@ -147,7 +147,7 @@ Scanned section B OPEN for one live-honest thin tip (exclude W06-return-keep). *
 | E10-E12 / E14-E15 | Need developer:true or council. |
 | Payment / GPU / deploy / Drama / G-04 / channel-keys / DeepSeek | Forbidden unchanged. |
 
-Next owner: W05 closed 30u. Remaining thin: W06-return-keep still needs archive project row (keep PARTIAL until then), or another thin hole outside forbidden.
+Next owner: W05 closed 30u; W06-return-keep closed 30v PASS. Remaining: another thin hole outside forbidden (not payment/GPU/deploy).
 
 
 ## 30u close note (W05 pending-import)
@@ -162,3 +162,16 @@ Next owner: W05 closed 30u. Remaining thin: W06-return-keep still needs archive 
 | Fixture | `.local/live-verify-20261030/w05-pending-import-fixture.{json,sql}` op=`b05f1570-0000-4000-8000-202610310005` |
 | vs 30p kit | Kit W06/E09/E16 PASS at `957c379df` / results-30p.json **unchanged**. |
 | W06-return-keep | Still PARTIAL `b15ca0944` — not re-run (W05 first succeeded). |
+
+## 30v close note (W06-return-keep)
+
+| Field | Value |
+| --- | --- |
+| Handoff | `docs/handoffs/2026-10-30v-live-reverify-w06-return-keep.md` |
+| Verdict | **PASS** |
+| Reason | Minimal archived project + image asset fixture; live `#storage` archive row open → leave hash → return keeps search=`w06keep-probe` media=`image` order=`newest`. |
+| Evidence | `.local/live-verify-20261030/results-30v-w06-return-keep.json` (= `w06-return-keep-results.json`) at=2026-10-30T18:04:08.187Z → **2026-10-31T02:04:08 Asia/Singapore** |
+| Code tip | none (keep helper already present); no product retip |
+| Fixture | `.local/live-verify-20261030/w06-archive-row-fixture.{json,sql}` project=`ecc7b70b-9ca4-55e7-b9a6-0b3029bdf497` asset=`a06f1570-0000-4000-8000-202610310006` |
+| vs 30p kit | Kit W06/E09/E16 PASS at `957c379df` / results-30p.json **unchanged**. |
+| Prior PARTIAL | `b15ca0944` / 30r superseded by this live PASS (do not keep PARTIAL). |
