@@ -149,7 +149,7 @@ function StudioSidebarBody(props: {
      ))}
      <RailButton label="素材库" active={props.assetView} onClick={props.onAssets} tip={tip} tipDetail="工作室级素材与资产，与画布内「项目素材」不同"><Images size={glyph}/>{wide && <span>素材库</span>}</RailButton>
      {wide && <span className="side-section-label">创作</span>}
-     <RailButton label="画布工作台" onClick={props.onCanvas} tip={tip} tipDetail="打开空白画布开始创作"><LayoutTemplate size={glyph}/>{wide && <span>画布工作台</span>}</RailButton>
+     <RailButton label="画布工作台" onClick={props.onCanvas} tip={tip} tipDetail="打开新建对话框，确认后再进入画布"><LayoutTemplate size={glyph}/>{wide && <span>画布工作台</span>}</RailButton>
      <RailButton label="3D导演台" active={props.view === 'director'} onClick={() => props.onNavigate('director')} tip={tip}><Box size={glyph}/>{wide && <span>3D导演台</span>}</RailButton>
      <RailButton label="创作资源" active={props.view === 'tools' || props.view === 'skills' || props.view === 'skill'} onClick={() => props.onNavigate('skills')} tip={tip} tipDetail="技能与专用工具合集入口；与灵感广场、知识库分列"><Sparkles size={glyph}/>{wide && <span>创作资源</span>}</RailButton>
      {wide && <span className="side-section-label">探索</span>}

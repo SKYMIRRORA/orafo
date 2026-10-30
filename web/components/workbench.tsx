@@ -79,7 +79,7 @@ import { ScriptSetterApplicationJournal } from '@/lib/orafo/script-setter-applic
 import { scriptSetterDraftScope } from '@/lib/orafo/script-setter-draft';
 import { extractScriptSection } from '@/lib/orafo/script-source';
 import { canvasAssistantFingerprint, canvasToolProgressFromRun, parseCanvasReply, requestCanvasReply, type CanvasToolProgress } from '@/lib/orafo/canvas-assistant';
-import { canvasAgentActionsFromRun, canvasMediaObservationsFromRun, type CanvasAgentAction, type CanvasImageGenerationAction, type CanvasMediaObservation } from '@/lib/orafo/canvas-agent-actions';
+import { canvasAgentActionsFromRun, canvasMediaObservationsFromRun, type CanvasAgentAction, type CanvasImageGenerationAction, type CanvasObjectTextAction, type CanvasMediaObservation } from '@/lib/orafo/canvas-agent-actions';
 import { confirmCanvasGeneration, readCanvasGeneration, canvasGenerationJournal } from '@/lib/orafo/canvas-agent-generation';
 import { workspaceContext, workspaceContextHash, workspaceSession, withWorkspaceSession } from '@/lib/orafo/workspace-sessions';
 import { currentConversationId, listConversations } from '@/lib/orafo/conversation-history';
@@ -100,6 +100,8 @@ import { CanvasUploadScopeFence, canvasUploadPlan, canvasUploadText } from '@/li
 import { prepareImageUpload, prepareReferenceImage, REFERENCE_REJECT_MESSAGE } from '@/lib/orafo/images';
 import type { Candidate } from '@/lib/orafo/mapping';
 import { assertCurrentProjectReferences } from '@/lib/orafo/project-asset-library';
+import { takeCanvasOpenIntent } from '@/lib/orafo/canvas-open-intent';
+import { canvasObjectTextApplyMessage, canvasObjectTextApplyRefusal } from '@/lib/orafo/canvas-object-text-apply';
 import type { ProjectProduction } from '@/lib/orafo/production';
 import { getSnapshot, stillFrameOffered } from '@/lib/orafo/projects';
 import type { PlannedCommand } from '@/lib/orafo/diff';
@@ -325,6 +327,23 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   refresh();
   const timer = setInterval(refresh, 1500);
   return () => clearInterval(timer);
+ }, [project.id]);
+ useEffect(() => {
+  const intent = takeCanvasOpenIntent(project.id);
+  if (!intent) return;
+  const alive = { current: true };
+  const run = () => {
+   if (!alive.current || projectRef.current.id !== intent.projectId) return;
+   if (intent.kind === 'focus') focusNode(intent.cardId);
+   else if (intent.kind === 'script') openScript();
+   else if (intent.kind === 'poster') {
+    setSelectedIds([intent.cardId]);
+    setPosterEditId(intent.cardId);
+    setWorkspaceView('workflow');
+   }
+  };
+  const timer = window.setTimeout(run, 0);
+  return () => { alive.current = false; window.clearTimeout(timer); };
  }, [project.id]);
  const [preview, setPreview] = useState(false);
  const [timelineOpen, setTimelineOpen] = useState(initialViewDraft?.timelineOpen??false);
@@ -2229,6 +2248,48 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    } catch { setCanvasActionReceipts(previous => ({ ...previous, [action.id]: { state: 'unknown', runId: action.childRunId } })); }
   }
  }
+ async function applyCanvasTextAction(action: CanvasObjectTextAction) {
+  if (canvasActionLock.current || !conversationScopeCurrent()) return;
+  const current = projectRef.current;
+  const early = canvasObjectTextApplyRefusal({
+   action,
+   projectId: current.id,
+   branchId,
+   nodeExists: !!findNode(current, action.targetObjectId),
+   entity: { id: action.targetObjectId, revision: action.targetRevision },
+  });
+  // project/branch/node can be checked before the network round-trip; revision needs the live snapshot.
+  if (early === 'project_mismatch' || early === 'branch_mismatch' || early === 'missing_node') {
+   toast.info(canvasObjectTextApplyMessage(early));
+   return;
+  }
+  canvasActionLock.current = true; setCanvasActionBusy(true);
+  try {
+   const snapshot = await getSnapshot(current.id);
+   if (!conversationScopeCurrent() || projectRef.current.id !== action.projectId) return;
+   const entity = snapshot.entities.find(row => row.id === action.targetObjectId);
+   const refusal = canvasObjectTextApplyRefusal({
+    action,
+    projectId: projectRef.current.id,
+    branchId,
+    nodeExists: !!findNode(projectRef.current, action.targetObjectId),
+    entity,
+   });
+   if (refusal) { toast.info(canvasObjectTextApplyMessage(refusal)); return; }
+   patch(action.targetObjectId, { title: action.title, prompt: action.prompt });
+   setCanvasAgentDetails(previous => {
+    const key = `${action.projectId}:${action.targetObjectId}`;
+    const currentDetails = previous[key];
+    if (!currentDetails) return previous;
+    return { ...previous, [key]: { actions: currentDetails.actions.filter(value => value.id !== action.id), observations: currentDetails.observations } };
+   });
+   toast.success('已采用修改');
+  } catch {
+   toast.info(canvasObjectTextApplyMessage('missing_revision'));
+  } finally {
+   canvasActionLock.current = false; setCanvasActionBusy(false);
+  }
+ }
  async function confirmCanvasAction(action: CanvasImageGenerationAction) {
   if (canvasActionLock.current || !conversationScopeCurrent()) return;
   const current = projectRef.current;
@@ -2498,13 +2559,14 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   ids = pictures;
   if (blockedRef.current) { toast.info(blockedRef.current); return; }
   const n = countRef.current;
+  const imageProvider = quotedImageModel;
   if (ids.length * n > 4) {
-   let pending: PendingImageGeneration; try { pending = pendingImageGeneration(ids, n); } catch (error) { toast.info(quoteError(error)); return; }
+   let pending: PendingImageGeneration; try { pending = pendingImageGeneration(ids, n, true, undefined, imageProvider); } catch (error) { toast.info(quoteError(error)); return; }
    pendingRef.current = pending;
    setPendingGenerate(pending);
    return;
   }
-  runImages(ids, n);
+  runImages(ids, n, true, undefined, imageProvider);
  }
  function xiaopaiSource(cardId: string) {
   const current=projectRef.current;const p=productionRef.current;
@@ -3646,7 +3708,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    conversations={conversationEntries} activeConversationId={selectedLegacy ? `legacy:${selectedLegacy.id}` : serverDetail?.conversation.id ?? ''} scriptId={draft.script.id} blockedConversationCards={blockedConversationCards} onConversation={openConversation}
    busy={!!activeText || (selectedMeta.kind === 'script' ? scriptBusy : jobs[selectedNode.id]?.status === 'running')}
    toolProgress={selectedMeta.kind === 'script' || !hasCurrentConversationCache ? undefined : canvasToolProgress[`${draft.id}:${selectedNode.id}`]}
-   toolActivity={selectedMeta.kind === 'script' || selectedLegacy ? undefined : <><CanvasMediaObservations observations={hasCurrentConversationCache ? canvasAgentDetails[`${draft.id}:${selectedNode.id}`]?.observations ?? [] : []} /><CanvasAgentActions actions={(canvasAgentDetails[`${draft.id}:${selectedNode.id}`]?.actions ?? []).filter(action => action.kind === 'image_generation' && serverDetail?.turns.some(turn => turn.runId === action.parentRunId))} targetTitle={selectedMeta.title} busy={canvasActionBusy || !!activeText || !!nodeHistoryControls.readOnlyReason} receipts={canvasActionReceipts} onConfirmGeneration={action => { void confirmCanvasAction(action); }} onDiscard={action => setCanvasAgentDetails(previous => ({ ...previous, [`${draft.id}:${selectedNode.id}`]: { actions: (previous[`${draft.id}:${selectedNode.id}`]?.actions ?? []).filter(value => value.id !== action.id), observations: previous[`${draft.id}:${selectedNode.id}`]?.observations ?? [] } }))} onViewRun={id => { void viewCanvasActionRun(id); }} /></>}
+   toolActivity={selectedMeta.kind === 'script' || selectedLegacy ? undefined : <><CanvasMediaObservations observations={hasCurrentConversationCache ? canvasAgentDetails[`${draft.id}:${selectedNode.id}`]?.observations ?? [] : []} /><CanvasAgentActions actions={(canvasAgentDetails[`${draft.id}:${selectedNode.id}`]?.actions ?? []).filter(action => (action.kind === 'image_generation' || action.kind === 'object_text') && serverDetail?.turns.some(turn => turn.runId === action.parentRunId))} targetTitle={selectedMeta.title} currentPrompt={selectedMeta.prompt} busy={canvasActionBusy || !!activeText || !!nodeHistoryControls.readOnlyReason} receipts={canvasActionReceipts} onApplyText={action => { void applyCanvasTextAction(action); }} onConfirmGeneration={action => { void confirmCanvasAction(action); }} onDiscard={action => setCanvasAgentDetails(previous => ({ ...previous, [`${draft.id}:${selectedNode.id}`]: { actions: (previous[`${draft.id}:${selectedNode.id}`]?.actions ?? []).filter(value => value.id !== action.id), observations: previous[`${draft.id}:${selectedNode.id}`]?.observations ?? [] } }))} onViewRun={id => { void viewCanvasActionRun(id); }} /></>}
    error={selectedMeta.kind === 'script' ? scriptError : selectedJob && 'message' in selectedJob ? selectedJob.message : undefined}
    proposal={hasCurrentConversationCache && !selectedLegacy ? selectedSession.proposal : undefined} issues={hasCurrentConversationCache ? selectedMeta.kind === 'script' ? draft.script.scriptStudio?.issues ?? [] : selectedSession.issues : []}
    onSend={() => {

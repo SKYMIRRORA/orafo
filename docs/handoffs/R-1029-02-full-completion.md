@@ -1,4 +1,4 @@
-# R-1029-02 全面开发完整 — 执行交接
+﻿# R-1029-02 全面开发完整 — 执行交接
 
 2026-10-29 建立。用户原话：把缺失、做的不够好的部分全面开发完整。执行队列＝[页面设计审计](../design/2026-10-28-page-design-audit.md)64项剩余（先P1后P2）＋[未完成任务总交接](2026-10-24-unfinished-tasks.md)32组。台账行 R-1029-02，分支 `codex/full-completion-20261029`。
 
@@ -145,6 +145,12 @@
 
 验证：全 Web 回归 5406 通过/1 原 skip（0 失败）；typecheck 仅并行会话 model-catalog.ts 一处 WIP 错误。
 
+### 第十八批（R-1029-05 H-04，已入主线）
+
+43. **H-04**：开发者「确认并运行此岗位」后可暂停/停止。实现（本会话写入 control/controlRun/测试后由并行会话在其提交中补齐 planRevision 缺失守卫与第 4 条测试）已随其 PR #12 合入 origin/master `3ca172ee`：`DeveloperAgentRunClient.control(admission, "pause"|"cancel")` 先读原运行核对 scope 与 planRevision 再发 `/runtime/runs/{id}/inputs`，已结束返回 false，缺 planRevision 拒绝；页面「原任务与结果」新增「暂停后续/停止后续」并立即按原回执刷新。定向测试 30/30。本会话本地收据 6299b548 因内容已被 #12 覆盖，不再重复推送。
+
+验证：origin/master 精确回读 3ca172ee，control/planRevision 守卫与按钮均已在远端；定向 30/30。
+
 ### 第十九批（R-1029-05 G-02/H-03/H-04；本批只交非画布，B-03/D1–D6 交给 o6）
 
 47. **G-02**：小拍非图文场景也固定用 `localPanel`（快捷指令/草稿/语音/停止），不再在非海报场景切到 `personal-agent-compact` 空壳；个人智能体仍由标题栏入口打开。
@@ -153,9 +159,19 @@
 
 验证：`vitest lib/orafo/developer-agent-runner.test.ts` 31/31。画布相关 B-03/D1–D6 本批未动（Kane 交 o6）。
 
+### 第二十批（o6 Batch1 画布 P0/P1，2026-10-30 Asia/Singapore）
+
+50. **B-03**：项目素材库「定位画布 / 打开剧本 / 编辑图文」不再一律 `openProject()`——经 `canvas-open-intent` 写入 pending，Workbench 打开同项目后分别 `focusNode` / `openScript` / `setPosterEditId`；单测覆盖 intent 替换与跨项目隔离。
+51. **D1-01**：`askOrGenerate` 把作曲器选中的 `quotedImageModel` 传入 `pendingImageGeneration` / `runImages`（与直出报价路径一致），不再只报价不带模型。
+52. **D1-04**：助手 `object_text` 不再被滤掉；`onApplyText` → `applyCanvasTextAction` 核对工程/分支/节点与 snapshot `targetRevision` 后 `patch(title,prompt)`，失败如实 toast、不假写入；纯函数门闩单测。
+53. **A-04**：侧栏「画布工作台」改为 `startNew('agent')` 打开新建对话框，不再静默 `commitNew(... blank:true)`；tip 同步。
+54. **已核（本批未改码）**：D1-03 文本节点发送键诚实提示「输入即写入」；D2-02 `portNodeAt` 可点卡身 + `linkRefusal` 非法组合不再报「已连线」。D4-06 见第十七批。未动 gateway/pricelist/SoVITS。
+
+验证：`vitest` canvas-open-intent + canvas-object-text-apply 通过；未 push。
+
 ### 下一项（按队列）
 
-- B-03（素材库三按钮真实定位）与 D1–D6 画布连通：由 o6 承接，本会话停手。
+- D1-02、D1-05、D2-01/03/04 等其余画布 P1；D4-05（角色设定可删）若有空再做。
 - G-03；D5-01 服务端部分；C-02 服务端持久化（待 CLI 迁移窗口）。
 - 旧 64 项审计剩余与 32 组总交接继续。
 
