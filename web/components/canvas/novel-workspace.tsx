@@ -14,6 +14,8 @@ import { handoffNovelEpisodeWithProps, linkNovelEpisodeFromHandoff } from "@/lib
 import { finishNovelEpisodeNavigation } from "@/lib/orafo/novel-episode-navigation";
 import { type AnchorContext, type WorkspaceAnchor } from "@/lib/orafo/workspace-anchors";
 import type { NovelScope, NovelWriteGuard } from "@/lib/orafo/novel-store";
+import { novelRecordId } from "@/lib/orafo/novel-store";
+import { getEntityRevision, listEntityRevisions, type EntityRevisionMeta, type EntityRevisionView } from "@/lib/orafo/entity-revisions";
 import { getSessionScope } from '@/lib/orafo/session-scope';
 import { DEFAULT_NOVEL_SETTINGS, mergeNovelCanonEntities, type NovelCanon, type NovelEntity, type NovelSettings } from "@/lib/orafo/novel-adaptation";
 import { analyzeNovelBook, cancelNovelJob, importNovelSource, loadNovelWorkspace, novelBookChunks, outlineNovelBook, resumeNovelJob, reviewNovelCanon, saveNovelCanon, saveNovelEpisode, saveNovelSettings, updateNovelSource, writeNovelEpisodes, type NovelEditBaseline, type NovelEpisodeView, type NovelWorkspaceState } from "@/lib/orafo/novel-workflow";
@@ -273,21 +275,31 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
   }, true);
   const mutateChapters = (mutate: (value: NovelSource) => NovelSource | Promise<NovelSource>) => {
     if (!source) return;
-    askInvalidate("保存章界", () => {
-      perform("正在保存章界", async signal => {
-      const version = sourceEdits.current, originalPreview = preview, assertCurrent = sourceWriteGuard(signal, !preview);
-      const next = await mutate(source);
-      assertCurrent();
-      if (preview) {
+    // Preview path only rewrites local draft; do not claim「保存」or invalidate outline.
+    if (preview) {
+      perform("正在调整本机预览章界", async signal => {
+        const version = sourceEdits.current, originalPreview = preview, assertCurrent = sourceWriteGuard(signal, false);
+        const next = await mutate(source);
+        assertCurrent();
         if (sourceEdits.current !== version || currentDraft.current?.preview !== originalPreview) { setNotice('章界处理期间手稿已有编辑，当前输入与预览保留，请重新核对。'); return; }
         const owner = previewInputOwner.current;
         previewInputOwner.current = owner?.preview === originalPreview ? { preview: next, version: owner.version } : null;
         setPreview(next);
-        setChapterIndex(Math.min(chapterIndex, next.chapters.length - 1)); setNotice("本机预览章界已更新，尚未写入工程。请点「保存原著与章节」后再分析。");
-      }
-      else { await beforeMutation(); assertCurrent(); await updateNovelSource(scope, next, { revision: editBaseline.sourceRevision }, assertCurrent); assertCurrent(); await refresh(true, true, { version, inputVersion: null, preview: originalPreview, saved: next, assertCurrent }); assertCurrent();
-        setChapterIndex(Math.min(chapterIndex, next.chapters.length - 1)); setNotice("章界已更新，原著字句保留。相关分析按新版本核对。");
-      }
+        setChapterIndex(Math.min(chapterIndex, next.chapters.length - 1));
+        setNotice("本机预览章界已更新，尚未写入工程。请点「保存原著与章节」后再分析。");
+      }, true);
+      return;
+    }
+    askInvalidate("保存章界", () => {
+      perform("正在保存章界", async signal => {
+        const version = sourceEdits.current, originalPreview = preview, assertCurrent = sourceWriteGuard(signal, true);
+        const next = await mutate(source);
+        assertCurrent();
+        await beforeMutation(); assertCurrent();
+        await updateNovelSource(scope, next, { revision: editBaseline.sourceRevision }, assertCurrent); assertCurrent();
+        await refresh(true, true, { version, inputVersion: null, preview: originalPreview, saved: next, assertCurrent }); assertCurrent();
+        setChapterIndex(Math.min(chapterIndex, next.chapters.length - 1));
+        setNotice("章界已写入工程，原著字句保留。相关分析按新版本核对。");
       }, true);
     });
   };
@@ -413,7 +425,7 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
       </>}
       {stage === "episodes" && <>
         <SectionHeading title="每一集都有完整正文" description="先看全剧总纲，再写全部目标集。已保存的有效集会跳过，手工改过的正文会保留。" />
-        {!state.outline ? <Empty title={state.episodes.length ? "总纲与当前设定已失联" : "还没有全剧总纲"} text={state.episodes.length ? "改编设定、资料或章界已保存为新版本。已写正文保留在服务器原记录中，请回「改编设定」按新版本重新生成总纲，再逐集核对正文。" : "先保存改编设定并生成覆盖全部目标集的总纲。"} /> : <>
+        {!state.outline ? <div><Empty title={state.episodes.length ? "总纲与当前设定已失联" : "还没有全剧总纲"} text={state.episodes.length ? "改编设定、资料或章界已保存为新版本。已写正文保留在服务器原记录中，请回「改编设定」按新版本重新生成总纲，再逐集核对正文。" : "先保存改编设定并生成覆盖全部目标集的总纲。"} />{state.episodes.length > 0 && <NovelOutlineRevisionRevisit scope={scope} />}</div> : <>
           <h3>{state.outline.title}</h3><p className="novel-muted" style={{ marginTop: 8 }}>{state.outline.logline}</p><details className="novel-evidence"><summary>查看改编决定和全剧分集</summary><div className="novel-outline">{state.outline.decisions.map((item, index) => <p key={index}>{item}</p>)}{state.outline.episodes.map(item => <article key={item.number} className="novel-episode-bar"><div><h3>第 {item.number} 集 · {item.title}</h3><p className="novel-muted">{item.summary}</p><small className="novel-muted">结尾钩子：{item.hook}</small></div></article>)}</div></details>
           {!!state.outline.questions.length && <p className="novel-alert is-error">总纲仍有待确认项：{state.outline.questions.join("；")}</p>}
           <div className="novel-progress"><span><strong>{validEpisodes.length}</strong> / {totalEpisodes} 集已保存正文</span><span>{validEpisodes.length === totalEpisodes ? "目标集数已齐，仍需逐集审阅" : `还缺 ${Math.max(0, totalEpisodes - validEpisodes.length)} 集正文`}</span></div>
@@ -464,6 +476,47 @@ function NovelPropMaterials({ scope, state, disabled, onBeforeMutation, onRefres
   return <section className="novel-outline" aria-label="正史道具与制作参考"><h3>正史道具与制作参考</h3><p className="novel-muted">按原著条目身份建立或明确关联本道具，保留来源版本和原文依据。同名不会自动合并。只在本工程连接素材与镜头；分集子工程不会自动复制素材或采用。</p>{!ready && <p className="novel-muted">先保存资料修改并完成本版核对，再建立或关联道具。</p>}{error && <p className="novel-alert is-error" role="alert">{error}</p>}{notice && <p className="novel-alert" role="status">{notice}</p>}{materials.map(row => <article key={row.entity.id} style={{ marginTop: 20 }}><h4>{row.entity.name}</h4><p className="novel-muted">{row.status === "current" ? `已关联道具 ${row.anchor!.title}` : row.status === "stale" ? "关联的正史版本已变化，请重新核对来源；原说明和采用保留。" : row.status === "ambiguous" ? "此正史身份有多个关联，需核对后继续。" : "尚未关联制作道具"}</p><div className="novel-actions">{!row.anchor && <label className="novel-field">关联已有道具<select aria-label={`关联已有道具 ${row.entity.name}`} value={targets[row.entity.id] || ""} disabled={!ready || !!pending} onChange={event => setTargets(previous => ({ ...previous, [row.entity.id]: event.target.value }))}><option value="">建立独立的新道具</option>{anchors.map(anchor => <option key={anchor.id} value={anchor.id}>{anchor.title} · {anchor.id.slice(0, 8)}</option>)}</select></label>}{row.status !== "current" && <button type="button" disabled={!ready || !!pending || row.status === "ambiguous"} onClick={() => void establish(row)}>{pending === row.entity.id ? "正在保存来源关联" : row.status === "stale" ? "核对并更新道具来源" : targets[row.entity.id] ? "确认关联此道具" : "建立正史道具"}</button>}{row.anchor && onOpen && <button type="button" disabled={!!pending || disabled} onClick={() => onOpen(row.anchor!.id)}>打开道具参考 {row.entity.name}</button>}</div><details className="novel-evidence"><summary>来源身份与原文依据</summary><p className="novel-muted" style={{ overflowWrap: "anywhere" }}>条目 {row.entity.id}<br />原著 {state.source?.normalizedHash}<br />章界 {state.source?.chapterRevision} · 资料 {state.canon?.basisHash}</p>{row.entity.evidence.map((item, index) => <blockquote key={index}>{item.quote}<br /><small>原文字符 {item.start}–{item.end}</small></blockquote>)}</details></article>)}</section>;
 }
 function SettingField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) { return <label className="novel-field">{label}<input data-draft-field={`novel-settings-${label}`} value={value} maxLength={300} onChange={event => onChange(event.target.value)} /></label>; }
+
+function NovelOutlineRevisionRevisit({ scope }: { scope: NovelScope }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [rows, setRows] = useState<EntityRevisionMeta[] | null>(null);
+  const [view, setView] = useState<EntityRevisionView | null>(null);
+  const load = async () => {
+    setBusy(true); setError(""); setView(null);
+    try {
+      const entityId = await novelRecordId(scope, "outline", "active");
+      const revisions = await listEntityRevisions({ projectId: scope.projectId, branchId: scope.branchId, entityId });
+      setRows(revisions);
+      if (!revisions.length) setError("服务器没有可回看的旧总纲修订。正文仍在原记录中，需要按新版本重新生成总纲。");
+    } catch (err) {
+      setRows(null);
+      setError(message(err) || "旧总纲修订暂时读不到，请稍后重试。不会改写当前工程。");
+    } finally { setBusy(false); }
+  };
+  const openOne = async (revision: number) => {
+    setBusy(true); setError("");
+    try {
+      const entityId = await novelRecordId(scope, "outline", "active");
+      const one = await getEntityRevision({ projectId: scope.projectId, branchId: scope.branchId, entityId }, revision);
+      setView(one);
+    } catch (err) {
+      setView(null);
+      setError(message(err) || "这一版总纲读不到，原记录保留。");
+    } finally { setBusy(false); }
+  };
+  const snap = view?.snapshot;
+  const title = snap && typeof snap === "object" && snap !== null && "value" in snap && (snap as { value?: { title?: unknown } }).value?.title;
+  const shownTitle = typeof title === "string" && title.trim() ? title.trim() : null;
+  return <div className="novel-outline-revisit" style={{ marginTop: 16 }} role="region" aria-label="回看旧总纲">
+    <p className="novel-muted">只读回看服务器上的旧总纲修订，不会恢复成当前总纲，也不会改写已写分集。</p>
+    <div className="novel-actions"><button type="button" disabled={busy} onClick={() => { void load(); }}>{busy && rows === null ? "正在读取修订列表" : "回看旧总纲修订"}</button></div>
+    {error && <p className="novel-alert is-error" role="alert">{error}</p>}
+    {rows && rows.length > 0 && <ul className="novel-data-list" style={{ marginTop: 12 }}>{rows.map(row => <li key={row.revision}><button type="button" disabled={busy || !row.hasSnapshot} onClick={() => { void openOne(row.revision); }}>修订 {row.revision} · {new Date(row.createdAt).toLocaleString("zh-CN", { timeZone: "Asia/Singapore" })}{row.hasSnapshot ? "" : " · 无快照"}</button></li>)}</ul>}
+    {view && <details className="novel-evidence" open style={{ marginTop: 12 }}><summary>修订 {view.revision} 快照（只读）{shownTitle ? ` · ${shownTitle}` : ""}</summary><pre className="novel-original" style={{ whiteSpace: "pre-wrap", maxHeight: 320, overflow: "auto" }}>{view.snapshot === null ? "（删除修订，无快照正文）" : JSON.stringify(view.snapshot, null, 2)}</pre></details>}
+  </div>;
+}
+
 function Empty({ title, text }: { title: string; text: string }) { return <div className="novel-empty"><FileText size={28} /><h3>{title}</h3><p>{text}</p></div>; }
 function message(error: unknown): string { const text = error instanceof Error ? error.message : ""; return text && text.length < 400 && !/https?:|token|api.?key|Bearer|sk-/i.test(text) && /[\u4e00-\u9fff]/.test(text) ? text : "这一步尚未确认完成。原记录保留，请重新读取或查询原任务。"; }
 

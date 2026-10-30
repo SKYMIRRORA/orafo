@@ -11,6 +11,7 @@ import { ensureFirstFrameVideoBinding, readFirstFrameVideoReadiness, startFirstF
 import { createSpeechRun, getRun, imagePrompt, imageSize, listRuns, videoControls, type Capability, type ImageCapabilityId, type RunRow } from "@/lib/orafo/runtime";
 import { FilmProductionRunStatus } from "./film-run-status";
 import { defaultFilmImageCapability, filmImageChannel, hasFilmImageContinuity, type FilmImageChannel } from "@/lib/orafo/film-image-capability";
+import { filmImageApproveBlockedReason, filmImageApproveSubmitBlockedReason } from "@/lib/orafo/film-image-review";
 import { getSnapshot } from "@/lib/orafo/projects";
 import { continueAnchorMediaRetrieval, continueUnsentMediaRun, inspectAnchorOperation, listAnchorOperations, prepareAnchorOperation, settleAnchorOperation } from "@/lib/orafo/workspace-anchors";
 import type { Candidate } from "@/lib/orafo/mapping";
@@ -315,7 +316,11 @@ export function FilmProduction(props: FilmProductionProps) {
           <input type="radio" disabled={!canAdopt(candidate)} name={`${kind}:${item.id}`} aria-label={`选择${item.title}候选 ${candidate.takeId}`} checked={chosen[`${kind}:${item.id}`] === candidate.takeId} onChange={() => setChosen(value => ({ ...value, [`${kind}:${item.id}`]: candidate.takeId }))} />
           {kind === "video" ? <AiPreviewFrame media="video"><video src={candidate.url} controls playsInline preload="metadata" /></AiPreviewFrame> : kind === "speech" ? <audio src={candidate.url} controls preload="metadata" /> : <AiPreviewFrame media="image"><img src={candidate.url} alt={`${item.title}候选`} loading="lazy" /></AiPreviewFrame>}
           <span>{candidate.stale ? "旧设计候选 · 需重做" : candidate.takeId === item.adoptedTakeId ? "已采用" : "候选"}{candidate.durationMs ? ` · ${(candidate.durationMs / 1000).toFixed(2)}秒` : ""}</span>
-          {candidate.imageReview && <div className="film-production-review-status"><p>{candidate.imageReviewReason}</p>{props.onReviewFilmImage && <div><button type="button" disabled={busy || !candidate.imageSourceFresh || candidate.imageReview === "approved"} onClick={event => { reviewTrigger.current = event.currentTarget; setReview({ title: item.title, candidate, decision: "approved" }); }}>通过画面审阅</button><button type="button" disabled={busy || candidate.imageReview === "rejected" && !candidate.selected} onClick={event => { reviewTrigger.current = event.currentTarget; setReview({ title: item.title, candidate, decision: "rejected" }); }}>退回修复</button></div>}</div>}
+          {candidate.imageReview && <div className="film-production-review-status"><p>{candidate.imageReviewReason}</p>{props.onReviewFilmImage && (() => {
+            const approveBlocked = filmImageApproveBlockedReason({ busy, imageSourceFresh: !!candidate.imageSourceFresh, imageReview: candidate.imageReview });
+            const approveGapId = `film-approve-gap-${candidate.takeId}`;
+            return <div><button type="button" disabled={!!approveBlocked} aria-describedby={approveBlocked ? approveGapId : undefined} onClick={event => { reviewTrigger.current = event.currentTarget; setReview({ title: item.title, candidate, decision: "approved" }); }}>通过画面审阅</button><button type="button" disabled={busy || candidate.imageReview === "rejected" && !candidate.selected} onClick={event => { reviewTrigger.current = event.currentTarget; setReview({ title: item.title, candidate, decision: "rejected" }); }}>退回修复</button>{approveBlocked && <p id={approveGapId} className="film-production-feedback" role="status">{approveBlocked}</p>}</div>;
+          })()}</div>}
         </div>)}</div>
       </article>})}</div>
       </div>
@@ -344,12 +349,16 @@ function FilmImageReviewDialog({ title, candidate, decision, onClose, onRestoreF
   const [error, setError] = useState("");
   const approving = decision === "approved";
   const validIssues = issues.split(/\r?\n/).map(issue => issue.trim()).filter(Boolean);
-  const ready = approving ? candidate.imageSourceFresh && checks.every(Boolean) : validIssues.length > 0 && validIssues.length <= 12 && validIssues.every(issue => issue.length <= 500);
+  const checksComplete = checks.every(Boolean);
+  const approveSubmitBlocked = approving ? filmImageApproveSubmitBlockedReason({ busy, imageSourceFresh: !!candidate.imageSourceFresh, checksComplete }) : null;
+  const rejectReady = validIssues.length > 0 && validIssues.length <= 12 && validIssues.every(issue => issue.length <= 500);
+  const ready = approving ? !approveSubmitBlocked : rejectReady;
+  const submitGapId = "film-approve-submit-gap";
   return <Dialog open onOpenChange={open => { if (!open && !busy) onClose(); }}><DialogContent className="film-image-review-dialog canvas-surface" onCloseAutoFocus={event => { event.preventDefault(); onRestoreFocus(); }} onEscapeKeyDown={event => { if (busy) event.preventDefault(); }} onPointerDownOutside={event => { if (busy) event.preventDefault(); }}>
     <DialogHeader><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, paddingRight: 32 }}><DialogTitle>画面审阅 · {title}</DialogTitle><FunctionHelp topic="production" compact /></div><DialogDescription>审阅绑定当前候选与素材指纹。退回会取消本图采用，保留原始生成记录。</DialogDescription></DialogHeader>
     <form aria-label="确认画面审阅" role="region" onSubmit={event => { event.preventDefault(); if (!ready || busy) return; setBusy(true); setError(""); void onSave(approving ? [] : validIssues).then(onClose).catch(error => setError(shownError(error, "审阅未保存，请核对原候选后继续。"))).finally(() => setBusy(false)); }}>
       <div className="film-image-review-body"><img src={candidate.url} alt={`${title}本次审阅原图`} />{approving ? <fieldset><legend>请逐项核对实际画面</legend>{["外观与已保存设计一致", "构图、方位和物件状态正确", "没有多余角色、文字或提前完成的动作"].map((label, index) => <label key={label}><input type="checkbox" checked={checks[index]} disabled={busy} onChange={event => setChecks(value => value.map((check, i) => i === index ? event.target.checked : check))} />{label}</label>)}</fieldset> : <label>画面问题<textarea aria-label="画面问题" value={issues} disabled={busy} maxLength={6012} rows={5} placeholder="每行一项，写明需要修正的外观、方位或状态" onChange={event => setIssues(event.target.value)} /><small>最多12项，每项500字；退回后先修改对应节点，再明确制作新版本。</small></label>}</div>
-      <footer>{error && <p role="alert">{error}</p>}<button type="button" disabled={busy} onClick={onClose}>返回候选</button><button type="submit" disabled={busy || !ready}>{busy ? "正在保存审阅" : approving ? "确认通过画面审阅" : "确认退回修复"}</button></footer>
+      <footer>{error && <p role="alert">{error}</p>}{approving && approveSubmitBlocked && <p id={submitGapId} className="film-production-feedback" role="status">{approveSubmitBlocked}</p>}<button type="button" disabled={busy} onClick={onClose}>返回候选</button><button type="submit" disabled={busy || !ready} aria-describedby={approving && approveSubmitBlocked ? submitGapId : undefined}>{busy ? "正在保存审阅" : approving ? "确认通过画面审阅" : "确认退回修复"}</button></footer>
     </form>
   </DialogContent></Dialog>;
 }

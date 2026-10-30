@@ -34,3 +34,27 @@ export function filmImageReviewFor(snapshot: Snapshot, take: Snapshot["takes"][n
   if (matching.assetId !== take.assetId || matching.sha256 !== asset.sha256 || matching.sourceDigest !== provenance?.filmStageSourceDigest) return { imageReview: "stale", imageReviewReason: "审阅绑定的图片或来源指纹已变化，需要重新审阅" };
   return matching.decision === "approved" ? { imageReview: "approved", imageReviewReason: "当前图片与来源已明确审阅通过" } : { imageReview: "rejected", imageReviewReason: `视觉审阅未通过${matching.issues.length ? `：${matching.issues.join("；")}` : ""}` };
 }
+
+/** Why「通过画面审阅」is disabled (honest zh-Hans; null when the button may be used). */
+export function filmImageApproveBlockedReason(input: {
+  busy?: boolean;
+  imageSourceFresh: boolean;
+  imageReview?: FilmImageReviewState | string;
+}): string | null {
+  if (input.busy) return "正在处理其他操作，请稍候。";
+  if (input.imageReview === "approved") return "当前图片已通过画面审阅，无需再次通过。";
+  if (!input.imageSourceFresh) return "图片或当前设计、实际参考已变化，需要重新制作后再审阅。";
+  return null;
+}
+
+/** Why the approve dialog submit is disabled (null when ready to save). */
+export function filmImageApproveSubmitBlockedReason(input: {
+  busy?: boolean;
+  imageSourceFresh: boolean;
+  checksComplete: boolean;
+}): string | null {
+  if (input.busy) return "正在保存审阅，请稍候。";
+  if (!input.imageSourceFresh) return "图片或当前设计、实际参考已变化，不能确认通过；请关闭后重新制作。";
+  if (!input.checksComplete) return "请先勾选全部核对项，再确认通过画面审阅。";
+  return null;
+}

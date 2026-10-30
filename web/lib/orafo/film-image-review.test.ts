@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ids, snapshotFixture } from "./fixtures";
-import { filmImageReviewFor } from "./film-image-review";
+import { filmImageApproveBlockedReason, filmImageApproveSubmitBlockedReason, filmImageReviewFor } from "./film-image-review";
 
 function setup() {
   const snapshot = snapshotFixture(), take = snapshot.takes.find(take => take.id === ids.take)!;
@@ -52,5 +52,19 @@ describe("exact-image visual review, separate from adoption and client prompts",
     const { snapshot, take, entity, review } = setup();
     entity.properties!.filmImageReviews = [{ ...review, decision: "rejected", issues: ["灯提前亮了"] }];
     expect(filmImageReviewFor(snapshot, take, true)).toMatchObject({ imageReview: "rejected", imageReviewReason: expect.stringContaining("灯提前亮了") });
+  });
+});
+
+describe("通过画面审阅 disable reasons", () => {
+  it("explains approved and stale source without silent grey", () => {
+    expect(filmImageApproveBlockedReason({ imageSourceFresh: true, imageReview: "pending" })).toBeNull();
+    expect(filmImageApproveBlockedReason({ imageSourceFresh: true, imageReview: "approved" })).toMatch(/已通过/);
+    expect(filmImageApproveBlockedReason({ imageSourceFresh: false, imageReview: "stale" })).toMatch(/重新制作/);
+    expect(filmImageApproveBlockedReason({ busy: true, imageSourceFresh: true, imageReview: "pending" })).toMatch(/稍候/);
+  });
+  it("explains approve dialog submit gates", () => {
+    expect(filmImageApproveSubmitBlockedReason({ imageSourceFresh: true, checksComplete: true })).toBeNull();
+    expect(filmImageApproveSubmitBlockedReason({ imageSourceFresh: false, checksComplete: true })).toMatch(/不能确认通过/);
+    expect(filmImageApproveSubmitBlockedReason({ imageSourceFresh: true, checksComplete: false })).toMatch(/勾选全部核对项/);
   });
 });
