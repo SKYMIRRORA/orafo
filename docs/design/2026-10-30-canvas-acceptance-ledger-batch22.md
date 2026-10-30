@@ -10,6 +10,7 @@ Hard avoid: poster/workbench 导出; layer-animation*; feat-b/c product rewrites
 
 | SHA | Role |
 | --- | --- |
+| `d0730136a` | Batch22 ledger tip |
 | `be6b983ff` | tip at Batch22 start (post-Batch21 docs: K01/PF19.1) |
 | `dd6862d83` / `94daf69bf` | Batch21 annotate + ledger |
 | `e15cd9369` / `6dd151809` | Batch20 annotate + ledger |
@@ -118,6 +119,7 @@ Batch22 is **read-only inventory** of updated sibling tips. No Page status upgra
 
 ## Commit tip
 
-- Ledger: (this commit) `docs(canvas): Batch22 acceptance ledger — mod-2/feat-a/o10-o3-o11/rag/personal`
+- Ledger tip: `d0730136a` — `docs(canvas): Batch22 acceptance ledger — mod-2/feat-a/o10-o3-o11/rag/personal`
+- Annotate: (this commit) tip SHA recorded after ledger land
 - Base at Batch22 start: `be6b983ff` (post Batch21 annotate `dd6862d83`)
 - Local only — do not push.
