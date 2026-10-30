@@ -30,7 +30,8 @@ export default function AssetManagement({onBack,onOpenProject}:{onBack:()=>void;
  const [preview,setPreview]=useState<OrganizationPreview|null>(null),[undo,setUndo]=useState<OrganizationUndoPreview|null>(null);
  const [history,setHistory]=useState<OrganizationBatch[]>([]),[historyCursor,setHistoryCursor]=useState('');
  const [pending,setPending]=useState<OrganizationRequest|null>(()=>{try{return loadOrganizationPending(session)}catch{return null}});
- const [recoveryBlocked]=useState(()=>{try{loadOrganizationPending(session);return false}catch{return true}});
+ const [recoveryBlocked,setRecoveryBlocked]=useState(()=>{try{loadOrganizationPending(session);return false}catch{return true}});
+ const [blockedHint,setBlockedHint]=useState<{commandId?:string;projectId?:string;detail:string}|null>(null);
  const [canRetry,setCanRetry]=useState(false);
  const [loading,setLoading]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[version,setVersion]=useState(0);
  const [detail,setDetail]=useState<FileRow|null>(null),[reuse,setReuse]=useState<FileRow|null>(null),[trash,setTrash]=useState<FileRow|null>(null);
@@ -57,6 +58,34 @@ export default function AssetManagement({onBack,onOpenProject}:{onBack:()=>void;
  function changeRules(next:OrganizationRules){setRules(next);setPreview(null);setUndo(null)}
  async function prepare(){if(!snapshot||lock.current||pending)return;lock.current=true;setBusy(true);setError('');try{const value=await prepareOrganization(projectId,snapshot.project.branchId,selected,{...rules,tags:{...rules.tags,values:parseOrganizationTags(tags)}});setPreview(value);setUndo(null)}catch(reason){setError(message(reason))}finally{lock.current=false;setBusy(false)}}
  function forgetLocal(){try{sessionStorage.removeItem(organizationPendingKey(session))}catch{/* A confirmed server receipt remains authoritative if local cleanup is unavailable. */}}
+ useEffect(()=>{
+  if(!recoveryBlocked){setBlockedHint(null);return;}
+  const id=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+  try{
+   const raw=sessionStorage.getItem(organizationPendingKey(session));
+   if(!raw){setBlockedHint({detail:"本机没有可读取的恢复记录正文。"});return;}
+   let value:unknown;
+   try{value=JSON.parse(raw);}catch{setBlockedHint({detail:"本机恢复记录不是合法 JSON，无法自动核对。"});return;}
+   const row=value && typeof value==="object" ? value as Record<string,unknown> : null;
+   const commandId=typeof row?.commandId==="string" && id.test(row.commandId) ? row.commandId : undefined;
+   const projectId=typeof row?.projectId==="string" && id.test(row.projectId) ? row.projectId : undefined;
+   const foreign=typeof row?.workspaceId==="string" && row.workspaceId!==identity.workspaceId || typeof row?.actorId==="string" && row.actorId!==identity.userId;
+   setBlockedHint({commandId,projectId,detail:foreign?"记录里的工作区或账号与当前登录不符。":commandId?"记录无法完整核对，但仍可读到原 commandId。":"记录损坏或字段不完整，无法自动查询。"});
+  }catch{setBlockedHint({detail:"本机恢复记录暂时读不到。"});}
+ },[recoveryBlocked,session,identity.workspaceId,identity.userId]);
+ async function probeBlockedReceipt(){
+  if(!blockedHint?.commandId||!blockedHint.projectId||lock.current)return;
+  lock.current=true;setBusy(true);setError('');
+  try{
+   const value=await api.request<{commandId?:string;result?:{status?:string}}>("GET",`/projects/${encodeURIComponent(blockedHint.projectId)}/asset-organization/commands/${encodeURIComponent(blockedHint.commandId)}`);
+   setNotice(`已查到原批次 ${value.commandId??blockedHint.commandId}${value.result?.status?`（${value.result.status}）`:""}。回执以服务端为准；确认无待处理批次后可清除本机记录。`);
+  }catch(reason){setError(`${message(reason)}。查询失败不代表没有执行；可稍后重试，或确认无原批次后清除本机记录。`);}
+  finally{lock.current=false;setBusy(false);}
+ }
+ function clearBlockedRecovery(){
+  if(!window.confirm("清除本机恢复记录只会解除本页暂停，不会取消服务端已执行的批次。确认清除？"))return;
+  forgetLocal();setRecoveryBlocked(false);setBlockedHint(null);setPending(null);setCanRetry(false);setError('');setNotice("已清除本机恢复记录，可以重新整理。");
+ }
  function confirmed(){forgetLocal();setPending(null);setCanRetry(false);setPreview(null);setUndo(null);refresh()}
  async function writeOriginal(request:OrganizationRequest,fresh=false){
   try{await submitOrganization(request);confirmed();setNotice(request.type==='assetMetadata.undo'?'原批次可撤销的资料已还原。':'资产资料已按预览保存。')}
@@ -85,7 +114,7 @@ export default function AssetManagement({onBack,onOpenProject}:{onBack:()=>void;
   <header className="asset-management-heading"><div><button type="button" onClick={onBack}><ArrowLeft size={15}/>返回资产</button><h1>管理资产</h1><p>整理显示名称、标签与用途，或把原件复用到另一个项目。</p></div><button type="button" disabled={busy||loading} onClick={refresh} aria-label="刷新资产管理"><RefreshCw size={17}/></button></header>
   <nav className="asset-management-tabs" aria-label="资产管理分类"><button type="button" aria-current={mode==='organize'?'page':undefined} onClick={()=>{setNotice('');setMode('organize')}}>资料整理</button><button type="button" aria-current={mode==='trash'?'page':undefined} onClick={()=>{setNotice('');setMode('trash')}}><Trash2 size={15}/>回收站</button></nav>
   {mode==='trash'?<AssetTrashPanel onChanged={refresh}/>:<>
-   {recoveryBlocked&&<p className="asset-management-error" role="alert">原批次恢复记录无法核对，已暂停新的整理。请保留浏览器记录，核对原请求后再处理。</p>}
+   {recoveryBlocked&&<div className="asset-management-error" role="alert"><p>原批次恢复记录无法核对，已暂停新的整理。{blockedHint?.detail?` ${blockedHint.detail}`:""}</p><div className="asset-management-pending">{blockedHint?.commandId&&blockedHint.projectId&&<button type="button" disabled={busy} onClick={()=>void probeBlockedReceipt()}>查询原批次回执</button>}<button type="button" disabled={busy} onClick={clearBlockedRecovery}>清除本机恢复记录并解除暂停</button></div></div>}
    {pending&&<div className="asset-management-pending" role="status"><span>原批次尚待确认 <code>{pending.commandId}</code></span><button type="button" disabled={busy} onClick={()=>void recover()}>查询原批次</button>{canRetry&&<button type="button" disabled={busy} onClick={()=>void retryOriginal()}>重试原批次</button>}</div>}
    {error&&<p className="asset-management-error" role="alert">{error}</p>}{notice&&<p role="status" className="asset-management-notice">{notice}</p>}
    <div className="asset-management-project"><label htmlFor="asset-management-project">项目</label><select id="asset-management-project" value={projectId} disabled={disabled} onChange={event=>setProjectId(event.target.value)}>{!projects.length&&<option value="">暂无活动项目</option>}{projects.map(project=><option value={project.id} key={project.id}>{project.name}</option>)}</select><span>{selected.length?`已选择 ${selected.length} 份`:`${files.length} 份原件`}</span></div>

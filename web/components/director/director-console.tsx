@@ -260,6 +260,7 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
    const target = event.target as HTMLElement | null;
    if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return;
    if (!stage) return;
+   if (mode === 'camera') return; // 机位视角只读预览，不切换调度工具
    if (event.key === 'v' || event.key === 'V') setTool('move');
    if (event.key === 'r' || event.key === 'R') setTool('rotate');
    if (event.key === 's' || event.key === 'S') setTool('scale');
@@ -271,7 +272,7 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
   };
   window.addEventListener('keydown', down);
   return () => window.removeEventListener('keydown', down);
- }, [stage, selected, active]);
+ }, [stage, selected, active, mode]);
 
  function viewAspect() {
   const rect = canvasRef.current?.getBoundingClientRect();
@@ -523,8 +524,9 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
    </aside>
    <div className="director-view">
     <div className="director-tools" role="toolbar" aria-label="调度">
-     {tools.map(item => <button type="button" key={item.id} aria-pressed={tool === item.id} onClick={() => setTool(item.id)}>{item.label}</button>)}
+     {tools.map(item => <button type="button" key={item.id} aria-pressed={tool === item.id} disabled={mode === 'camera'} title={mode === 'camera' ? '机位视角是只读预览，请先切回导演视角再调度' : undefined} onClick={() => setTool(item.id)}>{item.label}</button>)}
     </div>
+    {mode === 'camera' && <p className="director-camera-note" role="status">机位视角是只读预览：不能点选或移动物体，可用滚轮调整视野。切回导演视角后再调度。</p>}
     <canvas ref={canvasRef} aria-label="导演台画面" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={() => { drag.current = null; }} />
    </div>
    <aside className="director-props" aria-label="对象属性">

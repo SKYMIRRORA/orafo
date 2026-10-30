@@ -141,7 +141,18 @@ function MediaWorkspace({ scope, sourceRevision, snapshot, active = true, onMana
   }, [active, client, execution, original, denied]);
 
   if (denied) return <section className="developer-agent-media" role="alert"><p>开发者权限已失效，原媒体要求与身份保留；当前没有再次发送。</p></section>;
-  if (!visible || !client || !scope || !policy || !capability) return null;
+  if (!client || !scope) return null;
+  if (!policy || !capability || !visible) {
+    const unauthorized = !!policy && (policy.personaId !== scope.personaId || policy.capabilities.length === 0);
+    return <section className="developer-agent-media" aria-label="同岗位媒体制作">
+      {error
+        ? <p className="dam-error" role="alert">{error}</p>
+        : unauthorized
+          ? <p role="status">当前岗位未开通同岗位媒体制作，或媒体授权与岗位不一致。</p>
+          : <p role="status">正在读取媒体授权…</p>}
+      {(error || unauthorized) && <button type="button" className="dam-inline" disabled={!!busy} onClick={() => setRefresh(value => value + 1)}><RefreshCw size={14} />重新读取媒体授权</button>}
+    </section>;
+  }
   const modeParameters = controls?.parameters;
   const field = (label: string, name: keyof AgentMediaDraft, parameter: string, values = controls ? choices(controls, parameter) : []) => <label className="dam-field">{label}<select aria-label={`媒体${label}`} disabled={!editable} value={typeof draft[name] === 'string' && values.includes(String(draft[name])) ? String(draft[name]) : ''} onChange={event => edit({ [name]: event.target.value })}><option value="">请选择实际参数</option>{values.map(value => <option key={value} value={value}>{value === 'Chinese' ? '中文' : value === 'English' ? '英文' : value === 'adaptive' ? '跟随首帧' : value}</option>)}</select></label>;
   return <section className="developer-agent-media" aria-label="同岗位媒体制作">

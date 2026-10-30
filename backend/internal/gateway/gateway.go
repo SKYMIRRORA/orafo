@@ -128,6 +128,8 @@ type Gateway struct {
 	Text, Image                                        Channel
 	Speech, Video                                      Channel
 	AudioSeed, AudioMinimax, AudioEleven, AudioMureka  Channel
+	AudioSovits                                        Channel
+	AudioSovitsVoices                                  []string
 	SpeechVoice, SpeechProtocol, VideoProtocol         string
 	AudioMinimaxVoice, AudioElevenVoice                string
 	VideoDraft                                         bool
