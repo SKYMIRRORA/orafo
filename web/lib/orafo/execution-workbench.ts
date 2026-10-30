@@ -1,4 +1,5 @@
 import { api, OrafoApiError, type Http } from './http';
+import { shownError } from './shown-error';
 import { pythonSHA256, readPythonPNGDimensions, withPythonRequestLock, type PythonOutput } from './python-execution';
 import type { InspectionScope } from './sandbox-inspection';
 import { listRuns } from './runtime';
@@ -147,7 +148,7 @@ export async function readCollaborationRoleRuns(plan: CollaborationPlan, scope: 
       if (run.id !== task.runId || !actual || !sameExecutionScope(actual, scope) || ['workspaceId', 'actorId'].some(key => expected[key as keyof typeof expected] !== undefined && expected[key as keyof typeof expected] !== actual[key as keyof typeof expected]) || typeof run.state !== 'string' || !run.state || run.reason !== undefined && typeof run.reason !== 'string') throw new Error('原岗位身份、作者或项目范围不一致。');
       return { ...identity, state: run.state, ...(run.reason ? { reason: run.reason } : {}) };
     } catch (cause) {
-      return { ...identity, error: `原岗位状态读取失败：${cause instanceof Error ? cause.message : '尚无法核对原 Run。'}` };
+      return { ...identity, error: `原岗位状态读取失败：${shownError(cause, '尚无法核对原 Run。')}` };
     }
   }));
 }

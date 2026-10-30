@@ -1,6 +1,7 @@
 import type { ProjectReference } from "@/lib/studio";
 import { speechCaptionId, speechWillSelect } from "./caption";
 import { OrafoApiError } from "./http";
+import { shownError } from "./shown-error";
 import { assetUrl, snapshotCandidates, snapshotReferences, snapshotToProject, type Candidate } from "./mapping";
 import { replaceCandidates, type ReplaceCandidate } from "./replace-take";
 import { buildImageGenerationRequest, describeFailure, imageEditBlocked, requiresImageRequestRecovery, TERMINAL_STATES, type Capability, type ImageCapabilityId, type ImageEditRequest, type ImageProviderId, type RunRow } from "./runtime";
@@ -268,7 +269,7 @@ export class ProjectProduction {
           }
         }
         this.emit(); this.schedule();
-      }).catch(cause => { if (isCurrent()) { this.batchErrors.set(cardId, cause instanceof Error ? cause.message : '原批次无法核对，没有发送请求。'); this.emit(); } });
+      }).catch(cause => { if (isCurrent()) { this.batchErrors.set(cardId, shownError(cause, '原批次无法核对，没有发送请求。')); this.emit(); } });
     }
   }
   private async finishBatch(cardId: string, result: { receipt: ImageBatchReceipt; localPendingRetained: boolean }) {
