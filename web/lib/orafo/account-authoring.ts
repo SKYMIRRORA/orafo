@@ -1,4 +1,5 @@
 import { api } from './http';
+import { BRAND_NAME } from '../brand';
 import {getSessionScope,matchesVerifiedSession} from './session-scope';
 import type {Session} from './types';
 export type WatermarkPreference={enabled:boolean;text:string;position:'bottom-right'|'bottom-left';opacity:number};
@@ -10,7 +11,7 @@ export const readAuthoring=()=>api.request<AuthoringDocument>('GET','/auth/autho
 export const saveAuthoring=async(value:AuthoringDocument)=>{const out=await api.request<AuthoringDocument>('PUT','/auth/authoring',{expectedRevision:value.revision,preferences:value.preferences,skills:value.skills,plugins:value.plugins});window.dispatchEvent(new Event('orafo:authoring-saved'));return out};
 export function parseAuthoringPackage(raw:string):{skills:PrivateSkill[];plugins:DeclarativePlugin[]} {
  if(new TextEncoder().encode(raw).length>512*1024)throw new Error('文件上限为 512 KiB');
- const value:unknown=JSON.parse(raw);if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('请选择 ORAFO 资源 JSON 文件');
+ const value:unknown=JSON.parse(raw);if(!value||typeof value!=='object'||Array.isArray(value))throw new Error(`请选择 ${BRAND_NAME} 资源 JSON 文件`);
  const v=value as Record<string,unknown>;
  if(v.schemaVersion!==1)throw new Error('资源文件版本不支持');
  const skills=v.skills??[],plugins=v.plugins??[];
