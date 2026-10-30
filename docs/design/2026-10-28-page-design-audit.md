@@ -123,7 +123,7 @@ R-1027-10已把首页/项目/灵感重复帮助收为侧栏当前说明；R-1028
 | W03 / P2 / 冻结缺口，现已修复 | 超2,000份直接禁用全选，没有原因与替代路径 | `web/components/asset-management.tsx:92` | 禁用原因可读，提供分批，不能扩大选择范围 |
 | W04 / P2 / 优化 | 使用记录只回项目，未定位对应候选、片段或卡片 | `web/components/asset-library.tsx:122` | 原引用可定位到对象，撤回/不可见有安全回退 |
 | W05 / P1 / **PASS**(30u live) | 30u live: `#storage` 待核对导入 fixture 行 +「核对原操作」GET-only 回显「仍待核对」；不自动续传。代码+vitest 原已接线；SoT `.local/live-verify-20261030/results-30u-w05-pending-import.json`；handoff `2026-10-30u` | `web/components/storage-space.tsx` + `readArchiveImportOperationById` | 直达原操作核对保持原 ID/只 GET；实页已验；勿假 Fixed 续传 |
-| W06 / P1 / 实页部分 PASS（30p kit）+ 残差 **PARTIAL**（30r） | 30p kit PASS：容量/三页签/已归档可点/回 `#storage`/筛选控件在；30r live：归档页 emptyVisible=true、rows=0、open-project=0，无法 archive→开工程离开 `#storage` 证 return-keep。sessionStorage 筛选 keep 在页内已写入。勿假 PASS / Fixed 全量。 | `web/components/storage-space.tsx`；SoT `.local/live-verify-20261030/results-30p.json` + `w06-return-keep-results.json`；handoff `2026-10-30r` | **W06-return-keep = PARTIAL**（无归档工程行）；有行后再测 round-trip |
+| W06 / P1 / 实页 kit PASS(30p)+ return-keep **PASS**(30v) | 30p kit PASS:容量/页签/归档点击/回 `#storage`/筛选控件; 30v live: archive-row fixture → open project leave `#storage` → return keeps search/media/order; SoT `results-30p.json` + `results-30v-w06-return-keep.json`; handoff `2026-10-30v` | `web/components/storage-space.tsx` + `storage-space-filters.ts` | **W06-return-keep = PASS**(30v; 30r PARTIAL superseded); 勿假 Fixed 新产品 tip |
 | W07 / P2 / 优化 | 刷新传输记录会重置项目筛选为全部 | `web/components/transfer-center.tsx:44-47` | 刷新保留有效范围，仅身份变化或不可见时回退 |
 | W08 / P2 / 范围优化 | 上传记录只活动工程当前方案、每工程200条，没有更早/归档/旧方案继续读取 | `web/components/transfer-center.tsx:62` | 口径持续清楚，提供日期/范围或原历史入口 |
 | W09 / P2 / 优化 | 下载仅浏览器交接与回工程，缺原交付/重下直达；项目筛选依赖上传项目列表 | `web/components/transfer-center.tsx:25-26,60,62` | 可核原文件版本与重下，归档项目可筛；不声称浏览器已落盘 |
@@ -239,7 +239,7 @@ R-1027-10已把首页/项目/灵感重复帮助收为侧栏当前说明；R-1028
 
 ## 状态更新（2026-10-30d）
 
-- X11（历史 30d）：当时 W06/E09 待验、E16 部分推进。**已被 30o/30p 实页 supersede** — 见下方 30q；W06-return-keep 残差 PARTIAL（30r；无归档工程行）。
+- X11（历史 30d）：当时 W06/E09 待验、E16 部分推进。**已被 30o/30p 实页 supersede** — 见下方 30q；W06-return-keep 曾 PARTIAL（30r；无归档工程行），**已由 30v live PASS supersede**（archive-row fixture）。
 - X10：探活路径见 `docs/ops/health-probes.md` 与 `web/lib/orafo/health-probes.ts`。
 - 不把「待验」改成 Fixed。
 
@@ -252,7 +252,7 @@ R-1027-10已把首页/项目/灵感重复帮助收为侧栏当前说明；R-1028
 
 - Tip `957c379dff8f6c3c9ebec6993805166b9c369249` branch `fix/live-reverify-w06-e09-e16-5b28-20261030`.
 - SoT: `.local/live-verify-20261030/results-30p.json` (at 2026-10-30T16:52:22.919Z → 2026-10-31T00:52:22 Asia/Singapore).
-- **W06 kit PASS** (capacity/tabs/archive click/return); **W06-return-keep residual PARTIAL (30r; no archive project row)** (nav after stayed `#storage`).
+- **W06 kit PASS** (capacity/tabs/archive click/return); **W06-return-keep residual** was PARTIAL in 30r; **PASS in 30v** (archive-row fixture + round-trip keep).
 - **E09 kit PASS** (1440/390/320 + labels + honesty cues).
 - **E16 kit PASS** (help/director/PAW roving; platform-console honest developer:false empty).
 - Playwright soft 「3 passed」≠ product PASS. **Do not Fixed** full W06 return-keep or developer:true console.
@@ -260,5 +260,6 @@ R-1027-10已把首页/项目/灵感重复帮助收为侧栏当前说明；R-1028
 ## 2026-10-30q leftovers inventory (agent 33)
 
 - Docs-only tip: `docs/handoffs/2026-10-30q-live-reverify-leftovers-inventory.md`.
-- 30r closed **W06-return-keep** as honest **PARTIAL** (no archive project row).
+- 30r closed **W06-return-keep** as honest **PARTIAL** (no archive project row) — **superseded by 30v PASS** (`2026-10-30v-live-reverify-w06-return-keep.md`).
+- **30w CLEAR-by-inventory parked** — no further thin fixture+live tip under batch rules (`2026-10-30w-live-reverify-clear-by-inventory.md`).
 - **30s E19 PASS** — fill-example undo live+unit; options-only prior fixed (`docs/handoffs/2026-10-30s-e19-fill-example-undo.md`). Forbidden unchanged (payment / G-04 / MuseTalk / MiniMax / shared deploy / Drama fake-complete / canvas big redesign / DeepSeek / channel-keys/o3 / fake green). Push=NO.

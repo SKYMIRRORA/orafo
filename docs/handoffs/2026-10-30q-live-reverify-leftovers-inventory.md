@@ -90,7 +90,7 @@ Handoffs: `2026-10-30n`, `2026-10-30o`, `2026-10-30p`.
 1. **listDenied closed 30t as PASS** (live 403 wire on studio-home + `#assets/`). No product retip.
 2. **E19 closed 30s as PASS** (fill-example undo).
 3. **W06-return-keep closed 30v as PASS** (archive-row fixture + live round-trip). No product retip.
-4. Pick next thin leftover from section B (not payment/GPU/deploy/forbidden).
+4. **30w:** no tippable thin leftover left under batch rules — CLEAR-by-inventory parked.
 5. **Do not assign here:** W18 skeleton, payment/W10–W11, MuseTalk/MiniMax, shared deploy, Drama Available fake-complete, G-04 enable, channel-keys/o3, developer:true-only E10–E12 without a developer test account.
 
 ## This tip deliverable
@@ -147,7 +147,7 @@ Scanned section B OPEN for one live-honest thin tip (exclude W06-return-keep). *
 | E10-E12 / E14-E15 | Need developer:true or council. |
 | Payment / GPU / deploy / Drama / G-04 / channel-keys / DeepSeek | Forbidden unchanged. |
 
-Next owner: W05 closed 30u; W06-return-keep closed 30v PASS. Remaining: another thin hole outside forbidden (not payment/GPU/deploy).
+Next owner: **30w CLEAR-by-inventory parked** — no further thin fixture+live tip on this kit without leaving forbidden/E13+/larger-slice rules. See `2026-10-30w-live-reverify-clear-by-inventory.md`.
 
 
 ## 30u close note (W05 pending-import)
@@ -175,3 +175,15 @@ Next owner: W05 closed 30u; W06-return-keep closed 30v PASS. Remaining: another 
 | Fixture | `.local/live-verify-20261030/w06-archive-row-fixture.{json,sql}` project=`ecc7b70b-9ca4-55e7-b9a6-0b3029bdf497` asset=`a06f1570-0000-4000-8000-202610310006` |
 | vs 30p kit | Kit W06/E09/E16 PASS at `957c379df` / results-30p.json **unchanged**. |
 | Prior PARTIAL | `b15ca0944` / 30r superseded by this live PASS (do not keep PARTIAL). |
+
+
+## 30w close note (CLEAR-by-inventory parked)
+
+| Field | Value |
+| --- | --- |
+| Handoff | `docs/handoffs/2026-10-30w-live-reverify-clear-by-inventory.md` |
+| Verdict | **CLEAR-by-inventory / parked** |
+| Reason | After 30v, no remaining OPEN/PARTIAL tippable as fixture+live thin outside forbidden / E13+ / larger slices. Parked blockers table in handoff. |
+| Already PASS | kit W06/E09/E16 `957c379df`; listDenied `f4a95cdd6`; E19 `1cc3e65d2`; W05 `d1e2df12e`; W06-return-keep `2ac02677e` |
+| Product code | none |
+| vs 30p kit | Kit PASS at `957c379df` / results-30p.json **unchanged**. |
