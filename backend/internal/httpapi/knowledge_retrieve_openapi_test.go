@@ -56,7 +56,6 @@ func TestKnowledgeRetrieveOpenAPIMatchStrategyAndIndexFailedHonesty(t *testing.T
 	}
 }
 
-
 func TestKnowledgeOpenAPIErrorCodeTable(t *testing.T) {
 	paths, schemas := domain.Row{}, domain.Row{}
 	registerKnowledgeRetrieveOpenAPI(paths, schemas)
@@ -108,5 +107,41 @@ func TestKnowledgeOpenAPIErrorCodeTable(t *testing.T) {
 	getSummary, _ := get["summary"].(string)
 	if !strings.Contains(getSummary, "archived") {
 		t.Fatalf("GET /knowledge/memes summary must document archived exclusion: %q", getSummary)
+	}
+}
+
+func TestKnowledgeOpenAPIRetrieveOutcomesTable(t *testing.T) {
+	paths, schemas := domain.Row{}, domain.Row{}
+	registerKnowledgeRetrieveOpenAPI(paths, schemas)
+	_ = schemas
+	post := paths["/knowledge/retrieve"].(domain.Row)["post"].(domain.Row)
+	raw := post["x-orafo-knowledge-retrieve-outcomes"]
+	if raw == nil {
+		t.Fatal("missing x-orafo-knowledge-retrieve-outcomes")
+	}
+	var outcomes []domain.Row
+	switch v := raw.(type) {
+	case []domain.Row:
+		outcomes = v
+	case []any:
+		for _, item := range v {
+			outcomes = append(outcomes, domain.DecodeRow(item))
+		}
+	default:
+		t.Fatalf("unexpected outcomes type %T", raw)
+	}
+	found := map[string]bool{}
+	for _, row := range outcomes {
+		r := domain.DecodeRow(row)
+		o, _ := r["outcome"].(string)
+		found[o] = true
+		if r["http"] == nil || r["when"] == nil {
+			t.Fatalf("incomplete outcome row %#v", r)
+		}
+	}
+	for _, need := range []string{"ok", "no_hit", "invalid_argument", "knowledge_unavailable", "knowledge_permission_unavailable", "unauthenticated"} {
+		if !found[need] {
+			t.Fatalf("missing outcome %q", need)
+		}
 	}
 }

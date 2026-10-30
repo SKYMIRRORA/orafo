@@ -192,3 +192,90 @@ func TestRetrieveUnsupportedPurposeNotFaked(t *testing.T) {
 		t.Fatalf("%v", err)
 	}
 }
+
+func TestRetrieveBadLimitRejected(t *testing.T) {
+	for _, lim := range []int{-1, 21, 100} {
+		_, err := RetrieveFromCorpus(nil, RetrieveRequest{Query: "x", Purpose: RetrievePurposeModelInput, Limit: lim}, time.Now().UTC())
+		if retrieveErrorCode(err) != "invalid_argument" {
+			t.Fatalf("limit=%d: %v", lim, err)
+		}
+	}
+}
+
+func TestRetrieveArchivedAndExpiredIgnoredAsNoHit(t *testing.T) {
+	now := time.Now().UTC()
+	archived := retrieveFixtureMeme(true)
+	archived.Status = "archived"
+	expired := retrieveFixtureMeme(true)
+	expired.ExpiresAt = now.Add(-time.Hour).Format(time.RFC3339Nano)
+	candidate := retrieveFixtureMeme(true)
+	candidate.Status = "candidate"
+
+	for _, tc := range []struct {
+		name string
+		docs []data.KnowledgeMeme
+	}{
+		{"archived", []data.KnowledgeMeme{archived}},
+		{"expired", []data.KnowledgeMeme{expired}},
+		{"candidate", []data.KnowledgeMeme{candidate}},
+		{"mixed-non-live", []data.KnowledgeMeme{archived, expired, candidate}},
+	} {
+		out, err := RetrieveFromCorpus(tc.docs, RetrieveRequest{Query: "misunderstanding coworker", Purpose: RetrievePurposeModelInput}, now)
+		if err != nil {
+			t.Fatalf("%s: unexpected err %v", tc.name, err)
+		}
+		if out.Status != "no_hit" || len(out.Hits) != 0 || out.MatchedDocuments != 0 || out.DeniedOrUnknownMatched != 0 || out.IndexFailedMatched != 0 {
+			t.Fatalf("%s must be honest no_hit (not error, not hits): %+v", tc.name, out)
+		}
+	}
+}
+
+func TestRetrieveBoundaryEmptyVsErrorVsArchivedMatrix(t *testing.T) {
+	now := time.Now().UTC()
+	allowed := retrieveFixtureMeme(true)
+	denied := retrieveFixtureMeme(false)
+	archived := retrieveFixtureMeme(true)
+	archived.Status = "archived"
+	type want struct {
+		errCode string
+		status  string
+	}
+	cases := []struct {
+		name string
+		docs []data.KnowledgeMeme
+		req  RetrieveRequest
+		want want
+	}{
+		{"empty-query", nil, RetrieveRequest{Query: " ", Purpose: RetrievePurposeModelInput}, want{errCode: "invalid_argument"}},
+		{"bad-purpose", nil, RetrieveRequest{Query: "x", Purpose: "export"}, want{errCode: "invalid_argument"}},
+		{"bad-limit", nil, RetrieveRequest{Query: "x", Purpose: RetrievePurposeModelInput, Limit: 99}, want{errCode: "invalid_argument"}},
+		{"empty-corpus-no-hit", nil, RetrieveRequest{Query: "anything", Purpose: RetrievePurposeModelInput}, want{status: "no_hit"}},
+		{"no-lexical-match-no-hit", []data.KnowledgeMeme{allowed}, RetrieveRequest{Query: "zzznomatchtoken", Purpose: RetrievePurposeModelInput}, want{status: "no_hit"}},
+		{"archived-match-no-hit", []data.KnowledgeMeme{archived}, RetrieveRequest{Query: "misunderstanding coworker", Purpose: RetrievePurposeModelInput}, want{status: "no_hit"}},
+		{"denied-only-permission", []data.KnowledgeMeme{denied}, RetrieveRequest{Query: "misunderstanding coworker", Purpose: RetrievePurposeModelInput}, want{errCode: "knowledge_permission_unavailable"}},
+	}
+	for _, tc := range cases {
+		out, err := RetrieveFromCorpus(tc.docs, tc.req, now)
+		code := retrieveErrorCode(err)
+		if tc.want.errCode != "" {
+			if code != tc.want.errCode {
+				t.Fatalf("%s: err=%v want %s", tc.name, err, tc.want.errCode)
+			}
+			continue
+		}
+		if err != nil {
+			t.Fatalf("%s: unexpected err %v", tc.name, err)
+		}
+		if out.Status != tc.want.status || len(out.Hits) != 0 {
+			t.Fatalf("%s: %+v", tc.name, out)
+		}
+	}
+	// knowledge_unavailable: lexical match counted + indexFailed (empty searchable body cannot
+	// also match terms via documentSearchBlob; finalize path is the honesty gate).
+	out := emptyRetrieveResponse(RetrieveRequest{Query: "x", Purpose: RetrievePurposeModelInput})
+	out.MatchedDocuments, out.IndexFailedMatched = 1, 1
+	out, err := finalizeRetrieve(out, nil, 8)
+	if retrieveErrorCode(err) != "knowledge_unavailable" || len(out.Hits) != 0 {
+		t.Fatalf("index-failed finalize: %v %+v", err, out)
+	}
+}
