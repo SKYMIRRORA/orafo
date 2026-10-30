@@ -2,6 +2,8 @@
 
 日期：2026-09-21。状态：源代码与规格审计、下一小单元建议；尚未实现新接口或 UI，未运行本提案的新测试。此任务只新增本文件，不修改产品、迁移或需求登记，不访问生产数据、不调用供应商。
 
+> **2026-10-30 证伪注（Batch7）**：审计日之后已落地 `GET /assets/{assetID}/usage-impact`（`backend/internal/{domain,data,httpapi}/asset_usage_impact*.go`）与 web `asset-use` 读写（`web/lib/orafo/asset-use.ts`、`web/components/canvas/asset-use-editor.tsx`）。`docs/studio/requirements-evidence.json` 中 PF18.4 为 `partial`；矩阵已挂实现路径。下文保留 2026-09-21 只读审计原文与缺口表，不回写历史时点。仍缺项见 evidence.remaining（品牌/字幕/集合等完整扫描、跨项目批量替换写等）。
+
 ## 1. 规格归属与结论
 
 主规格当前的正确编号是 **PF18.4「限制与替换影响」和 PX18**。PF18.3 是「智能建议可纠正」，不应将跨项目影响登记到它下面。
