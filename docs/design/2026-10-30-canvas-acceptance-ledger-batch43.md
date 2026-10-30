@@ -1,6 +1,6 @@
 # Canvas acceptance ledger - Batch43 (o6)
 
-AS_OF: 2026-10-31 ~01:38 Asia/Singapore - Batch43 docs-only ledger (new file; **not** Batch42 amend). Base HEAD: `71d7378ec` (Batch42 SHA fill after Page 6g) / annotate `78a0350d9` / ledger tip `870067023`. Prior tip named in brief: `870067023` · HEAD `71d7378ec`. Local only - **do not push**. **merge/push still NOT authorized.**
+AS_OF: 2026-10-31 ~01:38 Asia/Singapore · Batch43 docs-only ledger (new file; **not** Batch42 amend). Ledger tip `54f626a77` / annotate `03cf3ddc2` / base HEAD `71d7378ec` / Batch42 `870067023`. Local only — **do not push**. **merge/push still NOT authorized.**
 
 Scope: verify listed Batch43 tip SHAs on disk; classify **OUT→WAITING**. **33 status note (no fake CLEAR/GREEN regression):** Batch38 recorded **Overall PASS** on tip `957c379df` (W06/E09/E16 kit). Batch39/40 carried tip `172bb5ac1` (30q leftovers inventory). Batch41 recorded tip `b15ca0944` (30r) **W06-return-keep PARTIAL** (无归档行; 未写 Fixed; 套件未改; **no fake GREEN**) — **carried**. Batch42 **advances E19** to tip **`1cc3e65d2` (30s) PASS** (fill-example undo options-only prior done; kit 30p unchanged) → ledger mark **PASS**, do **NOT** invent Overall re-score / do **NOT** fake HEAD GREEN. **listDenied re-verify 进行中** (tip still `f4a95cdd6`; **no new tip → do not invent**). **Parked honesty - do not invent CLEAR:** mem-2 B15 tip `3795560f5` **parked**; mod-5 leak inventory tip `4c32f5861` **parked**; carry o11 brand / feat-b honesty parked. **personal-agent:** K `3c9ad83e7` carried; L `5b9a51238`/`dfa15c925` carried; **Batch M** feat **`70de144c7`** / docs **`2506e5599`** (DeletionMarker mixed-kind honesty; isolation; main desk unverified; no new mig; stay pending — **honest state**, not fake CLEAR); **Batch N hard sync reassigned** (note only; no tip → do not invent). **o8** batch34 `49110c6ff` + batch35 `1041954f2` (keep batch32 `ecacfc572` / batch33 `a54c72c5c`; **batch36 进行中** — status note only; no tip claim). **o9 Batch40** `c3f73c8c4` (keep B38 `f26b5c7c5` / B39 `f0fcaeb4a`; **Batch41 进行中** — status note only; no tip claim). **mig 159 + 160 personal no-push** until sequencing authorized. **No product UI / mig edits.** Prefer skip vitest. No fake GREEN.
 
@@ -11,7 +11,7 @@ Hard avoid: poster/workbench export ownership (mod-5 owns export paths; this bat
 | SHA | Role |
 | --- | --- |
 | `54f626a77` | Batch43 ledger tip (filled after commit) |
-| BATCH43_ANNOTATE_PENDING | Batch43 annotate (tip SHA + Page 6h) |
+| `03cf3ddc2` | Batch43 annotate (tip 54f626a77 + Page 6h) |
 | `870067023` / `78a0350d9` / `71d7378ec` | Batch42 ledger + annotate + SHA fill |
 | `269082501` / `2307e0cca` / `d5f97fb26` | Batch41 ledger + annotate + SHA fill |
 
@@ -165,8 +165,8 @@ Batch43 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 
 ## Commit tip
 
-- Ledger tip: 54f626a77 - docs(canvas): Batch43 acceptance ledger - personal-M 70de144c7/2506e5599 + o8 b34/35 + o9 B40 + 33 W06 PARTIAL/E19 PASS carried + parked
-- Annotate: BATCH43_ANNOTATE_PENDING fills tip SHA after Page order 6h
+- Ledger tip: `54f626a77` (full 54f626a77c1baabe325aeda4d26cf60eafcd76fd) — docs(canvas): Batch43 acceptance ledger — personal-M 70de144c7/2506e5599 + o8 b34/35 + o9 B40 + 33 W06 PARTIAL/E19 PASS carried + parked
+- Annotate: `03cf3ddc2` — tip `54f626a77` + Page AS_OF/order 6h
 - Base HEAD: `71d7378ec` · Prior ledger `870067023` · Batch42 annotate chain `78a0350d9`/`71d7378ec`
 - Page: https://cursor.com/canvas/store-3aa09140-d4d4-4d26-8584-a2aa0dfe78ad/c57ce0ae-0e03-404e-9a4d-6d075cad1bfe order **6h** - 33 Overall PASS carried + W06-return-keep PARTIAL on `b15ca0944` + E19 PASS on `1cc3e65d2` + personal-M mixed-kind honesty
 - Status: CLEAR-验收待命 (parallels WAITING; W06-return-keep PARTIAL honest; E19 PASS sibling; personal-M honest pending; no fake GREEN)
@@ -176,5 +176,5 @@ Batch43 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 ## Local commits
 
 - tip 54f626a77 ledger
-- annotate BATCH43_ANNOTATE_PENDING after Page 6h
+- annotate `03cf3ddc2` (Page 6h done)
 - Local only - do not push.
