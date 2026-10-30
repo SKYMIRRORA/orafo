@@ -1,10 +1,13 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   animationAdoptBlockedReason,
   animationAuthoringPrefsKey,
   animationIntentNeedsAbandon,
   animationLimitsForUi,
+  animationPrepareBlockedReason,
+  capabilityAuthoringGate,
   designsListEmptyNotice,
+  projectsListEmptyNotice,
   readAnimationAuthoringPrefs,
   shouldArchiveUnreadDraftHistory,
   writeAnimationAuthoringPrefs,
@@ -46,6 +49,26 @@ describe("layer animation UI limits, prefs, and honest empties", () => {
     expect(designsListEmptyNotice("loading", 0)).toBeNull();
     expect(designsListEmptyNotice("ready", 0)).toMatch(/还没有可读取的分层设计/);
     expect(designsListEmptyNotice("ready", 2)).toBeNull();
+  });
+
+  it("keeps projects load error distinct from an honest empty list", () => {
+    expect(projectsListEmptyNotice("error", 0)).toBeNull();
+    expect(projectsListEmptyNotice("loading", 0)).toBeNull();
+    expect(projectsListEmptyNotice("ready", 0)).toMatch(/没有可编辑的活跃工程/);
+    expect(projectsListEmptyNotice("ready", 1)).toBeNull();
+  });
+
+  it("gates the authoring shell until capability is confirmed", () => {
+    expect(capabilityAuthoringGate("loading")).toBe("loading");
+    expect(capabilityAuthoringGate("error")).toBe("error");
+    expect(capabilityAuthoringGate("ready", { available: false, reason: "migration" })).toBe("blocked");
+    expect(capabilityAuthoringGate("ready", { available: true, reason: "ok" })).toBe("open");
+  });
+
+  it("explains why freeze is disabled instead of a silent dead control", () => {
+    expect(animationPrepareBlockedReason({ capabilityAvailable: true, hasSource: true, trackCount: 0, writable: true })).toMatch(/至少添加一条/);
+    expect(animationPrepareBlockedReason({ capabilityAvailable: false, hasSource: true, trackCount: 1, writable: true })).toMatch(/尚未确认可用/);
+    expect(animationPrepareBlockedReason({ capabilityAvailable: true, hasSource: true, trackCount: 2, writable: true })).toBeNull();
   });
 
   it("blocks fake adopt and offers abandon only when cancel is unavailable", () => {

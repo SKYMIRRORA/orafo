@@ -4,7 +4,7 @@ import { api } from '@/lib/orafo/http';
 import { listProjectRows } from '@/lib/orafo/projects';
 import type { ProjectRow } from '@/lib/orafo/types';
 import { AnimationNotSubmittedError, animationError, buildAnimationRequest, executeLayerAnimation, parseAnimationIntent, prepareLayerAnimation, readLayerAnimation, retainAnimationReceipt, sampleAnimationFrame, type AnimationCapability, type AnimationDesign, type AnimationIntent, type AnimationTrack, type LayerAnimationRun } from '@/lib/orafo/layer-animation';
-import { animationAdoptBlockedReason, animationIntentNeedsAbandon, animationLimitsForUi, designsListEmptyNotice, readAnimationAuthoringPrefs, shouldArchiveUnreadDraftHistory, writeAnimationAuthoringPrefs, type DesignsLoadState } from '@/lib/orafo/layer-animation-ui';
+import { animationAdoptBlockedReason, animationIntentNeedsAbandon, animationLimitsForUi, animationPrepareBlockedReason, capabilityAuthoringGate, designsListEmptyNotice, projectsListEmptyNotice, readAnimationAuthoringPrefs, shouldArchiveUnreadDraftHistory, writeAnimationAuthoringPrefs, type CapabilityLoadState, type DesignsLoadState, type ProjectsLoadState } from '@/lib/orafo/layer-animation-ui';
 import './layer-animation-workbench.css';
 import { getSessionScope, onSessionScope } from '@/lib/orafo/session-scope';
 
@@ -66,6 +66,8 @@ export default function LayerAnimationWorkbench() {
   const [designs, setDesigns] = useState<AnimationDesign[]>([]), [designId, setDesignId] = useState('');
   const [designsLoadState, setDesignsLoadState] = useState<DesignsLoadState>('idle');
   const [designsEpoch, setDesignsEpoch] = useState(0);
+  const [projectsLoadState, setProjectsLoadState] = useState<ProjectsLoadState>('idle');
+  const [capabilityLoadState, setCapabilityLoadState] = useState<CapabilityLoadState>('idle');
   const [duration, setDuration] = useState(3000), [fps, setFPS] = useState<12 | 24>(12);
   const [tracks, setTracks] = useState<AnimationTrack[]>([]), [frame, setFrame] = useState(0), [playing, setPlaying] = useState(false);
   const [intent, setIntent] = useState<AnimationIntent>(), [run, setRun] = useState<LayerAnimationRun>();
@@ -83,7 +85,7 @@ export default function LayerAnimationWorkbench() {
     const next = retainAnimationReceipt(original, value, journal); setIntent(next); setRun(previous => previous?.id === value.id && ((previous.output && !value.output) || ['cancelled', 'failed'].includes(previous.state) && ['prepared', 'running', 'unknown'].includes(value.state)) ? previous : value); setProjectId(next.projectId); setDesignId(next.request.designEntityId); setFrame(0);
   }
   useEffect(() => {
-    const token = ++epoch.current; setError(''); setBusy(false); setCancelling(false); setIntent(undefined); setRun(undefined); setCapability(undefined); setStorageFailed(false); setSourceConflict(false); sourcePin.current = undefined; setProjects([]); setProjectId(''); setDesigns([]); setDesignsLoadState('idle'); setTracks([]); setPlaying(false);
+    const token = ++epoch.current; setError(''); setBusy(false); setCancelling(false); setIntent(undefined); setRun(undefined); setCapability(undefined); setStorageFailed(false); setSourceConflict(false); sourcePin.current = undefined; setProjects([]); setProjectId(''); setProjectsLoadState('idle'); setCapabilityLoadState('idle'); setDesigns([]); setDesignsLoadState('idle'); setTracks([]); setPlaying(false);
     try {
       const raw = localStorage.getItem(key);
       if (raw) {
@@ -104,8 +106,10 @@ export default function LayerAnimationWorkbench() {
         }
       }
     } catch (cause) { setStorageFailed(true); setError(animationError(cause)); }
-    void listProjectRows('active').then(value => { if (epoch.current === token) setProjects(value); }).catch(cause => { if (epoch.current === token) setError(animationError(cause)); });
-    void api.request<AnimationCapability>('GET', '/layer-animations/capabilities').then(value => { if (epoch.current === token) setCapability(value); }).catch(cause => { if (epoch.current === token) setError(animationError(cause)); });
+    setProjectsLoadState('loading');
+    void listProjectRows('active').then(value => { if (epoch.current === token) { setProjects(value); setProjectsLoadState('ready'); } }).catch(cause => { if (epoch.current === token) { setProjects([]); setProjectsLoadState('error'); setError(animationError(cause)); } });
+    setCapabilityLoadState('loading');
+    void api.request<AnimationCapability>('GET', '/layer-animations/capabilities').then(value => { if (epoch.current === token) { setCapability(value); setCapabilityLoadState('ready'); } }).catch(cause => { if (epoch.current === token) { setCapability(undefined); setCapabilityLoadState('error'); setError(animationError(cause)); } });
     return () => { epoch.current++; };
   }, [key, identity, sessionScope.generation]);
   useEffect(() => {
@@ -172,12 +176,55 @@ export default function LayerAnimationWorkbench() {
   }
   const terminal = run && ['succeeded', 'failed', 'cancelled'].includes(run.state);
   const limits = animationLimitsForUi(capability);
-  const capabilityBlocked = capability !== undefined && !capability.available;
+  const authoringGate = capabilityAuthoringGate(capabilityLoadState, capability);
   const designsEmpty = designsListEmptyNotice(designsLoadState, designs.length);
+  const projectsEmpty = projectsListEmptyNotice(projectsLoadState, projects.length);
   const adoptBlocked = animationAdoptBlockedReason();
   const needsAbandon = animationIntentNeedsAbandon(intent, run, !!terminal);
-  if (capabilityBlocked && !intent) {
+  const prepareBlocked = animationPrepareBlockedReason({
+    busy,
+    sourceConflict,
+    writable,
+    storageFailed,
+    capabilityAvailable: capability?.available,
+    hasSource: !!source,
+    trackCount: tracks.length,
+  });
+  function retryProjects() {
+    const token = epoch.current;
+    setError('');
+    setProjectsLoadState('loading');
+    void listProjectRows('active').then(value => { if (epoch.current === token) { setProjects(value); setProjectsLoadState('ready'); } }).catch(cause => { if (epoch.current === token) { setProjects([]); setProjectsLoadState('error'); setError(animationError(cause)); } });
+  }
+  function retryCapability() {
+    const token = epoch.current;
+    setError('');
+    setCapabilityLoadState('loading');
+    void api.request<AnimationCapability>('GET', '/layer-animations/capabilities').then(value => { if (epoch.current === token) { setCapability(value); setCapabilityLoadState('ready'); } }).catch(cause => { if (epoch.current === token) { setCapability(undefined); setCapabilityLoadState('error'); setError(animationError(cause)); } });
+  }
+  if (!intent && authoringGate === 'loading') {
     return <section className="layer-animation-workbench" aria-label="画板分层动画">
+      <header><h2>让画板图层动起来</h2><p>正在确认本机图层动画能力…</p></header>
+      <p role="status">能力未确认前不开放编辑壳，避免误以为可导出。</p>
+      {error && <p role="alert">{error}</p>}
+    </section>;
+  }
+  if (!intent && authoringGate === 'error') {
+    return <section className="layer-animation-workbench" aria-label="画板分层动画">
+      <header><h2>让画板图层动起来</h2><p>本机图层动画能力读取失败，可重试。</p></header>
+      {error && <p role="alert">{error}</p>}
+      <button type="button" disabled={busy} onClick={() => retryCapability()}>重新读取动画能力</button>
+    </section>;
+  }
+  if (!intent && authoringGate === 'blocked') {
+    return <section className="layer-animation-workbench" aria-label="画板分层动画">
+      <header><h2>让画板图层动起来</h2><p>本机动画能力尚未就绪，编辑壳已收起，避免误以为可导出。</p></header>
+      <p role="status">{capability?.reason || '当前服务未确认图层动画引擎可用。'}</p>
+      <p role="note">图层动画依赖 migration ≥145 与本机 Canvas/FFmpeg 能力回执。完成迁移并确认引擎后再进入。大渲染/成片/GPU 为阻塞，本页不假写入口。</p>
+      {error && <p role="alert">{error}</p>}
+    </section>;
+  }
+  return <section className="layer-animation-workbench" aria-label="画板分层动画">
       <header><h2>让画板图层动起来</h2><p>本机动画能力尚未就绪，编辑壳已收起，避免误以为可导出。</p></header>
       <p role="status">{capability?.reason || '当前服务未确认图层动画引擎可用。'}</p>
       <p role="note">图层动画依赖 migration ≥145 与本机 Canvas/FFmpeg 能力回执。完成迁移并确认引擎后再进入。</p>
@@ -190,6 +237,10 @@ export default function LayerAnimationWorkbench() {
     {error && <p role="alert">{error}</p>}
     {!intent && <div className="layer-animation-source"><label>所属工程<select aria-label="所属工程" disabled={busy} value={projectId} onChange={e => changeProject(e.target.value)}><option value="">选择已有工程</option>{projects.map(row => <option value={row.id} key={row.id}>{row.name}</option>)}</select></label><label>原设计<select aria-label="原设计" disabled={busy || !project} value={designId} onChange={e => changeDesign(e.target.value)}><option value="">选择已有画板</option>{designs.map(row => <option key={row.entityId} value={row.entityId} disabled={!row.available}>{row.title || row.entityId}{!row.available ? `（${row.reason}）` : ''}</option>)}</select></label></div>}
     {sourceConflict && !intent && <button type="button" disabled={busy || storageFailed} onClick={() => changeDesign(designId)}>保留旧关键帧，按当前设计重新设置</button>}
+    {!intent && projectsLoadState === 'loading' && <p role="status">正在读取活跃工程列表…</p>}
+    {!intent && projectsEmpty && <p>{projectsEmpty}</p>}
+    {!intent && projectsLoadState === 'error' && <div className="layer-animation-projects-error"><p role="status">活跃工程列表读取失败，可重试。</p><button type="button" disabled={busy} onClick={() => retryProjects()}>重新读取工程列表</button></div>}
+    {!intent && project && designsLoadState === 'loading' && <p role="status">正在读取设计列表…</p>}
     {!intent && project && designsEmpty && <p>{designsEmpty}</p>}
     {!intent && project && designsLoadState === 'error' && <div className="layer-animation-designs-error"><p role="status">设计列表读取失败，可重试；本地关键帧未改。</p><button type="button" disabled={busy} onClick={() => { setError(''); setDesignsLoadState('idle'); setDesignsEpoch(value => value + 1); }}>重新读取设计列表</button></div>}
     {!intent && <div className="layer-animation-settings"><label>时长<select aria-label="动画时长" value={duration} disabled={busy} onChange={e => { const nextDuration = Number(e.target.value); const next = tracks.map(track => ({ ...track, keyframes: [track.keyframes[0], { ...track.keyframes.at(-1)!, tick: nextDuration }] })); setDuration(nextDuration); setTracks(next); setFrame(0); draft({ duration: nextDuration, tracks: next }); }}>{limits.durationOptionsMs.map(ms => <option key={ms} value={ms}>{ms / 1000}秒</option>)}</select></label><label>帧率<select aria-label="动画帧率" value={fps} disabled={busy} onChange={e => { const next = Number(e.target.value) as 12 | 24; setFPS(next); setFrame(0); draft({ fps: next }); }}>{limits.fps.map(value => <option key={value} value={value}>{value} fps</option>)}</select></label></div>}
@@ -197,7 +248,8 @@ export default function LayerAnimationWorkbench() {
     {!intent && tracks.map((track, index) => <fieldset key={track.layerId}><legend>{track.layerId} 的结束关键帧</legend><p>起点沿原设计；两点之间线性插值。</p><div className="layer-animation-keyframe">{(['x', 'y', 'rotation', 'opacity'] as const).map(field => <label key={field}>{({ x: '横向位置', y: '纵向位置', rotation: '旋转角度', opacity: '透明度' })[field]}<input aria-label={`${track.layerId} ${field}`} type="number" step={field === 'opacity' ? 0.05 : 1} min={field === 'opacity' ? 0 : field === 'rotation' ? -3600 : -12800} max={field === 'opacity' ? 1 : field === 'rotation' ? 3600 : 12800} disabled={busy} value={track.keyframes.at(-1)![field]} onChange={e => update(index, field, Number(e.target.value))} /></label>)}</div><button type="button" disabled={busy} onClick={() => { const next = tracks.filter((_, i) => i !== index); setTracks(next); draft({ tracks: next }); }}>移除此轨道</button></fieldset>)}
     {preview && <div className="layer-animation-frame"><FramePreview key={viewKey} design={preview} /><p>第 {Math.min(frame, frameCount - 1) + 1} / {frameCount} 帧，{(Math.min(frame, frameCount - 1) * 1000 / request.fps).toFixed(2)} ms。按导出帧时码线性采样；最终文字与图像以固定引擎生成的视频为准。</p><label>预览帧<input aria-label="预览帧" type="range" min={0} max={Math.max(0, frameCount - 1)} step={1} value={Math.min(frame, frameCount - 1)} onChange={e => { setPlaying(false); setFrame(Number(e.target.value)); }} /></label><button type="button" onClick={() => setPlaying(value => !value)}>{playing ? '暂停预览' : '播放逐帧预览'}</button></div>}
     {!writable && <p>当前身份只读；动画制作与取消需要工程编辑权限。</p>}
-    {!intent && <button type="button" disabled={busy || sourceConflict || !writable || storageFailed || !capability?.available || !source || tracks.length < 1} onClick={prepare}>冻结这份设计和关键帧</button>}
+    {!intent && <button type="button" disabled={!!prepareBlocked} aria-describedby={prepareBlocked ? 'layer-animation-prepare-reason' : undefined} onClick={prepare}>冻结这份设计和关键帧</button>}
+    {!intent && prepareBlocked && <p id="layer-animation-prepare-reason" role="note">{prepareBlocked}</p>}
     {intent?.prepareRejected && !run && <div><p>准备请求已明确被拒绝（{intent.prepareRejected}），原请求保留。连接失响不会出现此操作。</p><button type="button" disabled={busy} onClick={() => { try { localStorage.setItem(`${key}:${intent.request.operationId}:rejected`, JSON.stringify(intent)); localStorage.removeItem(key); setIntent(undefined); setRun(undefined); } catch { setError('无法保留原拒绝回执，暂不重新设置。'); } }}>保留拒绝回执，重新设置材料</button></div>}
     {intent && <div className="layer-animation-receipt"><p>原动画任务 <code>{intent.request.operationId}</code></p><p>状态 {run?.state ?? '尚未核对'}，原设计 v{intent.request.designRevision}，{intent.request.durationTick / 1000}秒，{intent.request.fps} fps。</p>{run?.error && <p>{run.error}</p>}<button type="button" disabled={busy} onClick={() => void action(async () => { const value = await readLayerAnimation(intent); if (currentKey.current === viewKey) receive(intent, value); })}>读取原动画任务</button>{run?.state === 'prepared' && intent.stage === 'prepared' && <button type="button" disabled={busy || !writable || !capability?.available} onClick={() => void action(async () => { const value = await executeLayerAnimation(intent, journal); if (currentKey.current === viewKey) receive(intent, value); })}>确认导出视频候选</button>}{run && !terminal && intent.digest && intent.stage !== 'cancelling' && <button type="button" disabled={cancelling || !writable} onClick={() => void cancelOriginal()}>取消原动画任务</button>}{terminal && <button type="button" disabled={busy} onClick={() => { try { localStorage.setItem(`${key}:${intent.request.operationId}`, JSON.stringify(intent)); localStorage.removeItem(key); setIntent(undefined); setRun(undefined); setTracks([]); } catch { setError('无法保留原任务记录，暂不新建。'); } }}>保留原记录，准备下一段</button>}{needsAbandon && <button type="button" disabled={busy} onClick={() => { try { localStorage.setItem(`${key}:${intent.request.operationId}:abandoned`, JSON.stringify(intent)); localStorage.removeItem(key); setIntent(undefined); setRun(undefined); } catch { setError('无法保留废弃回执，暂不清空当前请求。'); } }}>放弃当前请求，回到编辑</button>}</div>}
     {run?.output && <div className="layer-animation-output"><h3>原设计的视频候选</h3><video controls preload="metadata" src={run.output.url} /><p>{run.output.width}×{run.output.height}，{run.output.frames}帧，Take <code>{run.output.takeId}</code>。候选已存入原设计，尚未采用到画板节点。</p><button type="button" disabled aria-describedby="layer-animation-adopt-reason">采用到画板节点</button><p id="layer-animation-adopt-reason" role="note">{adoptBlocked}</p></div>}
