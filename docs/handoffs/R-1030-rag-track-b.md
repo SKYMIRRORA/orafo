@@ -504,3 +504,81 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 - Batch6 WIRE substantive：`dba35b42267615077fa2666541c736b369f476e2`
 - Batch6 WIRE tip HEAD：`9047462431fd3d3112044977107d9b4e8141867e`
 - Align Track A：`050c2b5e44b7c6275d10296d8f6d60cffe5224e0` + `1dee7127e7d34bcc5c71514db989b7c50199aa0d`
+
+---
+
+## Batch7(2026-10-30 Asia/Singapore) — CLEAR inventory（无实质 UI 缺口）
+
+### 对齐 Track A Batch7 tip（retrieve/list CLEAR）
+
+| Tip | SHA | Contract used by Track B |
+| --- | --- | --- |
+| Track A Batch7 CLEAR | `e141fa47ff7bc3e6822e1d1cfb6a38db3971670f` | Final retrieve/list contract below |
+| Soft-archive + stubs (prior) | `050c2b5e44b7c6275d10296d8f6d60cffe5224e0` | PATCH `status=archived`; DELETE/upload → 404 `not_implemented` |
+| Error codes + archived exclusion (prior) | `1dee7127e7d34bcc5c71514db989b7c50199aa0d` | `x-orafo-knowledge-error-codes`; live list/corpus hides archived |
+| Track B Batch6 WIRE tip HEAD | `8261c3209d0cedec365ab6a913c36a880abe1fb5` | Soft-archive UI already wired; starting point this batch |
+
+**Track A final contract（UI 已对照，无缺口）**：
+
+| Item | Track A | Track B UI |
+| --- | --- | --- |
+| engine | `local_keyword_standin` | copy/engine label；从不宣称向量 RAG |
+| matchStrategy | `strpos_and_tsvector_simple`（CJK=strpos only，非分词器） | `KNOWLEDGE_RETRIEVE_MATCH_STRATEGY` + 诚实 note |
+| 200 | `ok` \| `no_hit` | surface `ok` / `no-hit`；`modelInputSucceeded` 仅 hits |
+| 403 | `knowledge_permission_unavailable` | `permission-unavailable`；`modelInputSucceeded=false` |
+| 400 | `knowledge_unavailable` \| `invalid_argument` | `unavailable` / `empty-query`；indexFailed>0 ≠ no_hit |
+| 404 | `not_implemented`（hard DELETE + dedicated upload） | manage failure map + 入口 `knowledgeUnimplementedManageNote`；从不假造成功 |
+| soft-archive | PATCH `status=archived` | `KNOWLEDGE_SOFT_ARCHIVE_UI_MODE='wired'` → `review(..., 'archived')` |
+| live corpus / list | verified+unexpired；default/verified 隐藏 archived | client filter + archived 空态标题；`filter=archived` ≠ 普通空库 / ≠ no_hit |
+| OpenAPI | `x-orafo-knowledge-error-codes` + `x-orafo-knowledge-retrieve-outcomes` | UI 按运行时 code/status 映射；不解析 OpenAPI 扩展表 |
+
+### Gap sweep 结论
+
+对 knowledge list + retrieve entry 的 empty · loading · fail · archived · upload/delete `not_implemented` 做薄扫后：**无真实产品缺口**。不发明工作。
+
+已覆盖（Batch1–6 + 本批对照）：
+
+1. list：loading / load-error / no-permission / empty corpus / filtered-empty（含 query、status、**archived manage-view**）
+2. retrieve：idle / loading / ok / no-hit / unavailable / permission-unavailable / no-permission / not-wired / load-error / empty-query
+3. archived ≠ ordinary empty；no_hit ≠ unavailable（`data-empty-distinction` + copy）
+4. soft-archive WIRE；hard-delete / dedicated-upload 诚实 `not_implemented`（失败映射 + 导入入口 note）
+5. purpose 固定 `model_input`；无 purpose switch；knowledge-library `--ds-*` 试点不扩 sitewide
+6. 主台未验保持 **WAITING**
+
+### 本批改动
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| UI / CSS / retrieve client | **无代码改动** | 对照 Track A `e141fa47…` CLEAR 后无缺口 |
+| handoff | shipped | 本 CLEAR inventory + Track A tip 记录 |
+| vitest | shipped | `knowledge-retrieve.test.ts` + `knowledge.test.ts` → **37 passed** |
+| 主台验收 | **WAITING** | 未验；不假装 E2E |
+
+### 测点（Batch7 CLEAR）
+
+1. HEAD 起于 Batch6 WIRE tip `8261c3209d…`；本批无 web 源码 diff。
+2. `KNOWLEDGE_SOFT_ARCHIVE_UI_MODE==='wired'`；`KNOWLEDGE_RETRIEVE_MATCH_STRATEGY==='strpos_and_tsvector_simple'`；purpose=`model_input`。
+3. Error-code 映射仍覆盖：permission_unavailable / knowledge_unavailable / not_implemented / invalid_argument / forbidden / not_found / revision_conflict / unauthenticated。
+4. archived filter empty → `archivedFilterEmptyTitle`（管理视图，非空库 / 非 no_hit）。
+5. 导入入口展示 dedicated-upload + hard-delete `not_implemented` note；失败路径不假造成功。
+6. retrieve `data-empty-distinction`：no_hit vs unavailable。
+7. 用户可见文案无 tip / worktree / SHA / rag-* / Batch* 泄漏。
+8. 主台未验 = WAITING。
+9. vitest：**37 passed**（Asia/Singapore 2026-10-30）。
+10. bans：no push / no amend / no payments / G-04 / Decision / GPU / harness / sitewide `--ds-*` / purpose switch。
+
+### Residuals / 仍留给 admin 的 Track A·产品合同问题
+
+1. **主台 E2E / 联调验收** — Track A retrieve/list 已 CLEAR，但 Track B **主台未验**（WAITING）。是否安排一次对着 tip `e141fa47…` 的联调？
+2. **hard DELETE / dedicated `POST /knowledge/upload`** — 仍为 404 `not_implemented`（产品诚实）。是否有排期实现，或长期保持 stub？
+3. **非 `model_input` purpose** — Track A 未开；UI 保持固定。若未来加 analyze/index，需 Track A 合同 + UI 再开开关（当前禁止发明）。
+4. **sitewide `--ds-*`** — 仍等 design-std；本轨仅 knowledge-library 试点。
+5. **OpenAPI `x-orafo-knowledge-retrieve-outcomes`** — UI 不消费该扩展，只跟运行时。是否需要帮助文案/测点显式挂 outcomes 表，还是维持现状？
+6. **CJK=strpos only** — UI note 已写明非分词器。若 Track A 日后换 segmenter，需显式新 tip 再改 UI。
+
+### 本地 tip（不 push）
+
+- Batch6 WIRE tip HEAD（本批起点）:`8261c3209d0cedec365ab6a913c36a880abe1fb5`
+- Align Track A Batch7 CLEAR:`e141fa47ff7bc3e6822e1d1cfb6a38db3971670f`
+- Batch7 CLEAR substantive/docs tip:(pending commit)
+- Batch7 tip HEAD:(pending)
