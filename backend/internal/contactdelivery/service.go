@@ -28,6 +28,28 @@ var ErrDeliveryUnknown = errors.New("验证码发送结果未知")
 var ErrNotReady = errors.New("验证码发送服务尚未配置完成")
 var ErrInvalidRequest = errors.New("验证码发送请求无效")
 
+// NotReadyError carries the operator-facing misconfiguration reason (contactdelivery observability).
+type NotReadyError struct {
+	Method string
+	Reason string
+}
+
+func (e *NotReadyError) Error() string {
+	if e == nil {
+		return ErrNotReady.Error()
+	}
+	if e.Reason == "" {
+		return ErrNotReady.Error()
+	}
+	return ErrNotReady.Error() + ": " + e.Reason
+}
+
+func (e *NotReadyError) Is(target error) bool {
+	return target == ErrNotReady
+}
+
+func (e *NotReadyError) Unwrap() error { return ErrNotReady }
+
 type Service struct {
 	secret                                               []byte
 	smtpHost, smtpPort, smtpUser, smtpPassword, smtpFrom string
@@ -156,8 +178,8 @@ func (s *Service) Send(ctx context.Context, method, address, code, purpose strin
 	if deliveryContextEnded(ctx) {
 		return ErrDeliveryFailed
 	}
-	if ready, _ := s.Ready(method); !ready {
-		return ErrNotReady
+	if ready, reason := s.Ready(method); !ready {
+		return &NotReadyError{Method: method, Reason: reason}
 	}
 	if !digits.MatchString(code) || (purpose != "login" && purpose != "bind") {
 		return ErrInvalidRequest

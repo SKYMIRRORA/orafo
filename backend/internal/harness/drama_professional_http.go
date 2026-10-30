@@ -22,16 +22,31 @@ func (s *Service) requireProfessionalDeveloperHTTP(r *http.Request) error {
 		return invocationError("DRAMA_PROFESSIONAL_DEVELOPER_REQUIRED", "这个专业计划沿原开发者权限保留，当前普通写作入口未加载其正文")
 	}
 	if s.dramaDeveloperAuthorize == nil {
-		return denied()
+		return invocationError("MISSING_AUTH", "专业岗位需要已登录开发者会话")
 	}
 	err := s.dramaDeveloperAuthorize(r)
+	if err == nil {
+		return nil
+	}
 	var runtimeError *RuntimeError
 	var domainError *domain.Error
-	if errors.As(err, &runtimeError) && runtimeError.Code == "AUTH_REVOKED" {
-		return denied()
+	// DR-03: preserve finer auth codes instead of collapsing everything into developer_required.
+	if errors.As(err, &runtimeError) {
+		switch runtimeError.Code {
+		case "MISSING_AUTH", "EXPIRED_CARD", "NO_PERMISSION", "UNAUTHORIZED":
+			return err
+		case "AUTH_REVOKED":
+			// Keep legacy mapping for revoked read tokens / ordinary sessions.
+			return denied()
+		}
 	}
-	if errors.As(err, &domainError) && domainError.Code == "forbidden" {
-		return denied()
+	if errors.As(err, &domainError) {
+		switch domainError.Code {
+		case "unauthenticated":
+			return invocationError("MISSING_AUTH", domainError.Message)
+		case "forbidden":
+			return invocationError("NO_PERMISSION", domainError.Message)
+		}
 	}
 	return err
 }

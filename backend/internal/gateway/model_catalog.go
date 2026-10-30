@@ -1,6 +1,10 @@
 package gateway
 
-import "strings"
+import (
+	"strings"
+
+	"orafo/internal/pricelist"
+)
 
 // CatalogModel is the menu returned to the client. Ready is true only when
 // an enabled metadata row matches a live channel ability. Credentials never
@@ -96,6 +100,7 @@ func officialModels() []modelMeta {
 		{"eleven-v3", "audio", "Eleven V3", "语音", "", "eleven", "audio", []string{"audio.eleven"}, nameExact, []string{"eleven_v3"}, 1, draftAny},
 		{"eleven-music-v3", "audio", "Eleven Music V3", "音乐", "", "eleven", "audio", []string{"audio.eleven-music"}, nameExact, []string{"music_v2_5"}, 1, draftAny},
 		{"mureka-v8", "audio", "Mureka V8", "音乐", "", "mureka", "audio", []string{"audio.mureka"}, nameExact, []string{"mureka-8"}, 1, draftAny},
+		{"gptsovits-v2", "audio", "GPT-SoVITS 配音", "自托管语音克隆配音，仅预设音色白名单", "", "selfhosted", "audio", []string{"audio.sovits"}, nameExact, []string{"gptsovits-v2"}, 1, draftAny},
 		{"qwen3-tts", "audio", "千问配音", "当前配音", "", "aliyun", "audio", []string{"audio.tts"}, nameExact, []string{"qwen3-tts-flash", "qwen-audio-3.0-tts-plus"}, 1, draftAny},
 		{"minimax-asr-1.0", "transcription", "MiniMax ASR 1.0", "语音转写", "", "minimax", "transcription", []string{"audio.asr"}, nameExact, []string{"asr-1.0"}, 1, draftAny},
 		{"qwen3-asr-flash", "dictation", "千问听写 ASR Flash", "麦克风听写", "", "aliyun", "dictation", []string{"audio.dictate"}, nameExact, []string{"qwen3-asr-flash", "qwen-audio-3.0-asr-flash"}, 1, draftAny},
@@ -248,6 +253,8 @@ func vendorName(id string) string {
 		return "ElevenLabs"
 	case "mureka":
 		return "Mureka"
+	case "selfhosted":
+		return "自托管"
 	case "typesafe":
 		return "TypeSafe / Jev"
 	default:
@@ -287,6 +294,8 @@ func (g *Gateway) boundChannel(capability string) BoundChannel {
 		return BoundChannel{Name: "Eleven 音乐", Type: "eleven"}
 	case "audio.mureka":
 		return BoundChannel{Name: "Mureka", Type: "mureka"}
+	case "audio.sovits":
+		return BoundChannel{Name: "GPT-SoVITS 配音", Type: "sovits"}
 	case "decision.systemone", "decision.choose", "decision.score":
 		return BoundChannel{Name: "决策", Type: channelType(g.DecisionProvider, "bailian")}
 	default:
@@ -334,6 +343,36 @@ func missingUpstream(caps []Capability, metas []modelMeta) []string {
 	return missing
 }
 
+func findMetaForCatalogID(id string) modelMeta {
+	for _, m := range officialModels() {
+		if m.id == id {
+			return m
+		}
+	}
+	return modelMeta{}
+}
+
+func catalogModelPriced(meta modelMeta) bool {
+	if len(meta.patterns) == 0 {
+		return false
+	}
+	modality := meta.modality
+	switch modality {
+	case "transcription":
+		modality = "asr"
+	case "audio":
+		modality = "speech"
+	case "decision", "dictation":
+		return false
+	}
+	for _, pattern := range meta.patterns {
+		if pricelist.HasNonEmptyPrice(modality, pattern) {
+			return true
+		}
+	}
+	return false
+}
+
 func catalogModelFixtureOnly(id string) bool {
 	switch {
 	case strings.HasPrefix(id, "seedance-"), strings.HasPrefix(id, "wan-"), strings.HasPrefix(id, "vidu-"):
@@ -375,7 +414,8 @@ func catalogFrom(g *Gateway, metas []modelMeta) []CatalogModel {
 			}
 		}
 		// G-04: fixture-only rows may be Ready for demos but are not purchasable.
-		item.Purchasable = item.Ready && !item.FixtureOnly && !item.Placeholder
+		// Section 18: purchasable also requires a non-empty pricelist quote for an upstream pattern.
+		item.Purchasable = item.Ready && !item.FixtureOnly && !item.Placeholder && catalogModelPriced(meta)
 		result = append(result, item)
 	}
 	for _, extra := range []struct{ modality, capability, id, summary string }{
@@ -419,7 +459,8 @@ func catalogFrom(g *Gateway, metas []modelMeta) []CatalogModel {
 			result[i].Purchasable = false
 			continue
 		}
-		result[i].Purchasable = result[i].Ready
+		meta := findMetaForCatalogID(result[i].ID)
+		result[i].Purchasable = result[i].Ready && catalogModelPriced(meta)
 	}
 	return result
 }
