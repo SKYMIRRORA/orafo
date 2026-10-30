@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { duplicateProject, parseImportedProject, type Project } from "@/lib/studio";
 import { ids, snapshotFixture } from "./fixtures";
 import { snapshotToProject } from "./mapping";
-import { currentConversationId, listConversations, resumeConversation, sanitizeConversationMetadata, startConversation, touchConversation } from "./conversation-history";
+import { currentConversationId, listConversations, resumeConversation, sanitizeConversationMetadata, reportSanitizeConversationMetadata, LEGACY_PROJECT_HISTORY_LIMITS, startConversation, touchConversation } from "./conversation-history";
 import { readScriptContent, scriptContent } from "./script-content";
 import { withWorkspaceSession, workspaceSession } from "./workspace-sessions";
 
@@ -163,4 +163,18 @@ describe("conversation history", () => {
   expect(large.conversationHistory?.map(topic => topic.id)).toEqual(["topic-4", "topic-3"]);
   expect(large.conversationHistory?.every(topic => topic.messages.length === 20)).toBe(true);
  });
+
+ it("reports when legacy projection drops whole topics", () => {
+  expect(LEGACY_PROJECT_HISTORY_LIMITS.topics).toBe(20);
+  expect(LEGACY_PROJECT_HISTORY_LIMITS.messagesPerTopic).toBe(40);
+  const entry = (index: number, text: string) => ({ id: `topic-${index}`, cardId: "card", title: "话题", updatedAt: index + 1, messages: [{ role: "user", text }] });
+  const counted = reportSanitizeConversationMetadata({ conversationHistory: Array.from({ length: 25 }, (_, index) => entry(index, "问题")) });
+  expect(counted.metadata.conversationHistory).toHaveLength(20);
+  expect(counted.droppedTopics).toBe(5);
+  expect(counted.truncated).toBe(true);
+  const fit = reportSanitizeConversationMetadata({ conversationHistory: Array.from({ length: 3 }, (_, index) => entry(index, "问题")) });
+  expect(fit.droppedTopics).toBe(0);
+  expect(fit.truncated).toBe(false);
+ });
+
 });

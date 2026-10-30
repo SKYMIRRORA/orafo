@@ -3,7 +3,21 @@ import type { ChatTurn, ConversationEntry, ConversationHead, NodeAssistantSessio
 const HISTORY_LIMIT = 20;
 const HISTORY_CHARACTERS = 200_000;
 const HEAD_LIMIT = 100;
+/** Legacy project-embedded history projection limits. Server personal/node archives are separate. */
+export const LEGACY_PROJECT_HISTORY_LIMITS = {
+ topics: HISTORY_LIMIT,
+ characters: HISTORY_CHARACTERS,
+ messagesPerTopic: 40,
+ charsPerMessage: 4000,
+ heads: HEAD_LIMIT,
+} as const;
 type Metadata = Pick<ScriptStudioState, "conversationHistory" | "conversationHeads">;
+export type ConversationSanitizeReport = {
+ metadata: Metadata;
+ /** Whole topics omitted by count or character budget (not per-message slices). */
+ droppedTopics: number;
+ truncated: boolean;
+};
 
 const identifier = (value: unknown): value is string => typeof value === "string" && value.length > 0 && value.length <= 200;
 const timestamp = (value: unknown): number | undefined => typeof value === "number" && Number.isSafeInteger(value) && value > 0 && value <= 8_640_000_000_000_000 ? value : undefined;
@@ -21,8 +35,8 @@ function messagesOf(value: unknown): ChatTurn[] {
 
 // This gate is shared by persistence, import and the interactive lifecycle.
 // Whole topics are retained or dropped, so a size limit never cuts a reply in half.
-export function sanitizeConversationMetadata(value: unknown, liveIds?: ReadonlySet<string>): Metadata {
- if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+export function reportSanitizeConversationMetadata(value: unknown, liveIds?: ReadonlySet<string>): ConversationSanitizeReport {
+ if (!value || typeof value !== "object" || Array.isArray(value)) return { metadata: {}, droppedTopics: 0, truncated: false };
  const raw = value as Record<string, unknown>;
  const heads: Record<string, ConversationHead> = Object.create(null);
  const usedHeads = new Set<string>();
@@ -52,15 +66,24 @@ export function sanitizeConversationMetadata(value: unknown, liveIds?: ReadonlyS
  const seen = new Set<string>();
  const history: ConversationEntry[] = [];
  let characters = 0;
+ let droppedTopics = 0;
  for (const entry of candidates.sort(byDate)) {
   if (seen.has(entry.id) || heads[entry.cardId]?.id === entry.id) continue;
   seen.add(entry.id);
   const size = entry.messages.reduce((count, message) => count + message.text.length, 0);
-  if (history.length >= HISTORY_LIMIT || characters + size > HISTORY_CHARACTERS) continue;
+  if (history.length >= HISTORY_LIMIT || characters + size > HISTORY_CHARACTERS) {
+   droppedTopics += 1;
+   continue;
+  }
   characters += size;
   history.push(entry);
  }
- return { ...(history.length ? { conversationHistory: history } : {}), ...(Object.keys(heads).length ? { conversationHeads: heads } : {}) };
+ const metadata: Metadata = { ...(history.length ? { conversationHistory: history } : {}), ...(Object.keys(heads).length ? { conversationHeads: heads } : {}) };
+ return { metadata, droppedTopics, truncated: droppedTopics > 0 };
+}
+
+export function sanitizeConversationMetadata(value: unknown, liveIds?: ReadonlySet<string>): Metadata {
+ return reportSanitizeConversationMetadata(value, liveIds).metadata;
 }
 
 export function remapConversationMetadata(studio: ScriptStudioState, ids: ReadonlyMap<string, string>): Metadata {

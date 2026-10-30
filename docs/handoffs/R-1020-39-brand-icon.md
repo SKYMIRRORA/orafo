@@ -290,3 +290,49 @@
 代理倾向18，非用户采用。主名称和完整口号逐张目视正确；图有轻微紫色明暗，尚非严格纯色母版。小图与单色仅示意，未做SVG、实际小尺寸或近似风险核验。品牌评阅人直接比较候选，复用旧稿/名称/口号，无新业务对象、接口或Run；选图后再做矢量与尺寸，不接入产品UI。
 
 内置image_gen，完整[提示词](../design/assets/2026-10-28-somart/18-19-prompts.md)与[尺寸SHA](../design/assets/2026-10-28-somart/manifest.json)保存。旧16/17及更早稿和反馈保留。
+
+## 2026-10-30：Kane 确认英文名 somart；图标评阅与反馈
+
+时间：2026-10-30，Asia/Singapore。负责人：DeepSeek 流本地执行（finish-deferred 工作树）。基线：85040474（origin/master）。
+
+### 名称决定（已固定，不再提案）
+
+- 中文：**梦绘星图**
+- 英文：**somart**（Kane 当日再次确认固定；与 2026-10-27 原话一致）
+- 口号：创造你眼中的世界
+- **禁止**：再发明/主推英文候选；Elvo / SkyEtch / StarEtch / Lumen 等仅属历史记录
+- **产品 UI**：本轮核对 web/ 无 Elvo/SkyEtch 字符串；**不换应用品牌字串**；SVG/小尺寸/商标域名仍未验
+
+### Kane 图标反馈（同日）
+
+- **否决：16 / 18 / 19**（眼睛镜头、两笔视野、展开视野）
+- **方向：避免通用眼睛与相机符号**（亦覆盖 17 相机展开的同类风险；17 未单独点名否决，但同属摄像/眼形语义，新稿不得沿用）
+- 名称保持 somart / 梦绘星图
+- **生图改由父代理 GenerateImage 处理**；本交接流不再生成图标，除非 Kane 明确要求
+
+### 仍可评阅 / 参考（非定稿）
+
+主集中 **13 开境、14 流动S、15 光隙** 未被本轮否决，可继续作非眼/非相机方向参考；**29–34** 简洁星形/几何候选仍保留。全部概念 PNG，不当定稿。
+
+| 稿号 | 相对路径 | 绝对路径（finish-deferred 工作树） | 短视觉笔记 / 状态 |
+| --- | --- | --- | --- |
+| 13 开境 | docs/design/assets/2026-10-28-somart/13-open-horizon.png | C:/Users/qianye/Documents/ChatGPT/orafo/.local/finish-deferred-20261030/docs/design/assets/2026-10-28-somart/13-open-horizon.png | 两块流体弧面 + 开放白通道；非眼非相机；历史曾反馈象征不够直观 |
+| 14 流动S | docs/design/assets/2026-10-28-somart/14-flowing-s.png | C:/Users/qianye/Documents/ChatGPT/orafo/.local/finish-deferred-20261030/docs/design/assets/2026-10-28-somart/14-flowing-s.png | 抽象 S 双弧；呼应 somart；通用 S 联想仍在 |
+| 15 光隙 | docs/design/assets/2026-10-28-somart/15-light-seam.png | C:/Users/qianye/Documents/ChatGPT/orafo/.local/finish-deferred-20261030/docs/design/assets/2026-10-28-somart/15-light-seam.png | 星光隙语义直接；历史反馈偏笔画多 |
+| 16 眼睛镜头 | docs/design/assets/2026-10-28-somart/16-eye-lens.png | C:/Users/qianye/Documents/ChatGPT/orafo/.local/finish-deferred-20261030/docs/design/assets/2026-10-28-somart/16-eye-lens.png | **Kane 否决**（通用眼） |
+| 17 相机展开 | docs/design/assets/2026-10-28-somart/17-open-screen.png | C:/Users/qianye/Documents/ChatGPT/orafo/.local/finish-deferred-20261030/docs/design/assets/2026-10-28-somart/17-open-screen.png | 相机符号；与「避摄像」方向冲突，新稿勿沿用 |
+| 18 两笔视野 | docs/design/assets/2026-10-28-somart/18-seeing-stroke.png | C:/Users/qianye/Documents/ChatGPT/orafo/.local/finish-deferred-20261030/docs/design/assets/2026-10-28-somart/18-seeing-stroke.png | **Kane 否决**（通用眼） |
+| 19 展开视野 | docs/design/assets/2026-10-28-somart/19-image-opening.png | C:/Users/qianye/Documents/ChatGPT/orafo/.local/finish-deferred-20261030/docs/design/assets/2026-10-28-somart/19-image-opening.png | **Kane 否决**（眼/视野向） |
+| 29 交笔星 | docs/design/assets/2026-10-27-somart/29-crossed-star.png | C:/Users/qianye/Documents/ChatGPT/orafo/.local/finish-deferred-20261030/docs/design/assets/2026-10-27-somart/29-crossed-star.png | 不对称四角星；仍可参考 |
+| 30 折笔藏星 | docs/design/assets/2026-10-27-somart/30-corner-star.png | C:/Users/qianye/Documents/ChatGPT/orafo/.local/finish-deferred-20261030/docs/design/assets/2026-10-27-somart/30-corner-star.png | 仍可参考 |
+| 31 平笔绘星 | docs/design/assets/2026-10-27-somart/31-flatbrush-star.png | C:/Users/qianye/Documents/ChatGPT/orafo/.local/finish-deferred-20261030/docs/design/assets/2026-10-27-somart/31-flatbrush-star.png | 仍可参考 |
+| 32 方弧交汇 | docs/design/assets/2026-10-27-somart/32-squarearc-junction.png | C:/Users/qianye/Documents/ChatGPT/orafo/.local/finish-deferred-20261030/docs/design/assets/2026-10-27-somart/32-squarearc-junction.png | 仍可参考 |
+| 33 流动双面 | docs/design/assets/2026-10-27-somart/33-flowing-twoplane.png | C:/Users/qianye/Documents/ChatGPT/orafo/.local/finish-deferred-20261030/docs/design/assets/2026-10-27-somart/33-flowing-twoplane.png | 仍可参考 |
+| 34 偏心嵌合 | docs/design/assets/2026-10-27-somart/34-offset-interlock.png | C:/Users/qianye/Documents/ChatGPT/orafo/.local/finish-deferred-20261030/docs/design/assets/2026-10-27-somart/34-offset-interlock.png | 仍可参考 |
+
+### 本交接流不做
+
+- 不发明新英文名；不生成新图标（父代理负责）
+- 不改产品 UI 品牌字符串
+- 不把否决稿标成定稿或删除历史文件
+
