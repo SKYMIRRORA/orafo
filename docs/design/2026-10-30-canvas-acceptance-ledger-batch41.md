@@ -11,7 +11,7 @@ Hard avoid: poster/workbench export ownership (mod-5 owns export paths; this bat
 | SHA | Role |
 | --- | --- |
 | `269082501` | Batch41 ledger tip |
-| *(annotate this commit)* | Batch41 annotate (tip SHA + Page 6f) |
+| 2307e0cca | Batch41 annotate (tip SHA + Page 6f) |
 | `3b267743d` / `f86d34211` / `a28bb6eb4` | Batch40 annotate SHA fill + annotate + ledger |
 | `1dd0c8947` / `e2bd67cbf` / `f874ac271` | Batch39 annotate SHA fill + annotate + ledger |
 
@@ -163,7 +163,7 @@ Batch41 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 ## Commit tip
 
 - Ledger tip: 269082501 (full 26908250141a1d181e4cc9e0a555de2440f0e684) — docs(canvas): Batch41 acceptance ledger — 33 b15ca0944 W06-return-keep PARTIAL + personal-L/o8/o9 B37 + parked
-- Annotate: *(this commit)* fills tip SHA after Page order 6f
+- Annotate: 2307e0cca fills tip SHA after Page order 6f
 - Base HEAD: `3b267743d` · Prior ledger `a28bb6eb4` · Batch40 annotate chain `f86d34211`/`3b267743d`
 - Page: https://cursor.com/canvas/store-3aa09140-d4d4-4d26-8584-a2aa0dfe78ad/c57ce0ae-0e03-404e-9a4d-6d075cad1bfe order **6f** — 33 Overall PASS carried + W06-return-keep PARTIAL on `b15ca0944` + E19 进行中
 - Status: CLEAR-验收待命 (parallels WAITING; W06-return-keep PARTIAL honest; no fake GREEN)
@@ -173,5 +173,5 @@ Batch41 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 ## Local commits
 
 - tip `269082501` ledger
-- annotate *(this commit)* after Page 6f
+- annotate 2307e0cca after Page 6f
 - Local only — do not push.
