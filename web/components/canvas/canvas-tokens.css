@@ -3,7 +3,7 @@
 :is(.workspace-v2, .canvas-surface, .canvas-menu, .canvas-tooltip, .composer-pick) {
  --canvas-bg: #141414;
  --canvas-panel: #212121;
- --canvas-raised: #292929;
+ --canvas-raised: #2e2e2e;
  --canvas-hover: #343434;
  --canvas-line: #ffffff14;
  --canvas-line-strong: #ffffff29;

@@ -1,0 +1,251 @@
+# ORAFO 前端设计标准（LibTV）
+
+2026-10-30 · design-std Batch1。以 LibTV 工作台视觉 / 交互密度为权威，对照现行 web 样式落文档与可执行 token；**不是**抄竞品文案或品牌。
+
+- 品牌：英文 **somart** / 中文 **梦绘星图**；口号「创造你眼中的世界」。图标避开通用眼睛、相机符号（本标准只记约束，本批不改图标资产）。
+- 权威输入：[`2026-10-15-libtv-inspired-design-spec`](../superpowers/specs/2026-10-15-libtv-inspired-design-spec.md)、[`2026-10-16-libtv-workflow-redesign`](./2026-10-16-libtv-workflow-redesign.md)、[`libtv-reference` 预览](./assets/libtv-reference-20261016/orafo-reference-workspace.html)、以及 docs/design 下其它 libtv 研究。
+- 可执行层：[`web/styles/design-tokens.css`](../../web/styles/design-tokens.css)（跨层骨架）、[`web/app/globals.css`](../../web/app/globals.css)（应用壳）、[`web/components/canvas/canvas-tokens.css`](../../web/components/canvas/canvas-tokens.css)（画布）、[`web/components/account-card-theme.css`](../../web/components/account-card-theme.css)（账户卡，继承壳层）。
+- 同批指针：[2026-10-30-frontend-design-standard-libtv.md](./2026-10-30-frontend-design-standard-libtv.md)。采用说明：[R-1030 handoff](../handoffs/R-1030-frontend-design-standard.md)。
+
+本文件只定视觉、交互密度与 token 约定，**不宣称**业务能力、成片质量或共享部署已就绪。禁区：支付 / G-04 / Decision / GPU。勿借机大改画布业务实现。
+
+---
+
+## 1. 原则
+
+1. **暗色优先**：默认 `color-scheme: dark`；浅色主题不在本标准范围。
+2. **LibTV 层次**：主底 → 面板 / 输入 → 抬升卡片 → 分隔；白灰字为主，阅读留白优先于堆砌控件。
+3. **强调色克制**：薄荷绿仅用于主操作、当前项、局部图标与焦点；禁止大面积薄荷绿按钮底、选中整块铺色或装饰带。
+4. **两套表面、一套骨架**：画布工作台用 `--canvas-*`；应用壳（首页、账户、侧栏等）用 globals `--bg` / `--surface*` / `--seal`。跨层语义别名放在 `design-tokens.css` 的 `--ds-*`，组件最终仍落在所在层变量上。同一表面禁止混用两套硬编码色。
+5. **组件管布局，token 管值**：色、间距、圆角、控件高、阴影、动效时长只通过变量引用。
+6. **诚实空错**：空态、加载、失败、未知与「假完成」禁令一致——只反映真实状态，不用装饰性进度或占位成功冒充完成。
+
+---
+
+## 2. 色板与暗色卡片语言
+
+### 2.1 LibTV 工作台权威（2026-10-16 对照截图）
+
+| 角色 | Hex | 用途 |
+| --- | --- | --- |
+| 主底 | `#141414` | 工作台主背景 |
+| 面板 / 输入 | `#212121` | 项目素材区、底部输入 |
+| 卡片 | `#2e2e2e` | 抬升表面、文稿大卡 |
+| 分隔 | `#363636` | 线与分区（也可用白 alpha 线） |
+| 正文 | 近白 / 浅灰 | 阅读正文 |
+| 强调 | 薄荷（局部） | 图标、状态点、主操作 |
+
+### 2.2 画布 token（`canvas-tokens.css`）
+
+作用域：`.workspace-v2`、`.canvas-surface`、`.canvas-menu`、`.canvas-tooltip`、`.composer-pick`。
+
+| 变量 | 值 | 对照 |
+| --- | --- | --- |
+| `--canvas-bg` | `#141414` | = 主底 |
+| `--canvas-panel` | `#212121` | = 面板 / 输入 |
+| `--canvas-raised` | `#2e2e2e` | = 卡片（Batch1 由 `#292929` 对齐） |
+| `--canvas-hover` | `#343434` | 悬停抬升 |
+| `--canvas-line` | `#ffffff14` | 弱分隔 |
+| `--canvas-line-strong` | `#ffffff29` | 强分隔 |
+| `--canvas-text` | `#f0f0f0` | 正文 |
+| `--canvas-muted` | `#a0a0a0` | 次文 |
+| `--canvas-dim` | `#8c8c8c` | 更弱 |
+| `--canvas-accent` | `#aaf5d9` | 产品薄荷绿（现行确认；非照搬竞品色值） |
+| `--canvas-accent-ink` | `#14281f` | 强调上的字 |
+| `--canvas-danger` | `#f0b6a8` | 危险 |
+| `--canvas-warning` | `#e7cf9d` | 警告 |
+| `--canvas-focus` | `#d9d9d9` | 焦点环（中性优先） |
+
+### 2.3 应用壳 token（`globals.css`）
+
+注释约定：暗底沿用素源暗房；炭黑 + 薄荷绿，**主操作和当前项才用**。
+
+| 变量 | 摘要 | 说明 |
+| --- | --- | --- |
+| `--bg` / `--background` | `oklch(0.215 0.012 75)` | 壳层主底（≠ 画布 `#141414`，分层有意） |
+| `--bg-elev` | 微抬 | 顶栏 / 微浮 |
+| `--surface` / `--card` | 卡片底 | 暗色卡 |
+| `--surface-2` / `--secondary` | 次表面 | |
+| `--surface-3` | 再抬升 | |
+| `--text` … `--text-4` | 四级字色 | |
+| `--line` / `--line-strong` | 分隔 | |
+| `--seal` / `--primary` | `#aaf5d9` | 薄荷绿 |
+| `--seal-ink` / `--primary-foreground` | `#143028` 一带 | 强调字 |
+| `--danger` / `--destructive` | 红系 | |
+
+### 2.4 跨层骨架（`design-tokens.css`）
+
+`--ds-*` 为文档与新壳层对齐用的语义名，默认映射到 globals；画布页面继续用 `--canvas-*`，不要在画布节点里改写为 `--ds-*` 除非明确做桥接层。
+
+早期规格稿（2026-10-15）中的 `#75DCCA` 等为调研提案色；**产品现行强调色以 `#aaf5d9`（`--seal` / `--canvas-accent`）为准**，避免双套强调色并存。
+
+### 2.5 暗色卡片语言
+
+1. 卡片 = 抬升底 + 1px 弱边 + 圆角（壳层 `--r-lg` / 画布 `--canvas-radius-panel`）。
+2. 层次：页面底 < 面板 < 卡片 < 菜单 / 对话框（阴影用 `--canvas-shadow-*` 或壳层 `--shadow`）。
+3. 文稿大卡横向承接产物，阅读留白优先。
+4. 素材卡偏密：缩略 + 紧凑标签；勿做成彩边装饰墙。
+5. 禁止：大面积薄荷绿底、厚彩边、把参考站文案 / 品牌当成本产品文案。
+
+---
+
+## 3. 字体层级
+
+| 层级 | 建议尺寸 | 用途 |
+| --- | --- | --- |
+| xs | 11px | 角标、极次要 |
+| sm | 12px | 辅助说明、标签 |
+| base | 14px | 壳层控件默认 |
+| md | 16px | 正文 / 对话（触屏输入 ≥16px） |
+| lg | 18px | 对话强调段、小节标题 |
+| xl | 24px | 页标题 |
+| 2xl | 32px | 极少用于营销首屏 |
+
+- 栈：`var(--font-sans)`（应用注入；规格建议含系统 UI + `Noto Sans SC` / `Microsoft YaHei`）。
+- 等宽：ID、hash 用 `--font-mono`（若已注入）。
+- 行高：标题偏紧 ~1.25；正文 ~1.5；长读 ~1.75。
+- 画布对话正文按 LibTV 原图尺度约 **16–18px**；节点工具菜单文字约 **17px**。
+- `letter-spacing: 0`（画布约定）。
+
+可执行：`--ds-font-size-*`、`--ds-line-height-*` 见 `design-tokens.css`。
+
+---
+
+## 4. 间距 / 圆角 / 描边
+
+### 4.1 间距（4px 网格）
+
+| Token | 值 |
+| --- | --- |
+| `--ds-space-1` … `4` | 4 / 8 / 12 / 16 |
+| `--ds-space-5` | 20 |
+| `--ds-space-6` / `8` / `10` / `12` | 24 / 32 / 40 / 48 |
+
+壳层现行 `globals` 有 `--space-1`…`4`、`6`、`8`、`12`（**无** `--space-5`）；画布有 `--canvas-space-1`…`6`。新代码优先 `--ds-space-*` 或所在层已有变量，勿再发明第三套魔法数。
+
+### 4.2 圆角
+
+| 用途 | 建议 | 壳层 / 画布 |
+| --- | --- | --- |
+| 控件 | 8px | `--r-sm` / `--canvas-radius-control` |
+| 面板卡 | 12px | 近 `--r-md`–`lg` / `--canvas-radius-panel` |
+| 对话框 | 16–20px | `--r-xl` / `--canvas-radius-dialog` |
+| 胶囊 | 9999px | 少用 |
+
+### 4.3 描边
+
+- 弱：白 6–8% alpha 或 `--canvas-line` / `--line`。
+- 强：白 16–18% 或 `--canvas-line-strong` / `--line-strong`。
+- 焦点：中性环（画布 `--canvas-focus`）或壳层 seal 环（账户卡）；offset 约 3px。
+
+### 4.4 工作台密度（LibTV）
+
+- 故事板约 **65% / 35%**；左区正文与输入约占左区 **66%**，正文最大宽约 **1080px**。
+- 顶栏约 **44–56px**；触控目标 ≥ **44px**。
+- 「工作流 / 故事板」为同一画布二选一，勿做成第三种常驻三栏。
+
+---
+
+## 5. 组件态
+
+| 态 | 视觉 | 文案 / 行为 |
+| --- | --- | --- |
+| Default | 表面 + 正文 | — |
+| Hover | `--canvas-hover` 或高一级 `--surface-*` | 不改变数据 |
+| Focus-visible | 2px 环 + offset 3px | 键盘可达 |
+| Disabled | 降对比 + `not-allowed` | 不伪造可点 |
+| Primary | 小面积 seal / accent | 每视图主操作宜少 |
+| Danger / Warning | danger / warning token | 破坏性需确认（产品规则） |
+| Loading | 中性指示；可取消则露出取消 | **禁止假进度百分比**；只显示真实可确认状态 |
+| Empty | 说明缺什么 + 一个真实下一步 | 不用假列表 / 假图表充数 |
+| Error / Failed | 失败色 + 原错误要点 | 可重试仅针对失败项 |
+| Unknown | 「仍待查清」类文案 | 只查询原任务，不自动重发 |
+
+与「假完成 / 诚实空错」一致：没有真实结果就不写「已完成」「已导出」「已生成」；阻塞要写清缺的能力或权限，不用截图替代交付。
+
+### 5.1 按钮
+
+- 主按钮：强调色小面积或描边 + 强调字，避免整屏薄荷绿块。
+- 次按钮：表面抬升 + 弱边。
+- 文字按钮：muted 字，hover 加深。
+- 高度：壳层偏 `--ctrl` 32px；画布控件 `--canvas-control-height` 40px；触屏热区 ≥44px。
+
+### 5.2 输入
+
+- 底：面板色（`--canvas-panel` / `--surface`）；边：弱线；焦点：焦点环。
+- 错误：danger 边 + 下方真实校验句；保留用户已输入内容。
+- 触屏字体 ≥16px。
+
+### 5.3 导航与内容区
+
+- 顶栏短、动作少；主导航与「显示方式」分组清晰（见 redesign）。
+- 内容区优先阅读与素材浏览；参数进节点 / 编辑器，不默认塞满首屏。
+- 窄屏：故事板内「对话 / 素材」切换；保持二选一显示方式。
+
+---
+
+## 6. 动效克制
+
+| Token | 值 |
+| --- | --- |
+| `--canvas-duration` / `--ds-duration` | 140ms 量级 |
+| 缓动 | `cubic-bezier(.2, .7, .2, 1)` 一类 |
+
+- `prefers-reduced-motion: reduce` 时时长归零。
+- 不做长时无意义循环动画冒充「正在生成完成」。
+- 切换工作流 / 故事板：不提交生成、不丢未发送输入。
+
+---
+
+## 7. 无障碍对比度下限
+
+- 正文对主底：目标 **≥ 4.5:1**（正常字）；大号标题 ≥ 3:1。
+- 次文（`--canvas-muted` / `--text-3`）仅用于非必要说明；关键操作与错误不得只用色差区分。
+- 焦点环须可见，不依赖 hover  alone。
+- 触控目标 ≥44×44 CSS px。
+- 本批不引入自动对比度 CI；改色时人工对照暗底抽检。
+
+---
+
+## 8. Do / Don't
+
+**Do**
+
+- 用所在层 CSS 变量；新壳层对齐 `--ds-*` 或 globals。
+- 空 / 错 / 载 / 未知写真实状态与下一步。
+- 薄荷绿点缀主操作与当前项。
+- 品牌写作 somart / 梦绘星图；口号「创造你眼中的世界」。
+- 图标选有辨识度的几何 / 绘星方向，避开通用眼睛、相机。
+
+**Don't**
+
+- 大面积薄荷绿铺底或整列选中高亮块。
+- 硬编码与 token 冲突的 hex（除非临时探针并马上删）。
+- 在画布表面直接使用壳层 oklch，或在壳层页面散落 `#141414` 系列。
+- 用骨架屏、假列表、假「100%」宣告完成。
+- 抄 LibTV / 竞品产品文案或品牌资产；参考的是布局密度与层次。
+- 本轨改支付、G-04、Decision、GPU 或大改画布业务逻辑。
+
+---
+
+## 9. 与现行文件映射
+
+| 文件 | 职责 | 迁移原则 |
+| --- | --- | --- |
+| `web/styles/design-tokens.css` | `--ds-*` 骨架；Batch1 新建并由 globals 引入 | 新壳层优先；旧页逐步替换魔法数 |
+| `web/app/globals.css` | 壳层权威运行时值 | 保持；与 `--ds-*` 对齐时改一处映射即可 |
+| `web/components/canvas/canvas-tokens.css` | 画布权威运行时值 | 只对齐文档色值，不改业务选择器逻辑 |
+| `web/components/account-card-theme.css` | 账户卡语义别名 → globals | 继续继承，勿分叉第二色板 |
+
+已知有意差异：壳层 oklch 主底 ≠ 画布 `#141414`；`--seal-ink` 与 `--canvas-accent-ink` 微差。全站统一数值不在 Batch1。
+
+---
+
+## 10. Batch1 变更摘要
+
+1. 本标准定稿入库。
+2. 新增 `web/styles/design-tokens.css`，globals `@import` 引入。
+3. `--canvas-raised`：`#292929` → `#2e2e2e`。
+4. handoff：`docs/handoffs/R-1030-frontend-design-standard.md`。
+
+残余：全站页面迁到 `--ds-*`、对比度自动化、图标资产替换、浅色主题——均不在本批。
