@@ -62,6 +62,8 @@ type NodeConversation struct {
 	HeadOrder        string    `json:"headOrder"`
 	Archived         bool      `json:"archived"`
 	MetadataRevision string    `json:"metadataRevision"`
+	Revision         int64     `json:"revision"`
+	Deleted          bool      `json:"deleted"`
 	SourceAvailable  bool      `json:"sourceAvailable"`
 	ReadOnly         bool      `json:"readOnly"`
 	Coverage         string    `json:"coverage"`

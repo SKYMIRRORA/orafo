@@ -86,6 +86,9 @@ func (r *Repository) ArchiveNodeConversation(ctx context.Context, owner Scope, t
 	if !nodeArchiveSameScope(c, in) {
 		return out, pgx.ErrNoRows
 	}
+	if c.Deleted {
+		return out, nodeConversationDeletedErr()
+	}
 	// A single operation identity is private to its actor/workspace, across all
 	// of that actor's threads. Never silently bind a reused ID to a new thread.
 	if _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,13616))`, owner.WorkspaceID+":"+owner.ActorID+":"+in.OperationID); err != nil {
