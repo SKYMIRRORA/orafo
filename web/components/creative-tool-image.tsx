@@ -67,6 +67,8 @@ export function CreativeToolImage({ receipt, namespace, capabilities, writable }
     {quote && <div className="ct-quote"><p><strong>{quote.quote.credits} 积分</strong><span>1 张图片 · {quote.size}</span></p><small>{quote.model}</small>{!pending && <button type="button" className="primary-button" disabled={busy || !writable || blocked} onClick={() => { void confirm(); }}>确认生成 · {quote.quote.credits} 积分</button>}</div>}
     {run && <p role="status">{run.state === 'succeeded' ? '图片任务已完成，请在原工程检查候选。' : run.state === 'failed' ? '图片任务失败，请在原工程查看原回执。' : run.state === 'cancelled' ? '图片任务已停止。' : '已提交原图片任务，可读取最新状态。'}</p>}
     {pending && <div className="ct-pending"><button type="button" className="secondary-button" disabled={busy} onClick={() => { void recover(); }}><RefreshCw size={15} />{busy ? '读取中…' : '读取原图片任务'}</button><small>Run {pending.runId}</small></div>}
+    {!writable && <p className="ct-note">当前账户只有查看权限，不能获取报价或确认生成。</p>}
+    {blocked && !error && <p className="ct-note">原图片任务记录异常，暂不能继续；请保留原身份后刷新核对。</p>}
     {error && <p role="alert" className="ct-error">{error}</p>}
   </section>;
 }

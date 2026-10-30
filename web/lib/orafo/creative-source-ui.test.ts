@@ -4,6 +4,8 @@ import {
   formatCreativeAssetDuration,
   formatCreativeAssetFactStrip,
   formatCreativeAssetOptionLabel,
+  formatCreativeAudioFactsStrip,
+  formatCreativeVideoFactsStrip,
 } from "./creative-source-ui";
 
 const id = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
@@ -25,5 +27,19 @@ describe("creative source contrast helpers", () => {
     );
     expect(creativeAssetPreviewUrl(id)).toBe(`/api/v1/assets/${id}/file`);
     expect(creativeAssetPreviewUrl(id)).not.toMatch(/http|musetalk|gpu/i);
+  });
+
+  it("formats compare-pane video and audio facts", () => {
+    expect(formatCreativeVideoFactsStrip(undefined)).toBeNull();
+    expect(
+      formatCreativeVideoFactsStrip(
+        { width: 1280, height: 720, durationMs: 2400, fpsNumerator: 24, fpsDenominator: 1, audioStreams: 1 },
+        "原片",
+      ),
+    ).toBe("原片 · 1280 × 720 · 2.40 秒 · 24.0 fps · 音轨 1");
+    expect(formatCreativeVideoFactsStrip({ width: 640, height: 360, durationMs: 1000, audioStreams: 0 }, "候选")).toBe(
+      "候选 · 640 × 360 · 1.00 秒 · 无音轨",
+    );
+    expect(formatCreativeAudioFactsStrip({ durationMs: 2400, sampleRate: 44100 })).toBe("原声 · 2.40 秒 · 44100 Hz");
   });
 });

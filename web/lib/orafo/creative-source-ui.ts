@@ -48,3 +48,43 @@ export function formatCreativeAssetFactStrip(asset: CreativeAssetLike | null | u
 export function creativeAssetPreviewUrl(assetId: string): string {
   return `/api/v1/assets/${assetId}/file`;
 }
+
+export type CreativeVideoFactsLike = {
+  width?: number | null;
+  height?: number | null;
+  durationMs?: number | null;
+  fpsNumerator?: number | null;
+  fpsDenominator?: number | null;
+  audioStreams?: number | null;
+  frames?: number | null;
+};
+
+/** Compact facts under a compare pane (source or output). */
+export function formatCreativeVideoFactsStrip(facts: CreativeVideoFactsLike | null | undefined, label = "原片"): string | null {
+  if (!facts) return null;
+  const parts: string[] = [label];
+  if (typeof facts.width === "number" && typeof facts.height === "number" && facts.width > 0 && facts.height > 0) {
+    parts.push(`${facts.width} × ${facts.height}`);
+  }
+  const duration = formatCreativeAssetDuration(facts.durationMs);
+  if (duration) parts.push(duration);
+  if (typeof facts.fpsNumerator === "number" && typeof facts.fpsDenominator === "number" && facts.fpsDenominator > 0 && facts.fpsNumerator > 0) {
+    const fps = facts.fpsNumerator / facts.fpsDenominator;
+    parts.push(`${fps >= 10 ? fps.toFixed(1) : fps.toFixed(2)} fps`);
+  }
+  if (typeof facts.audioStreams === "number" && Number.isFinite(facts.audioStreams)) {
+    parts.push(facts.audioStreams > 0 ? `音轨 ${facts.audioStreams}` : "无音轨");
+  }
+  return parts.join(" · ");
+}
+
+export type CreativeAudioFactsLike = { durationMs?: number | null; sampleRate?: number | null };
+
+export function formatCreativeAudioFactsStrip(facts: CreativeAudioFactsLike | null | undefined, label = "原声"): string | null {
+  if (!facts) return null;
+  const parts: string[] = [label];
+  const duration = formatCreativeAssetDuration(facts.durationMs);
+  if (duration) parts.push(duration);
+  if (typeof facts.sampleRate === "number" && facts.sampleRate > 0) parts.push(`${facts.sampleRate} Hz`);
+  return parts.join(" · ");
+}

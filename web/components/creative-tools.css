@@ -17,6 +17,9 @@
 
 .ct-source-preview{margin:12px 0 18px;padding:12px;border:1px solid #333;border-radius:7px;background:#1a1a1a}
 .ct-source-preview img,.ct-source-preview video{display:block;width:100%;max-height:240px;object-fit:contain;background:#101010;border-radius:6px;margin-top:10px}
+.ct-source-preview audio{display:block;width:100%;margin-top:10px}
+.ct-media-field{margin:0 0 8px}
+.ct-compare-pane .ct-source-facts{margin-top:10px}
 .ct-source-facts{font-size:12px;color:#999;line-height:1.7;margin:0;overflow-wrap:anywhere}
 .ct-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:18px 0}
 .ct-compare-pane{margin:0;min-width:0;padding:12px;border:1px solid #333;border-radius:7px;background:#1a1a1a}

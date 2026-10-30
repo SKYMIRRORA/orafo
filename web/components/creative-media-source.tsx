@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getSnapshot } from '@/lib/orafo/projects';
 import { shownError } from '@/lib/orafo/shown-error';
+import { creativeAssetPreviewUrl, formatCreativeAssetFactStrip, formatCreativeAssetOptionLabel } from '@/lib/orafo/creative-source-ui';
 import type { AssetRow, Snapshot } from '@/lib/orafo/types';
 import type { Project } from '@/lib/studio';
 
@@ -58,14 +59,23 @@ export function CreativeMediaSourcePicker({ projects, fields, value, disabled, o
     </select></label>
     {fields.map(field => {
       const options = snapshot?.assets.filter(asset => matches(asset, field.kind, field.acceptedMimes) && (field.uniqueTake ? snapshot.takes.filter(take => take.assetId === asset.id).length === 1 : snapshot.takes.some(take => take.assetId === asset.id))) ?? [];
-      return <label key={field.key}>{field.label}<select required value={value.sources[field.key]?.assetId ?? ''} disabled={disabled || loading || !snapshot} onChange={event => {
-        const assetId = event.target.value;
-        const take = snapshot?.takes.find(item => item.assetId === assetId);
-        onChange({ projectId: value.projectId, branchId: snapshot?.project.branchId ?? '', sources: { ...value.sources, [field.key]: take ? { assetId, entityId: take.entityId, takeId: take.id } : emptySource() } });
-      }}><option value="">{loading ? '正在读取素材…' : `选择${field.label}`}</option>{options.map(asset => <option key={asset.id} value={asset.id}>{asset.name || asset.id.slice(0, 8)}{asset.width && asset.height ? ` · ${asset.width} × ${asset.height}` : ''}{asset.durationMs ? ` · ${(asset.durationMs / 1000).toFixed(1)} 秒` : ''}</option>)}</select>
-      {!loading && snapshot && options.length === 0 && <span className="ct-note">本工程还没有可用的{field.label}。</span>}</label>;
+      const selected = options.find(asset => asset.id === (value.sources[field.key]?.assetId ?? ''));
+      const facts = selected ? formatCreativeAssetFactStrip({ id: selected.id, name: selected.name, mimeType: selected.mimeType, durationMs: selected.durationMs, width: selected.width, height: selected.height, size: (selected as { size?: number }).size }) : null;
+      return <div key={field.key} className="ct-media-field">
+        <label>{field.label}<select required value={value.sources[field.key]?.assetId ?? ''} disabled={disabled || loading || !snapshot} onChange={event => {
+          const assetId = event.target.value;
+          const take = snapshot?.takes.find(item => item.assetId === assetId);
+          onChange({ projectId: value.projectId, branchId: snapshot?.project.branchId ?? '', sources: { ...value.sources, [field.key]: take ? { assetId, entityId: take.entityId, takeId: take.id } : emptySource() } });
+        }}><option value="">{loading ? '正在读取素材…' : `选择${field.label}`}</option>{options.map(asset => <option key={asset.id} value={asset.id}>{formatCreativeAssetOptionLabel({ id: asset.id, name: asset.name, mimeType: asset.mimeType, durationMs: asset.durationMs, width: asset.width, height: asset.height, size: (asset as { size?: number }).size })}</option>)}</select>
+        {!loading && snapshot && options.length === 0 && <span className="ct-note">本工程还没有可用的{field.label}。</span>}</label>
+        {selected && <div className="ct-source-preview"><p className="ct-source-facts">{facts}</p>{field.kind === 'image' ? <img src={creativeAssetPreviewUrl(selected.id)} alt={`已选${field.label}预览`} /> : field.kind === 'video' ? <video controls preload="metadata" src={creativeAssetPreviewUrl(selected.id)} aria-label={`已选${field.label}预览`} /> : <audio controls preload="metadata" src={creativeAssetPreviewUrl(selected.id)} aria-label={`已选${field.label}试听`} />}</div>}
+      </div>;
     })}
     {error && <p className="ct-error" role="alert">{error} <button type="button" className="ct-text-button" onClick={() => setRevision(next => next + 1)}>重新读取素材</button></p>}
+    {!loading && snapshot && fields.some(field => {
+      const options = snapshot.assets.filter(asset => matches(asset, field.kind, field.acceptedMimes) && (field.uniqueTake ? snapshot.takes.filter(take => take.assetId === asset.id).length === 1 : snapshot.takes.some(take => take.assetId === asset.id)));
+      return options.length === 0;
+    }) && <p className="ct-note">缺少可用原件时，请先上传符合条件的素材，再回来核对。</p>}
     <button type="button" className="ct-text-button" onClick={onAssets}>去资产页上传原件</button>
   </fieldset>;
 }
