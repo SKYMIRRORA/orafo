@@ -134,3 +134,17 @@ NO / do not push
 | Code tip | `f4a95cdd6` **unchanged** (no product retip) |
 | vs 30p kit | Kit W06/E09/E16 PASS at `957c379df` / results-30p.json **unchanged**. |
 | W06-return-keep | Still PARTIAL `b15ca0944` — not re-run. |
+
+## 30t next-slice scan (after listDenied PASS)
+
+Scanned section B OPEN for one live-honest thin tip (exclude W06-return-keep). **No tip this batch:**
+
+| Candidate | Why not tipped |
+| --- | --- |
+| W05 storage checkImport | Code already wired (GET-only). Live #storage archiveImports rows=0 / check buttons=0 — need pending-import fixture. |
+| E13 knowledge cursor/pagination | truncated=500 honesty note already present; full cursor search larger than thin. Live library not near 500. |
+| E06-E08 / E05 / E18 | Not thin; E18 avoid big redesign. |
+| E10-E12 / E14-E15 | Need developer:true or council. |
+| Payment / GPU / deploy / Drama / G-04 / channel-keys / DeepSeek | Forbidden unchanged. |
+
+Next owner: tip only when a live fixture exists (W05 pending import row, or W06 archive project row) or a genuinely thin product hole is identified outside forbidden.
