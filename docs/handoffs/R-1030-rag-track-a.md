@@ -547,3 +547,56 @@ go test ./internal/data/ -count=1 -run "TestKnowledgeRetrieveChunksPGKeywordTsve
 - None blocking Track A close.
 - Optional Track B+: embeddings / multi-axis / zh segmentation under a **new** track — not Track A.
 - No push / no PR from this worktree.
+
+
+## Batch9 (2026-10-30 Asia/Singapore) — OpenAPI sync + Track A parked
+
+### OpenAPI / `x-orafo-knowledge-*` re-check vs Track B mapping
+
+Compared live `fail()`/`server.go` + OpenAPI extensions to Batch6–8 contract tables. **No HTTP mapping drift.**
+
+| Extension / surface | Track B expectation | Status |
+| --- | --- | --- |
+| `x-orafo-knowledge-error-codes` | code→HTTP: permission 403, unavailable 400, not_implemented 404, invalid 400, forbidden 403, not_found 404, revision_conflict 409, unauthenticated 401 | Matches `server.go` (`knowledge_unavailable` = default 400) |
+| `x-orafo-knowledge-retrieve-outcomes` | ok/no_hit 200; invalid/unavailable 400; permission 403; unauthenticated 401 | On `POST /knowledge/retrieve` only — correct |
+| Archive | soft = `PATCH status=archived`; list default/verified exclude; `?status=archived` management | OpenAPI + PG/HTTP regressions unchanged |
+| Upload / hard DELETE | HTTP **404** `not_implemented` | Unchanged |
+| Grant ingest | `knowledge_unavailable` on empty body; never fake-succeed | Batch8 OpenAPI; unchanged |
+
+**Thin sync this batch:** attach `x-orafo-knowledge-error-codes` to **`PATCH /knowledge/memes/{id}`** (soft-archive path Track B will call) and assert it (plus grant POST) in `TestKnowledgeOpenAPIErrorCodeTable`. No retrieve field / outcome changes. Still **no** embeddings / multi-axis / CJK FTS / hard-delete success / dedicated upload.
+
+### 契约 checklist (rag-2 main-desk smoke)
+
+Keyed to Track A CLEAR tips (do not require Batch9 for runtime behavior):
+
+- Boundary / outcomes tip: `e141fa47ff7bc3e6822e1d1cfb6a38db3971670f` (Batch7)
+- CLEAR-by-inventory + grant-ingest OpenAPI tip: `08c924329c63e82f49de6c868f03b79ed1b80b49` (Batch8)
+
+Smoke against a workspace with session/bearer:
+
+1. **Retrieve empty / no_hit** — `POST /api/v1/knowledge/retrieve` empty corpus or no lexical match → HTTP **200** `status=no_hit`, `engine=local_keyword_standin`, `matchStrategy=strpos_and_tsvector_simple`; hits `[]`. Not an error toast.
+2. **Retrieve bad args** — empty query / `purpose`≠`model_input` / limit outside 1..20 → **400** `invalid_argument`.
+3. **Retrieve denied** — lexical match without current `model_input` → **403** `knowledge_permission_unavailable`; never show fake body.
+4. **Retrieve index-failed** — allowed match that cannot build chunks → **400** `knowledge_unavailable` (use `indexFailedMatched` honesty if UI surfaces counts); never fake `no_hit` hits.
+5. **Soft archive** — `PATCH /api/v1/knowledge/memes/{id}` `status=archived` → row kept; default + `status=verified` list omit id; `status=archived` list still shows management row; subsequent retrieve corpus has no hit/chunks for id.
+6. **Hard DELETE honesty** — `DELETE /api/v1/knowledge/memes/{id}` → **404** `not_implemented`; UI must route to soft-archive, not treat as purged.
+7. **Upload honesty** — `POST /api/v1/knowledge/upload` → **404** `not_implemented`; curated text via import only.
+8. **OpenAPI extensions present** — client/codegen may read `x-orafo-knowledge-error-codes` on retrieve, memes GET, memes PATCH, DELETE, upload, model-input grant; `x-orafo-knowledge-retrieve-outcomes` on retrieve.
+9. **Forbidden expectations** — do **not** smoke embeddings, multi-axis grants, Chinese FTS, successful hard delete, or dedicated binary upload; those are out of scope until a new track.
+
+### Track A status: **parked**
+
+Track A API/data/retrieve/permissions slice is CLEAR and parked awaiting product schedule for out-of-scope items (embeddings / multi-axis / zh FTS / hard delete / dedicated upload). Further Track A commits only if Track B finds a contract bug.
+
+### Tests (Asia/Singapore 2026-10-30)
+
+```text
+go test ./internal/httpapi/ -count=1 -run "KnowledgeOpenAPIErrorCode|KnowledgeRetrieveOpenAPI|KnowledgeModelInputOpenAPI|KnowledgeTrackAError|KnowledgeNotImplementedHTTPStatus|KnowledgeOpenAPIHasAllRoutes"
+# GREEN (unit; no new PG required for OpenAPI-only sync)
+```
+
+### Residual / decisions
+
+- None blocking. Track A parked.
+- Product: schedule out-of-scope items under a new track when needed.
+- No push / no PR.

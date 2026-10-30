@@ -54,7 +54,9 @@ func registerKnowledgeMemesOpenAPI(paths, schemas domain.Row) {
 	paths["/knowledge/memes"] = domain.Row{"get": get}
 	paths["/knowledge/memes/refresh"] = domain.Row{"post": operation("Editor checks fixed public Douyin/Bilibili sources; durable lease, one-minute cooldown, bounded requests; no model calls or automatic verification", "MemeRefreshRequest", "KnowledgeMemes", "200")}
 	paths["/knowledge/memes/import"] = domain.Row{"post": operation("Editor imports a sourced candidate with stable UUID; exact retries return current record, differing bodies conflict; server does not fetch submitted URLs", "KnowledgeMemeInput", "KnowledgeMeme", "201")}
-	paths["/knowledge/memes/{id}"] = domain.Row{"parameters": []domain.Row{{"name": "id", "in": "path", "required": true, "schema": UUIDSchema()}}, "patch": operation("Soft-archive or review with revision CAS. status=archived retains the row, clears model_input, and drops durable retrieve chunks (NOT hard-delete). Human verification requires source, mechanism, uses, pitfalls and unexpired observation", "PatchKnowledgeMeme", "KnowledgeMeme", "200")}
+	patch := operation("Soft-archive or review with revision CAS. status=archived retains the row, clears model_input, and drops durable retrieve chunks (NOT hard-delete). Human verification requires source, mechanism, uses, pitfalls and unexpired observation", "PatchKnowledgeMeme", "KnowledgeMeme", "200")
+	patch["x-orafo-knowledge-error-codes"] = knowledgeTrackAErrorCodeTable()
+	paths["/knowledge/memes/{id}"] = domain.Row{"parameters": []domain.Row{{"name": "id", "in": "path", "required": true, "schema": UUIDSchema()}}, "patch": patch}
 	paths["/knowledge/memes/{id}"].(domain.Row)["get"] = operation("Read one workspace meme by UUID and evaluate expiry for creation-time revalidation", "", "KnowledgeMeme", "200")
 	// Hard delete is intentionally absent as a successful mutation; DELETE returns structured not_implemented (HTTP 404).
 	deleteOp := domain.Row{

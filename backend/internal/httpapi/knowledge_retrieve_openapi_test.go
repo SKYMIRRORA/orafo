@@ -60,6 +60,7 @@ func TestKnowledgeOpenAPIErrorCodeTable(t *testing.T) {
 	paths, schemas := domain.Row{}, domain.Row{}
 	registerKnowledgeRetrieveOpenAPI(paths, schemas)
 	registerKnowledgeMemesOpenAPI(paths, schemas)
+	registerKnowledgeModelInputOpenAPI(paths, schemas)
 	_ = schemas
 	want := map[string]int{
 		"knowledge_permission_unavailable": 403,
@@ -100,10 +101,14 @@ func TestKnowledgeOpenAPIErrorCodeTable(t *testing.T) {
 	check("POST /knowledge/retrieve", post)
 	get := paths["/knowledge/memes"].(domain.Row)["get"].(domain.Row)
 	check("GET /knowledge/memes", get)
+	patch := paths["/knowledge/memes/{id}"].(domain.Row)["patch"].(domain.Row)
+	check("PATCH /knowledge/memes/{id}", patch)
 	del := paths["/knowledge/memes/{id}"].(domain.Row)["delete"].(domain.Row)
 	check("DELETE /knowledge/memes/{id}", del)
 	upload := paths["/knowledge/upload"].(domain.Row)["post"].(domain.Row)
 	check("POST /knowledge/upload", upload)
+	grant := paths["/knowledge/memes/{id}/model-input/commands"].(domain.Row)["post"].(domain.Row)
+	check("POST /knowledge/memes/{id}/model-input/commands", grant)
 	getSummary, _ := get["summary"].(string)
 	if !strings.Contains(getSummary, "archived") {
 		t.Fatalf("GET /knowledge/memes summary must document archived exclusion: %q", getSummary)
