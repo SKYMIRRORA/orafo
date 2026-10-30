@@ -10,7 +10,7 @@ Hard avoid: poster/workbench export ownership (mod-5 owns export paths; this bat
 
 | SHA | Role |
 | --- | --- |
-| `PLACEHOLDER_TIP` | Batch42 ledger tip |
+| `870067023` | Batch42 ledger tip |
 | PLACEHOLDER_ANNOTATE | Batch42 annotate (tip SHA + Page 6g) |
 | `269082501` / `2307e0cca` / `d5f97fb26` | Batch41 ledger + annotate + SHA fill |
 | `a28bb6eb4` / `f86d34211` / `3b267743d` | Batch40 ledger + annotate + SHA fill |
@@ -164,7 +164,7 @@ Batch42 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 
 ## Commit tip
 
-- Ledger tip: PLACEHOLDER_TIP - docs(canvas): Batch42 acceptance ledger - 33 E19 PASS 1cc3e65d2 + W06 PARTIAL + o8 b32/33 + o9 B38/39 + parked
+- Ledger tip: 870067023 (full 870067023d7997e4ac832d942f68e5e74482632a) - docs(canvas): Batch42 acceptance ledger - 33 E19 PASS 1cc3e65d2 + W06 PARTIAL + o8 b32/33 + o9 B38/39 + parked
 - Annotate: PLACEHOLDER_ANNOTATE fills tip SHA after Page order 6g
 - Base HEAD: `d5f97fb26` · Prior ledger `269082501` · Batch41 annotate chain `2307e0cca`/`d5f97fb26`
 - Page: https://cursor.com/canvas/store-3aa09140-d4d4-4d26-8584-a2aa0dfe78ad/c57ce0ae-0e03-404e-9a4d-6d075cad1bfe order **6g** - 33 Overall PASS carried + W06-return-keep PARTIAL on `b15ca0944` + E19 PASS on `1cc3e65d2`
@@ -174,6 +174,6 @@ Batch42 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 
 ## Local commits
 
-- tip PLACEHOLDER_TIP ledger
+- tip 870067023 ledger
 - annotate PLACEHOLDER_ANNOTATE after Page 6g
 - Local only - do not push.
