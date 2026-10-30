@@ -148,6 +148,6 @@ Batch24 is **read-only inventory**. No Page status upgrades for canvas mega IDs 
 
 ## Commit tip
 
-- Ledger tip: (this commit) — `docs(canvas): Batch24 read-only acceptance ledger`
+- Ledger tip: 7f5f9dc80 — `docs(canvas): Batch24 read-only acceptance ledger`
 - Base at Batch24 start: `07fc31f2b` (Batch23 BOM-strip annotate)
 - Local only — do not push.
