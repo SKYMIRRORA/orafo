@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-30T15:40:07.064Z",
+  "updatedAt": "2026-10-30T15:41:49.567Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2343,10 +2343,10 @@
       "ref": "refs/heads/codex/unfinished-development-20261030",
       "commit": "79a5356d02e85efdc5aab995c01149aa04dc1886",
       "machine": "DESKTOP-N1GVQUH",
-      "disposition": "retain",
-      "reviewedAt": "2026-10-30T15:40:07.064Z",
+      "disposition": "integrated",
+      "reviewedAt": "2026-10-30T15:41:49.567Z",
       "handoff": "docs/handoffs/R-1024-03-unfinished-completion.md",
-      "reason": "afdd曾精确retain本地499162df（原C592）且指出交接反引号格式；本轮已正常no-ff审合b8/22b5为C2 79a5356d02e85efdc5aab995c01149aa04dc1886，双方密码来源/会话竞态、精确原会话和SoVITS新旧合同均保并实际重验，交接格式已修。保原审阅历史，不吞旧plan；本次D2含同C2记录，普通双ref push/readback仍待实际执行，故此刻retain而非代签共享/实体ACK。"
+      "reason": "原afdd对499162df/C592的retain历史保留在Git与原交接；已实际审合b8/22b5并固定C2 79a5356d02e85efdc5aab995c01149aa04dc1886，D2 9706953d495b620d9847c5ed119a9b217890fd0a普通atomic交master与任务分支，两ref精确回读同D2且D2含C2任务/交接记录。仅证源码交付及本机源；准确CI平台启动停点、共享页面、视觉/商业与另一实体ACK不代签。"
     }
   ],
   "tasks": [
@@ -2532,9 +2532,10 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/unfinished-development-20261030",
       "handoff": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-      "nextAction": "合后源码C2 79a5356d02e85efdc5aab995c01149aa04dc1886 已固定，保后到b8/22b5账户修复与本轮精确会话导航；5524Web、G5六App及126首125/1几何抖动/同产品包billing修后2过分列。本次D2固定同C2；普通双ref交付回读后登记。Production完整导航、公开撤回、共享可见仍待后续。",
-      "updatedAt": "2026-10-30T15:40:07.064Z",
-      "sourceCommit": "79a5356d02e85efdc5aab995c01149aa04dc1886"
+      "nextAction": "精确原会话导航已在C2经6App三宽/保稿验收，Production完整导航与公开sourceEpoch/outbox撤回继续待接；C2 79a5356d02e85efdc5aab995c01149aa04dc1886 由实际D2 9706953d495b620d9847c5ed119a9b217890fd0a正常atomic交master/任务ref并双SHA回读。D2准确CI在平台账单/额度启动停点（已读6failed job均0step，另Plan当时queued/取消），非代码绿。共享可见/另一实体ACK/商业品质未代签。",
+      "updatedAt": "2026-10-30T15:41:49.567Z",
+      "sourceCommit": "79a5356d02e85efdc5aab995c01149aa04dc1886",
+      "deliveryCommit": "9706953d495b620d9847c5ed119a9b217890fd0a"
     },
     {
       "id": "recovery-wip-review",
@@ -2575,9 +2576,10 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/unfinished-development-20261030",
       "handoff": "docs/testing/2026-10-27-security-review.md",
-      "nextAction": "合后源码C2 79a5356d02e85efdc5aab995c01149aa04dc1886 已固定；可信来源/网络节流与后到会话/邀请竞态合后fresh默认64连接45top98含子、0skip通过；本次D2固定同C2，待普通交付。共享兼容部署与远程Temporal TLS/mTLS仍独立待核。",
-      "updatedAt": "2026-10-30T15:40:07.064Z",
-      "sourceCommit": "79a5356d02e85efdc5aab995c01149aa04dc1886"
+      "nextAction": "可信来源/持久密码节流与后到会话竞态已在C2经fresh64 PG45/98验收，远程Temporal TLS/mTLS继续独立待核；C2 79a5356d02e85efdc5aab995c01149aa04dc1886 由实际D2 9706953d495b620d9847c5ed119a9b217890fd0a正常atomic交master/任务ref并双SHA回读。D2准确CI在平台账单/额度启动停点（已读6failed job均0step，另Plan当时queued/取消），非代码绿。共享可见/另一实体ACK/商业品质未代签。",
+      "updatedAt": "2026-10-30T15:41:49.567Z",
+      "sourceCommit": "79a5356d02e85efdc5aab995c01149aa04dc1886",
+      "deliveryCommit": "9706953d495b620d9847c5ed119a9b217890fd0a"
     },
     {
       "id": "minimax-original-94",

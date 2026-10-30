@@ -323,3 +323,11 @@ fresh默认64连接PG55469严格按进程串行：认证45顶层/98含子通过�
 ### 合后源码C2已固定，文档D2固定同源
 
 2026-10-30T15:40:07.064Z：C2=79a5356d02e85efdc5aab995c01149aa04dc1886，正常merge父为499162df与b8db6e34；实际产品源和上述同包测试相符。随后正常审合afdd849d的两份文档（无产品变化），保其对原499候选的历史retain/反引号指出，同时更新本轮同一machine/ref审阅与sourceCommit到C2。本次D2树含同C2计划/交接，不自引未来D2哈希。当前尚未实际push；普通master+任务分支回读及准确CI另登记。
+
+### 实际双ref交付与准确D2 CI收据
+
+2026-10-30T15:41:49.567Z：C2=79a5356d02e85efdc5aab995c01149aa04dc1886、D2=9706953d495b620d9847c5ed119a9b217890fd0a已经普通atomic推送GitHub master及codex/unfinished-development-20261030；实际git ls-remote两ref完整SHA均为D2。D2仅相对C2改四份文档，计划与本交接均精确指同C2；本机独立工作树实际包含并核验该源，不代签另一实体电脑接收。
+
+准确D2的CI读取时间2026-10-30T15:40:32.680Z：Source quality五job与Feature validate各为completed/failure且steps=[]；GitHub annotation明确recent account payments failed或spending limit阻止启动。另两个Plan run当时一个cancelled/0step，一个pending且job queued/0step，不能笼统写所有已完成或CI绿。链接：[Source quality](https://github.com/SKYMIRRORA/orafo/actions/runs/41082864175)、[Feature progress](https://github.com/SKYMIRRORA/orafo/actions/runs/41082864210)、[Plan queued](https://github.com/SKYMIRRORA/orafo/actions/runs/41082864413)。本轮未更改账单、runner、门禁或手动重派。
+
+本次E仅登记已发生D2交付及该准确时点状态，不写自己未来SHA或借旧CI作证明。E提交后普通推送再读准确E；最终答复按实际结果，不为自引用反复追加文档。原根HEAD384f300d、179项WIP仍保持；两个ownedPG已干净停止且保卷，其他运行组未操作。共享部署、商业模型/GPU/用户视觉、另一实体ACK和上列功能余关保持。
