@@ -383,7 +383,7 @@ describe("requestScriptReply", () => {
     await expect(requestScriptReply(input({ signal: controller.signal }))).rejects.toMatchObject({ name: "AbortError" });
     expect(request).not.toHaveBeenCalled();
     request.mockResolvedValueOnce({ capabilities: [{ id: "text.generate", available: false }] });
-    await expect(requestScriptReply(input())).rejects.toThrow("文字模型还没有配置，在 backend/.env.local 填好 ORAFO_TEXT_* 后重新运行 npm run dev。");
+    await expect(requestScriptReply(input())).rejects.toThrow("文字模型还没有配置，在 backend/.env.local 填好文本生成相关配置后重新运行 npm run dev。");
     expect(postCalls()).toHaveLength(0);
   });
 
@@ -476,7 +476,7 @@ describe("requestScriptReply", () => {
     await expect(requestScriptReply(input())).rejects.toThrow("模型没有明确回应，结果未知。为避免重复计费没有自动重试，请在文字创作记录中查询原任务。");
     expect(postCalls()).toHaveLength(0);
     request.mockResolvedValueOnce({ capabilities: [{ id: "text.generate", available: true }] }).mockResolvedValueOnce(row({ state: "failed", reason: "PROVIDER_NOT_CONFIGURED: http://private-provider.example/key=secret" }));
-    await expect(requestScriptReply(input())).rejects.toThrow("文字模型还没有配置，在 backend/.env.local 填好 ORAFO_TEXT_* 后重新运行 npm run dev。");
+    await expect(requestScriptReply(input())).rejects.toThrow("文字模型还没有配置，在 backend/.env.local 填好文本生成相关配置后重新运行 npm run dev。");
     expect(postCalls()).toHaveLength(1);
   });
 });

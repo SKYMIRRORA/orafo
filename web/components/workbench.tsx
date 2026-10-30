@@ -122,7 +122,7 @@ import { filmPlanJobs, isActiveFilmPlanJob } from '@/lib/orafo/film-run';
 import { createCanvasLog, runCanvasAction, type CanvasLog, type CanvasStep } from '@/lib/orafo/canvas-log';
 import { audioNote, spokenAudioText, writeAudioNote } from '@/lib/orafo/node-look';
 import { getComposerModels, getComposerModelsServerSnapshot, subscribeComposerModels } from '@/lib/orafo/composer-picks';
-import { cancelRun, createSpeechRun, getRun, generationBlocker, getUsage, imageCandidateReadiness, imageEditBlocked, IMAGE_PROVIDER_IDS, imagePrompt, imageSize, speechBlocked, TERMINAL_STATES, type Capability, type ImageCapabilityId, type ImageProviderId, type UsageTotals } from '@/lib/orafo/runtime';
+import { cancelRun, createSpeechRun, getRun, generationBlocker, getUsage, imageCandidateReadiness, imageEditBlocked, IMAGE_PROVIDER_IDS, imagePrompt, imageSize, speechBlocked, TERMINAL_STATES, type Capability, type ImageCapabilityId, type ImageProviderId, type UsageTotals, IMAGE_GENERATE_BLOCKED } from '@/lib/orafo/runtime';
 import { useProductionVersion } from '@/lib/orafo/use-production';
 import { downloadFilmSubtitles } from '@/lib/orafo/film-export';
 import { posterExportFile, posterExportPages, requestPosterExport } from '@/lib/orafo/poster-export';
@@ -2417,7 +2417,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   } catch (error) { toast.info(error instanceof Error ? error.message : '参考图暂不能核对，本次没有发送。'); return; }
   const capability = pictureCapability(ids, imageCapabilityId);
   if (!useReferences && !capabilities?.some(item => item.id === 'image.generate' && item.available)) {
-   const shown = '出图模型还没有配置：在 backend/.env.local 填好 ORAFO_IMAGE_* 后重新运行 npm run dev';
+   const shown = IMAGE_GENERATE_BLOCKED;
    toast.info(shown);
    traceCanvas('node.generate', ids[0], step => step.refuse({ code: 'LOCAL', shown }));
    return;

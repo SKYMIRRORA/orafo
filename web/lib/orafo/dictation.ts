@@ -78,7 +78,7 @@ export function insertDictationText(value: string, start: number, end: number, m
 
 export function dictationFailure(error: unknown): string {
   if (error instanceof OrafoApiError) {
-    if (error.code === "capability_unavailable") return "语音输入还没有接上千问。在 backend/.env.local 填写 ORAFO_TTS_* 后重新运行 npm run dev";
+    if (error.code === "capability_unavailable") return "语音输入还没有接上千问。在 backend/.env.local 填写语音合成相关配置后重新运行 npm run dev";
     if (error.code === "file_too_large") return "这段语音超过三分钟，请说短一些再试";
     if (error.code === "invalid_argument") return "这段录音无法识别，请再用语音按钮说一次";
     if (error.status === 0) return "无法连接本机服务，请确认已运行 npm run dev";

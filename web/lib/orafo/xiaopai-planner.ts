@@ -5,7 +5,7 @@ import type { NodeConversationBinding } from './node-conversation-history';
 
 export type XiaopaiPlannerInput = { context: XiaopaiContext; instruction: string; messages: { role: "user" | "agent"; text: string }[]; signal: AbortSignal; branchId?: string; nodeConversation?: NodeConversationBinding; onRunCreated?: (id: string) => Promise<void>; onRunAccepted?: (id: string) => void; onRunRejected?: (id: string) => void };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const TEXT_UNAVAILABLE = "文字模型还没有配置，在 backend/.env.local 填好 ORAFO_TEXT_* 后重新运行 npm run dev。";
+const TEXT_UNAVAILABLE = "文字模型还没有配置，在 backend/.env.local 填好文本生成相关配置后重新运行 npm run dev。";
 const UNKNOWN_RESULT = "模型没有明确回应，结果未知。为避免重复计费没有自动重试，可以稍后查看制作进度。";
 const TARGET_UNAVAILABLE = "请先打开一个已保存的项目，再让小拍处理这项请求。";
 const TOO_LONG = "当前卡、剧本或对话超出本次处理范围，请缩短内容或缩小范围后重试。";

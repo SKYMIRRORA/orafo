@@ -2,16 +2,17 @@
 
 import { deskSections, useModelCatalog, useModelDesk } from '@/lib/orafo/model-catalog';
 import type { Capability, Usage } from '@/lib/orafo/runtime';
+import { capabilityConfigCheckHint, type CapabilityConfigFamily } from '@/lib/brand';
 
-const ROWS: { label: string; id: string; env: string; hint?: string; sub?: { label: string; id: string; env: string } }[] = [
- { label: '文本', id: 'text.generate', env: 'TEXT' },
- // 参考图出图走已配置的 Seedream 编辑通道，所以未配置时提示 ORAFO_IMAGE_EDIT_*。
- { label: '图片', id: 'image.generate', env: 'IMAGE', sub: { label: '参考图出图', id: 'image.multireference', env: 'IMAGE_EDIT' } },
- { label: '图像编辑', id: 'image.edit', env: 'IMAGE_EDIT' },
- { label: '视频', id: 'video.generate', env: 'VIDEO' },
- { label: '配音', id: 'audio.tts', env: 'TTS' },
- { label: '识别', id: 'audio.asr', env: 'ASR' },
- { label: '语音输入', id: 'audio.dictate', env: 'TTS', hint: '语音输入走千问识别，默认共用 ORAFO_TTS_*，也可单独填写 ORAFO_DICTATION_*。修改后重新运行 npm run dev' },
+const ROWS: { label: string; id: string; env: CapabilityConfigFamily; hint?: string; sub?: { label: string; id: string; env: CapabilityConfigFamily } }[] = [
+ { label: '文本', id: 'text.generate', env: 'text' },
+ // 参考图出图走已配置的 Seedream 编辑通道，所以未配置时提示图像编辑相关配置。
+ { label: '图片', id: 'image.generate', env: 'image', sub: { label: '参考图出图', id: 'image.multireference', env: 'image_edit' } },
+ { label: '图像编辑', id: 'image.edit', env: 'image_edit' },
+ { label: '视频', id: 'video.generate', env: 'video' },
+ { label: '配音', id: 'audio.tts', env: 'tts' },
+ { label: '识别', id: 'audio.asr', env: 'asr' },
+ { label: '语音输入', id: 'audio.dictate', env: 'tts', hint: '语音输入走千问识别，默认共用语音合成相关配置，也可单独填写语音输入相关配置。修改后重新运行 npm run dev' },
 ];
 
 function capabilityById(capabilities: Capability[], id: string) {
@@ -24,8 +25,8 @@ function statusText(capability: Capability | undefined) {
  return model ? `已配置 · ${model}` : '已配置';
 }
 
-function configureHint(env: string) {
- return `检查 backend/.env.local 中的 ORAFO_${env}_* 配置与模型支持情况，修改后重新运行 npm run dev`;
+function configureHint(env: CapabilityConfigFamily) {
+ return capabilityConfigCheckHint(env);
 }
 
 function speechMinutes(seconds: number) {
@@ -47,7 +48,7 @@ function measuredSeconds(usage: Usage, key: 'videoSeconds' | 'speechSeconds') {
  return key === 'speechSeconds' ? `${speechMinutes(usage.used[key])} 分钟（仅已报告）` : `${usage.used[key]} 秒（仅已报告）`;
 }
 
-function StatusLine({ label, capability, env, hint, sub }: { label: string; capability: Capability | undefined; env: string; hint?: string; sub?: boolean }) {
+function StatusLine({ label, capability, env, hint, sub }: { label: string; capability: Capability | undefined; env: CapabilityConfigFamily; hint?: string; sub?: boolean }) {
  const missing = !capability?.available;
  return <>
   <div className={sub ? 'model-status-sub' : 'model-status-row'}>
