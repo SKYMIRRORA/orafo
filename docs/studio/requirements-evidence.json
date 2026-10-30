@@ -1217,6 +1217,20 @@
     "actual": "真实PostgreSQL/Temporal与浏览器完成两个并行子任务，一个无正文子任务失败，另一个实际文字候选保留；没有虚构模型调用、采用或审美检查。",
     "remaining": "完整专业角色、跨模态生产与多层依赖的真实供应商验收仍需补齐。"
   },
+  "A05": {
+    "status": "partial",
+    "implementation": [
+      "backend/internal/data/billing_meter.go",
+      "backend/internal/data/billing_meter_test.go",
+      "backend/internal/harness/billing_gate.go",
+      "backend/internal/httpapi/dictation.go"
+    ],
+    "evidence": [
+      "docs/handoffs/R-1030-docs-drift-scan-notes.md"
+    ],
+    "actual": "工作区账本 Meter 已实现 Admit/End（并发与受理窗）与 Reserve/Finish（billing_holds + billing_hold_slices 按 grant 切片冻结/结算/缩减）。Harness billing_gate 在派发生成前 Quote→ReserveProvider，结束按 outcome FinishProvider；无 Meter 时决策派发拒绝。dictation 等路径可调用同一 Meter。同 operation_id 重复 Reserve 在 held/settled 时幂等返回。",
+    "remaining": "A05 全文「多子任务不能重复花同一预留，所有 Attempt 可结算」尚未用端到端多 Attempt 验收标 verified。本条只证伪「生成预扣/冻结完全未接入」：Hold/Reserve 代码在；不把支付下单、兑换、Webhook、价目或 CI 绿冒充完成。支付域文档假完成仍禁改。"
+  },
   "AI04": {
     "status": "partial",
     "implementation": [
@@ -2103,6 +2117,25 @@
     ],
     "actual": "037项目安装/明确固定版/不可变依赖锁/同身份回执；添加disabled后独立启用，停用和移除保留历史并以原ID恢复。Run原子固定安装与原版，最终Attempt复核权限、归档、原来源与真实配置，方法load不扩权。旧未派发Run稳定等待态一次绑定保留原预算/时限，不自动继续；已发unknown只核验。来源、安装、固定版、旧制作均分页，未读不当missing，失败独立重读。真实PG并发/原子边界和完整后端回归通过，实际Chrome+Temporal+loopback mock验证旧V1/新V1.1/旧Run独立resume与候选未采用，真WebLocks和跨标签页晚GET不新增POST。桌面/390、44px命中、长弹窗键盘焦点及53安装分页4路错误根审通过。037生产8089零模型管理、丢回执、归档只读链已通过；严格未dispatch身份释放与失败回执元数据热修已17:36发布。历史真实256预算唯一Attempt返回OUTPUT_EMPTY，旧0用量不可解释为免费；独立1.0.0每步4096预算Run运行成功但142字/多行未通过单句目标，失败证据完整保留。18:04发布新固定builtin1.0.1，旧1.0.0原SHA与原安装选择保留、无扩权或虚构格式validator。随后明确UI确认的独立1.0.1 Run以相同目标/模型/配置、6步/每步4096tokens/900秒完成，实际1Attempt、1未采用候选、25字单行且原件SHA与结算正文一致；输入754/输出1434tokens已报告，金额未知。根审本次目标通过，不泛化创作质量，全部真实夹具已归档、0重试/0采用。当前compiled TakeCompare生产active owner/打开时归档/初始归档390/viewer四路径也通过，独立上传夹具仅一次明确采用、0模型调用。",
     "remaining": "外部包执行/跨工作区来源复制、任意条件并行方法图、EditRecipe/Workflow完整依赖与自动schema迁移未实现；本轮mock只证明流程，未证明真实供应商创意质量/费率。全部媒体、设备和辅助技术完整矩阵仍未覆盖。"
+  },
+  "AI09": {
+    "status": "partial",
+    "implementation": [
+      "backend/migrations/052_skill_invocations.sql",
+      "backend/internal/harness/skill_invocation_http.go",
+      "backend/internal/harness/skill_invocation_runtime.go",
+      "backend/internal/harness/skill_invocation_repository.go",
+      "backend/internal/harness/skill_invocation_compile.go",
+      "backend/internal/harness/skill_invocation_manual.go",
+      "backend/internal/harness/skill_invocation_types.go",
+      "backend/internal/httpapi/skill_invocation_openapi.go"
+    ],
+    "evidence": [
+      "docs/design/2026-10-23-system-integration-review.md",
+      "docs/handoffs/R-1030-docs-drift-scan-notes.md"
+    ],
+    "actual": "后端 Skill Invocation 已接线：preview、创建 admission、GET invocation/admission、accept inputs 等（harness/skill_invocation_http.go 路由）。迁移 052_skill_invocations、compile/manual/runtime/repository 与 openapi 齐备；integration/wire 测试在 harness。",
+    "remaining": "I04 仍诚实：web 非 generated 源码无 skill invoke/admission 客户端调用；主站 Skill 目录/详情仍停在 manual/模板展示，不冒称前端已接通 skill.invoke/retryItem 全条款。AI09 保持 partial，不标 verified。"
   },
   "PX18": {
     "status": "partial",
