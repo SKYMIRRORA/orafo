@@ -2,11 +2,11 @@
 .home-ia-v2 .home-primary-cta{
   display:flex;align-items:center;justify-content:space-between;gap:20px;
   max-width:720px;margin:0 auto 28px;padding:22px 24px;
-  border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.03);
+  border:1px solid var(--ds-line, var(--line));border-radius:18px;background:rgba(255,255,255,.03);
 }
-.home-ia-v2 .home-primary-kicker{margin:0 0 6px;font-size:12px;letter-spacing:.04em;color:var(--text-3);text-transform:none}
+.home-ia-v2 .home-primary-kicker{margin:0 0 6px;font-size:12px;letter-spacing:.04em;color:var(--ds-text-3, var(--text-3));text-transform:none}
 .home-ia-v2 .home-primary-copy h1{margin:0;font-size:22px;font-weight:560;letter-spacing:-.02em}
-.home-ia-v2 .home-primary-copy p{margin:6px 0 0;color:var(--text-3);font-size:13px}
+.home-ia-v2 .home-primary-copy p{margin:6px 0 0;color:var(--ds-text-3, var(--text-3));font-size:13px}
 .home-ia-v2 .home-primary-actions{display:flex;gap:10px;flex-shrink:0}
 .home-ia-v2 .home-greeting-quiet{font-size:16px;opacity:.78;margin-bottom:12px}
 .home-ia-v2 .studio-start.is-secondary-create{margin-top:8px}
@@ -15,10 +15,10 @@
 .home-ia-v2 .home-discover-toggle{
   width:100%;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:2px 12px;
   align-items:center;text-align:left;padding:14px 16px;border-radius:14px;
-  border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--text);
+  border:1px solid var(--ds-line, var(--line));background:rgba(255,255,255,.02);color:var(--ds-text, var(--text));
 }
 .home-ia-v2 .home-discover-toggle span{font-size:14px;font-weight:550}
-.home-ia-v2 .home-discover-toggle small{grid-column:1;color:var(--text-3);font-size:12px}
+.home-ia-v2 .home-discover-toggle small{grid-column:1;color:var(--ds-text-3, var(--text-3));font-size:12px}
 .home-ia-v2 .home-discover-chevron{grid-row:1 / span 2;grid-column:2;opacity:.7;transition:transform .18s ease}
 .home-ia-v2 .home-discover-panel.is-open .home-discover-chevron{transform:rotate(180deg)}
 .home-ia-v2 .home-discover-body{margin-top:18px;opacity:.92}

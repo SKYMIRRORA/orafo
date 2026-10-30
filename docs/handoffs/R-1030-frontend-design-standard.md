@@ -61,3 +61,21 @@
 - **做法**：关键色 / 背景 / 描边 / 文字 / 强调色优先 ar(--ds-*)，保留原 globals + hex 回退（约 61 处映射）。
 - **未改**：业务文案逻辑、account-card-theme（Batch2 已改）、画布、登录安全业务流、支付 / G-04 / Decision / GPU。
 - **CLEAR**：设计标准 Batch1–3 试点轨结束；全站分批迁 --ds-* 由管理员另派或多轨分担。本 WT 默认勿 push。
+
+## Site-1 / 全站分批第1批（home / community / inspiration）
+
+- **日期**：2026-10-30 Asia/Singapore
+- **tip**：4bf283c66d00088d8376100313e209656495f477 (`4bf283c66`)
+- **范围**：壳层非画布 — home / community / 灵感（studio-library）；不改 canvas、支付、G-04、Decision、GPU。
+- **触达文件**：
+  - `web/components/studio-home-ia.css`
+  - `web/components/studio-home-polish.css`
+  - `web/components/studio-home-sections.css`
+  - `web/components/studio-shell.css`
+  - `web/components/studio-library.css`（灵感 ≈ library 非画布）
+  - `web/components/community/community.css`（`--community-*` 桥到 `--ds-*`）
+  - `web/components/campaign-landing.css`（关键 hex → `--ds-*` + hex 回退）
+- **模式**：`var(--ds-*, var(--existing, #hex))` 或 `var(--ds-*, #hex)`；优先 `--ds-*`，回退 globals/hex；不发明新 token 名。
+- **Community 桥**：`--community-bg/surface/raised/line/text/muted/mint` → `--ds-bg/surface/surface-2/line/text/text-3/accent`（各带 hex 回退）；消费侧仍用 `--community-*`。
+- **校验**：无双重包裹 `var(--ds-x, var(--ds-x, …))`；无 `--canvas-*` 泄漏进壳层；所用 `--ds-*` 均已在 `design-tokens.css` 定义。
+- **未改**：画布 CSS、支付、G-04、Decision、GPU；本 WT 默认勿 push。
