@@ -18,3 +18,6 @@
 .developer-agent-runner :is(button,input,select,textarea):focus-visible{outline:2px solid var(--seal);outline-offset:3px}
 .developer-agent-runner :is(.dar-execution,.dar-review){padding:0;border:0;border-radius:0;background:transparent}
 .developer-agent-runner :is(.dar-field,.dar-result-text,.dar-execution>header p,.dar-result-fields dt,.dar-result-list>li){color:var(--text-2)}
+
+.dar-run-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.dar-run-controls button{min-height:36px}

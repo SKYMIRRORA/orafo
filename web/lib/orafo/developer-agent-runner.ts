@@ -1,4 +1,4 @@
-import { teamRecipeSelectionSchema, teamRecipeQuery, type TeamRecipeSelection } from './team-recipe-selection';
+﻿import { teamRecipeSelectionSchema, teamRecipeQuery, type TeamRecipeSelection } from './team-recipe-selection';
 import { captureSessionOperation, sessionOperationHttp } from './session-operation';
 import { z } from 'zod';
 import { api, OrafoApiError, type Http } from './http';
@@ -57,7 +57,7 @@ export type AgentRoleResult = z.infer<typeof resultSchema>;
 const taskRowSchema = z.object({ id: uuid, generation: z.number().int().positive(), runId: uuid, state: z.string(), reason: z.string().optional(), spec: z.object({ roleId: z.string(), targetObjectId: uuid }).passthrough() }).passthrough();
 const artifactSchema = z.object({ id: uuid, taskId: uuid, generation: z.number().int().positive(), runId: uuid, kind: z.string(), report: z.record(z.string(), z.unknown()), contractPassed: z.boolean(), disposition: z.string() }).passthrough();
 const planSchema = z.object({ id: uuid, scope: z.object({ workspaceId: uuid, actorId: uuid, projectId: uuid, branchId: uuid }).passthrough(), domainProfile: z.object({ kind: z.literal('drama-agents-v1') }).passthrough(), tasks: z.array(taskRowSchema), artifacts: z.array(artifactSchema).nullable().transform(value => value ?? []) }).passthrough();
-const runSchema = z.object({ id: uuid, state: z.string(), reason: z.string().optional(), scope: z.object({ projectId: uuid, branchId: uuid }).passthrough(), result: z.unknown().optional() }).passthrough();
+const runSchema = z.object({ id: uuid, state: z.string(), reason: z.string().optional(), scope: z.object({ projectId: uuid, branchId: uuid }).passthrough(), planRevision: z.number().int().positive().optional(), result: z.unknown().optional() }).passthrough();
 export type AgentRunExecution = { admission: AgentRunAdmission; run: z.infer<typeof runSchema>; task: z.infer<typeof taskRowSchema>; reports: { artifactId: string; contractPassed: boolean; report: Record<string, unknown> }[]; results: { artifactId: string; result: AgentRoleResult }[] };
 
 export class AgentRunnerError extends Error {
@@ -266,5 +266,21 @@ export class DeveloperAgentRunClient {
       results.push({ artifactId: artifact.id, result: result.data });
     }
     guard(); return { admission, run: run.data, task, results, reports };
+  }
+  // R-1029-05 H-04：暂停/停止原任务。只发输入控制、随后按原回执核对；已结束返回 false，不重派。
+  async control(admission: AgentRunAdmission, kind: "pause" | "cancel"): Promise<boolean> {
+    const guard=captureSessionOperation(this.scope,this.enforceSession); guard();
+    const runRaw = await this.request('GET', `/runtime/runs/${admission.runId}`);
+    const run = runSchema.safeParse(runRaw);
+    if (!run.success || run.data.id !== admission.runId || run.data.scope.projectId !== this.scope.projectId || run.data.scope.branchId !== this.scope.branchId) throw invalid();
+    if (["succeeded", "failed", "cancelled"].includes(run.data.state)) return false;
+    if (run.data.planRevision == null) throw invalid();
+    try {
+      await this.request('POST', `/runtime/runs/${encodeURIComponent(admission.runId)}/inputs`, { messageId: crypto.randomUUID(), kind, expectedPlanRevision: run.data.planRevision });
+      return true;
+    } catch (error) {
+      if (rejected(error)) throw error;
+      throw pending();
+    }
   }
 }

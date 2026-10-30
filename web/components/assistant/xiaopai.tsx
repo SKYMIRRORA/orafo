@@ -475,7 +475,8 @@ export function XiaopaiProvider({ children }: { children: ReactNode }) {
   return true;
  };
  const workspaceView = (compact: boolean) => <PersonalAgentWorkspace controller={personalRuntime} namespace={namespace} inspectionRequest={inspectionRequest} name={personalName} projects={host?.current.projects ?? []} context={personalScope} compact={compact} beforeSend={beforePersonalSend} onMemoryIntent={reviewMemory} onOpenProject={openPersonalProject} onSettings={() => { setPersonalSettings(true); setPersonalOpen(true); }} onClose={compact ? () => setExpanded(false) : () => setPersonalOpen(false)} draft={personalDraft} onDraftChange={setPersonalDraft} draftStatus={{ snapshot: personalDraftState.snapshot, server: personalDraftState.server, onRestore: personalDraftState.client.restore }} onDraftSubmit={preparePersonalDraft} onExpand={() => openPersonal()} />;
- const panel = context.posterEditor ? localPanel : <section className="xiaopai-panel personal-agent-compact" aria-label="小拍页面助手">{workspaceView(true)}</section>;
+ /* R-1029-05 G-02：非图文场景也用 localPanel（快捷指令/草稿/语音/停止）；个人智能体仍由标题栏入口打开。 */
+ const panel = localPanel;
  const activity=w?.summary;
  const serverWorking = personalRuntime.working || Boolean(personalRuntime.detail?.turns.some(personalTurnActive));
  const serverReview = Boolean(personalRuntime.detail?.turns.some(turn => turn.proposals.some(proposal => proposal.deliveryState === 'waiting_approval')));
