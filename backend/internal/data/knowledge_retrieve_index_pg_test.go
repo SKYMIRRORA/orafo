@@ -156,3 +156,139 @@ func TestKnowledgeRetrieveChunksPGKeywordTsvector(t *testing.T) {
 		t.Fatalf("chunks remained after withdraw: %d", afterWithdraw)
 	}
 }
+
+func TestKnowledgeRetrieveChunksPermissionPatchClearsIndex(t *testing.T) {
+	s, p, _ := fixture(t)
+	ctx := context.Background()
+	allowed, _, _ := grantKnowledgeFixture(t, s, p)
+
+	var before int
+	if err := s.Pool.QueryRow(ctx, `SELECT count(*) FROM knowledge_retrieve_chunks WHERE workspace_id=$1 AND knowledge_id=$2`, p.WorkspaceID, allowed.ID).Scan(&before); err != nil {
+		t.Fatal(err)
+	}
+	if before < 1 {
+		t.Fatal("expected grant to upsert retrieve chunks")
+	}
+
+	// Content/status patch clears model_input and must delete durable chunks in the same tx.
+	allowed, err := s.KnowledgeMeme(ctx, p, allowed.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.PatchKnowledgeMeme(ctx, p, allowed.ID, allowed.Revision, "archived", nil); err != nil {
+		t.Fatal(err)
+	}
+	var after int
+	if err := s.Pool.QueryRow(ctx, `SELECT count(*) FROM knowledge_retrieve_chunks WHERE workspace_id=$1 AND knowledge_id=$2`, p.WorkspaceID, allowed.ID).Scan(&after); err != nil {
+		t.Fatal(err)
+	}
+	if after != 0 {
+		t.Fatalf("chunks remained after patch cleared permission: %d", after)
+	}
+}
+
+func TestKnowledgeRetrieveChunksRegrantRestoresIndex(t *testing.T) {
+	s, p, _ := fixture(t)
+	ctx := context.Background()
+	now := time.Now().UTC()
+	allowed, _, _ := grantKnowledgeFixture(t, s, p)
+
+	allowed, err := s.KnowledgeMeme(ctx, p, allowed.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	withdraw := KnowledgeModelInputCommand{
+		CommandID: domain.ID(), Action: "withdraw",
+		ExpectedRevision: allowed.Revision, ExpectedPermissionRevision: allowed.ModelInputPermission.Revision,
+	}
+	if _, err := s.KnowledgeModelInputCommand(ctx, p, allowed.ID, withdraw); err != nil {
+		t.Fatal(err)
+	}
+	var mid int
+	if err := s.Pool.QueryRow(ctx, `SELECT count(*) FROM knowledge_retrieve_chunks WHERE workspace_id=$1 AND knowledge_id=$2`, p.WorkspaceID, allowed.ID).Scan(&mid); err != nil {
+		t.Fatal(err)
+	}
+	if mid != 0 {
+		t.Fatalf("chunks after withdraw: %d", mid)
+	}
+
+	allowed, err = s.KnowledgeMeme(ctx, p, allowed.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	until := now.Add(time.Hour)
+	permRev := int64(0)
+	if allowed.ModelInputPermission != nil {
+		permRev = allowed.ModelInputPermission.Revision
+	}
+	if _, err := s.KnowledgeModelInputCommand(ctx, p, allowed.ID, KnowledgeModelInputCommand{
+		CommandID: domain.ID(), Action: "grant", ExpectedRevision: allowed.Revision,
+		ExpectedPermissionRevision: permRev,
+		Basis:                      "original test material explicitly allows model input again", ValidUntil: &until,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	var restored int
+	if err := s.Pool.QueryRow(ctx, `SELECT count(*) FROM knowledge_retrieve_chunks WHERE workspace_id=$1 AND knowledge_id=$2`, p.WorkspaceID, allowed.ID).Scan(&restored); err != nil {
+		t.Fatal(err)
+	}
+	if restored < 1 {
+		t.Fatal("re-grant did not restore retrieve chunks")
+	}
+
+	docs, err := s.ListKnowledgeRetrieveCorpus(ctx, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hits, err := s.SyncAndSearchKnowledgeRetrieve(ctx, p, docs, []string{"信息差"}, 8, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, h := range hits {
+		if h.Reference.KnowledgeID == allowed.ID {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("re-granted meme not searchable")
+	}
+}
+
+func TestKnowledgeRetrieveEmptyCorpusHonestNoHit(t *testing.T) {
+	s, p, _ := fixture(t)
+	ctx := context.Background()
+	now := time.Now().UTC()
+	docs, err := s.ListKnowledgeRetrieveCorpus(ctx, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Fresh workspace may still have zero verified memes.
+	hits, err := s.SyncAndSearchKnowledgeRetrieve(ctx, p, docs, []string{"nope-token-xyz"}, 8, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(hits) != 0 {
+		t.Fatalf("empty/no-match corpus invented hits: %+v", hits)
+	}
+	hits2, err := s.SyncAndSearchKnowledgeRetrieve(ctx, p, nil, []string{"nope-token-xyz"}, 8, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(hits2) != 0 {
+		t.Fatalf("nil corpus invented hits: %+v", hits2)
+	}
+}
+
+func TestKnowledgeRetrieveGrantEmptyBodyFailsHonestly(t *testing.T) {
+	// Grant must not succeed as a fake ingest when Build yields knowledge_unavailable.
+	// Import always requires title/summary/mechanism via validate — so exercise Build shape
+	// already covered in unit tests; here assert Replace empty fails before touching DB.
+	err := ReplaceKnowledgeRetrieveChunksTx(context.Background(), nil, domain.ID(), nil)
+	if err == nil {
+		t.Fatal("empty replace must not succeed")
+	}
+	if e, ok := err.(*domain.Error); !ok || e.Code != "invalid_argument" {
+		t.Fatalf("%v", err)
+	}
+}

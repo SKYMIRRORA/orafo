@@ -17,24 +17,26 @@ func registerKnowledgeRetrieveOpenAPI(paths, schemas domain.Row) {
 	schemas["KnowledgeRetrieveResponse"] = obj(domain.Row{
 		"status":                 domain.Row{"type": "string", "enum": []string{"ok", "no_hit"}},
 		"engine":                 domain.Row{"type": "string", "const": "local_keyword_standin"},
+		"matchStrategy":          domain.Row{"type": "string", "const": "strpos_and_tsvector_simple", "description": "CJK honesty: matcher is strpos on search_text (all terms AND); ranking uses tsvector('simple') scaffolding only — not a Chinese tokenizer/segmenter engine."},
 		"query":                  text(200),
 		"purpose":                domain.Row{"type": "string", "const": "model_input"},
 		"hits":                   domain.Row{"type": "array", "items": ref("KnowledgeRetrieveHit"), "maxItems": 20},
 		"matchedDocuments":       domain.Row{"type": "integer", "minimum": 0},
 		"deniedOrUnknownMatched": domain.Row{"type": "integer", "minimum": 0},
-	}, "status", "engine", "query", "purpose", "hits", "matchedDocuments", "deniedOrUnknownMatched")
-	schemas["KnowledgeRetrieveResponse"].(domain.Row)["description"] = "Successful keyword retrieve. no_hit returns empty hits (HTTP 200). knowledge_permission_unavailable is HTTP 403 when matches exist but none have current model_input permission; body is never included."
+		"indexFailedMatched":     domain.Row{"type": "integer", "minimum": 0, "description": "Lexical matches that are allowed but failed chunk/index build (e.g. empty searchable body). Additive honesty field."},
+	}, "status", "engine", "matchStrategy", "query", "purpose", "hits", "matchedDocuments", "deniedOrUnknownMatched", "indexFailedMatched")
+	schemas["KnowledgeRetrieveResponse"].(domain.Row)["description"] = "Successful keyword retrieve. no_hit returns empty hits (HTTP 200) including empty corpus. knowledge_permission_unavailable is HTTP 403 when matches exist but none have current model_input; knowledge_unavailable (HTTP 400) when allowed matches failed chunk/index build. Hits never invented; body never fake-sent."
 	responses := domain.Row{
-		"200": domain.Row{"description": "Retrieve result; Cache-Control: private, no-store.", "content": domain.Row{"application/json": domain.Row{"schema": ref("KnowledgeRetrieveResponse")}}},
-		"400": domain.Row{"description": "invalid_argument (empty/bad query, unsupported purpose, bad limit)", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
-		"401": domain.Row{"description": "Unauthenticated", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
-		"403": domain.Row{"description": "forbidden or knowledge_permission_unavailable (lexical matches without current model_input; hits empty; never fake-send)", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
-		"503": domain.Row{"description": "Store/dependency unavailable", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
+		"200":     domain.Row{"description": "Retrieve result; Cache-Control: private, no-store.", "content": domain.Row{"application/json": domain.Row{"schema": ref("KnowledgeRetrieveResponse")}}},
+		"400":     domain.Row{"description": "invalid_argument (empty/bad query, unsupported purpose, bad limit) or knowledge_unavailable (allowed match failed chunk/index build; no fake hits)", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
+		"401":     domain.Row{"description": "Unauthenticated", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
+		"403":     domain.Row{"description": "forbidden or knowledge_permission_unavailable (lexical matches without current model_input; hits empty; never fake-send)", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
+		"503":     domain.Row{"description": "Store/dependency unavailable (including index sync failure — never fake hits)", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
 		"default": domain.Row{"description": "Structured error", "content": domain.Row{"application/json": domain.Row{"schema": ref("Error")}}},
 	}
 	op := domain.Row{
 		"summary":                        "Permission-filtered knowledge retrieve (durable PG keyword/tsvector stand-in)",
-		"description":                    "Query curated verified corpus via durable knowledge_retrieve_chunks (keyword + tsvector simple). engine=local_keyword_standin — never claim vector RAG. Only chunks with current explicit model_input are indexed. Empty query -> 400 invalid_argument. No lexical hits -> 200 status=no_hit. Lexical hits without permission -> 403 knowledge_permission_unavailable.",
+		"description":                    "Query curated verified corpus via durable knowledge_retrieve_chunks. engine=local_keyword_standin — never claim vector RAG. matchStrategy=strpos_and_tsvector_simple: CJK uses strpos substring match; tsvector('simple') is ranking scaffolding only (not a Chinese tokenizer/segmenter). Only chunks with current explicit model_input are indexed. Empty corpus/query-no-match -> 200 status=no_hit. Lexical hits without permission -> 403 knowledge_permission_unavailable. Allowed-but-unindexable -> 400 knowledge_unavailable. Empty query -> 400 invalid_argument.",
 		"requestBody":                    domain.Row{"required": true, "content": domain.Row{"application/json": domain.Row{"schema": ref("KnowledgeRetrieveRequest")}}},
 		"responses":                      responses,
 		"security":                       []domain.Row{{"sessionCookie": []string{}}, {"bearerAuth": []string{}}},

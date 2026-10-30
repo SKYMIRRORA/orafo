@@ -62,8 +62,69 @@ func TestRetrieveNoHitHonestEmpty(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if out.Status != "no_hit" || len(out.Hits) != 0 || out.Engine != RetrieveEngine || out.MatchedDocuments != 0 {
+	if out.Status != "no_hit" || len(out.Hits) != 0 || out.Engine != RetrieveEngine || out.MatchStrategy != MatchStrategyStrposTsvectorSimple || out.MatchedDocuments != 0 {
 		t.Fatalf("%+v", out)
+	}
+}
+
+func TestRetrieveEmptyCorpusHonestNoHit(t *testing.T) {
+	out, err := RetrieveFromCorpus(nil, RetrieveRequest{Query: "anything", Purpose: RetrievePurposeModelInput}, time.Now().UTC())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out.Status != "no_hit" || len(out.Hits) != 0 || out.MatchedDocuments != 0 || out.DeniedOrUnknownMatched != 0 || out.IndexFailedMatched != 0 {
+		t.Fatalf("empty corpus must be honest no_hit: %+v", out)
+	}
+	if out.Engine != RetrieveEngine || out.MatchStrategy != MatchStrategyStrposTsvectorSimple {
+		t.Fatalf("engine/strategy %+v", out)
+	}
+	out2, err := RetrieveFromCorpus([]data.KnowledgeMeme{}, RetrieveRequest{Query: "anything", Purpose: RetrievePurposeModelInput}, time.Now().UTC())
+	if err != nil || out2.Status != "no_hit" || len(out2.Hits) != 0 {
+		t.Fatalf("empty slice corpus: %+v %v", out2, err)
+	}
+}
+
+func retrieveEmptyBodyAllowed(t *testing.T) data.KnowledgeMeme {
+	t.Helper()
+	now, until := time.Now().UTC(), time.Now().UTC().Add(time.Hour)
+	m := data.KnowledgeMeme{
+		KnowledgeMemeInput: data.KnowledgeMemeInput{
+			ID: domain.ID(), Title: "", Summary: "", Mechanism: "",
+			ObservedAt: now.Add(-time.Hour).Format(time.RFC3339Nano),
+			ExpiresAt:  now.Add(23 * time.Hour).Format(time.RFC3339Nano),
+			Sources:    []data.MemeSource{{Title: "fixture", URL: "https://example.com/empty-body"}},
+		},
+		Status: "verified", VerifiedAt: now.Format(time.RFC3339Nano), Revision: 2,
+	}
+	m.ModelInputPermission = &data.KnowledgeModelInputPermission{
+		Status: "allowed", Revision: 1, Basis: "original test material explicitly allows model input",
+		ValidUntil: &until, GrantedBy: domain.ID(), GrantedAt: &now, SourceDigest: data.KnowledgeMemeSourceDigest(m),
+	}
+	return m
+}
+
+func TestRetrieveIndexFailedEmptyBodyNotPermission(t *testing.T) {
+	chunks, _, err := IndexModelInputChunks(retrieveEmptyBodyAllowed(t), time.Now().UTC())
+	if retrieveErrorCode(err) != "knowledge_unavailable" {
+		t.Fatalf("want knowledge_unavailable, got %v chunks=%v", err, chunks)
+	}
+	denied, indexFailed := classifyChunkBuildError(err)
+	if denied || !indexFailed {
+		t.Fatalf("classify: denied=%v indexFailed=%v", denied, indexFailed)
+	}
+	denied, indexFailed = classifyChunkBuildError(domain.E("knowledge_permission_unavailable", "x"))
+	if !denied || indexFailed {
+		t.Fatalf("permission classify: denied=%v indexFailed=%v", denied, indexFailed)
+	}
+	out := emptyRetrieveResponse(RetrieveRequest{Query: "x", Purpose: RetrievePurposeModelInput})
+	out.MatchedDocuments = 1
+	out.IndexFailedMatched = 1
+	out, err = finalizeRetrieve(out, nil, 8)
+	if retrieveErrorCode(err) != "knowledge_unavailable" {
+		t.Fatalf("finalize want knowledge_unavailable, got %v / %+v", err, out)
+	}
+	if len(out.Hits) != 0 || out.Status == "ok" {
+		t.Fatalf("fake success on index failure: %+v", out)
 	}
 }
 
@@ -99,8 +160,11 @@ func TestRetrieveAllowedKeywordHits(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if out.Status != "ok" || len(out.Hits) == 0 || out.Engine != RetrieveEngine {
+	if out.Status != "ok" || len(out.Hits) == 0 || out.Engine != RetrieveEngine || out.MatchStrategy != MatchStrategyStrposTsvectorSimple {
 		t.Fatalf("%+v", out)
+	}
+	if out.IndexFailedMatched != 0 {
+		t.Fatalf("unexpected indexFailedMatched %+v", out)
 	}
 	for _, hit := range out.Hits {
 		if hit.Reference.KnowledgeID != allowed.ID {
