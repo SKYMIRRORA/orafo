@@ -11,6 +11,7 @@ import { usePersonalAgentRuntime } from '@/lib/orafo/use-personal-agent-runtime'
 import { useLocalConversationDraft } from '@/lib/orafo/use-local-conversation-draft';
 import { cacheScopeNamespace, useCacheScope } from '@/lib/orafo/cache';
 import { listProjectRows } from '@/lib/orafo/projects';
+import { projectListPhaseFromError, projectListState, type ProjectListPhase } from '@/lib/orafo/project-list-state';
 import { agentCardLine, agentMark, agentTone } from '@/lib/orafo/agent-presentation';
 import { systemAgentTags, type SystemAgentDefinition } from '@/lib/orafo/developer-agent-catalog';
 import { ResourceTags } from './resource-tags';
@@ -45,6 +46,7 @@ function MemberStudio({ agent, onBack, onOpenProject, backLabel = '全部智能�
   const [productionOpened, setProductionOpened] = useState(initialTab === 'production');
   const [projects, setProjects] = useState<{ id: string; title: string }[]>([]);
   const [projectsReady, setProjectsReady] = useState(false);
+  const [listPhase, setListPhase] = useState<ProjectListPhase>('loading');
   const [projectError, setProjectError] = useState('');
   const [projectReload, setProjectReload] = useState(0);
   const draftRef = useRef<ReturnType<typeof useLocalConversationDraft>['client'] | null>(null);
@@ -64,9 +66,17 @@ function MemberStudio({ agent, onBack, onOpenProject, backLabel = '全部智能�
   useEffect(() => {
     if (!namespace) return;
     let alive = true;
-    setProjectError(''); setProjectsReady(false);
-    listProjectRows('active').then(rows => { if (alive) { setProjects(rows.map(row => ({ id: row.id, title: row.name }))); setProjectsReady(true); } }).catch(() => {
-      if (alive) { setProjects([]); setProjectsReady(true); setProjectError('项目列表暂时没有读出来。可先讨论，或重新读取后选择项目。'); }
+    setProjectError(''); setProjectsReady(false); setListPhase('loading'); setProjects([]);
+    listProjectRows('active').then(rows => {
+      if (!alive) return;
+      setProjects(rows.map(row => ({ id: row.id, title: row.name })));
+      setListPhase('ready');
+      setProjectsReady(true);
+    }).catch(cause => {
+      if (!alive) return;
+      setProjects([]);
+      setListPhase(projectListPhaseFromError(cause));
+      setProjectError(cause instanceof Error ? cause.message : '项目列表暂时没有读出来。可先讨论，或重新读取后选择项目。');
     });
     return () => { alive = false; };
   }, [namespace, projectReload]);
@@ -82,6 +92,8 @@ function MemberStudio({ agent, onBack, onOpenProject, backLabel = '全部智能�
     const source = localDraft.client, receipt = source.captureSubmission(text);
     return () => { source.clearAccepted(receipt); const current = draftRef.current; if (current?.scope.namespace === source.scope.namespace) current.clearAccepted(receipt); };
   };
+
+  const listEmpty = projectListState({ phase: listPhase, count: projects.length, query: '' });
 
   return <article className={`agent-studio${configured ? ' is-configuring' : ''}`} data-studio-view={tab} aria-label={`${agent.title}详情`}>
     <div className="as-layout">
@@ -111,7 +123,10 @@ function MemberStudio({ agent, onBack, onOpenProject, backLabel = '全部智能�
         {section === 'prompt' && agent.specialtyProfiles.length > 0 && <section className="as-specialties" aria-label="岗位专项参考"><h2>岗位专项参考</h2>{agent.specialtyProfiles.map(profile => <details key={profile.id}><summary>{profile.title}</summary><p>{profile.professionalPrompt}</p>{profile.qualityChecklist.length > 0 && <ul>{profile.qualityChecklist.map(item => <li key={item}>{item}</li>)}</ul>}</details>)}</section>}
       </div>
       <section className="as-conversation" hidden={tab === 'production' || tab === 'specialty'} aria-label="成员对话与执行">
-        {projectError && <div className="as-project-error" role="status"><p>{projectError}</p><button type="button" onClick={() => setProjectReload(n => n + 1)}>重新读取项目</button></div>}
+        {listPhase === 'loading' && listEmpty && <div className="as-project-error" role="status"><p>{listEmpty.title}</p></div>}
+        {listPhase === 'forbidden' && listEmpty && <div className="as-project-error" role="alert"><p>{listEmpty.title}。这不是空列表，也不是读取失败。</p></div>}
+        {listPhase === 'error' && <div className="as-project-error" role="alert"><p>{listEmpty?.title ?? projectError}</p><button type="button" onClick={() => setProjectReload(n => n + 1)}>{listEmpty?.action ?? '再试一次'}</button></div>}
+        {listPhase === 'ready' && listEmpty && <div className="as-project-error" role="status"><p>{listEmpty.title}</p></div>}
         {!namespace ? <div className="as-unverified" role="status"><Settings2 size={24} aria-hidden="true" /><p>正在核对当前账号与数据服务。</p><p>身份核对后可读取此成员的对话。</p></div> : <PersonalAgentWorkspace controller={runtime} projects={projects} projectsReady={projectsReady} namespace={memberNamespace} name={agent.name} member={{ personaId: agent.personaId, title: agent.title }} compact={configured} onExpand={configured ? () => setTab('conversation') : undefined} sendingUnavailable={runtime.error?.includes('当前服务尚未支持')} draft={localDraft.snapshot.text} onDraftChange={localDraft.client.setText} onDraftSubmit={onDraftSubmit} draftStatus={{ snapshot: localDraft.snapshot, onRestore: localDraft.client.restore, onConfirmSources: localDraft.client.confirmSources }} beforeSend={beforeSend} onOpenProject={onOpenProject} />}
       </section>
     </div>

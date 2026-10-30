@@ -6,6 +6,7 @@ import {EditorDraftStatus} from './editor-draft-status';
 import {useCacheScope,cacheScopeNamespace} from '@/lib/orafo/cache';
 import {useEditorDraft} from '@/lib/orafo/use-editor-draft';
 import {getSnapshot,listProjectRows} from '@/lib/orafo/projects';
+import {projectListPhaseFromError,projectListState,type ProjectListPhase} from '@/lib/orafo/project-list-state';
 import {SpecialtyRunnerClient,specialtyTasks,type SpecialtyTask,type SpecialtySelection,type SpecialtySources,type SpecialtyPrepared,type SpecialtyAdmission,type SpecialtyOperation} from '@/lib/orafo/specialty-runner';
 import {getSessionScope,onSessionScope} from '@/lib/orafo/session-scope';
 import type {Snapshot} from '@/lib/orafo/types';
@@ -18,10 +19,17 @@ export default function SpecialtyRunner({personaId,active,onManage}:{personaId:s
  return <section className="specialty-runner" aria-label="成员专项检查"><header><h2>专项检查</h2><p>选择原稿、正式交付或本人原评价，准备一次有明确来源的检查。结果仍需人工核对。</p></header>{namespace?<SpecialtyProjects key={`${namespace}:${personaId}:${sessionScope.generation}`} personaId={personaId} namespace={namespace} active={active} onManage={onManage}/>:<p role="status">正在核对当前账号与数据服务。</p>}</section>;
 }
 function SpecialtyProjects({personaId,namespace,active,onManage}:{personaId:string;namespace:string;active:boolean;onManage:()=>void}){
- const [projects,setProjects]=useState<{id:string;name:string}[]>([]),[projectId,setProject]=useState(''),[snapshot,setSnapshot]=useState<Snapshot|null>(null),[target,setTarget]=useState(''),[error,setError]=useState(''),[reload,setReload]=useState(0);
- useEffect(()=>{if(!active)return;let live=true;listProjectRows('active').then(rows=>{if(live)setProjects(rows);}).catch(()=>{if(live)setError('项目列表暂不可读，请重新读取。');});return()=>{live=false;};},[active,reload]);
+ const [projects,setProjects]=useState<{id:string;name:string}[]>([]),[projectId,setProject]=useState(''),[snapshot,setSnapshot]=useState<Snapshot|null>(null),[target,setTarget]=useState(''),[listPhase,setListPhase]=useState<ProjectListPhase>('loading'),[error,setError]=useState(''),[reload,setReload]=useState(0);
+ useEffect(()=>{if(!active)return;let live=true;setListPhase('loading');setError('');setProjects([]);listProjectRows('active').then(rows=>{if(live){setProjects(rows);setListPhase('ready');}}).catch(cause=>{if(live){setProjects([]);setListPhase(projectListPhaseFromError(cause));setError(cause instanceof Error?cause.message:'项目列表暂不可读，请重新读取。');}});return()=>{live=false;};},[active,reload]);
  useEffect(()=>{let live=true;setSnapshot(null);setTarget('');if(!active||!projectId)return;getSnapshot(projectId).then(value=>{if(live&&value.project.id===projectId)setSnapshot(value);}).catch(()=>{if(live)setError('原工程读取失败，保留原编号后重新读取。');});return()=>{live=false;};},[projectId,reload,active]);
- return <><div className="specialty-source-picker"><label>原工程<select aria-label="专项原工程" value={projectId} onChange={event=>setProject(event.target.value)}><option value="">选择工程</option>{projects.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</select></label><label>原对象<select aria-label="专项原对象" value={target} disabled={!snapshot} onChange={event=>setTarget(event.target.value)}><option value="">选择已保存对象</option>{snapshot?.entities.map(row=><option key={row.id} value={row.id}>{row.title||row.type} · {row.id.slice(0,8)}</option>)}</select></label><button type="button" onClick={()=>setReload(x=>x+1)}>重新读取工程</button></div>{error&&<p role="alert">{error}</p>}{snapshot&&target&&<SpecialtyForm key={`${namespace}:${projectId}:${snapshot.project.branchId}:${target}:${personaId}`} namespace={namespace} personaId={personaId} active={active} snapshot={snapshot} target={target} onManage={onManage}/>}</>;
+ const listEmpty=projectListState({phase:listPhase,count:projects.length,query:''});
+ return <><div className="specialty-source-picker"><label>原工程<select aria-label="专项原工程" value={projectId} disabled={listPhase!=='ready'} onChange={event=>setProject(event.target.value)}><option value="">{listPhase==='loading'?'正在读取项目…':listPhase==='forbidden'?'没有权限':listPhase==='error'?'项目读不出来':'选择工程'}</option>{projects.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</select></label><label>原对象<select aria-label="专项原对象" value={target} disabled={!snapshot||listPhase!=='ready'} onChange={event=>setTarget(event.target.value)}><option value="">选择已保存对象</option>{snapshot?.entities.map(row=><option key={row.id} value={row.id}>{row.title||row.type} · {row.id.slice(0,8)}</option>)}</select></label>{listPhase==='error'&&<button type="button" onClick={()=>setReload(x=>x+1)}>{listEmpty?.action??'再试一次'}</button>}{listPhase==='ready'&&<button type="button" onClick={()=>setReload(x=>x+1)}>重新读取工程</button>}</div>
+ {listPhase==='loading'&&listEmpty&&<p role="status">{listEmpty.title}</p>}
+ {listPhase==='forbidden'&&listEmpty&&<p role="alert">{listEmpty.title}。这不是空列表，也不是读取失败。</p>}
+ {listPhase==='error'&&listEmpty&&<p role="alert">{listEmpty.title}{error?` ${error}`:''}</p>}
+ {listPhase==='ready'&&listEmpty&&<p role="status">{listEmpty.title}</p>}
+ {listPhase==='ready'&&error&&!listEmpty&&<p role="alert">{error}</p>}
+ {listPhase==='ready'&&snapshot&&target&&<SpecialtyForm key={`${namespace}:${projectId}:${snapshot.project.branchId}:${target}:${personaId}`} namespace={namespace} personaId={personaId} active={active} snapshot={snapshot} target={target} onManage={onManage}/>}</>;
 }
 const draftSchema=z.object({taskType:z.string(),goal:z.string().max(8000),blockId:z.string(),order:z.string(),factIds:z.array(z.string()),change:z.string().max(2000),deliveryId:z.string(),reopenedId:z.string(),evaluations:z.array(z.string()),deidentified:z.boolean()}).strict();
 type Draft=z.infer<typeof draftSchema>;
