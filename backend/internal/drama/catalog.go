@@ -297,6 +297,30 @@ func Catalog() CatalogSnapshot {
 	_ = json.Unmarshal(raw, &out)
 	return out
 }
+
+// ExternalCatalog returns only Available=true roles/tasks/operations for public
+// HTTP discovery (DR-01). Internal Catalog() still exposes the full contract,
+// including first_batch_not_implemented rows for parity tests.
+func ExternalCatalog() CatalogSnapshot {
+	full := Catalog()
+	out := CatalogSnapshot{Profile: full.Profile, Revision: full.Revision, Digest: full.Digest}
+	for _, role := range full.Roles {
+		if role.Available {
+			out.Roles = append(out.Roles, role)
+		}
+	}
+	for _, task := range full.Tasks {
+		if task.Available {
+			out.Tasks = append(out.Tasks, task)
+		}
+	}
+	for _, op := range full.Operations {
+		if op.Available {
+			out.Operations = append(out.Operations, op)
+		}
+	}
+	return out
+}
 func Task(taskType string) (TaskDefinition, error) {
 	if err := ready(); err != nil {
 		return TaskDefinition{}, err

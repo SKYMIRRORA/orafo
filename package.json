@@ -24,7 +24,7 @@
     "data:home:place": "node scripts/home-data.mjs place",
     "data:home:install-hook": "node scripts/home-data.mjs install-hook",
     "release:check": "node scripts/check-release.mjs",
-    "test:backend": "cd backend && go test ./internal/domain/... -count=1",
+    "test:backend": "cd backend && go test ./internal/domain/... ./internal/netpolicy/... ./internal/gateway/... ./internal/drama/... ./internal/pricelist/... ./internal/creativeteam/... ./internal/council/... ./internal/webread/... ./internal/knowledge/... -count=1",
     "test:backend:db": "node scripts/go-test.mjs",
     "typecheck": "npm run typecheck -w orafo-web",
     "help:apifox:export": "node scripts/export-help-apifox.mjs",

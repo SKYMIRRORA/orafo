@@ -56,7 +56,8 @@ function checkRunScope(turn: NodeConversationTurn, head: NodeConversation) {
   if (run.modality !== 'text' || run.scope?.projectId !== head.projectId || run.scope.branchId !== head.branchId || run.scope.objectIds?.length !== 1 || run.scope.objectIds[0] !== head.targetObjectId || binding && (binding.threadId !== head.id || binding.turnId !== turn.id)) throw new Error('原任务的工程、分支或节点范围不一致。');
 }
 function storedReply(turn: NodeConversationTurn) { if (turn.run?.state !== 'succeeded') return ''; try { const raw = obj(JSON.parse(turn.run.result?.text ?? '')); return typeof raw.reply === 'string' ? raw.reply : ''; } catch { return ''; } }
-function mergeTurns(previous: NodeConversationTurn[], incoming: NodeConversationTurn[], preferIncoming = true) {
+/** Merge turn pages for reconnect/refresh: same id is idempotent; identity mismatch throws; preferIncoming decides equal-revision ties. */
+export function mergeNodeConversationTurns(previous: NodeConversationTurn[], incoming: NodeConversationTurn[], preferIncoming = true) {
   const rows = new Map(previous.map(row => [row.id, row]));
   for (const row of incoming) {
     const old = rows.get(row.id);
@@ -186,7 +187,7 @@ export class NodeConversationHistoryClient {
   private accept(next: NodeConversationDetail, mode: 'replace' | 'tail' | 'older', pageIds = next.turns.map(v => v.id), restart = false) {
     const previous = this.snapshot.detail?.conversation.id === next.conversation.id ? this.snapshot.detail : null;
     const reset = mode === 'replace' || restart || mode === 'tail' && !!this.coverage.size && !!pageIds.length && !pageIds.some(id => this.coverage.has(id));
-    const turns = previous && mode !== 'replace' ? mergeTurns(previous.turns, next.turns, mode !== 'older') : next.turns;
+    const turns = previous && mode !== 'replace' ? mergeNodeConversationTurns(previous.turns, next.turns, mode !== 'older') : next.turns;
     const conversation = previous && compareOrder(previous.conversation.headOrder, next.conversation.headOrder) > 0 ? previous.conversation : next.conversation;
     if (reset) { this.older++; this.cursors.clear(); } if (mode === 'replace') this.coverage.clear(); pageIds.forEach(id => this.coverage.add(id));
     this.pointers.set(conversation.targetObjectId, conversation.id);
@@ -229,14 +230,14 @@ export class NodeConversationHistoryClient {
     for (const pointer of this.pending.values()) {
       if (pointer.threadId !== next.conversation.id) continue;
       let turn = next.turns.find(row => row.runId === pointer.runId); pointer.reads++;
-      if (!turn && (explicit || pointer.reads <= 20)) try { const raw = obj(await this.http.request('GET', `${ROOT}/${pointer.threadId}/turns/by-run/${pointer.runId}`)); if (!this.valid(epoch, view, read)) return next; turn = parseTurn(raw.turn, pointer.threadId); checkRunScope(turn, next.conversation); if (turn.runId !== pointer.runId) throw new Error('原任务与对话不一致。'); next = { ...next, turns: mergeTurns(next.turns, [turn]) }; } catch (e) { if (denied(e)) throw e; /* A missing receipt never means safe to resubmit. */ }
+      if (!turn && (explicit || pointer.reads <= 20)) try { const raw = obj(await this.http.request('GET', `${ROOT}/${pointer.threadId}/turns/by-run/${pointer.runId}`)); if (!this.valid(epoch, view, read)) return next; turn = parseTurn(raw.turn, pointer.threadId); checkRunScope(turn, next.conversation); if (turn.runId !== pointer.runId) throw new Error('原任务与对话不一致。'); next = { ...next, turns: mergeNodeConversationTurns(next.turns, [turn]) }; } catch (e) { if (denied(e)) throw e; /* A missing receipt never means safe to resubmit. */ }
       if (turn?.run && COMPLETED.includes(turn.run.state)) this.pending.delete(pointer.runId);
     }
     for (const pointer of this.pendingNotices.values()) {
       if (pointer.threadId !== next.conversation.id) continue;
       if (next.turns.some(v => v.id === pointer.id && v.kind === 'client_notice')) { this.pendingNotices.delete(pointer.id); continue; }
       if (!explicit && ++pointer.reads > 20) continue;
-      try { const body = obj(await this.http.request('GET', `${ROOT}/${pointer.threadId}/turns/${pointer.id}`)); if (!this.valid(epoch, view, read)) return next; const original = parseTurn(body.turn, pointer.threadId); if (original.id !== pointer.id || original.kind !== 'client_notice') throw new Error('原提示与对话不一致。'); next = { ...next, turns: mergeTurns(next.turns, [original]) }; this.pendingNotices.delete(pointer.id); } catch (e) { if (denied(e)) throw e; }
+      try { const body = obj(await this.http.request('GET', `${ROOT}/${pointer.threadId}/turns/${pointer.id}`)); if (!this.valid(epoch, view, read)) return next; const original = parseTurn(body.turn, pointer.threadId); if (original.id !== pointer.id || original.kind !== 'client_notice') throw new Error('原提示与对话不一致。'); next = { ...next, turns: mergeNodeConversationTurns(next.turns, [original]) }; this.pendingNotices.delete(pointer.id); } catch (e) { if (denied(e)) throw e; }
     }
     if (this.valid(epoch, view, read)) this.save(); return next;
   }

@@ -1,10 +1,8 @@
+# QUARANTINED — do not use.
+# Active SQL lives in internal/data (see internal/data/SQL_SOURCE_OF_TRUTH.md).
+# Historical half-config: tooling/sqlc-quarantine/
+#
+# This stub has an empty schema path so `sqlc generate` fails closed rather than
+# silently regenerating a misleading slice of the database.
 version: "2"
-sql:
-  - engine: "postgresql"
-    queries: "queries"
-    schema: "migrations/001_core.sql"
-    gen:
-      go:
-        package: "sqlc"
-        out: "internal/data/sqlc"
-        sql_package: "pgx/v5"
+sql: []

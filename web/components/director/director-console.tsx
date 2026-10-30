@@ -63,6 +63,15 @@ function ScopePending({ overlay, onClose }: Pick<DirectorProps, 'overlay' | 'onC
  return <div className={`director-shelf${overlay ? ' is-overlay' : ''}`}><header><div><p>3D 导演台</p><h1>正在核对片场范围</h1><span role="status">账号或存档服务尚未核对，片场暂不可读写。已打开的本页修改仍保留在原范围。</span></div>{onClose && <button type="button" aria-label="关闭导演台" onClick={onClose}><X size={18} /></button>}</header></div>;
 }
 
+// R-1029-05 I1-02：位置/朝向数字框改用字符串草稿态，允许「-」「2.」等中间输入，
+// 失焦或回车时才解析提交；解析不出有限数就回到原值，不再吞掉小数点和负号。
+function DirectorNumberInput({ value, step, ariaLabel, decimals, commit }: { value: number; step: number; ariaLabel: string; decimals: number; commit: (value: number) => void }) {
+ const [draft, setDraft] = useState<string | null>(null);
+ const shown = draft ?? (Number.isFinite(value) ? String(Number(value.toFixed(decimals))) : '');
+ const finish = (text: string | null) => { if (text === null) return; const parsed = Number(text); setDraft(null); if (Number.isFinite(parsed)) commit(parsed); };
+ return <input aria-label={ariaLabel} type="text" inputMode="decimal" step={step} value={shown} onChange={event => setDraft(event.target.value)} onBlur={() => finish(draft)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); finish(draft); } if (event.key === 'Escape') setDraft(null); }} />;
+}
+
 export default function DirectorConsole(props: DirectorProps) {
  const scope = useCacheScope();
  const lastScope = useRef<CacheScope | null>(scope), currentScope = useRef(scope);
@@ -150,7 +159,7 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
  }, [dirty, active]);
 
  function updateBoxes(next: Stage[] | ((previous: Stage[]) => Stage[])) {
-  try { ticket()(); } catch { return false; }
+  try { ticket()(); } catch { setSaveState({ kind: 'error', message: '账号或存档范围已变化，编辑已暂停。本页修改仍保留，核对后可重试或导出。' }); return false; }
   const value = typeof next === 'function' ? next(boxesRef.current) : next;
   boxesRef.current = value; setBoxes(value); requestSave();
   return true;
@@ -529,9 +538,9 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
      {one.kind === 'camera' && <button type="button" onClick={() => replace({ ...stage, activeCameraId: one.id, updatedAt: Date.now() })}>用这台机位预览</button>}
      {(one.kind === 'box' || one.kind === 'cylinder' || one.kind === 'figure') && <label>颜色<input aria-label="颜色" type="color" value={one.color} onChange={event => patchOne({ color: event.target.value })} /></label>}
      <div className="director-xyz">
-      {(['x', 'y', 'z'] as const).map(axis => <label key={axis}>{axis.toUpperCase()}<input aria-label={`${one.name} ${axis}`} type="number" step={0.1} value={Number(one.position[axis].toFixed(2))} onChange={event => { const value = Number(event.target.value); if (!Number.isFinite(value)) return; patchOne({ position: { ...one.position, [axis]: value }, aim: { ...one.aim, [axis]: one.aim[axis] + (value - one.position[axis]) } }); }} /></label>)}
+      {(['x', 'y', 'z'] as const).map(axis => <label key={axis}>{axis.toUpperCase()}<DirectorNumberInput ariaLabel={`${one.name} ${axis}`} step={0.1} decimals={2} value={one.position[axis]} commit={value => patchOne({ position: { ...one.position, [axis]: value }, aim: { ...one.aim, [axis]: one.aim[axis] + (value - one.position[axis]) } })} /></label>)}
      </div>
-     {one.kind !== 'camera' && <label>朝向<input aria-label="朝向" type="number" step={1} value={Math.round(one.rotationY)} onChange={event => { const value = Number(event.target.value); if (Number.isFinite(value)) patchOne({ rotationY: value }); }} /></label>}
+     {one.kind !== 'camera' && <label>朝向<DirectorNumberInput ariaLabel="朝向" step={1} decimals={0} value={one.rotationY} commit={value => patchOne({ rotationY: value })} /></label>}
      {one.groupId && <label>编组名<input aria-label="编组名称" value={stage.groups.find(group => group.id === one.groupId)?.name ?? ''} maxLength={24} onChange={event => replace(renameGroup(stage, one.groupId as string, event.target.value))} /></label>}
     </div>}
     <div className="director-prop-block">

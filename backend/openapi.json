@@ -216609,6 +216609,9 @@
           "configuredModel": {
             "type": "string"
           },
+          "fixtureOnly": {
+            "type": "boolean"
+          },
           "id": {
             "type": "string"
           },
@@ -216622,6 +216625,12 @@
           },
           "name": {
             "type": "string"
+          },
+          "placeholder": {
+            "type": "boolean"
+          },
+          "purchasable": {
+            "type": "boolean"
           },
           "ready": {
             "type": "boolean"
@@ -216646,6 +216655,7 @@
           "summary",
           "wait",
           "ready",
+          "purchasable",
           "recordedOn"
         ],
         "type": "object"
@@ -377940,7 +377950,7 @@
             "sessionCookie": []
           }
         ],
-        "summary": "Read reviewed personas, specialties, recipe templates and actual tool availability"
+        "summary": "Read reviewed personas, specialties, recipe templates and tool availability. Personas/recipes are orchestration — not a billable media factory; paid media still goes through media/gateway runs."
       }
     },
     "/developer/creative-team/commands/{commandID}": {
@@ -421137,6 +421147,14 @@
             "description": "RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch."
           }
         },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Read exact developer-authorized original specialty source choices; no Run, model call or source substitution"
       }
     },

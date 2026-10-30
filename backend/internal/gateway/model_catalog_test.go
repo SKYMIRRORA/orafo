@@ -23,9 +23,15 @@ func TestModelCatalogRecordsThe20261018MenuWithoutCredentials(t *testing.T) {
 			t.Fatal(item)
 		}
 	}
-	for _, id := range []string{"seedance-2.5", "seedance-2.5-sample", "seedance-2.0", "wan-3.0", "wan-3.0-prime", "vidu-q4", "minimax-h3", "minimax-h3-highspeed", "minimax-h3-lite", "minimax-h3-max", "lib-image-2.5-pro", "lib-image-2.5-fast", "lib-image", "general-image-pro", "general-image-v2.1", "general-image-v2", "seedream-5.0-pro", "image-01", "image-01-live", "qwen-image-3.0-pro", "qwen-image-3.0", "qwen-image-2.1", "seed-audio-1.0", "minimax-speech-2.8-hd", "minimax-speech-2.8-turbo", "minimax-speech-2.6-hd", "minimax-speech-2.6-turbo", "eleven-v3", "eleven-music-v3", "mureka-v8", "qwen3-tts"} {
+	for _, id := range []string{"seedance-2.5", "seedance-2.5-sample", "seedance-2.0", "wan-3.0", "wan-3.0-prime", "vidu-q4", "minimax-h3", "minimax-h3-highspeed", "minimax-h3-lite", "minimax-h3-max", "seedream-5.0-pro", "image-01", "image-01-live", "qwen-image-3.0-pro", "qwen-image-3.0", "qwen-image-2.1", "seed-audio-1.0", "minimax-speech-2.8-hd", "minimax-speech-2.8-turbo", "minimax-speech-2.6-hd", "minimax-speech-2.6-turbo", "eleven-v3", "eleven-music-v3", "mureka-v8", "qwen3-tts"} {
 		if !ids[id] {
 			t.Fatal(id)
+		}
+	}
+	// G-03: nil-endpoint placeholders stay on ModelDesk only, never the public menu.
+	for _, id := range []string{"lib-image-2.5-pro", "lib-image-2.5-fast", "lib-image", "general-image-pro", "general-image-v2.1", "general-image-v2"} {
+		if ids[id] {
+			t.Fatalf("placeholder %s must not be in ModelCatalog", id)
 		}
 	}
 	deskIDs := map[string]bool{}
@@ -40,9 +46,18 @@ func TestModelCatalogRecordsThe20261018MenuWithoutCredentials(t *testing.T) {
 }
 
 func TestModelCatalogReadyFollowsConfiguredAdapter(t *testing.T) {
-	image := (&Gateway{Image: Channel{Endpoint: "https://example.test/image", Model: "image-01", APIKey: "k", AllowHTTP: false}}).ModelCatalog()
-	if !ready(t, image, "image-01") || ready(t, image, "lib-image-2.5-pro") || ready(t, image, "seedance-2.5") {
+	imageGate := &Gateway{Image: Channel{Endpoint: "https://example.test/image", Model: "image-01", APIKey: "k", AllowHTTP: false}}
+	image := imageGate.ModelCatalog()
+	if !ready(t, image, "image-01") || ready(t, image, "seedance-2.5") {
 		t.Fatal(image)
+	}
+	for _, row := range image {
+		if row.ID == "lib-image-2.5-pro" {
+			t.Fatal("nil-endpoint placeholder must not be in ModelCatalog")
+		}
+	}
+	if findManaged(t, imageGate.ModelDesk(), "lib-image-2.5-pro").Ready {
+		t.Fatal("placeholder must not be Ready on desk")
 	}
 	custom := (&Gateway{Image: Channel{Endpoint: "https://example.test/image", Model: "studio-image", APIKey: "k", AllowHTTP: false}}).ModelCatalog()
 	if ready(t, custom, "image-01") || !ready(t, custom, "configured-image") {
@@ -167,4 +182,39 @@ func findCatalog(t *testing.T, list []CatalogModel, id string) CatalogModel {
 func ready(t *testing.T, list []CatalogModel, id string) bool {
 	t.Helper()
 	return findCatalog(t, list, id).Ready
+}
+
+func TestNilEndpointModelsNeverReadyOrPurchasable(t *testing.T) {
+	g := &Gateway{}
+	desk := g.ModelDesk()
+	for _, id := range []string{"lib-image-2.5-pro", "lib-image-2.5-fast", "lib-image", "general-image-pro", "general-image-v2.1", "general-image-v2"} {
+		row := findManaged(t, desk, id)
+		if row.Ready || len(row.Endpoints) != 0 {
+			t.Fatalf("%s should be placeholder: ready=%v endpoints=%v", id, row.Ready, row.Endpoints)
+		}
+	}
+	for _, row := range g.ModelCatalog() {
+		if row.Placeholder || strings.HasPrefix(row.ID, "lib-image") || strings.HasPrefix(row.ID, "general-image") {
+			t.Fatalf("placeholder %s must not appear in public ModelCatalog", row.ID)
+		}
+		if row.Purchasable && (row.FixtureOnly || row.Placeholder || !row.Ready) {
+			t.Fatalf("purchasable invariant broken for %s", row.ID)
+		}
+	}
+}
+
+func TestFixtureOnlyVideoModelsNotPurchasable(t *testing.T) {
+	g := &Gateway{Video: Channel{Endpoint: "https://example.invalid", Model: "doubao-seedance-2-5-260628", APIKey: "k", AllowHTTP: true}}
+	// Even if somehow ready via ability match, fixture-only must not be purchasable.
+	for _, row := range catalogFrom(g, g.modelMetas()) {
+		if !row.FixtureOnly {
+			continue
+		}
+		if row.Purchasable {
+			t.Fatalf("fixture-only %s must not be purchasable", row.ID)
+		}
+		if row.Verification == "" {
+			t.Fatalf("fixture-only %s needs verification label", row.ID)
+		}
+	}
 }

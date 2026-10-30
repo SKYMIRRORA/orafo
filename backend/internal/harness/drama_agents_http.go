@@ -147,7 +147,7 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 				next.ServeHTTP(w, r)
 			})
 		})
-		r.Get("/catalog", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, http.StatusOK, drama.Catalog()) })
+		r.Get("/catalog", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, http.StatusOK, drama.ExternalCatalog()) })
 		r.Get("/prepare-policy", s.dramaPreparePolicyHTTP)
 		s.dramaSpecialtyRoutes(r)
 		s.dramaCandidateRoutes(r)

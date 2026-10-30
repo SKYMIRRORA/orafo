@@ -13,9 +13,13 @@ import (
 	"orafo/internal/domain"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
+// billingCheckout returns the configured HTTPS checkout base URL only when both
+// ORAFO_BILLING_CHECKOUT_URL and a webhook secret (>=32 chars) are present.
+// Missing or unsafe values yield "" — never a fabricated URL (H-01).
 func billingCheckout() string {
 	raw := os.Getenv("ORAFO_BILLING_CHECKOUT_URL")
 	u, err := url.Parse(raw)
@@ -23,6 +27,27 @@ func billingCheckout() string {
 		return ""
 	}
 	return raw
+}
+
+// BillingPaymentReady is true only when checkout URL + webhook secret pass billingCheckout.
+func BillingPaymentReady() bool { return billingCheckout() != "" }
+
+// billingPaymentDiagnostics lists missing payment prerequisites for readiness/API.
+func billingPaymentDiagnostics() (ready bool, missing []string) {
+	raw := strings.TrimSpace(os.Getenv("ORAFO_BILLING_CHECKOUT_URL"))
+	secret := os.Getenv("ORAFO_BILLING_WEBHOOK_SECRET")
+	if raw == "" {
+		missing = append(missing, "ORAFO_BILLING_CHECKOUT_URL")
+	} else {
+		u, err := url.Parse(raw)
+		if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.Fragment != "" {
+			missing = append(missing, "ORAFO_BILLING_CHECKOUT_URL(valid_https)")
+		}
+	}
+	if len(secret) < 32 {
+		missing = append(missing, "ORAFO_BILLING_WEBHOOK_SECRET(len>=32)")
+	}
+	return len(missing) == 0 && billingCheckout() != "", missing
 }
 func (s *Server) registerBilling(r chi.Router) {
 	r.Post("/billing/payment-webhook", s.billingWebhook)
@@ -77,20 +102,22 @@ func (s *Server) registerBilling(r chi.Router) {
 				fail(w, r, domain.E("invalid_argument", "订单内容无效"))
 				return
 			}
+			raw := billingCheckout()
+			if raw == "" {
+				_, missing := billingPaymentDiagnostics()
+				fail(w, r, domain.E("failed_precondition", "支付结账未就绪：缺少有效的 ORAFO_BILLING_CHECKOUT_URL（https）或 ORAFO_BILLING_WEBHOOK_SECRET（≥32）。缺失："+strings.Join(missing, ",")))
+				return
+			}
 			id, err := s.Store.CreateBillingOrder(r.Context(), p, in)
 			if err != nil {
 				fail(w, r, err)
 				return
 			}
-			checkout := ""
-			if raw := billingCheckout(); raw != "" {
-				u, _ := url.Parse(raw)
-				q := u.Query()
-				q.Set("order_id", id)
-				u.RawQuery = q.Encode()
-				checkout = u.String()
-			}
-			respond(w, 201, domain.Row{"id": id, "checkoutUrl": checkout})
+			u, _ := url.Parse(raw)
+			q := u.Query()
+			q.Set("order_id", id)
+			u.RawQuery = q.Encode()
+			respond(w, 201, domain.Row{"id": id, "checkoutUrl": u.String()})
 		})
 		r.Post("/billing/quote", s.billingQuote)
 		r.Post("/billing/orders/{orderID}/cancel", func(w http.ResponseWriter, r *http.Request) {

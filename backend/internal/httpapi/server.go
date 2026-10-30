@@ -126,7 +126,24 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			fail(w, r, e)
 			return
 		}
-		respond(w, 200, domain.Row{"status": "ready", "database": "postgresql"})
+		payReady, payMissing := billingPaymentDiagnostics()
+		readyRow := domain.Row{
+			"status":                "ready",
+			"database":              "postgresql",
+			"billingPaymentReady":   payReady,
+			"billingPaymentMissing": payMissing,
+		}
+		if s.Gateway != nil {
+			diag := s.Gateway.DecisionDiagnostics()
+			readyRow["decisionAvailable"] = diag.Available
+			readyRow["decisionMissing"] = diag.Missing
+			readyRow["decisionReason"] = diag.Reason
+		} else {
+			readyRow["decisionAvailable"] = false
+			readyRow["decisionMissing"] = []string{"gateway"}
+			readyRow["decisionReason"] = "决策网关未挂到 HTTP 服务；不会在既有智能体中额外派发。"
+		}
+		respond(w, 200, readyRow)
 	})
 	r.Get("/health/version", s.version)
 	r.Route("/api/v1", func(r chi.Router) {

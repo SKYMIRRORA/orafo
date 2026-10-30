@@ -52,21 +52,38 @@ func TestDramaHTTPAuthenticatedCatalogShowsOnlyImplementedAvailability(t *testin
 	if err := json.Unmarshal(w.Body.Bytes(), &catalog); err != nil {
 		t.Fatal(err)
 	}
-	available := 0
-	allowed := map[string]bool{"episode.draft": true, "episode.revise": true, "script.audit": true, "script.recheck": true, "shot.plan": true, "shot.revise": true}
-	for _, task := range drama.ProfessionalTasks() {
-		allowed[task.TaskType] = true
-	}
+	// DR-01: external HTTP catalog is Available-only (ExternalCatalog).
 	for _, task := range catalog.Tasks {
-		if task.Available {
-			available++
-			if !allowed[task.TaskType] {
-				t.Fatal("unimplemented task advertised as available", task.TaskType)
-			}
+		if !task.Available {
+			t.Fatal("unavailable task leaked on external catalog", task.TaskType)
 		}
 	}
-	if catalog.Profile != drama.Profile || len(catalog.Roles) != 36 || available != len(allowed) {
-		t.Fatalf("profile/availability changed: profile=%s roles=%d availableTasks=%d", catalog.Profile, len(catalog.Roles), available)
+	for _, role := range catalog.Roles {
+		if !role.Available {
+			t.Fatal("unavailable role leaked on external catalog", role.RoleID)
+		}
+	}
+	for _, op := range catalog.Operations {
+		if !op.Available {
+			t.Fatal("unavailable operation leaked on external catalog", op.OperationID)
+		}
+	}
+	required := map[string]bool{"episode.draft": true, "episode.revise": true, "script.audit": true, "script.recheck": true, "shot.plan": true, "shot.revise": true}
+	for _, task := range drama.ProfessionalTasks() {
+		required[task.TaskType] = true
+	}
+	seen := map[string]bool{}
+	for _, task := range catalog.Tasks {
+		seen[task.TaskType] = true
+	}
+	for id := range required {
+		if !seen[id] {
+			t.Fatal("required available task missing from external catalog", id)
+		}
+	}
+	ext := drama.ExternalCatalog()
+	if catalog.Profile != drama.Profile || len(catalog.Tasks) != len(ext.Tasks) || len(catalog.Roles) != len(ext.Roles) || len(catalog.Operations) != len(ext.Operations) {
+		t.Fatalf("HTTP catalog must equal ExternalCatalog: profile=%s roles=%d tasks=%d ops=%d", catalog.Profile, len(catalog.Roles), len(catalog.Tasks), len(catalog.Operations))
 	}
 }
 

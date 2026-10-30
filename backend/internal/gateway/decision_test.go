@@ -252,3 +252,25 @@ func TestDecisionDisabledMetadataAndRuntimeCapabilitiesNeverDispatch(t *testing.
 		t.Fatal(decisionCaps, decisionModels, calls.Load())
 	}
 }
+
+func TestDecisionDiagnosticsListsMissing(t *testing.T) {
+	t.Setenv("ORAFO_DECISION_ENABLED", "false")
+	t.Setenv("ORAFO_DECISION_ENDPOINT", "")
+	t.Setenv("ORAFO_DECISION_API_KEY", "")
+	t.Setenv("ORAFO_DECISION_PRICE_VERSION", "")
+	g := &Gateway{}
+	d := g.DecisionDiagnostics()
+	if d.Available || d.Enabled || len(d.Missing) == 0 {
+		t.Fatalf("expected unavailable diagnostics, got %+v", d)
+	}
+	joined := strings.Join(d.Missing, ",")
+	for _, need := range []string{"ORAFO_DECISION_ENABLED", "ORAFO_DECISION_ENDPOINT", "ORAFO_DECISION_PRICE_VERSION"} {
+		if !strings.Contains(joined, need) {
+			t.Fatalf("missing %s in %v", need, d.Missing)
+		}
+	}
+	cap := g.decisionCapability()
+	if cap.Available || !strings.Contains(cap.Reason, "ORAFO_DECISION_ENABLED") {
+		t.Fatalf("capability should surface missing config: %+v", cap)
+	}
+}

@@ -36,6 +36,11 @@ const (
 
 // DualTrack holds optional subscription and pay-as-you-go channels for one modality.
 // PreferPaygo makes paygo the first attempt (MiniMax-H3 / video).
+//
+// DualTrack is admit-time track *selection*, not production HTTP failover.
+// Production paths must pick one Ordered attempt via billing selection before
+// dispatch. runBillingFailover exists only for library/tests and is banned from
+// production call graphs by billing_production_boundary_test.go (audit G-01).
 type DualTrack struct {
 	Subscription Channel
 	Paygo        Channel
@@ -373,6 +378,8 @@ func resolveDashScopeQwenImageTrack() DualTrack {
 }
 
 // runBillingFailover tries Ordered channels until one succeeds or the error is not failover-worthy.
+// TEST/LIBRARY ONLY: production HTTP DualTrack failover is forbidden. Production must select a
+// single track at admit time (see DualTrack docs and billing_production_boundary_test.go).
 func runBillingFailover[T any](track DualTrack, model string, fn func(ChannelAttempt) (T, error)) (T, error) {
 	var zero T
 	attempts := track.Ordered(model)

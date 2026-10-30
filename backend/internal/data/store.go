@@ -15,9 +15,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"orafo/internal/data/sqlc"
 	"orafo/internal/domain"
 )
 
@@ -547,22 +545,4 @@ func (s *Store) Take(ctx context.Context, p Principal, id string) (domain.Row, e
 	r := domain.Row{}
 	e := json.Unmarshal(b, &r)
 	return r, e
-}
-
-func (s *Store) Events(ctx context.Context, projectID string, cursor int64) ([]sqlc.ProjectEventsRow, error) {
-	id, e := uuid.Parse(projectID)
-	if e != nil {
-		return nil, domain.E("invalid_argument", "项目 ID 必须为 UUID")
-	}
-	events, err := sqlc.New(s.Pool).ProjectEvents(ctx, sqlc.ProjectEventsParams{ProjectID: pgtype.UUID{Bytes: id, Valid: true}, Seq: cursor})
-	if err != nil {
-		return nil, err
-	}
-	for i := range events {
-		events[i].Payload, err = publicProjectEventPayload(events[i].Payload)
-		if err != nil {
-			return nil, err
-		}
-	}
-	return events, nil
 }

@@ -251,3 +251,5 @@
 @media(max-width:767px){ .script-editor-find { gap: 6px; padding: 8px 10px; } .script-find-count { min-width: 60px; } }
 
 /* R-1029-05 D4-02：查找定位说明 */.script-editor-find{flex-wrap:wrap;}.script-find-notice{flex-basis:100%;font-size:12px;color:var(--muted-foreground,#9aa3ab);}
+
+/* R-1029-05 D4-04：折叠态状态条 */.script-chat-collapsed{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border-top:1px solid var(--line,#262a2c);background:var(--surface,#16191b);}.script-chat-collapsed-status{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted-foreground,#9aa3ab);}.script-chat-stop{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #7a4a4a;border-radius:8px;background:transparent;color:#e0b0b0;font-size:12px;cursor:pointer;}.script-chat-stop:hover{border-color:#c06060;}

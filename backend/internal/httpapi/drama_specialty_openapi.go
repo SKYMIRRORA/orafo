@@ -44,5 +44,10 @@ func registerDramaSpecialtyOpenAPI(paths, schemas domain.Row) {
 		}
 		params = append(params, domain.Row{"name": name, "in": "query", "required": true, "schema": schema})
 	}
-	paths["/runtime/drama-agents/v1/specialty-sources"] = domain.Row{"get": domain.Row{"summary": "Read exact developer-authorized original specialty source choices; no Run, model call or source substitution", "parameters": params, "responses": domain.Row{"200": domain.Row{"description": "Actual scoped choices and precise missing-source boundaries; original author ratings are not an experiment or causal quality proof", "content": domain.Row{"application/json": domain.Row{"schema": ref("DramaSpecialtySources")}}}}}}
+	paths["/runtime/drama-agents/v1/specialty-sources"] = domain.Row{"get": domain.Row{
+		"summary": "Read exact developer-authorized original specialty source choices; no Run, model call or source substitution",
+		"parameters": params,
+		"security": []domain.Row{{"sessionCookie": []string{}}, {"bearerAuth": []string{}}},
+		"responses": domain.Row{"200": domain.Row{"description": "Actual scoped choices and precise missing-source boundaries; original author ratings are not an experiment or causal quality proof", "content": domain.Row{"application/json": domain.Row{"schema": ref("DramaSpecialtySources")}}}},
+	}}
 }

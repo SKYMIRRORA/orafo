@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"orafo/internal/gateway"
 	"orafo/internal/pricelist"
 )
 
@@ -38,5 +39,56 @@ func TestHealthVersionStaysOutsideTheAPIAndLiveStaysAlive(t *testing.T) {
 	}
 	if _, ok := body["dirty"]; !ok {
 		t.Fatal(body)
+	}
+}
+
+
+func TestHealthReadyReportsDecisionDiagnostics(t *testing.T) {
+	api, _ := testAPI(t)
+	// New() leaves Gateway unset: ready must still expose honest Decision diagnostics (G-02).
+	rec := httptest.NewRecorder()
+	api.Router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/health/ready", nil))
+	if rec.Code != 200 {
+		t.Fatal(rec.Code, rec.Body.String())
+	}
+	var body map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body["status"] != "ready" {
+		t.Fatal(body)
+	}
+	if body["decisionAvailable"] != false {
+		t.Fatalf("expected decisionAvailable false without gateway, got %#v", body["decisionAvailable"])
+	}
+	missing, _ := body["decisionMissing"].([]any)
+	if len(missing) == 0 {
+		t.Fatalf("expected decisionMissing, got %#v", body["decisionMissing"])
+	}
+	reason, _ := body["decisionReason"].(string)
+	if reason == "" {
+		t.Fatalf("expected decisionReason, got %#v", body)
+	}
+	if _, ok := body["billingPaymentReady"]; !ok {
+		t.Fatalf("billingPaymentReady missing: %#v", body)
+	}
+
+	api.Gateway = &gateway.Gateway{}
+	t.Setenv("ORAFO_DECISION_ENABLED", "false")
+	rec2 := httptest.NewRecorder()
+	api.Router.ServeHTTP(rec2, httptest.NewRequest(http.MethodGet, "/health/ready", nil))
+	if rec2.Code != 200 {
+		t.Fatal(rec2.Code, rec2.Body.String())
+	}
+	var body2 map[string]any
+	if err := json.Unmarshal(rec2.Body.Bytes(), &body2); err != nil {
+		t.Fatal(err)
+	}
+	if body2["decisionAvailable"] != false {
+		t.Fatalf("gateway present but decision disabled should stay unavailable: %#v", body2)
+	}
+	reason2, _ := body2["decisionReason"].(string)
+	if reason2 == "" {
+		t.Fatalf("expected decisionReason from Gateway.DecisionDiagnostics: %#v", body2)
 	}
 }

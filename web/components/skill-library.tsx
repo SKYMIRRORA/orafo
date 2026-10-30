@@ -17,6 +17,7 @@ type SkillLibraryProps = {
  onOpen: (skill: Skill) => void;
  onTry: (skill: Skill) => void;
  onStar: (id: string) => void;
+ onClearQuery?: () => void;
 };
 
 export default function SkillLibrary(props: SkillLibraryProps) {
@@ -51,7 +52,11 @@ export default function SkillLibrary(props: SkillLibraryProps) {
   </div> : <div className="empty-state">
    {props.filter === 'starred' ? <Heart size={32} /> : props.query ? <Search size={32} /> : <Sparkles size={32} />}
    <h2>{tag || props.query ? '没有匹配的技能' : props.filter === 'starred' ? '还没有收藏的技能' : '这一类还是空的'}</h2>
-   {tag && <button type="button" className="skill-clear-tag" onClick={() => setTag('')}>清除标签筛选</button>}
+   <div className="skill-empty-actions">
+    {tag && <button type="button" className="skill-clear-tag" onClick={() => setTag('')}>清除标签筛选</button>}
+    {props.query && props.onClearQuery && <button type="button" className="skill-clear-tag" onClick={() => props.onClearQuery?.()}>清除搜索</button>}
+    {(tag || props.query) && <button type="button" className="skill-clear-tag" onClick={() => { setTag(''); props.onClearQuery?.(); }}>查看全部技能</button>}
+   </div>
   </div>}
  </div>;
 }

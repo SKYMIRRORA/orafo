@@ -152,10 +152,23 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
   };
   const copyArticle = async () => {
     if (!article) return;
-    const { id, body } = article;
+    const { id, title, summary } = article;
     const attempt = ++copyAttempt.current;
+    const rendered = reader.current?.querySelector('.markdown-content')?.textContent
+      ?.replace(/\u00a0/g, ' ')
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    const fallback = article.body
+      .replace(/^#{1,6}\s+/gm, '')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/\*([^*]+)\*/g, '$1')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/`([^`]+)`/g, '$1')
+      .trim();
+    const text = [title, summary, rendered || fallback].filter(Boolean).join('\n\n');
     try {
-      await navigator.clipboard.writeText(body);
+      await navigator.clipboard.writeText(text);
       if (attempt === copyAttempt.current && currentPage.current.open && currentPage.current.selected === id) setCopyNotice({ id, message: '已复制' });
     } catch {
       if (attempt === copyAttempt.current && currentPage.current.open && currentPage.current.selected === id) setCopyNotice({ id, message: '复制失败，请选中文本复制' });
@@ -220,13 +233,13 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
         <button type="button" className="help-return" aria-label="关闭帮助" onClick={() => changeOpen(false)}><ArrowLeft size={16}/><span>返回创作</span></button>
       </header>
       {navigationNotice && <div ref={navigationAlert} tabIndex={-1} className={`help-action-notice${navigationNotice.failed ? ' is-error' : ''}`} role={navigationNotice.failed ? 'alert' : 'status'}><span>{navigationNotice.text}</span>{navigationNotice.failed && navigationNotice.project && <button type="button" onClick={() => { void openAction('nav.projects'); }}>选择已有工程</button>}</div>}
-      <div className="help-docs-tabs"><button type="button" className="is-active" onClick={() => openDocument(null)}>帮助文档</button><button type="button" onClick={() => openDocument('recovery')}>常见问题</button><button type="button" onClick={() => setSupport({ id: crypto.randomUUID(), mode: 'feedback' })}>问题反馈</button><button type="button" onClick={() => setSupport({ id: crypto.randomUUID(), mode: 'contact' })}>联系我们</button>{siteUrl && <a href={siteUrl} target="_blank" rel="noopener noreferrer">在线文档<ExternalLink size={12}/></a>}</div>
+      <div className="help-docs-tabs" role="tablist" aria-label="帮助分区"><button type="button" role="tab" className={!support && selected !== 'recovery' ? 'is-active' : undefined} aria-selected={!support && selected !== 'recovery'} onClick={() => { setSupport(null); openDocument(null); }}>帮助文档</button><button type="button" role="tab" className={!support && selected === 'recovery' ? 'is-active' : undefined} aria-selected={!support && selected === 'recovery'} onClick={() => { setSupport(null); openDocument('recovery'); }}>常见问题</button><button type="button" role="tab" className={support?.mode === 'feedback' ? 'is-active' : undefined} aria-selected={support?.mode === 'feedback'} onClick={() => setSupport({ id: crypto.randomUUID(), mode: 'feedback' })}>问题反馈</button><button type="button" role="tab" className={support?.mode === 'contact' ? 'is-active' : undefined} aria-selected={support?.mode === 'contact'} onClick={() => setSupport({ id: crypto.randomUUID(), mode: 'contact' })}>联系我们</button>{siteUrl && <a href={siteUrl} target="_blank" rel="noopener noreferrer">在线文档<ExternalLink size={12}/></a>}</div>
       <div className="help-docs-layout">
         <aside className="help-sidebar account-surface-card"><nav aria-label="帮助文档目录">{tree('desktop')}</nav><div className="help-sidebar-note"><BookOpen size={14}/><span>一步一步，把想法做出来。</span></div></aside>
         <main ref={reader} className="help-reader" aria-label="帮助正文" tabIndex={-1} onScroll={scrollReader}>
           {article ? <div className="help-article-layout">
             <article className="help-article font-document account-surface-card">
-              <div className="help-article-tools"><div className="help-breadcrumb"><button type="button" onClick={() => openDocument(null)}>帮助文档</button><ChevronRight size={12}/><span>{article.category}</span></div><button type="button" className="help-copy" aria-label="复制页面" onClick={() => void copyArticle()}>{copyNotice.id === article.id && copyNotice.message === '已复制' ? <Check size={14}/> : <Copy size={14}/>}<span>{copyNotice.id === article.id && copyNotice.message === '已复制' ? '已复制' : '复制页面'}</span></button></div>
+              <div className="help-article-tools"><div className="help-breadcrumb"><button type="button" onClick={() => openDocument(null)}>帮助文档</button><ChevronRight size={12}/><span>{article.category}</span></div><button type="button" className="help-copy" aria-label="复制页面正文" onClick={() => void copyArticle()}>{copyNotice.id === article.id && copyNotice.message === '已复制' ? <Check size={14}/> : <Copy size={14}/>}<span>{copyNotice.id === article.id && copyNotice.message === '已复制' ? '已复制' : '复制页面'}</span></button></div>
               <h1 ref={title} tabIndex={-1}>{article.title}</h1>
               <p className="help-article-summary">{article.summary}</p>
               <span className="help-copy-status" role="status">{copyNotice.id === article.id && copyNotice.message !== '已复制' ? copyNotice.message : ''}</span>

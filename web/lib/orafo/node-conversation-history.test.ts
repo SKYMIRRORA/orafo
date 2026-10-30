@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OrafoApiError, type Http } from './http';
 import { LocalConversationDraftStore } from './local-conversation-draft';
-import { NodeConversationHistoryClient, nodeConversationContext, nodeConversationMessages, type NodeConversation, type NodeConversationDetail, type NodeConversationTurn } from './node-conversation-history';
+import { NodeConversationHistoryClient, mergeNodeConversationTurns, nodeConversationContext, nodeConversationMessages, type NodeConversation, type NodeConversationDetail, type NodeConversationTurn } from './node-conversation-history';
 
 const id = (n: number) => `11111111-1111-4111-8111-${n.toString(16).padStart(12, '0')}`;
 const P = id(1), B = id(2), O = id(3), C = id(4), W = id(5), C2 = id(6), O2 = id(7), ROOT = '/runtime/node-conversations';
@@ -235,3 +235,38 @@ describe('independent node conversation history', () => {
     expect(client.getSnapshot().pending).toHaveLength(1); await expect(client.prepare(O)).rejects.toThrow('尚待核对'); expect(backend.request.mock.calls.every(([m]) => m === 'GET')).toBe(true); client.dispose();
   });
 });
+
+describe('mergeNodeConversationTurns (CH2 reconnect idempotency)', () => {
+  it('dedupes identical reconnect payloads by turn id without growing history', () => {
+    const a = turn(1), b = turn(2);
+    const once = mergeNodeConversationTurns([a], [a, b]);
+    expect(once.map(row => row.id)).toEqual([a.id, b.id]);
+    const again = mergeNodeConversationTurns(once, [a, b, a]);
+    expect(again.map(row => row.id)).toEqual([a.id, b.id]);
+    expect(again).toHaveLength(2);
+  });
+
+  it('keeps the fresher run on equal id and prefers previous when preferIncoming is false on a tie', () => {
+    const older = turn(1); older.run!.state = 'running'; older.run!.updatedAt = '2026-10-21T00:00:00.000Z';
+    const newer = structuredClone(older); newer.run!.state = 'succeeded'; newer.run!.updatedAt = '2026-10-21T00:00:01.000Z';
+    expect(mergeNodeConversationTurns([older], [newer])[0].run?.state).toBe('succeeded');
+    expect(mergeNodeConversationTurns([newer], [older])[0].run?.state).toBe('succeeded');
+    const sameStamp = structuredClone(newer); sameStamp.run!.result = { text: JSON.stringify({ reply: 'OTHER' }) };
+    expect(mergeNodeConversationTurns([newer], [sameStamp], false)[0].run?.result?.text).toBe(newer.run!.result!.text);
+    expect(mergeNodeConversationTurns([newer], [sameStamp], true)[0].run?.result?.text).toBe(sameStamp.run!.result!.text);
+  });
+
+  it('throws when the same turn id mutates historyOrder, conversationId, runId, or kind', () => {
+    const row = turn(1);
+    expect(() => mergeNodeConversationTurns([row], [{ ...row, historyOrder: '99' }])).toThrow('身份');
+    expect(() => mergeNodeConversationTurns([row], [{ ...row, conversationId: C2 }])).toThrow('身份');
+    expect(() => mergeNodeConversationTurns([row], [{ ...row, runId: id(999) }])).toThrow('身份');
+    expect(() => mergeNodeConversationTurns([row], [{ ...row, kind: 'client_notice', notice: { kind: 'score', text: 'x', issues: [] } }])).toThrow('身份');
+  });
+
+  it('sorts merged pages by historyOrder then id so reconnect gaps fill without reordering chaos', () => {
+    const late = turn(3, { historyOrder: '3' }), early = turn(1, { historyOrder: '1' }), mid = turn(2, { historyOrder: '2' });
+    expect(mergeNodeConversationTurns([late], [early, mid]).map(row => row.historyOrder)).toEqual(['1', '2', '3']);
+  });
+});
+
