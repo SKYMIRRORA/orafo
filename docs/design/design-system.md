@@ -249,3 +249,7 @@
 4. handoff：`docs/handoffs/R-1030-frontend-design-standard.md`。
 
 残余：全站页面迁到 `--ds-*`、对比度自动化、图标资产替换、浅色主题——均不在本批。
+
+## 11. Batch2 试点
+
+web/components/account-card-theme.css 将账号卡 --account-surface-* 桥到 --ds-*（保留 globals/hex 回退）。全站迁移仍不在本批。详见 [R-1030 handoff](../handoffs/R-1030-frontend-design-standard.md)。
