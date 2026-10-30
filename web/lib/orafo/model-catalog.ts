@@ -11,6 +11,10 @@ export type CatalogModel = {
   wait: string;
   capability?: string;
   ready: boolean;
+  /** Server may mark Ready demo/fixture rows; purchasable is the buy/dispatch gate (G-03/G-04). */
+  purchasable?: boolean;
+  fixtureOnly?: boolean;
+  placeholder?: boolean;
   configuredModel?: string;
   verification?: string;
   recordedOn: string;
@@ -60,12 +64,6 @@ const FALLBACK: CatalogModel[] = [
   ["minimax-h3-highspeed", "video", "Minimax H3 Highspeed", "质量与速度平衡，仅 768P", "2min"],
   ["minimax-h3-lite", "video", "Minimax H3 Lite", "轻量视频，480P/768P", "2min"],
   ["minimax-h3-max", "video", "Minimax H3 Max", "更长的动作和 480P", "2min"],
-  ["lib-image-2.5-pro", "image", "Lib Image 2.5 Pro", "精准生成与编辑，复杂指令稳定还原", "30s"],
-  ["lib-image-2.5-fast", "image", "Lib Image 2.5 Fast", "更快的出图", "20s"],
-  ["lib-image", "image", "Lib Image", "通用出图", "60s"],
-  ["general-image-pro", "image", "General Image Pro", "通用出图", "50s"],
-  ["general-image-v2.1", "image", "General Image V2.1", "通用出图", "25s"],
-  ["general-image-v2", "image", "General Image V2", "通用出图", "25s"],
   ["seedream-5.0-pro", "image", "Seedream 5.0 Pro", "参考图与局部编辑", "20s"],
   ["image-01", "image", "image-01", "当前文字出图", ""],
   ["image-01-live", "image", "image-01-live", "MiniMax 参考图生图", "20s"],
@@ -81,7 +79,21 @@ const FALLBACK: CatalogModel[] = [
   ["eleven-music-v3", "audio", "Eleven Music V3", "音乐", ""],
   ["mureka-v8", "audio", "Mureka V8", "音乐", ""],
   ["qwen3-tts", "audio", "千问配音", "当前配音", ""],
-].map(([id, modality, name, summary, wait]) => ({ id, modality: modality as MediaKind, name, summary, wait, ready: false, recordedOn: MODEL_CATALOG_RECORDED_ON }));
+].map(([id, modality, name, summary, wait]) => {
+  // Match gateway.catalogModelFixtureOnly: demo/sample video rows may be Ready later but never purchasable (G-04).
+  const fixtureOnly = id.startsWith("seedance-") || id.startsWith("wan-") || id.startsWith("vidu-");
+  return {
+    id,
+    modality: modality as MediaKind,
+    name,
+    summary,
+    wait,
+    ready: false,
+    fixtureOnly,
+    purchasable: false,
+    recordedOn: MODEL_CATALOG_RECORDED_ON,
+  };
+});
 
 export function fallbackCatalog() {
   return FALLBACK.map(item => ({ ...item }));
@@ -119,7 +131,24 @@ const WIRED: Record<string, { capability: string; models: string[] }[]> = {
 export function applyCatalog(remote: CatalogModel[] | undefined | null, capabilities?: { id?: string; model?: string; available?: boolean }[]): CatalogModel[] {
   const list = (remote ?? []).filter(item => item?.id && (item.modality === "image" || item.modality === "video" || item.modality === "audio"));
   const authoritative = Array.isArray(remote) && (remote.length === 0 || remote.some(item => typeof item?.ready === 'boolean'));
-  const base = (authoritative ? list : list.length ? list : fallbackCatalog()).map(item => ({ ...item, summary: item.summary ?? "", wait: item.wait ?? "", ready: !!item.ready, recordedOn: item.recordedOn || MODEL_CATALOG_RECORDED_ON }));
+  const base = (authoritative ? list : list.length ? list : fallbackCatalog()).map(item => {
+    const fixtureOnly = !!item.fixtureOnly || item.id.startsWith("seedance-") || item.id.startsWith("wan-") || item.id.startsWith("vidu-");
+    // G-03: nil-endpoint placeholders stay off the public menu (server already omits them; filter if a stale client cache sends them).
+    const placeholder = !!item.placeholder || item.id.startsWith("lib-image") || item.id.startsWith("general-image");
+    const ready = !!item.ready && !placeholder;
+    // Prefer explicit server purchasable; otherwise Ready && !fixture && !placeholder (G-04).
+    const purchasable = item.purchasable === true ? true : item.purchasable === false ? false : ready && !fixtureOnly && !placeholder;
+    return {
+      ...item,
+      summary: item.summary ?? "",
+      wait: item.wait ?? "",
+      ready,
+      fixtureOnly,
+      placeholder,
+      purchasable,
+      recordedOn: item.recordedOn || MODEL_CATALOG_RECORDED_ON,
+    };
+  }).filter(item => !item.placeholder);
   if (authoritative) return base;
   if (base.some(item => item.ready) || !capabilities?.length) return base;
   const next = base.map(item => {
@@ -161,9 +190,17 @@ export function audioCardModels(models: CatalogModel[]) {
   });
 }
 
+export function isPurchasableModel(model: CatalogModel | undefined) {
+  if (!model) return false;
+  if (model.placeholder) return false;
+  if (model.purchasable === false) return false;
+  if (model.purchasable === true) return true;
+  return !!model.ready && !model.fixtureOnly;
+}
+
 export function pickModel(models: CatalogModel[], modality: MediaKind, selectedId?: string) {
-  const list = models.filter(item => item.modality === modality);
-  return list.find(item => item.id === selectedId) ?? list.find(item => item.ready) ?? list[0];
+  const list = models.filter(item => item.modality === modality && !item.placeholder);
+  return list.find(item => item.id === selectedId) ?? list.find(item => isPurchasableModel(item)) ?? list.find(item => item.ready) ?? list[0];
 }
 
 export function toggleIntent(draft: string, text: string, on: boolean, limit: number) {
@@ -182,6 +219,8 @@ export function activeIntents(draft: string, intents: readonly { id: string; tex
 
 export function studioHint(model: CatalogModel | undefined) {
   if (!model) return "当前没有可用模型，请到模型管理配置后再发送。";
+  if (model.placeholder) return "这个条目只是目录占位，没有真实调用端点，不能发送。";
+  if (model.fixtureOnly || model.purchasable === false) return "这个模型仅用于演示/样片校验，未完成可购真实输出验收，不能按可购通道发送。";
   if (!model.ready) return "这个模型已记录，生成通道还没接上。发送只会留下这句话。";
   if (model.capability === "image.generate" || model.capability === "image.qwen" || model.capability === "image.qwen-pro") return "发送后按这句话出图。有参考图时一并带上。";
   if (model.capability === "image.live") return "发送后按这句话和一张参考图出图。";
@@ -221,7 +260,7 @@ export type ManagedModel = Omit<CatalogModel, 'modality' | 'wait' | 'recordedOn'
 };
 
 export function readyUpstream(models: CatalogModel[], id?: string) {
-  return models.find(item => item.id === id && item.ready && item.configuredModel)?.configuredModel;
+  return models.find(item => item.id === id && isPurchasableModel(item) && item.configuredModel)?.configuredModel;
 }
 
 export function deskSections(desk: ModelDesk) {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { activeIntents, applyCatalog, audioCardModels, deskSections, fallbackCatalog, IMAGE_INTENTS, pickModel, readyUpstream, studioHint, toggleIntent, VIDEO_INTENTS, type CatalogModel } from "./model-catalog";
+import { activeIntents, applyCatalog, audioCardModels, deskSections, fallbackCatalog, IMAGE_INTENTS, isPurchasableModel, pickModel, readyUpstream, studioHint, toggleIntent, VIDEO_INTENTS, type CatalogModel } from "./model-catalog";
 
-const recorded = ["seedance-2.5", "seedance-2.5-sample", "seedance-2.0", "wan-3.0", "wan-3.0-prime", "vidu-q4", "minimax-h3", "minimax-h3-highspeed", "minimax-h3-lite", "minimax-h3-max", "lib-image-2.5-pro", "lib-image-2.5-fast", "lib-image", "general-image-pro", "general-image-v2.1", "general-image-v2", "seedream-5.0-pro", "image-01", "image-01-live", "qwen-image-3.0-pro", "qwen-image-3.0", "qwen-image-2.1", "seed-audio-1.0", "minimax-speech-2.8-hd", "minimax-speech-2.8-turbo", "minimax-speech-2.6-hd", "minimax-speech-2.6-turbo", "eleven-v3", "eleven-music-v3", "mureka-v8", "qwen3-tts"];
+const recorded = ["seedance-2.5", "seedance-2.5-sample", "seedance-2.0", "wan-3.0", "wan-3.0-prime", "vidu-q4", "minimax-h3", "minimax-h3-highspeed", "minimax-h3-lite", "minimax-h3-max", "seedream-5.0-pro", "image-01", "image-01-live", "qwen-image-3.0-pro", "qwen-image-3.0", "qwen-image-2.1", "seed-audio-1.0", "minimax-speech-2.8-hd", "minimax-speech-2.8-turbo", "minimax-speech-2.6-hd", "minimax-speech-2.6-turbo", "eleven-v3", "eleven-music-v3", "mureka-v8", "qwen3-tts"];
 
 describe("model catalog", () => {
   it("keeps the 2026-10-28 menu and does not mark the fallback ready", () => {
@@ -56,15 +56,32 @@ describe("model catalog", () => {
     expect(applyCatalog([], [{id:capability,model,available:true}])).toEqual([]);
   });
 
-  it("picks a ready model ahead of the first recorded name", () => {
-    const models = fallbackCatalog().map(item => item.id === "image-01" ? { ...item, ready: true, capability: "image.generate" } : item);
+  it("picks a purchasable ready model ahead of the first recorded name", () => {
+    const models = fallbackCatalog().map(item => item.id === "image-01" ? { ...item, ready: true, purchasable: true, capability: "image.generate" } : item);
     expect(pickModel(models, "image")?.id).toBe("image-01");
-    expect(pickModel(models, "image", "lib-image")?.id).toBe("lib-image");
+    expect(pickModel(models, "image", "seedream-5.0-pro")?.id).toBe("seedream-5.0-pro");
     expect(pickModel(models, "audio")?.id).toBe("seed-audio-1.0");
     const card = audioCardModels(models);
     expect(card.map(item => item.id)).toEqual(["seed-audio-1.0", "minimax-speech-2.8-hd", "minimax-speech-2.8-turbo", "eleven-v3", "eleven-music-v3", "mureka-v8"]);
     expect(card[0]?.summary).toBe("多模态音频生成，支持人声、音效、音乐一体化创作");
     expect(card.some(item => item.id === "qwen3-tts")).toBe(false);
+  });
+
+  it("keeps fixture-only and placeholder rows off the purchasable path (G-03/G-04)", () => {
+    const remote = [
+      { id: "seedance-2.5", modality: "video", name: "Seedance 2.5", summary: "", wait: "2min", ready: true, fixtureOnly: true, purchasable: false, recordedOn: "2026-10-28" },
+      { id: "minimax-h3", modality: "video", name: "Minimax H3", summary: "", wait: "2min", ready: true, purchasable: true, capability: "video.generate", configuredModel: "MiniMax-H3", recordedOn: "2026-10-28" },
+      { id: "lib-image", modality: "image", name: "Lib Image", summary: "", wait: "", ready: true, placeholder: true, purchasable: false, recordedOn: "2026-10-28" },
+    ] as CatalogModel[];
+    const list = applyCatalog(remote);
+    expect(list.map(item => item.id)).toEqual(["seedance-2.5", "minimax-h3"]);
+    expect(list.find(item => item.id === "seedance-2.5")).toMatchObject({ ready: true, fixtureOnly: true, purchasable: false });
+    expect(isPurchasableModel(list.find(item => item.id === "seedance-2.5"))).toBe(false);
+    expect(pickModel(list, "video")?.id).toBe("minimax-h3");
+    expect(studioHint(list.find(item => item.id === "seedance-2.5"))).toContain("演示");
+    expect(studioHint({ id: "lib-image", modality: "image", name: "Lib Image", summary: "", wait: "", ready: false, placeholder: true, recordedOn: "2026-10-28" })).toContain("占位");
+    expect(readyUpstream(list, "seedance-2.5")).toBeUndefined();
+    expect(readyUpstream(list, "minimax-h3")).toBe("MiniMax-H3");
   });
 
   it("toggles intent lines without dropping the rest of the sentence", () => {

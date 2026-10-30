@@ -577,3 +577,17 @@ func TestDramaProductionOpenAPIHandoffRequiresOriginalOffer(t *testing.T) {
 		}
 	}
 }
+
+
+func TestDramaSpecialtySourcesOpenAPIRequiresPlatformAuth(t *testing.T) {
+	paths, _ := dramaProductionOpenAPIFixture()
+	item, ok := paths["/runtime/drama-agents/v1/specialty-sources"].(domain.Row)
+	if !ok {
+		t.Fatal("specialty-sources missing from OpenAPI")
+	}
+	op := item["get"].(domain.Row)
+	security, ok := op["security"].([]domain.Row)
+	if !ok || len(security) != 2 {
+		t.Fatalf("specialty-sources GET must declare sessionCookie+bearerAuth, got %#v", op["security"])
+	}
+}
