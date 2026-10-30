@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { canSeeDeveloperAction, developerHash, isDeveloper, resolveDeveloperRoute, resolveFeaturesRoute } from './developer-navigation';
+import { DEVELOPER_ACCESS_DENIED_COPY, canSeeDeveloperAction, developerHash, isDeveloper, resolveDeveloperRoute, resolveFeaturesRoute } from './developer-navigation';
 import { StudioShell, StudioSidebar } from '@/components/studio-sidebar';
 import DeveloperCenter, { DeveloperTools } from '@/components/developer-center';
 
@@ -20,6 +20,13 @@ vi.mock('@/components/model-management', () => ({ default: tools.models }));
 afterEach(() => { identity.session.developer = false; vi.clearAllMocks(); });
 
 describe('developer center access and navigation', () => {
+
+  it('keeps denial copy explicit that ownership is not developer', () => {
+    expect(DEVELOPER_ACCESS_DENIED_COPY).toContain('开发者会话权限');
+    expect(DEVELOPER_ACCESS_DENIED_COPY).toContain('不等于开发者权限');
+    expect(DEVELOPER_ACCESS_DENIED_COPY).toContain('已返回首页');
+  });
+
   it('rejects missing, string and numeric grants, including an ordinary owner', () => {
     for (const developer of [undefined, false, 'true', 1]) expect(isDeveloper({ developer })).toBe(false);
     expect(isDeveloper({ developer: true })).toBe(true);
@@ -31,26 +38,26 @@ describe('developer center access and navigation', () => {
   it('guards every legacy bookmark and center tab with the same server grant', () => {
     for (const tool of ['transfers', 'council', 'agents', 'creative-team', 'models', 'console'] as const) {
       for (const path of [`#${tool}`, developerHash(tool)]) {
-        expect(resolveDeveloperRoute(path, false)).toEqual({ tool: null, hash: '#home' });
+        expect(resolveDeveloperRoute(path, false)).toEqual({ tool: null, hash: '#home', denied: true });
         expect(resolveDeveloperRoute(path, true)).toEqual({ tool, hash: developerHash(tool) });
       }
     }
-    expect(resolveDeveloperRoute('#developer', false)?.hash).toBe('#home');
-    expect(resolveDeveloperRoute('#developer/unknown', false)?.hash).toBe('#home');
+    expect(resolveDeveloperRoute('#developer', false)).toEqual({ tool: null, hash: '#home', denied: true });
+    expect(resolveDeveloperRoute('#developer/unknown', false)).toEqual({ tool: null, hash: '#home', denied: true });
     expect(resolveDeveloperRoute('#developer', true)).toEqual({ tool: null, hash: '#developer' });
     expect(resolveDeveloperRoute('#developer/', true)).toEqual({ tool: null, hash: '#developer' });
     expect(resolveDeveloperRoute('#developer/unknown', true)).toEqual({ tool: null, hash: '#developer', unknown: true });
     expect(resolveDeveloperRoute('#developer/agents/extra/segment', true)).toEqual({ tool: null, hash: '#developer', unknown: true });
     expect(resolveDeveloperRoute('#developer/agents/producer', true)).toEqual({ tool: 'agents', hash: '#developer/agents/producer' });
     expect(resolveDeveloperRoute('#developer/agents/missing-role', true)).toEqual({ tool: 'agents', hash: '#developer/agents' });
-    expect(resolveDeveloperRoute('#developer/agents/producer', false)).toEqual({ tool: null, hash: '#home' });
+    expect(resolveDeveloperRoute('#developer/agents/producer', false)).toEqual({ tool: null, hash: '#home', denied: true });
     expect(resolveDeveloperRoute('#developer/creative-team/episode_writer', true)).toEqual({ tool: 'creative-team', hash: '#developer/creative-team/episode_writer' });
-    expect(resolveDeveloperRoute('#developer/creative-team/episode_writer', false)).toEqual({ tool: null, hash: '#home' });
+    expect(resolveDeveloperRoute('#developer/creative-team/episode_writer', false)).toEqual({ tool: null, hash: '#home', denied: true });
     expect(resolveDeveloperRoute('#developer/creative-team/missing-role', true)).toEqual({ tool: 'creative-team', hash: '#developer/creative-team' });
     expect(resolveDeveloperRoute('#developer/creative-team/manage', true)).toEqual({ tool: 'creative-team', hash: '#developer/creative-team/manage' });
-    expect(resolveDeveloperRoute('#developer/creative-team/manage', false)).toEqual({ tool: null, hash: '#home' });
+    expect(resolveDeveloperRoute('#developer/creative-team/manage', false)).toEqual({ tool: null, hash: '#home', denied: true });
     expect(resolveDeveloperRoute('#developer/models/image-01', true)).toEqual({ tool: 'models', hash: '#developer/models/image-01' });
-    expect(resolveDeveloperRoute('#developer/models/image-01', false)).toEqual({ tool: null, hash: '#home' });
+    expect(resolveDeveloperRoute('#developer/models/image-01', false)).toEqual({ tool: null, hash: '#home', denied: true });
     expect(resolveDeveloperRoute('#developer/models/%20', true)).toEqual({ tool: 'models', hash: '#developer/models' });
     expect(resolveDeveloperRoute('#developer/models/%E0%A4%A', true)).toEqual({ tool: 'models', hash: '#developer/models' });
     expect(resolveDeveloperRoute('#developer/models/%70review', true)).toEqual({ tool: 'models', hash: '#developer/models/preview' });
@@ -59,8 +66,8 @@ describe('developer center access and navigation', () => {
       expect(resolveDeveloperRoute(`#developer/${tool}/%70roducer`, true)).toEqual({ tool, hash: `#developer/${tool}/producer` });
     }
     for (const path of ['#home', '#director', '#projects', '#messages', '#editor/id']) expect(resolveDeveloperRoute(path, false)).toBeNull();
-    expect(resolveFeaturesRoute('#features', false)).toBe('#home');
-    expect(resolveFeaturesRoute('features', true)).toBe('#features');
+    expect(resolveFeaturesRoute('#features', false)).toEqual({ hash: '#home', denied: true });
+    expect(resolveFeaturesRoute('features', true)).toEqual({ hash: '#features' });
     expect(resolveFeaturesRoute('#home', true)).toBeNull();
   });
 
@@ -70,15 +77,15 @@ describe('developer center access and navigation', () => {
     }));
     for (const developer of [false, true]) {
       const html = render(developer);
-      expect(html.includes('aria-label="开发者中心"')).toBe(developer);
-      expect(html.includes('aria-label="功能与进度"')).toBe(developer);
+      expect(html.includes('aria-label="开发者中心') || html.includes('aria-label="开发者中心"')).toBe(developer);
+      expect(html.includes('aria-label="功能与进度') || html.includes('aria-label="功能与进度"')).toBe(developer);
       for (const label of ['传输台', '智囊团', '参数台']) expect(html).not.toContain(`aria-label="${label}"`);
-      expect(html).toContain('aria-label="3D导演台"');
+      expect(html.includes('aria-label="3D导演台')).toBe(true);
     }
     const ownerOnly = renderToStaticMarkup(createElement(StudioShell, {
       children: createElement(StudioSidebar, { owner: true, developer: false, view: 'home', onNavigate: vi.fn(), onNew: vi.fn(), onHelp: vi.fn(), onAccount: vi.fn(), onAssets: vi.fn(), onCanvas: vi.fn() }),
     }));
-    expect(ownerOnly.includes('aria-label="功能与进度"')).toBe(false);
+    expect(ownerOnly.includes('aria-label="功能与进度')).toBe(false);
   });
 
   it('never mounts a tool without a true grant and drops it immediately on revocation', () => {

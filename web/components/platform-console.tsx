@@ -123,10 +123,10 @@ export default function PlatformConsole({ onOpenProject }: { onOpenProject: (pro
     {data?.mockEnvironment ? <p className="platform-banner">模型名里有 mock。这些记录按模拟环境看。</p> : null}
     {snapshot === "error" ? <p className="platform-banner">参数台暂时没有读出来，可以再刷新一次。</p> : null}
     <div className="platform-tabs" role="tablist" aria-label="参数台分区">
-      {([["ops", "运维"], ["monitor", "监控"], ["logs", "日志"]] as const).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={section === id} onClick={() => setSection(id)}>{label}</button>)}
+      {([["ops", "运维"], ["monitor", "监控"], ["logs", "日志"]] as const).map(([id, label]) => <button key={id} id={`platform-tab-${id}`} type="button" role="tab" aria-controls={`platform-panel-${id}`} aria-selected={section === id} tabIndex={section === id ? 0 : -1} onClick={() => setSection(id)}>{label}</button>)}
     </div>
     <div className={selected ? "platform-body is-split" : "platform-body"}>
-      <div className="platform-main">
+      <div className="platform-main" role="tabpanel" id={`platform-panel-${section}`} aria-labelledby={`platform-tab-${section}`}>
         {section === "ops" && snapshot !== "error" && <Ops data={data} admission={admission} release={release} metrics={metrics} onUnknown={() => { setOutcome("unknown"); setSection("monitor"); }} />}
         {section === "monitor" && <Ledger runs={visible} selectedId={selected?.id ?? null} onSelect={setSelectedId} outcome={outcome} modality={modality} query={query} onOutcome={setOutcome} onModality={setModality} onQuery={setQuery} note={[data?.projectNote, data?.runNote].filter(Boolean).join("。")} loading={loading} empty={snapshot === "error" ? "参数执行暂时没有读出来，可以再刷新一次" : "这一组里还没有参数执行"} />}
         {section === "logs" && (loading ? <p className="platform-empty">正在读取日志</p> : <Logs book={book} onBook={setBook} audits={data?.audits ?? "unread"} runs={visible} depth={depth} selectedId={selected?.id ?? null} onSelect={setSelectedId} />)}
@@ -211,11 +211,13 @@ function Logs({ book, onBook, audits, runs, depth, selectedId, onSelect }: {
   const diagnostic = runs.filter((run) => run.operationId || run.providerRequestId || run.reasonCode);
   return <div className="platform-logs">
     <div className="platform-tabs" role="tablist" aria-label="日志账本">
-      {([["audit", "审计"], ["runs", "运行"], ["diagnostic", "诊断"]] as const).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={book === id} onClick={() => onBook(id)}>{label}</button>)}
+      {([["audit", "审计"], ["runs", "运行"], ["diagnostic", "诊断"]] as const).map(([id, label]) => <button key={id} id={`platform-log-tab-${id}`} type="button" role="tab" aria-controls={`platform-log-panel-${id}`} aria-selected={book === id} tabIndex={book === id ? 0 : -1} onClick={() => onBook(id)}>{label}</button>)}
     </div>
+    <div role="tabpanel" id={`platform-log-panel-${book}`} aria-labelledby={`platform-log-tab-${book}`}>
     {book === "audit" && (audits === "forbidden" ? <p className="platform-empty">只有工作区所有者能看成员审计。</p> : audits === "unread" ? <p className="platform-empty">审计暂时没有读出来，可以再刷新一次。</p> : audits.length === 0 ? <p className="platform-empty">还没有成员或邀请记录。</p> : <ul className="platform-audit">{audits.map((item) => <li key={item.id}><time>{formatConsoleTime(item.at)}</time><strong>{item.label}</strong><span>{item.change}</span></li>)}</ul>)}
     {book === "runs" && (runs.length === 0 ? <p className="platform-empty">运行账里还没有记录。</p> : <ul className="platform-ledger">{runs.map((run) => <li key={run.id}><button type="button" aria-current={selectedId === run.id ? "true" : undefined} onClick={() => onSelect(run.id)}><time>{formatConsoleTime(run.updatedAt)}</time><strong>{run.projectName}</strong><em>{run.stateLabel}</em><span>{run.id}</span></button></li>)}</ul>)}
     {book === "diagnostic" && (depth === "admin" ? <p className="platform-empty">诊断字段在开发人员视图里展开。调用链跨度尚未采集。</p> : diagnostic.length === 0 ? <p className="platform-empty">还没有留下发送记录。调用链跨度尚未采集。</p> : <ul className="platform-ledger">{diagnostic.map((run) => <li key={run.id}><button type="button" aria-current={selectedId === run.id ? "true" : undefined} onClick={() => onSelect(run.id)}><time>{formatConsoleTime(run.updatedAt)}</time><strong>{run.providerModel ?? "模型未记录"}</strong><em>{run.providerAdapter ?? "通道未记录"}</em><span>{run.operationId ?? run.providerRequestId ?? "无操作号"}</span></button></li>)}</ul>)}
+    </div>
   </div>;
 }
 
