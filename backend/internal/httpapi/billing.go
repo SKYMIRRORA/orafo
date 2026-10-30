@@ -62,7 +62,9 @@ func (s *Server) registerBilling(r chi.Router) {
 				return
 			}
 			a["plans"] = data.BillingPlans
-			a["paymentReady"] = billingCheckout() != ""
+			payReady, payMissing := billingPaymentDiagnostics()
+			a["paymentReady"] = payReady
+			a["paymentMissing"] = payMissing
 			a["checkoutBase"] = billingCheckout()
 			usage, err := s.Store.CapacityUsage(r.Context(), p.WorkspaceID)
 			if err != nil {

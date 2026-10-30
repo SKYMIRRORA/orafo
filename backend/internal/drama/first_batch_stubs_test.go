@@ -61,3 +61,17 @@ func TestFirstBatchRemainingStubsDocumented(t *testing.T) {
 		}
 	}
 }
+func TestDocumentedFirstBatchStubCountStable(t *testing.T) {
+	// Lock the documented stub set size so silent stub drops (claiming Available) fail CI.
+	if len(documentedFirstBatchStubs) < 30 {
+		t.Fatalf("documented first-batch stubs unexpectedly shrunk to %d; update docs intentionally", len(documentedFirstBatchStubs))
+	}
+	ext := ExternalCatalog()
+	for _, task := range ext.Tasks {
+		for _, stub := range documentedFirstBatchStubs {
+			if task.TaskType == stub {
+				t.Fatalf("ExternalCatalog leaked documented stub %s", stub)
+			}
+		}
+	}
+}

@@ -34,17 +34,17 @@ func knowledgeHTTPError(w http.ResponseWriter, err error) {
 	case errors.As(err, &re):
 		code, message = re.Code, re.Message
 		status = 400
+		// Preserve legacy lowercase aliases for session cards, then apply shared DR-03 map.
 		switch re.Code {
 		case "MISSING_AUTH":
-			status, code = 401, "missing_auth"
+			code = "missing_auth"
 		case "EXPIRED_CARD":
-			status, code = 401, "expired_card"
+			code = "expired_card"
 		case "NO_PERMISSION":
-			status, code = 403, "no_permission"
-		case "UNAUTHORIZED":
-			status = 401
-		case "AUTH_REVOKED", "DRAMA_PROFESSIONAL_DEVELOPER_REQUIRED":
-			status = 403
+			code = "no_permission"
+		}
+		if authStatus, ok := authHTTPStatus(re.Code); ok {
+			status = authStatus
 		}
 		if strings.Contains(re.Code, "CONFLICT") || strings.Contains(re.Code, "UNAVAILABLE") {
 			status = 409

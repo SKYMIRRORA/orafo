@@ -27,6 +27,7 @@ import (
 	"orafo/internal/harness"
 	"orafo/internal/knowledge"
 	"orafo/internal/media"
+	"orafo/internal/opsready"
 	"orafo/internal/pricelist"
 	"orafo/internal/uploads"
 )
@@ -127,11 +128,18 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			return
 		}
 		payReady, payMissing := billingPaymentDiagnostics()
+		ops := opsready.FromEnv(os.Getenv)
 		readyRow := domain.Row{
 			"status":                "ready",
 			"database":              "postgresql",
 			"billingPaymentReady":   payReady,
 			"billingPaymentMissing": payMissing,
+			"sandboxConfigured":     ops.SandboxConfigured,
+			"sandboxMissing":        ops.SandboxMissing,
+			"objectStoreReady":      ops.ObjectStoreReady,
+			"objectStoreMissing":    ops.ObjectStoreMissing,
+			"objectStoreOptional":   ops.ObjectStoreOptional,
+			"opsSummary":            ops.Summary(),
 		}
 		if s.Gateway != nil {
 			diag := s.Gateway.DecisionDiagnostics()

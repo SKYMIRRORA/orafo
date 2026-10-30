@@ -42,7 +42,6 @@ func TestHealthVersionStaysOutsideTheAPIAndLiveStaysAlive(t *testing.T) {
 	}
 }
 
-
 func TestHealthReadyReportsDecisionDiagnostics(t *testing.T) {
 	api, _ := testAPI(t)
 	// New() leaves Gateway unset: ready must still expose honest Decision diagnostics (G-02).
@@ -71,6 +70,11 @@ func TestHealthReadyReportsDecisionDiagnostics(t *testing.T) {
 	}
 	if _, ok := body["billingPaymentReady"]; !ok {
 		t.Fatalf("billingPaymentReady missing: %#v", body)
+	}
+	for _, key := range []string{"sandboxConfigured", "objectStoreReady", "objectStoreOptional", "opsSummary"} {
+		if _, ok := body[key]; !ok {
+			t.Fatalf("%s missing from /health/ready: %#v", key, body)
+		}
 	}
 
 	api.Gateway = &gateway.Gateway{}

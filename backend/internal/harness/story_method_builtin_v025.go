@@ -8,12 +8,13 @@ import (
 
 // Stage-aware image material is opt-in for this new fixed version only.
 // The package's pinned bytes are validated before publication.
+// Product defaults go through skills.CurrentStoryShort so the current pointer is not dead code.
 func builtinStoryShortV025() Skill {
-	p, e := skills.StoryShortV025()
+	p, e := skills.CurrentStoryShort()
 	if e != nil {
 		panic(e)
 	}
-	instructions, e := fs.ReadFile(skills.StoryShortV025FS(), "SKILL.md")
+	instructions, e := fs.ReadFile(skills.CurrentStoryShortFS(), "SKILL.md")
 	if e != nil {
 		panic(e)
 	}

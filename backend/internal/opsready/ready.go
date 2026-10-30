@@ -78,15 +78,22 @@ func objectStore(getenv func(string) string) (bool, []string) {
 	return len(missing) == 0, missing
 }
 
-// Summary is a single-line operator message.
+// Summary is a single-line operator message including missing diagnostics.
 func (r Report) Summary() string {
 	parts := []string{
 		fmt.Sprintf("billingPaymentReady=%v", r.BillingPaymentReady),
 		fmt.Sprintf("sandboxConfigured=%v", r.SandboxConfigured),
 		fmt.Sprintf("objectStoreReady=%v", r.ObjectStoreReady),
+		fmt.Sprintf("objectStoreOptional=%v", r.ObjectStoreOptional),
 	}
 	if len(r.BillingMissing) > 0 {
 		parts = append(parts, "billingMissing="+strings.Join(r.BillingMissing, ","))
+	}
+	if len(r.SandboxMissing) > 0 {
+		parts = append(parts, "sandboxMissing="+strings.Join(r.SandboxMissing, ","))
+	}
+	if len(r.ObjectStoreMissing) > 0 {
+		parts = append(parts, "objectStoreMissing="+strings.Join(r.ObjectStoreMissing, ","))
 	}
 	return strings.Join(parts, " ")
 }

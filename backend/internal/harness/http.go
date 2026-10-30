@@ -96,11 +96,8 @@ func writeError(w http.ResponseWriter, e error) {
 	if strings.Contains(code, "CONFLICT") || strings.Contains(code, "SUPERSEDED") || code == "CAPABILITY_UNAVAILABLE" || code == "PERSONAL_CONVERSATION_BUSY" {
 		status = 409
 	}
-	if code == "UNAUTHORIZED" || code == "MISSING_AUTH" || code == "EXPIRED_CARD" {
-		status = 401
-	}
-	if code == "NO_PERMISSION" {
-		status = http.StatusForbidden
+	if authStatus, ok := authHTTPStatus(code); ok {
+		status = authStatus
 	}
 	if code == "TEXT_REVISION_UNAVAILABLE" || code == "STORY_OUTLINE_UNAVAILABLE" || code == "MODEL_METADATA_UNAVAILABLE" || code == "HISTORY_SEARCH_UNAVAILABLE" {
 		status = http.StatusServiceUnavailable
@@ -113,9 +110,6 @@ func writeError(w http.ResponseWriter, e error) {
 	}
 	if code == "STORY_OUTLINE_REVIEW_REQUIRED" || code == "STORY_OUTLINE_SELECTION_IMMUTABLE" || code == "STORY_OUTLINE_SINGLE_STEP" {
 		status = http.StatusConflict
-	}
-	if code == "AUTH_REVOKED" || code == "DRAMA_PROFESSIONAL_DEVELOPER_REQUIRED" || code == "RUN_DIAGNOSTICS_DEVELOPER_REQUIRED" {
-		status = http.StatusForbidden
 	}
 	writeJSON(w, status, map[string]any{"error": map[string]any{"code": code, "message": e.Error()}})
 }
@@ -682,7 +676,6 @@ type CreateRunRequest struct {
 	Speech                 *gateway.SpeechInput          `json:"speech,omitempty"`
 	Video                  *gateway.VideoInput           `json:"video,omitempty"`
 }
-
 
 func (s *Service) streamRunEvents(w http.ResponseWriter, r *http.Request, runID string, after int64) {
 	flusher, ok := w.(http.Flusher)

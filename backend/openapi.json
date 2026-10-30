@@ -9270,6 +9270,13 @@
             "maxItems": 50,
             "type": "array"
           },
+          "paymentMissing": {
+            "description": "Present when paymentReady is false; lists ORAFO_BILLING_* prerequisites.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "paymentReady": {
             "type": "boolean"
           },
@@ -388955,7 +388962,7 @@
             "description": "Fixed renderer or source dependency unavailable"
           }
         },
-        "summary": "Read-only deterministic local download of exact composite/artwork/transparent lettering PNGs and original editable project ZIP. No Take, publication or durable receipt is created."
+        "summary": "Read-only deterministic local download of exact composite/artwork/transparent lettering PNGs and original editable project ZIP. No Take, publication or durable receipt is created. Platform: comic_render packaging is Linux/profile-bound (pinned renderer); non-Linux or missing profile returns 503/422 rather than a silent fallback."
       }
     },
     "/projects/{projectID}/comic/render-source": {
@@ -389002,7 +389009,7 @@
             "description": "Current source unavailable"
           }
         },
-        "summary": "Read current authorized original Comic source, exact export snapshot pin and fixed renderer availability; no authoring write"
+        "summary": "Read current authorized original Comic source, exact export snapshot pin and fixed renderer availability; no authoring write. Platform: local deterministic renderer expects Linux CI/profile (see docs/ops/linux-only-capability-matrix.md and docs/ops/renderer-ci-note.md); Windows hosts may report renderer unavailable."
       }
     },
     "/projects/{projectID}/commands": {

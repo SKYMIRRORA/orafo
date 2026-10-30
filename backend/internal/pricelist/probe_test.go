@@ -16,3 +16,15 @@ func TestProbeQuoteKnownAndUnknown(t *testing.T) {
 		t.Fatal("decision must not claim a production price via probe")
 	}
 }
+
+func TestHasNonEmptyPriceRejectsEmptyModelAndDictation(t *testing.T) {
+	if HasNonEmptyPrice("text", "") {
+		t.Fatal("empty model must not be priced")
+	}
+	if HasNonEmptyPrice("dictation", "qwen3-asr-flash") {
+		t.Fatal("dictation modality has no production probe quote")
+	}
+	if HasNonEmptyPrice("", "MiniMax-M3") {
+		t.Fatal("empty modality must not be priced")
+	}
+}

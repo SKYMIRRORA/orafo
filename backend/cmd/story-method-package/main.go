@@ -19,7 +19,8 @@ func main() {
 	var value skills.ValidatedPackage
 	var e error
 	if *directory == "" {
-		value, e = skills.StoryShort()
+		// Default to the product current pointer (D-X5), not the legacy 0.1.0 anchor.
+		value, e = skills.CurrentStoryShort()
 	} else {
 		value, e = skills.ValidateStoryShort(os.DirFS(*directory))
 	}

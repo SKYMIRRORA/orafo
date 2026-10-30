@@ -64,7 +64,7 @@ func registerSupplementalAPIOpenAPI(paths, schemas domain.Row) {
 	schemas["BillingPlanIntentCancelled"] = obj(domain.Row{"ok": domain.Row{"type": "boolean", "const": true}, "planIntent": domain.Row{"type": "null"}, "planIntentRevision": intentRevision}, "ok", "planIntent", "planIntentRevision")
 	schemas["BillingAccount"] = obj(domain.Row{
 		"subscription": nullable(ref("BillingSubscription")), "subscriptionCredits": credits, "topupCredits": credits, "balance": credits,
-		"orders": domain.Row{"type": "array", "items": ref("BillingOrder"), "maxItems": 50}, "plans": arr(ref("BillingPlan")), "paymentReady": boolSchema(), "checkoutBase": StringSchema(),
+		"orders": domain.Row{"type": "array", "items": ref("BillingOrder"), "maxItems": 50}, "plans": arr(ref("BillingPlan")), "paymentReady": boolSchema(), "paymentMissing": domain.Row{"type": "array", "items": StringSchema(), "description": "Present when paymentReady is false; lists ORAFO_BILLING_* prerequisites."}, "checkoutBase": StringSchema(),
 		"capacity": ref("BillingCapacityUsage"), "capacities": arr(ref("BillingCapacity")), "unsubscribedCapacity": ref("BillingCapacity"),
 		"planIntent": nullable(ref("BillingPlanIntent")), "planIntentRevision": intentRevision, "settledCredits": credits, "redemptionConfigured": boolSchema(),
 	}, "subscription", "subscriptionCredits", "topupCredits", "balance", "orders", "plans", "paymentReady", "checkoutBase", "capacity", "capacities", "unsubscribedCapacity", "planIntent", "planIntentRevision", "settledCredits", "redemptionConfigured")
