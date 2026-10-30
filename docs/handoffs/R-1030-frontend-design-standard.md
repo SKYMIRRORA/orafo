@@ -1,4 +1,4 @@
-# R-1030 前端设计标准（LibTV）handoff
+﻿# R-1030 前端设计标准（LibTV）handoff
 
 - 日期：2026-10-30（Asia/Singapore）
 - 分支：`design/libtv-frontend-standard`
@@ -126,3 +126,38 @@
 - **Pattern**: `var(--ds-*, var(--existing[, #hex]))` or `var(--ds-*, #hex)`; only names from `design-tokens.css`.
 - **Candidate table**: see `docs/design/design-system.md` section 15.1 (dim / type-hint already covered by `--ds-text-4` / `--ds-font-size-sm`; recording red / brief green / shadows / skill greens / destructive fills = needs design decision).
 - **CLEAR**: Site-3 remaps + candidate docs on this WT tip; no push.
+
+## Site-4 / token aliases + settings-shell batch
+
+- **Date**: 2026-10-30 Asia/Singapore
+- **Scope**: Part A admin decisions on section 15.1 (no new hues) + Part B next non-canvas settings-adjacent / shell-chrome remaps. Independent WT. No push. No CloudAgent. No PR.
+- **Part A aliases** (`web/styles/design-tokens.css`):
+  - `--ds-success: var(--ds-accent)` — brief / skill greens map to accent hue family (no new green)
+  - `--ds-recording: var(--ds-danger)` — recording UI shares danger red with destructive
+  - `--ds-brief: var(--ds-success)` — thin alias for brief labels
+  - Comments document recording vs destructive, brief vs skill vs accent
+  - **Shadows**: `--ds-shadow-1/2` **NOT** added — LibTV redesign doc + reference assets have no measurable card shadow values; remain section 15.1 **candidates**
+- **Section 15.1 status**: dim / type-hint confirmed OK; recording / brief / skill greens / destructive **promoted** (alias/map); shadows **still candidate**
+- **Skipped (already Batch2/3 / Site-1..3)**:
+  - `account-card-theme.css` (Batch2), `workspace-settings.css` (Batch3)
+  - Site-1 home/community/inspiration; Site-2 account/login-security/developer; Site-3 help/personal/transfer
+- **Also skipped**:
+  - canvas CSS remaps (aliases ready; no canvas file edits this tip)
+  - payment / billing-center; G-04; Decision (`decision-workbench.css`); GPU
+  - `creative-media-review.css` (canvas fallbacks — avoid canvas leak)
+  - `ui-surface-polish.css` / `creative-team-center.css` / `director-console.css` / `creation-resource-hub.css` / `asset-library.css` / `skill-detail.css` (deferred next shell batch)
+  - assistant personal-agent product CSS (Site-3 stance)
+- **Remapped files**:
+  - `web/components/storage-space.css`
+  - `web/components/model-management.css`
+  - `web/components/platform-messages.css`
+  - `web/components/message-reading-polish.css`
+  - `web/components/auth-gate.css`
+  - `web/components/activity-notices.css`
+  - `web/components/platform-console.css`
+  - `web/components/skill-library.css`
+  - `web/components/light-appearance.css`
+  - `web/components/knowledge-library.css`
+- **Pattern**: `var(--ds-*, var(--existing[, #hex]))` or `var(--ds-*, #hex)`; only names from `design-tokens.css` (incl. new aliases).
+- **Docs**: `docs/design/design-system.md` section 15.1 updated + section 16 Site-4 note.
+- **CLEAR**: Site-4 remaps + aliases on this WT tip; no push.

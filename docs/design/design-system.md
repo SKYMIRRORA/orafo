@@ -1,4 +1,4 @@
-# ORAFO 前端设计标准（LibTV）
+﻿# ORAFO 前端设计标准（LibTV）
 
 2026-10-30 · design-std Batch1。以 LibTV 工作台视觉 / 交互密度为权威，对照现行 web 样式落文档与可执行 token；**不是**抄竞品文案或品牌。
 
@@ -276,16 +276,20 @@ Gaps left in canvas-surfaces / creation-skill-panel / creation-mode-menu with no
 
 | Gap | Where (file / area) | Current value | Mapping / status |
 | --- | --- | --- | --- |
-| dim | `canvas-tokens.css` `--canvas-dim`; `canvas-surfaces.css` `--text-4: var(--canvas-dim)` | `#8c8c8c` | Exact match to existing `--ds-text-4` — use that; **no new token** |
-| type-hint | `globals.css` `--type-hint`; `canvas-surfaces.css` menu shortcut / node-edit-hint `font-size` | `12px` | Exact match to existing `--ds-font-size-sm` — use that; **no new token** |
-| recording red | `creation-mode-menu.css` `.composer-mic.is-recording`; also `canvas-composer.css` | `#8d3a3a` (bg) + `#fff` | **needs design decision** — not `--ds-danger` (`#f0b6a8`) |
-| brief green | `creation-mode-menu.css` `.home-brief` | `#9fb0a6` | **needs design decision** — muted green-gray; near `--ds-text-3` hue-shifted |
-| menu / dialog shadow | `canvas-surfaces.css` menus/modals; `creation-mode-menu.css`; `canvas-tokens.css` `--canvas-shadow-menu` / `--canvas-shadow-dialog` | e.g. `0 12px 36px #0000004d`, `0 16px 48px #00000066`, `0 12px 36px #00000050` | **needs design decision** — no `--ds-shadow-*` yet; keep canvas-local |
-| skill saved green | `creation-skill-panel.css` `.creation-skill-saved` | `#afe1c4` | **needs design decision** — near seal `#aaf5d9`, not exact |
-| skill primary button | `creation-skill-panel.css` footer `.primary-button` | bg `#b8edce` / hover `#d0f7df` / ink `#17251d` | **needs design decision** — near `--ds-accent` / `--ds-accent-ink`, not exact |
-| skill compare accent | `creation-skill-panel.css` `.creation-skill-compare section:last-child > span` | `#a2ddbc` | **needs design decision** |
-| skill focus ring | `creation-skill-panel.css` textarea/button `:focus-visible` | `#b4f1d0` | **needs design decision** — near seal |
-| destructive menu ink | `canvas-surfaces.css` menu item `[data-variant="destructive"]` | `#e3aaa3` | **needs design decision** — near `--ds-danger` `#f0b6a8` |
-| confirm danger fill | `canvas-surfaces.css` `.canvas-danger` | `#b65f59` | **needs design decision** |
+| dim | `canvas-tokens.css` `--canvas-dim`; `canvas-surfaces.css` `--text-4: var(--canvas-dim)` | `#8c8c8c` | Exact match to existing `--ds-text-4` - use that; **no new token** (confirmed OK) |
+| type-hint | `globals.css` `--type-hint`; `canvas-surfaces.css` menu shortcut / node-edit-hint `font-size` | `12px` | Exact match to existing `--ds-font-size-sm` - use that; **no new token** (confirmed OK) |
+| recording red | `creation-mode-menu.css` `.composer-mic.is-recording`; also `canvas-composer.css` | `#8d3a3a` (bg) + `#fff` | **Promoted (alias)**: use `--ds-recording` (= `--ds-danger`). Recording and destructive share danger red; different uses documented in token comments. Canvas remaps deferred. |
+| brief green | `creation-mode-menu.css` `.home-brief` | `#9fb0a6` | **Promoted (alias)**: use `--ds-brief` (= `--ds-success` = `--ds-accent` hue family). No new green hue. Canvas remaps deferred. |
+| menu / dialog shadow | `canvas-surfaces.css` menus/modals; `creation-mode-menu.css`; `canvas-tokens.css` `--canvas-shadow-menu` / `--canvas-shadow-dialog` | e.g. `0 12px 36px #0000004d`, `0 16px 48px #00000066`, `0 12px 36px #00000050` | **Still candidate** - LibTV redesign doc / reference assets have no measurable card shadow values; do **not** invent `--ds-shadow-1/2`. Keep canvas-local. |
+| skill saved green | `creation-skill-panel.css` `.creation-skill-saved` | `#afe1c4` | **Promoted (map)**: map to `--ds-success` (alias of `--ds-accent`). Document skill vs brief vs primary accent in comments. Canvas remaps deferred. |
+| skill primary button | `creation-skill-panel.css` footer `.primary-button` | bg `#b8edce` / hover `#d0f7df` / ink `#17251d` | **Promoted (map)**: bg/ink -> `--ds-success` / `--ds-accent-ink` (same hue family as seal). Hover stays product-local until measured. Canvas remaps deferred. |
+| skill compare accent | `creation-skill-panel.css` `.creation-skill-compare section:last-child > span` | `#a2ddbc` | **Promoted (map)**: map to `--ds-success` / `--ds-accent`. Canvas remaps deferred. |
+| skill focus ring | `creation-skill-panel.css` textarea/button `:focus-visible` | `#b4f1d0` | **Promoted (map)**: map to `--ds-accent` / `--ds-success`. Canvas remaps deferred. |
+| destructive menu ink | `canvas-surfaces.css` menu item `[data-variant="destructive"]` | `#e3aaa3` | **Promoted (map)**: map to `--ds-danger` (recording/destructive share). Canvas remaps deferred. |
+| confirm danger fill | `canvas-surfaces.css` `.canvas-danger` | `#b65f59` | **Promoted (map)**: map to `--ds-danger` / `--ds-recording` family. Exact fill shade may remain canvas-local until measured; semantic color is danger. Canvas remaps deferred. |
 
-LibTV authority anchors remain `#141414` / `#212121` / `#2e2e2e` / `#363636` + cyan accents; product seal `#aaf5d9`. No promotion this batch.
+LibTV authority anchors remain `#141414` / `#212121` / `#2e2e2e` / `#363636` + cyan accents; product seal `#aaf5d9`. Site-4 promoted aliases only (no new hues; shadows stay candidate).
+
+## 16. Site-4 token aliases + next non-canvas shells
+
+Date: 2026-10-30 Asia/Singapore. Part A: admin decisions on section 15.1 — map recording/destructive to `--ds-danger` (thin `--ds-recording`); map brief/skill greens to `--ds-success` (= `--ds-accent` hue family, thin `--ds-brief`); **no** `--ds-shadow-*` (not measurable from LibTV refs). Part B: settings-adjacent / shell-chrome remaps with `var(--ds-*, var(--existing[, #hex]))`. No canvas remaps. No payment/G-04/Decision/GPU. Details: [R-1030 handoff](../handoffs/R-1030-frontend-design-standard.md).
