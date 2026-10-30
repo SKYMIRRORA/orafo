@@ -54,3 +54,10 @@
   2. 壳层用 --ds-*；画布仍只用 --canvas-*。
   3. 回退链建议：--ds-* → 旧 globals → hex。
   4. 目视账号卡 / 账号中心首屏与焦点环即可；不做对比度 CI、不做浅色、不换图标。
+
+## Batch3 试点 + CLEAR
+
+- **试点文件**：web/components/workspace-settings.css（设置 / 偏好壳层外观；非画布、非 account-card-theme）。
+- **做法**：关键色 / 背景 / 描边 / 文字 / 强调色优先 ar(--ds-*)，保留原 globals + hex 回退（约 61 处映射）。
+- **未改**：业务文案逻辑、account-card-theme（Batch2 已改）、画布、登录安全业务流、支付 / G-04 / Decision / GPU。
+- **CLEAR**：设计标准 Batch1–3 试点轨结束；全站分批迁 --ds-* 由管理员另派或多轨分担。本 WT 默认勿 push。
