@@ -169,6 +169,15 @@ describe("real ordinary runs and resumable preparation records", () => {
     expect(creates).toHaveLength(1);
     expect(request.mock.calls.some(([, path]) => path === "/runtime/runs")).toBe(false);
   });
+  it("marks a suggested material as skipped without creating anything (D4-06)", async () => {
+    draft = (await saveReviewedPreparation(project, ids.branch, draft)).draft;
+    const note = await applyPreparationSubject(project, ids.branch, draft, "person1", "skip");
+    expect(note.draft.materials.person1).toEqual({ entityId: "", state: "skipped", revision: 0 });
+    const creates = request.mock.calls.filter(([, path, body]) => path.endsWith("/commands") && (body as { type: string; payload: { type: string } }).type === "entity.create" && (body as { payload: { type: string } }).payload.type === "character");
+    expect(creates).toHaveLength(0);
+    const parsed = (await loadPreparationRecords(project.id, ids.branch)).notes.find((item) => item.draft.id === note.draft.id)?.draft;
+    expect(parsed?.materials.person1?.state).toBe("skipped");
+  });
   it("recovers creation completed before its progress receipt was saved", async () => {
     draft = (await saveReviewedPreparation(project, ids.branch, draft)).draft;
     const original = request.getMockImplementation()!;

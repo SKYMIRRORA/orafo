@@ -114,3 +114,5 @@
  .prep-jobs > div span { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .prep-spin { animation: none; } }
+
+/* R-1029-05 D4-06：跳过材料建议 */.prep-skip{margin-left:8px;}.prep-skipped{font-size:13px;color:var(--muted-foreground,#9aa3ab);}
