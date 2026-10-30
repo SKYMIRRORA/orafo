@@ -139,7 +139,7 @@ Carried (still OUT unless noted): Batch46 personal-N `58ab476d2`/`4689858cc` · 
 
 ## Acceptance track
 
-Batch48 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF / order **6l** + o8 batch43/42 tip advance + o9 Batch45 tip advance + carried personal-N / listDenied PASS / W05 PASS / W06 PARTIAL / Batch O / o8 batch44 / o9 Batch46 status notes). No product code. No mig edits. Vitest **skipped**. **Not Batch47 amend** - new `batch48.md`.
+Batch48 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF / order **6m** + **W06-return-keep PASS** tip `2ac02677e` superseding PARTIAL `b15ca0944` + o8 batch45/44/43 tip advance + o9 Batch46 tip advance + carried personal-N / listDenied PASS / W05 PASS / E19 PASS + Batch O / o8 batch46 / o9 Batch47 / inventory OPEN sweep status notes). No product code. No mig edits. Vitest **skipped**. **Not Batch47 amend** - new `batch48.md`.
 
 ### Status for admin
 
@@ -169,6 +169,7 @@ Batch48 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 
 - Ledger tip: cf4dcbfb2 - docs(canvas): Batch48 acceptance ledger - W06 PASS 2ac02677e (supersedes b15ca0944) + o8 b45 dc34bc79d / b44 5bc80c19e + o9 B46 d96760c0f + W05/E19/listDenied/personal-N carried + parked
 - Annotate: fc71a0399 fills tip SHA after Page order 6m
+- SHA fill: 5287952ac records annotate fc71a0399
 - Base HEAD: `10640ffe8` · Prior ledger `c7f78407c` · Batch47 annotate `10640ffe8`
 - Page: https://cursor.com/canvas/store-3aa09140-d4d4-4d26-8584-a2aa0dfe78ad/c57ce0ae-0e03-404e-9a4d-6d075cad1bfe order **6m** - 33 Overall PASS carried + **W06-return-keep PASS** + W05 PASS + E19 PASS + listDenied PASS + o8 batch45/44 + o9 Batch46
 - Status: CLEAR-验收待命 (parallels WAITING; W06-return-keep PASS sibling; W05 PASS sibling; listDenied PASS sibling; personal-N honest pending; no fake GREEN)
@@ -179,4 +180,5 @@ Batch48 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 
 - tip cf4dcbfb2 ledger
 - annotate fc71a0399 after Page 6m
+- SHA fill 5287952ac annotate fc71a0399
 - Local only - do not push.
