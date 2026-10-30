@@ -91,7 +91,7 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 - Batch1 初提交：`b0bcfe5cca97104190e4c1707270f2184a85d893`
 - Follow-up（本纠偏）：`10ba01ce77c1778163916fe234b979ceca7a21e1`
 - Batch1 handoff tip：`92557e0905103da6f3e1946e5fd19f4a6712e86c`
-- Batch2 tip：见本文件末（提交后回填）
+- Batch2 tip：c99d679378d669593c65ae5e4b4dbbc17d9b0245
 
 ---
 
