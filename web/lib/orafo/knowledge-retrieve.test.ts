@@ -6,6 +6,7 @@ import {
   createKnowledgeRetrieveClient,
   knowledgeLibraryListSurface,
   knowledgeRetrieveCopy,
+  knowledgeRetrieveDeniedNote,
   knowledgeRetrieveEngineLabel,
   knowledgeRetrieveErrorSurface,
   knowledgeRetrieveSurface,
@@ -118,6 +119,16 @@ describe('knowledge retrieve surface honesty', () => {
       modelInputSucceeded: false,
       showRetry: true,
     });
+  });
+
+
+  it('exposes deniedOrUnknownMatched note without claiming body success for denied rows', () => {
+    expect(knowledgeRetrieveDeniedNote(0)).toBeNull();
+    expect(knowledgeRetrieveDeniedNote(undefined)).toBeNull();
+    const note = knowledgeRetrieveDeniedNote(2);
+    expect(note).toContain(knowledgeRetrieveCopy.deniedPartial);
+    expect(note).toContain('2');
+    expect(note).not.toMatch(/vectors?\s*RAG|向量\s*RAG/i);
   });
 
   it('never claims vector RAG in engine label or copy', () => {

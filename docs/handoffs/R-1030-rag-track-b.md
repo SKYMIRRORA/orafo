@@ -90,3 +90,58 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 
 - Batch1 初提交：`b0bcfe5cca97104190e4c1707270f2184a85d893`
 - Follow-up（本纠偏）：`10ba01ce77c1778163916fe234b979ceca7a21e1`
+- Batch1 handoff tip：`92557e0905103da6f3e1946e5fd19f4a6712e86c`
+- Batch2 tip：见本文件末（提交后回填）
+
+---
+
+## Batch2（2026-10-30 Asia/Singapore）— 管理面薄片 + design-tokens 试点
+
+对齐 Track A tip `2a1f908879745ddbd3d3571d5ee09e414e3021cb`（`.local/rag1-20261030`，未 push）：
+
+| 契约项 | 本批 UI |
+| --- | --- |
+| `POST /api/v1/knowledge/retrieve` | 仍主路径；字段名不变 |
+| `engine` | `local_keyword_standin` / 关键词检索替身；禁止向量 RAG |
+| `knowledge_permission_unavailable` | HTTP **403**（code 优先）；`modelInputSucceeded=false` |
+| `deniedOrUnknownMatched` | 有命中且计数 >0 时展示诚实旁注（仍不展示被拒正文） |
+| PG keyword/tsvector | 后端能力；UI 不改声明为向量检索 |
+
+### 交付
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| 列表 / 导入入口 | shipped | 空态/筛空可点「带来源导入」；工具栏导入在空库时强调 |
+| 检索结果展示 | shipped | 命中列表 + `deniedOrUnknownMatched` 旁注 |
+| design tokens | shipped | 从 design-std 复制 `docs/design/design-system.md` + `web/styles/design-tokens.css`；`globals.css` `@import`；仅 knowledge-library CSS 做 `--ds-*` 试点 |
+| vitest | shipped | `knowledge-retrieve.test.ts` + `knowledge.test.ts` |
+| 浏览器烟雾 | **主台未验** | 本机前端 :3000=200；对运行中后端 `POST /api/v1/knowledge/retrieve`=**404**（栈未挂 Track A 路由）。未对 rag-1 工作树做交互式浏览器 E2E |
+
+### 变更文件
+
+- `web/lib/orafo/knowledge-retrieve.ts`（`knowledgeRetrieveDeniedNote`）
+- `web/lib/orafo/knowledge-retrieve.test.ts`
+- `web/components/knowledge-library.tsx`
+- `web/components/knowledge-library.css`（`--ds-*` 试点）
+- `web/styles/design-tokens.css`（新，自 design-std）
+- `web/app/globals.css`（import tokens）
+- `docs/design/design-system.md`（新，自 design-std）
+- `docs/design/2026-10-30-frontend-design-standard-libtv.md`（新，自 design-std）
+- `docs/handoffs/R-1030-rag-track-b.md`（本段）
+
+未改：backend · payments · G-04 · Decision · GPU · harness · o6 / mod-* / personal-agent-workspace。不 push / 不 PR / 不 amend BOM 历史。
+
+### 验证
+
+```text
+npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
+```
+
+（在 `web/` 执行）→ **24 passed**（Asia/Singapore 2026-10-30）。
+
+### Residuals / 需 orafo管理员
+
+1. 运行中本地栈 retrieve=404：需把 Track A Batch2 路由挂进主台后再做浏览器 E2E（200/no_hit/403 permission_unavailable）。
+2. 检索入口是否也要出现在短剧创作区旁（仍仅知识库页内）— 待管理员定。
+3. 非 `model_input` purpose 仍不开放 UI 切换（与 Track A 一致）。
+4. design-tokens 试点仅 knowledge-library；全站 `--ds-*` 归 design-std / 后续批。

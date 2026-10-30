@@ -71,6 +71,7 @@ export const knowledgeRetrieveCopy = {
   permissionUnavailable: '有条目词面匹配，但缺少当前有效的模型输入许可，正文未返回，也未当作允许输入。请在详情中核对许可后再检索。',
   loadError: '检索暂时没有完成。请核对网络后重试；不要把这次当作检索成功。',
   okPrefix: '找到可引用的知识片段',
+  deniedPartial: '另有词面匹配条目因缺少模型输入许可未返回正文。',
   engineLabel: '关键词检索替身',
   engineId: 'local_keyword_standin',
 } as const;
@@ -81,6 +82,14 @@ export function knowledgeRetrieveEngineLabel(engine = KNOWLEDGE_RETRIEVE_ENGINE)
     return `${knowledgeRetrieveCopy.engineLabel}（${KNOWLEDGE_RETRIEVE_ENGINE}）`;
   }
   return `${knowledgeRetrieveCopy.engineLabel}（${engine}）`;
+}
+
+
+/** Honest note when allowed hits exist but some matches were denied (no body shown). */
+export function knowledgeRetrieveDeniedNote(deniedOrUnknownMatched: number | undefined | null): string | null {
+  const n = Number(deniedOrUnknownMatched ?? 0);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return knowledgeRetrieveCopy.deniedPartial + "（" + String(Math.floor(n)) + "）";
 }
 
 export function normalizeRetrieveQuery(query: string): string {
@@ -95,8 +104,8 @@ export function validateRetrieveQuery(query: string): string | null {
 }
 
 /** Map HTTP / API failures into an honest retrieve surface.
- * knowledge_permission_unavailable is HTTP 403 (admin); invalid_argument is 400.
- * 404 / network → labeled unreachable fallback only (not a mock primary path).
+ * Track A Batch2: knowledge_permission_unavailable is HTTP 403; invalid_argument stays 400;
+ * engine remains local_keyword_standin. 404 / network → labeled unreachable fallback only (not a mock primary path).
  */
 export function knowledgeRetrieveErrorSurface(error: unknown): KnowledgeRetrieveSurface {
   if (error instanceof OrafoApiError) {
