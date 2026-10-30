@@ -105,6 +105,7 @@ import { takeCanvasOpenIntent } from '@/lib/orafo/canvas-open-intent';
 import { canvasObjectTextApplyMessage, canvasObjectTextApplyRefusal } from '@/lib/orafo/canvas-object-text-apply';
 import type { ProjectProduction } from '@/lib/orafo/production';
 import { getSnapshot, stillFrameOffered } from '@/lib/orafo/projects';
+import { stillFrameBlockedReason, stillFramePlacedNotice } from '@/lib/orafo/still-frame-feedback';
 import type { PlannedCommand } from '@/lib/orafo/diff';
 import type { Snapshot } from '@/lib/orafo/types';
 import type { FilmTimelineView } from '@/lib/orafo/timeline';
@@ -2555,12 +2556,21 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  }
  async function placeStill(id: string) {
   const shot = projectRef.current.shots.find(item => item.id === id);
-  if (!shot || !stillFrameOffered({ poster: shot.kind === 'poster', takeId: shot.takeId, capabilities })) return;
-  if (!onStillFrame) return;
+  const reason = stillFrameBlockedReason({
+    poster: shot?.kind === 'poster',
+    takeId: shot?.takeId,
+    capabilities,
+    hasHandler: !!onStillFrame,
+  });
+  if (!shot || reason) {
+    if (reason) toast.error(reason);
+    return;
+  }
+  if (!stillFrameOffered({ poster: shot.kind === 'poster', takeId: shot.takeId, capabilities })) return;
   try {
-   const placed = await onStillFrame(id, capabilities);
+   const placed = await onStillFrame!(id, capabilities);
    if (!placed) throw new Error('still');
-   toast.success('已放上静帧');
+   toast.success(stillFramePlacedNotice());
   } catch { toast.error('静帧没有放上，可以再试一次'); }
  }
  function imageReferenceBasis(ids: string[]) { return Object.fromEntries(ids.map(id => [id, JSON.stringify(productionRef.current?.conversationReferenceManifest(id))])); }

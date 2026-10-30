@@ -173,3 +173,10 @@
 @media (prefers-reduced-motion: reduce) {
   .character-library-card { transition: none; }
 }
+
+.character-library-boundary {
+  margin: 0 0 10px;
+  color: #9a9a9a;
+  font-size: var(--type-caption, 12px);
+  line-height: 1.45;
+}

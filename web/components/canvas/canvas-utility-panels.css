@@ -113,3 +113,11 @@
 .canvas-help-menu[data-slot="dropdown-menu-content"] { min-width: 208px; padding: 8px; border: 1px solid var(--canvas-line, #ffffff12); border-radius: var(--canvas-radius-panel, 12px); background: var(--canvas-raised, #292929); color: #d5d5d5; box-shadow: 0 16px 48px #0006; }
 .canvas-help-menu [data-slot="dropdown-menu-item"] { min-height: 44px; padding: 0 12px; border-radius: 8px; font-size: var(--type-ui, 16px); font-weight: 400; }
 .canvas-help-menu [data-slot="dropdown-menu-item"][data-highlighted] { background: #ffffff0b; color: #f3f3f3; }
+
+.canvas-shortcut-boundary {
+  margin: 10px 4px 0;
+  padding: 0 4px;
+  color: #9a9a9a;
+  font-size: var(--type-caption, 12px);
+  line-height: 1.45;
+}

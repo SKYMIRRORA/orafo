@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { FunctionHelp } from "@/components/function-help";
 import type { Project } from "@/lib/studio";
 import type { Candidate } from "@/lib/orafo/mapping";
-import { characterLooks, filterCharacterLooks, type CharacterLook } from "@/lib/orafo/canvas-shortcuts";
+import { characterLookBoundaryNote, characterLooks, filterCharacterLooks, type CharacterLook } from "@/lib/orafo/canvas-shortcuts";
 import "./character-look.css";
 
 type LookStatus = "all" | "ready" | "empty" | "linked";
@@ -149,6 +149,7 @@ export function CharacterLookDialog({ open, onOpenChange, project, candidates, s
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}><FunctionHelp topic="references" compact /><button type="button" className="character-library-close" aria-label="关闭角色库" onClick={() => { restoreFocus.current = true; onOpenChange(false); }}><X size={20} strokeWidth={1.6} /></button></div>
       </header>
 
+      <p className="character-library-boundary" role="note">{characterLookBoundaryNote()}</p>
       {tab === "mine" && <div className="character-library-tools">
         <label className="character-library-filter">
           <select aria-label="角色状态" value={status} onChange={event => setStatus(event.target.value as LookStatus)}>
@@ -183,7 +184,7 @@ export function CharacterLookDialog({ open, onOpenChange, project, candidates, s
         {tab === "official" ? <div className="character-library-empty">
           <EmptyPortraits />
           <h3>让故事里的人，先有自己的模样</h3>
-          <p>官方角色库还没有开放。<br />可以先在项目里创建人物，保存设定和造型，随时放进镜头。</p>
+          <p>官方角色库还没有开放。<br />可以先在项目里创建人物，保存设定和造型，随时放进镜头。<br />没有跨项目角色历史。</p>
           <button className="character-library-empty-link" type="button" onClick={() => changeTab("mine")}>查看我的角色库 <ChevronRight size={14} /></button>
         </div> : visible.length === 0 ? <div className="character-library-empty">
           {looks.length === 0 ? <EmptyPortraits /> : <Search size={32} strokeWidth={1.1} aria-hidden />}

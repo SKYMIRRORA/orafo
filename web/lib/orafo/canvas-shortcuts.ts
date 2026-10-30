@@ -76,6 +76,14 @@ export const canvasShortcutGroups: { title: string; items: ShortcutItem[] }[] = 
 
 export type HistoryMedia = "all" | "image" | "video" | "audio";
 export type HistoryOrder = "desc" | "asc";
+export function canvasShortcutBoundaryNote(): string {
+  return "画布节点不成组；列表只含当前画布真正响应的键。";
+}
+
+export function characterLookBoundaryNote(): string {
+  return "角色造型只属于当前项目；没有跨项目角色历史，官方角色库尚未开放。";
+}
+
 export type HistoryGroup = { date: string; items: WorkspaceAsset[] };
 
 const historyMedia = new Set<WorkspaceAsset["media"]>(["image", "video", "audio"]);

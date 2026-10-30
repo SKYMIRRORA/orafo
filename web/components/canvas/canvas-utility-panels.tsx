@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
 import { Hand, Mouse, Move, X } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
-import { canvasShortcutGroups } from "@/lib/orafo/canvas-shortcuts";
+import { canvasShortcutBoundaryNote, canvasShortcutGroups } from "@/lib/orafo/canvas-shortcuts";
 import { useWorkspacePortalContainer } from "@/components/ui/dialog";
 export { GenerationHistoryDialog } from "./generation-history";
 export { CharacterLookDialog } from "./character-look";
@@ -80,6 +80,7 @@ export function CanvasShortcutPanel({ open, onOpenChange, anchorRef, workspaceRe
           </ul>
         </section>)}
       </div>
+      <p className="canvas-shortcut-boundary" role="note">{canvasShortcutBoundaryNote()}</p>
       <p className="sr-only" id={hintId}>{mac ? "⌘ Command" : "Ctrl"} 组合键适用于当前画布，输入时保留文字编辑快捷键。</p>
       <PopoverPrimitive.Arrow className="canvas-shortcut-arrow" width={16} height={8} />
     </PopoverPrimitive.Content>

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PlannedCommand } from "@/lib/orafo/diff";
 import type { FilmTimelineView, TimelineClip, TimelineMaterial, TimelineTrack } from "@/lib/orafo/timeline";
-import { trackLockExplanation } from "@/lib/orafo/film-timeline-feedback";
+import { timelineEditBoundaryNote, timelineJlCutUnavailableNotice, trackLockExplanation } from "@/lib/orafo/film-timeline-feedback";
 import { defaultMaterialDurationTick, planClipEdit, planMaterialPlacement, planRippleDelete, timelineEditBasis, timelinePreviewIsCurrent, type TimelineEditPlan, type TimelineEditPreview } from "@/lib/orafo/timeline-edit-plan";
 import { EditorDraftStatus } from "@/components/editor-draft-status";
 import { useEditorDraft } from "@/lib/orafo/use-editor-draft";
@@ -132,6 +132,7 @@ export function TimelineEditTools({ view, clip, playheadTick, busy, onEdit, draf
       {clip.kind === "media" && <><label>源入点<input data-draft-field="timeline-slip-to" aria-label="片段源入点" type="number" min={0} step={0.001} value={slipTo} disabled={disabled || selectedTrack?.locked} onChange={event => setSlipTo(Number(event.target.value))} /></label><span className="film-tool-note">当前源出点 {seconds(clip.sourceInTick + clip.durationTick)}</span><button type="button" disabled={disabled || selectedTrack?.locked} onClick={() => prepare(planClipEdit(view, clip.id, { operation: "slip", sourceInTick: tickOf(slipTo) }))}>预览滑移</button></>}
       <button type="button" disabled={disabled || selectedTrack?.locked} onClick={() => prepare(planRippleDelete(view, { startTick: clip.startTick, endTick: clip.startTick + clip.durationTick, trackIds: [clip.trackId] }))}>波纹删除本轨</button>
       <p className="film-tool-note">只修改当前使用位置。波纹删除仅关闭本轨空隙，字幕和其他轨道需单独调整。当前精剪支持毫秒时间基和原速。</p>
+      <p className="film-tool-note" role="note">{timelineEditBoundaryNote()} {timelineJlCutUnavailableNotice()}</p>
     </div>}
     <div className="film-track-settings" aria-label="轨道设置"><p className="film-tool-note">{trackLockExplanation()}</p>{tracks.map(track => <span key={track.id}><span>{track.name || track.kind}</span><button type="button" disabled={disabled || !Number.isSafeInteger(track.revision)} aria-pressed={!!track.locked} onClick={() => trackSwitch(track, "locked")}>{track.locked ? "解锁" : "锁定"}</button><button type="button" disabled={disabled || !Number.isSafeInteger(track.revision)} aria-pressed={!!track.muted} onClick={() => trackSwitch(track, "muted")}>{track.muted ? "取消静音" : "静音"}</button></span>)}</div>
     {notice && <p className="film-export-status" role="status">{notice}</p>}

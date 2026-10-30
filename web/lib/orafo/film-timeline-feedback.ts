@@ -31,3 +31,15 @@ export function subtitlesDownloadBlockedReason(input: { hasHandler?: boolean; ca
   if (!Number.isSafeInteger(input.captionCount) || input.captionCount < 0) return "字幕句数无效，未开始下载。";
   return null;
 }
+
+export function timelineEditBoundaryNote(): string {
+  return "当前精剪支持毫秒原速与本轨波纹。帧准确/重采样、跨轨字幕随动、J/L 切与剪辑重做尚未开放。";
+}
+
+export function timelineRedoUnavailableNotice(): string {
+  return "剪辑撤销后不能重做。若要回到撤销前，请重新编辑该处。";
+}
+
+export function timelineJlCutUnavailableNotice(): string {
+  return "J/L 切尚未开放。画面与声音切点目前一起移动，不能单独错开。";
+}

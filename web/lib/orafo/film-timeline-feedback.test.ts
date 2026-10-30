@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   filmExportOpenBlockedReason,
   subtitlesDownloadBlockedReason,
+  timelineEditBoundaryNote,
+  timelineJlCutUnavailableNotice,
   timelineNoopSaveNotice,
   timelinePicturePreviewNotice,
+  timelineRedoUnavailableNotice,
   trackLockExplanation,
 } from "./film-timeline-feedback";
 
@@ -27,5 +30,12 @@ describe("film timeline honest feedback", () => {
     expect(subtitlesDownloadBlockedReason({ hasHandler: true, captionCount: 2, branchId: "b" })).toBeNull();
     expect(subtitlesDownloadBlockedReason({ hasHandler: false, captionCount: 0, branchId: "b" })).toMatch(/尚未接线/);
     expect(subtitlesDownloadBlockedReason({ hasHandler: true, captionCount: 1, branchId: null })).toMatch(/分支/);
+  });
+
+  it("discloses JL cut, redo, and edit boundary honestly", () => {
+    expect(timelineEditBoundaryNote()).toMatch(/J\/L/);
+    expect(timelineEditBoundaryNote()).toMatch(/重做尚未开放/);
+    expect(timelineRedoUnavailableNotice()).toMatch(/不能重做/);
+    expect(timelineJlCutUnavailableNotice()).toMatch(/J\/L/);
   });
 });

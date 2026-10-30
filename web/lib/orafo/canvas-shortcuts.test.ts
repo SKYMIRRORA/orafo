@@ -5,7 +5,9 @@ import { CanvasProjectBar } from "@/components/canvas/canvas-chrome";
 import { createProject } from "@/lib/studio";
 import type { WorkspaceAsset } from "@/lib/orafo/workspace-assets";
 import {
+  canvasShortcutBoundaryNote,
   canvasShortcutGroups,
+  characterLookBoundaryNote,
   characterLooks,
   filterCharacterLooks,
   generationHistoryCounts,
@@ -108,5 +110,13 @@ describe("character looks", () => {
     expect(looks[1]).toMatchObject({ title: "学徒", url: "https://example.test/apprentice.png", takes: 0, linkedShots: 0 });
     expect(filterCharacterLooks(looks, " 工装 ").map((look) => look.id)).toEqual(["c1"]);
     expect(filterCharacterLooks(looks, "学徒").map((look) => look.id)).toEqual(["c2"]);
+  });
+});
+
+describe("shortcut and character boundary notes", () => {
+  it("states no grouping and project-only character history", () => {
+    expect(canvasShortcutBoundaryNote()).toMatch(/不成组/);
+    expect(characterLookBoundaryNote()).toMatch(/当前项目/);
+    expect(characterLookBoundaryNote()).toMatch(/跨项目角色历史/);
   });
 });
