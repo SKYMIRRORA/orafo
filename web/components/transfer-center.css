@@ -10,3 +10,8 @@
 @media(max-width:700px){.transfer-center{padding:16px 0 64px}.transfer-heading{display:block;margin-bottom:28px}.transfer-heading p{max-width:440px}.transfer-heading-actions{margin-top:20px;justify-content:space-between}.transfer-refresh{margin-top:0}.transfer-tabs{gap:28px}.transfer-tools{align-items:stretch;flex-direction:column;gap:16px;margin-top:20px}.transfer-tool-selects{gap:20px}.transfer-tool-selects select{max-width:250px}.transfer-search{flex:auto}.transfer-scope{margin-bottom:24px}.transfer-row{gap:12px;flex-wrap:wrap;padding:22px 0}.transfer-file-icon{width:28px}.transfer-file-copy{flex:1 1 calc(100% - 44px)}.transfer-row-state{flex-basis:auto;align-items:center;flex-direction:row;justify-content:space-between;width:calc(100% - 40px);margin-left:40px;gap:12px}.transfer-row-state button{flex-shrink:0}.transfer-file-copy p{gap:6px 12px}.transfer-empty{padding-top:44px}.transfer-file-copy h3{font-size:15px;line-height:26px}}
 
 .transfer-scope summary{min-height:44px;cursor:pointer;color:#a5ada8;font-size:13px;line-height:24px;padding-block:10px}.transfer-scope p{margin:0 0 12px;max-width:672px;font-size:13px;line-height:24px}
+
+.transfer-row-note {
+  color: var(--muted-foreground, #6b7280);
+  font-size: 12px;
+}

@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { DownloadTransferRow, UploadTransferRow } from '../../components/transfer-center';
-import { checkTransferProject, loadTransferUploads, readDownloadHandoffs, recordDownloadHandoff, retainTransferProjectFilter, transferListEmptyCopy, type TransferUpload } from './transfers';
+import { checkTransferProject, loadTransferUploads, readDownloadHandoffs, recordDownloadHandoff, retainTransferProjectFilter, transferDownloadProjectOptions, transferListEmptyCopy, type TransferUpload } from './transfers';
 import type { ProjectRow } from './types';
 import type { LibraryUploadListing } from './media-library';
 
@@ -126,6 +126,7 @@ describe('transfer display', () => {
   it('describes downloads as browser handoffs with no automatic repeat-download link', () => {
     const html = renderToStaticMarkup(createElement(DownloadTransferRow, { item: { id: id(1000), projectId: id(10), name: '成片.mp4', size: 100, source: 'film', state: 'handed_to_browser', at: '2026-10-21T01:00:00Z' }, onOpenProject: vi.fn() }));
     expect(html).toContain('已交给浏览器');
+    expect(html).toContain('不提供重下');
     expect(html).toContain('成片.mp4');
     expect(html).not.toContain('下载完成');
     expect(html).not.toContain('href=');
@@ -157,5 +158,18 @@ describe('transferListEmptyCopy', () => {
     expect(empty.filtered).toBe(false);
     expect(empty.description).toContain('不确认浏览器是否已保存到磁盘');
     expect(empty.description).toContain('不提供自动重下链接');
+  });
+});
+
+
+describe('transferDownloadProjectOptions', () => {
+  it('includes download handoff projectIds even when upload project list omitted them', () => {
+    const options = transferDownloadProjectOptions(
+      [{ id: id(10), name: '工程10' }],
+      [{ projectId: id(10) }, { projectId: id(99) }, { projectId: id(99) }],
+    );
+    expect(options.map(item => item.id).sort()).toEqual([id(10), id(99)].sort());
+    expect(options.find(item => item.id === id(99))?.name).toContain('名称暂未读到');
+    expect(options.find(item => item.id === id(10))?.name).toBe('工程10');
   });
 });

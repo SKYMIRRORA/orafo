@@ -107,3 +107,21 @@ export function transferListEmptyCopy(input: {
   };
 }
 
+/** W09: download pane project filter must include handoff projectIds, not only upload project list. */
+export function transferDownloadProjectOptions(
+  uploadProjects: readonly { id: string; name: string }[],
+  downloads: readonly { projectId: string }[],
+): { id: string; name: string }[] {
+  const names = new Map(uploadProjects.map(project => [project.id, project.name] as const));
+  const ids: string[] = [];
+  const seen = new Set<string>();
+  for (const item of downloads) {
+    if (!item.projectId || seen.has(item.projectId)) continue;
+    seen.add(item.projectId);
+    ids.push(item.projectId);
+  }
+  return ids
+    .map(id => ({ id, name: names.get(id) ?? "原项目（名称暂未读到）" }))
+    .sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
+}
+
