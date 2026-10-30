@@ -243,6 +243,7 @@ export type ActivityNotice = {
   headline: string;
   detail: string;
   at: string;
+  outcome: ConsoleOutcome;
 };
 
 export function activityNotices(runs: ParameterExecution[], limit = 8): ActivityNotice[] {
@@ -259,9 +260,12 @@ export function activityNotices(runs: ParameterExecution[], limit = 8): Activity
       id: run.id,
       projectId: run.projectId,
       projectName: run.projectName || "未命名项目",
-      headline: `${run.modalityLabel} · ${run.stateLabel}`,
+      headline: run.outcome === "unknown"
+        ? `${run.modalityLabel} · 结果未知`
+        : `${run.modalityLabel} · ${run.stateLabel}`,
       detail: run.nextAction,
       at: run.updatedAt,
+      outcome: run.outcome,
     }));
 }
 

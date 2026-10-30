@@ -5,7 +5,7 @@ import type { WorkspaceAsset } from "./workspace-assets";
 import { libraryAssetSourceProject, loadLibrarySnapshot } from "./media-library";
 import { snapshotReferences } from "./mapping";
 import { PROJECT_REFERENCE_NAME, projectAssetBindings } from "./project-asset-references";
-import { assertCurrentProjectReferences, loadProjectAssetLibrary, openProjectAssetCanvas, projectAssetReferenceId, projectLibraryHash, projectLibraryHashId, recoverProjectAssetOperations, removeProjectAssetReference, setProjectAssetReference } from "./project-asset-library";
+import { assertCurrentProjectReferences, loadProjectAssetLibrary, openProjectAssetCanvas, projectAssetReferenceId, projectLibraryHash, projectLibraryHashId, recoverProjectAssetOperations, removeProjectAssetReference, setProjectAssetReference , projectAssetLibraryEntryHash} from "./project-asset-library";
 import { inspectAnchorOperation, listAnchorOperations, submitAnchorCommand, type ReferenceBindingRow } from "./workspace-anchors";
 import { ProjectProduction, type ProductionDeps } from "./production";
 
@@ -44,6 +44,15 @@ describe("project-scoped original material library", () => {
     expect(projectLibraryHashId("#assets/../../other")).toBeNull();
     expect(projectLibraryHashId("#editor/" + ids.project)).toBeNull();
   });
+  
+  it("keeps a fixed project-material entry hash distinct from studio #assets", () => {
+    expect(projectAssetLibraryEntryHash()).toBe("#assets/");
+    expect(projectAssetLibraryEntryHash("")).toBe("#assets/");
+    expect(projectAssetLibraryEntryHash("not-a-uuid")).toBe("#assets/");
+    expect(projectAssetLibraryEntryHash(ids.project)).toBe(projectLibraryHash(ids.project));
+    expect(projectLibraryHashId("#assets/")).toBe("");
+  });
+
   it("does not aggregate or fetch an unselected project", async () => {
     await expect(loadProjectAssetLibrary(ids.project, [])).rejects.toThrow("有权查看");
     expect(loadLibrarySnapshot).not.toHaveBeenCalled();

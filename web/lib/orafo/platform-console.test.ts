@@ -86,9 +86,31 @@ describe("parameter execution preview", () => {
     const done = projectParameterRun({ id: "done", projectId: "p2", state: "succeeded", modality: "text", goal: secret, updatedAt: "2026-10-16T09:00:00.000Z" }, "大纲")!;
     const notices = activityNotices([done, open]);
     expect(notices.map((item) => item.id)).toEqual(["open", "done"]);
-    expect(notices[0]).toMatchObject({ projectName: "夜港", headline: "图片 · 执行中" });
+    expect(notices[0]).toMatchObject({ projectName: "夜港", headline: "图片 · 执行中", outcome: "open" });
     expect(JSON.stringify(notices)).not.toContain(secret);
     expect(JSON.stringify(notices)).not.toContain("token=");
+  });
+
+  
+  it("marks unknown runs with 结果未知 and keeps a handling nextAction on the notice", () => {
+    const unknown = projectParameterRun({
+      id: "u1",
+      projectId: "p9",
+      state: "waiting_external",
+      modality: "video",
+      goal: secret,
+      reason: "PROVIDER_OUTCOME_UNKNOWN: check",
+      updatedAt: "2026-10-16T08:00:00.000Z",
+    }, "未名片")!;
+    expect(unknown.outcome).toBe("unknown");
+    const notices = activityNotices([unknown]);
+    expect(notices[0]).toMatchObject({
+      outcome: "unknown",
+      headline: "视频 · 结果未知",
+      projectName: "未名片",
+    });
+    expect(notices[0].detail).toBeTruthy();
+    expect(JSON.stringify(notices)).not.toContain(secret);
   });
 
   it("shows the api release beside the web build and keeps a missing migration head empty", () => {

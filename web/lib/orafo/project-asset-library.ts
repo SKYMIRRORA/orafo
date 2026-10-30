@@ -17,9 +17,16 @@ export async function projectAssetReferenceId(projectId: string, branchId: strin
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 export function projectLibraryHashId(hash: string): string | null {
-  if (hash === "#assets") return "";
+  if (hash === "#assets" || hash === "#assets/") return "";
   const found = hash.match(/^#assets\/([a-f0-9-]{36})$/i);
   return found ? found[1] : null;
+}
+
+/** Fixed nav entry for 项目素材库 (explore+mine). Empty id opens the picker via #assets/. */
+export function projectAssetLibraryEntryHash(projectId?: string): string {
+  const id = (projectId || "").trim();
+  if (/^[a-f0-9-]{36}$/i.test(id)) return projectLibraryHash(id);
+  return "#assets/";
 }
 
 export async function loadProjectAssetLibrary(projectId: string, allowedIds: readonly string[], isCurrent: () => boolean = () => true) {

@@ -57,6 +57,13 @@ function startedMap(): Record<string, true> {
   }
 }
 
+/** When beginCreation receives a hold brief, surface this notice instead of silently dropping it. */
+export function holdCreationNotice(brief: Pick<CreationStart, "hold" | "notice">): string | null {
+  if (!brief.hold) return null;
+  const notice = brief.notice.trim();
+  return notice || "请先说清楚要做的短剧、广告、图片、视频或电影，再开始创作。";
+}
+
 export function creationStarted(projectId: string, kind: "script" | "paint"): boolean {
   return startedMap()[`${projectId}:${kind}`] === true;
 }

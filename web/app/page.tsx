@@ -21,7 +21,7 @@ import Workbench, {Choice, type WorkbenchHelpRequest} from '@/components/workben
 import { ProjectArchiveImport } from '@/components/project-archive-import';
 import { ProjectAssetLibrary } from '@/components/project-asset-library';
 import { saveProjectsBeforeSignOut } from '@/lib/orafo/project-session-exit';
-import { openProjectAssetCanvas, projectLibraryHash, projectLibraryHashId, removeProjectAssetReference } from '@/lib/orafo/project-asset-library';
+import { openProjectAssetCanvas, projectLibraryHash, projectAssetLibraryEntryHash, projectLibraryHashId, removeProjectAssetReference } from '@/lib/orafo/project-asset-library';
 import StudioHome from '@/components/studio-home';
 import HelpCenter from '@/components/help-center';
 import { useEditorDraft } from '@/lib/orafo/use-editor-draft';
@@ -64,6 +64,7 @@ import { projectNeedsLoad } from '@/lib/orafo/project-open';
 import { shownError } from '@/lib/orafo/shown-error';
 import { FILM_PLAN_REJECT } from '@/lib/orafo/film';
 import type { CreationStart } from '@/lib/orafo/creation-brief';
+import { holdCreationNotice } from '@/lib/orafo/creation-brief';
 import { fillFilmPlan, filmPlanJobs, isActiveFilmPlanJob, markFilmPlanApplied, recoverFilmPlan, retryFilmPlanAfterConfirmedFailure, repairInvalidFilmPlan, rebuildFilmPlanAfterPreDispatchFailure } from '@/lib/orafo/film-run';
 import { createLongFilmFreshGuard, fillLongFilm, isLongFilm, longFilmProgress } from '@/lib/orafo/film-long';
 import { POSTER_PLAN_REJECT } from '@/lib/orafo/poster';
@@ -225,6 +226,17 @@ function HomeContent(){
  function returnToCreation(){helpAttempt.current+=1;const current=journeyRef.current;if(!current)return;if(current.active==='origin'){setHelpOpen(false);return}if(showJourneyFrame('origin',false))history.replaceState({...history.state,orafoHelpJourney:{id:current.id,side:'origin'}},'',current.origin.hash)}
  const clearHelpNavigation=()=>{setUnknownRoute(null);setFrameNavigationOnly(false);setWorkbenchNavigationRequest(undefined);setToolNavigationRequest(undefined);setBillingNavigationRequest(undefined)};
  const openAssets=()=>{clearHelpNavigation();setView('assets');setQuery('');history.pushState(null,'','#assets');window.dispatchEvent(new PopStateEvent('popstate'))};
+ const openProjectAssets=()=>{
+  clearHelpNavigation();
+  const id=(libraryProjectId||activeId||projects[0]?.id||'').trim();
+  setActiveSkillId(null);
+  setQuery('');
+  setFilter('mine');
+  setLibraryProjectId(id);
+  setView('explore');
+  history.pushState(null,'',projectAssetLibraryEntryHash(id||undefined));
+  window.dispatchEvent(new PopStateEvent('popstate'));
+ };
  const selectLibraryProject=useCallback((id:string)=>{setLibraryProjectId(id);history.replaceState(null,'',projectLibraryHash(id))},[]);
  const refreshLibraryProject=useCallback(async(id:string)=>{const store=storeRef.current;if(!store)throw new Error('项目尚未就绪');await store.refresh(id)},[]);
  const homeDraftFirst=useRef(true);const homeImageEpoch=useRef(0);const homeCoverEpoch=useRef(0);const pendingHomeReference=useRef(initialHome?.reference??null);
@@ -459,7 +471,8 @@ function HomeContent(){
   return outcome.notice||'新候选已保留原任务身份，请核对原运行。';
  };
  const beginCreation=async(brief:CreationStart)=>{
-  if(brief.hold)return;
+  const holdNotice=holdCreationNotice(brief);
+  if(holdNotice){toast.message(holdNotice);return;}
   const studioNow=brief.mode!=='general'||!!brief.task||!!brief.scriptInstruction||!!brief.paintFirst;
   const created=await commitNew({title:brief.title,prompt:brief.prompt,kind:brief.kind,style:brief.style,ratio:brief.ratio,...(brief.cover?{cover:brief.cover}:{}),...(brief.kind==='image'&&brief.count?{count:brief.count}:{}),...((brief.kind==='video'||brief.kind==='agent')&&brief.duration?{duration:brief.duration}:{})},brief.notice,studioNow?project=>({...project,script:{...project.script,scriptStudio:{mode:brief.mode,section:'outline',issues:[],...(brief.task?{task:brief.task}:{}),...(brief.scriptInstruction?{pendingInstruction:brief.scriptInstruction,reveal:true}:{}),...(brief.paintFirst?{paintFirst:true}:{})}}}):undefined);
   if(!created)return;
@@ -613,7 +626,7 @@ function HomeContent(){
   const projectEmpty=projectListState({phase:projectFilter==='archived'?archivedList:activeList,count:visibleProjects.length,query});
   const resourcePane:CreationResourcePane=view==='skills'?'skills':toolNavigationRequest?.target==='connections'?'connections':'tools';
  return <StudioShell className={`app-shell${view==='tools'||view==='skills'?' is-creation-resources':''}${view==='messages'?' is-workspace-reading':''}${view==='editor'?' is-editor':''}${view==='home'?' is-home':''}${view==='director'?' is-director':''}${view==='developer'?' is-developer':''}${view==='assets'||view==='asset-management'||view==='account'||view==='storage'||view==='features'||view==='projects'||view==='explore'||view==='tools'||view==='skills'||view==='skill'||view==='developer'||view==='knowledge'||view==='messages'?' is-library':''}`}><Toaster theme="dark" position="bottom-center" closeButton/><VoiceInput available={!!capabilities?.some(item => item.id === 'audio.dictate' && item.available)} />
- <StudioSidebar owner={session.role==='owner'} developer={developer} view={view} unreadMessages={messageUnread} onNavigate={next=>{navigate(next);if(next==='explore')setFilter('all')}} onNew={()=>startNew('agent')} onHelp={openCurrentHelp} onAccount={()=>{setAccountModel(null);setInfo('account')}} onAssets={openAssets} assetView={view==='assets'||view==='asset-management'||view==='explore'&&filter==='mine'} workspaceName={session.workspace.name} onCanvas={()=>startNew('agent')}/>
+ <StudioSidebar owner={session.role==='owner'} developer={developer} view={view} unreadMessages={messageUnread} onNavigate={next=>{navigate(next);if(next==='explore')setFilter('all')}} onNew={()=>startNew('agent')} onHelp={openCurrentHelp} onAccount={()=>{setAccountModel(null);setInfo('account')}} onAssets={openAssets} onProjectAssets={openProjectAssets} assetView={view==='assets'||view==='asset-management'} projectAssetView={view==='explore'&&filter==='mine'} workspaceName={session.workspace.name} onCanvas={()=>startNew('agent')}/>
  <div className="app-main"><StudioTopbar
    view={view}
    filter={filter}
@@ -629,7 +642,7 @@ function HomeContent(){
    developerTool={developerTool}
    onDeveloperTool={openDeveloperTool}
    activeSkill={activeSkill}
-   viewTitle={view==='explore'&&filter==='mine'?'素材库':view==='skill'&&activeSkill?activeSkill.name:viewNames[view]}
+   viewTitle={view==='explore'&&filter==='mine'?'项目素材库':view==='skill'&&activeSkill?activeSkill.name:viewNames[view]}
    searchSlot={SearchInput()}
    onArchiveImport={()=>setArchiveImportOpen(true)}
    messageUnread={messageUnread}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createProject } from "@/lib/studio";
-import { asksForCurrentPicture, asksForScriptPreparation, resolveCreation, type CreationChoice } from "./creation-brief";
+import { asksForCurrentPicture, asksForScriptPreparation, resolveCreation, type CreationChoice, holdCreationNotice} from "./creation-brief";
 
 const general: CreationChoice = { mode: "general" };
 const start = (text: string, choice: CreationChoice = general, extra: { style?: string; ratio?: string; count?: 1 | 4 | 6 | 9; duration?: 30 | 60 | 90 | 600; explicitKind?: "image" | "video" | "agent" } = {}) => resolveCreation({
@@ -115,5 +115,11 @@ describe("asksForScriptPreparation", () => {
     expect(asksForScriptPreparation("做一条30秒短剧")).toBe(false);
     expect(asksForScriptPreparation("出图")).toBe(false);
     expect(asksForScriptPreparation("根据剧本画一张海报")).toBe(false);
+  });
+
+  it("surfaces a hold notice for beginCreation instead of a silent drop", () => {
+    expect(holdCreationNotice({ hold: false, notice: "x" })).toBeNull();
+    expect(holdCreationNotice({ hold: true, notice: "先说你想做的短剧。" })).toBe("先说你想做的短剧。");
+    expect(holdCreationNotice({ hold: true, notice: "  " })).toMatch(/请先说清楚/);
   });
 });
