@@ -5,6 +5,7 @@ import { writeProtected } from './cache/protected-storage';
 import { HistorySearchError, normalizeHistorySearch, historySearchURL, verifyHistorySearchEcho } from './history-search';
 import { memberToolRegistered, loadRegisteredMemberTools } from './member-tools';
 import { conversationIsMemberBound, personalPrivateMutationRefused } from './personal-member-boundary';
+import { parseDeletionMarkerHonesty, pendingDeletionMarkerHonesty, type PersonalDeletionMarkerHonesty } from './personal-deletion-marker';
 
 export type PersonalConversation = { id: string; title: string; revision: number; createdAt: string; updatedAt: string; personaId?: string };
 export type PersonalRun = {
@@ -31,6 +32,7 @@ export type PersonalConversationReadState = {
 export type PersonalConversationReadStateTip = { lastReadSeq: number; deviceId: string; updatedAt: string };
 export type PersonalConversationDeletion = {
   conversationId: string; deleted: boolean; deletionEpoch: number; revision: number; deletedAt: string;
+  deletionMarker?: PersonalDeletionMarkerHonesty;
 };
 export type PersonalConversationFork = {
   requestId: string; conversationId: string; sourceConversationId: string;
@@ -778,6 +780,7 @@ export class PersonalAgentRuntimeClient {
       const body = object(await this.http.request('DELETE', `${ROOT}/${conversationId}`, { expectedRevision: head.revision }));
       this.current(epoch);
       const tombstone = deletionRow(body.deletion, conversationId);
+      tombstone.deletionMarker = parseDeletionMarkerHonesty((body as { deletionMarker?: unknown }).deletionMarker) ?? pendingDeletionMarkerHonesty();
       this.knownDeletions.set(conversationId, tombstone);
       for (const [messageId, pending] of [...this.pendingControls.entries()]) {
         if (pending.conversationId === conversationId) this.pendingControls.delete(messageId);

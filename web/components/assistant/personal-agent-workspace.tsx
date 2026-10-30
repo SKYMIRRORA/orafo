@@ -15,6 +15,9 @@ import {
   type TrajectoryRunEvent,
 } from '@/lib/orafo/node-trajectory-harness';
 import { turnMemoryNote } from '@/lib/orafo/personal-archive';
+import { fetchPersonalMemoryPrefs, personalMemoryPrefsLoadErrorMessage, personalMemoryPrefsSaveErrorMessage, personalMemoryPrefsSurface, putPersonalMemoryPrefs, type PersonalMemoryPrefs } from '@/lib/orafo/personal-memory-prefs';
+import { personalNodeHardDeleteRefused } from '@/lib/orafo/personal-node-boundary';
+import { deletionMarkerFullChainRefused, pendingDeletionMarkerHonesty } from '@/lib/orafo/personal-deletion-marker';
 import { compileWorkSheet } from '@/lib/orafo/work-details';
 import type { PersonalAgentRuntimeController } from '@/lib/orafo/use-personal-agent-runtime';
 import { MemberConversationScope, type MemberScopeState } from '@/lib/orafo/member-conversation-scope';
@@ -273,6 +276,34 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
   const [preparing, setPreparing] = useState(false);
   const preparingRef = useRef(false);
   const [useMemories, setUseMemories] = useState(!member);
+  const [memoryPrefs, setMemoryPrefs] = useState<PersonalMemoryPrefs | null>(null);
+  const [memoryPrefsLoading, setMemoryPrefsLoading] = useState(!member);
+  const [memoryPrefsSaving, setMemoryPrefsSaving] = useState(false);
+  const [memoryPrefsError, setMemoryPrefsError] = useState('');
+  useEffect(() => {
+    if (member) { setMemoryPrefsLoading(false); setMemoryPrefs(null); setMemoryPrefsError(''); return; }
+    let cancelled = false;
+    setMemoryPrefsLoading(true);
+    void fetchPersonalMemoryPrefs()
+      .then(prefs => { if (cancelled) return; setMemoryPrefs(prefs); setUseMemories(prefs.personalMemoryEnabled); setMemoryPrefsError(''); })
+      .catch(error => { if (cancelled) return; setMemoryPrefs(null); setMemoryPrefsError(personalMemoryPrefsLoadErrorMessage(error)); })
+      .finally(() => { if (!cancelled) setMemoryPrefsLoading(false); });
+    return () => { cancelled = true; };
+  }, [member]);
+  const togglePersonalMemory = async (enabled: boolean) => {
+    if (member || memoryPrefsLoading || memoryPrefsSaving) return;
+    const expected = memoryPrefs?.revision ?? 0;
+    setMemoryPrefsSaving(true); setMemoryPrefsError('');
+    try {
+      const saved = await putPersonalMemoryPrefs(expected, enabled);
+      setMemoryPrefs(saved); setUseMemories(saved.personalMemoryEnabled);
+    } catch (error) {
+      setMemoryPrefsError(personalMemoryPrefsSaveErrorMessage(error));
+      // Do not flip local checkbox on failure — no fake green local-only.
+      if (memoryPrefs) setUseMemories(memoryPrefs.personalMemoryEnabled);
+    } finally { setMemoryPrefsSaving(false); }
+  };
+  const memoryPrefsKind = personalMemoryPrefsSurface({ loading: memoryPrefsLoading, saving: memoryPrefsSaving, prefs: memoryPrefs, loadError: memoryPrefsError, saveError: memoryPrefsError.includes('没有保存') || memoryPrefsError.includes('另一处') || memoryPrefsError.includes('不能修改') ? memoryPrefsError : undefined });
   const [localNotice, setLocalNotice] = useState('');
   const scroll = useRef<HTMLDivElement>(null);
   const viewedConversation = useRef<string | undefined>(undefined);
@@ -374,7 +405,7 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
               </button>
               {!member && (pendingDeleteId === row.id ? (
                 <div className="paw-delete-confirm" role="group" aria-label="确认删除这段个人对话">
-                  <p>确认删除这段个人对话？删除后不可从这里恢复。</p>
+                  <p data-delete-kind="personal-logical">确认删除这段个人对话？删除后不可从这里恢复。此为个人逻辑删除 + DeletionMarker pending，不是节点硬删除，也不宣称异步全链路完成。</p>
                   <div className="paw-delete-confirm-actions">
                     <button type="button" className="paw-danger" disabled={deleting || controller.working} onClick={() => void confirmDelete(row.id)}>{deleting ? '正在删除…' : '确认删除'}</button>
                     <button type="button" disabled={deleting} onClick={() => setPendingDeleteId(null)}>取消</button>
@@ -393,7 +424,7 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
           {!compact && !member && <h2 className="paw-conversation-title">{currentTitle}</h2>}
           {controller.readTip && (!controller.readState || controller.readTip.lastReadSeq > controller.readState.lastReadSeq) && (
             <div className="paw-read-tip" role="status">
-              <p className="paw-subtle">上次读到序号 {controller.readTip.lastReadSeq}{controller.readState && controller.readTip.deviceId !== controller.readState.deviceId ? '（其他设备）' : ''} — 提示非硬同步</p>
+              <p className="paw-subtle" data-sync="soft-only">上次读到序号 {controller.readTip.lastReadSeq}{controller.readState && controller.readTip.deviceId !== controller.readState.deviceId ? '（其他设备）' : ''} — 仅软跳提示，非硬同步；自动硬滚动未就绪</p>
               <button
                 type="button"
                 className="paw-read-tip-jump"
@@ -420,11 +451,13 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
           {controller.loading && !turns.length ? <div className="paw-loading" role="status"><LoaderCircle className="paw-spin" size={18} />正在读取对话</div> : turns.length ? (tab === 'tasks' ? [...turns].reverse() : turns).map(row => <Turn key={row.id} turn={row} controller={controller} projects={projects} taskView={tab === 'tasks'} member={member} onOpenProject={onOpenProject} />) : <div className="paw-welcome">{!member && <XiaopaiAvatar size={56} state="idle" />}<h3>{member ? '想先解决什么？' : '从一个想法开始。'}</h3><p>{member ? '选择项目，说明这次要完成的事。成员会按已启用配置处理，每一步都可回看。' : '聊聊创作方向，或选一个项目一起推进。对话与执行进度会保存在这里。'}</p><div><button type="button" disabled={disabled} onClick={() => { setInput('帮我梳理一个创作想法，先和我讨论。'); field.current?.focus(); }}>一起理清想法</button><button type="button" disabled={disabled} onClick={() => { setInput('先看看当前项目，告诉我下一步可以做什么。'); field.current?.focus(); }}>看看下一步</button></div></div>}
         </div>
         <form className="paw-compose" onSubmit={event => { event.preventDefault(); void send(); }}>
-          <div className="paw-scope-row"><label><span>本次范围</span><select aria-label={member ? '成员智能体本次范围' : '个人智能体本次范围'} value={memberRangeUnresolved ? "__unresolved__" : scopeId} disabled={controller.working || preparing} onChange={event => { const projectId = event.target.value; chooseScope(projectId ? currentContext.current?.projectId === projectId ? { ...currentContext.current } : { projectId } : undefined); }}>{memberRangeUnresolved && <option value="__unresolved__" disabled>请选择本次范围</option>}<option value="">工作室 · 自由讨论</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title}{chosenScope?.projectId === project.id && chosenScope.targetObjectId ? ' · 已选对象' : ''}</option>)}</select></label>{!member && <label className="paw-memory-toggle"><input type="checkbox" checked={useMemories} disabled={controller.working || preparing} onChange={event => setUseMemories(event.target.checked)} /><span>使用个人记忆</span></label>}<button type="button" className="paw-task-chat-return" onClick={() => setTab('chat')}>回到对话记录</button></div>
+          <div className="paw-scope-row"><label><span>本次范围</span><select aria-label={member ? '成员智能体本次范围' : '个人智能体本次范围'} value={memberRangeUnresolved ? "__unresolved__" : scopeId} disabled={controller.working || preparing} onChange={event => { const projectId = event.target.value; chooseScope(projectId ? currentContext.current?.projectId === projectId ? { ...currentContext.current } : { projectId } : undefined); }}>{memberRangeUnresolved && <option value="__unresolved__" disabled>请选择本次范围</option>}<option value="">工作室 · 自由讨论</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title}{chosenScope?.projectId === project.id && chosenScope.targetObjectId ? ' · 已选对象' : ''}</option>)}</select></label>{!member && <label className="paw-memory-toggle" data-surface={memoryPrefsKind} data-prefs-path="/personal-agent/preferences"><input type="checkbox" aria-label="使用个人记忆" checked={useMemories} disabled={controller.working || preparing || memoryPrefsLoading || memoryPrefsSaving || !memoryPrefs} onChange={event => void togglePersonalMemory(event.target.checked)} /><span>使用个人记忆</span></label>}<button type="button" className="paw-task-chat-return" onClick={() => setTab('chat')}>回到对话记录</button></div>
           {member && memberRange.error && <p className="paw-compose-notice" role="status">{memberRange.error}</p>}
           {member && !memberRange.error && memberRangeUnresolved && <p className="paw-compose-notice" role="status">正在核对原对话的项目范围。</p>}
           {member && !memberRangeUnresolved && <MemberTargetPicker namespace={namespace} conversationId={controller.currentConversationId} scope={chosenScope} disabled={controller.working || preparing} onChange={chooseScope} onBlocked={setMemberTargetError} />}
-          {!member && <p className="paw-memory-note">{turnMemoryNote(useMemories)}</p>}
+          {!member && <p className="paw-memory-note" data-surface={memoryPrefsKind}>{memoryPrefsError ? memoryPrefsError : memoryPrefsLoading ? '正在读取个人记忆偏好…' : turnMemoryNote(useMemories)}</p>}
+          {!member && <p className="paw-sr-only" data-deletion-marker-honesty={pendingDeletionMarkerHonesty().processingState}>{deletionMarkerFullChainRefused()}</p>}
+          {!member && <p className="paw-sr-only" data-node-hard-delete="refused">{personalNodeHardDeleteRefused()}</p>}
           {context && (context.projectId !== chosenScope?.projectId || context.branchId !== chosenScope?.branchId || context.targetObjectId !== chosenScope?.targetObjectId) && <button className="paw-use-context" type="button" disabled={controller.working || preparing} onClick={() => chooseScope({ ...context })}>使用当前项目与选中对象</button>}
           <div className="paw-input-shell"><textarea data-draft-field="personal-input" ref={field} aria-label={member ? `给${name}的请求` : '给个人智能体的请求'} disabled={controller.loading || draftStatus?.server?.canEdit === false} placeholder={active ? '这轮正在处理，可以查看节点记录' : unknown ? '先核对上一条请求的接收结果' : '想一起完成什么？'} rows={2} maxLength={4000} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); void send(); } }} /><div className="paw-compose-bottom"><small>{preparing ? '正在保存并核对项目内容' : member ? '成员对话自动保留，制作提案由你确认' : !useMemories ? '本次不读取个人资料和记忆' : scopeId ? '使用已保存的项目内容' : '个人对话 · 自动保留'}</small><button type="submit" className="paw-send" aria-label={member ? `发送给${name}` : '发送给个人智能体'} disabled={disabled || !input.trim()}>{controller.working || preparing ? <LoaderCircle className="paw-spin" size={16} /> : <ArrowUp size={17} />}</button></div></div>
           {draftStatus && <ConversationDraftStatus {...draftStatus} />}

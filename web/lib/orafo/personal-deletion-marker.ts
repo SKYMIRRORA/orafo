@@ -1,0 +1,74 @@
+/**
+ * Honest DeletionMarker residual surfaces (Batch G).
+ * Mig 159 pending marker already ships; async cleanup / export revoke / outbox
+ * tombstone are NOT ready — refuse or empty honestly, never pretend full chain done.
+ */
+
+export type DeletionMarkerProcessingState = 'pending' | 'processing' | 'done' | 'failed';
+
+export type DeletionMarkerResidualKind = 'asyncCleanup' | 'exportRevoke' | 'outboxTombstone';
+
+export type DeletionMarkerResidualStatus = 'not_ready' | 'empty' | 'refused' | 'error';
+
+export type PersonalDeletionMarkerHonesty = {
+  processingState: DeletionMarkerProcessingState;
+  asyncCleanup: DeletionMarkerResidualStatus;
+  exportRevoke: DeletionMarkerResidualStatus;
+  outboxTombstone: DeletionMarkerResidualStatus;
+  note: string;
+};
+
+/** Default honesty envelope after sync DELETE + pending marker write. */
+export function pendingDeletionMarkerHonesty(): PersonalDeletionMarkerHonesty {
+  return {
+    processingState: 'pending',
+    asyncCleanup: 'not_ready',
+    exportRevoke: 'not_ready',
+    outboxTombstone: 'not_ready',
+    note: 'DeletionMarker 仅为 pending；异步清理 / 导出撤权 / outbox 扫墓尚未就绪，不宣称全链路完成。',
+  };
+}
+
+export function parseDeletionMarkerHonesty(value: unknown): PersonalDeletionMarkerHonesty | null {
+  if (!value || typeof value !== 'object') return null;
+  const row = value as Record<string, unknown>;
+  const state = row.processingState;
+  if (state !== 'pending' && state !== 'processing' && state !== 'done' && state !== 'failed') return null;
+  const status = (v: unknown): DeletionMarkerResidualStatus =>
+    v === 'not_ready' || v === 'empty' || v === 'refused' || v === 'error' ? v : 'not_ready';
+  return {
+    processingState: state,
+    asyncCleanup: status(row.asyncCleanup),
+    exportRevoke: status(row.exportRevoke),
+    outboxTombstone: status(row.outboxTombstone),
+    note: typeof row.note === 'string' && row.note ? row.note : pendingDeletionMarkerHonesty().note,
+  };
+}
+
+export function deletionMarkerResidualMessage(kind: DeletionMarkerResidualKind, status: DeletionMarkerResidualStatus = 'not_ready'): string {
+  const label =
+    kind === 'asyncCleanup' ? '异步清理' : kind === 'exportRevoke' ? '导出撤权' : 'outbox 扫墓';
+  switch (status) {
+    case 'empty':
+      return `${label}路径为空：尚未接入，没有可展示的完成项。`;
+    case 'refused':
+      return `${label}已拒绝假装完成：当前仅有 pending 标记，不宣称已执行。`;
+    case 'error':
+      return `${label}状态读取失败；不会当作已完成。`;
+    default:
+      return `${label}尚未就绪（not_ready）；DeletionMarker 全链路未宣称完成。`;
+  }
+}
+
+export function deletionMarkerClaimsFullChain(honesty: PersonalDeletionMarkerHonesty | null | undefined): boolean {
+  if (!honesty) return false;
+  return honesty.processingState === 'done'
+    && honesty.asyncCleanup !== 'not_ready'
+    && honesty.exportRevoke !== 'not_ready'
+    && honesty.outboxTombstone !== 'not_ready';
+}
+
+/** Soft refuse copy when UI tries to treat residuals as done. */
+export function deletionMarkerFullChainRefused(): string {
+  return '删除标记异步全链路尚未就绪，不能当作已完成异步清理、导出撤权或 outbox 扫墓。';
+}

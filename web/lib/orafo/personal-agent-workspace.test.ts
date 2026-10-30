@@ -126,7 +126,8 @@ describe('personal history controls', () => {
       readState: null,
     });
     expect(html).toContain('上次读到序号 3');
-    expect(html).toContain('提示非硬同步');
+    expect(html).toContain('仅软跳提示，非硬同步；自动硬滚动未就绪');
+    expect(html).toContain('data-sync="soft-only"');
     expect(html).toContain('跳到该序号');
     expect(html).toContain('data-turn-id="22222222-2222-4222-8222-222222222222"');
     expect(html).not.toContain('硬滚动同步已完成');
