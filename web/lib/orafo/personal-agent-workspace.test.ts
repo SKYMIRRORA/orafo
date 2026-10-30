@@ -161,11 +161,62 @@ describe('personal history controls', () => {
     expect(html).toContain('跳到该序号');
     expect(html).not.toContain('硬滚动同步已完成');
   });
-});
+
+  it('shows relativeOffset restore honesty when tip is not ahead (Batch L)', () => {
+    const turn = {
+      id: '22222222-2222-4222-8222-222222222222',
+      text: 'hello',
+      run: { id: '33333333-3333-4333-8333-333333333333', state: 'succeeded', planRevision: 1, scope: {}, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' },
+      createdAt: '2026-10-18T00:00:00Z',
+      historyOrder: '3',
+      proposals: [],
+    };
+    const html = page({
+      conversations: [{ id: '11111111-1111-4111-8111-111111111111', title: 't', revision: 1, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' }],
+      currentConversationId: '11111111-1111-4111-8111-111111111111',
+      detail: {
+        conversation: { id: '11111111-1111-4111-8111-111111111111', title: 't', revision: 1, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' },
+        turns: [turn as never],
+      },
+      readTip: { lastReadSeq: 3, deviceId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', updatedAt: '2026-10-18T00:00:00Z' },
+      readState: { conversationId: '11111111-1111-4111-8111-111111111111', deviceId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', anchorItemId: turn.id, relativeOffset: 0.35, lastReadSeq: 3, revision: 1, updatedAt: '2026-10-18T00:00:00Z' },
+    });
+    expect(html).toContain('data-sync="relative-offset-restore"');
+    expect(html).toContain('data-relative-offset-restore="armed"');
+    expect(html).toContain('relativeOffset');
+    expect(html).toContain('非无条件全量硬同步');
+    expect(html).not.toContain('硬滚动同步已完成');
+    expect(html).not.toContain('data-sync="hard-scroll-when-present"');
+  });
+
+  it('marks relativeOffset restore awaiting when anchor turn is not loaded (Batch L)', () => {
+    const turn = {
+      id: '22222222-2222-4222-8222-222222222222',
+      text: 'hello',
+      run: { id: '33333333-3333-4333-8333-333333333333', state: 'succeeded', planRevision: 1, scope: {}, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' },
+      createdAt: '2026-10-18T00:00:00Z',
+      historyOrder: '1',
+      proposals: [],
+    };
+    const missingAnchor = '44444444-4444-4444-8444-444444444444';
+    const html = page({
+      conversations: [{ id: '11111111-1111-4111-8111-111111111111', title: 't', revision: 1, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' }],
+      currentConversationId: '11111111-1111-4111-8111-111111111111',
+      detail: {
+        conversation: { id: '11111111-1111-4111-8111-111111111111', title: 't', revision: 1, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' },
+        turns: [turn as never],
+      },
+      readTip: { lastReadSeq: 1, deviceId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', updatedAt: '2026-10-18T00:00:00Z' },
+      readState: { conversationId: '11111111-1111-4111-8111-111111111111', deviceId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', anchorItemId: missingAnchor, relativeOffset: 0.2, lastReadSeq: 1, revision: 1, updatedAt: '2026-10-18T00:00:00Z' },
+    });
+    expect(html).toContain('data-sync="relative-offset-awaiting-element"');
+    expect(html).toContain('锚点轮次不在当前页');
+    expect(html).not.toContain('硬滚动同步已完成');
+  });
 
   it('ignores miswired personal settings under member preview', () => {
     const html = page({}, true, { onSettings: () => undefined });
     expect(html).not.toContain('个人资料与记忆');
     expect(html).not.toContain('使用个人记忆');
   });
-
+});

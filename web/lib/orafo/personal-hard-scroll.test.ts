@@ -1,10 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   applyHardScrollWhenPresent,
+  applyRelativeOffsetRestore,
   hardScrollAttemptKey,
   hardScrollDataSyncAttr,
   hardScrollTipCopy,
+  measureTurnRelativeOffset,
   planHardScrollAutoSync,
+  planRelativeOffsetRestore,
+  relativeOffsetRestoreAttemptKey,
+  relativeOffsetRestoreCopy,
+  relativeOffsetRestoreDataSyncAttr,
   tipAheadOfLocal,
 } from './personal-hard-scroll';
 
@@ -80,5 +86,92 @@ describe('personal hard-scroll auto sync helpers (Batch K)', () => {
     expect(applyHardScrollWhenPresent(container, missing)).toBe('element_missing');
     expect(applyHardScrollWhenPresent(container, { ...ready, shouldAttempt: false })).toBe('skipped');
     expect(applyHardScrollWhenPresent(null, ready)).toBe('skipped');
+  });
+});
+
+
+describe('personal relativeOffset restore when tip not ahead (Batch L)', () => {
+  it('plans restore only when tip is not ahead and anchor is in loaded turns', () => {
+    const turns = [
+      { id: T1, historyOrder: '1' },
+      { id: T3, historyOrder: '3' },
+    ];
+    expect(planRelativeOffsetRestore({
+      conversationId: C, tipLastReadSeq: 3, localLastReadSeq: 1, anchorItemId: T1, relativeOffset: 0.4, turns,
+    }).reason).toBe('tip_ahead');
+    expect(planRelativeOffsetRestore({
+      conversationId: C, tipLastReadSeq: 3, localLastReadSeq: 3, anchorItemId: T3, relativeOffset: 0.4, turns,
+    }).shouldAttempt).toBe(true);
+    expect(planRelativeOffsetRestore({
+      conversationId: C, tipLastReadSeq: 3, localLastReadSeq: 3, anchorItemId: T3, relativeOffset: 0.4, turns,
+    }).turnId).toBe(T3);
+    expect(planRelativeOffsetRestore({
+      conversationId: C, tipLastReadSeq: null, localLastReadSeq: 3, anchorItemId: T3, relativeOffset: 0.25, turns,
+    }).relativeOffset).toBe(0.25);
+    expect(planRelativeOffsetRestore({
+      conversationId: C, tipLastReadSeq: 3, localLastReadSeq: 3, anchorItemId: '', relativeOffset: 0.4, turns,
+    }).reason).toBe('no_anchor');
+    expect(planRelativeOffsetRestore({
+      conversationId: C, tipLastReadSeq: 3, localLastReadSeq: 3, anchorItemId: T1, relativeOffset: 0.4, turns: [{ id: T3, historyOrder: '3' }],
+    }).reason).toBe('anchor_missing_in_turns');
+    expect(planRelativeOffsetRestore({
+      conversationId: null, tipLastReadSeq: 3, localLastReadSeq: 3, anchorItemId: T3, turns,
+    }).reason).toBe('no_conversation');
+  });
+
+  it('keeps restore data-sync honesty without claiming global hard sync', () => {
+    expect(relativeOffsetRestoreDataSyncAttr('soft')).toBe('soft-only');
+    expect(relativeOffsetRestoreDataSyncAttr('armed')).toBe('relative-offset-restore');
+    expect(relativeOffsetRestoreDataSyncAttr('awaiting')).toBe('relative-offset-awaiting-element');
+    expect(relativeOffsetRestoreDataSyncAttr('applied')).toBe('relative-offset-applied');
+    expect(relativeOffsetRestoreCopy('armed', 0.3)).toContain('relativeOffset');
+    expect(relativeOffsetRestoreCopy('armed', 0.3)).toContain('非无条件全量硬同步');
+    expect(relativeOffsetRestoreCopy('applied', 0.5)).toContain('已按上次阅读偏移');
+    expect(relativeOffsetRestoreCopy('applied', 0.5)).not.toContain('硬滚动同步已完成');
+    expect(relativeOffsetRestoreAttemptKey({ conversationId: C, turnId: T3, relativeOffset: 0.2 })).toBe(`${C}:${T3}:0.2`);
+  });
+
+  it('applies restore scroll with relativeOffset fraction when tip not ahead', () => {
+    const scrollTo = vi.fn();
+    const container = {
+      clientTop: 0,
+      querySelector: (sel: string) => {
+        if (sel === `[data-turn-id="${T3}"]`) {
+          return { offsetTop: 200, offsetHeight: 80 };
+        }
+        return null;
+      },
+      scrollTo,
+    } as unknown as HTMLElement;
+
+    const plan = planRelativeOffsetRestore({
+      conversationId: C,
+      tipLastReadSeq: 3,
+      localLastReadSeq: 3,
+      anchorItemId: T3,
+      relativeOffset: 0.25,
+      turns: [{ id: T3, historyOrder: '3' }],
+    });
+    expect(plan.shouldAttempt).toBe(true);
+    expect(applyRelativeOffsetRestore(container, plan)).toBe('scrolled');
+    expect(scrollTo).toHaveBeenCalledWith({ top: 220, behavior: 'auto' });
+    expect(applyRelativeOffsetRestore(container, { ...plan, turnId: T1 })).toBe('element_missing');
+    expect(applyRelativeOffsetRestore(container, { ...plan, shouldAttempt: false })).toBe('skipped');
+  });
+
+  it('measures relativeOffset fraction for PUT persist honesty', () => {
+    const container = {
+      scrollTop: 450,
+      clientTop: 0,
+      querySelector: (sel: string) => {
+        if (sel === `[data-turn-id="${T3}"]`) {
+          return { offsetTop: 400, offsetHeight: 100 };
+        }
+        return null;
+      },
+    } as unknown as HTMLElement;
+    expect(measureTurnRelativeOffset(container, T3)).toBe(0.5);
+    expect(measureTurnRelativeOffset(container, T1)).toBe(0);
+    expect(measureTurnRelativeOffset(null, T3)).toBe(0);
   });
 });
