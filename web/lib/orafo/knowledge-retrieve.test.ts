@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createHttp, OrafoApiError } from './http';
 import {
   KNOWLEDGE_RETRIEVE_ENGINE,
+  KNOWLEDGE_RETRIEVE_MATCH_STRATEGY,
   KNOWLEDGE_RETRIEVE_PURPOSE,
   createKnowledgeRetrieveClient,
   knowledgeLibraryListSurface,
@@ -12,6 +13,8 @@ import {
   knowledgeRetrieveDeniedNote,
   knowledgeRetrieveEngineLabel,
   knowledgeRetrieveErrorSurface,
+  knowledgeRetrieveIndexFailedNote,
+  knowledgeRetrieveMatchStrategyNote,
   knowledgeRetrieveSurface,
   normalizeRetrieveQuery,
   validateRetrieveQuery,
@@ -21,6 +24,7 @@ import {
 const hitResponse: KnowledgeRetrieveResponse = {
   status: 'ok',
   engine: KNOWLEDGE_RETRIEVE_ENGINE,
+  matchStrategy: KNOWLEDGE_RETRIEVE_MATCH_STRATEGY,
   query: '职场 信息差',
   purpose: KNOWLEDGE_RETRIEVE_PURPOSE,
   hits: [{
@@ -38,6 +42,7 @@ const hitResponse: KnowledgeRetrieveResponse = {
   }],
   matchedDocuments: 1,
   deniedOrUnknownMatched: 0,
+  indexFailedMatched: 0,
 };
 
 describe('knowledge retrieve client contract', () => {
@@ -100,7 +105,7 @@ describe('knowledge retrieve surface honesty', () => {
     expect(knowledgeRetrieveEngineLabel()).toBe('关键词检索替身（local_keyword_standin）');
   });
 
-  it('maps 404 unreachable fallback and 403 knowledge_permission_unavailable without fake success', () => {
+  it('maps 404 unreachable, 403 permission_unavailable, and 400 knowledge_unavailable without fake success', () => {
     expect(knowledgeRetrieveErrorSurface(new OrafoApiError(404, { code: 'not_found', message: 'missing' }))).toMatchObject({
       kind: 'not-wired',
       message: knowledgeRetrieveCopy.notWired,
@@ -116,6 +121,14 @@ describe('knowledge retrieve surface honesty', () => {
     expect(knowledgeRetrieveErrorSurface(new OrafoApiError(403, { code: 'forbidden', message: 'no' }))).toMatchObject({
       kind: 'no-permission',
       modelInputSucceeded: false,
+    });
+    // Track A Batch4: knowledge_unavailable is HTTP 400 (allowed match failed index build; no fake hits)
+    expect(knowledgeRetrieveErrorSurface(new OrafoApiError(400, { code: 'knowledge_unavailable', message: 'index failed' }))).toMatchObject({
+      kind: 'unavailable',
+      message: knowledgeRetrieveCopy.unavailable,
+      modelInputSucceeded: false,
+      showHits: false,
+      showRetry: true,
     });
     expect(knowledgeRetrieveErrorSurface(new OrafoApiError(0, { code: 'network', message: 'down' }))).toMatchObject({
       kind: 'load-error',
@@ -158,6 +171,32 @@ describe('knowledge retrieve surface honesty', () => {
     // Idle still honest about keyword stand-in; purpose note is separate UI copy.
     expect(knowledgeRetrieveCopy.idle).toContain('关键词检索替身');
     expect(knowledgeRetrieveCopy.idle).not.toMatch(/向量\s*RAG/);
+  });
+
+  it('shows honest matchStrategy and indexFailedMatched without claiming NLP or vector RAG', () => {
+    expect(KNOWLEDGE_RETRIEVE_MATCH_STRATEGY).toBe('strpos_and_tsvector_simple');
+    const note = knowledgeRetrieveMatchStrategyNote(KNOWLEDGE_RETRIEVE_MATCH_STRATEGY);
+    expect(note).toContain('strpos_and_tsvector_simple');
+    expect(note).toMatch(/子串|strpos/);
+    expect(note).toMatch(/不是分词|不是.*NLP/);
+    expect(note).not.toMatch(/向量\s*RAG|中文分词引擎|segmentation engine/i);
+    expect(knowledgeRetrieveIndexFailedNote(0)).toBeNull();
+    expect(knowledgeRetrieveIndexFailedNote(undefined)).toBeNull();
+    const failed = knowledgeRetrieveIndexFailedNote(3);
+    expect(failed).toContain(knowledgeRetrieveCopy.indexFailedPartial);
+    expect(failed).toContain('3');
+    expect(failed).not.toMatch(/向量\s*RAG|已当作检索成功/);
+  });
+
+  it('keeps no_hit honest for empty corpus and never fakes success', () => {
+    expect(knowledgeRetrieveCopy.noHit).toMatch(/空库|无命中/);
+    expect(knowledgeRetrieveCopy.noHit).toMatch(/不是检索失败/);
+    expect(knowledgeRetrieveCopy.noHit).not.toMatch(/向量\s*RAG|检索成功/);
+    expect(knowledgeRetrieveSurface({
+      query: '职场', loading: false, response: {
+        ...hitResponse, status: 'no_hit', hits: [], matchedDocuments: 0, deniedOrUnknownMatched: 0, indexFailedMatched: 0,
+      }, error: null, submitted: true,
+    })).toMatchObject({ kind: 'no-hit', modelInputSucceeded: false, showHits: false, message: knowledgeRetrieveCopy.noHit });
   });
 });
 

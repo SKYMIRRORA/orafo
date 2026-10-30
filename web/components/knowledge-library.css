@@ -296,7 +296,7 @@
 .knowledge-retrieve-form .primary-button{min-height:var(--ds-touch-size, 44px);padding:0 var(--ds-space-4, 16px);font-size:var(--ds-font-size-base, 14px)}
 .knowledge-retrieve-status{margin-top:var(--ds-space-3, 12px);font-size:var(--ds-font-size-sm, 12px);line-height:var(--ds-line-height-loose, 1.75);color:var(--ds-text-3, var(--text-3));display:flex;align-items:center;gap:var(--ds-space-2, 8px);flex-wrap:wrap;min-height:24px}
 .knowledge-retrieve-status p{margin:0}
-.knowledge-retrieve-status.is-not-wired,.knowledge-retrieve-status.is-load-error,.knowledge-retrieve-status.is-no-permission,.knowledge-retrieve-status.is-permission-unavailable{color:var(--ds-warning, #e7cf9d)}
+.knowledge-retrieve-status.is-not-wired,.knowledge-retrieve-status.is-load-error,.knowledge-retrieve-status.is-no-permission,.knowledge-retrieve-status.is-permission-unavailable,.knowledge-retrieve-status.is-unavailable{color:var(--ds-warning, #e7cf9d)}
 .knowledge-retrieve-status.is-ok{color:var(--ds-accent, #aaf5d9)}
 .knowledge-retrieve-status.is-no-hit,.knowledge-retrieve-status.is-empty-query{color:var(--ds-text-3, var(--text-3))}
 .knowledge-retrieve-hits{list-style:none;margin:var(--ds-space-3, 12px) 0 0;padding:0;display:grid;gap:var(--ds-space-2, 8px)}
@@ -481,4 +481,68 @@
 .knowledge-library-editorial .knowledge-manage-status[data-failed="true"]{
   color: var(--ds-warning, #e7cf9d);
   border-color: var(--ds-line-strong, var(--line-strong));
+}
+
+/* Batch5 design-tokens pilot wrap-up (--ds-* with shell fallbacks). Knowledge-library retrieve honesty + remaining manage chrome only; not sitewide. */
+.knowledge-retrieve-match-strategy,
+.knowledge-retrieve-index-failed{
+  margin: var(--ds-space-2, 8px) 0 0;
+  font-size: var(--ds-font-size-sm, 12px);
+  line-height: var(--ds-line-height-normal, 1.5);
+  color: var(--ds-text-4, var(--text-4));
+}
+.knowledge-retrieve-index-failed{
+  color: var(--ds-warning, #e7cf9d);
+}
+.knowledge-retrieve-status.is-no-hit,
+.knowledge-retrieve-status.is-empty-query,
+.knowledge-retrieve-status.is-idle,
+.knowledge-retrieve-status.is-loading{
+  color: var(--ds-text-3, var(--text-3));
+}
+.knowledge-retrieve-status.is-unavailable{
+  padding: var(--ds-space-2, 8px) var(--ds-space-3, 12px);
+  border-radius: var(--ds-radius-md, 8px);
+  border: 1px solid var(--ds-line-strong, var(--line-strong, var(--line)));
+  background: var(--ds-surface-2, var(--surface-2, transparent));
+}
+.knowledge-retrieve-status.is-permission-unavailable,
+.knowledge-retrieve-status.is-no-permission,
+.knowledge-retrieve-status.is-not-wired,
+.knowledge-retrieve-status.is-load-error{
+  padding: var(--ds-space-2, 8px) var(--ds-space-3, 12px);
+  border-radius: var(--ds-radius-md, 8px);
+  border: 1px solid var(--ds-line, var(--line));
+  background: var(--ds-surface-2, var(--surface-2, transparent));
+}
+.knowledge-toolbar{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3, 12px);
+  flex-wrap: wrap;
+  margin: var(--ds-space-4, 16px) 0 var(--ds-space-2, 8px);
+}
+.knowledge-upload-entry{
+  color: var(--ds-accent, var(--seal, #aaf5d9));
+  font-size: var(--ds-font-size-sm, 12px);
+}
+.knowledge-message{
+  margin: var(--ds-space-3, 12px) 0;
+  font-size: var(--ds-font-size-sm, 12px);
+  line-height: var(--ds-line-height-normal, 1.5);
+  color: var(--ds-text-3, var(--text-3));
+}
+.knowledge-range-note{
+  margin: 0 0 var(--ds-space-3, 12px);
+  font-size: var(--ds-font-size-sm, 12px);
+  line-height: var(--ds-line-height-normal, 1.5);
+  color: var(--ds-text-4, var(--text-4));
+}
+.knowledge-library-editorial .knowledge-retrieve-match-strategy{
+  color: var(--ds-text-3, var(--text-3));
+}
+.knowledge-library-editorial .knowledge-retrieve-index-failed,
+.knowledge-library-editorial .knowledge-retrieve-denied{
+  color: var(--ds-warning, #e7cf9d);
 }

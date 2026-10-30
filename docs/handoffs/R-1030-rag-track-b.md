@@ -262,3 +262,73 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 ### 本地 tip（不 push）
 
 - Batch4 substantive：`8a26ae5140213859dc240d7151d224d260d515a6`
+
+---
+
+## Batch5（2026-10-30 Asia/Singapore）— 检索结果区硬化 + `--ds-*` 薄试点收尾
+
+### 管理员裁定（本批锁定，未改）
+
+| 项 | 裁定 |
+| --- | --- |
+| 主台 Track A retrieve 烟雾 / E2E | **延期** — 保持 **主台未验**；不伪造绿 |
+| 硬删除 / 独立上传 UI | **等 Track A 真实契约** — 继续软归档 `PATCH status=archived` |
+| 全站 `--ds-*` | **归 design-std** — 本批仅收尾 knowledge-library 薄试点 |
+| 短剧创作区旁检索入口 | **不加** |
+| 引擎展示 | 关键词检索替身 / `local_keyword_standin`；禁止向量 RAG |
+
+### Track A Batch4 tip 对齐（rag-1 `77d8cc84cb56b6adb84dd5437e84cff397189b1e`）
+
+| 契约项 | 本批 UI |
+| --- | --- |
+| `engine` | 仍 `local_keyword_standin` / 关键词检索替身 |
+| `matchStrategy` | **必展示** const `strpos_and_tsvector_simple` + 诚实 CJK 注：子串 strpos；`tsvector(simple)` 仅排序脚手架，**不是**分词/NLP 引擎 |
+| `indexFailedMatched` | 有计数时展示诚实旁注（不发明命中、不伪装成功） |
+| `knowledge_permission_unavailable` | 仍 HTTP **403** → `permission-unavailable` |
+| `knowledge_unavailable` | HTTP **400** → 新表面 `unavailable`（允许匹配但分块/索引失败；无假命中） |
+| 空库 / 词面未命中 | HTTP **200** `status=no_hit` → 诚实无命中文案（空库 ≠ 检索失败 ≠ 向量） |
+| purpose | 仍固定 `model_input` + 无切换注记 |
+
+### 交付
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| 检索结果区硬化 | shipped | no_hit / 403 permission / 400 unavailable / load-error / not-wired 文案与状态样式区分；`modelInputSucceeded` 规则不变 |
+| `matchStrategy` / `indexFailedMatched` | shipped | 客户端类型 + copy helpers + 结果区展示 |
+| `--ds-*` 薄试点收尾 | shipped | knowledge-library.css 检索诚实态 / toolbar / message 接到 `--ds-*`（仍带 fallback）；**不全站** |
+| vitest | shipped | `knowledge-retrieve.test.ts` + `knowledge.test.ts` → **29 passed** |
+| 浏览器 | **主台未验** | 与裁定一致 |
+
+### 变更文件
+
+- `web/lib/orafo/knowledge-retrieve.ts`
+- `web/lib/orafo/knowledge-retrieve.test.ts`
+- `web/components/knowledge-library.tsx`
+- `web/components/knowledge-library.css`
+- `docs/handoffs/R-1030-rag-track-b.md`（本段）
+
+未改：backend · payments · G-04 · Decision · GPU · harness · o6 / mod-* / personal-agent-workspace。不 push / 不 PR / 不 amend BOM 历史。不在用户文案写 tip / worktree / SHA。
+
+### 验证
+
+```text
+npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
+```
+
+（在 `web/` 执行）→ **29 passed**（Asia/Singapore 2026-10-30）。
+
+### Track B UI 范围结论
+
+**CLEAR pending admin residuals** — Track B 知识库管理面 + 检索对话入口的诚实 UI 薄片（列表/导入/归档失败诚实、检索 no_hit·403·400·引擎替身·matchStrategy·indexFailed、purpose 固定、`--ds-*` 薄试点）在本工作树内已交付完毕。
+
+仍留给管理员 / 其他轨（**不**阻塞本轨 UI CLEAR）：
+
+1. **主台 E2E / 浏览器核对** — 延期；**主台未验**（等主栈挂 Track A 后再验，不伪造绿）。
+2. **硬删除 / 独立上传 UI** — 等 Track A 真实 lifecycle 契约；本轨继续软归档。
+3. **全站 `--ds-*`** — 归 design-std；本轨试点止于 knowledge-library。
+4. 非 `model_input` purpose 若未来开放 — 需管理员另定；UI 故意不提供切换。
+
+### 本地 tip（不 push）
+
+- Batch4 tip HEAD：`61132af5013e486387588801fbc6420e380e2a44` / substantive `8a26ae5140213859dc240d7151d224d260d515a6`
+- Batch5 substantive / tip：见本批提交后 `git rev-parse HEAD`

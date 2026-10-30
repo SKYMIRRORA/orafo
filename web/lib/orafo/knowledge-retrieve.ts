@@ -7,6 +7,7 @@ import { OrafoApiError, type Http, api } from './http';
 
 export const KNOWLEDGE_RETRIEVE_PURPOSE = 'model_input' as const;
 export const KNOWLEDGE_RETRIEVE_ENGINE = 'local_keyword_standin' as const;
+export const KNOWLEDGE_RETRIEVE_MATCH_STRATEGY = 'strpos_and_tsvector_simple' as const;
 
 export type KnowledgeRetrieveRequest = {
   query: string;
@@ -33,11 +34,15 @@ export type KnowledgeRetrieveHit = {
 export type KnowledgeRetrieveResponse = {
   status: 'ok' | 'no_hit';
   engine: string;
+  /** Additive Track A Batch4 honesty: CJK strpos + tsvector('simple') ranking scaffold — not a segmenter/NLP engine. */
+  matchStrategy?: string;
   query: string;
   purpose: string;
   hits: KnowledgeRetrieveHit[];
   matchedDocuments: number;
   deniedOrUnknownMatched: number;
+  /** Additive: allowed lexical matches that failed chunk/index build. */
+  indexFailedMatched?: number;
 };
 
 export type KnowledgeRetrieveSurfaceKind =
@@ -49,6 +54,7 @@ export type KnowledgeRetrieveSurfaceKind =
   | 'not-wired'
   | 'no-permission'
   | 'permission-unavailable'
+  | 'unavailable'
   | 'load-error';
 
 export type KnowledgeRetrieveSurface = {
@@ -65,15 +71,19 @@ export const knowledgeRetrieveCopy = {
   idle: '输入问题后用关键词检索替身查找已核验且允许模型输入的知识片段（不是向量检索）。',
   loading: '正在检索知识库…',
   emptyQuery: '请先输入检索内容（最多 200 字）。',
-  noHit: '没有找到匹配的知识片段。可换关键词，或先在上方导入并核验条目。',
+  noHit: '没有找到匹配的知识片段（含空库或词面未命中）。这是诚实无命中，不是检索失败，也不是向量检索。可换关键词，或先在上方导入并核验条目。',
   notWired: '暂时连不上检索服务。知识列表与导入仍可用；这不是检索成功，也未使用向量检索。',
   noPermission: '当前账户无权检索知识库。这不是检索成功，也不会把内容当作已允许的模型输入。',
   permissionUnavailable: '有条目词面匹配，但缺少当前有效的模型输入许可，正文未返回，也未当作允许输入。请在详情中核对许可后再检索。',
+  unavailable: '有允许模型输入的词面匹配，但分块或索引构建失败，正文未返回，也未当作检索成功。请核对条目内容完整性后再试。',
   loadError: '检索暂时没有完成。请核对网络后重试；不要把这次当作检索成功。',
   okPrefix: '找到可引用的知识片段',
   deniedPartial: '另有词面匹配条目因缺少模型输入许可未返回正文。',
+  indexFailedPartial: '另有词面匹配且许可可用的条目因分块或索引构建失败未返回正文。',
   engineLabel: '关键词检索替身',
   engineId: 'local_keyword_standin',
+  matchStrategyId: 'strpos_and_tsvector_simple',
+  matchStrategyNote: '匹配方式 strpos_and_tsvector_simple：中文按子串匹配（strpos）；tsvector(simple) 仅作排序脚手架，不是分词或 NLP 引擎。',
   /** Honest: UI does not offer a purpose switch; retrieve always uses model_input. */
   purposeFixedNote: '当前仅按模型输入用途检索；本页不提供其他用途切换。',
 } as const;
@@ -94,6 +104,22 @@ export function knowledgeRetrieveDeniedNote(deniedOrUnknownMatched: number | und
   return knowledgeRetrieveCopy.deniedPartial + "（" + String(Math.floor(n)) + "）";
 }
 
+/** Honest CJK matchStrategy note. Never present as a segmentation/NLP engine. */
+export function knowledgeRetrieveMatchStrategyNote(matchStrategy?: string | null): string {
+  const strategy = (matchStrategy || '').trim() || KNOWLEDGE_RETRIEVE_MATCH_STRATEGY;
+  if (strategy === KNOWLEDGE_RETRIEVE_MATCH_STRATEGY || strategy === knowledgeRetrieveCopy.matchStrategyId) {
+    return knowledgeRetrieveCopy.matchStrategyNote;
+  }
+  return `匹配方式 ${strategy}：按服务端声明展示；仍是关键词检索替身，不是分词或 NLP 引擎，也不是向量检索。`;
+}
+
+/** Honest note when allowed matches failed chunk/index build (no fake hits). */
+export function knowledgeRetrieveIndexFailedNote(indexFailedMatched: number | undefined | null): string | null {
+  const n = Number(indexFailedMatched ?? 0);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return knowledgeRetrieveCopy.indexFailedPartial + "（" + String(Math.floor(n)) + "）";
+}
+
 export function normalizeRetrieveQuery(query: string): string {
   return query.trim().replace(/\s+/g, ' ');
 }
@@ -106,8 +132,8 @@ export function validateRetrieveQuery(query: string): string | null {
 }
 
 /** Map HTTP / API failures into an honest retrieve surface.
- * Track A Batch2: knowledge_permission_unavailable is HTTP 403; invalid_argument stays 400;
- * engine remains local_keyword_standin. 404 / network → labeled unreachable fallback only (not a mock primary path).
+ * Track A: knowledge_permission_unavailable → HTTP 403; knowledge_unavailable → HTTP 400 (no fake hits);
+ * invalid_argument → 400; engine remains local_keyword_standin. 404 / network → labeled unreachable fallback only.
  */
 export function knowledgeRetrieveErrorSurface(error: unknown): KnowledgeRetrieveSurface {
   if (error instanceof OrafoApiError) {
@@ -126,6 +152,15 @@ export function knowledgeRetrieveErrorSurface(error: unknown): KnowledgeRetrieve
         message: knowledgeRetrieveCopy.permissionUnavailable,
         showHits: false,
         showRetry: false,
+        modelInputSucceeded: false,
+      };
+    }
+    if (error.code === 'knowledge_unavailable') {
+      return {
+        kind: 'unavailable',
+        message: knowledgeRetrieveCopy.unavailable,
+        showHits: false,
+        showRetry: true,
         modelInputSucceeded: false,
       };
     }
