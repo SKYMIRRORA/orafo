@@ -168,7 +168,7 @@ export function CanvasAssetDrawer({ open, project, candidates, selectedId, selec
       {tab === "board" && pickedBoard.length > 0 && onCopy && <button type="button" onClick={onCopy}>{pickedBoard.length > 1 ? `复制选中的 ${pickedBoard.length} 个` : "复制"}</button>}
       {tab === "board" && canPaste && onPaste && <button type="button" onClick={onPaste}>粘贴</button>}
       {tab === "board" && pickedBoard.length > 1 && onDeleteSelected && <button type="button" className="is-danger" onClick={onDeleteSelected}>删除选中的 {pickedBoard.length} 个</button>}
-      {onInspect && <button type="button" onClick={onInspect}>检查素材</button>}
+      {onInspect && <button type="button" onClick={onInspect} title="打开工程素材库查看原件与使用位置">打开素材库</button>}
       {tab === "assets" && <button type="button" onClick={onOpenLibrary}>打开素材库</button>}
     </div>
   </aside>;
