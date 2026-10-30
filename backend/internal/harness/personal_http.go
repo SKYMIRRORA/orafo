@@ -196,6 +196,52 @@ func (s *Service) personalRoutes(router chi.Router) {
 		}
 		writeJSON(w, 200, map[string]any{"deletion": out})
 	})
+	router.Put("/personal/conversations/{conversationID}/read-state", func(w http.ResponseWriter, r *http.Request) {
+		scope, e := s.personalIdentity(r)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		var in personalReadStatePut
+		if e = decodePersonalJSON(w, r, &in, []string{"expectedRevision", "deviceId", "anchorItemId", "lastReadSeq"}); e != nil {
+			writeError(w, e)
+			return
+		}
+		id := chi.URLParam(r, "conversationID")
+		if e = s.authorizeMemberConversationHTTP(r, scope, id); e != nil {
+			writeError(w, e)
+			return
+		}
+		out, e := s.Repo.PutPersonalConversationReadState(r.Context(), scope, id, in)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		writeJSON(w, 200, map[string]any{"readState": out})
+	})
+	router.Get("/personal/conversations/{conversationID}/read-state", func(w http.ResponseWriter, r *http.Request) {
+		scope, e := s.personalIdentity(r)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		deviceID := r.URL.Query().Get("deviceId")
+		if deviceID == "" {
+			writeError(w, personalError("PERSONAL_INPUT_INVALID", "请提供 deviceId"))
+			return
+		}
+		id := chi.URLParam(r, "conversationID")
+		if e = s.authorizeMemberConversationHTTP(r, scope, id); e != nil {
+			writeError(w, e)
+			return
+		}
+		state, tip, e := s.Repo.GetPersonalConversationReadState(r.Context(), scope, id, deviceID)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		writeJSON(w, 200, map[string]any{"readState": state, "tip": tip})
+	})
 	router.Post("/personal/conversations/{conversationID}/proposals/{proposalID}/confirm", func(w http.ResponseWriter, r *http.Request) { s.personalProposalInput(w, r, "confirm") })
 	router.Post("/personal/conversations/{conversationID}/proposals/{proposalID}/reject", func(w http.ResponseWriter, r *http.Request) { s.personalProposalInput(w, r, "reject") })
 }
