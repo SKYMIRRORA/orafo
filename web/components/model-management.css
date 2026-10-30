@@ -268,3 +268,19 @@
 }
 
 /* R-1029-05 H-01：通道钥匙弹窗内错误与回执 */.model-management-key-error{margin:8px 0;padding:10px 12px;border:1px solid #8a6d3b;border-radius:8px;background:#2a2417;color:#f0e3c0;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;}.model-management-key-error p{margin:0;font-size:13px;line-height:1.8;}.model-management-key-error button{min-height:32px;padding:0 10px;border:1px solid #f0e3c0;border-radius:6px;background:transparent;color:#f0e3c0;cursor:pointer;}
+
+/* Vendor → modality → model IA */
+.model-management-groups{display:flex;flex-direction:column;gap:18px;margin-top:4px}
+.model-management-vendor{display:flex;flex-direction:column;gap:10px;padding:12px 12px 8px;border:1px solid #2a3234;border-radius:14px;background:#141819}
+.model-management-vendor-head{display:flex;align-items:center;gap:10px;padding:2px 4px 6px}
+.model-management-vendor-head h2{margin:0;font-size:15px;font-weight:600;letter-spacing:.01em}
+.model-management-vendor-head p{margin:2px 0 0;font-size:12px;color:var(--text-4)}
+.model-management-modality{display:flex;flex-direction:column;gap:6px;padding:4px 0 8px}
+.model-management-modality-head{display:inline-flex;align-items:center;gap:6px;margin:0 0 2px 4px;font-size:12px;font-weight:550;color:var(--text-3)}
+.model-management-modality-head small{opacity:.72;font-weight:500}
+.model-management-modality-head .model-management-glyph{width:14px;height:14px}
+.model-management-detail-wait{margin:0 0 12px;padding:8px 10px;border-radius:8px;background:#1c2426;color:var(--text-3);font-size:13px;line-height:1.7}
+.model-management-status-toggle{height:32px;min-height:32px;padding:0 14px;border-radius:999px;border:1px solid #445055;background:transparent;color:var(--text-2);font-size:13px;font-weight:550;cursor:pointer}
+.model-management-status-toggle.is-on{border-color:#8a6d3b;color:#f0e3c0;background:#2a2417}
+.model-management-status-toggle.is-off{border-color:#3d6b5a;color:#a9f3d5;background:#16221d}
+.model-management-status-toggle:disabled{opacity:.55;cursor:not-allowed}

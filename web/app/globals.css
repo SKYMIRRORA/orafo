@@ -1657,6 +1657,7 @@ button:focus-visible,a:focus-visible{outline-color:var(--seal)}
 .model-status-sub>span:first-child{color:var(--text-3)}
 .model-status-row>span:last-child,.model-status-sub>span:last-child{text-align:right}
 .model-status-row>.is-ready,.model-status-sub>.is-ready{color:var(--text)}
+.model-status-row>.is-partial,.model-status-sub>.is-partial{color:#7eb6ff}
 .model-status-row>.is-missing,.model-status-sub>.is-missing{color:var(--text-3)}
 .model-status-hint,.model-status-usage,.model-status-miss,.project-usage{margin:0;font-size:12px;line-height:1.6;color:var(--text-3)}
 .model-status-hint{margin-top:-4px}

@@ -6,7 +6,7 @@ import {
   OPEN_FILTERS, STATE_LABEL, MODALITY_LABEL, MODALITY_ORDER, NAME_RULE,
   billingKind, billingLabel, billingFilterKey, channelKeyError, editableModel, emptyFilterMessage,
   linkableMissingNames, matchedLiveUpstreams,
-  matchesModelFilters, modelDeskStats, modelManagementError, modelSaveKey,
+  groupModelsByVendorModality, matchesModelFilters, modelDeskStats, modelManagementError, modelSaveKey,
   modelSaveRejectedBeforeWrite, modelState, modelStateExplanation, modelUpstreamAlias,
   parsePendingModelSave, splitModelTags,
   type ChannelKeySlot, type ChannelKeyUpdate, type ModelFilters, type ModelMetadata,
@@ -233,7 +233,7 @@ export default function ModelManagement() {
     setPending(value);
   }
 
-  async function perform(action: 'save' | 'recover' | 'retry', value?: ModelMetadata) {
+  async function perform(action: 'save' | 'recover' | 'retry', value?: ModelMetadata, opts?: { statusOnly?: boolean }) {
     if (locked.current) return;
     locked.current = true; setBusy(true); setMessage('');
     const initial = getSessionScope();
@@ -241,7 +241,7 @@ export default function ModelManagement() {
       if (!await refreshDeveloperAccess() || !current(initial)) return;
       let request = pending;
       if (action === 'save' && value) {
-        request = { commandId: crypto.randomUUID(), expectedRevision: value.revision, statusOnly: false, metadata: value };
+        request = { commandId: crypto.randomUUID(), expectedRevision: value.revision, statusOnly: !!opts?.statusOnly, metadata: value };
         try { remember(request); }
         catch { setMessage('本浏览器未能保留原保存ID，本次没有提交。请先释放浏览器存储空间再试。'); return; }
       }
@@ -264,6 +264,11 @@ export default function ModelManagement() {
   const catalog = useMemo(() => view?.desk.models.filter(row => !row.missing) ?? [], [view]);
   const vendorName = (id: string) => view?.desk.vendors.find(item => item.id === id)?.name || id || '未标供应商';
   const narrowed = catalog.filter(row => matchesModelFilters(row, filters, query, vendorName));
+  const vendorOrder = useMemo(() => view?.desk.vendors.map(item => item.id) ?? [], [view]);
+  const groups = useMemo(
+    () => groupModelsByVendorModality(narrowed, vendorName, vendorOrder),
+    [narrowed, view, vendorOrder],
+  );
   const stats = useMemo(() => modelDeskStats(catalog), [catalog]);
   const vendorOptions = filterOptions(catalog, row => row.vendor, id => vendorName(id), view?.desk.vendors.map(item => item.id) ?? []);
   const modalityOptions = filterOptions(catalog, row => row.modality, id => MODALITY_LABEL[id] ?? id, [...MODALITY_ORDER]);
@@ -301,6 +306,11 @@ export default function ModelManagement() {
     setOpenedId(null);
     setDraft(row);
     navigateHash('developer/models');
+  }
+
+  async function toggleStatus(row: ManagedModel) {
+    const next = { ...editableModel(row), status: row.status === 1 ? 0 : 1 };
+    await perform('save', next, { statusOnly: true });
   }
   const missingRows = view?.missingMetadata ?? [];
   const filteredMissing = missingRows.filter(row => {
@@ -446,9 +456,11 @@ export default function ModelManagement() {
           vendor={vendorName(opened.vendor)}
           vendorId={opened.vendor}
           locked={editLocked}
+          busy={busy}
           missing={view?.missingMetadata ?? []}
           onBack={closeModel}
           onEdit={() => beginEdit(opened)}
+          onToggleStatus={() => void toggleStatus(opened)}
           onLinkMissing={row => beginMissingEdit(row)}
         />
       ) : (
@@ -523,17 +535,41 @@ export default function ModelManagement() {
                   </div>
                 </div>
               ) : (
-                <div className="model-management-capsules skill-capsules" role="list">
-                  {narrowed.map(row => (
-                    <ModelCapsule
-                      key={row.id}
-                      row={row}
-                      vendor={vendorName(row.vendor)}
-                      vendorId={row.vendor}
-                      locked={editLocked}
-                      onOpen={() => openModel(row.id)}
-                      onEdit={() => beginEdit(row)}
-                    />
+                <div className="model-management-groups" role="list">
+                  {groups.map(group => (
+                    <section key={group.vendorId || 'unknown'} className="model-management-vendor" aria-label={group.vendorName}>
+                      <header className="model-management-vendor-head">
+                        <span className={`model-management-mark${group.vendorId ? ` is-${group.vendorId}` : ''}`} aria-hidden="true">
+                          {group.vendorId ? <VendorMark id={group.vendorId}/> : '?'}
+                        </span>
+                        <div>
+                          <h2>{group.vendorName}</h2>
+                          <p>{group.modalities.reduce((n, m) => n + m.models.length, 0)} 个模型</p>
+                        </div>
+                      </header>
+                      {group.modalities.map(mod => (
+                        <div key={mod.modality} className="model-management-modality" role="group" aria-label={mod.label}>
+                          <h3 className="model-management-modality-head">
+                            <ModalityMark id={mod.modality}/>
+                            <span>{mod.label}</span>
+                            <small>{mod.models.length}</small>
+                          </h3>
+                          <div className="model-management-capsules skill-capsules" role="list">
+                            {mod.models.map(row => (
+                              <ModelCapsule
+                                key={row.id}
+                                row={row}
+                                vendor={group.vendorName}
+                                vendorId={row.vendor}
+                                locked={editLocked}
+                                onOpen={() => openModel(row.id)}
+                                onEdit={() => beginEdit(row)}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </section>
                   ))}
                 </div>
               )}
@@ -708,16 +744,18 @@ function ModelCapsule({
 }
 
 function ModelDetail({
-  row, desk, vendor, vendorId, locked, missing, onBack, onEdit, onLinkMissing,
+  row, desk, vendor, vendorId, locked, busy, missing, onBack, onEdit, onToggleStatus, onLinkMissing,
 }: {
   row: ManagedModel;
   desk: NonNullable<ModelManagementView['desk']>;
   vendor: string;
   vendorId: string;
   locked: boolean;
+  busy: boolean;
   missing: ModelMetadata[];
   onBack: () => void;
   onEdit: () => void;
+  onToggleStatus: () => void;
   onLinkMissing: (row: ModelMetadata) => void;
 }) {
   const state = modelState(row);
@@ -740,7 +778,16 @@ function ModelDetail({
     <article className={`model-management-detail is-${state}${row.modality === 'decision' ? ' is-decision' : ''}`} aria-label={`${row.name} 的详情`}>
       <div className="model-management-detail-bar">
         <button type="button" className="skill-back" onClick={onBack}>返回列表</button>
-        <button type="button" className="skill-try" disabled={locked} onClick={onEdit}>编辑资料</button>
+        <button type="button" className="skill-try" disabled={locked || busy} onClick={onEdit}>编辑资料</button>
+        <button
+          type="button"
+          className={row.status === 1 ? 'model-management-status-toggle is-on' : 'model-management-status-toggle is-off'}
+          disabled={locked || busy}
+          onClick={onToggleStatus}
+          title="仅改启停状态，说明和标签保持原样"
+        >
+          {busy ? '正在保存…' : row.status === 1 ? '停用模型' : '启用模型'}
+        </button>
       </div>
       <header className="model-management-detail-id">
         <span className={`model-management-mark${vendorId ? ` is-${vendorId}` : ''}`} aria-hidden="true">
@@ -756,6 +803,7 @@ function ModelDetail({
         </span>
       </header>
       <p className="model-management-detail-summary">{row.summary || '暂无说明'}</p>
+      {row.wait?.trim() ? <p className="model-management-detail-wait" role="note">{row.wait.trim()}</p> : null}
       <div className="model-management-detail-grid">
         <section>
           <h3>供应商</h3>

@@ -136,3 +136,43 @@ describe('model management desk filters and grouping', () => {
     expect(emptyFilterMessage(OPEN_FILTERS, '', true)).toMatch(/还没有/);
   });
 });
+
+
+describe('model management connections and channel keys', () => {
+  it('matches name rules and links live / missing upstreams without inventing routes', () => {
+    expect(nameRuleMatches(0, 'image-01', 'image-01')).toBe(true);
+    expect(nameRuleMatches(1, 'MiniMax', 'MiniMax-H3')).toBe(true);
+    expect(nameRuleMatches(2, 'H3', 'MiniMax-H3-Max')).toBe(true);
+    expect(nameRuleMatches(3, '-Max', 'MiniMax-H3-Max')).toBe(true);
+    expect(nameRuleMatches(0, '', 'x')).toBe(false);
+    const desk = {
+      vendors: [{ id: 'minimax', name: 'MiniMax', count: 1 }],
+      models: [row({ id: 'image-01', name: 'image-01', ready: true, upstream: 'image-01', patterns: ['image-01'] })],
+      missing: ['studio-image', 'other-custom'],
+    };
+    const cover = row({ id: 'custom', name: 'Custom', vendor: 'custom', patterns: ['studio-image'], nameRule: 0 });
+    expect(matchedLiveUpstreams(cover, desk)).toEqual(['studio-image']);
+    expect(linkableMissingNames(cover, desk)).toEqual(['studio-image']);
+    expect(linkableMissingNames(row({ id: 'x', name: 'x', patterns: ['nope'] }), desk)).toEqual([]);
+  });
+
+  it('masks channel keys and keeps key errors free of secrets', () => {
+    expect(maskPreview('sk-api-abcdefghijk')).toBe('sk-api-••••hijk');
+    expect(maskPreview('sk-cp-12')).toMatch(/^sk-cp-/);
+    expect(maskPreview('')).toBe('');
+    for (const status of [400, 403, 409, 503]) {
+      expect(channelKeyError(failure(status))).not.toMatch(/private\.test|apiKey|secret/);
+    }
+  });
+
+  it('uses wait text for decision partial explanation when capability is not ready', () => {
+    const note = modelStateExplanation({
+      status: 1,
+      ready: false,
+      endpoints: ['decision.choose'],
+      modality: 'decision',
+      wait: '待配置决策通道及版本化价格',
+    });
+    expect(note).toContain('待配置决策通道');
+  });
+});

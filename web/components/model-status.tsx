@@ -1,6 +1,7 @@
 "use client";
 
 import { deskSections, useModelCatalog, useModelDesk } from '@/lib/orafo/model-catalog';
+import { modelState, STATE_LABEL } from '@/lib/orafo/model-management';
 import type { Capability, Usage } from '@/lib/orafo/runtime';
 
 const ROWS: { label: string; id: string; env: string; hint?: string; sub?: { label: string; id: string; env: string } }[] = [
@@ -89,17 +90,21 @@ export function ModelStatus({ capabilities, usage }: { capabilities: Capability[
    {sections.map(section => <div key={section.id}>
     <h3 className="model-status-title">{section.name}</h3>
     <ul className="model-status-list">
-     {section.models.map(model => <li key={model.id}>
-      <div className="model-status-row"><span>{model.name}</span><span className={model.ready ? 'is-ready' : 'is-missing'}>{model.status === 0 ? '已停用' : model.ready ? '已接入' : '已记录'}</span></div>
-      {model.ready && model.boundChannels[0] ? <p className="model-status-hint">{model.boundChannels[0].name} · {model.boundChannels[0].type}{model.upstream ? ` · ${model.upstream}` : ''}</p> : null}
-     </li>)}
+     {section.models.map(model => {
+      const state = modelState(model);
+      return <li key={model.id}>
+      <div className="model-status-row"><span>{model.name}</span><span className={state === 'ready' ? 'is-ready' : state === 'partial' ? 'is-partial' : 'is-missing'}>{STATE_LABEL[state]}</span></div>
+      {state !== 'stopped' && model.boundChannels[0] ? <p className="model-status-hint">{model.boundChannels[0].name} · {model.boundChannels[0].type}{model.upstream ? ` · ${model.upstream}` : ''}</p> : null}
+      {state === 'partial' ? <p className="model-status-hint">资料或通道已部分就绪，计费与真实连通仍须各自核对。</p> : null}
+     </li>;
+     })}
     </ul>
    </div>)}
    {desk.missing.length > 0 && <>
     <h3 className="model-status-title">通道上还没有资料</h3>
     <ul className="model-status-list">{desk.missing.map(name => <li className="model-status-row" key={name}><span>{name}</span><span className="is-missing">未登记</span></li>)}</ul>
    </>}
-   <p className="model-status-hint">已记录只表示菜单里有这个名字。已接入表示当前通道对上了上游模型。密钥和地址不在这里。</p>
+   <p className="model-status-hint">已接入 / 部分就绪 / 已记录 / 已停用与模型管理台一致。密钥和地址不在这里。</p>
   </> : models.length > 0 && <>
    <h2 className="model-status-title">已记录的模型</h2>
    <ul className="model-status-list">

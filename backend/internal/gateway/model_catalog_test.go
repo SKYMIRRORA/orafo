@@ -218,3 +218,11 @@ func TestFixtureOnlyVideoModelsNotPurchasable(t *testing.T) {
 		}
 	}
 }
+
+func TestModelDeskProjectsWaitForDecisionRows(t *testing.T) {
+	g := &Gateway{}
+	row := findManaged(t, g.ModelDesk(), "decision-model-preview")
+	if row.Wait == "" || !strings.Contains(row.Wait, "决策") {
+		t.Fatalf("expected decision wait note, got %#v", row.Wait)
+	}
+}
