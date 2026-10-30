@@ -162,3 +162,11 @@ Batch O note (2026-10-31 Asia/Singapore)
 - Labels: **隔离已验** vs **主台未验** (dual-account WAITING). No five-tier fake upgrade.
 - Feat SHA / handoff `2026-10-31-personal-agent-batch-Q-node-fork.md` (confirm `git log -1`).
 
+## Personal-agent Batch R note (2026-10-31 Asia/Singapore)
+
+- **PARKED CLEAR-by-inventory** (docs-only). No feat / no new mig / no push.
+- Scanned post-Q honest reds: no personal-agent-owned local thin slice outside 禁区 / WAITING.
+- **CLEAR K–Q** (isolation; 主台未验): K `edfeb7772` · L `dfa15c925` · M `2506e5599` · N `4689858cc` · O `008159066` · P `e77a15c78` · Q `daf67b42b`.
+- **Blockers parked:** DeletionMarker cron/async full-chain 禁假升; dual-account / 跨设备 / 主台 full hard sync **WAITING** (**no** agent-33 tip/steps fabricated); mem-2 UI / conversation-history* 勿碰; 跨设备附件 WAITING; 20/40/4000 无薄切片; payment/G-04/Decision/GPU/image/Meter out of scope; mig 159–162 do not push.
+- Labels: K–Q **隔离已验** vs **主台未验** (dual-account WAITING). No five-tier fake upgrade.
+- Handoff `2026-10-31-personal-agent-batch-R-parked-clear-inventory.md` (confirm `git log -1`).
