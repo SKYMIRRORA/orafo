@@ -440,6 +440,19 @@ func (s *Store) AcceptInvitationWithMode(ctx context.Context, token, name, passw
 	if _, e = tx.Exec(ctx, `DELETE FROM auth_login_failures WHERE name_key=$1`, key); e != nil {
 		return out, e
 	}
+	if passwordHash != "" {
+		// Existing-account bcrypt ran before this lock. Serialize the final
+		// credential decision with password change, then keep that lock through
+		// invitation consumption and session insertion. A paused old-password
+		// invitation must not mint a new browser session after password change.
+		var currentHash string
+		if e = tx.QueryRow(ctx, `SELECT password_hash FROM users WHERE id=$1 FOR UPDATE`, uid).Scan(&currentHash); e != nil {
+			return out, e
+		}
+		if currentHash != passwordHash {
+			return out, domain.E("unauthenticated", "密码已变化，请用当前密码重新加入")
+		}
+	}
 	var existing bool
 	if e = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM memberships WHERE workspace_id=$1 AND user_id=$2)`, workspace, uid).Scan(&existing); e != nil {
 		return out, e
@@ -506,19 +519,12 @@ func (s *Store) Workspaces(ctx context.Context, p Principal) ([]domain.Row, erro
 	rr, e := rows(ctx, s.Pool, `SELECT jsonb_build_object('id',w.id,'name',w.name,'role',m.role) FROM workspaces w JOIN memberships m ON m.workspace_id=w.id WHERE m.user_id=$1 AND m.disabled_at IS NULL ORDER BY m.created_at,w.id`, p.UserID)
 	return rr, e
 }
-func (s *Store) SwitchWorkspace(ctx context.Context, p Principal, id string) (Session, error) {
+func (s *Store) SwitchWorkspace(ctx context.Context, p Principal, id, browserToken string) (Session, error) {
 	if p.TokenScope != "" {
 		return Session{}, domain.E("forbidden", "API token 的工作区范围固定，切换工作区需要浏览器会话")
 	}
 	if !domain.ValidID(id) {
 		return Session{}, domain.E("invalid_argument", "工作区 ID 无效")
 	}
-	var active bool
-	if e := s.Pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM memberships WHERE workspace_id=$1 AND user_id=$2 AND disabled_at IS NULL)`, id, p.UserID).Scan(&active); e != nil {
-		return Session{}, e
-	}
-	if !active {
-		return Session{}, domain.E("not_found", "工作区不存在或无权加入")
-	}
-	return s.newSession(ctx, p.UserID, id)
+	return s.switchOwnWorkspaceSession(ctx, p, id, browserToken)
 }

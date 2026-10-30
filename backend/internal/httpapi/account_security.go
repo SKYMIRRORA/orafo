@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"orafo/internal/data"
 	"orafo/internal/domain"
+	"strings"
 	"unicode/utf8"
 )
 
@@ -36,14 +37,22 @@ func decodeAccountSecurity(w http.ResponseWriter, r *http.Request, out any) erro
 	if err != nil || token != json.Delim('{') {
 		return bad()
 	}
-	seen := map[string]bool{}
+	var seen []string
 	for stream.More() {
 		key, err := stream.Token()
 		name, ok := key.(string)
-		if err != nil || !ok || seen[name] {
+		if err != nil || !ok {
 			return bad()
 		}
-		seen[name] = true
+		// encoding/json folds struct field names (including Unicode simple
+		// folds). Reject aliases that would silently overwrite the same
+		// command ID, credential or session target during the final decode.
+		for _, previous := range seen {
+			if strings.EqualFold(previous, name) {
+				return bad()
+			}
+		}
+		seen = append(seen, name)
 		var value json.RawMessage
 		if stream.Decode(&value) != nil || bytes.Equal(bytes.TrimSpace(value), []byte("null")) {
 			return bad()

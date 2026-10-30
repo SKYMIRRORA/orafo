@@ -354,6 +354,9 @@ func (g *Gateway) ResumeProvider(ctx context.Context, r Request, job ProviderJob
 	if job.ID == "" || len(job.ID) > 200 {
 		return pending("Stored provider receipt is invalid.")
 	}
+	if job.Kind == "gptsovits-tts" && !SovitsReceiptMatches(r, job) {
+		return pending("The original bridge receipt does not match its frozen speech request.")
+	}
 	channel := g.Video
 	if r.Modality == "speech" {
 		if r.Speech == nil {
@@ -362,8 +365,10 @@ func (g *Gateway) ResumeProvider(ctx context.Context, r Request, job ProviderJob
 		channel = g.speechChannel(r.Speech.Model)
 	}
 	if job.ConfigurationID != channelFingerprint(channel) {
-		if original := g.billingReceiptGateway(r, job.ConfigurationID); original != nil {
-			return original.ResumeProvider(ctx, r, job)
+		if job.Kind != "gptsovits-tts" {
+			if original := g.billingReceiptGateway(r, job.ConfigurationID); original != nil {
+				return original.ResumeProvider(ctx, r, job)
+			}
 		}
 		return pending("The configured provider account or model changed; restore the original configuration to retrieve this receipt.")
 	}

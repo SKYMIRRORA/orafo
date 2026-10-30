@@ -21,7 +21,12 @@ export function AccountSecurityPanel({ session }: { session: Session }) {
 function SecurityEditor({ identity, namespace }: { identity: string; namespace: string }) {
   // This journal contains only identity metadata. Passwords never enter durable drafts.
   const journal = useEditorDraft([namespace, 'account-security-command'], parsePendingAccountSecurity);
-  const pending = journal.snapshot.value;
+  // Unlike editable drafts, every unconfirmed command from another window is
+  // still an account-wide original. It must block a new command immediately.
+  function pendingCommand(snapshot = journal.client.getSnapshot()) {
+    return snapshot.value ?? snapshot.alternatives[0]?.value ?? null;
+  }
+  const pending = pendingCommand(journal.snapshot);
   const [sessions, setSessions] = useState<AccountSessions | null>(null);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -32,6 +37,7 @@ function SecurityEditor({ identity, namespace }: { identity: string; namespace: 
   const [confirmation, setConfirmation] = useState('');
   const [revokeTarget, setRevokeTarget] = useState<string | null>(null);
   const alive = useRef(true), locked = useRef(false), readVersion = useRef(0);
+  const submittedPassword = useRef<string | null>(null);
   useEffect(() => { alive.current = true; return () => { alive.current = false; readVersion.current++; }; }, []);
   const current = (initial: ReturnType<typeof getSessionScope>) => {
     const latest = getSessionScope();
@@ -46,16 +52,28 @@ function SecurityEditor({ identity, namespace }: { identity: string; namespace: 
   }
   useEffect(() => { void reload(); }, []);
   function clearOriginal(original: PendingAccountSecurity) {
+    const snapshot = journal.client.getSnapshot();
+    if (snapshot.value === null) {
+      const choice = snapshot.alternatives.find(row => row.value.requestId === original.requestId && row.value.kind === original.kind);
+      // Explicitly acknowledge only the foreign metadata whose original GET
+      // just succeeded. Other unresolved window records remain available.
+      if (choice) journal.client.restore(choice.id);
+    }
     const value = journal.client.getSnapshot().value;
     if (value?.requestId === original.requestId && value.kind === original.kind) journal.client.setValue(null);
   }
   function finish(original: PendingAccountSecurity, receipt: AccountSecurityReceipt) {
-    clearOriginal(original); setCurrentPassword(''); setNewPassword(''); setConfirmation(''); setRevokeTarget(null);
+    clearOriginal(original);
+    if (original.kind === 'password' && submittedPassword.current === original.requestId) {
+      setCurrentPassword(''); setNewPassword(''); setConfirmation(''); submittedPassword.current = null;
+    }
+    setRevokeTarget(null);
     setProblem(`${receipt.kind === 'password' ? '密码已修改' : '撤销已完成'}，已撤销 ${receipt.revokedSessions} 个其他网页登录。当前登录保留。`);
     void reload();
   }
   async function recover() {
-    const original = journal.client.getSnapshot().value;
+    journal.client.refresh();
+    const original = pendingCommand();
     if (locked.current || !original) return;
     locked.current = true; setBusy(true); setProblem(''); const initial = getSessionScope();
     try { const receipt = await readAccountSecurityReceipt(original); if (current(initial)) finish(original, receipt); }
@@ -63,7 +81,8 @@ function SecurityEditor({ identity, namespace }: { identity: string; namespace: 
     finally { locked.current = false; if (alive.current) setBusy(false); }
   }
   async function submit(kind: PendingAccountSecurity['kind']) {
-    if (locked.current || journal.client.getSnapshot().value) return;
+    journal.client.refresh();
+    if (locked.current || pendingCommand()) return;
     if (kind === 'password') {
       const bytes = (value: string) => new TextEncoder().encode(value).length;
       if (!currentPassword || bytes(currentPassword) > 72 || bytes(newPassword) < 10 || bytes(newPassword) > 72 || newPassword === currentPassword || newPassword !== confirmation) {
@@ -76,6 +95,7 @@ function SecurityEditor({ identity, namespace }: { identity: string; namespace: 
     if (!journal.client.getSnapshot().saved) {
       clearOriginal(original); setProblem('原操作编号未能保存在本浏览器，本次没有发送。请保留当前输入，恢复浏览器存储后再试。'); locked.current = false; setBusy(false); return;
     }
+    if (kind === 'password') submittedPassword.current = original.requestId;
     try {
       const receipt = await writeAccountSecurity(original, kind === 'password' ? { currentPassword, newPassword } : revokeTarget ? { targetSessionId: revokeTarget } : {});
       if (current(initial)) finish(original, receipt);

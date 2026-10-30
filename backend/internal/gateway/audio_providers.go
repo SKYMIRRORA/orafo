@@ -429,6 +429,10 @@ func (g *Gateway) finishInlineAudio(ctx context.Context, r Request, job Provider
 	if err := r.Checkpoint(ctx, job); err != nil {
 		return Result{ProviderJob: &job, ProviderRequestID: job.ID, Outcome: "accepted", UsageCertainty: "unreported"}, &Error{"PROVIDER_RECEIPT_STORAGE_FAILED", "Provider accepted the request but its durable receipt could not be confirmed. Do not repeat generation.", "unknown_outcome", false}
 	}
+	return inlineAudioResult(r, job, inline), nil
+}
+
+func inlineAudioResult(r Request, job ProviderJob, inline *inlineAudio) Result {
 	provenance := map[string]any{"providerJobId": job.ID, "providerProtocol": job.Kind, "generationMode": "text_to_audio", "characters": utf8.RuneCountInString(r.Speech.Text)}
-	return Result{ProviderJob: &job, ProviderRequestID: job.ID, Outcome: "confirmed_succeeded", UsageCertainty: "characters_known_price_unknown", Artifacts: []Artifact{{MIME: inline.MIME, Data: inline.Data, Name: inline.Name, Provenance: provenance}}}, nil
+	return Result{ProviderJob: &job, ProviderRequestID: job.ID, Outcome: "confirmed_succeeded", UsageCertainty: "characters_known_price_unknown", Artifacts: []Artifact{{MIME: inline.MIME, Data: inline.Data, Name: inline.Name, Provenance: provenance}}}
 }

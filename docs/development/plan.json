@@ -2385,8 +2385,8 @@
       "machine": "DESKTOP-N1GVQUH本轮源码集成；共享生命周期仍原维护方",
       "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "原C=c9c68c/D81bc的交付历史保持。2026-10-30本轮已从6e3接GitHub266笔后到记录并审133个head，最新PR15共享CSS亦按实际新包另验；独立Decision Run/quote/Meter和派发前双轨准入已实现，派发后自动二次HTTP仍关闭。代码/文档本轮收口另见code-document-alignment-20261030及固定交接。actual C2 e91/head145、全局CLI845与源码861/SQL146–152分列；精确云CI因账单启动停点缺门，另一实体ACK/共享可见/专业品质仍按原任务，不重复部署或收费。",
-      "updatedAt": "2026-10-30T06:54:47.760Z",
+      "nextAction": "原C9/D81和本轮06:xx来源历史保留。最新已正常ff接R09 C9d8157/Def5cdef/E01abe，153–156源码/885接口与作者同包124已有实际交付；旧abe retain/122待重跑及源码861/146–152只是旧阶段。当前新恢复/账号修复见postmerge-recovery-hardening-20261030。共享新版仍唯一维护方fresh闭包与真实页面/专业品质、另一实体ACK分别核；云CI已知账单启动前拒绝，不重做已交代码或预签部署。",
+      "updatedAt": "2026-10-30T15:09:46.393Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
@@ -2813,14 +2813,18 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/page-completion-integration-20261030",
       "handoff": "docs/handoffs/R-1028-09-page-design-audit.md",
-      "nextAction": "最终源C9d8157d3由实际D ef5cdef5ea48b7a2b1babe5fa99879805e5be551普通atomic交付master与任务分支，两ref精确回读；124同包/本机门通过。D准确Actions失败任务0step，GitHub账单/额度阻止启动，最终文档收据提交后另按其准确SHA读终态。下一步保唯一维护窗口fresh备份/156兼容发布，用户视觉/商业/另一实体ACK分别待验；不新增付费调用或覆盖原WIP。",
-      "updatedAt": "2026-10-30T07:45:13.355Z",
+      "nextAction": "最终源C9d8157d3由实际D ef5cdef5ea48b7a2b1babe5fa99879805e5be551普通atomic交付master与任务分支，两ref精确回读；124同包/本机门通过。D准确Actions失败任务0step，GitHub账单/额度阻止启动，最终文档收据提交后另按其准确SHA读终态。下一步保唯一维护窗口fresh备份/156兼容发布，用户视觉/商业/另一实体ACK分别待验；不新增付费调用或覆盖原WIP。 本轮补requiredReceivers以实际要求另一实体源签收；原计划只写文字缺字段，不能将日后页面证据单独视作recordedComplete，未伪填ACK。",
+      "updatedAt": "2026-10-30T15:09:46.393Z",
       "reviewBy": "2026-10-31T07:39:29.835Z",
       "visibility": {
         "required": true
       },
       "sourceCommit": "9d8157d32226f33715f2331ff5d92061f7d72fca",
-      "deliveryCommit": "ef5cdef5ea48b7a2b1babe5fa99879805e5be551"
+      "deliveryCommit": "ef5cdef5ea48b7a2b1babe5fa99879805e5be551",
+      "requiredReceivers": [
+        "current",
+        "other-computer"
+      ]
     },
     {
       "id": "feature-progress-developer-contract",
@@ -2831,9 +2835,9 @@
       "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
       "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52",
-      "updatedAt": "2026-10-30T06:54:47.760Z",
+      "updatedAt": "2026-10-30T15:09:46.393Z",
       "reviewBy": "2026-10-31T06:54:47.762Z",
-      "nextAction": "原C=c9c68c/D81bc的交付历史保持。2026-10-30本轮已从6e3接GitHub266笔后到记录并审133个head，最新PR15共享CSS亦按实际新包另验；独立Decision Run/quote/Meter和派发前双轨准入已实现，派发后自动二次HTTP仍关闭。代码/文档本轮收口另见code-document-alignment-20261030及固定交接。actual C2 e91/head145、全局CLI845与源码861/SQL146–152分列；精确云CI因账单启动停点缺门，另一实体ACK/共享可见/专业品质仍按原任务，不重复部署或收费。",
+      "nextAction": "原C9/D81和本轮06:xx来源历史保留。最新已正常ff接R09 C9d8157/Def5cdef/E01abe，153–156源码/885接口与作者同包124已有实际交付；旧abe retain/122待重跑及源码861/146–152只是旧阶段。当前新恢复/账号修复见postmerge-recovery-hardening-20261030。共享新版仍唯一维护方fresh闭包与真实页面/专业品质、另一实体ACK分别核；云CI已知账单启动前拒绝，不重做已交代码或预签部署。",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
@@ -3126,10 +3130,39 @@
       "machine": "GitHub Actions",
       "branch": "refs/heads/codex/code-document-alignment-20261030",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
-      "updatedAt": "2026-10-30T07:01:21.890Z",
-      "blocker": "D3d18246f准确Source五job与Feature及任务分支Plan均因recent account payments failed or spending limit未启动，steps=[]/runner空；master Plan按原concurrency取消。未执行任何云测试。",
+      "updatedAt": "2026-10-30T15:22:18.433Z",
+      "blocker": "本轮Da818a79f准确Source五job与Feature/任务分支Plan均因GitHub recent account payments failed or spending limit未启动，runner空/steps=[]；master Plan按原concurrency取消，未执行云测试。",
       "resumeWhen": "账户有权维护者修复付款或spending limit后，原完整工作流在准确交付SHA上实际completed/success。",
       "nextAction": "本轮正常源码push可触发既有CI，逐job读准确SHA及annotation；若仍同停点如实保失败，不改账户/runner/额度、不删原门、不循环手动重派。"
+    },
+    {
+      "id": "postmerge-recovery-hardening-20261030",
+      "requirement": "R-1021-09",
+      "state": "active",
+      "owner": "本轮独立树接最新并完成恢复与账号尾窗；共享仍唯一维护方",
+      "machine": "DESKTOP-N1GVQUH",
+      "branch": "refs/heads/codex/code-document-alignment-20261030",
+      "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
+      "requiredReceivers": [
+        "current",
+        "other-computer"
+      ],
+      "visibility": {
+        "required": true
+      },
+      "updatedAt": "2026-10-30T15:22:18.433Z",
+      "reviewBy": "2026-10-31T15:09:46.400Z",
+      "nextAction": "实际C=22b5a6909b8be1700dfcd55bc76613a77c4e321e、同C记录D=a818a79f3c087be7a328115aaf63ab7cc8e81190已正常atomic推GitHub master及任务ref并完整双SHA回读，本机current source ACK已登记。隔离App126、PG34/45、Node269和全套分源验收已完成；active余关为另一实体源ACK、唯一维护方共享新版/真实GPU与专业品质/用户视觉。D准确Source五job与Feature/分支Plan因账单0step失败，master Plan原concurrency取消；E仅登记此已发生实证，最终E普通推回后读准确SHA CI，不自引未来commit或手动重派/改runner/账户。",
+      "sourceCommit": "22b5a6909b8be1700dfcd55bc76613a77c4e321e",
+      "deliveryCommit": "a818a79f3c087be7a328115aaf63ab7cc8e81190",
+      "acknowledgements": [
+        {
+          "kind": "source",
+          "machine": "current",
+          "commit": "a818a79f3c087be7a328115aaf63ab7cc8e81190",
+          "receivedAt": "2026-10-30T15:22:18.433Z"
+        }
+      ]
     }
   ]
 }

@@ -266,13 +266,13 @@ Council当前真实PG/HTTP1与独立普通App9、相关72单元通过；多实�
 
 803操作/735路径/2129schema、169Runtime503，CLI169PASS/4原skip与离仓离线包actual0/0generationRequests重新通过；本次runtimeSources摘要1eb436674f06e6a7addff8b87a4891f31bab97335e2c896c34ea3e7aaef33817，旧摘要/包保留。主线实际交付SHA与准确CI另记。情绪4a883ff5及PDF8c355eae独立候选继续汇合，PDF仍资格未闭合；音量0–4预览范围源代码缺口已确认，未伪称一致或听感通过。
 
-`#`#` `2`0`2`6`-`1`0`-`3`0` `自`主`接`续`开`发`
-`
-`用`户`原`话`：`「`拉`取`最`新`内`容` `看`下`哪`些`还`没`做` `你`帮`忙`去`开`发` `不`要`问`我` `你`自`己`决`定`」`。`沿`R`-`1`0`2`4`-`0`3`、`R`-`1`0`2`3`-`0`4`与`R`-`1`0`2`6`-`0`7`同`目`标`进`度`前`进`，`具`体`切`片`和`默`认`参`数`由`代`理`实`施`判`断`，`不`冒`充`用`户`逐`项`指`定`。`
-`
-`本`轮`已`f`e`t`c`h` `G`i`t`H`u`b` `o`r`i`g`i`n`/`m`a`s`t`e`r` `0`1`a`b`e`8`7`e`0`8`2`c`e`f`d`8`8`b`0`f`0`c`f`1`c`c`c`a`2`8`6`a`2`5`a`a`e`5`7`3`，`在`独`立` `c`o`d`e`x`/`u`n`f`i`n`i`s`h`e`d`-`d`e`v`e`l`o`p`m`e`n`t`-`2`0`2`6`1`0`3`0` `开`发`。`原`主`目`录`H`E`A`D`3`8`4`f`3`0`0`d`及`1`7`9`项`W`I`P`保`留`，`未`接`管`其`他`树`或`运`行`数`据`。`
-`
-`本`轮`实`施`密`码`公`开`入`口`可`信`来`源`节`流`、`原`R`u`n`精`确`原`会`话`导`航`、`S`o`V`I`T`S`私`有`原`结`果`G`E`T`恢`复`。`最`终`验`证`与`实`际`源`码`C`/`文`档`D`/`远`端`回`读`在`本`节`后`续`记`录`；`源`码`不`冒`共`享`部`署`、`收`费`品`质`或`另`一`实`体`A`C`K`。`
+## 2026-10-30 自主接续开发
+
+用户原话：「拉取最新内容 看下哪些还没做 你帮忙去开发 不要问我 你自己决定」。沿R-1024-03、R-1023-04与R-1026-07同目标进度前进，具体切片和默认参数由代理实施判断，不冒充用户逐项指定。
+
+本轮已fetch GitHub origin/master 01abe87e082cefd88b0f0cf1ccca286a25aae573，在独立 codex/unfinished-development-20261030 开发。原主目录HEAD384f300d及179项WIP保留，未接管其他树或运行数据。
+
+本轮实施密码公开入口可信来源节流、原Run精确原会话导航、SoVITS私有原结果GET恢复。最终验证与实际源码C/文档D/远端回读在本节后续记录；源码不冒共享部署、收费品质或另一实体ACK。
 
 ### 本轮实现与最终验证
 
@@ -286,10 +286,36 @@ Council当前真实PG/HTTP1与独立普通App9、相关72单元通过；多实�
 
 证据仅本机ignored：.local/unfinished-web-final.json、unfinished-final-build.log、unfinished-gateway-final.jsonl、unfinished-receipts-final.jsonl、password-network-validation/、sovits-verification/、run-trace-conversation/results.json。保留原失败：并发10/48、两次390几何裁切、错误ffprobe变量/nullable测试断言、缺CLI工作区依赖与旧catalog哈希。修正后验证不抹旧原件，不将环境失败当产品已通过。
 
-已核实际5173/8790本轮无监听；未启动/部署共享API、worker或迁移。仅本任务PostgreSQL容器正常停止并保卷，其他容器保持。原目录仍179项WIP，HEAD384f300d保持。源码实际C/文档D和GitHub回读在真实发生后续记。
+已核实际5173/8790本轮无监听；未启动/部署共享API、worker或迁移。仅本任务PostgreSQL容器发起停止并保卷，其他容器保持；后续重启发现默认10秒停止未等干净checkpoint，恢复日志与本次fresh重验另记，不能称已完成干净停机。原目录仍179项WIP，HEAD384f300d保持。源码实际C/文档D和GitHub回读在真实发生后续记。
 
 本轮CLI整套407通过、4原条件跳过；885注册目录重新生成后检查通过。features:build→features:check、docs:check、plan:validate和diff检查均通过。源码与运行分开：目前无共享部署；准确交付哈希及CI只在后续实际发生后登记。
 
 ### 源码C已固定，文档D待普通交付
 
 2026-10-30T15:22:43.065Z：源码C=c592bdc757426577e5b0f938aae17e1db07ef752，48个明确路径，实际测试源封存在.local/unfinished-source-seal.json。此文档D的计划sourceCommit与本交接均指C，不自引尚未知的D哈希。当前尚未push；正常master/任务分支双ref推送与回读后再登记实际交付。共享主站、商业品质和另一实体ACK未代签。
+
+### 推送前后到主线整合（进行中，旧通过不冒新组合）
+
+2026-10-30T15:31:02.122Z：普通推送前的ancestor闸门发现origin/master已前进b8db6e342ee6009eca302ae20b293cf0f62cd12c（含22b5a6909b8be1700dfcd55bc76613a77c4e321e、a818、b8文档）。此时C=c592/D=499162均未推，远端未被改动。本任务独立树正常no-ff/no-commit审合，原384f目录和他任务合并不动。
+
+逐项取舍：保远端workspace会话原Token在users行锁下复验、邀请旧密码hash终闸和Unicode EqualFold重复字段拒绝；保本轮四入口可信来源共享限流。SoVITS保远端inlineAudioResult共用、音色白名单/字数校验、禁止billing替代恢复和accepted后spool丢失测试，保本轮派发前原op/config/requestHash与GET journal echo、Meter/隐私证据。两份同名测试按原意分文件保留；真实旧无票据/旧无hash形状在DB种子核不GET/POST、不补造绑定，不拿新Generate冒旧请求。
+
+公共Markdown保双方历史，buglog按id合并保18条远端新增；plan按三方逐任务合并，42排程保原C-D-E及本轮两队列，生成投影和885CLI目录从实际合后源重生成。合并helper因spawnSync默认1MiB不足读取完整buglog而在变更该JSON前中止；扩大本机读缓冲并按3-way/id重做，未截断或丢弃记录。
+
+旧owned55468自然恢复曾见schema锁容量cleanup失败，保留日志和原件；合后测试使用另一个本任务fresh默认64连接PG55469，auth先测、SoVITS后测，root不同时跑PG。共享PG未改。最终合后源码C2与验收另在实测结束后记录，不沿前批通过数代验。
+
+### 后到合包的实际检查（页面报告另记）
+
+2026-10-30T15:34:48.084Z：合后整Web5524通过/3原skip、tsc与Studio通过，标准App生产冻结208产物、1624输入，同包G5六项已通过；126页回归原报告仍待收口，不能从前批124或本轮六项冒全包。全gateway172顶层/455含子通过、1原LiveImage跳过，全Go build与CLI407通过/4原skip；885注册目录校验通过。
+
+fresh默认64连接PG55469严格按进程串行：认证45顶层/98含子通过，实际-p1且无t.Parallel，默认GOMAX/parallel；随后SoVITS与原MediaReceipt等gateway17顶层/70含子、harness8项全部通过，实际GMAX2/-p1/-parallel1。含远端accepted后spool丢失、新预保存丢POST响应+真实Meter held/settled/released、历史无ticket与旧无hash票据0GET/POST。实际命令与原始日志分别在password-network-validation/merged-auth-fresh64*、sovits-verification/merged-go.jsonl。桥Python14项对应文件从首批冻结后未变。
+
+旧owned55468已在延长停止窗口后真实exit0，日志明确database system is shut down；新fresh55469的停止/日志另按实际结果核，不把请求停止当已完成。原共享容器未操作。合后当前输入冻结与实际C2待页面/文档门完成后固定，初始C592/D499作为未推历史保留。
+
+### 合后页面收口与当前源码固定
+
+2026-10-30T15:39:00.042Z：最终126项原完整报告125通过/1billing几何失败，0skip/retry；同冻结产品包G5六项通过。原样billing两项复核均通过，证实不是稳定错排；仅修e2e/billing.spec.ts为同帧evaluateAll与两次稳定采样，原Math.round对齐、44px及视口标准不放宽，修后两项也通过。没有产品delta，不冒单次126全绿。原首失败截图/trace/report与两个正控均保留在.local/merged-web-20261030。
+
+最终verify：1624输入/208产物，compiled90ad9e1a85bc4780072127bcb7764b944e3257a1ad67b2aa4a5697a3fef38e7e、package e7596b8f55bdf0d95ccd8fafac920cbe5580c3d9e92cfd9f062a98c7ec95f57c保持；1254个Web/package测试源漂移0。summary.json SHA256 d5ed4bc99a204d364e9d5850edd2fd92fda9b78aae13ceaaa3eaecde7c2ede53，single126AllGreen=false。原交接反引号逐字格式已在此本轮段精确修复；旧C592版本保Git历史。
+
+两个本任务PG现均exit0，均实读database system is shut down，卷与证据保留；共享服务/数据/模型未改。后到afdd849d仅两份排程/交接文档，实际产品编译源不变，将在源码C2提交后正常审合并固定同C2的文档D2，不预写未知哈希。普通master/任务分支交付与准确CI回读仍在实际发生后记。

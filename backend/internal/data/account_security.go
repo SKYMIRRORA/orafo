@@ -297,3 +297,37 @@ func (s *Store) newPasswordSession(ctx context.Context, uid, wid, expectedHash s
 	out.Token = token
 	return out, err
 }
+
+// Authentication may have finished before a concurrent password change or
+// session revocation. Serialize the original browser proof and replacement
+// session with those commands; a stale Principal alone cannot mint a login.
+func (s *Store) switchOwnWorkspaceSession(ctx context.Context, p Principal, workspace, browserToken string) (Session, error) {
+	tx, err := s.Pool.Begin(ctx)
+	if err != nil {
+		return Session{}, err
+	}
+	defer tx.Rollback(ctx)
+	var user string
+	if err = tx.QueryRow(ctx, `SELECT id::text FROM users WHERE id=$1 FOR UPDATE`, p.UserID).Scan(&user); err != nil {
+		return Session{}, err
+	}
+	if _, err = accountSecuritySessionTx(ctx, tx, p, browserToken); err != nil {
+		return Session{}, err
+	}
+	var role string
+	if err = tx.QueryRow(ctx, `SELECT role FROM memberships WHERE workspace_id=$1 AND user_id=$2 AND disabled_at IS NULL FOR SHARE`, workspace, p.UserID).Scan(&role); err == pgx.ErrNoRows {
+		return Session{}, domain.E("not_found", "工作区不存在或无权加入")
+	} else if err != nil {
+		return Session{}, err
+	}
+	token, csrf := randomToken(), randomToken()
+	if _, err = tx.Exec(ctx, `INSERT INTO auth_sessions(id,user_id,workspace_id,token_hash,csrf_token,expires_at) VALUES($1,$2,$3,$4,$5,$6)`, domain.ID(), p.UserID, workspace, Hash(token), csrf, time.Now().Add(SessionLifetime)); err != nil {
+		return Session{}, err
+	}
+	if err = tx.Commit(ctx); err != nil {
+		return Session{}, err
+	}
+	out, err := s.Authenticate(ctx, token, false)
+	out.Token = token
+	return out, err
+}

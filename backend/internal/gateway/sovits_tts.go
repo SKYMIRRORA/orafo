@@ -310,7 +310,7 @@ func sovitsRequestHash(body map[string]any) string {
 // SovitsReceiptMatches compares trusted attempt material with a private
 // gateway receipt. It does not authorize a dispatch or trust a caller hash.
 func SovitsReceiptMatches(r Request, job ProviderJob) bool {
-	if r.Modality != "speech" || r.Speech == nil || r.Speech.Model != sovitsModelID || job.Kind != "gptsovits-tts" || job.ID != r.OperationID || !sovitsOperation.MatchString(job.ID) || job.RequestHash == "" || (r.Speech.Language != "" && r.Speech.Language != "Chinese" && r.Speech.Language != "English") {
+	if r.Modality != "speech" || r.Speech == nil || r.Speech.Model != sovitsModelID || job.Kind != "gptsovits-tts" || job.ID != r.OperationID || !sovitsOperation.MatchString(job.ID) || job.RequestHash == "" || job.DownloadURL != "" || job.Characters != utf8.RuneCountInString(r.Speech.Text) || (r.Speech.Language != "" && r.Speech.Language != "Chinese" && r.Speech.Language != "English") {
 		return false
 	}
 	_, format := audioRateFormat(*r.Speech)
@@ -374,7 +374,11 @@ func (g *Gateway) resumeSovitsAudio(ctx context.Context, r Request, job Provider
 	pending := func() (Result, error) {
 		return result, &Error{"PROVIDER_RECONCILE_REQUIRED", "The original bridge receipt is retained; only retrieve this operation after its configuration and journal are available.", "accepted_pending", false}
 	}
-	if !SovitsReceiptMatches(r, job) || !sovitsValid(g.AudioSovits, g.AudioSovitsVoices) {
+	if !SovitsReceiptMatches(r, job) {
+		return pending()
+	}
+	rate, format := audioRateFormat(*r.Speech)
+	if g.validateSovitsAudio(r, rate, format) != nil {
 		return pending()
 	}
 	var out sovitsAudioEnvelope
@@ -390,10 +394,6 @@ func (g *Gateway) resumeSovitsAudio(ctx context.Context, r Request, job Provider
 		return pending()
 	}
 	job.OutputSeconds = seconds
-	job.Characters = utf8.RuneCountInString(r.Speech.Text)
 	job.DownloadURL = ""
-	result.Outcome = "confirmed_succeeded"
-	result.UsageCertainty = "characters_known_price_unknown"
-	result.Artifacts = []Artifact{{MIME: inline.MIME, Data: inline.Data, Name: inline.Name, Provenance: map[string]any{"providerJobId": job.ID, "providerProtocol": job.Kind, "generationMode": "text_to_audio", "characters": job.Characters}}}
-	return result, nil
+	return inlineAudioResult(r, job, inline), nil
 }

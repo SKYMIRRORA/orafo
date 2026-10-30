@@ -2,6 +2,10 @@
 
 2026-10-30 更新。当前为有边界的适配器源码及本机模拟验证，真实 GPU 合成、声音质量、共享部署和用户验收仍未完成。本轮 0 真实引擎/供应商调用、0 共享服务部署或重启；默认不配置即 `audio.sovits available=false`。
 
+## 2026-10-30 后到整合的当前恢复边界
+
+本轮新请求在唯一POST之前保存原operation、配置指纹与请求摘要；下游响应丢失可以沿原GET恢复，必须核桥journal回显同摘要。旧无ProviderJob或旧无摘要票据仍保原ID人工核对，不从新请求补造绑定；新恢复不第二POST、不借billing通道、不称预派marker已被供应商受理。保22b5已有白名单、inline共用与spool丢失兼容测试。真实GPU、共享服务、费用与品质原边界不变。当前逐项合包证据见[R03本轮交接](R-1024-03-unfinished-completion.md#2026-10-30-自主接续开发)。
+
 ## 本轮纠正的协议缺陷
 
 原说明曾把 `{text,text_lang,voice,media_type:"base64"}` 与 JSON 音频响应称为 stock `api_v2` 协议，并把 Go 直接指向 9880。这不成立：[官方 api_v2.py](https://github.com/RVC-Boss/GPT-SoVITS/blob/main/api_v2.py) 要求 `ref_audio_path`、`prompt_lang`，成功返回二进制 WAV。因此原部署步骤不能作为可运行依据。
@@ -35,6 +39,9 @@ ORAFO_ALLOW_HTTP_PROVIDER=true
 - 主线已有本地 SKU `speech.sovits.local`、价目版本 `sovits-local-2026-10-30`；本轮不改价格、Quote/Run/预算合同。本地引擎没有供应商账单不等于用户积分免费，也不跳过合法报价确认。
 
 ## 原任务恢复及容量边界
+
+2026-10-30（22b5阶段历史）接续：Go已接已持久gptsovits受理票据的原GET恢复，Runtime按原operation保存该类回执，工人inline/spool丢失后可沿原Run取回同WAV并登记未采用候选；配置/原ID/模型/字数/音频格式和采样率均受检。Gateway38含子例、真实独立PG新旧6顶层通过（无skip），0真实engine/新收费/共享发布。未获受理或未保存ProviderJob的初始POST失联仍保unknown，不自动再POST或猜测成功；私有缓存GET/缺缓存待核不冒真实GPU或主站已验。
+
 
 桥接先持久写原 operation 的 dispatch 标记，才发唯一一次 native POST；成功原 WAV 写入 SQLite 后才回复。原 ID+同请求只回缓存，改正文等返回 409；`GET <basePath>/operations/<original-id>` 只读原回执，不触发引擎。
 

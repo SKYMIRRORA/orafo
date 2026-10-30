@@ -145,3 +145,45 @@ test('same account changing workspace keeps the unresolved account-wide operatio
   expect(posts).toBe(1); expect(receiptReads).toBe(1); await noDurablePassword(page);
   expect(prepared.ledger.writes).toEqual([]); expect(prepared.ledger.unhandled).toEqual([]); expect(prepared.ledger.pageErrors).toEqual([]);
 });
+
+test('an already open window recovers another window original without a new POST or clearing its unsent passwords', async ({ page, context }) => {
+  const prepared = await prepare(page, { role: 'editor', startPath: '/#account' });
+  const other = await context.newPage();
+  const second = await prepare(other, { role: 'editor', startPath: '/#account' });
+  let posts = 0, receiptReads = 0, original = '';
+  const routes = async (target: Page) => target.route('**/api/v1/auth/security/**', async route => {
+    const request = route.request(), path = new URL(request.url()).pathname;
+    if (request.method() === 'GET' && path.endsWith('/sessions')) return route.fulfill({ json: { sessions: [row(currentId, prepared.session.workspace.id, true)], truncated: false } });
+    if (request.method() === 'GET') {
+      receiptReads++; expect(path).toBe('/api/v1/auth/security/commands/' + original);
+      return route.fulfill({ json: { requestId: original, kind: 'password', revokedSessions: 0 } });
+    }
+    expect(request.method()).toBe('POST'); expect(path).toBe('/api/v1/auth/security/password');
+    posts++; if (!original) original = request.postDataJSON().requestId;
+    return route.abort('failed');
+  });
+  await routes(page); await routes(other);
+  try {
+    await expect(panel(page)).toBeVisible(); await expect(panel(other)).toBeVisible();
+    await enterPassword(page); await enterPassword(other);
+    await panel(page).getByRole('button', { name: '核对当前密码并修改', exact: true }).click();
+    await expect(panel(page).getByRole('button', { name: '查询原操作结果', exact: true })).toBeEnabled();
+    // Wait for the browser's real storage event to expose the foreign original.
+    await expect(panel(other).getByText('另有 1 份窗口草稿，均已保留', { exact: true })).toBeVisible();
+    const submit = panel(other).getByRole('button', { name: '核对当前密码并修改', exact: true });
+    if (await submit.isEnabled()) await submit.click();
+    await expect.poll(() => posts, { message: 'An unresolved account-wide original forbids a new command from another open window' }).toBe(1);
+    await expect(submit).toBeDisabled(); await expect(panel(other)).toContainText(original);
+    expect(receiptReads).toBe(0); await noDurablePassword(page); await noDurablePassword(other);
+    await panel(other).getByRole('button', { name: '查询原操作结果', exact: true }).click();
+    await expect(panel(other).getByText('密码已修改，已撤销 0 个其他网页登录。当前登录保留。', { exact: true })).toBeVisible();
+    await expect(panel(other).getByLabel('当前密码', { exact: true })).toHaveValue(oldPassword);
+    await expect(panel(other).getByLabel('新密码', { exact: true })).toHaveValue(newPassword);
+    await expect(panel(other).getByLabel('确认新密码', { exact: true })).toHaveValue(newPassword);
+    await expect(submit).toBeEnabled(); expect(posts).toBe(1); expect(receiptReads).toBe(1);
+    await noDurablePassword(page); await noDurablePassword(other);
+    for (const fixture of [prepared, second]) {
+      expect(fixture.ledger.writes).toEqual([]); expect(fixture.ledger.unhandled).toEqual([]); expect(fixture.ledger.pageErrors).toEqual([]);
+    }
+  } finally { await other.close(); }
+});

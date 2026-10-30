@@ -105,7 +105,7 @@ func TestSovitsRecoveryRequiresOriginalConfigurationAndRequest(t *testing.T) {
 			calls := 0
 			g := sovitsRecoveryTestGateway(t, func(http.ResponseWriter, *http.Request) { calls++ })
 			r := sovitsTestRequest()
-			job := ProviderJob{Kind: "gptsovits-tts", ID: r.OperationID, ConfigurationID: channelFingerprint(g.AudioSovits), RequestHash: sovitsRequestHash(sovitsBody(r))}
+			job := ProviderJob{Kind: "gptsovits-tts", ID: r.OperationID, ConfigurationID: channelFingerprint(g.AudioSovits), RequestHash: sovitsRequestHash(sovitsBody(r)), Characters: len([]rune(r.Speech.Text))}
 			switch kind {
 			case "configuration":
 				g.AudioSovits.APIKey += "changed"
@@ -185,7 +185,7 @@ func TestSovitsRecoveryUnknownsNeverBecomeFailureOrAnotherPost(t *testing.T) {
 				}
 			})
 			r := sovitsTestRequest()
-			job := ProviderJob{Kind: "gptsovits-tts", ID: r.OperationID, ConfigurationID: channelFingerprint(g.AudioSovits), RequestHash: sovitsRequestHash(sovitsBody(r))}
+			job := ProviderJob{Kind: "gptsovits-tts", ID: r.OperationID, ConfigurationID: channelFingerprint(g.AudioSovits), RequestHash: sovitsRequestHash(sovitsBody(r)), Characters: len([]rune(r.Speech.Text))}
 			result, err := g.ResumeProvider(context.Background(), r, job)
 			if ge, ok := err.(*Error); !ok || ge.Certainty != "accepted_pending" || result.Outcome == "confirmed_failed" || len(result.Artifacts) != 0 || calls != 1 {
 				t.Fatal(result, err, calls)
@@ -203,7 +203,7 @@ func TestSovitsRecoverySettlesOnlyExplicitOriginalJournalRejection(t *testing.T)
 		_, _ = w.Write([]byte(`{"code":"ORIGINAL_REQUEST_REJECTED","certainty":"confirmed_failed"}`))
 	})
 	r := sovitsTestRequest()
-	job := ProviderJob{Kind: "gptsovits-tts", ID: r.OperationID, ConfigurationID: channelFingerprint(g.AudioSovits), RequestHash: sovitsRequestHash(sovitsBody(r))}
+	job := ProviderJob{Kind: "gptsovits-tts", ID: r.OperationID, ConfigurationID: channelFingerprint(g.AudioSovits), RequestHash: sovitsRequestHash(sovitsBody(r)), Characters: len([]rune(r.Speech.Text))}
 	result, err := g.ResumeProvider(context.Background(), r, job)
 	if ge, ok := err.(*Error); !ok || ge.Certainty != "confirmed_failed" || result.Outcome != "confirmed_failed" {
 		t.Fatal(result, err)

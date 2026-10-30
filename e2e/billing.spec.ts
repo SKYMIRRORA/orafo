@@ -65,17 +65,27 @@ async function assertLayout(page:Page,dialog:Locator,cardSelector:string) {
 }
 
 async function assertDesktopMatrix(page:Page,dialog:Locator) {
- const columns=await dialog.locator('.membership-plan').all();
- const boxes=await Promise.all(columns.map(column=>column.boundingBox()));
+ // One browser evaluation samples every comparison baseline in the same frame.
+ // Separate boundingBox calls can straddle the dialog's viewport-resize layout.
+ const sample=()=>dialog.locator('.membership-plan').evaluateAll(columns=>columns.map(column=>{
+  const box=(element:Element|null)=>{if(!element)return null;const rect=element.getBoundingClientRect();return rect.width>0&&rect.height>0?{x:rect.x,y:rect.y,width:rect.width,height:rect.height}:null;};
+  return{column:box(column),cta:box(column.querySelector('.plan-cta')),pricing:box(column.querySelector('.plan-pricing'))};
+ }));
+ let measured=await sample(),previous='';
+ await expect.poll(async()=>{
+  measured=await sample();const key=JSON.stringify(measured),stable=key===previous;previous=key;
+  return measured.length===5&&measured.every(value=>value.column&&value.cta&&value.pricing)&&stable;
+ },{message:'all five plan baselines settle after viewport resize'}).toBe(true);
+ const boxes=measured.map(value=>value.column);
  expect(boxes.every(Boolean),'all five plan columns render').toBe(true);
  expect(new Set(boxes.map(box=>Math.round(box!.y))).size,'all five plans share one comparison row').toBe(1);
  const viewport=page.viewportSize()!;
  for(const selector of ['.plan-cta','.plan-pricing']) {
-  const aligned=await Promise.all(columns.map(column=>column.locator(selector).boundingBox()));
+  const aligned=measured.map(value=>selector==='.plan-cta'?value.cta:value.pricing);
   expect(aligned.every(Boolean),'every plan has an action and price').toBe(true);
   expect(new Set(aligned.map(box=>Math.round(box!.y))).size,`${selector} shares a comparison baseline`).toBe(1);
  }
- const button=await dialog.locator('.plan-cta').first().boundingBox();
+ const button=measured[0].cta!;
  expect(button!.y+button!.height,'desktop plan action fits in the viewport').toBeLessThanOrEqual(viewport.height);
 }
 

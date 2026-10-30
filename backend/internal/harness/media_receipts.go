@@ -16,7 +16,7 @@ import (
 // Only the gateway may produce a provider ticket. Protected attempt storage
 // owns temporary download URLs and the configuration fingerprint.
 func (r *Repository) CheckpointProvider(ctx context.Context, op string, job gateway.ProviderJob) error {
-	sovits := job.Kind == "gptsovits-tts" && job.ID == op && len(job.RequestHash) == 64
+	sovits := job.Kind == "gptsovits-tts" && job.ID == op && job.DownloadURL == "" && job.Characters > 0 && job.Characters <= 2000 && len(job.RequestHash) == 64
 	if job.ID == "" || job.ConfigurationID == "" || (job.Kind != "dashscope-tts" && job.Kind != "minimax-video-v2" && !sovits) {
 		return errors.New("PROVIDER_RECEIPT_INVALID")
 	}
