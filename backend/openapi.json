@@ -170,6 +170,16 @@
             "description": "True disables all built-in connections. False with an empty pluginIds preserves the existing all-enabled meaning.",
             "type": "boolean"
           },
+          "starredSkillIds": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^\\S+$",
+              "type": "string"
+            },
+            "maxItems": 64,
+            "type": "array"
+          },
           "watermarkShow": {
             "type": "boolean"
           },
@@ -257,6 +267,16 @@
             "description": "Current workspace/user preference revision; zero means no saved row.",
             "minimum": 0,
             "type": "integer"
+          },
+          "starredSkillIds": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^\\S+$",
+              "type": "string"
+            },
+            "maxItems": 64,
+            "type": "array"
           },
           "watermarkShow": {
             "type": "boolean"
@@ -76220,7 +76240,7 @@
       },
       "DramaKnowledgeSourcePage": {
         "additionalProperties": false,
-        "description": "Current eligible workspace curated sources under the current project/branch/target and enabled definition, limited to episode.draft/revise, script.audit/recheck and shot.plan/revise. professional.* tasks do not gain this selection API from an enabled policy. At most 500 results with explicit truncated, not all historical knowledge. No automatic selection, URL fetch or Run.",
+        "description": "Current eligible workspace curated sources under the current project/branch/target and enabled definition, limited to episode.draft/revise, script.audit/recheck and shot.plan/revise. professional.* tasks do not gain this selection API from an enabled policy. At most 500 results with explicit truncated/hasMore; continue with after=nextCursor when hasMore is true. Not all historical knowledge. No automatic selection, URL fetch or Run.",
         "properties": {
           "branchId": {
             "format": "uuid",
@@ -76228,6 +76248,13 @@
           },
           "caps": {
             "$ref": "#/components/schemas/DramaKnowledgeCaps"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "nextCursor": {
+            "format": "uuid",
+            "type": "string"
           },
           "projectId": {
             "format": "uuid",
@@ -76302,6 +76329,7 @@
           "taskType",
           "sources",
           "truncated",
+          "hasMore",
           "caps"
         ],
         "type": "object"
@@ -80535,6 +80563,93 @@
           "revision",
           "createdAt",
           "updatedAt"
+        ],
+        "type": "object"
+      },
+      "EntityRevisionListV1": {
+        "additionalProperties": false,
+        "properties": {
+          "revisions": {
+            "items": {
+              "$ref": "#/components/schemas/EntityRevisionMeta"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "revisions"
+        ],
+        "type": "object"
+      },
+      "EntityRevisionMeta": {
+        "additionalProperties": false,
+        "properties": {
+          "commandId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "additionalProperties": false,
+            "properties": {},
+            "required": [],
+            "type": "object"
+          },
+          "hasSnapshot": {
+            "type": "boolean"
+          },
+          "resourceType": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "commandId",
+          "createdAt",
+          "hasSnapshot",
+          "resourceType"
+        ],
+        "type": "object"
+      },
+      "EntityRevisionView": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "type": "string"
+          },
+          "commandId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "additionalProperties": false,
+            "properties": {},
+            "required": [],
+            "type": "object"
+          },
+          "resourceId": {
+            "type": "string"
+          },
+          "resourceType": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "snapshot": {
+            "description": "Original entity after-image from entity_revisions; JSON null when the revision recorded a delete",
+            "nullable": true
+          }
+        },
+        "required": [
+          "resourceId",
+          "resourceType",
+          "revision",
+          "commandId",
+          "createdAt",
+          "snapshot"
         ],
         "type": "object"
       },
@@ -228049,6 +228164,9 @@
           },
           "verification": {
             "type": "string"
+          },
+          "wait": {
+            "type": "string"
           }
         },
         "required": [
@@ -300186,6 +300304,9 @@
             "type": "string"
           },
           "verification": {
+            "type": "string"
+          },
+          "wait": {
             "type": "string"
           }
         },
@@ -388955,7 +389076,7 @@
             "description": "Fixed renderer or source dependency unavailable"
           }
         },
-        "summary": "Read-only deterministic local download of exact composite/artwork/transparent lettering PNGs and original editable project ZIP. No Take, publication or durable receipt is created."
+        "summary": "Read-only deterministic local download of exact composite/artwork/transparent lettering PNGs and original editable project ZIP. No Take, publication or durable receipt is created. Platform: comic_render packaging is Linux/profile-bound (pinned renderer); non-Linux or missing profile returns 503/422 rather than a silent fallback."
       }
     },
     "/projects/{projectID}/comic/render-source": {
@@ -389002,7 +389123,7 @@
             "description": "Current source unavailable"
           }
         },
-        "summary": "Read current authorized original Comic source, exact export snapshot pin and fixed renderer availability; no authoring write"
+        "summary": "Read current authorized original Comic source, exact export snapshot pin and fixed renderer availability; no authoring write. Platform: local deterministic renderer expects Linux CI/profile (see docs/ops/linux-only-capability-matrix.md and docs/ops/renderer-ci-note.md); Windows hosts may report renderer unavailable."
       }
     },
     "/projects/{projectID}/commands": {
@@ -390689,6 +390810,118 @@
           "required": true,
           "schema": {
             "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/projects/{projectID}/entities/{entityID}/revisions": {
+      "get": {
+        "description": "Read-only, private no-store. Requires workspace membership and a branch that currently hosts the entity (or hosted a retained snapshot). Does not return snapshot bodies; use the revision GET for content. Does not restore or mutate head state.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityRevisionListV1"
+                }
+              }
+            },
+            "description": "Revision metadata newest-first"
+          },
+          "404": {
+            "description": "Project, branch, or entity history unavailable"
+          }
+        },
+        "summary": "List immutable creative-entity revision metadata for revisit pickers"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "entityID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/projects/{projectID}/entities/{entityID}/revisions/{revision}": {
+      "get": {
+        "description": "Read-only revisit of entity_revisions rows written by entity.update and related commands. Snapshot may be JSON null for delete revisions. Cache-Control private no-store. Does not restore the head.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityRevisionView"
+                }
+              }
+            },
+            "description": "Immutable revision including original snapshot bytes"
+          },
+          "404": {
+            "description": "Revision not found or not on this branch"
+          }
+        },
+        "summary": "Read one immutable creative-entity revision snapshot"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "entityID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "revision",
+          "required": true,
+          "schema": {
             "type": "string"
           }
         }
@@ -417688,6 +417921,15 @@
             "required": false,
             "schema": {
               "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }

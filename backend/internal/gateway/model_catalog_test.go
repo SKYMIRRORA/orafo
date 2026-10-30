@@ -235,6 +235,33 @@ func TestModelDeskComfyLocalWaitAndBoundChannel(t *testing.T) {
 	}
 }
 
+func TestModelDeskGPTSovitsBoundChannel(t *testing.T) {
+	empty := findManaged(t, (&Gateway{}).ModelDesk(), "gptsovits-v2")
+	if empty.Ready || empty.Wait != "" || empty.Vendor != "selfhosted" || len(empty.Endpoints) != 1 || empty.Endpoints[0] != "audio.sovits" || len(empty.BoundChannels) != 0 {
+		t.Fatal(empty)
+	}
+	g := &Gateway{AudioSovits: Channel{Endpoint: "https://sovits.example.test", Model: "gptsovits-v2"}, AudioSovitsVoices: []string{"v1"}}
+	ready := findManaged(t, g.ModelDesk(), "gptsovits-v2")
+	if !ready.Ready || ready.Wait != "" || len(ready.BoundChannels) != 1 || ready.BoundChannels[0].Type != "sovits" || ready.BoundChannels[0].Name != "GPT-SoVITS 配音" {
+		t.Fatal(ready)
+	}
+	noVoices := &Gateway{AudioSovits: Channel{Endpoint: "https://sovits.example.test", Model: "gptsovits-v2"}}
+	if findManaged(t, noVoices.ModelDesk(), "gptsovits-v2").Ready {
+		t.Fatal("sovits without preset voices must not be Ready on desk")
+	}
+}
+
+func TestModelDeskProjectsTimedWaitRows(t *testing.T) {
+	row := findManaged(t, (&Gateway{}).ModelDesk(), "seedance-2.5")
+	if row.Wait != "2min" {
+		t.Fatalf("expected seedance desk wait 2min, got %#v", row.Wait)
+	}
+	comfy := findManaged(t, (&Gateway{}).ModelDesk(), "comfy-local")
+	if comfy.Wait != "2min" {
+		t.Fatalf("expected comfy desk wait 2min, got %#v", comfy.Wait)
+	}
+}
+
 func TestModelDeskProjectsWaitForDecisionRows(t *testing.T) {
 	g := &Gateway{}
 	row := findManaged(t, g.ModelDesk(), "decision-model-preview")

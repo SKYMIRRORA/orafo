@@ -9,8 +9,9 @@ import (
 	"orafo/internal/gateway"
 )
 
-// The managed desk and ordinary media catalog are different DTOs. In
-// particular, the desk does not promise the catalog's wait/recordedOn fields.
+// The managed desk and ordinary media catalog are different DTOs.
+// Catalog keeps required wait + recordedOn; desk may project optional wait
+// (omitempty) for operator-facing timing notes, but never recordedOn.
 func TestRuntimeModelProjectionMatchesRealDTO(t *testing.T) {
 	schemas := OpenAPI()["components"].(domain.Row)["schemas"].(domain.Row)
 	for name, value := range map[string]any{"RuntimeCatalogModel": gateway.CatalogModel{}, "RuntimeManagedModel": gateway.ManagedModel{}} {

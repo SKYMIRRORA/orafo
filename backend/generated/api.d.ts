@@ -7782,7 +7782,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Read reviewed personas, specialties, recipe templates and actual tool availability
+         * Read reviewed personas, specialties, recipe templates and tool availability. Personas/recipes are orchestration — not a billable media factory; paid media still goes through media/gateway runs.
          * @description Only a server allowlisted developer using a verified browser session. Owner, subscription and bearer token are not developer grants. Writes require CSRF. Immutable revisions and original command receipts are workspace-scoped; traces and human evaluations additionally require the original author and explicit project/branch. Maintenance never creates a Run, dispatches models, changes fees or adopts/publishes content. Lost responses recover through the original command ID; a missing receipt does not authorize a replacement request.
          */
         get: {
@@ -17309,7 +17309,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Read-only deterministic local download of exact composite/artwork/transparent lettering PNGs and original editable project ZIP. No Take, publication or durable receipt is created. */
+        /** Read-only deterministic local download of exact composite/artwork/transparent lettering PNGs and original editable project ZIP. No Take, publication or durable receipt is created. Platform: comic_render packaging is Linux/profile-bound (pinned renderer); non-Linux or missing profile returns 503/422 rather than a silent fallback. */
         post: {
             parameters: {
                 query?: never;
@@ -17409,7 +17409,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Read current authorized original Comic source, exact export snapshot pin and fixed renderer availability; no authoring write */
+        /** Read current authorized original Comic source, exact export snapshot pin and fixed renderer availability; no authoring write. Platform: local deterministic renderer expects Linux CI/profile (see docs/ops/linux-only-capability-matrix.md and docs/ops/renderer-ci-note.md); Windows hosts may report renderer unavailable. */
         post: {
             parameters: {
                 query?: never;
@@ -19311,6 +19311,116 @@ export interface paths {
                     content: {
                         "application/json": components["schemas"]["Error"];
                     };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/entities/{entityID}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+                entityID: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * List immutable creative-entity revision metadata for revisit pickers
+         * @description Read-only, private no-store. Requires workspace membership and a branch that currently hosts the entity (or hosted a retained snapshot). Does not return snapshot bodies; use the revision GET for content. Does not restore or mutate head state.
+         */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                    entityID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Revision metadata newest-first */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EntityRevisionListV1"];
+                    };
+                };
+                /** @description Project, branch, or entity history unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/entities/{entityID}/revisions/{revision}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+                entityID: string;
+                revision: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Read one immutable creative-entity revision snapshot
+         * @description Read-only revisit of entity_revisions rows written by entity.update and related commands. Snapshot may be JSON null for delete revisions. Cache-Control private no-store. Does not restore the head.
+         */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                    entityID: string;
+                    revision: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Immutable revision including original snapshot bytes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EntityRevisionView"];
+                    };
+                };
+                /** @description Revision not found or not on this branch */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
             };
         };
@@ -48072,6 +48182,7 @@ export interface paths {
                     targetObjectId: string;
                     taskType: "episode.draft" | "episode.revise" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
                     query?: string;
+                    after?: string;
                 };
                 header?: never;
                 path?: never;
@@ -52217,6 +52328,98 @@ export interface paths {
         };
         /** Read the original immutable image batch admission */
         get: operations["getRuntimeImageBatch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/member-tools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the registered member conversation tool registry; discovery neither executes tools nor grants permission */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Authorized result in the current workspace and project scope. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            tools: components["schemas"]["RuntimeCoreReadHarnessToolDefinition"][];
+                        };
+                    };
+                };
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Verified session or API token required. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Current authority revoked or insufficient. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Original visible resource or receipt not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -64883,6 +65086,7 @@ export interface components {
              * @default false
              */
             pluginsAllDisabled: boolean;
+            starredSkillIds?: string[];
             watermarkShow: boolean;
             watermarkText: string;
         };
@@ -64906,6 +65110,7 @@ export interface components {
             pluginsAllDisabled: boolean;
             /** @description Current workspace/user preference revision; zero means no saved row. */
             revision: number;
+            starredSkillIds?: string[];
             watermarkShow: boolean;
             watermarkText: string;
         };
@@ -84465,11 +84670,14 @@ export interface components {
             /** @constant */
             schemaVersion: 1;
         };
-        /** @description Current eligible workspace curated sources under the current project/branch/target and enabled definition, limited to episode.draft/revise, script.audit/recheck and shot.plan/revise. professional.* tasks do not gain this selection API from an enabled policy. At most 500 results with explicit truncated, not all historical knowledge. No automatic selection, URL fetch or Run. */
+        /** @description Current eligible workspace curated sources under the current project/branch/target and enabled definition, limited to episode.draft/revise, script.audit/recheck and shot.plan/revise. professional.* tasks do not gain this selection API from an enabled policy. At most 500 results with explicit truncated/hasMore; continue with after=nextCursor when hasMore is true. Not all historical knowledge. No automatic selection, URL fetch or Run. */
         DramaKnowledgeSourcePage: {
             /** Format: uuid */
             branchId: string;
             caps: components["schemas"]["DramaKnowledgeCaps"];
+            hasMore: boolean;
+            /** Format: uuid */
+            nextCursor?: string;
             /** Format: uuid */
             projectId: string;
             sources: components["schemas"]["KnowledgeSource"][];
@@ -85344,6 +85552,28 @@ export interface components {
             updatedAt: string;
             /** Format: uuid */
             workspaceId: string;
+        };
+        EntityRevisionListV1: {
+            revisions: components["schemas"]["EntityRevisionMeta"][];
+        };
+        EntityRevisionMeta: {
+            commandId: string;
+            createdAt: Record<string, never>;
+            hasSnapshot: boolean;
+            resourceType: string;
+            /** Format: int64 */
+            revision: number;
+        };
+        EntityRevisionView: {
+            branchId?: string;
+            commandId: string;
+            createdAt: Record<string, never>;
+            resourceId: string;
+            resourceType: string;
+            /** Format: int64 */
+            revision: number;
+            /** @description Original entity after-image from entity_revisions; JSON null when the revision recorded a delete */
+            snapshot: unknown;
         };
         Error: {
             code: string;
@@ -119116,10 +119346,13 @@ export interface components {
             billingModes?: ("subscription" | "paygo")[];
             capability?: string;
             configuredModel?: string;
+            fixtureOnly?: boolean;
             id: string;
             /** @enum {string} */
             modality: "image" | "video" | "audio";
             name: string;
+            placeholder?: boolean;
+            purchasable: boolean;
             ready: boolean;
             recordedOn: string;
             summary: string;
@@ -121565,6 +121798,7 @@ export interface components {
             upstream?: string;
             vendor: string;
             verification?: string;
+            wait?: string;
         };
         RuntimeModelDesk: {
             missing: string[];
@@ -139573,6 +139807,7 @@ export interface components {
             upstream?: string;
             vendor: string;
             verification?: string;
+            wait?: string;
         };
         RuntimeWorkflowSource_orafo_internal_gateway_Message: {
             content?: string;
