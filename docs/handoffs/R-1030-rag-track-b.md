@@ -198,6 +198,7 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 ### 本地 tip（不 push）
 
 - Batch3 substantive：`8a1652da4109cab012e306c62d6e8aa0bab17947`
+- Batch4 tip：`8a26ae5140213859dc240d7151d224d260d515a6`
 ---
 
 ## Batch4（2026-10-30 Asia/Singapore）— 管理面上传/列表/归档失败 + 空库诚实
@@ -260,4 +261,4 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 
 ### 本地 tip（不 push）
 
-- Batch4 substantive：（commit 后填）
+- Batch4 substantive：`8a26ae5140213859dc240d7151d224d260d515a6`
