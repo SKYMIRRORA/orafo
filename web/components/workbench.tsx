@@ -40,7 +40,7 @@ import { CanvasShortcutPanel, CharacterLookDialog, GenerationHistoryDialog } fro
 import { createCanvasShortcutGuard } from '@/lib/orafo/canvas-shortcuts';
 import { CanvasDotField } from '@/components/canvas/canvas-dot-field';
 import { dropBlankPlaceholder, hiddenBlankShot, isCanvasStart, scriptCardVisible } from '@/lib/orafo/canvas-start';
-import { activeCanvasId, addCanvas, assignNodeCanvas, canvasBoards, nodeCanvasId, nodeOnCanvas, selectCanvas } from '@/lib/orafo/canvas-boards';
+import { activeCanvasId, addCanvas, assignNodeCanvas, canvasBoards, deleteCanvas, nodeCanvasId, nodeOnCanvas, renameCanvas, selectCanvas } from '@/lib/orafo/canvas-boards';
 import { AudioReferenceBanner, NodePrompt } from '@/components/canvas/node-prompt';
 import { Film600CoverageError } from '@/lib/orafo/film-600-coverage';
 import { hasFilmContinuity } from '@/lib/orafo/film-prompt';
@@ -3635,7 +3635,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    <button type="button" role="tab" aria-label="工作流" title="工作流" aria-selected={workspaceView === 'workflow'} onClick={() => setWorkspaceView('workflow')}><Workflow size={13} /><span>工作流</span></button>
    <button type="button" role="tab" aria-label="故事板" title="故事板" aria-selected={workspaceView === 'dialogue'} onClick={() => { if (narrow) setMobilePane('chat'); setWorkspaceView('dialogue'); }}><PanelsTopLeft size={13} /><span>故事板</span></button>
   </div>
-  {!canvasStart && <CanvasBoardSwitch boards={canvasBoards(draft)} activeId={activeCanvasId(draft)} onSelect={id => { const next = selectCanvas(projectRef.current, id); if (next !== projectRef.current) { commit(next); setSelectedIds([]); } }} onAdd={() => { const next = addCanvas(projectRef.current); if (!next) { toast.info('最多 12 张画布'); return; } commit(next); setSelectedIds([]); }} />}
+  {!canvasStart && <CanvasBoardSwitch boards={canvasBoards(draft)} activeId={activeCanvasId(draft)} onSelect={id => { const next = selectCanvas(projectRef.current, id); if (next !== projectRef.current) { commit(next); setSelectedIds([]); } }} onAdd={() => { const next = addCanvas(projectRef.current); if (!next) { toast.info('最多 12 张画布'); return; } commit(next); setSelectedIds([]); }} onRename={(id, name) => { const next = renameCanvas(projectRef.current, id, name); if (!next) { toast.info('请填写画布名称'); return; } if (next !== projectRef.current) commit(next); }} onDelete={id => { const next = deleteCanvas(projectRef.current, id); if (!next) { toast.info('至少保留一张画布'); return; } commit(next); setSelectedIds([]); }} />}
   {narrow && !canvasStart && <><button type="button" className="workspace-mobile-extra" aria-label="故事板项目素材" title="项目素材" aria-pressed={workspaceView === 'dialogue' && mobilePane === 'assets'} onClick={() => { setMobilePane('assets'); setWorkspaceView('dialogue'); }}><Images size={17} /></button><button type="button" className="workspace-mobile-extra" aria-label="创作记录" title="创作记录" aria-pressed={workspaceView === 'activity'} onClick={() => setWorkspaceView('activity')}><History size={17} /></button></>}
   </div>
   <div className="workspace-view-extra" role="tablist" aria-label="更多工作区">

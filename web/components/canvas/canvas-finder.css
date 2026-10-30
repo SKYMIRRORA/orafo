@@ -28,6 +28,21 @@
 .canvas-finder-title { overflow: hidden; color: #efefef; font-size: var(--type-ui, 16px); font-weight: 400; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
 .canvas-finder-detail { overflow: hidden; color: var(--canvas-muted, #a0a0a0); font-size: var(--type-hint, 12px); line-height: 1.6; text-overflow: ellipsis; white-space: nowrap; }
 .canvas-finder-empty { display: block !important; padding: 32px 16px !important; color: var(--canvas-muted, #a0a0a0); font-size: var(--type-ui, 16px); line-height: 1.75; cursor: default !important; }
+.canvas-finder-more {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px 12px;
+  color: var(--canvas-text, #f0f0f0);
+  font: inherit;
+  font-size: var(--type-label, 13px);
+  text-align: center;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.canvas-finder-more:hover { background: var(--canvas-hover, #343434); }
 .canvas-finder-hint { margin: 8px 0 0; padding: 12px 12px 6px; color: var(--canvas-muted, #a0a0a0); font-size: var(--type-hint, 12px); line-height: 1.6; border-top: 1px solid #ffffff0f; }
 .canvas-finder-backdrop { position: fixed; inset: 0; z-index: -1; background: transparent; border: 0; cursor: default; }
 @media (max-width: 800px) {

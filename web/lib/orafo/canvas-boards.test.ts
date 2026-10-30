@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createProject, graphEdges, linkSequence, unlinkSequence } from "@/lib/studio";
 import { dropBlankPlaceholder, scriptCardVisible } from "@/lib/orafo/canvas-start";
-import { activeCanvasId, addCanvas, assignNodeCanvas, canvasBoards, nodeCanvasId, nodeOnCanvas, selectCanvas } from "@/lib/orafo/canvas-boards";
+import { activeCanvasId, addCanvas, assignNodeCanvas, canvasBoards, deleteCanvas, nodeCanvasId, nodeOnCanvas, renameCanvas, selectCanvas } from "@/lib/orafo/canvas-boards";
 import { readScriptContent, scriptContent } from "@/lib/orafo/script-content";
 
 describe("a node added in front or behind stays connected", () => {
@@ -59,5 +59,33 @@ describe("canvas boards", () => {
     const restored = readScriptContent(scriptContent(back.script));
     expect(restored.scriptStudio?.boards?.map(board => board.name)).toEqual(["画布 1", "画布 2"]);
     expect(restored.scriptStudio?.boardNodes?.["new-image"]).toBe(canvasBoards(added!)[1].id);
+  });
+});
+
+describe("rename and delete boards", () => {
+  it("renames a board and refuses empty names", () => {
+    const project = createProject({ title: "戏", prompt: "夜", kind: "image", style: "电影写实", ratio: "16:9" });
+    const added = addCanvas(project)!;
+    const second = canvasBoards(added)[1].id;
+    expect(renameCanvas(added, second, "   ")).toBeNull();
+    const renamed = renameCanvas(added, second, "  夜戏板  ");
+    expect(renamed).not.toBeNull();
+    expect(canvasBoards(renamed!).map(board => board.name)).toEqual(["画布 1", "夜戏板"]);
+    expect(renameCanvas(renamed!, second, "夜戏板")).toBe(renamed);
+  });
+
+  it("deletes a board, remaps its nodes, and keeps at least one board", () => {
+    const project = createProject({ title: "戏", prompt: "夜", kind: "image", style: "电影写实", ratio: "16:9" });
+    expect(deleteCanvas(project, "canvas-1")).toBeNull();
+    const added = addCanvas(project)!;
+    const second = canvasBoards(added)[1].id;
+    const placed = assignNodeCanvas(added, "night-shot");
+    expect(nodeCanvasId(placed, "night-shot")).toBe(second);
+    const gone = deleteCanvas(placed, second);
+    expect(gone).not.toBeNull();
+    expect(canvasBoards(gone!)).toEqual([{ id: "canvas-1", name: "画布 1" }]);
+    expect(activeCanvasId(gone!)).toBe("canvas-1");
+    expect(nodeCanvasId(gone!, "night-shot")).toBe("canvas-1");
+    expect(deleteCanvas(gone!, "canvas-1")).toBeNull();
   });
 });

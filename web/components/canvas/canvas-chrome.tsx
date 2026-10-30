@@ -68,12 +68,81 @@ export function CanvasProjectBar({ title, onBack, onHome, onCreate, onDelete, on
  );
 }
 
-export function CanvasBoardSwitch({ boards, activeId, onSelect, onAdd }: { boards: { id: string; name: string }[]; activeId: string; onSelect: (id: string) => void; onAdd: () => void }) {
+export function CanvasBoardSwitch({ boards, activeId, onSelect, onAdd, onRename, onDelete }: {
+ boards: { id: string; name: string }[];
+ activeId: string;
+ onSelect: (id: string) => void;
+ onAdd: () => void;
+ onRename?: (id: string, name: string) => void;
+ onDelete?: (id: string) => void;
+}) {
  const active = boards.find(board => board.id === activeId) ?? boards[0];
- return <DropdownMenu>
+ const [renamingId, setRenamingId] = useState<string | null>(null);
+ const [draftName, setDraftName] = useState('');
+ const commitRename = () => {
+  if (!renamingId || !onRename) { setRenamingId(null); return; }
+  const next = draftName.trim();
+  if (!next) { setRenamingId(null); return; }
+  onRename(renamingId, next);
+  setRenamingId(null);
+ };
+ return <DropdownMenu onOpenChange={open => { if (!open) setRenamingId(null); }}>
   <DropdownMenuTrigger className="canvas-board-switch" aria-label={`当前画布，${active?.name ?? '画布 1'}`}><Layers size={14} /><span>{active?.name ?? '画布 1'}</span><ChevronDown size={14} /></DropdownMenuTrigger>
-  <DropdownMenuContent align="start" className="canvas-menu canvas-chrome-menu">
-   {boards.map(board => <DropdownMenuItem key={board.id} onSelect={() => onSelect(board.id)}>{board.name}</DropdownMenuItem>)}
+  <DropdownMenuContent align="start" className="canvas-menu canvas-chrome-menu canvas-board-menu">
+   {boards.map(board => renamingId === board.id ? (
+    <div key={board.id} className="canvas-board-rename" role="menuitem" onKeyDown={event => event.stopPropagation()}>
+     <input
+      aria-label="画布名称"
+      value={draftName}
+      maxLength={40}
+      autoFocus
+      onChange={event => setDraftName(event.target.value)}
+      onKeyDown={event => {
+       event.stopPropagation();
+       if (event.key === 'Enter') { event.preventDefault(); commitRename(); }
+       if (event.key === 'Escape') { event.preventDefault(); setRenamingId(null); }
+      }}
+      onBlur={commitRename}
+     />
+    </div>
+   ) : (
+    <DropdownMenuItem
+     key={board.id}
+     className="canvas-board-item"
+     onSelect={event => {
+      if (renamingId) { event.preventDefault(); return; }
+      onSelect(board.id);
+     }}
+    >
+     <span className="canvas-board-item-name">{board.name}</span>
+     {onRename && <button
+      type="button"
+      className="canvas-board-item-action"
+      aria-label={`重命名 ${board.name}`}
+      title="重命名"
+      onClick={event => {
+       event.preventDefault();
+       event.stopPropagation();
+       setRenamingId(board.id);
+       setDraftName(board.name);
+      }}
+      onPointerDown={event => event.stopPropagation()}
+     >改名</button>}
+     {onDelete && boards.length > 1 && <button
+      type="button"
+      className="canvas-board-item-action is-danger"
+      aria-label={`删除 ${board.name}`}
+      title="删除"
+      onClick={event => {
+       event.preventDefault();
+       event.stopPropagation();
+       if (!window.confirm(`删除画布「${board.name}」？该画布上的节点会留在其余画布中。`)) return;
+       onDelete(board.id);
+      }}
+      onPointerDown={event => event.stopPropagation()}
+     ><Trash2 size={13} /></button>}
+    </DropdownMenuItem>
+   ))}
    <DropdownMenuSeparator />
    <DropdownMenuItem onSelect={onAdd}><Plus size={14} />添加画布</DropdownMenuItem>
   </DropdownMenuContent>

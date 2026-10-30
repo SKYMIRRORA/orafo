@@ -9,6 +9,9 @@ const KIND_ICON = { script: ScrollText, character: UserRound, scene: MapPin, sho
 const KIND_LABEL = { script: "剧本", character: "人物", scene: "场地", shot: "镜头" } as const;
 const KIND_ORDER = ["shot", "character", "scene", "script"] as const;
 
+/** First page size for the finder list; "查找更多" grows by this step. */
+export const FINDER_PAGE_SIZE = 8;
+
 /** Rank: exact title first, then prefix, then a word inside the prompt. */
 function rank(node: GraphNode, needle: string) {
   const title = node.title.trim().toLocaleLowerCase();
@@ -19,14 +22,18 @@ function rank(node: GraphNode, needle: string) {
   return node.prompt.toLocaleLowerCase().includes(needle) ? 3 : 99;
 }
 
-export function searchNodes(nodes: GraphNode[], query: string, limit = 8): GraphNode[] {
+/** All ranked matches (no page cap). */
+export function rankNodes(nodes: GraphNode[], query: string): GraphNode[] {
   const needle = query.trim().toLocaleLowerCase();
   const rows = needle ? nodes.filter(node => rank(node, needle) < 99) : nodes;
   return [...rows]
     .map(node => ({ node, score: needle ? rank(node, needle) : 9, order: KIND_ORDER.indexOf(node.kind) }))
     .sort((a, b) => a.score - b.score || a.order - b.order || a.node.title.localeCompare(b.node.title, "zh"))
-    .slice(0, limit)
     .map(row => row.node);
+}
+
+export function searchNodes(nodes: GraphNode[], query: string, limit = FINDER_PAGE_SIZE): GraphNode[] {
+  return rankNodes(nodes, query).slice(0, limit);
 }
 
 export function CanvasFinder({ open, nodes, onOpenChange, onFocus }: {
@@ -37,10 +44,14 @@ export function CanvasFinder({ open, nodes, onOpenChange, onFocus }: {
 }) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const [limit, setLimit] = useState(FINDER_PAGE_SIZE);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
-  const matches = useMemo(() => searchNodes(nodes, query), [nodes, query]);
-  useEffect(() => { if (open) { setQuery(""); setActive(0); } }, [open]);
+  const ranked = useMemo(() => rankNodes(nodes, query), [nodes, query]);
+  const matches = useMemo(() => ranked.slice(0, limit), [ranked, limit]);
+  const remaining = Math.max(0, ranked.length - matches.length);
+  useEffect(() => { if (open) { setQuery(""); setActive(0); setLimit(FINDER_PAGE_SIZE); } }, [open]);
+  useEffect(() => { setLimit(FINDER_PAGE_SIZE); setActive(0); }, [query]);
   useEffect(() => { setActive(value => Math.min(value, Math.max(0, matches.length - 1))); }, [matches.length]);
   if (!open) return null;
   const pick = (node?: GraphNode) => {
@@ -88,7 +99,16 @@ export function CanvasFinder({ open, nodes, onOpenChange, onFocus }: {
       })}
       {!matches.length && <li className="canvas-finder-empty" aria-live="polite">没有这个节点。换个词，或者先新建一张卡。</li>}
     </ul>
-    <p className="canvas-finder-hint">↑↓ 选择，Enter 定位，Esc 关闭</p>
+    {remaining > 0 && (
+      <button
+        type="button"
+        className="canvas-finder-more"
+        onClick={() => setLimit(value => value + FINDER_PAGE_SIZE)}
+      >
+        查找更多（还有 {remaining} 条）
+      </button>
+    )}
+    <p className="canvas-finder-hint">↑↓ 选择，Enter 定位，Esc 关闭{ranked.length > FINDER_PAGE_SIZE ? ` · 共 ${ranked.length} 条` : ""}</p>
     <button type="button" className="canvas-finder-backdrop" aria-label="关闭查找" onClick={() => onOpenChange(false)} />
   </div>;
 }

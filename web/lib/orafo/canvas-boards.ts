@@ -73,3 +73,45 @@ export function selectCanvas(project: Project, id: string): Project {
     script: { ...project.script, scriptStudio: { ...studio, boards, board: id, ...(studio.boardNodes ? { boardNodes: studio.boardNodes } : {}) } },
   };
 }
+
+export function renameCanvas(project: Project, id: string, name: string): Project | null {
+  const nextName = name.trim().slice(0, 40);
+  if (!nextName) return null;
+  const boards = canvasBoards(project);
+  if (!boards.some(board => board.id === id)) return null;
+  if (boards.find(board => board.id === id)?.name === nextName) return project;
+  const next = boards.map(board => board.id === id ? { ...board, name: nextName } : board);
+  const studio = studioOf(project);
+  return {
+    ...project,
+    updatedAt: Date.now(),
+    script: { ...project.script, scriptStudio: { ...studio, boards: next, board: activeCanvasId(project), ...(studio.boardNodes ? { boardNodes: studio.boardNodes } : {}) } },
+  };
+}
+
+export function deleteCanvas(project: Project, id: string): Project | null {
+  const boards = canvasBoards(project);
+  if (boards.length <= 1 || !boards.some(board => board.id === id)) return null;
+  const next = boards.filter(board => board.id !== id);
+  const fallback = next[0].id;
+  const current = activeCanvasId(project);
+  const active = current === id || !next.some(board => board.id === current) ? fallback : current;
+  const studio = studioOf(project);
+  const boardNodes = { ...(studio.boardNodes ?? {}) };
+  for (const [nodeId, boardId] of Object.entries(boardNodes)) {
+    if (boardId === id) boardNodes[nodeId] = fallback;
+  }
+  return {
+    ...project,
+    updatedAt: Date.now(),
+    script: {
+      ...project.script,
+      scriptStudio: {
+        ...studio,
+        boards: next,
+        board: active,
+        ...(Object.keys(boardNodes).length ? { boardNodes } : {}),
+      },
+    },
+  };
+}
