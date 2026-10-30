@@ -143,3 +143,9 @@ export class DramaProjectMemoryClient {
     return value;
   }
 }
+
+/** Why 制作记忆 controls are grey while an original operation is pending (null when usable). */
+export function dramaProjectMemoryPendingBlockedReason(pending: boolean): string | null {
+  if (!pending) return null;
+  return "原制作记忆操作结果待核对，请先在下方「查询此原操作」；在此之前新增、确认、检索与遗忘均不可用。";
+}

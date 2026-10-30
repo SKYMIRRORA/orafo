@@ -20,6 +20,7 @@ import { creationSkillFingerprint } from "./creation-skills";
 import type { CaptionRow, ClipRow, Session, Snapshot } from "./types";
 import { getSessionScope, onSessionScope, sessionIdentity, sessionScopeMatches } from './session-scope';
 import { TimelineCommandJournal } from "./timeline-command-journal";
+import { projectListPartialLoadNotice } from "./project-list-state";
 
 export type NewProjectInput = Parameters<typeof createProject>[0];
 
@@ -393,6 +394,9 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
         }
       }),
     );
+    const failedCount = out.filter(project => project === null).length;
+    const notice = projectListPartialLoadNotice(failedCount, rows.length);
+    if (notice) deps.onError(notice);
     return out.filter((project): project is Project => project !== null);
   }
 
@@ -467,6 +471,13 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
       assertCurrent();
       saveChats(project, scopeKey);
       syncs.get(project.id)?.update(normalizeProject(project));
+    },
+    async flush(projectId: string) {
+      assertCurrent();
+      const sync = syncOf(projectId);
+      await sync.flush();
+      if (syncs.get(projectId) !== sync) throw new Error("工程已切换，请重新核对。");
+      if (sync.hasPendingEdits) throw new Error("未能确认写入工程，未保存的修改已保留，可以重试");
     },
     async setArchived(id: string, archived: boolean) {
       const sync = syncOf(id);

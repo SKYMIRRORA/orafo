@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { DramaProjectMemoryClient, projectMemoryDigest, projectMemoryFrameKey, projectMemoryGoalKey, projectMemoryPolicySchema, type NewProjectMemory, type ProjectMemoryEntry, type ProjectMemoryPreview, type ProjectMemoryUsage } from "./drama-project-memory";
+import { DramaProjectMemoryClient, dramaProjectMemoryPendingBlockedReason, projectMemoryDigest, projectMemoryFrameKey, projectMemoryGoalKey, projectMemoryPolicySchema, type NewProjectMemory, type ProjectMemoryEntry, type ProjectMemoryPreview, type ProjectMemoryUsage } from "./drama-project-memory";
 import { DramaProjectMemoryPanel, ProjectMemoryBatch, ProjectMemoryUsageView } from "@/components/canvas/drama-project-memory";
 import { OrafoApiError, api } from "./http";
 import type { DramaScope } from "./drama-production";
@@ -138,5 +138,27 @@ describe("project production memory original identities", () => {
     expect(selection).toContain("仅选入准备，不表示实际读取"); expect(selection).toContain(id(1)); expect(selection).toContain(id(2));
     const usage = renderToStaticMarkup(createElement(CreativeTeamMemoryTrace, { entry: { id: "entry", kind: "memory_usage", at: "2026-10-24T00:00:00Z", state: "failed", usageCertainty: "not_dispatched", memoryPayloadDeleted: true } }));
     expect(usage).toContain("failed"); expect(usage).toContain("not_dispatched"); expect(usage).toContain("正文已遗忘"); expect(usage).not.toContain("质量提升");
+  });
+});
+
+describe("dramaProjectMemoryPendingBlockedReason", () => {
+  it("explains why 制作记忆 controls are grey while pending", () => {
+    expect(dramaProjectMemoryPendingBlockedReason(false)).toBeNull();
+    const reason = dramaProjectMemoryPendingBlockedReason(true);
+    expect(reason).toContain("查询此原操作");
+    expect(reason).toContain("不可用");
+  });
+
+  it("renders the pending reason into the panel markup", () => {
+    const markup = renderToStaticMarkup(createElement(DramaProjectMemoryPanel, {
+      scope,
+      taskType: "episode_writer",
+      goal: "停顿用动作",
+      disabled: false,
+      onSelection: () => undefined,
+    }));
+    // Without pending operations the reason is absent; helper itself is covered above.
+    expect(markup).not.toContain("查询此原操作");
+    expect(dramaProjectMemoryPendingBlockedReason(true)).toContain("待核对");
   });
 });

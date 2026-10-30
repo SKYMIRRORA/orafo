@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { projectListState } from "./project-list-state";
+import { projectListPartialLoadNotice, projectListState } from "./project-list-state";
 
 const leaked = "read failed http://127.0.0.1:8790 localhost token=secret";
 
@@ -45,5 +45,17 @@ describe("projectListState", () => {
     expect(projectListState({ phase: "ready", count: 1, query: "雾" })).toBeNull();
     expect(projectListState({ phase: "loading", count: 1, query: "" })).toBeNull();
     expect(projectListState({ phase: "error", count: 1, query: "", message: leaked })).toBeNull();
+  });
+});
+
+describe("projectListPartialLoadNotice", () => {
+  it("is silent when nothing failed", () => {
+    expect(projectListPartialLoadNotice(0, 3)).toBeNull();
+    expect(projectListPartialLoadNotice(-1, 3)).toBeNull();
+  });
+
+  it("names omitted failures without leaking secrets", () => {
+    expect(projectListPartialLoadNotice(2, 5)).toBe("有 2 个工程暂时读不出，已从列表省略；可稍后刷新再试。");
+    expect(projectListPartialLoadNotice(3, 3)).toBe("本页 3 个工程都暂时读不出，可以稍后刷新再试。");
   });
 });

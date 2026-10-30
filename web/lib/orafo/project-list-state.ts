@@ -35,3 +35,12 @@ export function projectListState(input: ProjectListStateInput): ProjectListEmpty
   if (input.query.length > 0) return reveal({ title: nomatchTitle, action: nomatchAction }, input.message);
   return reveal({ title: emptyTitle, action: emptyAction }, input.message);
 }
+
+/** Honest notice when some list rows failed to load and were omitted (null when none failed). */
+export function projectListPartialLoadNotice(failedCount: number, totalCount: number): string | null {
+  if (!Number.isFinite(failedCount) || failedCount <= 0) return null;
+  const failed = Math.floor(failedCount);
+  const total = Math.floor(totalCount);
+  if (total > 0 && failed >= total) return `本页 ${failed} 个工程都暂时读不出，可以稍后刷新再试。`;
+  return `有 ${failed} 个工程暂时读不出，已从列表省略；可稍后刷新再试。`;
+}

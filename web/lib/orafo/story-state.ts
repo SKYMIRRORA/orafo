@@ -35,6 +35,58 @@ export async function storyBlockAnchor(context:StoryStateContext,blockId:string)
   const sha=await digest(b.text);
   return {sourceScriptId:context.scriptId,sourceBranchId:context.branchId,blockSha256:sha,blockId:b.id,blockContentRevision:b.contentRevision,scriptRevision:context.revision,start:0,end:Array.from(b.text).length,offsetUnit:'unicode_scalar',quote:b.text,sha256:sha};
 }
+export type StoryStateRebindResult = { state: StoryState; rebound: number; missingBlockIds: string[] };
+
+/** Rebind every story-state anchor to the current script blocks via storyBlockAnchor.
+ * Missing blocks stay as-is and are listed — never invent text or change revisions server. */
+export async function rebindStoryStateAnchors(state: StoryState, context: StoryStateContext): Promise<StoryStateRebindResult> {
+  const missing = new Set<string>();
+  let rebound = 0;
+  const rebindOne = async (anchor: StoryAnchor): Promise<StoryAnchor> => {
+    const block = context.document.blocks.find(v => v.id === anchor.blockId);
+    if (!block) { missing.add(anchor.blockId); return anchor; }
+    try {
+      const next = await storyBlockAnchor(context, anchor.blockId);
+      if (next.blockSha256 !== anchor.blockSha256 || next.scriptRevision !== anchor.scriptRevision || next.quote !== anchor.quote || next.blockContentRevision !== anchor.blockContentRevision) rebound++;
+      return next;
+    } catch {
+      missing.add(anchor.blockId);
+      return anchor;
+    }
+  };
+  const facts = [];
+  for (const fact of state.facts) {
+    const evidence = [];
+    for (const a of fact.evidence) evidence.push(await rebindOne(a));
+    facts.push({ ...fact, evidence });
+  }
+  const knowledge = [];
+  for (const item of state.knowledge) {
+    const acquiredAt = await rebindOne(item.acquiredAt);
+    const uses = [];
+    for (const a of item.uses) uses.push(await rebindOne(a));
+    knowledge.push({ ...item, acquiredAt, uses });
+  }
+  const obligations = [];
+  for (const item of state.obligations) {
+    const setup = [];
+    for (const a of item.setup) setup.push(await rebindOne(a));
+    const payoff = [];
+    for (const a of item.payoff) payoff.push(await rebindOne(a));
+    obligations.push({ ...item, setup, payoff });
+  }
+  const next = storyStateSchema.parse({ ...state, facts, knowledge, obligations });
+  return { state: next, rebound, missingBlockIds: [...missing] };
+}
+
+export function storyStateStaleConfirmNotice(result: Pick<StoryStateRebindResult, "rebound" | "missingBlockIds">): string {
+  if (result.missingBlockIds.length) {
+    return `已按当前稿重绑可找到的原文依据（${result.rebound} 处）；另有 ${result.missingBlockIds.length} 处原文块已不在当前稿，请逐项改选后再保存。`;
+  }
+  if (result.rebound) return `已按当前稿重绑原文依据（${result.rebound} 处），请核对后保存。`;
+  return "当前稿原文依据已与草稿一致，请继续核对后保存。";
+}
+
 export class StoryStateClient {
   constructor(readonly scope:StoryStateScope,private readonly deps:{http?:Pick<Http,'request'>;slots?:BrowserOperationSlots;session?:()=>Promise<Session|null>;scope?:()=>SessionScope;id?:()=>string}={}){}
   private http(){return this.deps.http??api;}

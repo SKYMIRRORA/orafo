@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { StoryStateClient, emptyStoryState, parseStoryStateContext, storyBlockAnchor, type StoryStateContext } from './story-state';
+import { StoryStateClient, emptyStoryState, parseStoryStateContext, rebindStoryStateAnchors, storyBlockAnchor, storyStateStaleConfirmNotice, type StoryStateContext } from './story-state';
 import { activateSessionScope, clearSessionScope } from './session-scope';
 import { operationSlotFake } from './browser-operation-slots.test-support';
 import { OrafoApiError } from './http';
@@ -15,3 +15,28 @@ it('rejects wrong receipt contents and retains its original operation',async()=>
 it('does not send when browser durable storage fails',async()=>{const h=await fixture();h.slots.compareAndSet=async()=>false;await expect(h.client.save(h.c,h.state)).rejects.toThrow();expect(h.request).not.toHaveBeenCalled();});
 it('does not consume the old pointer after an account switch',async()=>{const h=await fixture();h.request.mockImplementationOnce(async()=>{activateSessionScope({...session,user:{...session.user,id:id(20)},csrfToken:'new'});return h.receipt();});await expect(h.client.save(h.c,h.state)).rejects.toThrow();expect([...h.values.values()][0]).toContain(id(9));});
 it('rejects a same-entity DTO for another script than the original queried ID',async()=>{const h=await fixture();h.request.mockResolvedValueOnce({project:{id:scope.projectId,branchId:scope.branchId},scripts:[{id:id(6),entityId:scope.entityId}]}).mockResolvedValueOnce({...h.c,scriptId:id(99)});await expect(h.client.read()).rejects.toThrow('原剧本文档');expect(h.request).toHaveBeenCalledTimes(2);});
+
+it('rebinds anchors to the current block text and lists missing blocks honestly', async () => {
+  const c = context();
+  const anchor = await storyBlockAnchor(c, id(7));
+  const gone = id(70);
+  const stale = { ...anchor, blockId: gone, blockSha256: 'b'.repeat(64), quote: '旧正文', sha256: 'b'.repeat(64) };
+  c.document.blocks[0] = { ...c.document.blocks[0], text: '🙂母亲又来了。', contentRevision: 2 };
+  c.revision = 2;
+  const state = {
+    ...emptyStoryState(),
+    facts: [{ id: id(8), claim: '母亲来过', evidence: [anchor, stale] }],
+    knowledge: [{ id: id(9), factId: id(8), subjectKind: 'audience' as const, state: 'known' as const, acquiredAt: anchor, uses: [stale] }],
+    obligations: [{ id: id(10), promise: '会回来', setup: [anchor], payoffPlan: '', payoff: [], disposition: 'tracking' as const, reason: '' }],
+  };
+  const result = await rebindStoryStateAnchors(state, c);
+  expect(result.missingBlockIds).toEqual([gone]);
+  expect(result.rebound).toBeGreaterThan(0);
+  expect(result.state.facts[0].evidence[0].quote).toBe('🙂母亲又来了。');
+  expect(result.state.facts[0].evidence[0].scriptRevision).toBe(2);
+  expect(result.state.facts[0].evidence[1].blockId).toBe(gone);
+  expect(result.state.facts[0].evidence[1].quote).toBe('旧正文');
+  expect(storyStateStaleConfirmNotice(result)).toContain('原文块已不在当前稿');
+  expect(storyStateStaleConfirmNotice({ rebound: 2, missingBlockIds: [] })).toContain('重绑原文依据');
+  expect(storyStateStaleConfirmNotice({ rebound: 0, missingBlockIds: [] })).toContain('已与草稿一致');
+});

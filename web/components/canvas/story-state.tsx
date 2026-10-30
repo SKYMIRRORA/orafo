@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { EditorDraftStatus } from '@/components/editor-draft-status';
 import { useEditorDraft } from '@/lib/orafo/use-editor-draft';
-import { StoryStateClient, emptyStoryState, storyBlockAnchor, storyStateSchema, type StoryState, type StoryStateContext, type StoryStateScope } from '@/lib/orafo/story-state';
+import { StoryStateClient, emptyStoryState, rebindStoryStateAnchors, storyBlockAnchor, storyStateSchema, storyStateStaleConfirmNotice, type StoryState, type StoryStateContext, type StoryStateScope } from '@/lib/orafo/story-state';
 import './story-state.css';
 import {StorySeriesLauncher} from './story-series';
 
@@ -82,7 +82,7 @@ export function StoryStatePanel(props:Props){
     <p className="story-state-note">原文锚匹配只表示版本一致。事实、角色信念与观众是否理解需要分别审阅；本页不产生模型调用。</p>
     <EditorDraftStatus snapshot={local.snapshot} onRestore={id=>{local.client.restore(id);const v=local.client.getSnapshot().value;if(v){setState(v.state);setBasis(v.basisRevision);setForm(v.form);}}}/>
     {context&&<><p>当前剧本修订 {context.revision} · {state.facts.length} 条事实 · {state.knowledge.length} 条认知 · {state.obligations.length} 条伏笔</p>
-      {stale&&<p role="alert">工程已更新，本机草稿仍保留。请逐项核对来源后<button type="button" onClick={()=>draft(state,form,context.revision)}>确认以当前稿继续核对</button>。</p>}
+      {stale&&<p role="alert">工程已更新，本机草稿仍保留。请逐项核对来源后<button type="button" disabled={busy||pending} onClick={()=>perform(async()=>{const result=await rebindStoryStateAnchors(state,context);if(!alive.current)return;draft(result.state,form,context.revision);setNotice(storyStateStaleConfirmNotice(result));})}>确认以当前稿继续核对</button>。</p>}
       {context.projection.issues.length>0&&<section className="story-state-issues" aria-label="已保存版本待复核项"><h3>已保存版本需核对</h3><ul>{context.projection.issues.map((v,i)=><li key={`${v.recordId}:${i}`}><span>{v.message}</span><small>{v.blockId?`原文块 ${v.blockId.slice(0,8)}`:''}</small></li>)}</ul></section>}
       <div className="story-state-columns"><div className="story-state-records">
         <section><h3>世界事实</h3>{!state.facts.length&&<p>登记正文实际支持的事实；人物的误认写到认知里。</p>}{state.facts.map(v=><article key={v.id}><header><strong>{v.claim}</strong><span>{badge('facts',v.id)}</span></header>{v.evidence.map((a,i)=><blockquote key={i}>{a.quote}</blockquote>)}<button type="button" disabled={busy} onClick={()=>edit('fact',v.id)}>编辑与重选依据</button><button type="button" disabled={busy||pending} onClick={()=>remove('fact',v.id)}>移除</button></article>)}</section>
