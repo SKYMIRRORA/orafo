@@ -6,6 +6,7 @@ import { LocalEditorDraftStore } from '@/lib/orafo/editor-draft';
 import { EditorDraftStatus } from '@/components/editor-draft-status';
 import { domEmotionSelection, loadEmotionDesign, type EmotionAnchor, type EmotionContext, type EmotionScope } from '@/lib/orafo/emotion-design';
 import { assertComparisonCurrent, compareEmotionText, EMOTION_COMPARISON_LIMIT, emotionComparisonBase, findEmotionProtection, parseEmotionComparisonDraft, protectionChanged, type EmotionComparisonDraft, type EmotionTextChange } from '@/lib/orafo/emotion-comparison';
+import { emotionComparisonSurface } from '@/lib/orafo/emotion-surface-state';
 import './emotion-comparison.css';
 
 type Props = { scope: EmotionScope; isCurrent: () => boolean; onLocate: (anchor: EmotionAnchor, sourceHash: string) => void; onReturn: () => void };
@@ -111,10 +112,12 @@ function ComparisonEditor({ scope, realm, isCurrent, onLocate, onReturn }: Props
   const shown = result?.key === JSON.stringify(draft) ? result.diff : null;
   const stale = (() => { if (!context || !draft) return false; try { assertComparisonCurrent(draft.base,context); return false; } catch { return true; } })();
   const beats = context?.record?.design.beats ?? [], findings = context?.record?.design.review?.findings.filter(x => x.beatId === beatId) ?? [];
+  const surface = emotionComparisonSurface({ busy, error, hasContext: !!context, beatCount: beats.length });
   return <section className="emotion-comparison" aria-label="人工局部改稿比较" aria-busy={busy}>
     <h3>比较文字修改</h3><p className="emotion-help">手动改稿，逐字核对差异。候选只存本浏览器，不会改写原文、生成内容或采用。</p>
     {error && <p role="alert" className="emotion-error">{error}</p>}{notice && <p role="status">{notice}</p>}
-    {!context ? <p>正在核对当前原稿和读取权限。无法读取时不会显示本机候选。</p> : <>
+    {!context ? <p className={surface.kind === 'load-error' ? 'emotion-error' : undefined} role={surface.kind === 'load-error' ? 'alert' : 'status'}>{surface.message}</p> : <>
+      {surface.kind === 'ready-empty-beats' && <p className="emotion-empty" role="status">{surface.message}</p>}
       <div className="emotion-comparison-target"><label>比较的节拍<select aria-label="比较的节拍" value={beatId} onChange={e => {inputVersion.current++;setResult(null);setBeatId(e.target.value);setFindingId('');}}>{!beats.length && <option value="">请先保存原文节拍</option>}{beats.map(b => <option key={b.id} value={b.id}>{b.title}</option>)}</select></label>
         <label>关联的结构问题<select aria-label="关联的结构问题" value={findingId} onChange={e => {inputVersion.current++;setResult(null);setFindingId(e.target.value);}}><option value="">由作者自行修改</option>{findings.map(f => <option key={f.id} value={f.id}>{f.message}</option>)}</select></label>
         <button type="button" disabled={busy || !beatId} onClick={() => void start()}>{draft ? '保留候选并另开比较' : '读取比较原文'}</button></div>

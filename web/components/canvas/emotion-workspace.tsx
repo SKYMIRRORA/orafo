@@ -11,6 +11,7 @@ import { activateEmotionDraftOwner, emotionDurableDraft, emotionOwnerKey, emotio
 import { anchorEmotionSelection, domEmotionSelection, emotionDraft, emotionDraftKey, emotionErrorMessage, emotionSourceNeedsRefresh, emptyEmotionDraft, loadEmotionDesign, rebindEmotionDraft, reviewEmotionDesign, saveEmotionDesign, scalarEmotionSelection, EmotionDesignError, type EmotionContext, type EmotionDraft, type EmotionIntent } from "@/lib/orafo/emotion-design";
 import "./emotion-workspace.css";
 import { EmotionComparison } from './emotion-comparison';
+import { emotionWalkableNotClosedLoopNotice, emotionWorkspaceSurface } from '@/lib/orafo/emotion-surface-state';
 import { getSessionScope } from '@/lib/orafo/session-scope';
 
 export type EmotionWorkspaceProps = { project: Project; branchId: string; onBeforeMutation: () => Promise<boolean>; onRefresh?: () => Promise<void> | void; onClose: () => void };
@@ -169,7 +170,7 @@ export function EmotionWorkspace(props: EmotionWorkspaceProps) {
     {localView.snapshot.error && <p role="alert">{localView.snapshot.error}</p>}
     {positionError && <p role="alert">{positionError}</p>}
     {discard && <div className="emotion-warning" role="alert"><p>当前有未保存的填写。可以继续编辑，或明确放弃这次填写。</p><div className="emotion-actions"><button type="button" onClick={() => setDiscard(null)}>继续编辑</button><button type="button" onClick={() => discard === "close" ? discardAndClose() : void refresh(true)}>放弃填写并{discard === "close" ? "返回" : "重新读取"}</button></div></div>}
-    {error && <p className="emotion-error" role="alert">{error}</p>}{notice && <p className="emotion-notice" role="status">{notice}</p>}{busy && <p role="status">{busy}…</p>}
+    {error && <p className="emotion-error" role="alert">{error}</p>}{notice && <p className="emotion-notice" role="status">{notice}</p>}{busy && <p role="status">{busy}…</p>}{!ready && !busy && surface.kind === 'load-error' && <p className="emotion-empty" role="status">{surface.message}</p>}{!ready && !!busy && surface.kind === 'loading' && !error && <p className="emotion-empty" role="status">{surface.message}</p>}
     {ready && draft && context && <>
       {(stale || foreign) && <div className="emotion-warning"><strong>{foreign ? "复制来源的设计需要重新绑定" : "原稿已更新，旧标记需要核对"}</strong><p>旧节拍引用仍保留，可以按当前原稿重新定位。审校会指出失效标记。</p><button type="button" disabled={!!busy} onClick={() => void useCurrent()}>{foreign ? "核对当前原稿并重新绑定" : "连接当前原稿并保留旧标记"}</button></div>}
       <fieldset disabled={!!busy} className="emotion-section"><legend>情绪意图</legend><div className="emotion-fields"><Field label="目标受众" value={draft.intent.audience} onChange={v => changeIntent("audience", v)} /><Field label="体验情境" value={draft.intent.context} onChange={v => changeIntent("context", v)} /><label>作品媒介<select aria-label="作品媒介" value={draft.intent.medium} onChange={e => changeIntent("medium", e.target.value as EmotionIntent["medium"])}>{Object.entries(media).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label><Field label="结尾余韵" max={500} value={draft.intent.aftertaste} onChange={v => changeIntent("aftertaste", v)} /></div>
@@ -193,7 +194,8 @@ export function EmotionWorkspace(props: EmotionWorkspaceProps) {
       <section className="emotion-section" aria-label="局部结构审校"><h3>局部审校</h3><p className="emotion-help">核对所选节拍及关联的信息关系，检查结构和原文引用。不补写情节、不预测热度，也不代替真实观众反馈。媒介选项只记录创作意图。</p><div className="emotion-actions"><button type="button" className="emotion-primary" disabled={!!busy || stale || foreign || !selected.length} onClick={() => void mutate("review")}>{dirty ? "保存并审校选中节拍" : "审校选中节拍"}</button><span>已选 {selected.length} / {draft.beats.length}</span></div>
         {dirty && context.record?.design.review && <p className="emotion-help">设计已修改，原审校只对应旧保存版本。</p>}{review ? <div className="emotion-review"><p>结构检查：{review.beatIds.length}条节拍，{review.findings.length}项待核对</p>{review.findings.length ? <ul>{review.findings.map(f => <li key={f.id}><strong>{f.severity === "warning" ? "需核对" : "可补充"}</strong><p>{f.message}</p>{f.beatId && <button type="button" onClick={() => locate(f.beatId!)}>回到对应原文</button>}</li>)}</ul> : <p>本次未列出结构问题。创意质量和实际感受仍需评阅。</p>}</div> : <p className="emotion-empty">尚无与当前保存版本对应的审校结果。</p>}
       </section>
-      <div className="emotion-actions"><button type="button" aria-expanded={comparisonOpen} onClick={() => setComparisonOpen(value => !value)}>{comparisonOpen ? '收起文字修改比较' : '比较文字修改'}</button></div>
+      <div className="emotion-actions"><button type="button" aria-expanded={comparisonOpen} onClick={() => setComparisonOpen(value => !value)}>{comparisonOpen ? '收起文字修改比较' : '比较文字修改'}</button>{ready && !surface.canOpenComparison && <span className="emotion-help" role="status">{surface.message || '比较文字修改需先有已保存节拍。'}</span>}</div>
+      <p className="emotion-empty" role="note">{emotionWalkableNotClosedLoopNotice()}</p>
       {comparisonOpen && <EmotionComparison scope={scope} isCurrent={() => active()} onReturn={() => setComparisonOpen(false)} onLocate={(anchor,sourceHash) => {
         if (!context || anchor.sourceId !== context.source.id || anchor.sourceRevision !== context.source.revision || sourceHash !== context.source.sha256) { setError('原文已更新，请重新读取后定位。'); return; }
         const index = anchor.blockId ? context.blocks.findIndex(b => b.id === anchor.blockId && b.revision === anchor.blockRevision && b.sha256 === anchor.blockSHA256) : 0;
