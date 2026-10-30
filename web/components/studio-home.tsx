@@ -150,8 +150,8 @@ export default function StudioHome(props: StudioHomeProps) {
    {listReady && !primaryResume && recent.length === 0 && <section className="resume-strip resume-strip-empty" aria-label="项目空态"><div className="section-row"><h2>项目</h2><button type="button" onClick={props.onProjects}>所有项目</button></div><p className="home-projects-empty" role="status">{projectEmpty?.title ?? "还没有项目"}。在上方写一句话创建，或展开下方示例与模板。</p><div className="home-projects-empty-actions"><button type="button" className="secondary-button" onClick={() => input.current?.focus()}>写一句话开始</button><button type="button" className="secondary-button" onClick={() => setDiscoveryOpen(true)}>查看示例与模板</button></div></section>}
   <section className={"home-discover-panel" + (discoveryOpen ? " is-open" : "")}>
    <button type="button" className="home-discover-toggle" aria-expanded={discoveryOpen} onClick={() => setDiscoveryOpen(v => !v)}>
-    <span>发现更多起点</span>
-    <small>创作路径 · 工具 · 灵感 · 模板</small>
+    <span>示例与工具</span>
+    <small>路径 · 工具 · 示例 · 模板</small>
     <ChevronDown size={16} className="home-discover-chevron" />
    </button>
    {discoveryOpen && <div className="home-discover-body">
@@ -169,7 +169,7 @@ export default function StudioHome(props: StudioHomeProps) {
       {item.art === 'timeline' && <><span /><span /><span /><i /></>}
      </span><strong>{item.name}</strong>
     </button>)}</section>
-    <section className="studio-discover"><div className="section-row"><div className="discovery-heading"><h2>灵感现场</h2><div className="discovery-filters" aria-label="灵感分类">{[{ id: 'all', name: '推荐' }, { id: 'film', name: '影片' }, { id: 'ad', name: '设计' }, { id: 'fantasy', name: '图像' }].map(item => <button key={item.id} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.name}</button>)}</div></div><div className="discovery-actions"><button onClick={props.onExplore}>查看全部</button><button className="discovery-community" onClick={() => { history.pushState(null, '', '#community'); window.dispatchEvent(new HashChangeEvent('hashchange')); }}>去社区看真实作品</button></div></div>
+    <section className="studio-discover"><div className="section-row"><div className="discovery-heading"><h2>创意示例</h2><div className="discovery-filters" aria-label="示例分类">{[{ id: 'all', name: '全部' }, { id: 'film', name: '影片' }, { id: 'ad', name: '设计' }, { id: 'fantasy', name: '图像' }].map(item => <button key={item.id} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.name}</button>)}</div></div><div className="discovery-actions"><button onClick={props.onExplore}>查看全部</button><button className="discovery-community" onClick={() => { history.pushState(null, '', '#community'); window.dispatchEvent(new HashChangeEvent('hashchange')); }}>去社区看真实作品</button></div></div>
      <p className="discovery-sample-note" role="note">以下为平台创意示例，不是社区真实作品；真实发布与点赞数据在创作者社区。</p>
      <div className="editorial-gallery">{visibleIdeas.map(idea => <button className="editorial-item" key={idea.id} onClick={() => props.onIdea(idea)}><div className="editorial-image"><ResilientImage src={idea.image} alt={idea.title} loading="lazy" /><span className="idea-category">{idea.label}</span></div><div className="editorial-caption"><h3>{idea.title}</h3><small><span className="creator-initial">{idea.author.slice(0, 1)}</span>{idea.author}<em>· 示例</em></small></div></button>)}</div>
     </section>
