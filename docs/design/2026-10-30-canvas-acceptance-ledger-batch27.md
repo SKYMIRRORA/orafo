@@ -10,7 +10,7 @@ Hard avoid: poster/workbench export (mod-5 owns); layer-animation*; product rewr
 
 | SHA | Role |
 | --- | --- |
-| (this commit) | Batch27 ledger tip |
+| 6ee7ab861 | Batch27 ledger tip |
 | `66fd3e5a8` / `8eb80342a` / `2e11411ed` / `8307f913d` / `8ffdbd046` | Batch26 FYI #3 + #2 + #1 + annotate + ledger |
 | `dcf5ea621` / `eeeb7e9ed` / `75619dd49` | Batch25 follow-up (mod-5) + annotate + ledger |
 
@@ -144,6 +144,5 @@ Batch27 is **read-only inventory**. No Page canvas mega upgrades. No product cod
 
 ## Commit tip
 
-- Ledger tip: (this commit) — `docs(canvas): Batch27 acceptance ledger — o10/mem-2/rag-2/feat-b/mod-2/o11/o3/o8/o9`
-- Base HEAD: `66fd3e5a8` · Prior ledger `8ffdbd046`
+- Ledger tip: ee7ab861\ — \docs(canvas): Batch27 acceptance ledger — o10/mem-2/rag-2/feat-b/mod-2/o11/o3/o8/o9\n- Base HEAD: `66fd3e5a8` · Prior ledger `8ffdbd046`
 - Local only — do not push.
