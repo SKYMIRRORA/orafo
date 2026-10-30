@@ -2,7 +2,7 @@
 import './studio-sidebar-support.css';
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Code2, BookOpen, Box, Compass, FolderOpen, HelpCircle, Images, LayoutDashboard, LayoutTemplate, Mail, PanelLeft, Plus, Settings2, Sparkles, ListChecks } from 'lucide-react';
+import { Code2, BookOpen, Box, Compass, FolderOpen, HelpCircle, Images, LayoutDashboard, LayoutTemplate, Mail, PanelLeft, Plus, Settings2, Sparkles, ListChecks, Users } from 'lucide-react';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarProvider, useSidebar } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -155,6 +155,7 @@ function StudioSidebarBody(props: {
      {wide && <span className="side-section-label">探索</span>}
      <RailButton label="创作知识库" active={props.view === 'knowledge'} onClick={() => props.onNavigate('knowledge')} tip={tip} tipDetail="方法、规范与参考文档"><BookOpen size={glyph}/>{wide && <span>创作知识库</span>}</RailButton>
      <RailButton label="灵感广场" active={props.view === 'explore' && !props.assetView} onClick={() => props.onNavigate('explore')} tip={tip} tipDetail="浏览案例与灵感，不等于知识库"><Compass size={glyph}/>{wide && <span>灵感广场</span>}</RailButton>
+     <RailButton label="创作者社区" active={false} onClick={() => { history.pushState(null, '', '#community'); window.dispatchEvent(new HashChangeEvent('hashchange')); }} tip={tip} tipDetail="看公开作品与做法，也可以发布自己的"><Users size={glyph}/>{wide && <span>创作者社区</span>}</RailButton>
     </nav>
    </SidebarContent>
    <SidebarFooter className="side-footer">
