@@ -1,6 +1,7 @@
 // contact-auth-synthetic is an isolated verification program, never an API mode.
 // Its wrapper creates an owned, internal-network PostgreSQL container; this
 // program refuses a database without the matching per-run ownership marker.
+// Command contact-auth-synthetic is NON-PRODUCTION / fixture-only (CMD-02). See docs/ops/cmd-fixture-non-production.md.
 package main
 
 import (

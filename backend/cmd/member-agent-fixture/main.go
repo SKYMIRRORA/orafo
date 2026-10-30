@@ -1,4 +1,5 @@
 // member-agent-fixture exports the real default DTO for isolated browser tests.
+// Command member-agent-fixture is NON-PRODUCTION / fixture-only (CMD-02). See docs/ops/cmd-fixture-non-production.md.
 package main
 
 import (

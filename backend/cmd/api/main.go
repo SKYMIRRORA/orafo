@@ -7,6 +7,7 @@ import (
 	"orafo/internal/assets"
 	"orafo/internal/data"
 	"orafo/internal/httpapi"
+	"orafo/internal/opsready"
 	"os"
 	"os/signal"
 	"syscall"
@@ -93,6 +94,11 @@ func main() {
 		defer cancel()
 		srv.Shutdown(shutdown)
 	}()
+	ready := opsready.FromEnv(os.Getenv)
+	slog.Info("ORAFO ops readiness", "summary", ready.Summary(),
+		"billingPaymentReady", ready.BillingPaymentReady,
+		"sandboxConfigured", ready.SandboxConfigured,
+		"objectStoreReady", ready.ObjectStoreReady)
 	slog.Info("ORAFO API listening", "address", addr, "assetRoot", root)
 	if e = srv.ListenAndServe(); e != nil && e != http.ErrServerClosed {
 		slog.Error("HTTP stopped", "error", e)

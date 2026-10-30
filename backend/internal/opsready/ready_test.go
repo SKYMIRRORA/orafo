@@ -1,0 +1,29 @@
+package opsready
+
+import "testing"
+
+func TestFromEnvBillingSandboxObjectStore(t *testing.T) {
+	env := map[string]string{}
+	get := func(k string) string { return env[k] }
+	r := FromEnv(get)
+	if r.BillingPaymentReady || r.SandboxConfigured || r.ObjectStoreReady {
+		t.Fatalf("empty env should be unreadied: %+v", r)
+	}
+	if len(r.BillingMissing) == 0 {
+		t.Fatal("expected billing missing diagnostics")
+	}
+	env["ORAFO_BILLING_CHECKOUT_URL"] = "https://checkout.example/pay"
+	env["ORAFO_BILLING_WEBHOOK_SECRET"] = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+	env["ORAFO_SANDBOX_URL"] = "https://127.0.0.1:9"
+	env["ORAFO_SANDBOX_TOKEN"] = "tok"
+	env["ORAFO_S3_ENDPOINT"] = "https://s3.example"
+	env["ORAFO_S3_BUCKET"] = "orafo"
+	env["ORAFO_S3_ACCESS_KEY"] = "ak"
+	r = FromEnv(get)
+	if !r.BillingPaymentReady || !r.SandboxConfigured || !r.ObjectStoreReady {
+		t.Fatalf("expected ready: %+v", r)
+	}
+	if r.Summary() == "" {
+		t.Fatal("summary empty")
+	}
+}
