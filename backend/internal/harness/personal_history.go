@@ -89,7 +89,7 @@ func (r *Repository) personalHistoryIDs(ctx context.Context, scope Scope, kind, 
 	}
 	if kind == "turns" {
 		var found string
-		if err = tx.QueryRow(ctx, `SELECT id FROM personal_agent_conversations WHERE id=$1 AND workspace_id=$2 AND actor_id=$3`, conversation, scope.WorkspaceID, scope.ActorID).Scan(&found); err != nil {
+		if err = tx.QueryRow(ctx, `SELECT id FROM personal_agent_conversations WHERE id=$1 AND workspace_id=$2 AND actor_id=$3 AND deleted=false`, conversation, scope.WorkspaceID, scope.ActorID).Scan(&found); err != nil {
 			return page, err
 		}
 	}
@@ -183,7 +183,7 @@ func (r *Repository) personalHistorySnapshot(ctx context.Context, tx pgx.Tx, sco
 	var version, head int64
 	var err error
 	if kind == "turns" {
-		err = tx.QueryRow(ctx, `SELECT history_tail FROM personal_agent_conversations WHERE id=$1 AND workspace_id=$2 AND actor_id=$3`, conversation, scope.WorkspaceID, scope.ActorID).Scan(&head)
+		err = tx.QueryRow(ctx, `SELECT history_tail FROM personal_agent_conversations WHERE id=$1 AND workspace_id=$2 AND actor_id=$3 AND deleted=false`, conversation, scope.WorkspaceID, scope.ActorID).Scan(&head)
 	} else if search == "" {
 		// Writers bump this row in their conversation transaction; this lock
 		// keeps a newly frozen identity set consistent with its owner version.
@@ -209,7 +209,7 @@ func (r *Repository) personalHistorySnapshot(ctx context.Context, tx pgx.Tx, sco
 		return "", time.Time{}, 0, err
 	}
 	if kind == "conversations" {
-		_, err = tx.Exec(ctx, `INSERT INTO personal_history_snapshot_items(snapshot_id,ordinal,source_id,source_revision) SELECT $1,row_number() OVER(ORDER BY c.updated_at DESC,c.id)-1,c.id,c.revision FROM personal_agent_conversations c WHERE c.workspace_id=$2 AND c.actor_id=$3 AND c.persona_id=$5 AND `+personalHistorySearchPredicate, id, scope.WorkspaceID, scope.ActorID, search, scope.conversationPersonaID)
+		_, err = tx.Exec(ctx, `INSERT INTO personal_history_snapshot_items(snapshot_id,ordinal,source_id,source_revision) SELECT $1,row_number() OVER(ORDER BY c.updated_at DESC,c.id)-1,c.id,c.revision FROM personal_agent_conversations c WHERE c.workspace_id=$2 AND c.actor_id=$3 AND c.persona_id=$5 AND c.deleted=false AND `+personalHistorySearchPredicate, id, scope.WorkspaceID, scope.ActorID, search, scope.conversationPersonaID)
 	}
 	return id, expires, head, err
 }
