@@ -154,6 +154,26 @@ export function startConversation(project: Project, cardId: string): Project {
  return withMetadata(withMessages(project, cardId, []), nextMetadata, Date.now());
 }
 
+/**
+ * Legacy project-embedded fork: archive the current head, then open a new head
+ * whose messages are the prefix through a completed agent turn.
+ * Not the design ConversationThread fork (no sourceThreadId / forkThroughSeq /
+ * server personal|node API). throughCount is 1-based message length; the last
+ * included message must be role "agent".
+ */
+export function forkConversationThrough(project: Project, cardId: string, throughCount: number): Project {
+ if (!cardsOf(project).some(card => card.id === cardId)) return project;
+ if (!Number.isSafeInteger(throughCount) || throughCount < 1) return project;
+ const messages = activeMessages(project, cardId);
+ if (throughCount > messages.length || messages[throughCount - 1]?.role !== "agent") return project;
+ const metadata = metadataOf(project);
+ const current = listConversations(project).find(entry => entry.cardId === cardId && entry.id === currentConversationId(project, cardId));
+ const forked = messages.slice(0, throughCount).map(message => ({ ...message }));
+ const conversationHeads = { ...metadata.conversationHeads, [cardId]: { id: crypto.randomUUID() } };
+ const nextMetadata = sanitizeConversationMetadata({ conversationHeads, conversationHistory: [...(current ? [current] : []), ...(metadata.conversationHistory ?? [])] }, new Set(cardsOf(project).map(card => card.id)));
+ return withMetadata(withMessages(project, cardId, forked), nextMetadata, Date.now());
+}
+
 export function resumeConversation(project: Project, entryId: string): Project {
  const metadata = metadataOf(project);
  const selected = metadata.conversationHistory?.find(entry => entry.id === entryId);

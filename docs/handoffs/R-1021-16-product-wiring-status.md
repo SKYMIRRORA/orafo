@@ -1,6 +1,6 @@
 # R-1021-16 产品接线状态（诚实审计）
 
-时间：2026-10-30，Asia/Singapore。基线：`85040474`（origin/master）。工作树：`fix/finish-deferred-20261030`。
+时间：2026-10-30，Asia/Singapore。基线：origin/master 上续接；工作树 `fix/finish-deferred-20261030`（本批 tip 见 git log）。
 
 关联设计：[conversation-cache README](../design/2026-10-21-conversation-cache/README.md)、各 R-1021-16 交接、[B5 wave1 合并说明](B5-conversation-history-wave1-merge.md)。
 
@@ -16,13 +16,14 @@
 
 ## 未接线 / 大项（诚实剩余）
 
-| 能力 | 现状 | 风险 |
+| 能力 | 现状 | 风险 / 本批结论 |
 | --- | --- | --- |
-| 会话删除 + DeletionMarker / deletionEpoch | 设计有；`personal_agent_conversations` 无 status/deleted 列；无删除 API | 半成品会假完成；晚写复活风险见设计 §14 |
-| 从已完成轮 fork | 设计有；无产品入口 | 需 sourceThreadId / forkThroughSeq |
-| 阅读位置 / ConversationReadState | 设计有；未落库 | — |
-| 跨设备附件原件同步 | 设计有；未实现 | — |
-| 工程内嵌投影截断 | `web/lib/orafo/conversation-history.ts`：20 话题、每话题 40 条、每条 4000 字、合计 20 万字符 | 整话题丢弃；本轮增加 `reportSanitizeConversationMetadata` 暴露 `truncated` / `droppedTopics`，**不**宣称已迁独立存档 |
+| 会话删除 + DeletionMarker / deletionEpoch | 设计 §14 要求同事务 deletionEpoch 写入闸门；`personal_agent_conversations` 无 status/deleted/deletionEpoch；无 DELETE API；节点仅有 `archived`（≠ 删除） | **无薄切片**：半成品软删会假完成并有晚写复活风险。跳过，待完整闸门+迁移 |
+| 从已完成轮 fork（服务端 ConversationThread） | 设计有 sourceThreadId / forkThroughTurnId / forkThroughSeq；个人/节点 schema 与 HTTP 均无列/无入口 | **仍未接**（大项） |
+| 从已完成轮 fork（工程内嵌投影） | **本批已接薄切片**：`forkConversationThrough(project, cardId, throughCount)` —— 归档当前头，新头复制至已完成 agent 轮前缀；无 lineage 字段、无服务端 API、不碰 canvas UI | 勿与设计 ConversationThread fork 混称为已上线 |
+| 阅读位置 / ConversationReadState | 设计有 PUT thread/read-state；无表/无 API/无客户端钩子 | **无薄切片**：跳过 |
+| 跨设备附件原件同步 | 设计有；代码无附件同步路径 | **无薄切片**：跳过 |
+| 工程内嵌投影迁离 20/40/4000 | `LEGACY_PROJECT_HISTORY_LIMITS` + `reportSanitizeConversationMetadata` 可观测截断 | **无薄迁移切片**：独立存档/个人分页已是另一条路径；全量迁离需产品切流，非本批 |
 
 ## PR5 / wave1
 
@@ -30,8 +31,8 @@
 
 ## 本轮交付
 
-- 本文档：接线 vs 剩余对照
-- `conversation-history.ts`：导出限额常量 + sanitize 报告（截断可观测）
+- 本文档：接线 vs 剩余对照（含本批 fork 薄切片与删除/阅读/附件/全量迁移 blocker）
+- `conversation-history.ts`：`LEGACY_PROJECT_HISTORY_LIMITS` + `reportSanitizeConversationMetadata`；**本批** `forkConversationThrough`（仅工程内嵌）
 - 未完成清单 §3 / §26 与品牌交接同步
 
-不冒充删除/fork/阅读位置已上线。
+不冒充：服务端删除/deletionEpoch、ConversationThread fork、ConversationReadState、跨设备附件、迁离 20/40/4000。
