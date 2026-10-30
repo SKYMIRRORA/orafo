@@ -54,6 +54,7 @@
 
 ## tip
 
-- brief prior tip: `6a1f8d5948cffe70f1e244635d5397067a2e91b7`（product `9460af5d0`）
-- audit HEAD before this handoff commit: 610a1c900d84e5750aab5f72e55c54d430fed98d
-- after: 本文件单独 local commit
+- brief prior tip: 6a1f8d5948cffe70f1e244635d5397067a2e91b7（product 9460af5d0）
+- tip before (audit/stage): 610a1c900d84e5750aab5f72e55c54d430fed98d
+- tip after (content on tree): 25a0bd43e19f28b02c2fbd330c8bf3970802bc1 — note: parallel local race bundled this file under a Batch5 docs-drift commit subject; content is this Track B CLEAR only
+- NO push / NO PR
