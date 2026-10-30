@@ -76,3 +76,22 @@
 - 仅追加本扫描笔记；矩阵 / evidence **无改动**（无可安全证伪的「仍写缺」行）。
 - 跳过支付 / Comfy / o6 / 工程脑图脏冲突；未动 `knowledge_reference.go`；未碰 poster/workbench/artboard。
 - Batch9 **CLEAR**（笔记收口）；未 push。
+
+
+## Batch10 Meter / I04 / 脑图 CI
+
+扫描日续：2026-10-30。按复扫建议做矩阵/evidence 诚实对齐；支付假完成文档仍不改。
+
+| 项 | 处理 | 说明 |
+| --- | --- | --- |
+| Meter ↔ A05 | evidence+矩阵 → **partial** | `billing_meter.go` Admit/Reserve/Finish + `billing_gate.go`；证伪「预扣/冻结完全未接入」。**不**标 verified；支付下单/兑换/Webhook 仍缺口。 |
+| I04 ↔ AI09 | evidence+矩阵 → **partial** | 后端 `skill_invocation_*` 已接线；**剩余**：web 非 generated 无 invoke 客户端（I04 正文仍诚实）。不假绿。 |
+| K01 / PF19.1 | 未抬升 | 仍「尚无完成证据」：端到端 Skill 执行/发现宽于 AI09 后端切片。 |
+| 工程脑图 CI | 已改一句 | 工作区**已干净**；L1347「CI尚未接入」→ 已接 `feature-progress.yml`（features:check/docs:check）；**不**伪称 CI 绿/分支保护。 |
+| delivery-audit 缺口表 | 未改原文 | 无新增表内注。 |
+
+### 本批交付
+
+- commits：矩阵+evidence；脑图 CI 注；本笔记（可分可合）。
+- 跳过支付假完成 / Comfy / o6 / poster/workbench/artboard；未动 knowledge。
+- 未 push。
