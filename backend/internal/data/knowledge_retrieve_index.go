@@ -12,11 +12,11 @@ import (
 
 // KnowledgeRetrieveChunkRow is one durable keyword/tsvector chunk. Not an embedding.
 type KnowledgeRetrieveChunkRow struct {
-	ChunkID            string
-	Field              string
-	Body               string
-	Reference          KnowledgeReference
-	Purpose            string
+	ChunkID   string
+	Field     string
+	Body      string
+	Reference KnowledgeReference
+	Purpose   string
 }
 
 func knowledgeRetrieveSearchText(body string) string {
@@ -116,8 +116,10 @@ func DeleteKnowledgeRetrieveChunksTx(ctx context.Context, tx pgx.Tx, workspaceID
 }
 
 func ReplaceKnowledgeRetrieveChunksTx(ctx context.Context, tx pgx.Tx, workspaceID string, rows []KnowledgeRetrieveChunkRow) error {
+	// Empty replace is an honest failure — callers that mean "clear index" must use DeleteKnowledgeRetrieveChunksTx.
+	// Silent no-op would look like a successful ingest with zero chunks.
 	if len(rows) == 0 {
-		return nil
+		return domain.E("invalid_argument", "replace retrieve chunks requires at least one row; use DeleteKnowledgeRetrieveChunksTx to clear")
 	}
 	knowledgeID := rows[0].Reference.KnowledgeID
 	if err := DeleteKnowledgeRetrieveChunksTx(ctx, tx, workspaceID, knowledgeID); err != nil {
@@ -193,8 +195,11 @@ type KnowledgeRetrieveChunkHit struct {
 	Reference KnowledgeReference
 }
 
-// SearchKnowledgeRetrieveChunks runs durable keyword match (all terms via strpos)
-// with ts_rank('simple') for ordering. Not vector similarity.
+// SearchKnowledgeRetrieveChunks runs durable keyword match (all terms via strpos
+// on search_text) with ts_rank(to_tsvector('simple', ...)) for ordering only.
+// CJK honesty: there is no Chinese tokenizer/segmenter engine — substring strpos
+// is the matcher; tsvector('simple') is Latin-oriented ranking scaffolding.
+// Not vector similarity and not a real CJK FTS config.
 func SearchKnowledgeRetrieveChunksTx(ctx context.Context, tx pgx.Tx, workspaceID string, terms []string, limit int) ([]KnowledgeRetrieveChunkHit, error) {
 	if len(terms) == 0 {
 		return nil, domain.E("invalid_argument", "retrieve query must not be empty")

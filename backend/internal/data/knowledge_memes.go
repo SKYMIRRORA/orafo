@@ -314,6 +314,11 @@ func (s *Store) PatchKnowledgeMeme(ctx context.Context, p Principal, id string, 
 	if e == nil {
 		e = dramacontext.InvalidateKnowledgeTx(ctx, tx, p.WorkspaceID, id, true)
 	}
+	// Content/status patch clears model_input; drop durable retrieve chunks in the same tx
+	// so permission-change and index stay consistent (no stale granted bodies until next retrieve).
+	if e == nil {
+		e = DeleteKnowledgeRetrieveChunksTx(ctx, tx, p.WorkspaceID, id)
+	}
 	if e == nil {
 		e = tx.Commit(ctx)
 	}

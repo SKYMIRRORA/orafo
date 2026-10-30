@@ -230,3 +230,68 @@ Unchanged for rag-2: fields + `engine=local_keyword_standin`; `knowledge_permiss
 - Embedding/cloud vector still blocked.
 - Multi-axis grants still not built.
 - CJK: strpos on `search_text`; `tsvector('simple')` scaffolding only.
+
+---
+
+## Batch4 (2026-10-30 Asia/Singapore) — knowledge doc/chunk lifecycle honest thin slice
+
+### Landed
+
+1. **Ingest / index failure shapes (no fake success)**
+   - `ReplaceKnowledgeRetrieveChunksTx` with empty rows → `invalid_argument` (must use `DeleteKnowledgeRetrieveChunksTx` to clear). Silent empty replace removed.
+   - Retrieve distinguishes permission denial vs index/ingest failure:
+     - `deniedOrUnknownMatched` ← `knowledge_permission_unavailable` only
+     - `indexFailedMatched` (additive) ← `knowledge_unavailable` / other chunk-build failures
+   - Empty hits + denied → `knowledge_permission_unavailable` (HTTP **403**)
+   - Empty hits + indexFailed only → `knowledge_unavailable` (HTTP **400**, never fake `no_hit` / never invent hits)
+   - Sync/search store errors propagate (no fake hits)
+
+2. **Empty corpus retrieve** matches unit behavior: `RetrieveFromCorpus(nil|[])` and Service path with zero verified docs → HTTP 200 `status=no_hit`, empty `hits`, counters 0.
+
+3. **Permission-change ↔ chunks consistency**
+   - Grant upsert / withdraw delete (Batch2) retained
+   - **Hardened**: `PatchKnowledgeMeme` deletes durable retrieve chunks in the same tx after `clearKnowledgePermission` (archive/content patch no longer leaves stale granted bodies until next retrieve)
+   - Corner tests: patch clears index; withdraw→re-grant restores index; empty corpus honest no_hit; empty Replace fails
+
+4. **CJK strategy documented (honest)**
+   - Response + OpenAPI additive `matchStrategy=strpos_and_tsvector_simple`
+   - Matcher = `strpos` on `search_text` (all terms AND); ranking scaffolding = `tsvector('simple')` / `ts_rank`
+   - **Never** claim a Chinese tokenizer/segmenter engine
+
+### Contract for rag-2 (stable + additive honesty)
+
+| Field / code | Change |
+| --- | --- |
+| `engine` | unchanged `local_keyword_standin` |
+| `knowledge_permission_unavailable` | still HTTP **403** |
+| Existing field names | unchanged |
+| `matchStrategy` | **additive** const `strpos_and_tsvector_simple` |
+| `indexFailedMatched` | **additive** int counter |
+| `knowledge_unavailable` on retrieve | when allowed matches failed chunk/index build; HTTP **400**; hits empty |
+
+Still **forbidden**: embedding/cloud vectors; multi-axis grants beyond `model_input`.
+
+### Tests (Asia/Singapore 2026-10-30)
+
+```text
+go test ./internal/knowledge/ -count=1 -run "Retrieve|IndexModelInput"   # GREEN
+go test ./internal/data/ -count=1 -run "BuildKnowledgeRetrieveChunks|NormalizeKnowledgeRetrieveTerms|ReplaceKnowledgeRetrieveChunksTxEmpty"  # GREEN
+go test ./internal/httpapi/ -count=1 -run "KnowledgeRetrieve|KnowledgePermission|KnowledgeUnavailable"  # GREEN
+
+# Isolated PG (ephemeral docker host port 55458; torn down after):
+$env:ORAFO_TEST_DATABASE_URL = "postgres://orafo:orafo_test@127.0.0.1:55458/orafo_test?sslmode=disable"
+go test ./internal/data/ -count=1 -run "TestKnowledgeRetrieveChunksPGKeywordTsvector|TestKnowledgeRetrieveChunksPermissionPatchClearsIndex|TestKnowledgeRetrieveChunksRegrantRestoresIndex|TestKnowledgeRetrieveEmptyCorpusHonestNoHit|TestKnowledgeRetrieveGrantEmptyBodyFailsHonestly"
+# GREEN
+```
+
+### Residual
+
+- Embedding / cloud vector path still blocked (no key)
+- Multi-axis analyze/index/adapt/export/share grants not built
+- Allowed-but-empty-body memes are rare in practice (validate requires mechanism/uses/pitfalls for verify); shape + finalize path covered in unit tests
+- No Chinese FTS config / segmenter planned in Track A
+
+### Decisions needed
+
+None blocking for Batch4 thin slice. Optional later: whether rag-2 UI should surface `indexFailedMatched` / `knowledge_unavailable` copy distinctly from permission-denied.
+

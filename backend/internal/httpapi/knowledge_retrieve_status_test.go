@@ -35,3 +35,12 @@ func TestKnowledgeRetrieveInvalidArgumentStaysBadRequest(t *testing.T) {
 		t.Fatalf("HTTP status = %d, want 400; body=%s", w.Code, w.Body.String())
 	}
 }
+
+func TestKnowledgeUnavailableStaysBadRequest(t *testing.T) {
+	w := httptest.NewRecorder()
+	r := httptest.NewRequest(http.MethodPost, "/api/v1/knowledge/retrieve", nil)
+	fail(w, r, domain.E("knowledge_unavailable", "matched allowed entries failed chunk/index build; no fake hits"))
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("HTTP status = %d, want 400; body=%s", w.Code, w.Body.String())
+	}
+}
