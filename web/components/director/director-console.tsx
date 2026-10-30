@@ -498,10 +498,10 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
   </header>
   {storageStatus}
   <div className="director-panes" role="tablist" aria-label="导演台分区">
-   {([['list', '清单'], ['stage', '画面'], ['props', '属性']] as const).map(([id, label]) => <button type="button" key={id} role="tab" aria-selected={pane === id} onClick={() => setPane(id)}>{label}</button>)}
+   {([['list', '清单'], ['stage', '画面'], ['props', '属性']] as const).map(([id, label]) => <button type="button" key={id} id={`director-tab-${id}`} role="tab" aria-controls={`director-panel-${id}`} aria-selected={pane === id} tabIndex={pane === id ? 0 : -1} onClick={() => setPane(id)}>{label}</button>)}
   </div>
   <div className="director-body">
-   <aside className="director-list" aria-label="片场清单">
+   <aside className="director-list" id="director-panel-list" role="tabpanel" aria-labelledby="director-tab-list" aria-label="片场清单">
     <div className="director-adds">
      {adds.map(item => <button type="button" key={item.kind} onClick={() => { const next = addActor(stage, item.kind); replace(next); setSelected([next.actors[next.actors.length - 1].id]); }}><item.icon size={15} />{item.label}</button>)}
     </div>
@@ -522,14 +522,14 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
      <button type="button" disabled={!selected.length} onClick={() => deleteActors(stage.id, selected)}>删除</button>
     </div>
    </aside>
-   <div className="director-view">
+   <div className="director-view" id="director-panel-stage" role="tabpanel" aria-labelledby="director-tab-stage">
     <div className="director-tools" role="toolbar" aria-label="调度">
      {tools.map(item => <button type="button" key={item.id} aria-pressed={tool === item.id} disabled={mode === 'camera'} title={mode === 'camera' ? '机位视角是只读预览，请先切回导演视角再调度' : undefined} onClick={() => setTool(item.id)}>{item.label}</button>)}
     </div>
     {mode === 'camera' && <p className="director-camera-note" role="status">机位视角是只读预览：不能点选或移动物体，可用滚轮调整视野。切回导演视角后再调度。</p>}
     <canvas ref={canvasRef} aria-label="导演台画面" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={() => { drag.current = null; }} />
    </div>
-   <aside className="director-props" aria-label="对象属性">
+   <aside className="director-props" id="director-panel-props" role="tabpanel" aria-labelledby="director-tab-props" aria-label="对象属性">
     {!one && <div className="director-prop-block"><h2>片场</h2><p>选中左边的物体后，可以改位置、朝向、姿势和机位。</p><p>当前 {stage.actors.filter(item => item.kind === 'figure' || item.kind === 'crowd').length} 个角色，{stage.actors.filter(item => item.kind === 'camera').length} 台机位。</p></div>}
     {one && <div className="director-prop-block">
      <h2>{one.name}</h2>

@@ -5,6 +5,7 @@ import {EditorDraftStatus} from '@/components/editor-draft-status';
 import {useEditorDraft} from '@/lib/orafo/use-editor-draft';
 import {dramaTaskLabel,type DramaScope,type DramaTaskType} from '@/lib/orafo/drama-production';
 import {dramaPlanTaskTypes,parseDramaTaskPlanDraft,selectDramaTaskPlanStep,type DramaTaskPlanChoice,type DramaTaskPlanDraft,type DramaTaskPlanProposal,type DramaTaskPlanReport,type DramaTaskPlanStep} from '@/lib/orafo/drama-task-plan';
+import {dramaSurfaceScopeNote} from '@/lib/orafo/drama-surface-honesty';
 
 export type DramaTaskPlanOutput={taskId:string;generation:number;artifactId:string;label:string};
 type Props={scope:DramaScope;contextKey:string;basisKey:string;initialGoal:string;initialTaskType:DramaTaskType;disabled:boolean;outputs:DramaTaskPlanOutput[];
@@ -51,6 +52,7 @@ export function DramaTaskPlanPanel(props:Props){
  const report=validated?.report??value.lastValidated?.report;
  return <section className="drama-task-compose" aria-label="有限文字任务计划" style={{minWidth:0,overflowWrap:'anywhere'}}>
   <h3>计划与缺项</h3><p className="drama-note">逐项写清要做什么，再核对现有原稿和能力。最多16项，串行处理；每次只准备选中一步，随后仍需确认本次额度。校验不调用模型，也不保存原稿。目标与每步要求各限8,000字节，过长时保留草稿并提示缩短。</p>
+  <p className="drama-note" role="note">{dramaSurfaceScopeNote()}</p>
   <EditorDraftStatus snapshot={local.snapshot} onRestore={disabled?undefined:id=>{epoch.current++;local.client.restore(id);setValidated(null);setSelected('');props.onSelection(null);}}/>
   <details><summary>编辑工序与依赖 · {value.steps.length} 项</summary>
    <label style={fieldStyle}>整体目标<textarea aria-label="计划整体目标" rows={2} maxLength={8000} value={value.goal} disabled={disabled} style={{width:'100%',minWidth:0}} onChange={event=>change({...value,goal:event.target.value})}/></label>

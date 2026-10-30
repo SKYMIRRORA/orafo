@@ -156,7 +156,7 @@ R-1027-10已把首页/项目/灵感重复帮助收为侧栏当前说明；R-1028
 | E13 / P2 / 优化 | 知识库最多500匹配，已有诚实提示，API无cursor，大库导航仍受限 | `web/components/knowledge-library.tsx:197`；`web/lib/orafo/knowledge.ts:26-32` | 分页或服务端时间/来源检索，选择版本/许可保持 |
 | E14 / P2 / 优化 | 智囊团历史集中原生下拉，缺日期/引擎/状态筛选与跨日报待办概览 | `web/components/council.tsx:363` | 可定位某日失败/某行动，沿原报告读取，不复制权威正文 |
 | E15 / P2 / 已知边界 | 人工处理说明只在RAM，刷新关闭丢失；页面已明确说明，但可改善离页提示/草稿 | `web/components/council.tsx:362` | 写说明后离页清楚保存范围；恢复先查原GET，不恢复审批或自动提交 |
-| E16 / P2 / 部分推进 | 参数台分区/日志账本已补 `aria-controls`/`tabpanel`/`tabIndex`；导演台与个人智能体方向键矩阵仍待专项核对 | `web/components/platform-console.tsx`（2026-10-30d）；导演台/个人智能体原路径仍待验 | 参数台 tab↔panel 关联可读；完整方向键/三页矩阵仍非本批 |
+| E16 / P2 / 部分推进 | 参数台分区/日志账本 + 导演台分区 + 个人智能体对话/节点 tab 已补 `aria-controls`/`tabpanel`/`tabIndex`；完整方向键矩阵仍待专项核对 | `platform-console.tsx`（30d）；`director-console.tsx` / `personal-agent-workspace.tsx`（2026-10-30e） | tab↔panel 关联可读；完整方向键/三页矩阵仍非本批 |
 | E17 / P1 / 待上线评阅 | 新团队/成员详情已有配置、persona历史、多轮及9资源工具，shared fresh兼容发布、视觉和商业品质仍分列 | `docs/handoffs/R-1028-08-team-agent-studio.md:36,38,52,62` | 按唯一共享窗口后核实际版本、两目录同成员历史、刷新范围、未启用及失权保稿；不重复开发 |
 | E18 / P2 / 待实页判定 | agent studio/执行/导演台有较多局部硬编码色板字号，是否可见不统一需同主页对比 | `web/components/agent-studio.css:1`；`web/components/assistant/execution-workbench.css:1`；`web/components/director/director-console.css:5-23` | 以主页为权威核字体/面层/文字/线/按钮各状态；不机械换字体或另造皮肤 |
 | E19 / P2 / 优化 | 六项本机工具已有草稿与输入失效保护；填示例前可保留原输入或提供撤销 | `web/components/local-utility-workbench.tsx:101` | 编辑过的输入可找回，结果仍绑定当前输入；不是已证数据丢失故障 |
@@ -239,6 +239,6 @@ R-1027-10已把首页/项目/灵感重复帮助收为侧栏当前说明；R-1028
 
 ## 状态更新（2026-10-30d）
 
-- X11：W06/E09 仍为待验（本批未做实页矩阵）；E16 参数台 tab↔panel 关联已部分推进，导演台/个人智能体仍待验。
+- X11：W06/E09 仍为待验（本批未做实页矩阵；源码不可单独关闭）；E16 参数台/导演台/个人智能体 tab↔panel 关联已部分推进（2026-10-30e），完整方向键矩阵仍待验。
 - X10：探活路径见 `docs/ops/health-probes.md` 与 `web/lib/orafo/health-probes.ts`。
 - 不把「待验」改成 Fixed。

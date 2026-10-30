@@ -142,6 +142,7 @@ function StudioSidebarBody(props: {
        active={props.view === item.id}
        onClick={() => props.onNavigate(item.id)}
        tip={tip}
+       tipDetail={item.id === 'home' ? '工作室总览与最近创作入口' : '按工程浏览与打开项目'}
       >
        <item.icon size={glyph} />
        {wide && <span>{item.name}</span>}
@@ -150,7 +151,7 @@ function StudioSidebarBody(props: {
      <RailButton label="素材库" active={props.assetView} onClick={props.onAssets} tip={tip} tipDetail="工作室级素材与资产，与画布内「项目素材」不同"><Images size={glyph}/>{wide && <span>素材库</span>}</RailButton>
      {wide && <span className="side-section-label">创作</span>}
      <RailButton label="画布工作台" onClick={props.onCanvas} tip={tip} tipDetail="打开空白画布开始创作"><LayoutTemplate size={glyph}/>{wide && <span>画布工作台</span>}</RailButton>
-     <RailButton label="3D导演台" active={props.view === 'director'} onClick={() => props.onNavigate('director')} tip={tip}><Box size={glyph}/>{wide && <span>3D导演台</span>}</RailButton>
+     <RailButton label="3D导演台" active={props.view === 'director'} onClick={() => props.onNavigate('director')} tip={tip} tipDetail="素模站位与机位预览；上传模型与全景背景尚未接入"><Box size={glyph}/>{wide && <span>3D导演台</span>}</RailButton>
      <RailButton label="创作资源" active={props.view === 'tools' || props.view === 'skills' || props.view === 'skill'} onClick={() => props.onNavigate('skills')} tip={tip} tipDetail="技能与专用工具合集入口；与灵感广场、知识库分列"><Sparkles size={glyph}/>{wide && <span>创作资源</span>}</RailButton>
      {wide && <span className="side-section-label">探索</span>}
      <RailButton label="创作知识库" active={props.view === 'knowledge'} onClick={() => props.onNavigate('knowledge')} tip={tip} tipDetail="方法、规范与参考文档"><BookOpen size={glyph}/>{wide && <span>创作知识库</span>}</RailButton>
@@ -161,12 +162,12 @@ function StudioSidebarBody(props: {
    <SidebarFooter className="side-footer">
     {props.developer === true && <RailButton label="功能与进度" active={props.view === 'features'} onClick={() => props.onNavigate('features')} tip={tip} tipDetail="仅开发者会话可见；所有者身份不能进入"><ListChecks size={glyph}/>{wide && <span>功能与进度</span>}</RailButton>}
     {props.developer === true && <RailButton label="开发者中心" active={props.view === 'developer'} onClick={() => props.onNavigate('developer')} tip={tip} tipDetail="传输/智囊团/模型/参数台等；需开发者会话，非所有者特权"><Code2 size={glyph}/>{wide && <span>开发者中心</span>}</RailButton>}
-    <RailButton label={props.unreadMessages ? `消息，${props.unreadMessages} 条未读` : '消息'} active={props.view === 'messages'} onClick={() => props.onNavigate('messages')} tip={tip}>
+    <RailButton label={props.unreadMessages ? `消息，${props.unreadMessages} 条未读` : '消息'} active={props.view === 'messages'} onClick={() => props.onNavigate('messages')} tip={tip} tipDetail="工作室通知与平台消息；与画布内协作评论分列">
      <Mail size={glyph} />
      {wide && <span>消息</span>}
      {(props.unreadMessages ?? 0) > 0 && (wide ? <span className="side-unread">{props.unreadMessages! > 99 ? '99+' : props.unreadMessages}</span> : <i className="side-unread-dot" />)}
     </RailButton>
-    <RailButton label="帮助" onClick={props.onHelp} tip={tip}>
+    <RailButton label="帮助" onClick={props.onHelp} tip={tip} tipDetail="使用说明与支持入口；不等于创作知识库">
      <HelpCircle size={glyph} />
      {wide && <span>帮助</span>}
     </RailButton>

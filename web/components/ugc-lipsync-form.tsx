@@ -11,6 +11,7 @@ import type { Project } from '@/lib/studio';
 import { CreativeMediaSourcePicker, type CreativeMediaSelection } from './creative-media-source';
 import { AiPreviewFrame } from '@/components/ai-preview-mark';
 import './ugc-lipsync-form.css';
+import { externalCapabilityUnavailableNote } from "@/lib/orafo/external-capability-gates";
 
 const uuid = z.string().uuid();
 const journalSchema = z.object({ operationId: uuid, projectId: uuid, branchId: uuid, videoAssetId: uuid, audioAssetId: uuid }).strict();
@@ -136,6 +137,7 @@ export function UgcLipsyncForm({ namespace, projects, writable, capabilities, ca
 
   return <div className="uls-form">
     <div className={`ct-engine${capabilities?.available ? ' is-ready' : ''}`}><ScanFace size={19} /><div><strong>{capabilities?.available ? capabilities.engine : '口型引擎未就绪'}</strong><p>{capabilities?.available ? '将原口播驱动到人物口部，输出单独的新视频候选。' : capabilities?.reason || capabilityError || '正在检查口型处理服务…'}</p></div><button type="button" aria-label="重新检查口型引擎" onClick={onRefreshCapabilities}><RefreshCw size={15} /></button></div>
+    {capabilities && !capabilities.available ? <p className="ct-note" role="note">{externalCapabilityUnavailableNote("musetalk-gpu")}</p> : null}
     {!pending && <form onSubmit={event => { event.preventDefault(); void prepare(); }}>
       <CreativeMediaSourcePicker projects={projects} fields={fields} value={source} onChange={setSource} disabled={busy || blocked || !writable} onAssets={onAssets} />
       <p className="ct-note">选择同一工程内的单人正面视频与口播音频，最长 {Math.min(capabilities?.limits.maxDurationMs ?? 10_000, 10_000) / 1000} 秒，画面不超过 720p 像素量、30 帧/秒，两段时长差不超过 0.1 秒。先核对素材，再明确开始。</p>

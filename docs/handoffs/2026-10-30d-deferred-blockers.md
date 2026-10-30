@@ -14,3 +14,5 @@ Standing skips — **do not** claim shipped. Payment rails intentionally parked.
 | Shared deploy | Blocked | Ops/env secrets + shared host provisioning outside this repo batch |
 
 Related in-repo honesty this batch: `web/lib/orafo/billing-ledger-honesty.ts`, `web/lib/orafo/health-probes.ts`, `docs/ops/health-probes.md`, developer access-denied copy.
+
+Follow-up: `docs/handoffs/2026-10-30e-deferred-blockers.md`（X6/X8/X11 deepen + external capability gates）。
