@@ -1,6 +1,6 @@
-/** Batch K: bounded hard-scroll auto sync helpers (personal-agent).
- * Honest thin slice: sync only when the target turn element is already in the DOM.
- * Does not claim full cross-device hard sync, mixed DeletionMarker chain, or default force-scroll without a tip.
+/** Batch K/L: bounded hard-scroll + relativeOffset restore helpers (personal-agent).
+ * Batch K: tip-ahead when-present auto sync. Batch L: restore persisted relativeOffset when tip is NOT ahead.
+ * Does not claim full cross-device hard sync, mixed DeletionMarker chain, or unconditional force-scroll.
  */
 import { normalizeReadRelativeOffset, turnIdForReadSeq } from './personal-agent-runtime';
 
@@ -38,7 +38,7 @@ export function tipAheadOfLocal(
   return tipLastReadSeq > localLastReadSeq;
 }
 
-/** Plan a one-shot tip hard-scroll. relativeOffset is applied only when finite; tip path usually passes 0. */
+/** Plan a one-shot tip hard-scroll. relativeOffset is applied only when finite; tip-ahead path usually passes 0 (Batch L restore owns non-ahead). */
 export function planHardScrollAutoSync(input: {
   conversationId: string | null | undefined;
   tipLastReadSeq: number | null | undefined;
@@ -127,4 +127,137 @@ export function scheduleHardScrollWhenPresent(
     cancelled = true;
     cancelAnimationFrame(outer);
   };
+}
+
+
+// --- Batch L: relativeOffset restore when tip is NOT ahead ---
+
+export type RelativeOffsetRestoreDataSync =
+  | 'soft-only'
+  | 'relative-offset-restore'
+  | 'relative-offset-awaiting-element'
+  | 'relative-offset-applied';
+
+export type RelativeOffsetRestoreReason =
+  | 'no_conversation'
+  | 'tip_ahead'
+  | 'no_anchor'
+  | 'anchor_missing_in_turns'
+  | 'ready';
+
+export type RelativeOffsetRestorePlan = {
+  conversationId: string;
+  turnId: string | null;
+  relativeOffset: number;
+  shouldAttempt: boolean;
+  reason: RelativeOffsetRestoreReason;
+};
+
+/**
+ * Plan restore from persisted read-state when tip is NOT ahead.
+ * Tip-ahead stays on Batch K hard-scroll path (reason tip_ahead → shouldAttempt false).
+ */
+export function planRelativeOffsetRestore(input: {
+  conversationId: string | null | undefined;
+  tipLastReadSeq: number | null | undefined;
+  localLastReadSeq: number | null | undefined;
+  anchorItemId: string | null | undefined;
+  relativeOffset?: unknown;
+  turns: { id: string; historyOrder?: string }[];
+}): RelativeOffsetRestorePlan {
+  const offset = normalizeReadRelativeOffset(input.relativeOffset ?? 0);
+  const conversationId = typeof input.conversationId === 'string' ? input.conversationId : '';
+  if (!conversationId) {
+    return { conversationId: '', turnId: null, relativeOffset: offset, shouldAttempt: false, reason: 'no_conversation' };
+  }
+  if (tipAheadOfLocal(input.tipLastReadSeq, input.localLastReadSeq)) {
+    return { conversationId, turnId: null, relativeOffset: offset, shouldAttempt: false, reason: 'tip_ahead' };
+  }
+  const anchor = typeof input.anchorItemId === 'string' ? input.anchorItemId.trim() : '';
+  if (!anchor) {
+    return { conversationId, turnId: null, relativeOffset: offset, shouldAttempt: false, reason: 'no_anchor' };
+  }
+  if (!input.turns.some(row => row.id === anchor)) {
+    return { conversationId, turnId: null, relativeOffset: offset, shouldAttempt: false, reason: 'anchor_missing_in_turns' };
+  }
+  return { conversationId, turnId: anchor, relativeOffset: offset, shouldAttempt: true, reason: 'ready' };
+}
+
+export function relativeOffsetRestoreAttemptKey(
+  plan: Pick<RelativeOffsetRestorePlan, 'conversationId' | 'turnId' | 'relativeOffset'>,
+): string {
+  return `${plan.conversationId}:${plan.turnId ?? ''}:${plan.relativeOffset}`;
+}
+
+/** data-sync for restore honesty — never claim global hard sync / full offset sync complete. */
+export function relativeOffsetRestoreDataSyncAttr(
+  status: 'soft' | 'armed' | 'awaiting' | 'applied',
+): RelativeOffsetRestoreDataSync {
+  if (status === 'applied') return 'relative-offset-applied';
+  if (status === 'awaiting') return 'relative-offset-awaiting-element';
+  if (status === 'armed') return 'relative-offset-restore';
+  return 'soft-only';
+}
+
+export function relativeOffsetRestoreCopy(
+  status: 'soft' | 'armed' | 'awaiting' | 'applied',
+  relativeOffset: number,
+): string {
+  const frac = Number.isFinite(relativeOffset) ? relativeOffset : 0;
+  if (status === 'applied') {
+    return `已按上次阅读偏移 ${frac} 恢复滚动位置 — 非无条件全量硬同步，DeletionMarker 全链路未宣称。`;
+  }
+  if (status === 'awaiting') {
+    return `准备按上次阅读偏移 ${frac} 恢复，但锚点轮次不在当前页 — 不宣称已恢复。`;
+  }
+  if (status === 'armed') {
+    return `tip 未超前：将按已保存 relativeOffset ${frac} 在页内锚点恢复 — 非无条件全量硬同步。`;
+  }
+  return `阅读偏移恢复未就绪（soft-only）；不宣称硬滚动同步已完成。`;
+}
+
+/** Map restore plan → HardScrollPlan so apply/schedule helpers stay shared. */
+export function hardScrollPlanFromRelativeOffsetRestore(plan: RelativeOffsetRestorePlan): HardScrollPlan {
+  return {
+    conversationId: plan.conversationId,
+    tipSeq: 0,
+    turnId: plan.turnId,
+    relativeOffset: plan.relativeOffset,
+    shouldAttempt: plan.shouldAttempt,
+    reason: plan.shouldAttempt ? 'ready' : 'no_turn',
+  };
+}
+
+/**
+ * Measure relativeOffset fraction of a turn inside the scroll container (for PUT persist honesty).
+ * Returns 0 when element missing or height is 0. Clamped to [0, 1].
+ */
+export function measureTurnRelativeOffset(
+  container: HTMLElement | null | undefined,
+  turnId: string | null | undefined,
+): number {
+  if (!container || !turnId) return 0;
+  const target = container.querySelector(`[data-turn-id="${turnId}"]`) as HTMLElement | null;
+  if (!target || !(target.offsetHeight > 0)) return 0;
+  const raw = (container.scrollTop + container.clientTop - target.offsetTop) / target.offsetHeight;
+  if (!Number.isFinite(raw)) return 0;
+  if (raw < 0) return 0;
+  if (raw > 1) return 1;
+  return raw;
+}
+
+export function applyRelativeOffsetRestore(
+  container: HTMLElement | null | undefined,
+  plan: RelativeOffsetRestorePlan,
+  opts?: { behavior?: ScrollBehavior },
+): HardScrollApplyResult {
+  return applyHardScrollWhenPresent(container, hardScrollPlanFromRelativeOffsetRestore(plan), opts);
+}
+
+export function scheduleRelativeOffsetRestore(
+  getContainer: () => HTMLElement | null | undefined,
+  plan: RelativeOffsetRestorePlan,
+  onResult: (result: HardScrollApplyResult) => void,
+): () => void {
+  return scheduleHardScrollWhenPresent(getContainer, hardScrollPlanFromRelativeOffsetRestore(plan), onResult);
 }

@@ -8,8 +8,14 @@ import {
   hardScrollAttemptKey,
   hardScrollDataSyncAttr,
   hardScrollTipCopy,
+  measureTurnRelativeOffset,
   planHardScrollAutoSync,
+  planRelativeOffsetRestore,
+  relativeOffsetRestoreAttemptKey,
+  relativeOffsetRestoreCopy,
+  relativeOffsetRestoreDataSyncAttr,
   scheduleHardScrollWhenPresent,
+  scheduleRelativeOffsetRestore,
   tipAheadOfLocal,
 } from '@/lib/orafo/personal-hard-scroll';
 import { inspectionEventLabel } from '@/lib/orafo/sandbox-inspection';
@@ -319,6 +325,8 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
   const olderReadAnchor = useRef<{ conversationId: string; height: number; top: number; firstTurnId?: string; tab: 'chat' | 'tasks' } | null>(null);
   const hardScrollAttempted = useRef<string | null>(null);
   const [hardScrollStatus, setHardScrollStatus] = useState<'soft' | 'armed' | 'awaiting' | 'applied'>('soft');
+  const relativeOffsetRestoreAttempted = useRef<string | null>(null);
+  const [relativeOffsetRestoreStatus, setRelativeOffsetRestoreStatus] = useState<'soft' | 'armed' | 'awaiting' | 'applied'>('soft');
   const field = useRef<HTMLTextAreaElement>(null);
   const currentContext = useRef(context); currentContext.current = context;
   const turns = controller.detail?.turns ?? [];
@@ -352,14 +360,28 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
       viewedConversation.current = conversationId;
       hardScrollAttempted.current = null;
       setHardScrollStatus('soft');
-      // Tip-ahead owns first paint via hard-scroll-when-present; otherwise follow latest.
+      relativeOffsetRestoreAttempted.current = null;
+      setRelativeOffsetRestoreStatus('soft');
+      // Tip-ahead owns first paint via hard-scroll-when-present.
+      // Tip NOT ahead + persisted anchor → Batch L relativeOffset restore (do not steal to bottom).
       const tipAhead = tipAheadOfLocal(controller.readTip?.lastReadSeq, controller.readState?.lastReadSeq);
-      followLatest.current = !tipAhead;
+      const restorePlan = !tipAhead && conversationId
+        ? planRelativeOffsetRestore({
+            conversationId,
+            tipLastReadSeq: controller.readTip?.lastReadSeq,
+            localLastReadSeq: controller.readState?.lastReadSeq,
+            anchorItemId: controller.readState?.anchorItemId,
+            relativeOffset: controller.readState?.relativeOffset,
+            turns,
+          })
+        : null;
+      followLatest.current = !tipAhead && !(restorePlan?.shouldAttempt);
     }
     // Reopening a conversation and submitting a new request follows its latest
     // result. A reader who scrolls back keeps their own position during polling.
+    // Batch L restore path keeps followLatest false until applied/skipped.
     if (followLatest.current) element.scrollTo({ top: tab === 'tasks' ? 0 : element.scrollHeight });
-  }, [controller.detail?.conversation.id, turns.length, turns.at(-1)?.run.updatedAt, tab, controller.readTip?.lastReadSeq, controller.readState?.lastReadSeq]);
+  }, [controller.detail?.conversation.id, turns.length, turns.at(-1)?.run.updatedAt, tab, controller.readTip?.lastReadSeq, controller.readState?.lastReadSeq, controller.readState?.anchorItemId, controller.readState?.relativeOffset]);
 
   // Batch K: bounded auto hard-scroll when tip is ahead and the turn element is already in the DOM.
   useEffect(() => {
@@ -397,6 +419,48 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
       }
     });
   }, [tab, member, controller.loading, controller.currentConversationId, controller.readTip?.lastReadSeq, controller.readState?.lastReadSeq, controller.readTip?.deviceId, turns.map(turn => turn.id).join(','), turns.map(turn => turn.historyOrder ?? '').join(',')]);
+
+  // Batch L: restore persisted relativeOffset when tip is NOT ahead and anchor is in the DOM.
+  useEffect(() => {
+    if (tab !== 'chat' || member || controller.loading || !controller.currentConversationId) return;
+    if (tipAheadOfLocal(controller.readTip?.lastReadSeq, controller.readState?.lastReadSeq)) {
+      setRelativeOffsetRestoreStatus('soft');
+      return;
+    }
+    const plan = planRelativeOffsetRestore({
+      conversationId: controller.currentConversationId,
+      tipLastReadSeq: controller.readTip?.lastReadSeq,
+      localLastReadSeq: controller.readState?.lastReadSeq,
+      anchorItemId: controller.readState?.anchorItemId,
+      relativeOffset: controller.readState?.relativeOffset,
+      turns,
+    });
+    if (plan.reason === 'anchor_missing_in_turns') {
+      setRelativeOffsetRestoreStatus('awaiting');
+      return;
+    }
+    if (!plan.shouldAttempt || !plan.turnId) {
+      setRelativeOffsetRestoreStatus('soft');
+      return;
+    }
+    const key = relativeOffsetRestoreAttemptKey(plan);
+    if (relativeOffsetRestoreAttempted.current === key) return;
+    setRelativeOffsetRestoreStatus('armed');
+    followLatest.current = false;
+    return scheduleRelativeOffsetRestore(() => scroll.current, plan, result => {
+      if (result === 'scrolled') {
+        relativeOffsetRestoreAttempted.current = key;
+        setRelativeOffsetRestoreStatus('applied');
+        followLatest.current = false;
+        // Persist honesty: re-PUT measured offset so restore path is round-tripped (not tip-ahead).
+        const measured = measureTurnRelativeOffset(scroll.current, plan.turnId);
+        void controller.reportReadThrough(plan.turnId!, measured);
+      } else if (result === 'element_missing') {
+        setRelativeOffsetRestoreStatus('awaiting');
+      }
+    });
+  }, [tab, member, controller.loading, controller.currentConversationId, controller.readTip?.lastReadSeq, controller.readState?.lastReadSeq, controller.readState?.anchorItemId, controller.readState?.relativeOffset, controller.reportReadThrough, turns.map(turn => turn.id).join(',')]);
+
   useEffect(() => {
     if (tab !== 'chat' || !followLatest.current || controller.loading || !turns.length) return;
     const tip = turns.at(-1);
@@ -440,12 +504,27 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
       relativeOffset: 0,
     })
     : null;
+  const relativeOffsetRestorePlan = !tipAhead && controller.currentConversationId
+    ? planRelativeOffsetRestore({
+      conversationId: controller.currentConversationId,
+      tipLastReadSeq: controller.readTip?.lastReadSeq,
+      localLastReadSeq: controller.readState?.lastReadSeq,
+      anchorItemId: controller.readState?.anchorItemId,
+      relativeOffset: controller.readState?.relativeOffset,
+      turns,
+    })
+    : null;
   const tipHardScrollStatus: 'soft' | 'armed' | 'awaiting' | 'applied' =
     hardScrollStatus === 'applied' ? 'applied'
       : hardScrollStatus === 'awaiting' || hardScrollPlan?.reason === 'no_turn' ? 'awaiting'
         : tipAhead && hardScrollPlan?.shouldAttempt ? (hardScrollStatus === 'soft' ? 'armed' : hardScrollStatus)
           : tipAhead ? 'armed'
             : 'soft';
+  const tipRelativeOffsetRestoreStatus: 'soft' | 'armed' | 'awaiting' | 'applied' =
+    relativeOffsetRestoreStatus === 'applied' ? 'applied'
+      : relativeOffsetRestoreStatus === 'awaiting' || relativeOffsetRestorePlan?.reason === 'anchor_missing_in_turns' ? 'awaiting'
+        : relativeOffsetRestorePlan?.shouldAttempt ? (relativeOffsetRestoreStatus === 'soft' ? 'armed' : relativeOffsetRestoreStatus)
+          : 'soft';
   return <section ref={root} className={`personal-agent-workspace${compact ? ' is-compact' : ''}${historyOpen ? ' is-history-open' : ''}${member ? ' is-member-agent' : ''}`} data-view={tab} aria-label={member ? `${name}的对话工作区` : '小拍个人智能体工作区'} onKeyDown={event => event.stopPropagation()}>
     {positionError&&<p role="alert">{positionError}</p>}
     {!compact && !member && <div style={{ padding: '12px 16px 0' }}><ResourceTags tags={['自由讨论', '个人记忆', '图像提案']} /></div>}
@@ -508,6 +587,11 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
                   if (target) target.scrollIntoView({ block: 'start', behavior: 'smooth' });
                 }}
               >跳到该序号</button>
+            </div>
+          )}
+          {!tipAhead && relativeOffsetRestorePlan && (relativeOffsetRestorePlan.shouldAttempt || tipRelativeOffsetRestoreStatus === 'awaiting' || tipRelativeOffsetRestoreStatus === 'applied') && (
+            <div className="paw-read-tip" role="status" data-relative-offset-restore={tipRelativeOffsetRestoreStatus}>
+              <p className="paw-subtle" data-sync={relativeOffsetRestoreDataSyncAttr(tipRelativeOffsetRestoreStatus)}>{relativeOffsetRestoreCopy(tipRelativeOffsetRestoreStatus, relativeOffsetRestorePlan.relativeOffset)}</p>
             </div>
           )}
           {controller.readStateError && <p className="paw-subtle" role="status">{controller.readStateError}</p>}
