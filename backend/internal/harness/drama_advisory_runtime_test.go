@@ -45,6 +45,34 @@ func TestProfessionalDeveloperRestrictionIsDistinctFromStorageFailure(t *testing
 	}
 }
 
+func TestProfessionalDeveloperPreservesFineAuthCodes(t *testing.T) {
+	s := NewService(nil, nil, nil)
+	r := httptest.NewRequest("GET", "/", nil)
+	cases := []struct {
+		code string
+		want int
+	}{
+		{"MISSING_AUTH", http.StatusUnauthorized},
+		{"EXPIRED_CARD", http.StatusUnauthorized},
+		{"NO_PERMISSION", http.StatusForbidden},
+	}
+	for _, tc := range cases {
+		s.SetDramaDeveloperAuthorize(func(*http.Request) error {
+			return invocationError(tc.code, "fine:"+tc.code)
+		})
+		err := s.requireProfessionalDeveloperHTTP(r)
+		var denied *RuntimeError
+		if !errors.As(err, &denied) || denied.Code != tc.code {
+			t.Fatalf("%s: got %v", tc.code, err)
+		}
+		w := httptest.NewRecorder()
+		writeError(w, err)
+		if w.Code != tc.want {
+			t.Fatalf("%s status: got %d want %d body=%s", tc.code, w.Code, tc.want, w.Body.String())
+		}
+	}
+}
+
 func TestWritingAdvisoryKeepsOriginalToolLists(t *testing.T) {
 	for _, task := range []string{"episode.draft", "episode.revise", "script.audit", "script.recheck", "shot.plan"} {
 		ops, err := dramaBindingOperations(DramaTaskBinding{TaskType: task})

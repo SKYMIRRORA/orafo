@@ -50,10 +50,10 @@ func memoryHTTPError(w http.ResponseWriter, e error) {
 		code = re.Code
 		message = re.Message
 		status = 400
-		if code == "AUTH_REVOKED" || code == "DRAMA_PROFESSIONAL_DEVELOPER_REQUIRED" {
+		if code == "AUTH_REVOKED" || code == "DRAMA_PROFESSIONAL_DEVELOPER_REQUIRED" || code == "NO_PERMISSION" {
 			status = 403
 		}
-		if code == "UNAUTHORIZED" {
+		if code == "UNAUTHORIZED" || code == "MISSING_AUTH" || code == "EXPIRED_CARD" {
 			status = 401
 		}
 		if code == "MEMORY_SOURCE_UNAVAILABLE" || code == "REVISION_CONFLICT" || code == "MEMORY_RETRIEVAL_CONFLICT" {

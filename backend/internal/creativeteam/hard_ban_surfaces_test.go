@@ -14,7 +14,7 @@ func TestHardBanProductSurfacesDocumented(t *testing.T) {
 		t.Fatal(err)
 	}
 	body := string(raw)
-	for _, needle := range []string{"user_confirmed_media", "Experiment", "禁止", "硬禁"} {
+	for _, needle := range []string{"user_confirmed_media", "Experiment", "跨作者", "媒体"} {
 		if !strings.Contains(body, needle) {
 			t.Fatalf("hard-ban doc missing %q", needle)
 		}

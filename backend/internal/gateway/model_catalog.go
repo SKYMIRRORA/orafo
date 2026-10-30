@@ -274,6 +274,8 @@ func (g *Gateway) boundChannel(capability string) BoundChannel {
 		return BoundChannel{Name: "千问图像", Type: "qwen"}
 	case "image.local":
 		return BoundChannel{Name: "本机图像", Type: "local"}
+	case "image.comfy":
+		return BoundChannel{Name: "ComfyUI 本机", Type: "comfy"}
 	case "image.multireference", "image.edit":
 		return BoundChannel{Name: "Seedream", Type: channelType(g.ImageEditProtocol, "seedream")}
 	case "video.generate":

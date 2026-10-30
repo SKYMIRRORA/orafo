@@ -96,8 +96,11 @@ func writeError(w http.ResponseWriter, e error) {
 	if strings.Contains(code, "CONFLICT") || strings.Contains(code, "SUPERSEDED") || code == "CAPABILITY_UNAVAILABLE" || code == "PERSONAL_CONVERSATION_BUSY" {
 		status = 409
 	}
-	if code == "UNAUTHORIZED" {
+	if code == "UNAUTHORIZED" || code == "MISSING_AUTH" || code == "EXPIRED_CARD" {
 		status = 401
+	}
+	if code == "NO_PERMISSION" {
+		status = http.StatusForbidden
 	}
 	if code == "TEXT_REVISION_UNAVAILABLE" || code == "STORY_OUTLINE_UNAVAILABLE" || code == "MODEL_METADATA_UNAVAILABLE" || code == "HISTORY_SEARCH_UNAVAILABLE" {
 		status = http.StatusServiceUnavailable

@@ -22,7 +22,8 @@ func (s *Service) requireProfessionalDeveloperHTTP(r *http.Request) error {
 		return invocationError("DRAMA_PROFESSIONAL_DEVELOPER_REQUIRED", "这个专业计划沿原开发者权限保留，当前普通写作入口未加载其正文")
 	}
 	if s.dramaDeveloperAuthorize == nil {
-		return invocationError("MISSING_AUTH", "专业岗位需要已登录开发者会话")
+		// Product gate (no authorize hook), not a missing session card.
+		return denied()
 	}
 	err := s.dramaDeveloperAuthorize(r)
 	if err == nil {
@@ -30,7 +31,7 @@ func (s *Service) requireProfessionalDeveloperHTTP(r *http.Request) error {
 	}
 	var runtimeError *RuntimeError
 	var domainError *domain.Error
-	// DR-03: preserve finer auth codes instead of collapsing everything into developer_required.
+	// DR-03: preserve finer auth codes from the authorize hook instead of collapsing them.
 	if errors.As(err, &runtimeError) {
 		switch runtimeError.Code {
 		case "MISSING_AUTH", "EXPIRED_CARD", "NO_PERMISSION", "UNAUTHORIZED":
@@ -38,6 +39,8 @@ func (s *Service) requireProfessionalDeveloperHTTP(r *http.Request) error {
 		case "AUTH_REVOKED":
 			// Keep legacy mapping for revoked read tokens / ordinary sessions.
 			return denied()
+		case "DRAMA_PROFESSIONAL_DEVELOPER_REQUIRED":
+			return err
 		}
 	}
 	if errors.As(err, &domainError) {
@@ -45,7 +48,8 @@ func (s *Service) requireProfessionalDeveloperHTTP(r *http.Request) error {
 		case "unauthenticated":
 			return invocationError("MISSING_AUTH", domainError.Message)
 		case "forbidden":
-			return invocationError("NO_PERMISSION", domainError.Message)
+			// Generic forbidden from authorize stays the product developer gate.
+			return denied()
 		}
 	}
 	return err
