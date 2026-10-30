@@ -14,6 +14,7 @@ import {
 } from '@/lib/orafo/model-management';
 import { getSessionScope } from '@/lib/orafo/session-scope';
 import { navigateHash } from '@/lib/orafo/community-routing';
+import { modelDeskHonestyLead } from '@/lib/orafo/billing-ledger-honesty';
 import { ResourceTags } from './resource-tags';
 import './model-management.css';
 import DecisionWorkbench from './decision-workbench';
@@ -388,7 +389,7 @@ export default function ModelManagement() {
           {!draft && !opened && (
             <>
               <p className="model-management-lead">
-                管理模型资料与接入状态。启用只放开资料层；通道、单价与密钥仍各自核对。
+                {modelDeskHonestyLead()}
               </p>
               <p className="model-management-count">
                 {view

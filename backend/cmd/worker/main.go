@@ -17,6 +17,7 @@ import (
 	"orafo/internal/domain"
 	"orafo/internal/gateway"
 	"orafo/internal/harness"
+	"orafo/internal/opsready"
 	"orafo/internal/media"
 	"orafo/internal/transcription"
 	"orafo/internal/workflows"
@@ -55,6 +56,7 @@ func main() {
 	}
 	defer tc.Close()
 	gw := gateway.FromEnv()
+	log.Printf("ops readiness: %s", opsready.FromEnv(os.Getenv).Summary())
 	root := env("ORAFO_DATA_DIR", "data/assets")
 	assetStore := &assets.Service{Store: store, Root: root}
 	principal := func(c context.Context, workspace, actor, project string) (data.Principal, error) {

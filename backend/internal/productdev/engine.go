@@ -1,5 +1,6 @@
 // Package productdev executes bounded product-team edits in retained, isolated
 // Git worktrees. It never merges, commits, deploys, or chooses shell commands.
+// DEV-ONLY / operator tool: not part of production API billing surface; see docs/ops/productdev-dev-only.md.
 package productdev
 
 import (

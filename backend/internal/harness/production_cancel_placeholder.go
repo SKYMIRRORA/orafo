@@ -12,6 +12,12 @@ import (
 // It proves absence of registered external attempts, not absence of historical
 // Temporal workflows. A delayed workflow will observe a terminal Run; a worker
 // which already registered an Attempt is deliberately outside this repair.
+//
+// HA-03 state machine (see docs/ops/production-cancel-placeholder.md):
+//   cancelled+control=cancel + never registered Attempt → settle event + Run Cancelled
+//   otherwise → silent nil (NOT "full cancel succeeded")
+// Callers must not treat a nil return as proof that external work was killed.
+// historicalWorkflowAbsenceProven remains false; this is not cancel orchestration.
 func settleCancelledProductionPlaceholder(ctx context.Context, tx pgx.Tx, p ProductionPlan, expected ProductionTask, active bool) error {
 	if active || expected.State != "cancelled" || expected.Control != "cancel" {
 		return nil

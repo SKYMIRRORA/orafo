@@ -65,3 +65,18 @@ func TestPublishedQuotes(t *testing.T) {
 		}
 	}
 }
+
+func TestSovitsLocalSpeechQuote(t *testing.T) {
+	small, err := QuoteCall(Call{Modality: "speech", Model: "gptsovits-v2", Characters: 40})
+	if err != nil || small.Credits != 1 || small.SKU != "speech.sovits.local" || small.Version != "sovits-local-2026-10-30" {
+		t.Fatal(small, err)
+	}
+	mid, err := QuoteCall(Call{Modality: "speech", Model: "gptsovits-v2", Characters: 1500})
+	if err != nil || mid.Credits != 2 || mid.SKU != "speech.sovits.local" {
+		t.Fatal(mid, err)
+	}
+	if _, err = QuoteCall(Call{Modality: "speech", Model: "gptsovits-v2", Characters: 0}); err == nil {
+		t.Fatal("empty sovits text quoted")
+	}
+}
+

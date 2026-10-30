@@ -11,6 +11,10 @@ export const DEVELOPER_TOOLS = [
 
 export type DeveloperTool = (typeof DEVELOPER_TOOLS)[number]['id'];
 
+/** Shown when a non-developer bookmark hits #features or #developer/* (ownership ≠ developer). */
+export const DEVELOPER_ACCESS_DENIED_COPY =
+  "开发者功能需要开发者会话权限；工作室所有者身份不等于开发者权限。已返回首页。";
+
 export function isDeveloper(session: { developer?: unknown }): boolean {
   return session.developer === true;
 }
@@ -24,20 +28,20 @@ export function developerHash(tool: DeveloperTool): string {
 }
 
 // Feature progress requires an explicit developer browser session; ownership does not grant it.
-export function resolveFeaturesRoute(hash: string, developer: boolean): string | null {
+export function resolveFeaturesRoute(hash: string, developer: boolean): { hash: string; denied?: boolean } | null {
   if (hash.replace(/^#/, '') !== 'features') return null;
-  return developer === true ? '#features' : '#home';
+  return developer === true ? { hash: '#features' } : { hash: '#home', denied: true };
 }
 
 // Old bookmarks use the same gate as the center, including browser back/forward.
 // `unknown` marks a developer sub-path that no longer matches any real tool or
 // detail page: the caller shows the six real entries instead of silently
 // landing on the first tool.
-export function resolveDeveloperRoute(hash: string, developer: boolean): { tool: DeveloperTool | null; hash: string; unknown?: boolean } | null {
+export function resolveDeveloperRoute(hash: string, developer: boolean): { tool: DeveloperTool | null; hash: string; unknown?: boolean; denied?: boolean } | null {
   const path = hash.replace(/^#/, '');
   const legacy = DEVELOPER_TOOLS.find(tool => tool.id === path);
   if (!legacy && path !== 'developer' && !path.startsWith('developer/')) return null;
-  if (!developer) return { tool: null, hash: '#home' };
+  if (!developer) return { tool: null, hash: '#home', denied: true };
   if (path === 'developer' || path === 'developer/') return { tool: null, hash: '#developer' };
   if (path === 'developer/creative-team/manage') return { tool: 'creative-team', hash: '#developer/creative-team/manage' };
   const modelPage = path.match(/^developer\/models\/([^/]+)$/);

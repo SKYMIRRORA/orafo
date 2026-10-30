@@ -45,7 +45,7 @@
 .director-adds button:hover,.director-tools button:hover{background:#2c3532}
 .director-list-actions{display:flex;gap:6px;margin-top:8px}
 .director-list-actions button{flex:1}
-.director-list-actions button:disabled,.director-prop-block button:disabled{opacity:.4}
+.director-list-actions button:disabled,.director-prop-block button:disabled,.director-tools button:disabled{opacity:.4;cursor:not-allowed}
 .director-rows{display:flex;flex-direction:column;gap:2px;margin-top:10px}
 .director-row{display:flex;align-items:center;gap:4px;min-height:36px}
 .director-row>button:first-child,.director-row input{flex:1;min-width:0;height:36px;justify-content:flex-start;padding:0 8px;border-radius:8px;color:#e7eeeb;font-size:13px;text-align:left;background:transparent}
@@ -84,3 +84,13 @@
  .director-top>button,.director-top input,.director-switch button,.director-adds button,.director-row,.director-row>button{min-height:44px}
 }
 @media(max-width:640px){.director-shelf-grid{grid-template-columns:1fr}}
+
+
+.director-camera-note {
+  margin: 0.35rem 0 0;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.85rem;
+  color: var(--muted-foreground, #667);
+  background: color-mix(in srgb, var(--muted, #f3f4f6) 80%, transparent);
+  border-radius: 0.4rem;
+}

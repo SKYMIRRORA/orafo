@@ -66,6 +66,7 @@ func configureMedia(g *Gateway) *Gateway {
 	g.AudioMinimax = audioChannel(os.Getenv("ORAFO_AUDIO_MINIMAX_ENDPOINT"), "https://api.minimaxi.com", "speech-2.8-hd", os.Getenv("ORAFO_AUDIO_MINIMAX_API_KEY"), allowHTTP)
 	g.AudioEleven = audioChannel(os.Getenv("ORAFO_AUDIO_ELEVEN_ENDPOINT"), "https://api.elevenlabs.io", "eleven_v3", os.Getenv("ORAFO_AUDIO_ELEVEN_API_KEY"), allowHTTP)
 	g.AudioMureka = audioChannel(os.Getenv("ORAFO_AUDIO_MUREKA_ENDPOINT"), "https://api.mureka.ai", "mureka-8", os.Getenv("ORAFO_AUDIO_MUREKA_API_KEY"), allowHTTP)
+	g.AudioSovits, g.AudioSovitsVoices = sovitsChannel()
 	g.VideoProtocol = os.Getenv("ORAFO_VIDEO_PROVIDER")
 	g.VideoDraft = os.Getenv("ORAFO_VIDEO_DRAFT") == "true"
 	g.Dictation = dictationChannel()

@@ -151,8 +151,14 @@ func configureRuntime(ctx context.Context, api *httpapi.Server, store *data.Stor
 	configureRunDiagnosticsAccess(svc, api)
 	svc.SetDramaDeveloperAuthorize(func(r *http.Request) error {
 		ss, ok := httpapi.Session(r)
-		if !ok || !ss.Developer || ss.Principal.TokenScope != "" {
-			return &harness.RuntimeError{Code: "AUTH_REVOKED", Message: "专业岗位运行仅向当前登录的开发者开放"}
+		if !ok {
+			return &harness.RuntimeError{Code: "MISSING_AUTH", Message: "专业岗位需要已登录会话"}
+		}
+		if ss.Principal.TokenScope != "" {
+			return &harness.RuntimeError{Code: "NO_PERMISSION", Message: "专业岗位不接受限定范围令牌"}
+		}
+		if !ss.Developer {
+			return &harness.RuntimeError{Code: "NO_PERMISSION", Message: "专业岗位运行仅向当前登录的开发者开放"}
 		}
 		return nil
 	})
