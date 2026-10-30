@@ -4,6 +4,14 @@ import { useDraftPosition } from '@/lib/orafo/use-draft-position';
 import { ConversationDraftStatus, type ConversationDraftStatusProps } from '@/components/canvas/conversation-draft-status';
 import { ArrowUp, Brain, Check, ChevronLeft, Expand, ExternalLink, FileCheck2, GitFork, History, LoaderCircle, MessageSquare, Pause, Play, Plus, RefreshCw, Square, Trash2, Workflow, X } from 'lucide-react';
 import { personalImageQuote, personalRunActive, personalRunLabels, personalTurnActive, personalTurnForkable, turnIdForReadSeq, type PersonalImageProposal, type PersonalRun, type PersonalRuntimeScope, type PersonalTurn } from '@/lib/orafo/personal-agent-runtime';
+import {
+  hardScrollAttemptKey,
+  hardScrollDataSyncAttr,
+  hardScrollTipCopy,
+  planHardScrollAutoSync,
+  scheduleHardScrollWhenPresent,
+  tipAheadOfLocal,
+} from '@/lib/orafo/personal-hard-scroll';
 import { inspectionEventLabel } from '@/lib/orafo/sandbox-inspection';
 import {
   assemblePersonalTrajectoryChildren,
@@ -309,6 +317,8 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
   const viewedConversation = useRef<string | undefined>(undefined);
   const followLatest = useRef(true);
   const olderReadAnchor = useRef<{ conversationId: string; height: number; top: number; firstTurnId?: string; tab: 'chat' | 'tasks' } | null>(null);
+  const hardScrollAttempted = useRef<string | null>(null);
+  const [hardScrollStatus, setHardScrollStatus] = useState<'soft' | 'armed' | 'awaiting' | 'applied'>('soft');
   const field = useRef<HTMLTextAreaElement>(null);
   const currentContext = useRef(context); currentContext.current = context;
   const turns = controller.detail?.turns ?? [];
@@ -339,12 +349,54 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
     if (!element) return;
     const conversationId = controller.detail?.conversation.id;
     if (conversationId && viewedConversation.current !== conversationId) {
-      viewedConversation.current = conversationId; followLatest.current = true;
+      viewedConversation.current = conversationId;
+      hardScrollAttempted.current = null;
+      setHardScrollStatus('soft');
+      // Tip-ahead owns first paint via hard-scroll-when-present; otherwise follow latest.
+      const tipAhead = tipAheadOfLocal(controller.readTip?.lastReadSeq, controller.readState?.lastReadSeq);
+      followLatest.current = !tipAhead;
     }
     // Reopening a conversation and submitting a new request follows its latest
     // result. A reader who scrolls back keeps their own position during polling.
     if (followLatest.current) element.scrollTo({ top: tab === 'tasks' ? 0 : element.scrollHeight });
-  }, [controller.detail?.conversation.id, turns.length, turns.at(-1)?.run.updatedAt, tab]);
+  }, [controller.detail?.conversation.id, turns.length, turns.at(-1)?.run.updatedAt, tab, controller.readTip?.lastReadSeq, controller.readState?.lastReadSeq]);
+
+  // Batch K: bounded auto hard-scroll when tip is ahead and the turn element is already in the DOM.
+  useEffect(() => {
+    if (tab !== 'chat' || member || controller.loading || !controller.currentConversationId) return;
+    if (!tipAheadOfLocal(controller.readTip?.lastReadSeq, controller.readState?.lastReadSeq)) {
+      setHardScrollStatus('soft');
+      return;
+    }
+    const plan = planHardScrollAutoSync({
+      conversationId: controller.currentConversationId,
+      tipLastReadSeq: controller.readTip?.lastReadSeq,
+      localLastReadSeq: controller.readState?.lastReadSeq,
+      turns,
+      relativeOffset: 0,
+    });
+    if (plan.reason === 'no_turn') {
+      setHardScrollStatus('awaiting');
+      return;
+    }
+    if (!plan.shouldAttempt || !plan.turnId) {
+      setHardScrollStatus('soft');
+      return;
+    }
+    const key = hardScrollAttemptKey(plan);
+    if (hardScrollAttempted.current === key) return;
+    setHardScrollStatus('armed');
+    followLatest.current = false;
+    return scheduleHardScrollWhenPresent(() => scroll.current, plan, result => {
+      if (result === 'scrolled') {
+        hardScrollAttempted.current = key;
+        setHardScrollStatus('applied');
+        followLatest.current = false;
+      } else if (result === 'element_missing') {
+        setHardScrollStatus('awaiting');
+      }
+    });
+  }, [tab, member, controller.loading, controller.currentConversationId, controller.readTip?.lastReadSeq, controller.readState?.lastReadSeq, controller.readTip?.deviceId, turns.map(turn => turn.id).join(','), turns.map(turn => turn.historyOrder ?? '').join(',')]);
   useEffect(() => {
     if (tab !== 'chat' || !followLatest.current || controller.loading || !turns.length) return;
     const tip = turns.at(-1);
@@ -378,6 +430,22 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
     } catch { /* controller surfaces verified failure */ }
     finally { setDeleting(false); }
   };
+  const tipAhead = tipAheadOfLocal(controller.readTip?.lastReadSeq, controller.readState?.lastReadSeq);
+  const hardScrollPlan = tipAhead && controller.currentConversationId
+    ? planHardScrollAutoSync({
+      conversationId: controller.currentConversationId,
+      tipLastReadSeq: controller.readTip?.lastReadSeq,
+      localLastReadSeq: controller.readState?.lastReadSeq,
+      turns,
+      relativeOffset: 0,
+    })
+    : null;
+  const tipHardScrollStatus: 'soft' | 'armed' | 'awaiting' | 'applied' =
+    hardScrollStatus === 'applied' ? 'applied'
+      : hardScrollStatus === 'awaiting' || hardScrollPlan?.reason === 'no_turn' ? 'awaiting'
+        : tipAhead && hardScrollPlan?.shouldAttempt ? (hardScrollStatus === 'soft' ? 'armed' : hardScrollStatus)
+          : tipAhead ? 'armed'
+            : 'soft';
   return <section ref={root} className={`personal-agent-workspace${compact ? ' is-compact' : ''}${historyOpen ? ' is-history-open' : ''}${member ? ' is-member-agent' : ''}`} data-view={tab} aria-label={member ? `${name}的对话工作区` : '小拍个人智能体工作区'} onKeyDown={event => event.stopPropagation()}>
     {positionError&&<p role="alert">{positionError}</p>}
     {!compact && !member && <div style={{ padding: '12px 16px 0' }}><ResourceTags tags={['自由讨论', '个人记忆', '图像提案']} /></div>}
@@ -422,9 +490,9 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
       <main className="paw-main"><div className="paw-toolbar"><div className="paw-tabs" role="tablist" onKeyDown={tabListKeyDown} aria-label={member ? '成员对话记录与节点记录' : '个人对话记录与节点记录'}><button id={`${panelId}-chat`} type="button" role="tab" aria-controls={`${panelId}-panel`} aria-selected={tab === 'chat'} tabIndex={tab === 'chat' ? 0 : -1} onClick={() => setTab('chat')}><MessageSquare size={14} />对话</button><button id={`${panelId}-tasks`} type="button" role="tab" aria-controls={`${panelId}-panel`} aria-selected={tab === 'tasks'} tabIndex={tab === 'tasks' ? 0 : -1} onClick={() => setTab('tasks')}><Workflow size={14} />节点{active && <i />}</button></div><button type="button" className="paw-refresh" aria-label="检查项目素材" title="检查项目素材" onClick={() => { setTab('tasks'); setInspectionOpen(true); }}><FileCheck2 size={16} /></button><button className="paw-refresh" type="button" aria-label="重新读取原对话与运行" disabled={controller.refreshing || controller.loading} onClick={reread}><RefreshCw className={controller.refreshing ? 'paw-spin' : ''} size={14} /></button></div>
         <div data-draft-scroll="personal-thread" data-draft-scroll-basis={controller.detail?.turns.map(turn=>turn.id).join(",")} ref={scroll} className="paw-thread" role="tabpanel" id={`${panelId}-panel`} aria-labelledby={tab === 'chat' ? `${panelId}-chat` : `${panelId}-tasks`} aria-label={tab === 'chat' ? member ? '成员对话记录' : '个人对话记录' : '节点记录'} onScroll={event => { const element = event.currentTarget; followLatest.current = tab === 'tasks' ? element.scrollTop < 200 : element.scrollHeight - element.scrollTop - element.clientHeight < 200; }}>
           {!compact && !member && <h2 className="paw-conversation-title">{currentTitle}</h2>}
-          {controller.readTip && (!controller.readState || controller.readTip.lastReadSeq > controller.readState.lastReadSeq) && (
-            <div className="paw-read-tip" role="status">
-              <p className="paw-subtle" data-sync="soft-only">上次读到序号 {controller.readTip.lastReadSeq}{controller.readState && controller.readTip.deviceId !== controller.readState.deviceId ? '（其他设备）' : ''} — 仅软跳提示，非硬同步；自动硬滚动未就绪</p>
+          {controller.readTip && tipAheadOfLocal(controller.readTip.lastReadSeq, controller.readState?.lastReadSeq) && (
+            <div className="paw-read-tip" role="status" data-hard-scroll-status={tipHardScrollStatus}>
+              <p className="paw-subtle" data-sync={hardScrollDataSyncAttr(tipHardScrollStatus)}>{hardScrollTipCopy(tipHardScrollStatus, controller.readTip.lastReadSeq, !!(controller.readState && controller.readTip.deviceId !== controller.readState.deviceId))}</p>
               <button
                 type="button"
                 className="paw-read-tip-jump"
