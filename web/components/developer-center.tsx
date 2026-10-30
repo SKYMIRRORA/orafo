@@ -7,7 +7,7 @@ import PlatformConsole from './platform-console';
 import TransferCenter from './transfer-center';
 import CreativeTeamCenter from './creative-team-center';
 import DeveloperAgentDirectory from './developer-agent-directory';
-import { DEVELOPER_TOOLS, isDeveloper, type DeveloperTool } from '@/lib/orafo/developer-navigation';
+import { DEVELOPER_ACCESS_DENIED_COPY, DEVELOPER_TOOLS, isDeveloper, type DeveloperTool } from '@/lib/orafo/developer-navigation';
 import { FunctionHelp } from './function-help';
 import { LoginMethodSettingsPanel } from './login-security';
 import './developer-center.css';
@@ -43,7 +43,15 @@ export default function DeveloperCenter(props: Props) {
   // initial auth recovery. Its epoch invalidates the previous check, so verify
   // again instead of leaving the center on that stale request's false result.
   }, [key, developer, refreshDeveloperAccess, session]);
-  if (!developer) return null;
+  if (!developer) {
+    return <section className="developer-home" aria-label="开发者中心" data-developer-access="denied">
+      <div className="developer-overview-empty" role="status">
+        <h2>参数台暂不可用</h2>
+        <p>{DEVELOPER_ACCESS_DENIED_COPY}</p>
+        <p>当前会话没有开发者权限，因此不显示参数台分区。这不是加载失败，也不会静默留白。</p>
+      </div>
+    </section>;
+  }
   if (props.tool === null) return <DeveloperOverview onSelect={props.onSelect}/>;
   return <section className="developer-home" aria-label="开发者中心">
     <header className="developer-home-start"><DeveloperToolSelector tool={props.tool} onChange={props.onSelect}/></header>

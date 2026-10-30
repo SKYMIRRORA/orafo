@@ -41,7 +41,7 @@ export type StudioTopbarProps = {
 export function StudioTopbar(props: StudioTopbarProps) {
   const {
     view, filter, projectFilter, onProjectFilter, onFilter, skillFilter, onSkillFilter,
-    skillFilters, libraryFilters, resourcePane, onResourcePane, developerTool, onDeveloperTool,
+    skillFilters, libraryFilters, resourcePane, onResourcePane, developerTool, onDeveloperTool, developer,
     viewTitle, searchSlot, onArchiveImport, messageUnread, onMessages,
     billingNavigationRequest, workspaceId, owner, billingProfile, onNewProject, onHome,
   } = props;
@@ -65,7 +65,7 @@ export function StudioTopbar(props: StudioTopbarProps) {
           : !crumbParent && view !== "home" && <strong>{viewTitle}</strong>}
       </div>
       <div className="topbar-tools">
-        {view === "developer" && <DeveloperTypeNav tool={developerTool} onChange={onDeveloperTool} />}
+        {view === "developer" && developer === true && <DeveloperTypeNav tool={developerTool} onChange={onDeveloperTool} />}
         {view === "projects" && (
           <Tabs value={projectFilter} onValueChange={onProjectFilter}>
             <TabsList className="filter-tabs">

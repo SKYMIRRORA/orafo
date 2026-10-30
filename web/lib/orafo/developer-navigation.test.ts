@@ -24,7 +24,8 @@ describe('developer center access and navigation', () => {
   it('keeps denial copy explicit that ownership is not developer', () => {
     expect(DEVELOPER_ACCESS_DENIED_COPY).toContain('开发者会话权限');
     expect(DEVELOPER_ACCESS_DENIED_COPY).toContain('不等于开发者权限');
-    expect(DEVELOPER_ACCESS_DENIED_COPY).toContain('已返回首页');
+    expect(DEVELOPER_ACCESS_DENIED_COPY).toContain('参数台');
+    expect(DEVELOPER_ACCESS_DENIED_COPY).toContain('当前不可用');
   });
 
   it('rejects missing, string and numeric grants, including an ordinary owner', () => {
@@ -38,26 +39,26 @@ describe('developer center access and navigation', () => {
   it('guards every legacy bookmark and center tab with the same server grant', () => {
     for (const tool of ['transfers', 'council', 'agents', 'creative-team', 'models', 'console'] as const) {
       for (const path of [`#${tool}`, developerHash(tool)]) {
-        expect(resolveDeveloperRoute(path, false)).toEqual({ tool: null, hash: '#home', denied: true });
+        expect(resolveDeveloperRoute(path, false)).toEqual({ tool: null, hash: '#developer', denied: true });
         expect(resolveDeveloperRoute(path, true)).toEqual({ tool, hash: developerHash(tool) });
       }
     }
-    expect(resolveDeveloperRoute('#developer', false)).toEqual({ tool: null, hash: '#home', denied: true });
-    expect(resolveDeveloperRoute('#developer/unknown', false)).toEqual({ tool: null, hash: '#home', denied: true });
+    expect(resolveDeveloperRoute('#developer', false)).toEqual({ tool: null, hash: '#developer', denied: true });
+    expect(resolveDeveloperRoute('#developer/unknown', false)).toEqual({ tool: null, hash: '#developer', denied: true });
     expect(resolveDeveloperRoute('#developer', true)).toEqual({ tool: null, hash: '#developer' });
     expect(resolveDeveloperRoute('#developer/', true)).toEqual({ tool: null, hash: '#developer' });
     expect(resolveDeveloperRoute('#developer/unknown', true)).toEqual({ tool: null, hash: '#developer', unknown: true });
     expect(resolveDeveloperRoute('#developer/agents/extra/segment', true)).toEqual({ tool: null, hash: '#developer', unknown: true });
     expect(resolveDeveloperRoute('#developer/agents/producer', true)).toEqual({ tool: 'agents', hash: '#developer/agents/producer' });
     expect(resolveDeveloperRoute('#developer/agents/missing-role', true)).toEqual({ tool: 'agents', hash: '#developer/agents' });
-    expect(resolveDeveloperRoute('#developer/agents/producer', false)).toEqual({ tool: null, hash: '#home', denied: true });
+    expect(resolveDeveloperRoute('#developer/agents/producer', false)).toEqual({ tool: null, hash: '#developer', denied: true });
     expect(resolveDeveloperRoute('#developer/creative-team/episode_writer', true)).toEqual({ tool: 'creative-team', hash: '#developer/creative-team/episode_writer' });
-    expect(resolveDeveloperRoute('#developer/creative-team/episode_writer', false)).toEqual({ tool: null, hash: '#home', denied: true });
+    expect(resolveDeveloperRoute('#developer/creative-team/episode_writer', false)).toEqual({ tool: null, hash: '#developer', denied: true });
     expect(resolveDeveloperRoute('#developer/creative-team/missing-role', true)).toEqual({ tool: 'creative-team', hash: '#developer/creative-team' });
     expect(resolveDeveloperRoute('#developer/creative-team/manage', true)).toEqual({ tool: 'creative-team', hash: '#developer/creative-team/manage' });
-    expect(resolveDeveloperRoute('#developer/creative-team/manage', false)).toEqual({ tool: null, hash: '#home', denied: true });
+    expect(resolveDeveloperRoute('#developer/creative-team/manage', false)).toEqual({ tool: null, hash: '#developer', denied: true });
     expect(resolveDeveloperRoute('#developer/models/image-01', true)).toEqual({ tool: 'models', hash: '#developer/models/image-01' });
-    expect(resolveDeveloperRoute('#developer/models/image-01', false)).toEqual({ tool: null, hash: '#home', denied: true });
+    expect(resolveDeveloperRoute('#developer/models/image-01', false)).toEqual({ tool: null, hash: '#developer', denied: true });
     expect(resolveDeveloperRoute('#developer/models/%20', true)).toEqual({ tool: 'models', hash: '#developer/models' });
     expect(resolveDeveloperRoute('#developer/models/%E0%A4%A', true)).toEqual({ tool: 'models', hash: '#developer/models' });
     expect(resolveDeveloperRoute('#developer/models/%70review', true)).toEqual({ tool: 'models', hash: '#developer/models/preview' });
@@ -136,7 +137,11 @@ describe('developer center access and navigation', () => {
     for (const name of ['上传与下载记录', '项目例会日报', '系统智能体岗位', '创作团队成员', '模型资料', '运行、用量']) expect(html).toContain(name);
     for (const mount of [tools.transfers, tools.council, tools.agents, tools['creative-team'], tools.models, tools.console]) expect(mount).not.toHaveBeenCalled();
     identity.session.developer = false;
-    expect(renderToStaticMarkup(createElement(DeveloperCenter, props))).toBe('');
+    const denied = renderToStaticMarkup(createElement(DeveloperCenter, props));
+    expect(denied).toContain('data-developer-access="denied"');
+    expect(denied).toContain('参数台暂不可用');
+    expect(denied).toContain('role="status"');
+    for (const mount of [tools.transfers, tools.council, tools.agents, tools['creative-team'], tools.models, tools.console]) expect(mount).not.toHaveBeenCalled();
   });
 
   it('keeps tool-entry loading and failed access copy readable with retry', () => {
