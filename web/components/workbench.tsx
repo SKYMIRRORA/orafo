@@ -1228,8 +1228,12 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  function portNodeAt(clientX: number, clientY: number, selfId?: string) {
   const stack = document.elementsFromPoint?.(clientX, clientY) ?? [document.elementFromPoint(clientX, clientY)].filter((item): item is Element => !!item);
   for (const item of stack) {
-   const id = item.closest('.node-port')?.closest('[data-node]')?.getAttribute('data-node');
-   if (id && id !== selfId) return id;
+   const viaPort = item.closest('.node-port')?.closest('[data-node]')?.getAttribute('data-node');
+   if (viaPort && viaPort !== selfId) return viaPort;
+  }
+  for (const item of stack) {
+   const viaNode = item.closest('[data-node]')?.getAttribute('data-node');
+   if (viaNode && viaNode !== selfId) return viaNode;
   }
   return null;
  }
@@ -1358,12 +1362,20 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    if (target && current.side) {
     const from = current.side === 'left' ? target : current.id;
     const to = current.side === 'left' ? current.id : target;
-    const next = linkSequence(projectRef.current, from, to);
-    if (next === projectRef.current) toast.info('这两张卡已经连上');
-    else {
-     commit(next);
-     toast.success('已连线');
-     traceCanvas('node.link', current.id, step => { step.accept(); step.command({ command: 'relation.create' }); });
+    const refusal = linkRefusal(projectRef.current, from, to);
+    if (refusal) {
+     setLinkReject(target);
+     window.setTimeout(() => setLinkReject(current => current === target ? null : current), 1200);
+     toast.info(refusal);
+    } else {
+     const next = linkSequence(projectRef.current, from, to);
+     if (next === projectRef.current) toast.info('这两张卡已经连上');
+     else {
+      setLinkReject(null);
+      commit(next);
+      toast.success('已连线');
+      traceCanvas('node.link', current.id, step => { step.accept(); step.command({ command: 'relation.create' }); });
+     }
     }
    }
   } else if (current.kind === 'marquee') {

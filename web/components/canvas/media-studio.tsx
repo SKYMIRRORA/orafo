@@ -30,7 +30,7 @@ function ModelMenu({ models, selected, onSelect }: { models: CatalogModel[]; sel
     <DropdownMenuTrigger className="media-model-trigger" aria-label="选择模型">{selected ? <ModelMark model={selected} size={15} /> : null}{selected?.name ?? "选择模型"}<ChevronDown size={13} /></DropdownMenuTrigger>
     <DropdownMenuContent className="canvas-menu media-model-menu" side="top" align="start" sideOffset={8}>
       <div className="media-model-menu-heading">{selected?.modality === "video" ? "视频" : selected?.modality === "audio" ? "音频" : "图片"}模型</div>
-      {models.map(model => <DropdownMenuItem key={model.id} data-selected={selected?.id === model.id} onSelect={() => onSelect(model.id)}>
+      {models.length === 0 ? <div className="media-model-empty" role="status">当前没有可用模型，请到模型管理配置后再发送。</div> : models.map(model => <DropdownMenuItem key={model.id} data-selected={selected?.id === model.id} onSelect={() => onSelect(model.id)}>
         <span className="media-model-mark" aria-hidden="true"><ModelMark model={model} size={16} /></span>
         <span><strong>{model.name}</strong>{model.summary && <small>{model.summary}</small>}</span>
         <em>{model.ready ? "已接入" : model.wait}</em>
@@ -54,7 +54,7 @@ export function StudioCompose({ kind, value, onChange, onSubmit, ratio, onRatio,
   const selected = pickModel(list, kind, modelId);
   const intents = kind === "image" ? IMAGE_INTENTS : kind === "video" ? VIDEO_INTENTS : [];
   const active = activeIntents(value, intents);
-  const ready = value.trim().length > 0 && value.trim().length <= limit && !busy;
+  const ready = value.trim().length > 0 && value.trim().length <= limit && !busy && !!selected;
   const submit = () => {
     if (!ready || !selected) return;
     onSubmit({ modality: kind, text: value.trim(), modelId: selected.id, modelName: selected.name, ready: selected.ready, capability: selected.capability, configuredModel: selected.configuredModel });
@@ -90,7 +90,7 @@ export function StudioCompose({ kind, value, onChange, onSubmit, ratio, onRatio,
         </div>
       </div>
     </div>
-    <p className="media-studio-hint">{studioHint(selected)}</p>
+    <p className="media-studio-hint">{selected ? studioHint(selected) : (list.length === 0 ? "当前没有可用的图片/视频/音频模型，请到模型管理配置后再发送。" : "请先选择一个模型再发送。")}</p>
   </form>;
 }
 

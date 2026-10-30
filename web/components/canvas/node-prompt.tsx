@@ -521,7 +521,7 @@ export function NodePrompt(props: {
         <div className="node-look-bar" role="group" aria-label="文字">
           <span className="node-prompt-model" aria-label="文本模型">{props.textModel || "文本"}</span>
           <div className="node-prompt-dispatch">
-            <button type="button" className="node-prompt-run" aria-label="写到节点上" disabled={!shown.trim()} title={shown.trim() ? "写到节点上" : "先写下这段内容"} onClick={() => { if (!shown.trim()) toast.info("先写下这段内容"); else toast.success("已写在这个节点上"); }}><ArrowUp size={14} /></button>
+            <button type="button" className="node-prompt-run" aria-label="内容已在节点上" disabled={!shown.trim()} title={shown.trim() ? "输入即写入节点，无需再点发送" : "先写下这段内容"} onClick={() => { if (!shown.trim()) toast.info("先写下这段内容"); else toast.info("这段文字已在节点上，输入时就会写入，无需再点发送。"); }}><ArrowUp size={14} /></button>
           </div>
         </div>
       </div>}

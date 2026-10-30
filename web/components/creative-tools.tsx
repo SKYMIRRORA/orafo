@@ -66,7 +66,9 @@ export default function CreativeTools({ projects, capabilities, onOpenProject, o
       <div className="ct-intro"><h1>把想法，做成作品。</h1><p>从人物和故事开始，或继续处理已有的视频。</p></div>
       <div className="ct-directory">{groups.map(({ id, name, Icon }) => <section key={id} aria-labelledby={`ct-group-${id}`}><h2 id={`ct-group-${id}`}><Icon size={18} />{name}</h2><div>{CREATIVE_TOOLS.filter(item => item.group === id).map(item => {
         const video = videoCapabilities?.items.find(capability => capability.id === item.id);
-        return <button type="button" key={item.id} className="ct-tool" onClick={() => choose(item.id)}><span><strong>{item.name}</strong><small>{item.englishName}</small><p>{item.summary}</p>{id === 'video' && <em>{video ? video.available ? '本地引擎已就绪' : video.reason : capabilityError ? '服务待连接' : '正在检查引擎'}</em>}</span><ArrowUpRight size={17} /></button>;
+        const gaps = id === 'video' ? [] : creativeToolCapabilityGaps(item, capabilities);
+        const gapNote = id === 'video' ? (video ? video.available ? '本地引擎已就绪' : video.reason : capabilityError ? '服务待连接' : '正在检查引擎') : (gaps.length ? `待配置：${gaps.slice(0, 2).join('、')}${gaps.length > 2 ? '等' : ''}` : '模型已具备');
+        return <button type="button" key={item.id} className="ct-tool" onClick={() => choose(item.id)}><span><strong>{item.name}</strong><small>{item.englishName}</small><p>{item.summary}</p><em>{gapNote}</em></span><ArrowUpRight size={17} /></button>;
       })}</div></section>)}</div>
       <section className="ct-support-tools" aria-label="人物与动画"><button type="button" onClick={() => choose('characters')}><Users size={19} /><span><strong>长期人物</strong><small>保存基准版本，在不同作品中复用。</small></span><ArrowUpRight size={17} /></button><button type="button" onClick={() => choose('ugc-lipsync')}><Mic size={19} /><span><strong>UGC 口型同步</strong><small>用已有视频与声音制作对嘴候选。</small></span><ArrowUpRight size={17} /></button><button type="button" onClick={() => choose('layer-animation')}><Clapperboard size={19}/><span><strong>画板分层关键帧动画</strong><small>预览图层运动，本地导出视频候选。</small></span><ArrowUpRight size={17}/></button></section>
     </> : <>
@@ -130,6 +132,8 @@ function CreativeProjectForm({ id, namespace, projects, writable, capabilities, 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [blocked, setBlocked] = useState(false);
+  const capabilityGaps = creativeToolCapabilityGaps(tool, capabilities);
+  const capabilityBlocked = capabilityGaps.length > 0;
   const lock = useRef(false);
   const mounted = useRef(true);
   const storageKey = `orafo:creative-tools:v1:${namespace}:${id}`;
@@ -156,7 +160,7 @@ function CreativeProjectForm({ id, namespace, projects, writable, capabilities, 
   }, [storageKey, id]);
   const update = (key: string, value: string) => setValues(previous => ({ ...previous, [key]: value }));
   async function prepare() {
-    if (!writable || lock.current || pending || blocked) return;
+    if (!writable || lock.current || pending || blocked || capabilityBlocked) return;
     lock.current = true; setBusy(true); setError('');
     try {
       const request = createCreativeToolRequest(buildCreativeToolPlan(values), crypto.randomUUID());
@@ -190,11 +194,11 @@ function CreativeProjectForm({ id, namespace, projects, writable, capabilities, 
       {receipt.state === 'prepared' && (id === 'chibi-maker' || id === 'image-to-anime') && <CreativeToolImage key={receipt.operationId} receipt={receipt} namespace={namespace} capabilities={capabilities} writable={writable} />}
       {receipt.state === 'prepared' && (id === 'ugc-video' || id === 'ai-influencer') && <div className="ct-next-production"><h3>继续制作人物</h3><p>固定工程使用的人物版本；视频和声音准备好后可进入口型处理。</p><div className="ct-actions"><button type="button" className="secondary-button" onClick={() => onSupport('characters', receipt.projectId)}>固定人物版本</button><button type="button" className="secondary-button" onClick={() => onSupport('ugc-lipsync', receipt.projectId)}>处理人物口型</button></div></div>}
       <div className="ct-actions"><button type="button" className="primary-button" onClick={() => onOpenProject(receipt.projectId)}>打开工程继续制作<ArrowUpRight size={15} /></button>{receipt.state === 'requires_input' ? <button type="button" className="secondary-button" disabled={busy || !writable} onClick={async () => { if (!pending || lock.current) return; lock.current = true; setBusy(true); setError(''); try { const value = await prepareCreativeToolProject(pending); if (mounted.current) setReceipt(value); } catch (cause) { if (mounted.current) setError(shownError(cause, '原工程准备尚未完成')); } finally { if (mounted.current) { lock.current = false; setBusy(false); } } }}>继续准备原工程</button> : <button type="button" className="ct-text-button" disabled={busy} onClick={() => { void newWork(); }}>再做一份</button>}</div></div> : <form onSubmit={event => { event.preventDefault(); void prepare(); }}>{(() => { const gaps = creativeToolCapabilityGaps(tool, capabilities); return gaps.length ? <p className="ct-capability-gap" role="status">本机还缺这些能力：{gaps.join('、')}。仍可只建空工程，生成时需先在个人中心配置对应模型。</p> : null; })()}
-      <fieldset disabled={busy || !!pending || !writable || blocked} className="ct-inputs"><label>作品名称<input value={values.title ?? ''} maxLength={60} placeholder={`${tool.name}作品`} onChange={event => update('title', event.target.value)} /></label>
+      <fieldset disabled={busy || !!pending || !writable || blocked || capabilityBlocked} className="ct-inputs"><label>作品名称<input value={values.title ?? ''} maxLength={60} placeholder={`${tool.name}作品`} onChange={event => update('title', event.target.value)} /></label>
         {tool.fields.map(field => field.kind === 'asset' ? <CreativeSourcePicker key={field.key} projects={projects} kind="image" projectId={values.sourceProjectId ?? ''} assetId={values.referenceAssetId ?? ''} onChange={value => setValues(previous => ({ ...previous, sourceProjectId: value.projectId || undefined, sourceBranchId: value.snapshot?.project.branchId, sourceEntityId: value.entityId, referenceAssetId: value.assetId || undefined }))} onAssets={onAssets} /> : <label key={field.key}>{field.label}{field.required && <span className="ct-required">必填</span>}<textarea rows={field.kind === 'script' ? 12 : field.key === 'prompt' ? 5 : 3} value={values[field.key] ?? ''} required={field.required} maxLength={field.maxLength} placeholder={field.placeholder} onChange={event => update(field.key, event.target.value)} />{field.kind === 'script' && <small>原文单独保存，制作要求不会写进剧本正文。</small>}</label>)}
         <div className="ct-columns"><label>画幅<select value={values.ratio} onChange={event => update('ratio', event.target.value)}>{['16:9', '9:16', '1:1', '4:3', '3:4'].map(ratio => <option key={ratio}>{ratio}</option>)}</select></label><label>风格<select value={values.style} onChange={event => update('style', event.target.value)}>{['电影写实', '手绘动画', '3D 动画', '超现实', '商业广告', '吉卜力', '水墨国风', '赛璐璐', '粘土定格', '像素游戏'].map(style => <option key={style}>{style}</option>)}</select></label>{id !== 'chibi-maker' && id !== 'image-to-anime' && <label>目标时长<select value={values.durationSeconds} onChange={event => setValues(previous => ({ ...previous, durationSeconds: Number(event.target.value) as 30 | 60 | 90 }))}>{[30, 60, 90].map(duration => <option key={duration} value={duration}>{duration} 秒</option>)}</select></label>}</div>
       </fieldset>
-      {!pending && <><p className="ct-note">先保存材料并准备工程；生成时再确认模型和费用。</p><button className="primary-button" disabled={busy || !writable || blocked} type="submit">{busy ? <LoaderCircle className="ct-spin" size={16} /> : <Clapperboard size={16} />}准备制作工程</button></>}
+      {!pending && <><p className="ct-note">{capabilityBlocked ? `当前缺少可用能力：${capabilityGaps.join("、")}。请到模型管理配置后再准备工程。` : "先保存材料并准备工程；生成时再确认模型和费用。"}</p><button className="primary-button" disabled={busy || !writable || blocked || capabilityBlocked} type="submit">{busy ? <LoaderCircle className="ct-spin" size={16} /> : <Clapperboard size={16} />}准备制作工程</button></>}
     </form>}
     {pending && !receipt && <div className="ct-pending"><p>原请求已保留。读取回执可以找回工程。</p><button type="button" className="secondary-button" disabled={busy} onClick={() => { void recover(); }}><RefreshCw size={15} />{busy ? '读取中…' : '读取原回执'}</button><small>操作 {pending.operationId}</small></div>}
     {!writable && <p className="ct-note">当前账户只有查看权限，请让工作室所有者或编辑准备制作。</p>}

@@ -294,6 +294,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
   const unresolved = owner && unresolvedState.frame === frame ? unresolvedState.value : null;
   const setUnresolved = (value: MessagePendingWrite | null) => { if (isCurrent()) setUnresolvedState({ frame, value }); };
   const [directMessage, setDirectMessage] = useState<ManagedMessage | null>(null);
+  const [directFetch, setDirectFetch] = useState<"idle" | "loading" | "error" | "missing">("idle");
   const request = useRef(0);
   const pageVersions = useRef({ inbox: 0, sent: 0 });
   const pageRows = useRef<{ inbox: InboxMessage[]; sent: ManagedMessage[] }>({ inbox: items, sent: managed });
@@ -428,7 +429,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
     (!onlyUnread || item.read === false)
   );
   const currentState = pane === "inbox" || !owner ? state : managedState;
-  const selected = visible.find(item => item.id === selectedId) ?? (owner && !search && filter === "all" && !onlyUnread && managedFilter === "all" && directMessage?.id === selectedId ? directMessage : undefined);
+  const selected = visible.find(item => item.id === selectedId) ?? (!search && filter === "all" && !onlyUnread && managedFilter === "all" && directMessage?.id === selectedId ? directMessage : undefined);
   const managedSelected = owner ? managed.find(item => item.id === selected?.id) ?? (directMessage?.id === selected?.id ? directMessage : undefined) : undefined;
   const scheduledSelected = Boolean(managedSelected && messagePhase(managedSelected) === "待发出" && selected?.startsAt);
   const open = Boolean(compose || selectedId);
@@ -453,11 +454,23 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
   }, []);
 
   useEffect(() => {
-    if (!owner || !selectedId || selected || compose || currentState !== "ready" || !/^[0-9a-f-]{36}$/i.test(selectedId)) return;
+    if (!selectedId || selected || compose || currentState !== "ready" || !/^[0-9a-f-]{36}$/i.test(selectedId)) {
+      if (!selectedId) { setDirectMessage(null); setDirectFetch("idle"); }
+      return;
+    }
     let cancelled = false;
-    platformMessages.get(selectedId).then(item => { if (!cancelled) setDirectMessage(item); }).catch(() => undefined);
+    setDirectFetch("loading");
+    platformMessages.get(selectedId).then(item => {
+      if (cancelled) return;
+      if (item) { setDirectMessage(item); setDirectFetch("idle"); }
+      else { setDirectMessage(null); setDirectFetch("missing"); }
+    }).catch(() => {
+      if (cancelled) return;
+      setDirectMessage(null);
+      setDirectFetch("error");
+    });
     return () => { cancelled = true; };
-  }, [owner, selectedId, selected?.id, Boolean(compose), currentState]);
+  }, [selectedId, selected?.id, Boolean(compose), currentState]);
 
   useEffect(() => {
     if (document.activeElement?.closest("input,textarea,select")) return;
@@ -707,7 +720,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
                   {managedSelected.status !== "archived" && <div className="platform-message-actions"><button type="button" disabled={busy} onClick={() => navigate(() => edit(managedSelected))}>编辑消息</button><button type="button" disabled={busy} onClick={() => setArchiving(managedSelected)}>归档</button>{managedSelected.status === "draft" && <button type="button" className="is-send" disabled={busy} onClick={() => requestPublish(managedSelected)}><Send size={14} />发布草稿</button>}</div>}
                 </div>}
               </div>
-            </article> : selectedId ? <div className="platform-message-welcome"><MailOpen size={42} /><h2>这条消息暂不可见</h2><p>消息可能已结束、被归档或由新的更新接替。</p><button type="button" className="platform-message-destination" onClick={() => { resetFilters(); setSelectedId(null); }}>返回消息列表<ChevronRight size={16} /></button></div> : <div className="platform-message-welcome">
+            </article> : selectedId ? <div className="platform-message-welcome"><MailOpen size={42} /><h2>{directFetch === "loading" ? "正在读取这条消息" : directFetch === "error" ? "暂时读不到这条消息" : "这条消息暂不可见"}</h2><p>{directFetch === "loading" ? "正在按链接补拉正文，请稍候。" : directFetch === "error" ? "网络或权限导致读取失败，可重试；若仍失败再返回列表。" : "消息可能已结束、被归档、无权限或不在当前筛选结果中。"}</p>{directFetch === "error" && <button type="button" className="platform-message-destination" onClick={() => { setDirectFetch("loading"); platformMessages.get(selectedId).then(item => { if (item) { setDirectMessage(item); setDirectFetch("idle"); } else { setDirectMessage(null); setDirectFetch("missing"); } }).catch(() => setDirectFetch("error")); }}>重新读取<ChevronRight size={16} /></button>}<button type="button" className="platform-message-destination" onClick={() => { resetFilters(); setSelectedId(null); setDirectMessage(null); setDirectFetch("idle"); }}>返回消息列表<ChevronRight size={16} /></button></div> : <div className="platform-message-welcome">
               <MailOpen size={32} strokeWidth={1.25} aria-hidden="true" />
               <h2>{empty ? pane === "sent" ? "还没有发布记录" : "收件箱没有新消息" : "选择一条消息"}</h2>
               <p>{empty ? pane === "sent" ? "保存的草稿和已发布消息会保留在这里。" : "工作室发布模型动态与公告后，会显示在这里。" : "从左侧选择消息，阅读正文与有效时间。"}</p>

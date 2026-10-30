@@ -181,7 +181,7 @@ export function activeIntents(draft: string, intents: readonly { id: string; tex
 }
 
 export function studioHint(model: CatalogModel | undefined) {
-  if (!model) return "";
+  if (!model) return "当前没有可用模型，请到模型管理配置后再发送。";
   if (!model.ready) return "这个模型已记录，生成通道还没接上。发送只会留下这句话。";
   if (model.capability === "image.generate" || model.capability === "image.qwen" || model.capability === "image.qwen-pro") return "发送后按这句话出图。有参考图时一并带上。";
   if (model.capability === "image.live") return "发送后按这句话和一张参考图出图。";
