@@ -1,4 +1,5 @@
 import { api, OrafoApiError, type Http } from './http';
+import { shownError } from './shown-error';
 
 export type AssetTrashState = { assetId: string; trashed: boolean; revision: number; updatedAt: string | null; requestId?: string };
 export type AssetTrashItem = AssetTrashState & { name: string; mimeType: string; size: number; projectId: string; projectName: string; projectStatus: string };
@@ -109,6 +110,5 @@ export async function retryAssetTrash(operation: AssetTrashOperation, transport:
 }
 export function assetTrashError(error: unknown) {
  if(error instanceof OrafoApiError&&error.status===404)return '当前服务或原回执暂不可读，原件状态没有确认更改。';
- if(error instanceof OrafoApiError)return error.message;
- return error instanceof Error?error.message:'操作结果暂未确认，请沿原请求查看回执。';
+ return shownError(error, '操作结果暂未确认，请沿原请求查看回执。');
 }

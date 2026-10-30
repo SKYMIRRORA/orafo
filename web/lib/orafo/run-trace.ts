@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { api, OrafoApiError, type Http } from './http';
+import { shownError } from './shown-error';
 
 const uuid = z.string().uuid();
 const revision = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
@@ -76,7 +77,7 @@ function readError(error: unknown) {
   return error instanceof OrafoApiError && [401, 403, 404].includes(error.status)
     ? '原任务或来源当前不可访问，已收起结果关联。原稿与原请求编号保持。'
     : error instanceof OrafoApiError ? '原任务去向暂未读出，可重新查询；没有创建或重发任务。'
-    : error instanceof Error ? error.message : '原任务去向暂未核实，没有建立关联。';
+    : shownError(error, '原任务去向暂未核实，没有建立关联。');
 }
 
 /** No persisted private projection, polling, execution, or automatic retry queue. */

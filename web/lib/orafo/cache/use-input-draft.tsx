@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { cacheScopeKey, readCacheScope, type CacheIdentity, type CacheScope } from './scope';
 import { disabledInputDraftSnapshot, InputDraftClient, inputDraftTargetKey, type InputDraftTarget } from './input-draft';
 import { getSessionScope, onSessionScope } from '../session-scope';
+import { shownError } from '../shown-error';
 
 const ScopeContext = createContext<CacheScope | null>(null);
 export function CacheScopeProvider({ value, children }: { value: CacheScope | null; children: ReactNode }) { return <ScopeContext.Provider value={value}>{children}</ScopeContext.Provider>; }
@@ -24,7 +25,7 @@ export function useCacheBootstrap(identity: CacheIdentity | null) {
     if (!identity || !active) { setState({ key, scope: null, loading: false, error: null }); return; }
     setState({ key, scope: null, loading: true, error: null });
     try { const scope = await readCacheScope(identity); if (generation.current === epoch && activeKey.current === key) setState({ key, scope, loading: false, error: null }); }
-    catch (error) { if (generation.current === epoch && activeKey.current === key) setState({ key, scope: null, loading: false, error: error instanceof Error ? error.message : '当前数据服务无法核对。' }); }
+    catch (error) { if (generation.current === epoch && activeKey.current === key) setState({ key, scope: null, loading: false, error: shownError(error, '当前数据服务无法核对。') }); }
   }, [lifecycleKey, active]);
   useEffect(() => { void refresh(); return () => { generation.current++; }; }, [refresh]);
   return { ...(active && state.key === lifecycleKey ? state : { scope: null, loading: active, error: null }), refresh };

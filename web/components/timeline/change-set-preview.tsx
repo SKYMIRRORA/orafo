@@ -4,6 +4,7 @@ import type { TimelineCommandScope } from '@/lib/orafo/timeline-command-journal'
 import type { ReplaceCandidate } from '@/lib/orafo/replace-take';
 import type { PlannedCommand } from '@/lib/orafo/diff';
 import { getSessionScope,onSessionScope } from '@/lib/orafo/session-scope';
+import { shownError } from '@/lib/orafo/shown-error';
 import './change-set-preview.css';
 
 const subscribeSession=(listener:()=>void)=>onSessionScope(()=>listener());
@@ -14,8 +15,8 @@ export function ChangeSetPreview({scope,usageId,candidates,disabled=false,onAppl
  const basis=JSON.stringify([scope,session.generation,usageId,take,evidence,candidates.map(candidate=>candidate.takeId)]),current=useRef(basis),sequence=useRef(0),planBasis=useRef('');current.current=basis;
  useEffect(()=>{sequence.current++;setPlan(null);setConfirmed(false);setError('');setSubmitted(false);setBusy(false);},[basis]);
  useEffect(()=>()=>{sequence.current++;},[]);
- async function preview(){if(disabled)return;const at=current.current,epoch=++sequence.current;setBusy(true);setError('');setPlan(null);setConfirmed(false);try{const result=await previewChangeSet(scope,{schemaVersion:1,kind:'timeline_usage_take_replace',branchId:scope.branchId,usageId,newTakeId:take,evidence:evidence.trim()});if(epoch===sequence.current&&at===current.current){planBasis.current=at;setPlan(result);}}catch(reason){if(epoch===sequence.current)setError((reason as Error).message);}finally{if(epoch===sequence.current)setBusy(false);}}
- async function apply(){if(!plan||disabled||busy||submitted||!confirmed||planBasis.current!==basis)return;const command=changeSetCommand(plan,scope,confirmed);setSubmitted(true);setConfirmed(false);setBusy(true);setError('');try{await onApply([command]);}catch(reason){setError((reason as Error).message);}finally{setBusy(false);}}
+ async function preview(){if(disabled)return;const at=current.current,epoch=++sequence.current;setBusy(true);setError('');setPlan(null);setConfirmed(false);try{const result=await previewChangeSet(scope,{schemaVersion:1,kind:'timeline_usage_take_replace',branchId:scope.branchId,usageId,newTakeId:take,evidence:evidence.trim()});if(epoch===sequence.current&&at===current.current){planBasis.current=at;setPlan(result);}}catch(reason){if(epoch===sequence.current)setError(shownError(reason, '局部变更预览暂时无法核对。'));}finally{if(epoch===sequence.current)setBusy(false);}}
+ async function apply(){if(!plan||disabled||busy||submitted||!confirmed||planBasis.current!==basis)return;const command=changeSetCommand(plan,scope,confirmed);setSubmitted(true);setConfirmed(false);setBusy(true);setError('');try{await onApply([command]);}catch(reason){setError(shownError(reason, '局部变更尚未应用，原时间线保留。'));}finally{setBusy(false);}}
  return <details className="change-set-preview" aria-label="局部变更提案"><summary>预览局部变更与保护范围</summary><p>只替换当前片段。先查看正式版本会改什么、保留什么，再由你确认应用。</p>
   <label>替换候选<select aria-label="局部变更替换候选" value={take} disabled={disabled||busy||submitted} onChange={event=>setTake(event.target.value)}><option value="">选择本节点原候选</option>{candidates.map(candidate=><option key={candidate.takeId} value={candidate.takeId}>{candidate.takeId}</option>)}</select></label>
   <label>本次范围依据<textarea aria-label="局部变更范围依据" value={evidence} maxLength={1000} disabled={disabled||busy||submitted} onChange={event=>setEvidence(event.target.value)}/></label>

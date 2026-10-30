@@ -7,6 +7,7 @@ import { executionState } from './assistant/execution-workbench';
 import { EditorDraftStatus } from './editor-draft-status';
 import { FunctionHelp } from './function-help';
 import { api, OrafoApiError } from '@/lib/orafo/http';
+import { shownError } from '@/lib/orafo/shown-error';
 import { cacheScopeNamespace, useCacheScope, type CacheScope } from '@/lib/orafo/cache';
 import { getSessionScope } from '@/lib/orafo/session-scope';
 import { useExecutionFormDraft } from '@/lib/orafo/use-execution-form-draft';
@@ -21,7 +22,7 @@ import './project-collaboration.css';
 export type ProjectCollaborationProps = { projectId: string; branchId: string; projectName: string; scriptTargetId?: string; returnRequest?: TeamCreativeReturn; onOpenCreative?: (navigation?: TeamCreativeNavigation) => void; onFocus?: (id: string) => void; beforePrepare?: () => Promise<void> };
 type TeamTab = 'mine' | 'all' | 'agents';
 const date = (value: string) => value && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' }) : '未安排';
-const problem = (error: unknown) => error instanceof OrafoApiError ? error.status === 403 ? '当前身份不能做这一步，输入已保留。请核对成员权限。' : error.status === 409 ? '事项或成果版本已变化，输入已保留。请重新读取并核对差异。' : error.status === 400 ? '事项资料没有通过检查，输入已保留。请核对成员、目标和成果版本。' : error.status === 401 ? '请恢复原账号登录，再读取原操作。' : '原操作尚需核对，请保留输入并读取原编号。' : error instanceof Error ? error.message : '事项暂时没有读出来，请保留输入后重读。';
+const problem = (error: unknown) => error instanceof OrafoApiError ? error.status === 403 ? '当前身份不能做这一步，输入已保留。请核对成员权限。' : error.status === 409 ? '事项或成果版本已变化，输入已保留。请重新读取并核对差异。' : error.status === 400 ? '事项资料没有通过检查，输入已保留。请核对成员、目标和成果版本。' : error.status === 401 ? '请恢复原账号登录，再读取原操作。' : '原操作尚需核对，请保留输入并读取原编号。' : shownError(error, '事项暂时没有读出来，请保留输入后重读。';
 const kindName: Record<TeamRef['kind'], string> = { entity: '内容', scriptDocument: '剧本', take: '候选素材', asset: '素材', clip: '时间线片段' };
 
 /** Identity changes remount the view; drafts and original operations remain in their own namespace. */

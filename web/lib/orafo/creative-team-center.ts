@@ -1,4 +1,5 @@
 import { api, OrafoApiError, type Http } from './http';
+import { shownError } from './shown-error';
 import { captureSessionOperation, sessionOperationHttp } from './session-operation';
 import { memberToolRegistered, loadRegisteredMemberTools } from './member-tools';
 import { z } from 'zod';
@@ -15,7 +16,7 @@ type LocalStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 export class CreativeTeamError extends Error {
   constructor(readonly code: 'identity' | 'storage' | 'pending' | 'invalid', message: string) { super(message); this.name = 'CreativeTeamError'; }
 }
-export const teamError = (error: unknown) => error instanceof Error ? error.message : '团队资料暂时无法读取，请重新核对。';
+export const teamError = (error: unknown) => shownError(error, '团队资料暂时无法读取，请重新核对。');
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 const canonical = (value: unknown): unknown => Array.isArray(value) ? value.map(canonical) : object(value) ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
 export const teamJSON = (value: unknown) => JSON.stringify(canonical(value));

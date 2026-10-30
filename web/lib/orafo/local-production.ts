@@ -1,4 +1,5 @@
 import { createHttp, OrafoApiError, type Http, type Method } from '@/lib/orafo/http';
+import { shownError } from '@/lib/orafo/shown-error';
 import { cacheScopeKey, cacheScopeNamespace, type CacheScope } from '@/lib/orafo/cache/scope';
 import { getSessionScope, suspendSessionScope } from '@/lib/orafo/session-scope';
 import { requireBrowserSlotLock, BrowserSlotLockUnavailable } from '@/lib/orafo/browser-slot-lock';
@@ -215,7 +216,7 @@ export class LocalProductionClient {
           const bytes = await blob.arrayBuffer(), digest = await crypto.subtle.digest('SHA-256', bytes); this.current(binding);
           if (Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('') !== asset.sha256) throw new Error('原文件与登记校验值不一致，暂不能签收。');
           if (task.spec.recipe === 'text.prepare') view.text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); else view.image = blob;
-        } catch (cause) { this.current(binding); view.error = cause instanceof Error ? cause.message : '原结果暂时无法完整读取，请保留原任务后重读。'; }
+        } catch (cause) { this.current(binding); view.error = shownError(cause, '原结果暂时无法完整读取，请保留原任务后重读。'); }
       }
       tasks.push(view);
     }
