@@ -190,3 +190,9 @@
     grid-template-columns: 1fr;
   }
 }
+
+.creative-admin-persist-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted, #6b7280);
+}

@@ -66,3 +66,36 @@ func TestBannedCopy(t *testing.T) {
 		t.Fatal("expected banned copy rejection")
 	}
 }
+
+func TestApplyAdminTaskTransitionNeedsYouDoneBlocked(t *testing.T) {
+	now := time.Date(2026, 10, 30, 7, 0, 0, 0, time.UTC)
+	task, err := NewAdminTask("11111111-1111-4111-8111-111111111111", "修好海报导出", "22222222-2222-4222-8222-222222222222", now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	needs, err := ApplyAdminTaskTransition(task, AdminTaskTransitionInput{
+		Status:          AdminTaskNeedsYou,
+		Summary:         "发布还是先存草稿？",
+		DecisionOptions: []string{"先发布", "只存草稿"},
+	}, now.Add(time.Minute))
+	if err != nil || needs.Status != AdminTaskNeedsYou || len(needs.DecisionOptions) != 2 {
+		t.Fatal(needs, err)
+	}
+	done, err := ApplyAdminTaskTransition(task, AdminTaskTransitionInput{
+		Status:   AdminTaskDone,
+		Summary:  "已完成导出",
+		HowToTry: "打开工作台导出",
+	}, now.Add(2*time.Minute))
+	if err != nil || done.Status != AdminTaskDone || done.HowToTry == "" {
+		t.Fatal(done, err)
+	}
+	blocked, err := ApplyAdminTaskTransition(task, AdminTaskTransitionInput{
+		Status:   AdminTaskBlocked,
+		Summary:  "暂时走不下去",
+		Reason:   "缺少权限",
+		NextStep: "去设置里打开权限",
+	}, now.Add(3*time.Minute))
+	if err != nil || blocked.Status != AdminTaskBlocked {
+		t.Fatal(blocked, err)
+	}
+}

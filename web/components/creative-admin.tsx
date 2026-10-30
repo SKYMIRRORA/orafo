@@ -2,7 +2,7 @@
 
 import './creative-admin.css';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ADMIN_TASK_STATUS_HINTS,
   ADMIN_TASK_STATUS_LABELS,
@@ -14,6 +14,7 @@ import {
   type AdminTaskStatus,
   adminTaskEventLabel,
 } from '@/lib/orafo/admin-task';
+import { adminTaskApi, isAdminTaskApiUnavailable } from '@/lib/orafo/admin-task-api';
 
 function newId() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
@@ -28,6 +29,8 @@ function StatusBadge({ status }: { status: AdminTaskStatus }) {
   );
 }
 
+type PersistMode = 'api' | 'local' | 'loading';
+
 export function CreativeAdmin(props: {
   projectId: string;
   projectTitle?: string;
@@ -36,24 +39,15 @@ export function CreativeAdmin(props: {
   onClose?: () => void;
 }) {
   const storageKey = `orafo:creative-admin:${props.namespace}`;
-  const [tasks, setTasks] = useState<AdminTask[]>(() => {
-    if (props.initialTasks?.length) return props.initialTasks;
-    if (typeof window === 'undefined') return [];
-    try {
-      const raw = window.sessionStorage.getItem(storageKey);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw) as AdminTask[];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  });
+  const [tasks, setTasks] = useState<AdminTask[]>(() => props.initialTasks ?? []);
   const [goal, setGoal] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [planOpen, setPlanOpen] = useState(false);
+  const [persistMode, setPersistMode] = useState<PersistMode>('loading');
+  const [busy, setBusy] = useState(false);
 
-  const persist = useCallback(
+  const persistLocal = useCallback(
     (next: AdminTask[]) => {
       setTasks(next);
       try {
@@ -65,73 +59,158 @@ export function CreativeAdmin(props: {
     [storageKey],
   );
 
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const listed = await adminTaskApi.list(props.projectId);
+        if (cancelled) return;
+        setTasks(listed.tasks);
+        setPersistMode('api');
+        try {
+          window.sessionStorage.removeItem(storageKey);
+        } catch {
+          /* ignore */
+        }
+      } catch (e) {
+        if (cancelled) return;
+        if (isAdminTaskApiUnavailable(e)) {
+          try {
+            const raw = window.sessionStorage.getItem(storageKey);
+            const parsed = raw ? (JSON.parse(raw) as AdminTask[]) : [];
+            setTasks(Array.isArray(parsed) ? parsed : props.initialTasks ?? []);
+          } catch {
+            setTasks(props.initialTasks ?? []);
+          }
+          setPersistMode('local');
+        } else {
+          setError(e instanceof Error ? e.message : '加载任务失败');
+          setPersistMode('local');
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [props.projectId, props.initialTasks, storageKey]);
+
   const selected = useMemo(() => tasks.find(t => t.id === selectedId) ?? null, [tasks, selectedId]);
 
-  const submitGoal = () => {
+  const replaceTask = (next: AdminTask) => {
+    const merged = [next, ...tasks.filter(t => t.id !== next.id)];
+    if (persistMode === 'api') {
+      setTasks(merged);
+    } else {
+      persistLocal(merged);
+    }
+  };
+
+  const submitGoal = async () => {
     setError('');
     const trimmed = goal.trim();
     if (!trimmed) {
       setError('请用一句话说出你的目标');
       return;
     }
+    setBusy(true);
     try {
+      if (persistMode === 'api') {
+        const task = await adminTaskApi.create({ id: newId(), goal: trimmed, projectId: props.projectId });
+        setTasks(prev => [task, ...prev.filter(t => t.id !== task.id)]);
+        setGoal('');
+        setSelectedId(task.id);
+        setPlanOpen(false);
+        return;
+      }
       const task = createAdminTask({ id: newId(), goal: trimmed, projectId: props.projectId });
-      persist([task, ...tasks]);
+      persistLocal([task, ...tasks]);
       setGoal('');
       setSelectedId(task.id);
       setPlanOpen(false);
     } catch (e) {
-      setError(e instanceof Error ? e.message : '创建失败');
+      if (persistMode === 'api' && isAdminTaskApiUnavailable(e)) {
+        setPersistMode('local');
+        try {
+          const task = createAdminTask({ id: newId(), goal: trimmed, projectId: props.projectId });
+          persistLocal([task, ...tasks]);
+          setGoal('');
+          setSelectedId(task.id);
+          setPlanOpen(false);
+          setError('服务暂不可用，已改为仅本机会话暂存（不会跨设备保留）');
+        } catch (localErr) {
+          setError(localErr instanceof Error ? localErr.message : '创建失败');
+        }
+      } else {
+        setError(e instanceof Error ? e.message : '创建失败');
+      }
+    } finally {
+      setBusy(false);
     }
   };
 
-  const chooseOption = (option: string) => {
+  const chooseOption = async (option: string) => {
     if (!selected) return;
     setError('');
+    setBusy(true);
     try {
+      if (persistMode === 'api') {
+        const next = await adminTaskApi.continue(selected.id, { option });
+        replaceTask(next);
+        return;
+      }
       const next = continueAdminTask(selected, { option });
-      persist(tasks.map(t => (t.id === next.id ? next : t)));
+      persistLocal(tasks.map(t => (t.id === next.id ? next : t)));
     } catch (e) {
       setError(e instanceof Error ? e.message : '续跑失败');
+    } finally {
+      setBusy(false);
     }
   };
 
   /** Demo controls for P0 acceptance of four states (internal only; not user product copy). */
-  const demoTransition = (status: AdminTaskStatus) => {
+  const demoTransition = async (status: AdminTaskStatus) => {
     if (!selected || selected.status !== 'running') return;
     setError('');
+    setBusy(true);
     try {
-      let next: AdminTask;
-      if (status === 'needs_you') {
-        next = applyAdminTaskTransition(selected, {
-          status: 'needs_you',
-          summary: '发布还是先存草稿？这会影响别人是否看得到。',
-          decisionOptions: ['先发布', '只存草稿', '先给我预览'],
-        });
-      } else if (status === 'blocked') {
-        next = applyAdminTaskTransition(selected, {
-          status: 'blocked',
-          summary: '暂时走不下去',
-          reason: '缺少导出权限',
-          nextStep: '在设置里打开导出权限，或换一种导出方式',
-        });
-      } else if (status === 'done') {
-        next = applyAdminTaskTransition(selected, {
-          status: 'done',
-          summary: '目标已完成，可以去试用',
-          howToTry: '打开工作台，按导出按钮下载结果',
-        });
-      } else {
+      const payload =
+        status === 'needs_you'
+          ? {
+              status: 'needs_you' as const,
+              summary: '发布还是先存草稿？这会影响别人是否看得到。',
+              decisionOptions: ['先发布', '只存草稿', '先给我预览'],
+            }
+          : status === 'blocked'
+            ? {
+                status: 'blocked' as const,
+                summary: '暂时走不下去',
+                reason: '缺少导出权限',
+                nextStep: '在设置里打开导出权限，或换一种导出方式',
+              }
+            : status === 'done'
+              ? {
+                  status: 'done' as const,
+                  summary: '目标已完成，可以去试用',
+                  howToTry: '打开工作台，按导出按钮下载结果',
+                }
+              : null;
+      if (!payload) return;
+      if (persistMode === 'api') {
+        const next = await adminTaskApi.transition(selected.id, payload);
+        replaceTask(next);
         return;
       }
-      persist(tasks.map(t => (t.id === next.id ? next : t)));
+      const next = applyAdminTaskTransition(selected, payload);
+      persistLocal(tasks.map(t => (t.id === next.id ? next : t)));
     } catch (e) {
       setError(e instanceof Error ? e.message : '状态更新失败');
+    } finally {
+      setBusy(false);
     }
   };
 
   return (
-    <section className="creative-admin" aria-label="创作管理员" data-creative-admin="p0">
+    <section className="creative-admin" aria-label="创作管理员" data-creative-admin="p0" data-persist={persistMode}>
       <header className="creative-admin-header">
         <div>
           <h1>创作管理员</h1>
@@ -139,6 +218,11 @@ export function CreativeAdmin(props: {
             用一句话说目标即可；进度像快递单。不管私事聊天——那是个人助手的事。
             {props.projectTitle ? ` 当前项目：${props.projectTitle}` : null}
           </p>
+          {persistMode === 'local' ? (
+            <p className="creative-admin-persist-note" role="status">
+              当前仅本机会话暂存；服务端未接通时不会跨设备保留。
+            </p>
+          ) : null}
         </div>
         {props.onClose ? (
           <button type="button" className="secondary-button" onClick={props.onClose}>
@@ -151,7 +235,7 @@ export function CreativeAdmin(props: {
         className="creative-admin-compose"
         onSubmit={e => {
           e.preventDefault();
-          submitGoal();
+          void submitGoal();
         }}
       >
         <label className="creative-admin-label" htmlFor="creative-admin-goal">
@@ -164,8 +248,9 @@ export function CreativeAdmin(props: {
           rows={2}
           placeholder="例如：把海报导出修好并验收"
           maxLength={500}
+          disabled={busy || persistMode === 'loading'}
         />
-        <button type="submit" className="primary-button">
+        <button type="submit" className="primary-button" disabled={busy || persistMode === 'loading'}>
           开始推进
         </button>
       </form>
@@ -177,7 +262,8 @@ export function CreativeAdmin(props: {
 
       <div className="creative-admin-body">
         <ul className="creative-admin-list" aria-label="任务列表">
-          {tasks.length === 0 ? <li className="creative-admin-empty">还没有任务。说一句目标开始。</li> : null}
+          {persistMode === 'loading' ? <li className="creative-admin-empty">正在加载任务…</li> : null}
+          {persistMode !== 'loading' && tasks.length === 0 ? <li className="creative-admin-empty">还没有任务。说一句目标开始。</li> : null}
           {tasks.map(task => (
             <li key={task.id}>
               <button
@@ -223,7 +309,7 @@ export function CreativeAdmin(props: {
                   <p>选一个方向后继续推进。</p>
                   <div className="creative-admin-options">
                     {selected.decisionOptions.map(option => (
-                      <button key={option} type="button" className="primary-button" onClick={() => chooseOption(option)}>
+                      <button key={option} type="button" className="primary-button" disabled={busy} onClick={() => void chooseOption(option)}>
                         {option}
                       </button>
                     ))}
@@ -243,10 +329,10 @@ export function CreativeAdmin(props: {
                     {selected.nextStep}
                   </p>
                   <div className="creative-admin-options">
-                    <button type="button" className="primary-button" onClick={() => chooseOption('换一种做法继续')}>
+                    <button type="button" className="primary-button" disabled={busy} onClick={() => void chooseOption('换一种做法继续')}>
                       换一种做法继续
                     </button>
-                    <button type="button" className="secondary-button" onClick={() => chooseOption('先暂停，稍后再试')}>
+                    <button type="button" className="secondary-button" disabled={busy} onClick={() => void chooseOption('先暂停，稍后再试')}>
                       先暂停，稍后再试
                     </button>
                   </div>
@@ -263,13 +349,13 @@ export function CreativeAdmin(props: {
               {selected.status === 'running' ? (
                 <div className="creative-admin-demo" aria-label="演示状态迁移">
                   <span className="creative-admin-demo-label">演示推进（验收用）</span>
-                  <button type="button" className="secondary-button" onClick={() => demoTransition('needs_you')}>
+                  <button type="button" className="secondary-button" disabled={busy} onClick={() => void demoTransition('needs_you')}>
                     模拟要你拍板
                   </button>
-                  <button type="button" className="secondary-button" onClick={() => demoTransition('blocked')}>
+                  <button type="button" className="secondary-button" disabled={busy} onClick={() => void demoTransition('blocked')}>
                     模拟卡住
                   </button>
-                  <button type="button" className="secondary-button" onClick={() => demoTransition('done')}>
+                  <button type="button" className="secondary-button" disabled={busy} onClick={() => void demoTransition('done')}>
                     模拟完成
                   </button>
                 </div>
