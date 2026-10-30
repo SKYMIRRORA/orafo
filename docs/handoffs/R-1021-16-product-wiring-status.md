@@ -132,3 +132,14 @@
 - No new mig (157-160 locked; >=161 unused). Node hard delete 另批. DeletionMarker cron / full-chain still residual.
 - Labels: **隔离已验** vs **主台未验** (dual-account WAITING). No five-tier fake upgrade.
 - Feat SHA / handoff `2026-10-31-personal-agent-batch-N-unconditional-hard-sync.md` (confirm `git log -1`).
+
+Batch O note (2026-10-31 Asia/Singapore)
+
+- Shipped **node conversation sync-tombstone hard-delete thin slice**: mig **161** (`deleted` / `deletion_epoch` / `deleted_at`); harness `DeleteNodeConversation` CAS on `revision`; HTTP DELETE returns honesty envelope (`syncTombstone=applied`; DeletionMarker / async / export / outbox / cron / fullChain = `not_ready`).
+- Gates: ReadOnly includes `c.deleted`; list snapshot `deleted=false`; archive/GET/original refuse `NODE_CONVERSATION_DELETED` (409).
+- Client honesty: `personal-node-boundary` kind=`thin` + `data-node-hard-delete=sync-tombstone`. Fork still refuse. Do **not** edit conversation-history* (mod-3).
+- **Not claimed:** node DeletionMarker table/cron, async full-chain, continuous scroll-persist product-complete (same-seq PUT), dual-account / 主台 cross-device sync (WAITING).
+- No payment / G-04 / Decision / GPU / image / Meter / mem-2 UI. No push.
+- Labels: **隔离已验** vs **主台未验** (dual-account WAITING). No five-tier fake upgrade.
+- Feat SHA / handoff `2026-10-31-personal-agent-batch-O-node-hard-delete.md` (confirm `git log -1`).
+
