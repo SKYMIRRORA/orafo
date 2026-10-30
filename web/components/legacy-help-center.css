@@ -1,60 +1,60 @@
 /* Shared homepage tokens; preserve document reading and workspace control layouts. */
-.legacy-help-dialog.info-dialog{display:flex;flex-direction:column;width:min(960px,calc(100vw - 32px));max-width:min(960px,calc(100vw - 32px))!important;max-height:calc(100dvh - 32px);padding:24px!important;gap:24px;overflow:hidden;background:var(--bg-elev, #151819);border:1px solid var(--line, #ffffff11);border-radius:16px;text-align:left;color:var(--text, #f2f5f4);border-color:var(--line, #ffffff11);font-size:14px;line-height:20px;}
+.legacy-help-dialog.info-dialog{display:flex;flex-direction:column;width:min(960px,calc(100vw - 32px));max-width:min(960px,calc(100vw - 32px))!important;max-height:calc(100dvh - 32px);padding:24px!important;gap:24px;overflow:hidden;background:var(--ds-bg-elev, var(--bg-elev, #151819));border:1px solid var(--ds-line, var(--line, #ffffff11));border-radius:16px;text-align:left;color:var(--ds-text, var(--text, #f2f5f4));border-color:var(--ds-line, var(--line, #ffffff11));font-size:14px;line-height:20px;}
 .legacy-help-dialog .dialog-symbol{display:none;}
-.legacy-help-dialog [data-slot=dialog-header]{text-align:left;align-items:flex-start;gap:8px;padding-bottom:16px;border-bottom:1px solid var(--line, #ffffff11);}
+.legacy-help-dialog [data-slot=dialog-header]{text-align:left;align-items:flex-start;gap:8px;padding-bottom:16px;border-bottom:1px solid var(--ds-line, var(--line, #ffffff11));}
 .legacy-help-dialog [data-slot=dialog-title]{font-size:24px;line-height:32px;font-weight:600;}
 .legacy-help-center{display:grid;grid-template-rows:auto minmax(0,1fr);gap:24px;min-height:0;overflow:auto;text-align:left;}
-.legacy-help-search{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 16px;border:1px solid var(--line, #ffffff11);border-radius:10px;background:var(--surface, #191d1f);color:var(--text-3, #9da7a3);}
-.legacy-help-search input{width:100%;min-width:0;background:none;border:0;outline:none;color:var(--text, #f2f5f4);font:inherit;font-size:14px;line-height:20px;}
-.legacy-help-search:focus-within{outline:2px solid var(--seal, #aaf5d9);outline-offset:2px;}
+.legacy-help-search{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 16px;border:1px solid var(--ds-line, var(--line, #ffffff11));border-radius:10px;background:var(--ds-surface, var(--surface, #191d1f));color:var(--ds-text-3, var(--text-3, #9da7a3));}
+.legacy-help-search input{width:100%;min-width:0;background:none;border:0;outline:none;color:var(--ds-text, var(--text, #f2f5f4));font:inherit;font-size:14px;line-height:20px;}
+.legacy-help-search:focus-within{outline:2px solid var(--ds-accent, var(--seal, #aaf5d9));outline-offset:2px;}
 .legacy-help-layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:32px;min-height:0;}
 .legacy-help-layout nav{display:flex;flex-direction:column;gap:4px;min-width:0;}
-.legacy-help-layout nav button{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 16px;align-items:center;gap:4px 8px;min-height:64px;padding:12px;border:1px solid transparent;border-radius:10px;background:none;color:var(--text-3, #9da7a3);text-align:left;font:inherit;font-size:14px;line-height:20px;cursor:pointer;}
-.legacy-help-layout nav button>span{grid-column:1/-1;font-size:12px;line-height:16px;color:var(--text-3, #9da7a3);}
-.legacy-help-layout nav button[aria-current=page]{background:var(--surface-2, #22272a);color:var(--seal, #aaf5d9);border-color:var(--line-strong, #ffffff20);}
-.legacy-help-layout nav button:hover{background:var(--surface-2, #22272a);color:var(--text, #f2f5f4);}
+.legacy-help-layout nav button{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 16px;align-items:center;gap:4px 8px;min-height:64px;padding:12px;border:1px solid transparent;border-radius:10px;background:none;color:var(--ds-text-3, var(--text-3, #9da7a3));text-align:left;font:inherit;font-size:14px;line-height:20px;cursor:pointer;}
+.legacy-help-layout nav button>span{grid-column:1/-1;font-size:12px;line-height:16px;color:var(--ds-text-3, var(--text-3, #9da7a3));}
+.legacy-help-layout nav button[aria-current=page]{background:var(--ds-surface-2, var(--surface-2, #22272a));color:var(--ds-accent, var(--seal, #aaf5d9));border-color:var(--ds-line-strong, var(--line-strong, #ffffff20));}
+.legacy-help-layout nav button:hover{background:var(--ds-surface-2, var(--surface-2, #22272a));color:var(--ds-text, var(--text, #f2f5f4));}
 .legacy-help-layout article{min-width:0;padding:8px 0 16px;}
-.legacy-help-topic{display:flex;align-items:center;gap:8px;color:var(--seal, #aaf5d9);font-size:12px;line-height:16px;}
+.legacy-help-topic{display:flex;align-items:center;gap:8px;color:var(--ds-accent, var(--seal, #aaf5d9));font-size:12px;line-height:16px;}
 .legacy-help-layout h2{font-size:24px;line-height:32px;margin:16px 0 8px;font-weight:600;text-wrap:balance;}
-.legacy-help-layout article>p{color:var(--text-3, #9da7a3);font-size:16px;line-height:28px;margin:0 0 24px;text-wrap:pretty;}
+.legacy-help-layout article>p{color:var(--ds-text-3, var(--text-3, #9da7a3));font-size:16px;line-height:28px;margin:0 0 24px;text-wrap:pretty;}
 .legacy-help-layout ol{display:grid;gap:16px;list-style:none;counter-reset:help-steps;margin:0;padding:0;}
-.legacy-help-layout li{display:flex;align-items:flex-start;gap:12px;font-size:16px;line-height:28px;color:var(--text-2, #ccd2d0);counter-increment:help-steps;}
-.legacy-help-layout li:before{content:counter(help-steps);display:grid;place-items:center;width:24px;height:24px;flex:0 0 24px;border-radius:8px;background:var(--surface-2, #22272a);font-size:12px;line-height:16px;color:var(--text-2, #ccd2d0);}
-.legacy-help-feedback{display:grid;gap:12px;margin-top:32px;padding:16px;border:1px solid var(--line, #ffffff11);border-radius:10px;background:var(--surface, #191d1f);}
+.legacy-help-layout li{display:flex;align-items:flex-start;gap:12px;font-size:16px;line-height:28px;color:var(--ds-text-2, var(--text-2, #ccd2d0));counter-increment:help-steps;}
+.legacy-help-layout li:before{content:counter(help-steps);display:grid;place-items:center;width:24px;height:24px;flex:0 0 24px;border-radius:8px;background:var(--ds-surface-2, var(--surface-2, #22272a));font-size:12px;line-height:16px;color:var(--ds-text-2, var(--text-2, #ccd2d0));}
+.legacy-help-feedback{display:grid;gap:12px;margin-top:32px;padding:16px;border:1px solid var(--ds-line, var(--line, #ffffff11));border-radius:10px;background:var(--ds-surface, var(--surface, #191d1f));}
 .legacy-help-feedback>div{display:grid;gap:4px;}
 .legacy-help-feedback strong{font-size:14px;line-height:20px;font-weight:500;}
-.legacy-help-feedback span{font-size:12px;line-height:20px;color:var(--text-3, #9da7a3);}
-.legacy-help-feedback button,.legacy-help-empty button{display:flex;align-items:center;justify-content:center;gap:8px;justify-self:start;min-height:44px;padding:8px 12px;background:var(--surface-2, #22272a);border:1px solid var(--line, #ffffff11);border-radius:8px;font:inherit;font-size:14px;line-height:20px;color:var(--text, #f2f5f4);cursor:pointer;}
-.legacy-help-center button:focus-visible{outline:2px solid var(--seal, #aaf5d9);outline-offset:2px;}
-.legacy-help-empty{display:grid;place-items:start;align-content:center;padding:24px;color:var(--text-3, #9da7a3);}
-.legacy-help-empty h2{font-size:24px;line-height:32px;color:var(--text, #f2f5f4);}
+.legacy-help-feedback span{font-size:12px;line-height:20px;color:var(--ds-text-3, var(--text-3, #9da7a3));}
+.legacy-help-feedback button,.legacy-help-empty button{display:flex;align-items:center;justify-content:center;gap:8px;justify-self:start;min-height:44px;padding:8px 12px;background:var(--ds-surface-2, var(--surface-2, #22272a));border:1px solid var(--ds-line, var(--line, #ffffff11));border-radius:8px;font:inherit;font-size:14px;line-height:20px;color:var(--ds-text, var(--text, #f2f5f4));cursor:pointer;}
+.legacy-help-center button:focus-visible{outline:2px solid var(--ds-accent, var(--seal, #aaf5d9));outline-offset:2px;}
+.legacy-help-empty{display:grid;place-items:start;align-content:center;padding:24px;color:var(--ds-text-3, var(--text-3, #9da7a3));}
+.legacy-help-empty h2{font-size:24px;line-height:32px;color:var(--ds-text, var(--text, #f2f5f4));}
 .legacy-help-empty p{font-size:14px;line-height:24px;}
-.legacy-help-center.account-card-surface{background:transparent;color:var(--account-surface-text,var(--text, #f2f5f4));--account-surface-card:var(--surface, #191d1f);--account-surface-border:var(--line, #ffffff11);--account-surface-text:var(--text, #f2f5f4);--account-surface-muted:var(--text-3, #9da7a3);--account-surface-focus:var(--seal, #aaf5d9)
+.legacy-help-center.account-card-surface{background:transparent;color:var(--account-surface-text,var(--ds-text, var(--text, #f2f5f4)));--account-surface-card:var(--ds-surface, var(--surface, #191d1f));--account-surface-border:var(--ds-line, var(--line, #ffffff11));--account-surface-text:var(--ds-text, var(--text, #f2f5f4));--account-surface-muted:var(--ds-text-3, var(--text-3, #9da7a3));--account-surface-focus:var(--ds-accent, var(--seal, #aaf5d9))
 ;}
-.legacy-help-center.account-card-surface .legacy-help-search{padding:12px 16px;border-color:var(--account-surface-border,var(--line, #ffffff11));border-radius:8px;background:var(--surface, #191d1f);color:var(--account-surface-muted,var(--text-3, #9da7a3));}
-.legacy-help-center.account-card-surface .legacy-help-search:focus-within{outline-color:var(--account-surface-focus,var(--seal, #aaf5d9));}
-.legacy-help-center.account-card-surface .legacy-help-search input{color:var(--account-surface-text,var(--text, #f2f5f4));}
-.legacy-help-center.account-card-surface .legacy-help-search input::placeholder{color:var(--account-surface-muted,var(--text-3, #9da7a3));}
+.legacy-help-center.account-card-surface .legacy-help-search{padding:12px 16px;border-color:var(--account-surface-border,var(--ds-line, var(--line, #ffffff11)));border-radius:8px;background:var(--ds-surface, var(--surface, #191d1f));color:var(--account-surface-muted,var(--ds-text-3, var(--text-3, #9da7a3)));}
+.legacy-help-center.account-card-surface .legacy-help-search:focus-within{outline-color:var(--account-surface-focus,var(--ds-accent, var(--seal, #aaf5d9)));}
+.legacy-help-center.account-card-surface .legacy-help-search input{color:var(--account-surface-text,var(--ds-text, var(--text, #f2f5f4)));}
+.legacy-help-center.account-card-surface .legacy-help-search input::placeholder{color:var(--account-surface-muted,var(--ds-text-3, var(--text-3, #9da7a3)));}
 .legacy-help-center.account-card-surface .legacy-help-layout{gap:24px;align-items:start;grid-template-columns:200px minmax(0,1fr);}
-.legacy-help-center.account-card-surface .legacy-help-layout nav{padding:8px 12px 8px 0;border:0;border-radius:0;background:transparent;border-right:1px solid var(--line, #ffffff11);}
-.legacy-help-center.account-card-surface .legacy-help-layout nav button{border-radius:8px;color:var(--text-2, #ccd2d0);}
-.legacy-help-center.account-card-surface .legacy-help-layout nav button>span{color:var(--account-surface-muted,var(--text-3, #9da7a3));}
-.legacy-help-center.account-card-surface .legacy-help-layout nav button[aria-current="page"]{border-color:var(--line-strong, #ffffff20);background:var(--surface-2, #22272a);color:var(--seal, #aaf5d9);}
-.legacy-help-center.account-card-surface .legacy-help-layout nav button:hover{background:var(--surface-2, #22272a);color:var(--account-surface-text,var(--text, #f2f5f4));}
-.legacy-help-center.account-card-surface .legacy-help-layout article{padding:24px;border:1px solid var(--account-surface-border,var(--line, #ffffff11));border-radius:8px;background:var(--surface, #191d1f);border-color:var(--line, #ffffff11);}
-.legacy-help-center.account-card-surface .legacy-help-article-heading{padding:0 0 24px;border:0;border-radius:0;background:transparent;border-bottom:1px solid var(--line, #ffffff11);}
-.legacy-help-center.account-card-surface .legacy-help-topic{color:var(--seal, #aaf5d9);}
-.legacy-help-center.account-card-surface .legacy-help-article-heading h2{margin-top:12px;color:var(--text, #f2f5f4);font-size:24px;line-height:32px;}
-.legacy-help-center.account-card-surface .legacy-help-article-heading>p{margin:0;color:var(--text-2, #ccd2d0);font-size:16px;line-height:28px;text-wrap:pretty;}
+.legacy-help-center.account-card-surface .legacy-help-layout nav{padding:8px 12px 8px 0;border:0;border-radius:0;background:transparent;border-right:1px solid var(--ds-line, var(--line, #ffffff11));}
+.legacy-help-center.account-card-surface .legacy-help-layout nav button{border-radius:8px;color:var(--ds-text-2, var(--text-2, #ccd2d0));}
+.legacy-help-center.account-card-surface .legacy-help-layout nav button>span{color:var(--account-surface-muted,var(--ds-text-3, var(--text-3, #9da7a3)));}
+.legacy-help-center.account-card-surface .legacy-help-layout nav button[aria-current="page"]{border-color:var(--ds-line-strong, var(--line-strong, #ffffff20));background:var(--ds-surface-2, var(--surface-2, #22272a));color:var(--ds-accent, var(--seal, #aaf5d9));}
+.legacy-help-center.account-card-surface .legacy-help-layout nav button:hover{background:var(--ds-surface-2, var(--surface-2, #22272a));color:var(--account-surface-text,var(--ds-text, var(--text, #f2f5f4)));}
+.legacy-help-center.account-card-surface .legacy-help-layout article{padding:24px;border:1px solid var(--account-surface-border,var(--ds-line, var(--line, #ffffff11)));border-radius:8px;background:var(--ds-surface, var(--surface, #191d1f));border-color:var(--ds-line, var(--line, #ffffff11));}
+.legacy-help-center.account-card-surface .legacy-help-article-heading{padding:0 0 24px;border:0;border-radius:0;background:transparent;border-bottom:1px solid var(--ds-line, var(--line, #ffffff11));}
+.legacy-help-center.account-card-surface .legacy-help-topic{color:var(--ds-accent, var(--seal, #aaf5d9));}
+.legacy-help-center.account-card-surface .legacy-help-article-heading h2{margin-top:12px;color:var(--ds-text, var(--text, #f2f5f4));font-size:24px;line-height:32px;}
+.legacy-help-center.account-card-surface .legacy-help-article-heading>p{margin:0;color:var(--ds-text-2, var(--text-2, #ccd2d0));font-size:16px;line-height:28px;text-wrap:pretty;}
 .legacy-help-center.account-card-surface .legacy-help-layout ol{margin-top:24px;}
-.legacy-help-center.account-card-surface .legacy-help-layout li{color:var(--text-2, #ccd2d0);line-height:28px;font-size:16px;}
-.legacy-help-center.account-card-surface .legacy-help-layout li:before{background:var(--surface-2, #22272a);color:var(--text-2, #ccd2d0);border-radius:50%;}
-.legacy-help-center.account-card-surface .legacy-help-feedback{margin-top:24px;border-color:var(--account-surface-border,var(--line, #ffffff11));border-radius:0;background:transparent;padding:20px 0 0;border:0;border-top:1px solid var(--line, #ffffff11);}
-.legacy-help-center.account-card-surface .legacy-help-feedback span{color:var(--account-surface-muted,var(--text-3, #9da7a3));}
-.legacy-help-center.account-card-surface :is(.legacy-help-feedback,.legacy-help-empty) button{border-color:var(--line, #ffffff11);border-radius:10px;background:var(--surface-2, #22272a);color:var(--text-2, #ccd2d0);}
-.legacy-help-center.account-card-surface :is(.legacy-help-feedback,.legacy-help-empty) button:hover{background:var(--surface-2, #22272a);border-color:var(--line-strong, #ffffff20);}
-.legacy-help-center.account-card-surface button:focus-visible{outline-color:var(--account-surface-focus,var(--seal, #aaf5d9));}
-.legacy-help-center.account-card-surface .legacy-help-empty{min-height:280px;padding:24px;border:1px solid var(--account-surface-border,var(--line, #ffffff11));border-radius:8px;background:var(--surface, #191d1f);color:var(--account-surface-muted,var(--text-3, #9da7a3));}
-.legacy-help-center.account-card-surface .legacy-help-empty h2{color:var(--account-surface-text,var(--text, #f2f5f4));}
-@media (max-width:640px){.legacy-help-dialog.info-dialog{width:calc(100vw - 24px);max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px);padding:16px!important;gap:16px;border-radius:10px;font-size:14px;line-height:20px;}.legacy-help-center{gap:16px;}.legacy-help-layout{grid-template-columns:1fr;gap:24px;}.legacy-help-layout nav{display:flex;flex-direction:row;overflow:auto;gap:8px;padding-bottom:4px;}.legacy-help-layout nav button{display:flex;flex-shrink:0;min-height:44px;padding:8px 12px;white-space:nowrap;}.legacy-help-layout nav button>span,.legacy-help-layout nav button>svg{display:none;}.legacy-help-layout h2{font-size:24px;line-height:32px;}.legacy-help-feedback{margin-top:24px;}.legacy-help-layout article{padding:0 0 8px;}.legacy-help-center.account-card-surface .legacy-help-layout{gap:20px;grid-template-columns:1fr;}.legacy-help-center.account-card-surface .legacy-help-layout nav{padding:0 0 12px;max-width:100%;border:0;border-bottom:1px solid var(--line, #ffffff11);}.legacy-help-center.account-card-surface .legacy-help-layout nav button{min-height:44px;padding:8px 12px;}.legacy-help-center.account-card-surface .legacy-help-layout article{padding:20px;}.legacy-help-center.account-card-surface .legacy-help-article-heading{padding:0 0 20px;}.legacy-help-center.account-card-surface .legacy-help-feedback{padding:16px;}.legacy-help-center.account-card-surface .legacy-help-article-heading h2{font-size:24px;line-height:32px;}}
+.legacy-help-center.account-card-surface .legacy-help-layout li{color:var(--ds-text-2, var(--text-2, #ccd2d0));line-height:28px;font-size:16px;}
+.legacy-help-center.account-card-surface .legacy-help-layout li:before{background:var(--ds-surface-2, var(--surface-2, #22272a));color:var(--ds-text-2, var(--text-2, #ccd2d0));border-radius:50%;}
+.legacy-help-center.account-card-surface .legacy-help-feedback{margin-top:24px;border-color:var(--account-surface-border,var(--ds-line, var(--line, #ffffff11)));border-radius:0;background:transparent;padding:20px 0 0;border:0;border-top:1px solid var(--ds-line, var(--line, #ffffff11));}
+.legacy-help-center.account-card-surface .legacy-help-feedback span{color:var(--account-surface-muted,var(--ds-text-3, var(--text-3, #9da7a3)));}
+.legacy-help-center.account-card-surface :is(.legacy-help-feedback,.legacy-help-empty) button{border-color:var(--ds-line, var(--line, #ffffff11));border-radius:10px;background:var(--ds-surface-2, var(--surface-2, #22272a));color:var(--ds-text-2, var(--text-2, #ccd2d0));}
+.legacy-help-center.account-card-surface :is(.legacy-help-feedback,.legacy-help-empty) button:hover{background:var(--ds-surface-2, var(--surface-2, #22272a));border-color:var(--ds-line-strong, var(--line-strong, #ffffff20));}
+.legacy-help-center.account-card-surface button:focus-visible{outline-color:var(--account-surface-focus,var(--ds-accent, var(--seal, #aaf5d9)));}
+.legacy-help-center.account-card-surface .legacy-help-empty{min-height:280px;padding:24px;border:1px solid var(--account-surface-border,var(--ds-line, var(--line, #ffffff11)));border-radius:8px;background:var(--ds-surface, var(--surface, #191d1f));color:var(--account-surface-muted,var(--ds-text-3, var(--text-3, #9da7a3)));}
+.legacy-help-center.account-card-surface .legacy-help-empty h2{color:var(--account-surface-text,var(--ds-text, var(--text, #f2f5f4)));}
+@media (max-width:640px){.legacy-help-dialog.info-dialog{width:calc(100vw - 24px);max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px);padding:16px!important;gap:16px;border-radius:10px;font-size:14px;line-height:20px;}.legacy-help-center{gap:16px;}.legacy-help-layout{grid-template-columns:1fr;gap:24px;}.legacy-help-layout nav{display:flex;flex-direction:row;overflow:auto;gap:8px;padding-bottom:4px;}.legacy-help-layout nav button{display:flex;flex-shrink:0;min-height:44px;padding:8px 12px;white-space:nowrap;}.legacy-help-layout nav button>span,.legacy-help-layout nav button>svg{display:none;}.legacy-help-layout h2{font-size:24px;line-height:32px;}.legacy-help-feedback{margin-top:24px;}.legacy-help-layout article{padding:0 0 8px;}.legacy-help-center.account-card-surface .legacy-help-layout{gap:20px;grid-template-columns:1fr;}.legacy-help-center.account-card-surface .legacy-help-layout nav{padding:0 0 12px;max-width:100%;border:0;border-bottom:1px solid var(--ds-line, var(--line, #ffffff11));}.legacy-help-center.account-card-surface .legacy-help-layout nav button{min-height:44px;padding:8px 12px;}.legacy-help-center.account-card-surface .legacy-help-layout article{padding:20px;}.legacy-help-center.account-card-surface .legacy-help-article-heading{padding:0 0 20px;}.legacy-help-center.account-card-surface .legacy-help-feedback{padding:16px;}.legacy-help-center.account-card-surface .legacy-help-article-heading h2{font-size:24px;line-height:32px;}}
 @media (max-width:390px){.legacy-help-center.account-card-surface .legacy-help-layout article{padding:16px;}}
