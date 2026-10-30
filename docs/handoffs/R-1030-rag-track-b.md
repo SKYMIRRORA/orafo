@@ -580,5 +580,5 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 
 - Batch6 WIRE tip HEAD（本批起点）:`8261c3209d0cedec365ab6a913c36a880abe1fb5`
 - Align Track A Batch7 CLEAR:`e141fa47ff7bc3e6822e1d1cfb6a38db3971670f`
-- Batch7 CLEAR substantive/docs tip:(pending commit)
-- Batch7 tip HEAD:(pending)
+- Batch7 CLEAR substantive/docs tip:2b4b0a75f93af2828236b9920686cf3c6a08fcae
+- Batch7 tip HEAD:2b4b0a75f93af2828236b9920686cf3c6a08fcae
