@@ -12,6 +12,7 @@ import { EditorDraftStatus } from './editor-draft-status';
 import { clearMessageComposeDraft, messageComposeDraftForWrite, messageComposeDraftStore, type MessageCompose as Compose, type MessageComposeDraft } from '@/lib/orafo/message-compose-draft';
 import type { EditorDraftSnapshot } from '@/lib/orafo/editor-draft';
 import { getSessionScope, onSessionScope } from '@/lib/orafo/session-scope';
+import { shownError } from '@/lib/orafo/shown-error';
 import {
   MESSAGE_ACTIONS,
   MESSAGE_KINDS,
@@ -391,7 +392,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
       }
     } catch (error) {
       try { assertCurrent(); } catch { return; }
-      setPageErrors(current => ({ ...current, [side]: error instanceof Error ? error.message : '消息读取失败，原列表已保留，请重试。' }));
+      setPageErrors(current => ({ ...current, [side]: shownError(error, '消息读取失败，原列表已保留，请重试。') }));
       if (!prior) { if (side === 'inbox') setState('error'); else setManagedState('error'); }
     } finally {
       try { assertCurrent(); setPageLoading(current => ({ ...current, [side]: false })); } catch { /* Retired requests do not alter the next scope. */ }
