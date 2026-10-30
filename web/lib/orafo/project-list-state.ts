@@ -47,3 +47,11 @@ export function projectListPhaseFromError(error: unknown): "error" | "forbidden"
   }
   return "error";
 }
+
+export function projectListPartialLoadNotice(failedCount: number, totalCount: number): string | null {
+  if (!Number.isFinite(failedCount) || failedCount <= 0) return null;
+  const failed = Math.floor(failedCount);
+  const total = Math.floor(totalCount);
+  if (total > 0 && failed >= total) return `本页 ${failed} 个工程都暂时读不出，可以稍后刷新再试。`;
+  return `有 ${failed} 个工程暂时读不出，已从列表省略；可稍后刷新再试。`;
+}

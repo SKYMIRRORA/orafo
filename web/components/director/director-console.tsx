@@ -497,10 +497,10 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
    {onClose && <button type="button" aria-label="关闭导演台" onClick={closeDirector}><X size={18} /></button>}
   </header>
   {storageStatus}
-  <div className="director-panes" role="tablist" aria-label="导演台分区">
-   {([['list', '清单'], ['stage', '画面'], ['props', '属性']] as const).map(([id, label]) => <button type="button" key={id} role="tab" aria-selected={pane === id} onClick={() => setPane(id)}>{label}</button>)}
+  <div className="director-panes" role="tablist" aria-label="导演台分区" onKeyDown={event => { if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return; event.preventDefault(); const order = ['list', 'stage', 'props'] as const; const idx = order.indexOf(pane); const next = event.key === 'Home' ? order[0] : event.key === 'End' ? order[2] : event.key === 'ArrowRight' ? order[Math.min(idx + 1, 2)] : order[Math.max(idx - 1, 0)]; setPane(next); requestAnimationFrame(() => document.getElementById('director-tab-' + next)?.focus()); }}>
+   {([['list', '清单'], ['stage', '画面'], ['props', '属性']] as const).map(([id, label]) => <button type="button" key={id} id={`director-tab-${id}`} role="tab" aria-controls="director-panel" aria-selected={pane === id} tabIndex={pane === id ? 0 : -1} onClick={() => setPane(id)}>{label}</button>)}
   </div>
-  <div className="director-body">
+  <div className="director-body" id="director-panel" role="tabpanel" aria-labelledby={`director-tab-${pane}`}>
    <aside className="director-list" aria-label="片场清单">
     <div className="director-adds">
      {adds.map(item => <button type="button" key={item.kind} onClick={() => { const next = addActor(stage, item.kind); replace(next); setSelected([next.actors[next.actors.length - 1].id]); }}><item.icon size={15} />{item.label}</button>)}

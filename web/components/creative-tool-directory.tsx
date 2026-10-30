@@ -164,7 +164,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
   const resetFilters = () => { setQuery(''); setSelectedTag(''); setCategory('all'); setConnectionCategoryId('all'); setReadyOnly(false); search.current?.focus(); };
   const searchControl = <label className="ctd-search"><Search size={16} aria-hidden="true" /><input ref={search} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={pane === 'tools' ? '搜索名称、用途或标签' : '搜索名称、能力或标签'} aria-label={pane === 'tools' ? '搜索创作工具' : '搜索插件与连接'} />{query && <button type="button" aria-label="清空搜索" onClick={() => { setQuery(''); search.current?.focus(); }}><X size={14} /></button>}</label>;
 
-  return <div className={`ctd${pane === 'connections' ? ' is-connections' : ''}`}>
+  return <div className={`ctd${pane === 'connections' ? ' is-connections' : ''}`} aria-label={pane === 'connections' ? '插件与连接目录' : '创作工具目录'}>
     {!embedded && <><header className="ctd-heading">
       <div><h1>工具与插件</h1><p>探索创作工具，管理工作室的服务与连接。</p></div>
       <span ref={node => { guideTrigger.current = node?.querySelector('button') ?? null; }}><FunctionHelp topic={pane === 'connections' ? 'connections' : 'tools'} onOpen={() => setGuide(true)} /></span>
@@ -196,9 +196,9 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
             const profile = isEngine ? connectionProfiles[tool.id] : undefined;
             const creative = isEngine ? undefined : getCreativeTool(tool.id);
             const gaps = creative ? creativeToolCapabilityGaps(creative, capabilities) : [];
-            return <button type="button" className={`ctd-card${isEngine ? ' ctd-connection-card' : ''}`} key={tool.id} aria-label={`查看${isEngine ? engineName(tool) : tool.name}详情`} onClick={event => { lastCard.current = event.currentTarget; setDetail(tool); }}>
+            return <button type="button" className={`ctd-card${isEngine ? ' ctd-connection-card' : ''}`} key={tool.id} data-tool-id={tool.id} data-tool={tool.id} aria-label={`查看${isEngine ? engineName(tool) : tool.name}详情`} onClick={event => { lastCard.current = event.currentTarget; setDetail(tool); }}>
               {isEngine && <span className="ctd-connection-type">{isModelConnection(tool) ? '模型' : '引擎'}</span>}
-              <div className="ctd-card-top">{isEngine ? <ConnectionIcon tool={tool} /> : <ToolIcon tool={tool} />}<div className="ctd-card-identity"><span className="ctd-card-name"><h3>{isEngine ? engineName(tool) : tool.name}</h3>{embedded && <ResourceTags tags={directoryTags(tool)} />}{embedded && <span className="crh-card-action" aria-hidden="true">详情</span>}</span><span className="ctd-card-publisher">{tool.englishName}</span></div>{!isEngine && <span className="ctd-card-kind" title="ORAFO 内置工具"><Box size={15} aria-hidden="true" /></span>}</div>
+              <div className="ctd-card-top">{isEngine ? <ConnectionIcon tool={tool} /> : <ToolIcon tool={tool} />}<div className="ctd-card-identity"><span className="ctd-card-name"><h3><strong>{isEngine ? engineName(tool) : tool.name}</strong></h3>{embedded && <ResourceTags tags={directoryTags(tool)} />}{embedded && <span className="crh-card-action" aria-hidden="true">详情</span>}</span><span className="ctd-card-publisher">{tool.englishName}</span></div>{!isEngine && <span className="ctd-card-kind" title="ORAFO 内置工具"><Box size={15} aria-hidden="true" /></span>}</div>
               <p>{profile?.description || tool.summary}</p>
               {builtinDirectoryLabel(pluginPreferences, tool.id) && <span className="ctd-status" data-state="unavailable">未启用</span>}
               {embedded ? <>
