@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { captionEditCommand } from "@/lib/orafo/caption";
+import { subtitlesDownloadBlockedReason, timelineNoopSaveNotice, timelinePicturePreviewNotice } from "@/lib/orafo/film-timeline-feedback";
 import type { PlannedCommand } from "@/lib/orafo/diff";
 import { filmCheckNotice, filmExportAction, filmExportProblems, type FilmExportProblem } from "@/lib/orafo/film-export";
 import {
@@ -69,7 +70,7 @@ function Block({ clip, title, selected, duration, className, onSelect }: { clip:
 
 type ExportShot = { id: string; duration: number; kind?: string; notes?: string; title?: string; image?: string; takeId?: string };
 
-export function FilmTimeline({ view, shots = [], candidates = [], busy: incomingBusy, apiRef, onClose, onEdit, onShot, onSubtitles, onExport, onAssemble, readOnly = false, commandScope, onRecovered, draftScope, locationRequest, lifetimeSignal, isPlaybackCurrent }: { view: FilmTimelineView | null; shots?: ExportShot[]; candidates?: ReplaceCandidate[]; busy: boolean; apiRef: { current: TimelineApi | null }; onClose: () => void; onEdit: (commands: PlannedCommand[]) => Promise<void>; onShot: (shotId: string | null) => void; onSubtitles?: (captionCount: number) => Promise<void>; onExport?: () => void; onAssemble?: () => Promise<void>; readOnly?: boolean; commandScope?: TimelineCommandScope; onRecovered?: () => Promise<unknown>; draftScope?: readonly string[]; locationRequest?: TimelineLocationRequest | null; lifetimeSignal?:AbortSignal; isPlaybackCurrent?:()=>boolean }) {
+export function FilmTimeline({ view, shots = [], candidates = [], busy: incomingBusy, apiRef, onClose, onEdit, onShot, onSubtitles, onExport, exportBlockedReason = null, onAssemble, readOnly = false, commandScope, onRecovered, draftScope, locationRequest, lifetimeSignal, isPlaybackCurrent }: { view: FilmTimelineView | null; shots?: ExportShot[]; candidates?: ReplaceCandidate[]; busy: boolean; apiRef: { current: TimelineApi | null }; onClose: () => void; onEdit: (commands: PlannedCommand[]) => Promise<void>; onShot: (shotId: string | null) => void; onSubtitles?: (captionCount: number) => Promise<void>; onExport?: () => void; exportBlockedReason?: string | null; onAssemble?: () => Promise<void>; readOnly?: boolean; commandScope?: TimelineCommandScope; onRecovered?: () => Promise<unknown>; draftScope?: readonly string[]; locationRequest?: TimelineLocationRequest | null; lifetimeSignal?:AbortSignal; isPlaybackCurrent?:()=>boolean }) {
   const [pendingCommands, setPendingCommands] = useState(0);
   const busy = incomingBusy || pendingCommands > 0;
   const durableScope = [...(draftScope ?? ['preview']), 'timeline-form'];
@@ -267,9 +268,10 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
     const action = filmExportAction(found);
     if (found.length || !action.render || action.format !== "mp4") {
       setProblems(found);
-      setNotice(found.length ? filmCheckNotice(found) : "");
+      setNotice(found.length ? filmCheckNotice(found) : "当前不能导出成片，请先校验补齐。");
       return;
     }
+    if (exportBlockedReason) { setNotice(exportBlockedReason); return; }
     setProblems([]);
     setNotice("");
     setExporting(true);
@@ -304,6 +306,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
         <button type="button" aria-pressed={showPicture} onClick={() => setShowPicture(value => !value)}>预览画面</button>
         <button type="button" className="film-check" disabled={!view || busy} onClick={inspectFilm}>校验</button>
         {!readOnly && onExport && <button type="button" className="film-export" disabled={!view || busy || exporting} onClick={() => { void exportFilm(); }}>导出</button>}
+        {onSubtitles && <button type="button" disabled={!view || busy} onClick={() => { const count = view?.captions?.length ?? 0; const blocked = subtitlesDownloadBlockedReason({ hasHandler: true, captionCount: count, branchId: commandScope?.branchId ?? null }); if (blocked) { setNotice(blocked); return; } void onSubtitles(count).catch(() => setNotice("字幕没有下载完成，请核对原句数后再试。")); }}>下载字幕</button>}
         <button type="button" className="film-close" onClick={onClose}>关闭</button>
       </div>
       {!!draftScope && !readOnly && <EditorDraftStatus snapshot={localDraft.snapshot} onRestore={id => { localDraft.client.restore(id); const value = localDraft.client.getSnapshot().value; if (value) { playbackControl.current.intent=false;++playbackControl.current.request;mixer.pause();setStarting(false);setForm(value);setPlaying(false); } }} />}
@@ -403,7 +406,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
                 <button type="button" disabled={busy || draftConflict} onClick={() => {
                   const fadeInTick = Math.round(fadeIn * 1000);
                   const fadeOutTick = Math.round(fadeOut * 1000);
-                  if ((narration.audioFades?.fadeInTick ?? 0) === fadeInTick && (narration.audioFades?.fadeOutTick ?? 0) === fadeOutTick) return;
+                  if ((narration.audioFades?.fadeInTick ?? 0) === fadeInTick && (narration.audioFades?.fadeOutTick ?? 0) === fadeOutTick) { setNotice(timelineNoopSaveNotice()); return; }
                   const command = fadeCommand(narration, "audio", fadeInTick, fadeOutTick);
                   if (command) void run([command]);
                 }}>设置淡入淡出</button>
@@ -423,7 +426,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
                 startTick: Math.round(startSeconds * 1000),
                 endTick: Math.round(endSeconds * 1000),
               });
-              if (command) void run([command]);
+              if (command) void run([command]); else setNotice(timelineNoopSaveNotice());
             }}>保存字幕</button>
             <button type="button" disabled={busy || draftConflict} onClick={() => { void run([{ type: "caption.delete", payload: { id: caption.id }, entityIds: [], expected: { [caption.id]: caption.revision }, refetchAfter: true }]); }}>删除字幕</button>
           </>

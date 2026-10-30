@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PlannedCommand } from "@/lib/orafo/diff";
 import type { FilmTimelineView, TimelineClip, TimelineMaterial, TimelineTrack } from "@/lib/orafo/timeline";
+import { trackLockExplanation } from "@/lib/orafo/film-timeline-feedback";
 import { defaultMaterialDurationTick, planClipEdit, planMaterialPlacement, planRippleDelete, timelineEditBasis, timelinePreviewIsCurrent, type TimelineEditPlan, type TimelineEditPreview } from "@/lib/orafo/timeline-edit-plan";
 import { EditorDraftStatus } from "@/components/editor-draft-status";
 import { useEditorDraft } from "@/lib/orafo/use-editor-draft";
@@ -132,7 +133,7 @@ export function TimelineEditTools({ view, clip, playheadTick, busy, onEdit, draf
       <button type="button" disabled={disabled || selectedTrack?.locked} onClick={() => prepare(planRippleDelete(view, { startTick: clip.startTick, endTick: clip.startTick + clip.durationTick, trackIds: [clip.trackId] }))}>波纹删除本轨</button>
       <p className="film-tool-note">只修改当前使用位置。波纹删除仅关闭本轨空隙，字幕和其他轨道需单独调整。当前精剪支持毫秒时间基和原速。</p>
     </div>}
-    <div className="film-track-settings" aria-label="轨道设置">{tracks.map(track => <span key={track.id}><span>{track.name || track.kind}</span><button type="button" disabled={disabled || !Number.isSafeInteger(track.revision)} aria-pressed={!!track.locked} onClick={() => trackSwitch(track, "locked")}>{track.locked ? "解锁" : "锁定"}</button><button type="button" disabled={disabled || !Number.isSafeInteger(track.revision)} aria-pressed={!!track.muted} onClick={() => trackSwitch(track, "muted")}>{track.muted ? "取消静音" : "静音"}</button></span>)}</div>
+    <div className="film-track-settings" aria-label="轨道设置"><p className="film-tool-note">{trackLockExplanation()}</p>{tracks.map(track => <span key={track.id}><span>{track.name || track.kind}</span><button type="button" disabled={disabled || !Number.isSafeInteger(track.revision)} aria-pressed={!!track.locked} onClick={() => trackSwitch(track, "locked")}>{track.locked ? "解锁" : "锁定"}</button><button type="button" disabled={disabled || !Number.isSafeInteger(track.revision)} aria-pressed={!!track.muted} onClick={() => trackSwitch(track, "muted")}>{track.muted ? "取消静音" : "静音"}</button></span>)}</div>
     {notice && <p className="film-export-status" role="status">{notice}</p>}
     {proposal && <div className="film-edit-preview" aria-label="修改范围预览"><div><strong>{proposal.title}</strong><button type="button" disabled={working} onClick={() => setProposal(null)}>取消预览</button></div><ul>{proposal.changes.map(change => <li key={change.id}><span>{change.label}</span><span>{change.action}</span></li>)}</ul><p>{proposal.note}</p>{stale && <p role="alert">时间线已变化，此预览已过期，请重新选择操作。</p>}<button type="button" className="film-apply" disabled={disabled || stale} onClick={() => { if (!requireBoundInput()) return; if (!timelinePreviewIsCurrent(view, proposal)) { setNotice("时间线已变化，请重新预览修改范围。"); return; } void send([proposal.command]); }}>确认修改</button></div>}
   </div>;
