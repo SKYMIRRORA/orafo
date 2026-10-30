@@ -1,0 +1,192 @@
+.creative-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  color: var(--foreground, #e8eaed);
+}
+.creative-admin-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.creative-admin-header h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.35rem;
+}
+.creative-admin-lead {
+  margin: 0;
+  opacity: 0.8;
+  font-size: 0.92rem;
+  max-width: 42rem;
+}
+.creative-admin-compose {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+}
+.creative-admin-compose .creative-admin-label {
+  grid-column: 1 / -1;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+.creative-admin-compose textarea {
+  resize: vertical;
+  min-height: 3.2rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  background: color-mix(in srgb, #0b0d12 88%, #fff 4%);
+  color: inherit;
+}
+.creative-admin-error {
+  color: #ff8f8f;
+  margin: 0;
+}
+.creative-admin-body {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) 1fr;
+  gap: 1rem;
+  min-height: 420px;
+}
+.creative-admin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-right: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  padding-right: 0.75rem;
+}
+.creative-admin-list-item {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.7rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  color: inherit;
+  cursor: pointer;
+}
+.creative-admin-list-item.is-active {
+  border-color: color-mix(in srgb, #7aa2ff 55%, transparent);
+  background: color-mix(in srgb, #7aa2ff 12%, transparent);
+}
+.creative-admin-list-goal {
+  font-weight: 600;
+}
+.creative-admin-list-hint,
+.creative-admin-list-summary {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+.creative-admin-status {
+  display: inline-flex;
+  width: fit-content;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.creative-admin-status.is-running { background: #1f4b7a; }
+.creative-admin-status.is-needs_you { background: #7a5a12; }
+.creative-admin-status.is-done { background: #1f6a3a; }
+.creative-admin-status.is-blocked { background: #7a2a2a; }
+.creative-admin-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.creative-admin-detail-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.creative-admin-detail-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.creative-admin-plan summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.creative-admin-decision,
+.creative-admin-done {
+  border: 1px solid color-mix(in srgb, #f0c36a 40%, transparent);
+  background: color-mix(in srgb, #f0c36a 8%, transparent);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+}
+.creative-admin-decision h3,
+.creative-admin-done h3,
+.creative-admin-history h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+.creative-admin-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.creative-admin-demo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  opacity: 0.9;
+}
+.creative-admin-demo-label {
+  font-size: 0.8rem;
+  opacity: 0.7;
+  margin-right: 0.25rem;
+}
+.creative-admin-history ol {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.creative-admin-history li {
+  display: grid;
+  gap: 0.15rem;
+}
+.creative-admin-event-type {
+  font-size: 0.75rem;
+  font-weight: 700;
+  opacity: 0.8;
+}
+.creative-admin-event-summary {
+  font-size: 0.92rem;
+}
+.creative-admin-history time {
+  font-size: 0.75rem;
+  opacity: 0.65;
+}
+.creative-admin-empty {
+  opacity: 0.7;
+  margin: 0;
+}
+.creative-admin-council-card {
+  margin: 0.75rem 0;
+}
+@media (max-width: 800px) {
+  .creative-admin-body {
+    grid-template-columns: 1fr;
+  }
+  .creative-admin-list {
+    border-right: none;
+    padding-right: 0;
+  }
+  .creative-admin-compose {
+    grid-template-columns: 1fr;
+  }
+}

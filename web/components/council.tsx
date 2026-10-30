@@ -14,6 +14,8 @@ import { CouncilActionHistoryReader, councilHistoryAction, type CouncilHistoryRe
 import { CouncilActionDraftSession, type CouncilActionDraft, type CouncilActionDraftReference } from '@/lib/orafo/council-action-draft';
 import { useCacheScope, cacheScopeKey } from '@/lib/orafo/cache';
 import { getSessionScope, onSessionScope } from '@/lib/orafo/session-scope';
+import { CreativeAdminNeedsYouCard, listNeedsYouAdminTasks, loadCreativeAdminTasks, saveCreativeAdminTasks } from './creative-admin';
+import { continueAdminTask } from '@/lib/orafo/admin-task';
 import './council.css';
 
 type Pane = 'reports' | 'signals' | 'tools' | 'members' | 'settings';
@@ -138,7 +140,38 @@ export function ReportReading({ report, roster, busy, repairPending, onEdit, onR
   </div>;
 }
 
-export default function Council({ owner, namespace, assistantTrigger }: { owner: boolean; namespace: string; assistantTrigger?: ReactNode }) {
+export default function CreativeAdminCouncilCards({ namespace }: { namespace: string }) {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const onStorage = () => setTick(value => value + 1);
+    window.addEventListener('storage', onStorage);
+    const timer = window.setInterval(onStorage, 1500);
+    return () => { window.removeEventListener('storage', onStorage); window.clearInterval(timer); };
+  }, []);
+  void tick;
+  const cards = listNeedsYouAdminTasks(namespace);
+  if (!cards.length) return null;
+  return <div className="council-creative-admin-cards" aria-label="创作管理员待拍板">
+    {cards.map(task => (
+      <CreativeAdminNeedsYouCard
+        key={task.id}
+        task={task}
+        onChoose={option => {
+          try {
+            const all = loadCreativeAdminTasks(namespace);
+            const next = all.map(item => item.id === task.id ? continueAdminTask(item, { option }) : item);
+            saveCreativeAdminTasks(namespace, next);
+            setTick(value => value + 1);
+          } catch (error) {
+            console.error(error);
+          }
+        }}
+      />
+    ))}
+  </div>;
+}
+
+function Council({ owner, namespace, assistantTrigger }: { owner: boolean; namespace: string; assistantTrigger?: ReactNode }) {
   const verifiedScope = useCacheScope(), liveScope = useRef(verifiedScope); liveScope.current = verifiedScope;
   const sessionScope = useSyncExternalStore(listener => onSessionScope(() => listener()), getSessionScope, getSessionScope);
   const verifiedKey = verifiedScope ? cacheScopeKey(verifiedScope) : '';
@@ -359,9 +392,12 @@ export default function Council({ owner, namespace, assistantTrigger }: { owner:
   const reportFilters = <div className="council-signal-tools"><label>搜索日报<input type="search" aria-label="搜索历史日报" placeholder="日期、摘要或原报告ID" value={reportQuery} onChange={event => setReportQuery(event.target.value)} /></label><span role="status">近期已返回范围内 {filteredReports.length} 份匹配</span></div>;
   const heading = <header className="council-heading"><div><h1>智囊团</h1><p>查看改进报告、核对证据，记录下一步决定。</p></div><div className="council-heading-actions">{owner && data && (data.permissions?.canAct !== false) && <><button type="button" className="council-secondary" onClick={openSignal}><MessageSquarePlus size={16} />登记信号</button><button type="button" className="council-secondary council-refresh" disabled={busy} aria-label="刷新智囊团" onClick={() => { void load(); if (selected) void readReport(selected); }}><RefreshCw size={16} /></button></>}{assistantTrigger && <span className="xiaopai-inline-launcher">{assistantTrigger}</span>}</div></header>;
 
-  if (!owner) return <main className="council">{heading}<div className="council-empty"><ShieldCheck size={24} /><h2>智囊团由工作室所有者管理</h2><p>请使用所有者账户查看项目巡检、反馈来源和改进报告。</p></div></main>;
-  if (!data && phase === 'loading') return <main className="council">{heading}<div className="council-empty" role="status"><BrainCircuit size={24} /><h2>正在核对智囊团记录</h2><p>读取项目状态、已登记信号和历史报告。</p></div></main>;
-  if (!data) return <main className="council">{heading}<div className="council-empty"><h2>智囊团暂时没有读出来</h2><p>{notice}</p><button type="button" className="council-primary" onClick={() => { setPhase('loading'); void load(); }}>重新读取</button></div></main>;
+  if (!owner) return <main className="council">
+   <CreativeAdminCouncilCards namespace={namespace} />{heading}<div className="council-empty"><ShieldCheck size={24} /><h2>智囊团由工作室所有者管理</h2><p>请使用所有者账户查看项目巡检、反馈来源和改进报告。</p></div></main>;
+  if (!data && phase === 'loading') return <main className="council">
+   <CreativeAdminCouncilCards namespace={namespace} />{heading}<div className="council-empty" role="status"><BrainCircuit size={24} /><h2>正在核对智囊团记录</h2><p>读取项目状态、已登记信号和历史报告。</p></div></main>;
+  if (!data) return <main className="council">
+   <CreativeAdminCouncilCards namespace={namespace} />{heading}<div className="council-empty"><h2>智囊团暂时没有读出来</h2><p>{notice}</p><button type="button" className="council-primary" onClick={() => { setPhase('loading'); void load(); }}>重新读取</button></div></main>;
 
   const visibleSignals = (data.signals ?? []).filter(item => (signalKind === 'all' || item.kind === signalKind) && `${item.title} ${item.body} ${item.sourceLabel}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   const cap = data.capabilities;
@@ -371,7 +407,8 @@ export default function Council({ owner, namespace, assistantTrigger }: { owner:
   const permissions = data.permissions;
   const canRun = permissions ? permissions.canRun : true;
   const canConfigure = permissions ? permissions.canConfigure : true;
-  return <main className="council">{heading}<HealthStrip health={data.health} polling={true} />{permissions && <p className="council-permissions" role="status" aria-label="智囊团权限">权限：{councilPermissionLabels(permissions).join(' · ')}{permissions.role === 'owner' ? ' · 所有者' : ''}{permissions.tokenScope === 'read' ? ' · 只读凭证' : ''}</p>}{councilStale(data.health.observedAt, checkedAt) && <p className="council-notice" role="status">项目状态已超过两分钟未更新，请刷新核对后再判断。</p>}<div className="council-tabs" aria-label="智囊团栏目">{panes.map(item => <button type="button" key={item.id} aria-pressed={pane === item.id} onClick={() => setPane(item.id)}>{item.label}</button>)}</div><div className="council-schedule"><strong>{daily.label}</strong><span>{daily.detail}</span></div>{refreshError && <p className="council-notice" role="status">{refreshError}</p>}{notice && <p className="council-notice" role="status">{notice}</p>}{phase === 'error' && <p className="council-helper">刷新没有完成，下面保留上一次读到的记录。</p>}{actionDrafts.length>0 && <section className="council-pending" aria-label="未发送的处理决定"><h2>本页面有未发送的处理决定</h2><p>处理决定仅在本页临时保留。人工编辑的说明另存本机，在原行动编辑框中可明确取回；状态选择与审批不会跨刷新恢复。先读取原日报和行动核对，不会自动提交。</p>{actionDrafts.map(draft=><div key={draft.reportId+':'+draft.actionId} data-action-draft-id={draft.actionId}><p style={{overflowWrap:'anywhere'}}>原日报 {draft.reportId}<br/>原行动 {draft.actionId} · 原修订 {draft.baseRevision}</p><button type="button" className="council-secondary" disabled={restoringDraft} onClick={()=>void restoreActionDraft(draft)}>{restoringDraft?'正在核对原记录…':'核对原记录并恢复输入'}</button></div>)}</section>}{pending && <div className="council-pending"><p>有一份已提交的报告需要按原编号核对。{pending}</p><button type="button" className="council-secondary" disabled={busy} onClick={() => void recoverPending()}>查询原报告</button></div>}
+  return <main className="council">
+   <CreativeAdminCouncilCards namespace={namespace} />{heading}<HealthStrip health={data.health} polling={true} />{permissions && <p className="council-permissions" role="status" aria-label="智囊团权限">权限：{councilPermissionLabels(permissions).join(' · ')}{permissions.role === 'owner' ? ' · 所有者' : ''}{permissions.tokenScope === 'read' ? ' · 只读凭证' : ''}</p>}{councilStale(data.health.observedAt, checkedAt) && <p className="council-notice" role="status">项目状态已超过两分钟未更新，请刷新核对后再判断。</p>}<div className="council-tabs" aria-label="智囊团栏目">{panes.map(item => <button type="button" key={item.id} aria-pressed={pane === item.id} onClick={() => setPane(item.id)}>{item.label}</button>)}</div><div className="council-schedule"><strong>{daily.label}</strong><span>{daily.detail}</span></div>{refreshError && <p className="council-notice" role="status">{refreshError}</p>}{notice && <p className="council-notice" role="status">{notice}</p>}{phase === 'error' && <p className="council-helper">刷新没有完成，下面保留上一次读到的记录。</p>}{actionDrafts.length>0 && <section className="council-pending" aria-label="未发送的处理决定"><h2>本页面有未发送的处理决定</h2><p>处理决定仅在本页临时保留。人工编辑的说明另存本机，在原行动编辑框中可明确取回；状态选择与审批不会跨刷新恢复。先读取原日报和行动核对，不会自动提交。</p>{actionDrafts.map(draft=><div key={draft.reportId+':'+draft.actionId} data-action-draft-id={draft.actionId}><p style={{overflowWrap:'anywhere'}}>原日报 {draft.reportId}<br/>原行动 {draft.actionId} · 原修订 {draft.baseRevision}</p><button type="button" className="council-secondary" disabled={restoringDraft} onClick={()=>void restoreActionDraft(draft)}>{restoringDraft?'正在核对原记录…':'核对原记录并恢复输入'}</button></div>)}</section>}{pending && <div className="council-pending"><p>有一份已提交的报告需要按原编号核对。{pending}</p><button type="button" className="council-secondary" disabled={busy} onClick={() => void recoverPending()}>查询原报告</button></div>}
     {pendingRepair && <div className="council-pending"><p>有一次综合修订提交需要核对。授权请求 {pendingRepair.requestId}</p><button type="button" className="council-secondary" disabled={busy} onClick={() => void recoverRepair()}>查询原修订</button></div>}{pane === 'reports' && <><div className="council-section-heading"><div><h2>改进报告</h2><p>规则巡检与模型讨论分别保留，报告生成后仍需审阅。</p></div><div className="council-generate"><button type="button" className="council-secondary" disabled={busy || !!pending || !canRun} onClick={() => void createReport('rules')}>{busy ? '正在处理' : '生成巡检报告'}</button><button type="button" className="council-primary" disabled={busy || !!pending || !canRun || !cap.aiSupported || !data.config.aiEnabled} onClick={() => void createReport('ai')}>发起模型讨论</button></div>{!canRun && <p className="council-helper">当前凭证不能运行智囊团报告（只读）。</p>}</div>{!cap.aiSupported || !data.config.aiEnabled ? <p className="council-helper">{!cap.aiSupported ? '当前服务尚未提供模型讨论能力。' : '模型讨论尚未启用，可在运行设置中核对调用上限后开启。'}</p> : null}{data.config.observationVersion === 2 && <p className="council-helper">当前版本 2：含只读工具回合的基础讨论最多 {data.observationLimits?.baseModelCalls ?? 21} 次模型调用，另留 {data.observationLimits?.maxRepairs ?? 2} 次综合修订，按实际模型步骤计费。</p>}{reportFilters}<div className="council-history"><label>历史报告<select aria-label="选择历史报告" value={selected} onChange={event => setSelected(event.target.value)}><option value="">选择一份报告</option>{selected && !filteredReports.some(item => item.id === selected) && <option value={selected}>当前打开的原日报（筛选范围之外）</option>}{filteredReports.map(item => <option key={item.id} value={item.id}>{item.day} {item.engine === 'ai' ? '模型讨论' : '规则巡检'} · {councilWhen(item.createdAt)} · {councilReportStateLabel(item.state)}</option>)}</select></label><div className="council-history-filters"><select aria-label="筛选报告引擎" value={historyEngine} onChange={event => setHistoryEngine(event.target.value as 'all' | 'rules' | 'ai')}><option value="all">全部引擎</option><option value="rules">规则巡检</option><option value="ai">模型讨论</option></select><select aria-label="筛选报告状态" value={historyStatusFilter} onChange={event => setHistoryStatusFilter(event.target.value as 'all' | 'open' | 'closed')}><option value="all">全部状态</option><option value="open">待处理</option><option value="closed">已关闭</option></select></div><span>{filteredReports.length} / {data.reports.length} 份近期记录 · 待处理 {openHistoryCount} · 已关闭 {closedHistoryCount}</span></div>{detailPhase === 'loading' ? <div className="council-empty" role="status"><p>正在读取原报告。</p></div> : detailPhase === 'error' ? <div className="council-empty"><h2>这份报告暂时无法打开</h2><button type="button" className="council-secondary" onClick={() => void readReport(selected)}>重新读取原报告</button></div> : report ? <ReportReading report={report} roster={data.roster} busy={busy} repairPending={!!pendingRepair || !!pending} onRepair={repairSynthesis} onEdit={openAction} onReadAction={openHistory} /> : <div className="council-empty"><BrainCircuit size={28} /><h2>还没有改进报告</h2><p>生成巡检报告，核对当前项目与任务。也可以先登记反馈，作为后续讨论的材料。</p><button type="button" className="council-text-button" onClick={openSignal}>登记第一条信号</button></div>}</>}
     {pane === 'signals' && <><div className="council-section-heading"><div><h2>把反馈连回出处</h2><p>事实、观察和推断分别记录；手动链接保存为依据。版本 2 只对工具目录已启用的来源进行采样，并保留执行回执。</p></div></div><div className="council-signal-tools"><label className="council-search"><Search size={16} /><input aria-label="搜索信号" placeholder="搜索问题、反馈和来源" value={query} onChange={event => setQuery(event.target.value)} /></label><select aria-label="筛选信号类型" value={signalKind} onChange={event => setSignalKind(event.target.value as SignalKind | 'all')}><option value="all">全部类型</option>{SIGNAL_KINDS.map(kind => <option key={kind} value={kind}>{signalLabels[kind]}</option>)}</select></div><div className="council-signals">{visibleSignals.length === 0 && <div className="council-empty"><h3>{query || signalKind !== 'all' ? '没有对应的信号' : '还没有登记反馈'}</h3><p>一条信号写清发生了什么、观察时间和来源，智囊团才能核对。</p></div>}{visibleSignals.map(signal => <article key={signal.id} className="council-signal"><header><span>{signalLabels[signal.kind] ?? '反馈'}</span><span>{evidenceLabels[signal.evidenceType] ?? '待核对'}</span><time>{councilWhen(signal.observedAt)}</time></header><h3>{signal.title}</h3><p>{signal.body}</p><footer><span>{signal.sourceLabel}</span>{councilSourceUrl(signal.sourceUrl) && <a href={councilSourceUrl(signal.sourceUrl)} target="_blank" rel="noopener noreferrer">查看来源<ExternalLink size={12} /></a>}</footer></article>)}</div></>}
     {pane === 'tools' && <CouncilToolCatalog data={data} />}
