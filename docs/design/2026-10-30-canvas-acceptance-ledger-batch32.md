@@ -10,7 +10,7 @@ Hard avoid: poster/workbench export ownership (mod-5 owns export paths); layer-a
 
 | SHA | Role |
 | --- | --- |
-| (this commit) | Batch32 ledger tip |
+| fd610e0b5 | Batch32 ledger tip |
 | `29f95870d` / `16cb8ccb` | Batch31 annotate + ledger |
 | `0f3e02cfa` / `1df4ce42a` | Batch30 annotate + ledger |
 
@@ -142,6 +142,6 @@ Batch32 is **read-only inventory**. No Page canvas mega upgrades. No product cod
 
 ## Commit tip
 
-- Ledger tip: (filled after commit)
+- Ledger tip: fd610e0b5 (full fd610e0b5f2bd87d43de0df707617cda37cf48c5) - docs(canvas): Batch32 acceptance ledger - o11/o3/feat-b/o8/o9 + parked mem/rag
 - Base HEAD: `29f95870d` · Prior ledger `16cb8ccb`
 - Local only - do not push.
