@@ -109,3 +109,22 @@
 | delivery-audit 缺口表 | 未改原文 | — |
 
 跳过 Comfy / o6 / poster/workbench/artboard；未动 knowledge；未 push。
+
+## Batch12 K01 / PF19.1 + 支付禁假完成
+
+扫描日续：2026-10-30。矩阵/evidence 诚实抬升；**不**假绿 / **不** verified；不碰通用 FE skill invoke（产品轨）；不改支付实现。
+
+| 项 | 判定 | 说明 |
+| --- | --- | --- |
+| K01 ↔ Skill 执行 | evidence+矩阵 → **partial** | 后端 `skill_invocation_*` 编译/能力校验 + preview/admission；method-install。**剩余**：I04 FE 通用 invoke（另轨）、Agent/工作流/输出贯通未验收。 |
+| PF19.1 ↔ 面向任务发现 | evidence+矩阵 → **partial** | `tool-directory` / `local-tool-catalog` / creative-tool-directory / studio skills 过滤 / method-reuse 依赖 reason / function-map dedicated·unavailable。**剩余**：无按目标·输入·输出·成本/能力前提的任务驱动发现。 |
+| 支付域「禁止假完成」 | **只记缺口** | `docs/design/2026-10-17-billing-implementation.md` 仍写「生成预扣…尚未接入」——已被 Meter 证伪，但本批**禁改**支付文档与实现；下单/兑换/Webhook/价目仍缺口。不把 A05 partial 扩成支付完成。 |
+| I04 FE skill invoke | **不碰** | 见 Batch11 gap；另开产品轨。 |
+| delivery-audit 缺口表 | **未改原文** | `asset-use-restrictions-delivery-audit.md` 无本批可证伪薄注；慎注，不改表内缺口。 |
+| Comfy / o6 / poster·workbench·artboard / knowledge | 跳过 | 未动。 |
+
+### 本批交付
+
+- commits：矩阵+evidence（K01/PF19.1）；本笔记。
+- 未 push。
+
