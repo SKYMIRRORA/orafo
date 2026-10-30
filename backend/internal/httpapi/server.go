@@ -212,6 +212,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			s.registerLayerAnimations(r)
 			s.registerKnowledgeMemes(r)
 			s.registerKnowledgeModelInput(r)
+			s.registerKnowledgeRetrieve(r)
 			s.registerPlatformMessages(r)
 			s.registerSupportFeedback(r)
 			s.registerCacheDrafts(r)
