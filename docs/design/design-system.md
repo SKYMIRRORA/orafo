@@ -261,3 +261,7 @@ web/components/workspace-settings.css 关键表面色桥到 --ds-*（保留回�
 ## 13. Site-1 全站分批第1批
 
 home / community / inspiration（非画布）：`studio-home-*`、`studio-shell`、`studio-library`、`community.css`（`--community-*`→`--ds-*` 桥）、`campaign-landing` 关键 hex。模式同试点：`var(--ds-*, …)` 回退。详见 [R-1030 handoff](../handoffs/R-1030-frontend-design-standard.md)。
+
+## 14. Site-2 account / settings / login / developer shells
+
+Date: 2026-10-30 Asia/Singapore. Non-canvas shells under account, workspace-settings, login-security, and developer: wrap remaining bare globals / accent hex with existing --ds-* + fallback (same pattern as Site-1 / Batch2-3). Skipped already-done account-card-theme.css (Batch2) and workspace-settings.css (Batch3). No new token names; no --canvas-* leakage. Details: [R-1030 handoff](../handoffs/R-1030-frontend-design-standard.md).
