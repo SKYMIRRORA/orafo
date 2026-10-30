@@ -1,0 +1,191 @@
+# Canvas acceptance ledger - Batch50 (o6)
+
+AS_OF: 2026-10-31 ~02:27 Asia/Singapore - Batch50 docs-only ledger (new file; **not** Batch49 amend). Base HEAD: `2eabedb57` (Batch49 SHA fill annotate) / prior tip `b75171ddc`. Prior tip named in brief: `b75171ddc` · HEAD `2eabedb57`. Local only - **do not push**. **merge/push still NOT authorized.**
+
+Scope: verify listed Batch50 tip SHAs on disk; classify **OUT→WAITING**. **CRITICAL personal-P + no mig 162:** tip feat **`21ee7e784`** / docs **`e77a15c78`** record **Batch P continuous scroll-persist same-seq PUT** thin slice; admin notes Batch P needs **no mig 162** (no schema change; `relative_offset` already exists) — do **NOT** create/edit mig files from acceptance. **personal-O** feat **`e1941f6d1`** / docs **`008159066`** carried (**mig 161** sibling OUT no-push). **Batch Q node fork 进行中** (no tip → do not invent). **33 status note (no fake CLEAR/GREEN regression):** Batch38 recorded **Overall PASS** on tip `957c379df` (W06/E09/E16 kit). Tip `172bb5ac1` (30q leftovers inventory) carried. Tip **`2ac02677e` W06-return-keep PASS** carried (supersedes PARTIAL `b15ca0944`). Tip **`1cc3e65d2` E19 PASS** carried. Tip **`d8ff2f9c2`/`4e4d79a07` listDenied PASS** carried (code tip still **`f4a95cdd6`**). Tip **`d1e2df12e` W05 PASS** carried. Tip **`e35fc913b` 30w CLEAR-by-inventory parked** — inventory OPEN sweep **done** (do **NOT** mark 进行中 anymore); dual-account still **WAITING**. Do **NOT** invent Overall re-score / do **NOT** fake HEAD GREEN. **Parked honesty - do not invent CLEAR:** mem-2 B15 tip `3795560f5` **parked**; mod-5 leak inventory tip `4c32f5861` **parked**; carry o11 brand / feat-b honesty parked; **+ 33 30w `e35fc913b` parked**. **personal-agent:** K `3c9ad83e7` carried; L `5b9a51238`/`dfa15c925` carried; M `70de144c7`/`2506e5599` carried; N `58ab476d2`/`4689858cc` carried; O `e1941f6d1`/`008159066` carried (**mig 161** sibling OUT no-push); **Batch P** feat **`21ee7e784`** / docs **`e77a15c78`** (**Batch50 advance**; same-seq PUT; isolation PASS; main desk / dual-account WAITING; **mig 162 not needed**; stay pending - **honest state**, not fake CLEAR); **Batch Q node fork 进行中** (no tip → do not invent). **o8** batch50 **`fa09b9338`** (Batch50 advance) + batch49 **`819edc1d6`** + batch48 **`3bef077c3`** + batch47 **`5c7be004d`** (**batch51 reassigned** - status note only; do not invent CLEAR). **o9 Batch49** **`865fb6bef`** (Batch50 advance) keep B48 `3c2315bf9` (**Batch50 reassigned** - status note only; do not invent CLEAR). **mig 159 + 160 + 161 personal no-push** until sequencing authorized; **Batch P no mig 162**. **No product UI / mig edits.** Prefer skip vitest. No fake GREEN.
+
+Hard avoid: poster/workbench export ownership (mod-5 owns export paths; this batch only ledgered parked inventory tip - did not edit those files); layer-animation* product rewrites from acceptance; G-04/Decision/DeepSeek/harness; fake mega / payment / GPU; never push; no history rewrite; **do NOT edit other tracks' migration files**; **do NOT amend Batch49**.
+
+## Tips (acceptance branch)
+
+| SHA | Role |
+| --- | --- |
+| `(ledger tip after commit)` | Batch50 ledger tip |
+| `(annotate after Page 6o)` | Batch50 annotate (tip SHA + Page 6o) |
+| `b75171ddc` / `2eabedb57` | Batch49 ledger + SHA fill annotate (HEAD) |
+| `cf4dcbfb2` / `7854c3cc3` | Batch48 ledger + residual annotate |
+
+## Mig lock (admin - MUST; Batch50: 159/160/161 all no-push; P no-162)
+
+Recorded for orafo admin. **o6 Batch50 notes only - does not create mig files.**
+
+| ID | Owner / meaning |
+| --- | --- |
+| **153** | **starred** - main-repo reserved (`153_account_starred_skill_ids.sql` on acceptance HEAD) |
+| **154-156** | **personal-agent** (`154_personal_conversation_deletion.sql` · `155_personal_conversation_read_state.sql` · `156_personal_conversation_fork.sql`) |
+| **157** | **rag knowledge** (`157_knowledge_retrieve_chunks.sql` on `rag1/track-a-retrieve`) |
+| **158** | **admin_tasks** (`158_admin_tasks.sql` on mod-1 sibling) |
+| **159** | **personal deletion_marker** (`159_personal_conversation_deletion_marker.sql` on personal Batch F / G / H / I / J / K / L / M / N / O / P) - **≠157**. **personal 159 no-push** (admin; continue). |
+| **160** | **personal-agent preferences** (`160_personal_agent_preferences.sql` on personal Batch G tip `0e6512522` / handoff `147ec20cf`) - **sibling claim / OUT of HEAD**. **160 no-push** - **same as 159** until sequencing authorized (admin). |
+| **161** | **personal node conversation deletion** (`161_node_conversation_deletion.sql` on personal Batch O tip `e1941f6d1` / handoff `008159066`; still present on Batch P tip `21ee7e784`) - **sibling claim / OUT of HEAD**. **161 no-push** with personal O/P — **same as 159/160** until sequencing authorized. Do **NOT** create/edit mig files from acceptance; record sibling claim only. |
+| **162** | **NOT needed for Batch P** — admin + handoff: no schema change (`relative_offset` already exists). Do **NOT** invent/create `162_*.sql` from acceptance. |
+
+### Mig 159/160/161 / no-162 note (flag for admin)
+
+- **159**: continue **no-push**; not authorized.
+- **160**: sibling claim recorded in Batch33; still **OUT of HEAD**; treat as **no-push** **same as 159** until admin authorizes sequencing. Do **not** invent HEAD GREEN for 160. Do **not** create/edit mig files from acceptance branch.
+- **161**: locked with personal Batch O; sibling file verified on tip `e1941f6d1` and still on P tip `21ee7e784` (`161_node_conversation_deletion.sql`); **OUT of HEAD**; **no-push** with personal O/P. Acceptance must **not** create or edit this mig file — docs record only.
+- **162**: Batch P **does not need** mig 162 (handoff + admin). Verified: P tip `21ee7e784` has **no** `162_*.sql`. Do **not** create one.
+- **Batch50 disk check:** Acceptance HEAD still stops at **153** starred only (`150`-`153` present in `backend/migrations`; **no** 154-161 on HEAD). HEAD `--ds-*` CSS hits still **0** (not re-scanned this batch; carried).
+
+## Admin board (Batch50 - write-in; still in force)
+
+**Push still NOT authorized. Do not merge mainline.**
+
+1. **personal mig 159**: continue **no-push**; not authorized.
+2. **personal mig 160**: sibling claim; **OUT of HEAD**; **no-push same as 159** until sequencing authorized.
+3. **personal mig 161**: sibling claim with Batch O (still on P); **OUT of HEAD**; **no-push** with personal O/P; acceptance records claim only — **no mig file edits**.
+4. **Batch P no mig 162**: admin notes — **do not invent** mig 162.
+5. **merge/push**: still **NOT authorized**; order unchanged: **design-std → rag-1 → rag-2 → AdminTask158 → brand shell**.
+6. **33 tip `957c379df` Overall PASS (carried; do not regress):** W06 **PASS** · E09 **PASS** · E16 **PASS** → **Overall PASS** (kit). Login max-depth **CLEAR** (`5b28f5131` + drawer `088d77dd3`) carried. Tip **`172bb5ac1` (30q)** carried: leftovers inventory. Tip **`2ac02677e`**: **W06-return-keep PASS** carried (supersedes PARTIAL `b15ca0944`; **no fake HEAD GREEN**). Tip **`1cc3e65d2` (30s)** carried: **E19 fill-example undo PASS**. Tip **`d8ff2f9c2` (30t)** / HEAD **`4e4d79a07`**: **listDenied live re-verify PASS** (code tip still **`f4a95cdd6`**; no product retip). Tip **`d1e2df12e` (30u)**: **W05 pending-import PASS** (fixture). Tip **`e35fc913b` (30w)**: **CLEAR-by-inventory parked** — inventory OPEN sweep **done** (do **NOT** mark 进行中). dual-account still **WAITING**. Does **not** invent HEAD GREEN / Overall re-score. **OUT of acceptance HEAD** → merge still **WAITING**.
+7. **Parked (no fake CLEAR)**: mem-2 B15 `3795560f5`; mod-5 inventory `4c32f5861`; o11 brand `5c317dd1a`; feat-b honesty `1f981ae70`/`bfe8f23bc`; **+ 33 30w `e35fc913b`**.
+
+## Parallel tips (NOT ancestors of acceptance HEAD) - Batch50 reconcile
+
+`git merge-base --is-ancestor <sha> HEAD` → **OUT** for all Batch50 key tips below (except Batch49 tip `b75171ddc` / SHA fill `2eabedb57` which are **IN** HEAD). Do **not** mark Page canvas mega IDs done from OUT tips alone.
+
+| Track | Branch / worktree | Key tip(s) | On HEAD? |
+| --- | --- | --- | --- |
+| **33** Overall PASS + 30q + W06-return-keep PASS + 30s E19 PASS + 30t listDenied PASS + 30u W05 PASS + **30w parked** | `fix/live-reverify-w06-e09-e16-5b28-20261030` (WT `.local/live-reverify-5b28-20261030`) | Overall PASS tip **`957c379df`** (carried); tip **`172bb5ac1`** 30q leftovers inventory; tip **`2ac02677e`** **W06-return-keep PASS** (supersedes PARTIAL `b15ca0944`; **no fake GREEN**); tip **`1cc3e65d2`** 30s **E19 PASS**; docs tip **`d8ff2f9c2`** 30t **listDenied PASS** / HEAD **`4e4d79a07`** (code tip still **`f4a95cdd6`**; no product retip); tip **`d1e2df12e`** 30u **W05 pending-import PASS**; tip **`e35fc913b`** **30w CLEAR-by-inventory parked** (inventory OPEN sweep **done** — do **NOT** mark 进行中); dual-account still **WAITING** | **No** |
+| **personal-agent** Batch P (+O/K/L/M/N; Q WIP) | `codex/personal-agent-audit-20261030` (WT `.local/personal-agent-20261030`) | Batch P feat **`21ee7e784`** + handoff **`e77a15c78`** (**Batch50 advance**; continuous scroll-persist same-seq PUT; **mig 162 not needed**; isolation PASS; main desk / dual-account WAITING; stay pending - **honest state**); prior O `e1941f6d1`/`008159066` (**mig 161** sibling OUT no-push); prior N `58ab476d2`/`4689858cc`; prior M `70de144c7`/`2506e5599`; prior L `5b9a51238`/`dfa15c925`; prior K `3c9ad83e7`; **Batch Q node fork 进行中** (note only; no tip → **do not invent**) | **No** |
+| **o8** batch50 (+49/+48/+47; keep earlier) | `docs/o8-help-20261030` (WT `.local/o8-help-20261030`) | tip **`fa09b9338`** batch50 (**Batch50 advance**); tip **`819edc1d6`** batch49; tip **`3bef077c3`** batch48; tip **`5c7be004d`** batch47. **batch51 reassigned** - status note only; **no fake CLEAR** | **No** |
+| **o9** B49 matrix (+ B48; Batch50 reassigned) | `fix/o9-batch13-docs-2026-10-30` (WT `orafo-o9-docs`) | tip **`865fb6bef`** Batch49 honest matrix (**Batch50 advance**); keep B48 `3c2315bf9`. **Batch50 reassigned** - status note only; **no fake CLEAR** | **No** |
+| **mod-5** leak inventory **parked** | `mod5/track5-leak-inventory` (WT `mod5-poster-empty-error-20261030`) | tip `4c32f5861` CLEAR-by-inventory **parked** - **SAME**; **no fake CLEAR** | **No** |
+| **mem-2** B15 **parked** | `mem2/track-b-ui` (WT `.local/mem2-20261030`) | handoff `3795560f5` Track B Batch15 CLEAR-by-inventory **parked** - WAITING E2E only; **SAME**; **do not invent CLEAR** | **No** |
+| **o11** brand **parked** (carry) | `ui/studio-nav-honest-states-20261030` | tip `5c317dd1a` - **SAME parked**; **no fake CLEAR** | **No** |
+| **feat-b** honesty **parked** (carry) | `trackb/empty-loading-fail-2026-10-30` | tips `1f981ae70`/`bfe8f23bc` - **SAME parked**; **no fake CLEAR** | **No** |
+| **mem-1 parked** | `mem1/track-a-store` | park tip `b64687433` - **SAME** | **No** |
+| **rag-1 parked** | `rag1/track-a-retrieve` | parked tip `c345ebd5f` - **SAME** | **No** |
+| **rag-2 parked** | `rag2/track-b-ui` | tip `e86b97895` / body `016ff635f` - **SAME** | **No** |
+
+Carried (still OUT unless noted): Batch50 personal-P `21ee7e784`/`e77a15c78` · personal-O `e1941f6d1`/`008159066` · personal-N `58ab476d2`/`4689858cc` · personal-M `70de144c7`/`2506e5599` · personal-L `5b9a51238`/`dfa15c925` · personal-K `3c9ad83e7` · o9 B48 `3c2315bf9` (under B49) · o8 batch49 `819edc1d6` / batch48 `3bef077c3` / batch47 `5c7be004d` (under batch50) · 33 Overall PASS `957c379df` / 30q `172bb5ac1` / W06 PASS `2ac02677e` (supersedes PARTIAL `b15ca0944`) / 30s `1cc3e65d2` / 30t `d8ff2f9c2`/`4e4d79a07` / 30u `d1e2df12e` / **30w parked `e35fc913b`** / superseded `9339f5e1d` · listDenied code `f4a95cdd6` · mod-5 inventory park `4c32f5861` · mem-2 B15 park `3795560f5` · personal J `6814b6a57`/`022b891de` · personal I `96217c360`/`24d6038d8` · personal H `fede8413c`/`105950252` · personal G `0e6512522`/`147ec20cf` (160 no-push) · personal F `253997fd6` (159 no-push) · design-std Site-5 `d0abbaa4c` · feat-a P0 `5b28f5131` · C02-C03 `0b6ac433b` · feat-c `ed3584325` · mod-1 AdminTask · SoftImage · o3 `c69361094` · **o9 wiring IN HEAD** `3010dc281` · Batch49 tip **IN HEAD** `b75171ddc`.
+
+## Sources (docs / code - read-only)
+
+- **33 Overall PASS (carried):** tip `957c379df` still Overall PASS SoT (kit). **Not on HEAD.**
+- **33 30q leftovers (carried):** tip `172bb5ac1` verified; leftovers inventory. **Not on HEAD.**
+- **33 W06-return-keep PASS (carried):** tip **`2ac02677e`** verified; supersedes PARTIAL `b15ca0944`; **ledger PASS only - no fake HEAD GREEN**. **Not on HEAD.**
+- **33 30s E19 fill-example undo PASS (carried):** tip `1cc3e65d2` verified. **Not on HEAD.**
+- **33 30t listDenied PASS (carried):** docs tip `d8ff2f9c2` + next-slice `4e4d79a07` verified; code tip still `f4a95cdd6`; **no product retip**. **Not on HEAD.**
+- **33 30u W05 pending-import PASS (carried):** tip `d1e2df12e` verified; fixture live re-verify PASS; push=NO; **no fake HEAD GREEN**. **Not on HEAD.**
+- **33 30w CLEAR-by-inventory parked (carried):** tip **`e35fc913b`** verified on disk; inventory OPEN sweep **done** — do **NOT** mark 进行中; parked blockers remain (dual-account WAITING); **no fake Fixed/GREEN**. **Not on HEAD.**
+- **personal-agent Batch P (Batch50 advance):** feat `21ee7e784` + docs `e77a15c78` verified on disk; **mig 162 not needed** (no `162_*.sql` on P tip); isolation PASS; dual-account / 主台 WAITING. **Not on HEAD.**
+- **personal-agent Batch O (carried):** feat `e1941f6d1` + docs `008159066` verified; **mig 161** sibling OUT. **Not on HEAD.**
+- **o8 batch47-50 (Batch50 advances batch50):** tips **`fa09b9338`** / **`819edc1d6`** / **`3bef077c3`** / **`5c7be004d`** verified. **Not on HEAD.**
+- **o9 B49/B48 (Batch50 advances B49):** tips **`865fb6bef`** / `3c2315bf9` verified. **Not on HEAD.**
+- **Parked:** mod-5 `4c32f5861`; mem-2 `3795560f5`; o11/feat-b unchanged; **+ 33 30w `e35fc913b`**.
+
+## Classification summary (Batch50)
+
+| Track | Form | Verdict | Evidence |
+| --- | --- | --- | --- |
+| **33 overall** | sibling **PASS** (carried) | Overall **PASS** on tip `957c379df` (W06/E09/E16 kit); **OUT→WAITING** merge; **not** re-labeled PARTIAL | Tip `957c379df`. **Not on HEAD.** |
+| **33 30q leftovers** | sibling inventory (carried) | leftovers inventory; **OUT→WAITING** | Tip `172bb5ac1`. **Not on HEAD.** |
+| **33 W06-return-keep** | sibling **PASS** (carried) | tip **`2ac02677e` PASS** — supersedes PARTIAL `b15ca0944`; **no fake GREEN/Fixed on HEAD** | Tip `2ac02677e`. **Not on HEAD.** |
+| **33 E19** | sibling **PASS** (carried) | tip `1cc3e65d2` **PASS** fill-example undo; **OUT→WAITING** | Tip `1cc3e65d2`. **Not on HEAD.** |
+| **33 listDenied** | sibling **PASS** (carried) | docs tip **`d8ff2f9c2`** / HEAD **`4e4d79a07`** **PASS** live re-verify; code tip still **`f4a95cdd6`** (no product retip); **OUT→WAITING** merge; **no fake HEAD GREEN** | Tips `d8ff2f9c2` / `4e4d79a07` / code `f4a95cdd6`. **Not on HEAD.** |
+| **33 W05** | sibling **PASS** (carried) | tip **`d1e2df12e`** 30u **PASS** pending-import live re-verify (fixture); **OUT→WAITING** merge; **no fake HEAD GREEN** | Tip `d1e2df12e`. **Not on HEAD.** |
+| **33 30w inventory** | sibling **parked** (carried) | tip **`e35fc913b`** CLEAR-by-inventory **parked**; inventory OPEN sweep **done** (do **NOT** mark 进行中); dual-account still **WAITING**; **no fake CLEAR/Fixed** | Tip `e35fc913b`. **Not on HEAD.** |
+| **33 login max-depth** | sibling | **CLEAR** (formal; carried) + merge WAITING | Tips `5b28f5131` + `088d77dd3`. |
+| **personal-agent** Batch P same-seq PUT (+O/K/L/M/N; Q WIP) | sibling (**Batch50 advance**) | **sibling GREEN (bounded continuous scroll-persist same-seq PUT + isolation PASS; main desk / dual-account WAITING; mig 162 not needed; mig 161 still OUT no-push; stay pending - honest state, not full-chain CLEAR) + merge WAITING** | Tips `21ee7e784` / `e77a15c78` (after O `e1941f6d1`/`008159066` + N/M/L/K). Batch Q: **进行中 / no tip**. **Not on HEAD.** |
+| **o8** batch50 (+49/+48/+47) | sibling docs | **sibling GREEN docs; recovery probe CLEAR / suite PARTIAL (carried) + merge WAITING**; batch51 reassigned | Tips **`fa09b9338`** / **`819edc1d6`** / **`3bef077c3`** / **`5c7be004d`**. **Not on HEAD.** |
+| **o9** B49 matrix (+ B48; Batch50 reassigned) | sibling docs | **sibling GREEN docs (Batch49 honest matrix; peers WAITING) + merge WAITING** - Batch50 reassigned; **no fake CLEAR** | Tip **`865fb6bef`** (keep B48 `3c2315bf9`). **Not on HEAD.** |
+| **mod-5** leak inventory | sibling **parked** | **parked WAITING** - tip `4c32f5861` CLEAR-by-inventory parked; **no fake CLEAR** | Tip `4c32f5861`. **Not on HEAD.** |
+| **mem-2** B15 CLEAR-by-inventory | sibling **parked** | **parked WAITING** - tip `3795560f5` handoff-only CLEAR-by-inventory parked; E2E/main stack **WAITING only**; **do not invent CLEAR** | Tip `3795560f5`. **Not on HEAD.** |
+| **o11** brand leftover scrub | sibling **parked** | **parked WAITING** - **carry**; **no fake CLEAR** | Tip `5c317dd1a`. **Not on HEAD.** |
+| **feat-b** honesty inventory | sibling **parked** | **parked WAITING** - **carry**; **no fake CLEAR** | Tips `1f981ae70` / `bfe8f23bc`. **Not on HEAD.** |
+| **mem-1** park B7 | sibling parked | **parked WAITING** - unchanged | Tip `b64687433`. **Not on HEAD.** |
+| **rag-1** park B9 | sibling parked | **parked WAITING** - unchanged | Tip `c345ebd5f`. **Not on HEAD.** |
+| **rag-2** park B8 | sibling parked | **parked WAITING** - unchanged | Tips `e86b97895` / `016ff635f`. **Not on HEAD.** |
+| **o3** ds shell | sibling | **sibling GREEN (`--ds-*` creation-resource-hub) + merge WAITING** (**carry**) | Tip `c69361094`. HEAD still **0** `--ds-*`. **Not on HEAD.** |
+
+## Mig ID table (refreshed)
+
+| Mig # | Lock owner | Sibling evidence (OUT of acceptance HEAD) | On acceptance HEAD? |
+| --- | --- | --- | --- |
+| **153** | starred (main-repo) | HEAD `153_account_starred_skill_ids.sql` | **Yes** |
+| **154** | personal-agent | personal WT | **No** |
+| **155** | personal-agent | personal WT | **No** |
+| **156** | personal-agent | personal WT | **No** |
+| **157** | **rag knowledge** | rag1 WT `157_knowledge_retrieve_chunks.sql` | **No** |
+| **158** | **admin_tasks** | mod1 WT `158_admin_tasks.sql` | **No** |
+| **159** | **personal deletion_marker** | personal F/G/H/I/J/K/L/M/N/O/P tips - **no-push** | **No** |
+| **160** | **personal-agent preferences** | personal Batch G `0e6512522` - sibling / **no-push same as 159** until sequencing authorized | **No** |
+| **161** | **personal node conversation deletion** | personal Batch O `e1941f6d1` (still on P `21ee7e784`) - sibling / **no-push with personal O/P** until sequencing authorized | **No** |
+| **162** | **not needed (Batch P)** | admin + handoff: no schema; **absent** on P tip | **N/A — do not create** |
+
+## Carried Batch49 rows (brief)
+
+| ID | classify |
+|----|----------|
+| **33 overall** | **PASS** on tip `957c379df` - W06/E09/E16 PASS; still **OUT→WAITING** merge; **not** re-labeled PARTIAL |
+| **33 30q leftovers** | tip `172bb5ac1` leftovers inventory - **SAME** |
+| **33 W06-return-keep** | tip **`2ac02677e` PASS** carried (supersedes PARTIAL `b15ca0944`) |
+| **33 E19** | tip `1cc3e65d2` **PASS** carried |
+| **33 listDenied** | tip `d8ff2f9c2` / HEAD `4e4d79a07` **PASS** carried (code tip still `f4a95cdd6`) |
+| **33 W05** | tip `d1e2df12e` **PASS** carried |
+| **33 30w inventory** | tip **`e35fc913b` parked** (**Batch49**; inventory OPEN sweep **done** — not 进行中); dual-account WAITING |
+| personal | K/L/M/N/O carried; **Batch P** `21ee7e784`/`e77a15c78` (**Batch50 advance**; same-seq PUT; **mig 162 not needed**); **Batch Q 进行中** (note only); **159/160/161 no-push** |
+| o8 | **advanced** to batch50 `fa09b9338` + batch49 `819edc1d6` + batch48 `3bef077c3` + batch47 `5c7be004d` (batch51 reassigned) |
+| o9 | **advanced** to B49 `865fb6bef` (keep B48 `3c2315bf9`; Batch50 reassigned) |
+| mem-2 B15 / mod-5 inventory parked | **SAME parked**; no fake CLEAR |
+| o11 brand / feat-b honesty parked | **SAME parked**; no fake CLEAR |
+| parked mem-1 / rag-1 / rag-2 | **SAME tips as Batch49** |
+
+## Part B note - `--ds-*` / design-std-first
+
+**On acceptance HEAD: still SKIP** (0 `--ds-*` CSS hits). Sibling o3 tip `c69361094` (carry) still maps `--ds-*` on creation-resource-hub (+ prior shells). Still sibling only, not mainline. Mainline `--ds-*` GREEN blocked until design-std merges first. Batch50 documents only.
+
+## Acceptance track
+
+Batch50 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF / order **6o** + personal-P tip advance + no-mig-162 note + o8 batch50 tip advance + o9 Batch49 tip advance + carried personal-O/mig161 + carried W06/W05/E19/listDenied PASS + 30w parked + Batch Q / o8 batch51 / o9 Batch50 status notes). No product code. No mig edits. Vitest **skipped**. **Not Batch49 amend** - new `batch50.md`.
+
+### Status for admin
+
+**CLEAR-验收待命** for o6 Batch50 deliverable (docs ledger + Page 6o). Parallel merges **WAITING** / push not authorized. **33 Overall PASS** on tip `957c379df` carried; tip `172bb5ac1` carried; tip **`2ac02677e` W06-return-keep PASS** carried; tip **`1cc3e65d2` E19 PASS** carried; tip **`d8ff2f9c2` listDenied PASS** (code still `f4a95cdd6`); tip **`d1e2df12e` W05 PASS** carried; tip **`e35fc913b` 30w parked** (inventory OPEN sweep **done**); tips still **OUT** of HEAD (merge WAITING, not HEAD GREEN). **Parked** mem-2 B15 + mod-5 inventory + o11 brand + feat-b honesty + **33 30w** - noted; **no fake CLEAR**. No fake HEAD GREEN for OUT tips. Sibling GREEN (not HEAD): personal-agent Batch P same-seq PUT (honest pending; mig 162 not needed; mig 161 OUT no-push; dual-account WAITING); o8 batch50 + o9 Batch49 docs; o3 `--ds-*` shells; E19 PASS + listDenied PASS + W05 PASS + W06-return-keep PASS on 33 sibling.
+
+### Suggested next (admin)
+
+1. Order when authorized: **design-std → rag-1 → rag-2 → AdminTask 158 → brand shell**. Personal **159** + **160** + **161** all **no-push** until sequencing authorized. **Batch P: no mig 162**.
+2. **33**: Overall **PASS** on `957c379df` carried; tip `172bb5ac1` leftovers; tip **`2ac02677e` W06-return-keep PASS**; tip `1cc3e65d2` **E19 PASS** carried; tip `d8ff2f9c2` **listDenied PASS** (code `f4a95cdd6`); tip `d1e2df12e` **W05 PASS** carried; tip **`e35fc913b` 30w parked** (inventory OPEN sweep **done** — do not mark 进行中). dual-account still WAITING. Do not invent HEAD GREEN. Do not re-label Overall PASS as PARTIAL via superseded `9339f5e1d`.
+3. Do not ask o6 to fake HEAD GREEN for OUT tips; do not edit other tracks' mig files; do not invent CLEAR for **parked** mem-2 B15 / mod-5 inventory / o11 brand / feat-b honesty / 33 30w.
+4. **mem-2**: B15 parked; E2E still WAITING only - do not invent E2E CLEAR.
+5. **o9**: disk tip advanced to B49 `865fb6bef` (keep B48 `3c2315bf9`; Batch50 reassigned); still docs-only sibling.
+6. **o8**: disk tip advanced to batch50 `fa09b9338` (+49 `819edc1d6` / +48 `3bef077c3` / +47 `5c7be004d`; batch51 reassigned).
+7. **personal-agent**: P tips `21ee7e784`/`e77a15c78` (**Batch50**; same-seq PUT; **mig 162 not needed**; isolation PASS; dual-account / 主台 WAITING); O `e1941f6d1`/`008159066` carried (**mig 161**); **Batch Q node fork 进行中** (note only; no tip); 159/160/161 no-push.
+
+## Notes
+
+- 0 canvas mega downgrades; Batch19 open/partial unchanged.
+- Did not stage `.tmp-*` / sibling product files.
+- Prefer skip vitest. Page `c57ce0ae` order **6o** after commit.
+- All Batch50 listed tips verified on disk; all key tips **OUT** of acceptance HEAD (Batch49 tip `b75171ddc` **IN**). personal P tips `21ee7e784`/`e77a15c78` verified; mig 161 file on O/P tips, **absent** on HEAD; **no** mig 162 on P tip. o8 tips `fa09b9338`/`819edc1d6`/`3bef077c3`/`5c7be004d` verified. o9 tip `865fb6bef` verified. **30w parked `e35fc913b`** + W06 PASS `2ac02677e` + W05 PASS `d1e2df12e` + E19 PASS `1cc3e65d2` + listDenied PASS docs `d8ff2f9c2` / HEAD `4e4d79a07` (code `f4a95cdd6`) recorded. Batch Q / o8 batch51 / o9 Batch50: brief reassigned/WIP; no invented tips.
+- Mig **159/160/161**: all **no-push** (161 with personal O/P; sibling OUT of HEAD). **162**: not needed for Batch P.
+- **33 honesty:** Overall **PASS** on `957c379df` carried; `172bb5ac1` leftovers; **`2ac02677e` W06-return-keep PASS**; `1cc3e65d2` E19 **PASS**; `d8ff2f9c2` listDenied **PASS** (code `f4a95cdd6`); `d1e2df12e` W05 **PASS**; **`e35fc913b` 30w parked** (inventory OPEN sweep **done**); dual-account WAITING.
+- **Parked**: mem-2 B15 `3795560f5`; mod-5 inventory `4c32f5861`; o11 brand `5c317dd1a`; feat-b honesty `1f981ae70`/`bfe8f23bc`; **33 30w `e35fc913b`** - no fake CLEAR.
+
+## Commit tip
+
+- Ledger tip: `(pending)` — docs(canvas): Batch50 acceptance ledger — personal-P 21ee7e784/e77a15c78 + no mig 162 + o8 b50 fa09b9338 + o9 B49 865fb6bef + personal-O/mig161 + W06/W05/E19/listDenied/30w carried
+- Annotate: `(pending)` — docs(canvas): Batch50 annotate — tip … + Page 6o + personal-P/no-162
+- Base HEAD: `2eabedb57` · Prior ledger `b75171ddc` · Batch49 SHA fill `2eabedb57`
+- Page: https://cursor.com/canvas/store-3aa09140-d4d4-4d26-8584-a2aa0dfe78ad/c57ce0ae-0e03-404e-9a4d-6d075cad1bfe order **6o** - personal-P + no mig 162 + o8 batch50 + o9 Batch49
+- Status: CLEAR-验收待命 (parallels WAITING; personal-P honest pending no-162; 30w parked; no fake GREEN)
+- 33: Overall PASS carried from Batch38 `957c379df`; tip `172bb5ac1` leftovers; tip **`2ac02677e` W06-return-keep PASS**; tip `1cc3e65d2` E19 PASS; tip `d8ff2f9c2` listDenied PASS (code `f4a95cdd6`); tip `d1e2df12e` W05 PASS; tip **`e35fc913b` 30w parked** (inventory OPEN sweep done)
+- mig: 153★ / 154-156 personal / 157 rag / 158 admin_tasks / **159 + 160 + 161 personal no-push**; **Batch P no mig 162**; merge NOT authorized
+
+## Local commits
+
+- tip `(pending)` ledger
+- annotate `(pending)` after Page 6o
+- Local only - do not push.
