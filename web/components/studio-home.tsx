@@ -18,6 +18,8 @@ import { displayTitle, modeNames, visualStyles, type Asset, type Idea, type Mode
 import { HotTemplates } from '@/components/director/hot-templates';
 import { MessageAttention } from '@/components/platform-messages';
 import type { HotFilter } from '@/lib/orafo/hot-templates';
+import { HonestThumb } from './honest-thumb';
+import { recentProjectsExcludingResume } from '@/lib/orafo/recent-projects-rail';
 import './studio-home-polish.css';
 import './studio-home-ia.css';
 interface StudioHomeProps {
@@ -61,7 +63,7 @@ export default function StudioHome(props: StudioHomeProps) {
  const [templateFilter, setTemplateFilter] = useState<HotFilter>('recommend');
  const [discoveryOpen, setDiscoveryOpen] = useState(false);
  const input = useRef<HTMLTextAreaElement>(null);
- const recent = [...props.projects].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 4);
+ const recent = recentProjectsExcludingResume(props.projects, props.resumeWork.map(item => item.project.id));
  const primaryResume = props.resumeWork[0] ?? null;
  const fit = (el: HTMLTextAreaElement) => { el.style.height = '0'; el.style.height = `${Math.min(200, Math.max(56, el.scrollHeight))}px`; };
  const choice = { mode: creative, task: scriptTask };
@@ -116,8 +118,8 @@ export default function StudioHome(props: StudioHomeProps) {
    {primaryResume && <h2 className="home-greeting home-greeting-quiet"><span>或者新开一句</span></h2>}
    <div className="studio-composer"><div className="prompt-surface">
     {(props.reference || skill) && <div className="prompt-attachments">
-     {props.reference && <div className="prompt-reference"><img src={props.reference.image} alt="参考图片" /><span>参考图片 · 工程创建时写入</span><button aria-label="移除参考图片" onClick={props.onRemoveReference}><X size={12} /></button></div>}
-     {skill && <div className="prompt-skill-chip"><button type="button" onClick={() => props.onSkill(skill)}><span className="skill-capsule-art"><img src={skill.image} alt="" /></span><span>{skill.name}</span></button><button type="button" aria-label="取消技能" onClick={() => setSkill(null)}><X size={11} /></button></div>}
+     {props.reference && <div className="prompt-reference"><HonestThumb src={props.reference.image} alt="参考图片" kind="reference" placeholderClassName="resume-placeholder" /><span>参考图片 · 工程创建时写入</span><button aria-label="移除参考图片" onClick={props.onRemoveReference}><X size={12} /></button></div>}
+     {skill && <div className="prompt-skill-chip"><button type="button" onClick={() => props.onSkill(skill)}><span className="skill-capsule-art"><HonestThumb src={skill.image} kind="skill" placeholderClassName="resume-placeholder" /></span><span>{skill.name}</span></button><button type="button" aria-label="取消技能" onClick={() => setSkill(null)}><X size={11} /></button></div>}
     </div>}
     <textarea data-draft-field="home-prompt" className="home-idea" data-voice-ignore ref={el => { input.current = el; if (el) fit(el); }} value={props.prompt} onChange={event => { props.setPrompt(event.target.value); fit(event.target); }} onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) { event.preventDefault(); start(); } }} maxLength={4000} aria-label="你的创作想法" placeholder={skill ? skill.example : placeholder} />
     <div className="prompt-dock">
@@ -139,9 +141,9 @@ export default function StudioHome(props: StudioHomeProps) {
     </div>
    </div></div>
   </section>
-  {props.resumeWork.length > 1 && <section className="resume-strip resume-strip-quiet"><div className="section-row"><h2>其他未完成</h2></div><div className="resume-rail">{props.resumeWork.slice(1).map(item => <button className="resume-card" key={item.project.id} onClick={() => props.onProject(item.project)}>{item.project.cover ? <img src={item.project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(item.project.title)}</strong><small>{item.label}</small></span></button>)}</div></section>}
-  {!primaryResume && recent.length > 0 && <section className="resume-strip"><div className="section-row"><h2>继续创作</h2><button onClick={props.onProjects}>所有项目</button></div><div className="resume-rail">{recent.map(project => <button className="resume-card" key={project.id} onClick={() => props.onProject(project)}>{project.cover ? <img src={project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(project.title)}</strong><small>{modeNames[project.kind]} · {relativeTime(project.updatedAt)}</small></span></button>)}</div></section>}
-  {primaryResume && recent.length > 0 && <section className="resume-strip resume-strip-quiet"><div className="section-row"><h2>最近项目</h2><button onClick={props.onProjects}>所有项目</button></div><div className="resume-rail">{recent.map(project => <button className="resume-card" key={project.id} onClick={() => props.onProject(project)}>{project.cover ? <img src={project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(project.title)}</strong><small>{modeNames[project.kind]} · {relativeTime(project.updatedAt)}</small></span></button>)}</div></section>}
+  {props.resumeWork.length > 1 && <section className="resume-strip resume-strip-quiet"><div className="section-row"><h2>其他未完成</h2></div><div className="resume-rail">{props.resumeWork.slice(1).map(item => <button className="resume-card" key={item.project.id} onClick={() => props.onProject(item.project)}>{<HonestThumb src={item.project.cover} kind="cover" placeholderClassName="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(item.project.title)}</strong><small>{item.label}</small></span></button>)}</div></section>}
+  {!primaryResume && recent.length > 0 && <section className="resume-strip"><div className="section-row"><h2>继续创作</h2><button onClick={props.onProjects}>所有项目</button></div><div className="resume-rail">{recent.map(project => <button className="resume-card" key={project.id} onClick={() => props.onProject(project)}>{<HonestThumb src={project.cover} kind="cover" placeholderClassName="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(project.title)}</strong><small>{modeNames[project.kind]} · {relativeTime(project.updatedAt)}</small></span></button>)}</div></section>}
+  {primaryResume && recent.length > 0 && <section className="resume-strip resume-strip-quiet"><div className="section-row"><h2>最近项目</h2><button onClick={props.onProjects}>所有项目</button></div><div className="resume-rail">{recent.map(project => <button className="resume-card" key={project.id} onClick={() => props.onProject(project)}>{<HonestThumb src={project.cover} kind="cover" placeholderClassName="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(project.title)}</strong><small>{modeNames[project.kind]} · {relativeTime(project.updatedAt)}</small></span></button>)}</div></section>}
    {!primaryResume && recent.length === 0 && <section className="resume-strip resume-strip-empty" aria-label="项目空态"><div className="section-row"><h2>继续创作</h2><button type="button" onClick={props.onProjects}>所有项目</button></div><p className="home-projects-empty" role="status">还没有项目。写一句话开始第一部，或展开下方灵感与模板。</p><div className="home-projects-empty-actions"><button type="button" className="secondary-button" onClick={() => input.current?.focus()}>写一句话开始</button><button type="button" className="secondary-button" onClick={() => setDiscoveryOpen(true)}>看看灵感与模板</button></div></section>}
   <section className={"home-discover-panel" + (discoveryOpen ? " is-open" : "")}>
    <button type="button" className="home-discover-toggle" aria-expanded={discoveryOpen} onClick={() => setDiscoveryOpen(v => !v)}>
@@ -168,7 +170,7 @@ export default function StudioHome(props: StudioHomeProps) {
      <p className="discovery-sample-note" role="note">以下为平台创意示例，不是社区真实作品；真实发布与点赞数据在创作者社区。</p>
      <p className="home-visual-boundary" role="note">{homeVisualReviewBoundaryNote()}</p>
      <p className="home-platform-boundary" role="note">{generalCreationPlatformBoundaryNote()}</p>
-     <div className="editorial-gallery">{visibleIdeas.map(idea => <button className="editorial-item" key={idea.id} onClick={() => props.onIdea(idea)}><div className="editorial-image"><img src={idea.image} alt={idea.title} loading="lazy" /><span className="idea-category">{idea.label}</span></div><div className="editorial-caption"><h3>{idea.title}</h3><small><span className="creator-initial">{idea.author.slice(0, 1)}</span>{idea.author}<em>· 示例</em></small></div></button>)}</div>
+     <div className="editorial-gallery">{visibleIdeas.map(idea => <button className="editorial-item" key={idea.id} onClick={() => props.onIdea(idea)}><div className="editorial-image"><HonestThumb src={idea.image} alt={idea.title} kind="idea" loading="lazy" placeholderClassName="resume-placeholder" /><span className="idea-category">{idea.label}</span></div><div className="editorial-caption"><h3>{idea.title}</h3><small><span className="creator-initial">{idea.author.slice(0, 1)}</span>{idea.author}<em>· 示例</em></small></div></button>)}</div>
     </section>
     <HotTemplates filter={templateFilter} onFilter={setTemplateFilter} onSkill={id => { const next = props.skills.find(item => item.id === id); if (next) props.onUseSkill(next, ''); }} onDirector={props.onOpenDirector} />
    </div>}

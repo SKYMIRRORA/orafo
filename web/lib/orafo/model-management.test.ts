@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { OrafoApiError } from './http';
 import {
-  billingFilterKey, billingKind, billingLabel, channelKeyError, editableModel, emptyFilterMessage,
+  billingFilterKey, billingKind, billingLabel, channelKeyError, editableModel, emptyFilterMessage, modelDraftDiscardNotice, modelDraftIsDirty,
   groupModelsByVendorModality, linkableMissingNames, maskPreview, matchedLiveUpstreams,
   matchesModelFilters, modelDeskStats, modelManagementError, modelSaveKey,
   modelSaveRejectedBeforeWrite, modelState, modelStateExplanation, modelUpstreamAlias,
   nameRuleMatches, NAME_RULE, OPEN_FILTERS, parsePendingModelSave, type ModelMetadataSave,
-} from './model-management';
+} from './model-management'; /* dirty helpers imported below */
 import type { ManagedModel } from './model-catalog';
 import { applyCatalog } from './model-catalog';
 
@@ -174,5 +174,17 @@ describe('model management connections and channel keys', () => {
       wait: '待配置决策通道及版本化价格',
     });
     expect(note).toContain('待配置决策通道');
+  });
+});
+
+
+describe('model draft leave honesty', () => {
+  const base = { id: 'm1', revision: 1, modality: 'image', name: 'A', summary: '', tags: '', status: 1, vendor: 'custom', endpoint: 'x', upstream: 'y' };
+  it('detects dirty draft fields', () => {
+    expect(modelDraftIsDirty(base, base)).toBe(false);
+    expect(modelDraftIsDirty({ ...base, name: 'B' }, base)).toBe(true);
+  });
+  it('explains discard does not keep form draft', () => {
+    expect(modelDraftDiscardNotice()).toMatch(/草稿/);
   });
 });

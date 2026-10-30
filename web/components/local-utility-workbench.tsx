@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSession } from './auth-gate';
 import { useEditorDraft } from '@/lib/orafo/use-editor-draft';
+import { captureExampleFillPrior, type ExampleFillSnapshot } from '@/lib/orafo/example-fill-undo';
 import { useDraftPosition } from '@/lib/orafo/use-draft-position';
 import { draftObject, draftString } from '@/lib/orafo/editor-draft';
 import { EditorDraftStatus } from './editor-draft-status';
@@ -34,6 +35,8 @@ export function LocalUtilityWorkbench({ tool }: { tool: LocalUtility }) {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState('');
+  const [examplePrior, setExamplePrior] = useState<ExampleFillSnapshot | null>(null);
+  useEffect(() => { setExamplePrior(null); }, [tool.id]);
   const [qrPreview, setQrPreview] = useState(initial?.qrPreview ?? '');
   const root = useRef<HTMLElement>(null);
   const positionError = useDraftPosition(scope, root);
@@ -98,7 +101,7 @@ export function LocalUtilityWorkbench({ tool }: { tool: LocalUtility }) {
     {positionError && <p role="alert">{positionError}</p>}
     <div className="lu-workspace">
       <form className="lu-input-panel" onSubmit={event => { event.preventDefault(); void execute(); }}>
-        <div className="lu-panel-head"><h2>输入材料</h2><div><FunctionHelp topic="local-utility" compact /><button type="button" disabled={busy} onClick={() => { invalidate(); setInput(tool.exampleInput); setOptions({ ...defaults(), ...tool.exampleOptions }); }}><RotateCcw size={13} />填入示例</button></div></div>
+        <div className="lu-panel-head"><h2>输入材料</h2><div><FunctionHelp topic="local-utility" compact /><button type="button" disabled={busy} onClick={() => { const example = { input: tool.exampleInput, options: { ...defaults(), ...tool.exampleOptions } }; setExamplePrior(captureExampleFillPrior({ input, options }, example)); invalidate(); setInput(example.input); setOptions(example.options); }}><RotateCcw size={13} />填入示例</button>{examplePrior && <button type="button" disabled={busy} onClick={() => { invalidate(); setInput(examplePrior.input); setOptions(examplePrior.options); setExamplePrior(null); }}>撤销示例</button>}</div></div>
         <label className="lu-input-label" htmlFor="utility-input">{tool.inputLabel}</label>
         <textarea id="utility-input" data-draft-field="utility-input" spellCheck={false} value={input} maxLength={200000} onChange={event => { invalidate(); setInput(event.target.value); }} placeholder={tool.exampleInput} rows={11} />
         {tool.fields.length > 0 && <div className="lu-options">{tool.fields.map(field => <label key={field.name}>{field.label}{field.type === 'select' ? <select data-draft-field={`option-${field.name}`} value={options[field.name] ?? ''} onChange={event => { invalidate(); setOptions(previous => ({ ...previous, [field.name]: event.target.value })); }}>{field.options?.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select> : <input data-draft-field={`option-${field.name}`} type={field.type === 'number' ? 'number' : 'text'} min={field.min} max={field.max} placeholder={field.placeholder} value={options[field.name] ?? ''} onChange={event => { invalidate(); setOptions(previous => ({ ...previous, [field.name]: event.target.value })); }} />}</label>)}</div>}

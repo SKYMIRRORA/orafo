@@ -323,3 +323,14 @@ export function emptyFilterMessage(filters: ModelFilters, query: string, catalog
 }
 
 export type { ModelDesk };
+
+/** True when the in-page edit form differs from the editable snapshot of the opened row. */
+export function modelDraftIsDirty(draft: ModelMetadata, baseline: ModelMetadata): boolean {
+  const keys: (keyof ModelMetadata)[] = ['name', 'summary', 'tags', 'status', 'endpoint', 'upstream', 'modality', 'vendor'];
+  return keys.some(key => draft[key] !== baseline[key]);
+}
+
+/** Honest leave-list notice: request persistence is not the same as keeping this form draft. */
+export function modelDraftDiscardNotice(): string {
+  return '当前编辑尚未保存到服务端。返回列表将舍弃本页草稿（原请求仍在，不等于草稿已保）。';
+}

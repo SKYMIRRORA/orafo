@@ -4,7 +4,7 @@ import { api } from '@/lib/orafo/http';
 import { invalidateModelCatalog, type ManagedModel } from '@/lib/orafo/model-catalog';
 import {
   OPEN_FILTERS, STATE_LABEL, MODALITY_LABEL, MODALITY_ORDER, NAME_RULE,
-  billingKind, billingLabel, billingFilterKey, channelKeyError, editableModel, emptyFilterMessage,
+  billingKind, billingLabel, billingFilterKey, channelKeyError, editableModel, emptyFilterMessage, modelDraftDiscardNotice, modelDraftIsDirty,
   linkableMissingNames, matchedLiveUpstreams,
   groupModelsByVendorModality, matchesModelFilters, modelDeskStats, modelManagementError, modelSaveKey,
   modelSaveRejectedBeforeWrite, modelState, modelStateExplanation, modelUpstreamAlias,
@@ -92,6 +92,8 @@ export default function ModelManagement() {
   const storageKey = modelSaveKey(session.workspace.id, session.user.id);
   const [view, setView] = useState<ModelManagementView | null>(null);
   const [draft, setDraft] = useState<ModelMetadata | null>(null);
+  const [draftBaseline, setDraftBaseline] = useState<ModelMetadata | null>(null);
+  const [discardNotice, setDiscardNotice] = useState('');
   const [openedId, setOpenedId] = useState<string | null>(() => modelPageId());
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState<ModelFilters>(OPEN_FILTERS);
@@ -251,7 +253,7 @@ export default function ModelManagement() {
         : await api.request<ModelMetadata>('POST', '/developer/models', request);
       if (!current(initial)) return;
       if (saved.id !== request.metadata.id || saved.revision !== request.expectedRevision + 1) throw new Error('保存回执与原资料不一致，请保留原ID查询');
-      remember(null); setDraft(null); invalidateModelCatalog();
+      remember(null); setDraft(null); setDraftBaseline(null); setDiscardNotice(''); invalidateModelCatalog();
       setMessage(`已保存「${saved.name}」第 ${saved.revision} 版。`);
       await reload();
     } catch (error) {
@@ -298,13 +300,15 @@ export default function ModelManagement() {
 
   function beginEdit(row: ManagedModel) {
     setOpenedId(null);
-    setDraft(editableModel(row));
+    const next = editableModel(row); setDraft(next); setDraftBaseline(next); setDiscardNotice('');
     navigateHash('developer/models');
   }
 
   function beginMissingEdit(row: ModelMetadata) {
     setOpenedId(null);
     setDraft(row);
+    setDraftBaseline(row);
+    setDiscardNotice('');
     navigateHash('developer/models');
   }
 
@@ -446,7 +450,14 @@ export default function ModelManagement() {
           </label>
           <div className="model-management-actions">
             <button type="submit" disabled={editLocked}>{busy ? '正在保存…' : '保存资料'}</button>
-            <button type="button" disabled={busy} onClick={() => setDraft(null)}>返回列表</button>
+            <button type="button" disabled={busy} onClick={() => {
+              if (draft && draftBaseline && modelDraftIsDirty(draft, draftBaseline)) {
+                setDiscardNotice(modelDraftDiscardNotice());
+                return;
+              }
+              setDraft(null); setDraftBaseline(null); setDiscardNotice('');
+            }}>返回列表</button>
+            {discardNotice && <p role="status" className="model-management-discard-notice">{discardNotice} <button type="button" disabled={busy} onClick={() => { setDraft(null); setDraftBaseline(null); setDiscardNotice(''); }}>仍要舍弃</button></p>}
           </div>
         </form>
       ) : opened ? (
@@ -604,7 +615,7 @@ export default function ModelManagement() {
                       <strong>{row.upstream || row.name}</strong>
                       <small>{row.endpoint || '未填写端点'}{row.modality ? ` · ${MODALITY_LABEL[row.modality] ?? row.modality}` : ''}</small>
                     </div>
-                    <button type="button" disabled={editLocked} onClick={() => { setMissingOpen(false); setDraft(row); }}>补充资料</button>
+                    <button type="button" disabled={editLocked} onClick={() => { setMissingOpen(false); setDraft(row); setDraftBaseline(row); setDiscardNotice(''); }}>补充资料</button>
                   </li>
                 ))}
               </ul>
