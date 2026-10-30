@@ -1,4 +1,4 @@
-/* ORAFO design-tokens — cross-layer skeleton (Batch1).
+﻿/* ORAFO design-tokens — cross-layer skeleton (Batch1).
    Authority: docs/design/design-system.md (LibTV visual benchmark).
    App shell runtime values stay in web/app/globals.css.
    Canvas runtime values stay in web/components/canvas/canvas-tokens.css.
@@ -21,6 +21,17 @@
   --ds-accent-ink: var(--seal-ink, #143028);
   --ds-danger: var(--danger, #f0b6a8);
   --ds-warning: var(--canvas-warning, #e7cf9d);
+  /* Success / positive accent: same hue family as seal (--ds-accent). No new green hue. */
+  --ds-success: var(--ds-accent);
+
+  /* Thin semantic aliases (no new hues) — document use distinctions; same underlying color. */
+  /* Recording UI (mic armed / live) and destructive actions share danger red. */
+  --ds-recording: var(--ds-danger);
+  /* Brief labels / skill positive chrome share success (= accent green family). */
+  --ds-brief: var(--ds-success);
+
+  /* Shadows: --ds-shadow-1/2 NOT promoted — LibTV refs lack measurable card shadow values
+     (assets are media; redesign doc only lists surface hex). Keep as section 15.1 candidates. */
 
   /* LibTV workspace reference hex (documentation anchors; prefer --canvas-* in workspace) */
   --ds-libtv-bg: #141414;
