@@ -82,10 +82,10 @@
 
 ### 5 个人智能体主台完整验收
 
-关联 R-1020-35。2026-10-30/31 Batches A–M 审计交接：`2026-10-30-personal-agent-batch-{A,B,C,D}-*.md`、[Batch E ledger](2026-10-30-personal-agent-batch-E-ledger.md)、[Batch F soft-jump + DeletionMarker pending](2026-10-30-personal-agent-batch-F-soft-jump-deletion-marker.md)、[Batch G honesty + prefs](2026-10-30-personal-agent-batch-G-honesty-prefs.md)、[Batch H DeletionMarker async cleanup](2026-10-31-personal-agent-batch-H-deletion-marker-async.md)、[Batch I export revoke](2026-10-31-personal-agent-batch-I-export-revoke.md)、[Batch J outbox tombstone](2026-10-31-personal-agent-batch-J-outbox-tombstone.md)、[Batch K hard-scroll when-present](2026-10-31-personal-agent-batch-K-hard-scroll.md)、[Batch L relativeOffset restore](2026-10-31-personal-agent-batch-L-relative-offset-restore.md)、[Batch M mixed-kind honesty](2026-10-31-personal-agent-batch-M-mixed-kind-honesty.md)。**五档不假升：隔离证据 ≠ 主台验收。**
+关联 R-1020-35。2026-10-30/31 Batches A–N 审计交接：`2026-10-30-personal-agent-batch-{A,B,C,D}-*.md`、[Batch E ledger](2026-10-30-personal-agent-batch-E-ledger.md)、[Batch F soft-jump + DeletionMarker pending](2026-10-30-personal-agent-batch-F-soft-jump-deletion-marker.md)、[Batch G honesty + prefs](2026-10-30-personal-agent-batch-G-honesty-prefs.md)、[Batch H DeletionMarker async cleanup](2026-10-31-personal-agent-batch-H-deletion-marker-async.md)、[Batch I export revoke](2026-10-31-personal-agent-batch-I-export-revoke.md)、[Batch J outbox tombstone](2026-10-31-personal-agent-batch-J-outbox-tombstone.md)、[Batch K hard-scroll when-present](2026-10-31-personal-agent-batch-K-hard-scroll.md)、[Batch L relativeOffset restore](2026-10-31-personal-agent-batch-L-relative-offset-restore.md)、[Batch M mixed-kind honesty](2026-10-31-personal-agent-batch-M-mixed-kind-honesty.md)、[Batch N unconditional hard sync](2026-10-31-personal-agent-batch-N-unconditional-hard-sync.md)。**五档不假升：隔离证据 ≠ 主台验收。**
 
 - **已经完成：** 固定源码验收与主台临时记忆新增、更正、启停、重复启用拒绝、刷新回读；验收两条记忆最后均停用。
-- **隔离已验 / 隔离部分已验（2026-10-30/31 A–M；均标 主台未验）：**
+- **隔离已验 / 隔离部分已验（2026-10-30/31 A–N；均标 主台未验）：**
   - A 记忆闭环：`compilePersonal` 围栏+工具路径（正文非自动注入属设计）；NL 意图单元；harness PG 遗忘/撤回；历史 fallback+工具（见 Batch A）。
   - B §5 切片：HTTP 审阅生命周期与跨账号隔离；Command GET/unknown；ForgetPurges；data PersonalAgent/Memory（见 Batch B）。**未本轮实测** 原报价/Meter/支付。
   - C 个人会话删除确认 + fork UI（unit/mock）；阅读 tip 仍为软提示非硬滚动（见 Batch C）。
@@ -98,10 +98,11 @@
   - K hard-scroll **when-present** 薄切片：tip-ahead + DOM 已在 → one-shot rAF；软跳 CTA 保留；`data-sync` 诚实升级（见 Batch K）。
   - L **relativeOffset restore**（tip NOT ahead）：persisted `anchorItemId` + fraction → when-present 恢复；tip-ahead 路径仍 `relativeOffset:0`；`data-sync` ∈ `relative-offset-restore` / `awaiting` / `applied`；re-PUT measured offset；**不宣称**无条件全量硬同步 / 连续 scroll-persist（见 Batch L）。
   - M DeletionMarker **mixed-kind 诚实态**：`classifyAffectedRefs` / `honestyForAffectedRefs` + harness `InspectPersonalDeletionMarkerMixedKindOnce`；mixed → `partial`、unknown → `refused`、unreadable → `error`、empty → `empty`；**停留 pending**，不宣称 done / full-chain / cron（见 Batch M）。
-- **未完成（主台未验及大项）：** 共享主台 / 双账号浏览器上的 NL 记忆审阅→POST、模型实际读取记忆正文、零费用遗忘后新 Run 无旧文；原报价确认、图像任务及费用/刷新找回（不冒充已恢复）；DeletionMarker **cron 全链路**（async cleanup 空 refs = Batch H；export revoke = Batch I；outbox tombstone = Batch J；mixed-kind 诚实态 = Batch M；仍非 cron / 完整删除链）、无条件全量硬滚动 / 连续 scroll-persist（Batch K when-present + Batch L tip-not-ahead restore 已有；全量仍残）、节点删/fork 产品路径；mem-* 记忆管理页改写（prefs API 已就绪，见 Batch G / mem-2 接线）。两项冲突/读取提示只有本机修复草案。
+  - N **无条件 open-path hard sync**：`planUnconditionalHardSync`（tip-ahead OR relative-offset）+ when-present 应用；DOM 缺失 → awaiting；umbrella `data-unconditional-*`；软跳 CTA 保留；连续 scroll-persist = helper + debounce only（same-seq PUT 仍 residual）；**不宣称**跨设备/主台全量（见 Batch N）。
+- **未完成（主台未验及大项）：** 共享主台 / 双账号浏览器上的 NL 记忆审阅→POST、模型实际读取记忆正文、零费用遗忘后新 Run 无旧文；原报价确认、图像任务及费用/刷新找回（不冒充已恢复）；DeletionMarker **cron 全链路**（async cleanup 空 refs = Batch H；export revoke = Batch I；outbox tombstone = Batch J；mixed-kind 诚实态 = Batch M；仍非 cron / 完整删除链）、跨设备/主台全量硬滚动仍残（Batch N 无条件 open-path when-present 已有；连续 scroll-persist helper+debounce 已有，same-seq PUT 仍残）、节点删/fork 产品路径；mem-* 记忆管理页改写（prefs API 已就绪，见 Batch G / mem-2 接线）。两项冲突/读取提示只有本机修复草案。
 - **下一步：** 主台专项复验上述隔离项；零费用生命周期与双账号隔离先验。支付/图像商业恢复与旧任务另轨。沿用户决定，原负责人完成集成后再安排受控部署。
 - **完成标准：** 原报价与批准绑定，unknown 沿原 child 查询；关闭/遗忘后没有继续消费失效记忆；草稿和晚到响应不串用户。旧商业额度已经耗尽，新增调用另报实际报价。**不能把隔离 unit/PG PASS 写成主台已验。**
-- **来源：** 原目录 `docs/handoffs/R-1020-35-personal-agent-main.md`，主台预检及未验清单；A–M 审计 tip 见各 handoff；E ledger `4236f995b`；F `9b5f04a7a`；G `147ec20cf`；H `105950252`；I feat `96217c360`；J feat `6814b6a57`；K feat `3c9ad83e7`；L feat `5b9a51238`；M feat 见本批 tip（确认 `git log -1`）。
+- **来源：** 原目录 `docs/handoffs/R-1020-35-personal-agent-main.md`，主台预检及未验清单；A–N 审计 tip 见各 handoff；E ledger `4236f995b`；F `9b5f04a7a`；G `147ec20cf`；H `105950252`；I feat `96217c360`；J feat `6814b6a57`；K feat `3c9ad83e7`；L feat `5b9a51238`；M feat `70de144c7`；N feat 见本批 tip（确认 `git log -1`）。
 
 ### 6 产品团队原529任务与真实自主执行
 
