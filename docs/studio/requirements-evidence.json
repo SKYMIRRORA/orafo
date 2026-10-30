@@ -2132,10 +2132,11 @@
     ],
     "evidence": [
       "docs/design/2026-10-23-system-integration-review.md",
-      "docs/handoffs/R-1030-docs-drift-scan-notes.md"
+      "docs/handoffs/R-1030-docs-drift-scan-notes.md",
+      "docs/handoffs/R-1030-I04-skill-invoke-fe-gap.md"
     ],
-    "actual": "后端 Skill Invocation 已接线：preview、创建 admission、GET invocation/admission、accept inputs 等（harness/skill_invocation_http.go 路由）。迁移 052_skill_invocations、compile/manual/runtime/repository 与 openapi 齐备；integration/wire 测试在 harness。",
-    "remaining": "I04 仍诚实：web 非 generated 源码无 skill invoke/admission 客户端调用；主站 Skill 目录/详情仍停在 manual/模板展示，不冒称前端已接通 skill.invoke/retryItem 全条款。AI09 保持 partial，不标 verified。"
+    "actual": "后端 Skill Invocation 已接线：preview、创建 admission、GET invocation/admission、accept inputs（harness/skill_invocation_http.go）；迁移 052 与 compile/manual/runtime/repository/openapi 齐备。前端主站技能库仍为 studio.ts 静态模板 + manual/建工程；非 generated 无通用 skill-invocations 客户端。method-reuse-center / product-visual 专链不计入 I04 通用接通。",
+    "remaining": "I04 前端仍未接通：2026-10-30 扫描 web 非 generated 对 skill-invocation/SkillInvocation 为 0 命中（见 docs/handoffs/R-1030-I04-skill-invoke-fe-gap.md）。后端 harness 路由仍在；缺 catalog 适配、预览/准入/报价确认 UI。Batch11 判定缺口大于诚实薄片，未提交假 client。AI09 保持 partial，不标 verified。"
   },
   "PX18": {
     "status": "partial",
