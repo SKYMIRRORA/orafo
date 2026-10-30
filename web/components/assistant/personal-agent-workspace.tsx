@@ -310,6 +310,12 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
     // result. A reader who scrolls back keeps their own position during polling.
     if (followLatest.current) element.scrollTo({ top: tab === 'tasks' ? 0 : element.scrollHeight });
   }, [controller.detail?.conversation.id, turns.length, turns.at(-1)?.run.updatedAt, tab]);
+  useEffect(() => {
+    if (tab !== 'chat' || !followLatest.current || controller.loading || !turns.length) return;
+    const tip = turns.at(-1);
+    if (!tip?.historyOrder) return;
+    void controller.reportReadThrough(tip.id);
+  }, [tab, controller.loading, controller.detail?.conversation.id, turns.at(-1)?.id, turns.at(-1)?.historyOrder, controller.reportReadThrough]);
   const send = async () => {
     const text = input.trim();
     if (!text || disabled || preparingRef.current) return;
@@ -361,6 +367,10 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
       <main className="paw-main"><div className="paw-toolbar"><div className="paw-tabs" role="tablist" onKeyDown={tabListKeyDown} aria-label={member ? '成员对话记录与节点记录' : '个人对话记录与节点记录'}><button id={`${panelId}-chat`} type="button" role="tab" aria-controls={`${panelId}-panel`} aria-selected={tab === 'chat'} tabIndex={tab === 'chat' ? 0 : -1} onClick={() => setTab('chat')}><MessageSquare size={14} />对话</button><button id={`${panelId}-tasks`} type="button" role="tab" aria-controls={`${panelId}-panel`} aria-selected={tab === 'tasks'} tabIndex={tab === 'tasks' ? 0 : -1} onClick={() => setTab('tasks')}><Workflow size={14} />节点{active && <i />}</button></div><button type="button" className="paw-refresh" aria-label="检查项目素材" title="检查项目素材" onClick={() => { setTab('tasks'); setInspectionOpen(true); }}><FileCheck2 size={16} /></button><button className="paw-refresh" type="button" aria-label="重新读取原对话与运行" disabled={controller.refreshing || controller.loading} onClick={reread}><RefreshCw className={controller.refreshing ? 'paw-spin' : ''} size={14} /></button></div>
         <div data-draft-scroll="personal-thread" data-draft-scroll-basis={controller.detail?.turns.map(turn=>turn.id).join(",")} ref={scroll} className="paw-thread" role="tabpanel" id={`${panelId}-panel`} aria-labelledby={tab === 'chat' ? `${panelId}-chat` : `${panelId}-tasks`} aria-label={tab === 'chat' ? member ? '成员对话记录' : '个人对话记录' : '节点记录'} onScroll={event => { const element = event.currentTarget; followLatest.current = tab === 'tasks' ? element.scrollTop < 200 : element.scrollHeight - element.scrollTop - element.clientHeight < 200; }}>
           {!compact && !member && <h2 className="paw-conversation-title">{currentTitle}</h2>}
+          {controller.readTip && (!controller.readState || controller.readTip.lastReadSeq > controller.readState.lastReadSeq) && (
+            <p className="paw-subtle" role="status">上次读到序号 {controller.readTip.lastReadSeq}{controller.readState && controller.readTip.deviceId !== controller.readState.deviceId ? '（其他设备）' : ''}</p>
+          )}
+          {controller.readStateError && <p className="paw-subtle" role="status">{controller.readStateError}</p>}
           {controller.olderTurnsError && <div role="alert" className="paw-error"><p>{controller.olderTurnsError}</p><button type="button" disabled={controller.refreshing} onClick={() => void controller.refresh()}>重新读取历史范围</button></div>}
           {controller.olderTurnsCursor && !controller.turnsCursorExpired && <div className="paw-run-actions"><button type="button" disabled={controller.loadingOlderTurns || controller.loading} onClick={loadOlder}>{controller.loadingOlderTurns ? '正在读取更早记录…' : '查看更早记录'}</button></div>}
           {tab === 'tasks' && <SandboxInspection draftScope={['personal-task', controller.currentConversationId ?? 'new', chosenScope?.targetObjectId ?? 'project']} key={`${namespace}:${chosenScope?.projectId ?? ''}:${chosenScope?.branchId ?? ''}`} namespace={namespace} scope={chosenScope} projectTitle={projects.find(project => project.id === scopeId)?.title} open={inspectionOpen} onToggle={() => setInspectionOpen(value => !value)} beforePrepare={beforeSend} />}

@@ -26,6 +26,9 @@ function setup() {
       if (!saved) throw new OrafoApiError(404, { code: 'not_found', message: '原对话未找到' });
       return structuredClone(saved);
     }
+    if (path.split('?')[0] === `${ROOT}/${C}/read-state`) {
+      return { readState: null, tip: null };
+    }
     if (path === `${ROOT}/${C}/messages` && method === 'POST') {
       const turn: PersonalTurn = { id: body.id as string, historyOrder: String(saved!.turns.length + 1), text: body.text as string, run: { id: body.runId as string, state: 'succeeded', planRevision: 1, scope: {}, createdAt: NOW, updatedAt: NOW, result: { text: '已核对这一集的上下文。' }, personalAgent: { useMemories: false, profileRevision: 0, memoryRevisions: {}, memberPersonaId: saved!.conversation.personaId, memberDefinitionRef: { kind: 'definition', id: saved!.conversation.personaId!, revision: 1, digest: 'a'.repeat(64) }, memberPolicy: { toolIds: ['project_list'], maxSteps: 6 } } }, createdAt: NOW, proposals: [] };
       saved!.turns.push(turn);

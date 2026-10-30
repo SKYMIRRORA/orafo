@@ -13,6 +13,7 @@ function page(patch: Partial<PersonalRuntimeSnapshot>, member = false) {
     refresh: client.refresh, controlRun: client.controlRun, reviewProposal: client.reviewProposal,
     loadEvents: client.loadEvents, setPolling: client.setPolling,
     searchConversations: client.searchConversations, refreshConversations: client.refreshConversations, loadMoreConversations: client.loadMoreConversations, loadOlderTurns: client.loadOlderTurns,
+    reportReadThrough: client.reportReadThrough,
   };
   return renderToStaticMarkup(createElement(PersonalAgentWorkspace, { controller, projects: [], ...(member ? { name: '苏言', member: { personaId: 'episode_writer', title: '分集编剧' } } : {}) }));
 }

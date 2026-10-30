@@ -59,6 +59,7 @@ function deferred<T>() { let resolve!: (value: T) => void, reject!: (reason: unk
 function storage() { const data = new Map<string, string>(); return { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => { data.set(key, value); }, removeItem: (key: string) => { data.delete(key); }, data }; }
 function server(initial?: PersonalConversationDetail) {
   const conversations = new Map<string, PersonalConversationDetail>();
+  const readStates = new Map<string, { deviceId: string; anchorItemId: string; relativeOffset: number; lastReadSeq: number; revision: number; updatedAt: string }>();
   if (initial) conversations.set(initial.conversation.id, structuredClone(initial));
   const request = vi.fn(async (method: string, path: string, body?: unknown): Promise<unknown> => {
     const value = body as Record<string, unknown>;
@@ -76,12 +77,40 @@ function server(initial?: PersonalConversationDetail) {
       if (!found) throw new OrafoApiError(404, { code: 'not_found', message: 'missing' });
       return structuredClone(found);
     }
+    const readState = new RegExp(`^${ROOT}/([^/]+)/read-state`).exec(path.split('?')[0]);
+    if (readState) {
+      const conversationId = readState[1];
+      if (!conversations.has(conversationId)) throw new OrafoApiError(404, { code: 'not_found', message: 'missing' });
+      const url = new URL(path, 'http://local');
+      if (method === 'GET') {
+        const deviceId = url.searchParams.get('deviceId') ?? '';
+        const key = `${conversationId}:${deviceId}`;
+        const row = readStates.get(key);
+        const tip = [...readStates.entries()].filter(([k]) => k.startsWith(`${conversationId}:`)).map(([, v]) => v).sort((a, b) => b.lastReadSeq - a.lastReadSeq || b.updatedAt.localeCompare(a.updatedAt) || a.deviceId.localeCompare(b.deviceId))[0];
+        return {
+          readState: row ? { conversationId, deviceId: row.deviceId, anchorItemId: row.anchorItemId, relativeOffset: row.relativeOffset, lastReadSeq: row.lastReadSeq, revision: row.revision, updatedAt: row.updatedAt } : null,
+          tip: tip ? { lastReadSeq: tip.lastReadSeq, deviceId: tip.deviceId, updatedAt: tip.updatedAt } : null,
+        };
+      }
+      if (method === 'PUT') {
+        const value = body as Record<string, unknown>;
+        const deviceId = String(value.deviceId);
+        const key = `${conversationId}:${deviceId}`;
+        const existing = readStates.get(key);
+        const expected = Number(value.expectedRevision);
+        if (!existing && expected !== 0) throw new OrafoApiError(409, { code: 'PERSONAL_READ_STATE_REVISION_CONFLICT', message: '阅读位置修订已变化，请核对后再写入' });
+        if (existing && existing.revision !== expected) throw new OrafoApiError(409, { code: 'PERSONAL_READ_STATE_REVISION_CONFLICT', message: '阅读位置修订已变化，请核对后再写入' });
+        const next = { deviceId, anchorItemId: String(value.anchorItemId ?? ''), relativeOffset: Number(value.relativeOffset ?? 0), lastReadSeq: Number(value.lastReadSeq), revision: (existing?.revision ?? 0) + 1, updatedAt: NOW };
+        readStates.set(key, next);
+        return { readState: { conversationId, ...next } };
+      }
+    }
     if (path.includes('/events')) return { events: [] };
     if (path.endsWith('/inputs') && method === 'GET') return { inputs: [] };
     if (method === 'POST') return { accepted: true };
     throw new Error('Unexpected read');
   });
-  return { conversations, request, http: { request } as Pick<Http, 'request'> };
+  return { conversations, readStates, request, http: { request } as Pick<Http, 'request'> };
 }
 function client(backend: ReturnType<typeof server>, options: ConstructorParameters<typeof PersonalAgentRuntimeClient>[2] = {}) {
   const values = [C, T, R, Q, CHILD]; let index = 0;
@@ -912,5 +941,69 @@ describe('server personal agent runtime', () => {
     expect(agent.getSnapshot().events[R].map(event => event.seq)).toEqual([1, 2]);
     expect(backend.request.mock.calls.some(([, path]) => path.endsWith('/events?after=2'))).toBe(true);
     await expect(agent.loadEvents(CHILD)).rejects.toThrow('不在当前对话'); agent.dispose();
+  });
+});
+
+
+describe('personal conversation read-state hooks', () => {
+  const DEVICE = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+
+  it('GETs read-state after open with stable deviceId and exposes tip without forcing scroll', async () => {
+    const other = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '3' }] });
+    backend.readStates.set(`${C}:${other}`, { deviceId: other, anchorItemId: T, relativeOffset: 0, lastReadSeq: 7, revision: 2, updatedAt: NOW });
+    const agent = client(backend, { deviceId: DEVICE });
+    await agent.initialize();
+    expect(agent.getSnapshot().readTip).toEqual({ lastReadSeq: 7, deviceId: other, updatedAt: NOW });
+    expect(agent.getSnapshot().readState).toBeNull();
+    const get = backend.request.mock.calls.find(([method, path]) => method === 'GET' && String(path).includes('/read-state'));
+    expect(get?.[1]).toBe(`${ROOT}/${C}/read-state?deviceId=${DEVICE}`);
+    agent.dispose();
+  });
+
+  it('PUTs device tip through latest historyOrder with CAS and skips duplicate advances', async () => {
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '4' }] });
+    const agent = client(backend, { deviceId: DEVICE });
+    await agent.initialize();
+    await agent.reportReadThrough(T);
+    expect(agent.getSnapshot().readState).toMatchObject({ conversationId: C, deviceId: DEVICE, anchorItemId: T, lastReadSeq: 4, revision: 1 });
+    const put = backend.request.mock.calls.find(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state'));
+    expect(put?.[2]).toEqual({ expectedRevision: 0, deviceId: DEVICE, anchorItemId: T, lastReadSeq: 4, relativeOffset: 0 });
+    const putsBefore = backend.request.mock.calls.filter(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state')).length;
+    await agent.reportReadThrough(T);
+    const putsAfter = backend.request.mock.calls.filter(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state')).length;
+    expect(putsAfter).toBe(putsBefore);
+    agent.dispose();
+  });
+
+  it('retries PUT once after PERSONAL_READ_STATE_REVISION_CONFLICT', async () => {
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '5' }] });
+    const agent = client(backend, { deviceId: DEVICE });
+    await agent.initialize();
+    const fallback = backend.request.getMockImplementation()!;
+    let puts = 0;
+    backend.request.mockImplementation((method, path, body) => {
+      if (method === 'PUT' && String(path).endsWith('/read-state')) {
+        puts += 1;
+        if (puts === 1) {
+          backend.readStates.set(`${C}:${DEVICE}`, { deviceId: DEVICE, anchorItemId: T, relativeOffset: 0, lastReadSeq: 2, revision: 9, updatedAt: NOW });
+          return Promise.reject(new OrafoApiError(409, { code: 'PERSONAL_READ_STATE_REVISION_CONFLICT', message: '阅读位置修订已变化，请核对后再写入' }));
+        }
+      }
+      return fallback(method, path, body);
+    });
+    await agent.reportReadThrough(T);
+    expect(puts).toBe(2);
+    expect(agent.getSnapshot().readState).toMatchObject({ lastReadSeq: 5, revision: 10, deviceId: DEVICE });
+    agent.dispose();
+  });
+
+  it('does not invent lastReadSeq when historyOrder is missing', async () => {
+    const backend = server({ conversation: head(), turns: [turn('succeeded')] });
+    const agent = client(backend, { deviceId: DEVICE });
+    await agent.initialize();
+    await agent.reportReadThrough(T);
+    expect(backend.request.mock.calls.some(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state'))).toBe(false);
+    agent.dispose();
   });
 });
