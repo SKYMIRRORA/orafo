@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { claimCreativeToolOperation, CreativeToolNotSubmittedError, releaseCreativeToolOperation } from '@/lib/orafo/creative-tools';
 import { cancelUgcLipsync, executeUgcLipsync, getUgcLipsync, matchUgcLipsyncReceipt, prepareUgcLipsync, validateUgcLipsyncPreparation, type UgcLipsyncCapabilities, type UgcLipsyncOperation } from '@/lib/orafo/ugc-lipsync';
 import { shownError } from '@/lib/orafo/shown-error';
+import { creativeAssetPreviewUrl } from '@/lib/orafo/creative-source-ui';
 import { OrafoApiError } from '@/lib/orafo/http';
 import type { Project } from '@/lib/studio';
 import { CreativeMediaSourcePicker, type CreativeMediaSelection } from './creative-media-source';
@@ -145,7 +146,7 @@ export function UgcLipsyncForm({ namespace, projects, writable, capabilities, ca
       <dl className="ct-facts"><div><dt>原人物视频</dt><dd>{receipt.videoFacts.width} × {receipt.videoFacts.height} · {(receipt.videoFacts.durationMs / 1000).toFixed(2)} 秒</dd></div><div><dt>原口播音频</dt><dd>{(receipt.audioFacts.durationMs / 1000).toFixed(2)} 秒 · {receipt.audioFacts.sampleRate} Hz</dd></div><div><dt>处理引擎</dt><dd>{receipt.engine}</dd></div><div><dt>保存位置</dt><dd>原工程的新候选</dd></div></dl>
       {receipt.state === 'prepared' && <p className="ct-note">已固定这两份原件。开始后会修改人物口部，请在完成后实看嘴型、声音和面部稳定性。</p>}
       {receipt.error && <p className="ct-error" role="alert">{receipt.error}</p>}
-      {receipt.output && <><AiPreviewFrame media="video"><video controls playsInline preload="metadata" src={receipt.output.url} aria-label="口型同步候选视频" /></AiPreviewFrame><p className="ct-note">新视频尚未采用。请先检查嘴型、音画同步和原人物特征。</p><div className="ct-actions"><a href={receipt.output.url} download className="secondary-button">下载新视频</a><button type="button" className="primary-button" onClick={() => onOpenProject(receipt.projectId)}>回工程检查候选</button></div></>}
+      {receipt.output && <><div className="ct-compare uls-compare" aria-label="原片、原声与口型候选对照"><figure className="ct-compare-pane"><figcaption>原人物视频</figcaption><video controls playsInline preload="metadata" src={creativeAssetPreviewUrl(receipt.video.assetId)} aria-label="原人物视频" /></figure><figure className="ct-compare-pane"><figcaption>原口播音频</figcaption><audio controls preload="metadata" src={creativeAssetPreviewUrl(receipt.audio.assetId)} aria-label="原口播音频" /></figure><figure className="ct-compare-pane"><figcaption>口型候选</figcaption><AiPreviewFrame media="video"><video controls playsInline preload="metadata" src={receipt.output.url} aria-label="口型同步候选视频" /></AiPreviewFrame></figure></div><p className="ct-note">新视频尚未采用。请对照原片与原声检查嘴型、音画同步和原人物特征；本页不声称已上 GPU 或 MuseTalk 就绪。</p><div className="ct-actions"><a href={receipt.output.url} download className="secondary-button">下载新视频</a><button type="button" className="primary-button" onClick={() => onOpenProject(receipt.projectId)}>回工程检查候选</button></div></>}
       <div className="ct-actions">
         {receipt.state === 'prepared' && !attempted && <button type="button" className="primary-button" disabled={busy || executing || !writable} onClick={() => { void execute(); }}>开始口型同步</button>}
         {!terminal(receipt.state) && <button type="button" className="secondary-button" disabled={busy || !writable} onClick={() => { void cancel(); }}>停止原处理</button>}

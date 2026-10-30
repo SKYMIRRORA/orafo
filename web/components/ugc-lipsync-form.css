@@ -1,2 +1,6 @@
 .uls-form{min-width:0}.uls-form .ct-media-source{margin-bottom:16px}.uls-receipt{margin-top:28px}.uls-receipt h2{display:flex;align-items:center;gap:9px;margin:0;font-size:18px;font-weight:500;line-height:1.7}.uls-receipt video{display:block;width:100%;max-height:480px;background:#101010;border-radius:6px}.uls-receipt .ct-facts dd{overflow-wrap:anywhere}.uls-form .ct-media-source>button{margin-top:-8px}.uls-form .ct-pending{border-top:1px solid #333;margin-top:24px}.uls-form button:focus-visible,.uls-form a:focus-visible{outline:2px solid #bcebd7;outline-offset:4px}.uls-form .ct-engine>button{min-width:44px;min-height:44px;margin-top:-8px}
 @media(max-width:440px){.uls-receipt .ct-facts{grid-template-columns:1fr;gap:16px}.uls-form .ct-actions{gap:12px}.uls-form .ct-actions>.secondary-button{width:100%}.uls-form .ct-media-source>button{min-height:44px}}
+
+.uls-compare{margin-top:18px}
+.uls-compare .ct-compare-pane audio{min-height:40px}
+@media(max-width:640px){.uls-compare{grid-template-columns:1fr}}

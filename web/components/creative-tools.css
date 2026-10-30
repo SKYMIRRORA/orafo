@@ -14,3 +14,12 @@
 @media(max-width:600px){.ct-support-tools{grid-template-columns:1fr;gap:12px;margin-top:32px}.ct-next-production .ct-actions>button{width:100%}}
 
 /* R-1029-05 C-01：工具所需能力缺口提示 */.ct-capability-gap{margin:0 0 14px;padding:10px 12px;border:1px solid #8a6d3b;border-radius:8px;background:#2a2417;color:#f0e3c0;font-size:13px;line-height:1.8;}
+
+.ct-source-preview{margin:12px 0 18px;padding:12px;border:1px solid #333;border-radius:7px;background:#1a1a1a}
+.ct-source-preview img,.ct-source-preview video{display:block;width:100%;max-height:240px;object-fit:contain;background:#101010;border-radius:6px;margin-top:10px}
+.ct-source-facts{font-size:12px;color:#999;line-height:1.7;margin:0;overflow-wrap:anywhere}
+.ct-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:18px 0}
+.ct-compare-pane{margin:0;min-width:0;padding:12px;border:1px solid #333;border-radius:7px;background:#1a1a1a}
+.ct-compare-pane figcaption{font-size:13px;color:#c0e6d6;margin:0 0 10px}
+.ct-compare-pane video,.ct-compare-pane audio{display:block;width:100%;max-height:280px;background:#101010;border-radius:6px}
+.ct-compare-pane audio{max-height:none;margin-top:8px}
