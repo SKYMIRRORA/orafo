@@ -77,9 +77,11 @@ npx vitest run lib/orafo/knowledge-source-pages.test.ts \
 
 消息：`trackb: honest D4/D5 accept note + R-1021-12 emotion surface thin slice`
 
+
 ## 落地 tip（本提交）
 
-- before: 04ae4a2154dbecd2bba06547689535508c3d63a
-- after: 9460af5d0afd428f8c22eba659f0a75fbe337513（本交接同提交）
-- vitest recheck on tip: 7 files / 104 PASS
+- before: b04ae4a2154dbecd2bba06547689535508c3d63a
+- product commit: 9460af5d0afd428f8c22eba659f0a75fbe337513（5 files: surface helper/tests + EmotionWorkspace/Comparison wire + this handoff）
+- after (incl. tip note): d19b36fe3b6fc584a463b1bb0540e42ea865990a
+- vitest on tip: 7 files / 104 PASS
 - NO push / NO PR
