@@ -40,7 +40,7 @@ import { CanvasShortcutPanel, CharacterLookDialog, GenerationHistoryDialog } fro
 import { createCanvasShortcutGuard } from '@/lib/orafo/canvas-shortcuts';
 import { CanvasDotField } from '@/components/canvas/canvas-dot-field';
 import { dropBlankPlaceholder, hiddenBlankShot, isCanvasStart, scriptCardVisible } from '@/lib/orafo/canvas-start';
-import { activeCanvasId, addCanvas, assignNodeCanvas, canvasBoards, nodeOnCanvas, selectCanvas } from '@/lib/orafo/canvas-boards';
+import { activeCanvasId, addCanvas, assignNodeCanvas, canvasBoards, nodeCanvasId, nodeOnCanvas, selectCanvas } from '@/lib/orafo/canvas-boards';
 import { AudioReferenceBanner, NodePrompt } from '@/components/canvas/node-prompt';
 import { Film600CoverageError } from '@/lib/orafo/film-600-coverage';
 import { hasFilmContinuity } from '@/lib/orafo/film-prompt';
@@ -900,7 +900,8 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    setPan({ x: 0, y: 0 });
    return;
   }
-  const nodes = [...collectGraph(projectRef.current).map(node => ({ ...node, position: positionsRef.current[node.id] ?? node.position })), ...auxiliaryNodesRef.current];
+  const project = projectRef.current;
+  const nodes = [...collectGraph(project).filter(node => nodeOnCanvas(project, node.id)).map(node => ({ ...node, position: positionsRef.current[node.id] ?? node.position })), ...auxiliaryNodesRef.current];
   if (!nodes.length) return;
   const minX = Math.min(...nodes.map(node => node.position.x));
   const maxX = Math.max(...nodes.map(node => node.position.x + node.width));
@@ -1433,6 +1434,12 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   const epoch = ++nodeFocusEpoch.current;
   const current = () => nodeFocusEpoch.current === epoch && isCurrent();
   setWorkspaceView('workflow');
+  const home = projectRef.current;
+  const targetBoard = nodeCanvasId(home, id);
+  if (targetBoard !== activeCanvasId(home)) {
+   const switched = selectCanvas(home, targetBoard);
+   if (switched !== home) commit(switched);
+  }
   const node = currentGraph().find(item => item.id === id);
   if (!node) {
    const projectId = projectRef.current.id;
@@ -3988,7 +3995,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    else if (action === 'characters') setLooksOpen(true);
    else if (action === 'shortcuts') setHelp(true);
   }} />
-  <RunTraceDialog open={!!runTrace && traceIsCurrent(runTrace)} scope={runTrace?.scope ?? null} expectedTakeId={runTrace?.expectedTakeId} isCurrent={() => traceIsCurrent(runTrace)} onOpenChange={open => { if (!open) setRunTrace(null); }} onOpenUsage={locateTraceUsage} onFocusEntity={focusTraceEntity} /><GenerationHistoryDialog onOpenRun={(id, takeId) => { setGenerationOpen(false); openRunTrace(id, takeId); }} open={generationOpen} onOpenChange={setGenerationOpen} project={draft} candidates={candidateGroups} onOpenAsset={asset => { if (asset.canFocus === false || !asset.cardId) { toast.info('这条结果还没挂在画布节点上'); return; } setGenerationOpen(false); focusNode(asset.cardId); }} />
+  <RunTraceDialog open={!!runTrace && traceIsCurrent(runTrace)} scope={runTrace?.scope ?? null} expectedTakeId={runTrace?.expectedTakeId} isCurrent={() => traceIsCurrent(runTrace)} onOpenChange={open => { if (!open) setRunTrace(null); }} onOpenUsage={locateTraceUsage} onFocusEntity={focusTraceEntity} /><GenerationHistoryDialog onOpenRun={(id, takeId) => { setGenerationOpen(false); openRunTrace(id, takeId); }} open={generationOpen} onOpenChange={setGenerationOpen} project={draft} candidates={candidateGroups} onOpenAsset={asset => { if (asset.canFocus === false || !asset.cardId) { toast.info('这条结果还没挂在画布节点上'); return; } setGenerationOpen(false); focusNode(asset.cardId); if (asset.takeId) { const hit = (candidateGroups[asset.cardId] ?? []).find(item => item.takeId === asset.takeId); if (hit) setXiaopaiCandidate(hit); else if (asset.runId) openRunTrace(asset.runId, asset.takeId); } }} />
   <CharacterLookDialog open={looksOpen} onOpenChange={setLooksOpen} project={draft} candidates={candidateGroups} shotId={!canvasStart && selectedMeta.kind === 'shot' ? selectedNode.id : undefined} onFocus={id => { setLooksOpen(false); focusNode(id); }} onCreate={() => { setLooksOpen(false); addCard('character'); }} onUse={id => { if (selectedMeta.kind !== 'shot') return; const linked = shot?.characters?.includes(id); toggleLink('characters', id); toast.success(linked ? '已从当前镜头拿下' : '已放进当前镜头'); }} />
   {directorOpen && <DirectorConsole overlay launch="latest" onClose={() => setDirectorOpen(false)} onAddReference={onAddReference} />}
   <SmartEditDialog open={smartEditOpen} shotCount={draft.shots.filter(shot => shot.kind !== 'poster').length} videoCount={draft.shots.filter(shot => shot.kind !== 'poster' && (shot.video || shot.image)).length} selectedTitle={draft.shots.find(shot => shot.id === selectedNode.id && shot.kind !== 'poster')?.title ?? ''} canBatch={batchAdOpenings(draft.shots.map(shot => ({ id: shot.id, prompt: shot.prompt, kind: shot.kind })), draft.shots.find(shot => shot.id === selectedNode.id && shot.kind !== 'poster')?.id ?? draft.shots.find(shot => shot.kind !== 'poster' && shot.prompt.trim())?.id ?? '').filled > 0} batchReason={batchAdOpenings(draft.shots.map(shot => ({ id: shot.id, prompt: shot.prompt, kind: shot.kind })), draft.shots.find(shot => shot.id === selectedNode.id && shot.kind !== 'poster')?.id ?? draft.shots.find(shot => shot.kind !== 'poster' && shot.prompt.trim())?.id ?? '').reason} onOpenChange={setSmartEditOpen} onMode={runSmartEdit} onBatch={writeAdOpenings} />

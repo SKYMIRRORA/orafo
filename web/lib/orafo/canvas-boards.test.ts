@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createProject, graphEdges, linkSequence, unlinkSequence } from "@/lib/studio";
 import { dropBlankPlaceholder, scriptCardVisible } from "@/lib/orafo/canvas-start";
-import { activeCanvasId, addCanvas, assignNodeCanvas, canvasBoards, nodeOnCanvas, selectCanvas } from "@/lib/orafo/canvas-boards";
+import { activeCanvasId, addCanvas, assignNodeCanvas, canvasBoards, nodeCanvasId, nodeOnCanvas, selectCanvas } from "@/lib/orafo/canvas-boards";
 import { readScriptContent, scriptContent } from "@/lib/orafo/script-content";
 
 describe("a node added in front or behind stays connected", () => {
@@ -51,6 +51,8 @@ describe("canvas boards", () => {
     expect(nodeOnCanvas(added!, project.shots[0].id)).toBe(false);
     const placed = assignNodeCanvas(added!, "new-image");
     expect(nodeOnCanvas(placed, "new-image")).toBe(true);
+    expect(nodeCanvasId(added!, project.shots[0].id)).toBe("canvas-1");
+    expect(nodeCanvasId(placed, "new-image")).toBe(canvasBoards(added!)[1].id);
     const back = selectCanvas(placed, "canvas-1");
     expect(nodeOnCanvas(back, project.shots[0].id)).toBe(true);
     expect(nodeOnCanvas(back, "new-image")).toBe(false);

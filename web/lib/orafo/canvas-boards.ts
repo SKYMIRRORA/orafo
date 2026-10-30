@@ -22,6 +22,16 @@ export function nodeOnCanvas(project: Project, nodeId: string) {
   return active === boards[0].id;
 }
 
+
+/** Board id a node lives on; unassigned nodes stay on the first canvas. */
+export function nodeCanvasId(project: Project, nodeId: string) {
+  const boards = canvasBoards(project);
+  const placed = project.script.scriptStudio?.boardNodes?.[nodeId];
+  if (placed && boards.some(board => board.id === placed)) return placed;
+  return boards[0].id;
+}
+
+
 function studioOf(project: Project) {
   return project.script.scriptStudio ?? { mode: "general" as const, section: "outline", issues: [] as string[] };
 }

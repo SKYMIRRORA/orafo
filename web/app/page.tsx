@@ -168,7 +168,7 @@ function HomeContent(){
  const [toolNavigationRequest,setToolNavigationRequest]=useState<ToolDirectoryNavigationRequest>();
  const [billingNavigationRequest,setBillingNavigationRequest]=useState<BillingNavigationRequest>();
  const [workbenchNavigationRequest,setWorkbenchNavigationRequest]=useState<WorkbenchHelpRequest>();
- const [frameNavigationOnly,setFrameNavigationOnly]=useState(false);const [frameId,setFrameId]=useState('main');const frameIdRef=useRef(frameId);frameIdRef.current=frameId;const frameHashRef=useRef(typeof location==='undefined'?'':location.hash);
+ const [frameNavigationOnly,setFrameNavigationOnly]=useState(false);const [frameId,setFrameId]=useState('main');const frameIdRef=useRef(frameId);frameIdRef.current=frameId;const createInFlightRef=useRef(false);const frameHashRef=useRef(typeof location==='undefined'?'':location.hash);
  useEffect(()=>{frameHashRef.current=location.hash});
  function captureWorkspace(){return {view,mode,draftMode,prompt,activeId,developerTool,libraryProjectId,filter,query,projectFilter,skillFilter,activeSkillId,directorPreset,info,settingsPane,newOpen,archiveImportOpen,detail,renameId,renameValue,deleteId,skillChoice,skillProjectId,skillSelecting,skillTarget,draftTitle,draftPrompt,draftStyle,draftRatio,draftCover,draftCoverLink,reference,toolNavigationRequest,billingNavigationRequest,workbenchNavigationRequest}}
  type WorkspaceState=ReturnType<typeof captureWorkspace>;
@@ -331,7 +331,8 @@ function HomeContent(){
  const startNew=(nextMode:Mode=mode,idea?:Idea)=>{homeCoverEpoch.current++;const turn=homeCoverEpoch.current;const scope=creationScopeKey;setDraftMode(nextMode);setDraftTitle(idea?.title||'');setDraftPrompt(idea?.prompt||prompt);setDraftStyle(idea?.category==='anime'?'手绘动画':idea?.category==='fantasy'?'超现实':idea?.category==='ad'?'商业广告':'电影写实');setDraftRatio('16:9');if(idea?.image){setDraftCover('');setDraftCoverLink(null);void fetch(idea.image).then(response=>{if(!response.ok)throw new Error('unreadable');return response.blob()}).then(blob=>dataUrlFromBlob(blob)).then(data=>{if(turn!==homeCoverEpoch.current||creationScopeKey!==scope)return;setDraftCover(data);setDraftCoverLink(draftImageLink(data));toast.message('参考画面已带入，创建工程时会保存为工程参考')}).catch(()=>{if(turn!==homeCoverEpoch.current||creationScopeKey!==scope)return;toast.message('参考画面暂时无法带入，将只按文字描述创建')})}else{setDraftCover(reference?.image||'');setDraftCoverLink(draftImageLink(reference?.image||'',reference?.localDraftImageId))}setNewOpen(true)};
  const openCreated=useCallback((p:Project,message:string)=>{clearHelpNavigation();rememberEditorReturn(creationScopeKey,view);setProjects(prev=>[p,...prev.filter(item=>item.id!==p.id)]);setActiveId(p.id);setView('editor');history.pushState(null,'',`#editor/${p.id}`);if(message)toast.success(message)},[creationScopeKey,view]);
  const commitNew=useCallback(async(input:NewProjectInput, notice?: string, prepare?: (project: Project) => Project, planning: 'automatic' | 'manual' = 'automatic', options?: {isCurrent:()=>boolean;preserveHomeDraft?:boolean;create?:()=>Promise<Project>})=>{
-  const store=storeRef.current;if(!store)return undefined;const createScopeKey=creationOpenScope.current.scopeKey;const createFrameId=frameIdRef.current;
+  if(createInFlightRef.current){toast.info('正在创建项目，请稍候');return undefined;}
+  const store=storeRef.current;if(!store)return undefined;createInFlightRef.current=true;const createScopeKey=creationOpenScope.current.scopeKey;const createFrameId=frameIdRef.current;
   const attached=input.cover?.startsWith('data:')?input.cover:'';
   const creating=attached?{...input,cover:''}:input;
   const pending=creating.blank?undefined:toast.loading('正在创建项目…');
@@ -376,7 +377,7 @@ function HomeContent(){
    return current;
   }
   catch(error){toast.error(shownError(error,'创建失败，可以再试一次'));return undefined}
-  finally{if(pending!==undefined)toast.dismiss(pending)}
+  finally{createInFlightRef.current=false;if(pending!==undefined)toast.dismiss(pending)}
  },[openCreated,reference,session]);
  const importProject=async(imported:Project)=>{const store=storeRef.current;if(!store)return;try{openCreated(await store.importProject(imported),'已导入项目')}catch(error){toast.error(shownError(error,'导入失败，可以再试一次'))}};
  const changeArchiveImportOpen=(open:boolean)=>{setArchiveImportOpen(open);if(open)return;const store=storeRef.current;if(!store)return;const attempt=++activeAttempt.current;void store.list('active','all').then(list=>{if(storeRef.current!==store||attempt!==activeAttempt.current)return;const current=new Map(projectRef.current.map(project=>[project.id,project]));const merged=curateProjects([...current.values(),...list.filter(project=>!current.has(project.id))]);projectRef.current=merged;setProjects(merged);setActiveList('ready')}).catch(()=>{if(storeRef.current===store&&attempt===activeAttempt.current)toast.error('项目列表暂时无法刷新，已导入工程仍保留，可稍后重新读取')})};

@@ -122,7 +122,7 @@ export function ComposerPicks({ models, disabled, instruction, onInstruction, sk
             <ResourceTagFilter options={tagOptions} selected={tag} onSelect={setTag} label="技能用途" />
           </div>
           <div className="composer-pick-list" role="listbox" aria-label="技能">
-            {visible.length === 0 && <p className="composer-pick-empty">{tab === "mine" ? "还没有自己创建的技能" : tab === "starred" ? "还没有收藏的技能" : "没有匹配的技能"}</p>}
+            {visible.length === 0 && <p className="composer-pick-empty">{tab === "mine" ? "还没有「自建技能」数据源，所以「我的」为空；可用通用或收藏。" : tab === "starred" ? "还没有收藏的技能" : "没有匹配的技能"}</p>}
             {visible.map(skill => <div className="composer-skill-row" data-open={detail === skill.id} key={skill.id}>
               <button type="button" role="option" className="composer-skill-main" onClick={() => useSkill(skill)}>
                 <span className="composer-skill-mark" aria-hidden="true"><Puzzle size={14} /></span>

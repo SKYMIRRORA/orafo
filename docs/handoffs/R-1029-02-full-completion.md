@@ -151,6 +151,19 @@
 
 验证：origin/master 精确回读 3ca172ee，control/planRevision 守卫与按钮均已在远端；定向 30/30。
 
+### 第十九批（并发闭环核验，R-1029-05）
+
+并行会话批次与本会话实现合并推进后，逐项在源树核验闭环事实（不再重复实现）：
+
+- **B-03**：项目素材库三按钮已接真实定位通道——`setCanvasOpenIntent`（focus/script/poster）＋workbench 消费 `takeCanvasOpenIntent`（workbench.tsx），随 `c2a32d78` 合入其分支（尚未见推 master，待核）。
+- **G-02**：小拍本地面板 localPanel，随 PR #12 入 master `3ca172ee`。
+- **G-03**：消息深链补拉去掉 owner 短路，directFetch 四态（idle/loading/error/missing）+「重新读取」+ 仅在确实缺失时提示归档/筛选，已在 master `3ca172ee` 回读确认。
+- **H-03**：运行与评价/版本比较的工程/分支手填 ID 已改选择器（ScopeFields 选择＋手动回退，creative-team-center.tsx），team-scope-picker lib 与测试入库。
+- **H-04**：开发者运行暂停/停止（见第十八批）已入 master `3ca172ee`。
+- **A-04/D1-01/D1-04**：并行批次 `c2a32d78`（新对话/图像模型/object_text 应用），本会话不重做。
+
+验证：当前树全 Web 回归 5429 通过/1 原 skip/0 失败；typecheck 仅并行会话 model-catalog.ts(171) 一处既有错误，本会话相关文件零错误。
+
 ### 第十九批（R-1029-05 G-02/H-03/H-04；本批只交非画布，B-03/D1–D6 交给 o6）
 
 47. **G-02**：小拍非图文场景也固定用 `localPanel`（快捷指令/草稿/语音/停止），不再在非海报场景切到 `personal-agent-compact` 空壳；个人智能体仍由标题栏入口打开。
@@ -169,9 +182,22 @@
 
 验证：`vitest` canvas-open-intent + canvas-object-text-apply 通过；未 push。
 
+### 第二十一批（o6 Batch2 画布 P0/P1，2026-10-30 Asia/Singapore）
+
+55. **D2-03**：`fitCanvas` 只适应当前画板 `nodeOnCanvas` 节点（辅节点仍计入）；不再把其它画板节点算进视野。
+56. **D2-04**：`focusNode`（含 Ctrl+F 查找与生成历史定位）若目标在其它画板，先 `selectCanvas` 再取景，避免空白视野。
+57. **D1-05**：历史定位带 `takeId` 时打开候选预览或原任务；音视频预览改为可播 `controls`（诚实：无 URL 仍占位）。
+58. **D4-05**：角色设定「移除这位人物」。
+59. **A-05**：`commitNew` `createInFlightRef` 连点提示「正在创建项目，请稍候」。
+60. **D3-01**：媒体发送无模型时 toast 说明，不再静默。
+61. **D1-02**：`filterComposerSkills(mine)` 仍无自建源；空态改为说明原因。
+62. **已核（本批未改码）**：D2-01 语种/采样率/格式经 `audioOutput` → `createSpeechRun.speech`；非 speech 音频卡保持诚实未接提示。
+
+验证：`vitest` canvas-boards / canvas-open-intent / canvas-object-text-apply / composer-picks 相关通过；未 push。
+
 ### 下一项（按队列）
 
-- D1-02、D1-05、D2-01/03/04 等其余画布 P1；D4-05（角色设定可删）若有空再做。
+- D2-05/09、D1-06～09、D3 其余 P2；D5/D6 与制作卡体系另排。
 - G-03；D5-01 服务端部分；C-02 服务端持久化（待 CLI 迁移窗口）。
 - 旧 64 项审计剩余与 32 组总交接继续。
 

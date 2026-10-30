@@ -41,10 +41,12 @@ function HistoryPreview({ asset }: { asset: WorkspaceAsset }) {
     {asset.media === "image" && !failed
       ? <img src={asset.url} alt="" loading="lazy" onError={() => setFailedUrl(asset.url)} />
       : asset.media === "video" && !failed
-        ? <video src={asset.url} muted playsInline preload="metadata" onError={() => setFailedUrl(asset.url)} />
+        ? <video src={asset.url} controls playsInline preload="metadata" onClick={event => event.stopPropagation()} onError={() => setFailedUrl(asset.url)} />
+      : asset.media === "audio" && !failed && asset.url
+        ? <audio src={asset.url} controls preload="metadata" onClick={event => event.stopPropagation()} onError={() => setFailedUrl(asset.url)} />
         : <span className="generation-history-placeholder">
           {asset.media === "audio" ? <AudioLines size={32} strokeWidth={1.3} /> : asset.media === "video" ? <Film size={30} strokeWidth={1.3} /> : <ImageIcon size={30} strokeWidth={1.3} />}
-          <span>{asset.media === "audio" ? asset.title || "音频" : "预览暂不可用"}</span>
+          <span>{asset.media === "audio" ? (asset.url ? "音频预览暂不可用" : (asset.title || "音频")) : "预览暂不可用"}</span>
         </span>}
     {asset.adopted && <span className="generation-history-adopted" title="已采用"><Check size={12} strokeWidth={2.2} /><span className="sr-only">已采用</span></span>}
     {(asset.media === "video" || asset.media === "audio") && <span className="generation-history-media-badge">

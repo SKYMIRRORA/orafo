@@ -422,6 +422,10 @@ export function NodePrompt(props: {
   };
   const dispatch = () => {
     if (!shown.trim()) { toast.info(studio === "audio" ? "先写这一句台词" : studio === "video" ? "先写这一镜怎么动" : "先写画面描述"); return; }
+    if (!model && (studio === "video" || studio === "audio" || (studio === "image" && props.onDispatch))) {
+      toast.info(studio === "audio" ? "先选一个音频模型再发送" : studio === "video" ? "先选一个视频模型再发送" : "先选一个图片模型再发送");
+      return;
+    }
     if (model || studio !== "image") send();
     else props.onGenerate();
   };

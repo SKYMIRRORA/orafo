@@ -122,6 +122,12 @@ export function parseStarredSkillIds(raw: string | null, valid: readonly string[
 }
 
 export function readStarredSkillIds(valid: readonly string[]) {
+  const account = readAccountControlsState();
+  // Authenticated stars belong to this actor/workspace via /account/preferences.
+  if (account.phase !== "unavailable") {
+    return parseStarredSkillIds(JSON.stringify(account.value.starredSkillIds ?? []), valid);
+  }
+  if (getSessionScope().phase !== "unknown") return [];
   try {
     return parseStarredSkillIds(globalThis.localStorage?.getItem(STAR_KEY) ?? null, valid);
   } catch {
@@ -129,7 +135,29 @@ export function readStarredSkillIds(valid: readonly string[]) {
   }
 }
 
+export function writeStarredSkillIds(ids: readonly string[], valid: readonly string[]) {
+  const cleaned = parseStarredSkillIds(JSON.stringify([...ids]), valid);
+  const account = readAccountControlsState();
+  if (account.phase !== "unavailable") {
+    return saveAccountControls({ ...account.value, starredSkillIds: cleaned });
+  }
+  if (getSessionScope().phase !== "unknown") return false;
+  try {
+    globalThis.localStorage?.setItem(STAR_KEY, JSON.stringify(cleaned));
+  } catch {
+    /* page still keeps in-memory callers */
+  }
+  return true;
+}
+
+export function toggleStarredSkillId(id: string, valid: readonly string[]) {
+  const current = readStarredSkillIds(valid);
+  const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
+  return writeStarredSkillIds(next, valid);
+}
+
 export function filterComposerSkills(list: Skill[], tab: ComposerSkillTab, query: string, starred: string[], category = "all") {
+  // No local/server store for user-authored skills yet — keep 「我的」 honestly empty.
   if (tab === "mine") return [];
   return filterSkills(list, tab === "starred" ? "starred" : "all", query, starred)
     .filter(skill => category === "all" || skill.category === category);
