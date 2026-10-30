@@ -6,6 +6,7 @@ import { getBilling, type BillingAccount } from "@/lib/orafo/billing";
 import { listProjectRows } from "@/lib/orafo/projects";
 import { libraryError, listLibraryUploads, uploadLibraryFile, type LibraryUpload, type LibraryUploadListing, type LibraryUploadProgress } from "@/lib/orafo/media-library";
 import { cancelOriginalStorageUpload, listStorageFiles, readOriginalStorageUpload, storageBytes, storageCapacity, storageExactBytes, storageUploadExpired, validateStorageUploads, type StorageFile, type StorageFiles, type StorageFileFilter } from "@/lib/orafo/storage-space";
+import { readArchiveImportOperationById, type ArchiveImportOperation } from "@/lib/orafo/project-archive-import";
 import type { ProjectRow, Session } from "@/lib/orafo/types";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
 import { OriginalAssetDetail } from "./asset-library";
@@ -54,6 +55,7 @@ export default function StorageSpace({ session, onAssets, onOpenProject, onMembe
   const [cancelTarget, setCancelTarget] = useState<LibraryUpload | null>(null);
   const [operation, setOperation] = useState<"resume" | "cancel" | null>(null);
   const [progress, setProgress] = useState<LibraryUploadProgress | null>(null);
+  const [importChecks, setImportChecks] = useState<Record<string, { busy: boolean; error: string; operation: ArchiveImportOperation | null }>>({});
   const fileInput = useRef<HTMLInputElement>(null);
   const controller = useRef<AbortController | null>(null);
   const operationLock = useRef(false);
@@ -120,6 +122,18 @@ export default function StorageSpace({ session, onAssets, onOpenProject, onMembe
   const percent = capacity.percent;
   const refresh = () => setVersion(value => value + 1);
   const rememberUpload = (item: LibraryUpload) => setUploads(previous => previous ? { ...previous, items: previous.items.map(old => old.id === item.id ? item : old) } : previous);
+
+  // W05：从待核对列表直接 GET 原导入操作；不编造文件信息，因此不自动续传，
+  // 续传仍须在工程菜单重选原 ZIP 沿原意图。
+  async function checkImport(operationId: string, name: string) {
+    setImportChecks(previous => ({ ...previous, [operationId]: { busy: true, error: "", operation: previous[operationId]?.operation ?? null } }));
+    try {
+      const operation = await readArchiveImportOperationById(operationId, name);
+      setImportChecks(previous => ({ ...previous, [operationId]: { busy: false, error: "", operation } }));
+    } catch (error) {
+      setImportChecks(previous => ({ ...previous, [operationId]: { busy: false, error: libraryError(error), operation: previous[operationId]?.operation ?? null } }));
+    }
+  }
 
   async function moreFiles() {
     if (!files?.nextCursor || filesBusy) return;
@@ -198,7 +212,7 @@ export default function StorageSpace({ session, onAssets, onOpenProject, onMembe
     </section>
 
     {!!summary?.archiveReservedBytes && <p className="storage-warning" role="status">完整工程导入有 {storageBytes(summary.archiveReservedBytes)} 未结预留，已计入上方预留空间。发布结果不明时不会自动释放或删除素材。</p>}
-    {!!files?.archiveImports?.length && <details className="storage-warning"><summary>本人的待核对工程导入（最近 50 条）</summary><p>在工程菜单打开「导入完整工程」，先查询原操作；需要继续时重选原 ZIP，保持原操作 ID。若本浏览器原核对记录已丢失，请保留此 ID 联系管理员，不要用新导入替代。其他成员的操作身份不会列在这里。</p>{files.archiveImports.map(item => <p key={item.operationId} style={{overflowWrap:'anywhere'}}>{item.name} · {item.state === 'not_published' ? '尚未发布，预留已释放' : `待核对，预留 ${storageBytes(item.reservedBytes)}`}<br />原操作：{item.operationId}</p>)}</details>}
+    {!!files?.archiveImports?.length && <details className="storage-warning"><summary>本人的待核对工程导入（最近 50 条）</summary><p>直接核对原操作只做只读查询，不会自动续传或新建导入。需要继续时在工程菜单打开「导入完整工程」，重选原来的同名同大小 ZIP，保持原操作 ID；其他成员的操作身份不会列在这里。</p>{files.archiveImports.map(item => { const check = importChecks[item.operationId]; return <div key={item.operationId} className="storage-import-row"><p style={{ overflowWrap: 'anywhere' }}>{item.name} · {item.state === 'not_published' ? '尚未发布，预留已释放' : `待核对，预留 ${storageBytes(item.reservedBytes)}`}<br />原操作：{item.operationId}</p>{check?.operation?.state === 'committed' && check.operation.projectId ? <p role="status">原导入已完成，可回到原项目。<button type="button" onClick={() => onOpenProject(check.operation!.projectId!)}>打开原项目</button></p> : check?.operation ? <p role="status">原操作状态：{{ reserved: '已预留', publishing: '发布中', awaiting_reconciliation: '仍待核对', not_published: '尚未发布，预留已释放', committed: '已完成导入' }[check.operation.state]}，预留 {storageBytes(check.operation.reservedBytes)}。继续导入请在工程菜单重选原 ZIP。</p> : check?.error ? <p role="alert">{check.error}</p> : null}<button type="button" className="storage-text-button" disabled={check?.busy} onClick={() => void checkImport(item.operationId, item.name)}>{check?.busy ? '正在核对' : '核对原操作'}</button></div>; })}</details>}
     <div className="storage-tabs" role="group" aria-label="空间明细"><button type="button" aria-pressed={tab === "files"} onClick={() => setTab("files")}>文件占用</button><button type="button" aria-pressed={tab === "uploads"} onClick={() => setTab("uploads")}>我的上传</button></div>
     {tab === "files" ? <div className="storage-files account-surface-card">
       <form className="storage-file-toolbar" onSubmit={event => { event.preventDefault(); setFilter(value => ({ ...value, query: search.trim() })); }}><label className="storage-search"><Search size={16} /><span className="sr-only">搜索存储文件</span><input aria-label="搜索存储文件" value={search} onChange={event => setSearch(event.target.value)} placeholder="搜索文件名称" />{search && <button type="button" aria-label="清除文件搜索" onClick={() => { setSearch(""); setFilter(value => ({ ...value, query: "" })); }}><X size={14} /></button>}</label><button type="submit" className="storage-search-submit">搜索</button><label><span className="sr-only">文件媒体类型</span><select value={filter.media} onChange={event => setFilter(value => ({ ...value, media: event.target.value }))}>{[["all", "全部类型"], ["image", "图片"], ["video", "视频"], ["audio", "音频"], ["text", "文字"], ["other", "其他"]].map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label><label><span className="sr-only">文件占用排序</span><select value={filter.order} onChange={event => setFilter(value => ({ ...value, order: event.target.value as StorageFileFilter["order"] }))}><option value="size">文件从大到小</option><option value="newest">最近新增</option><option value="name">名称排序</option></select></label></form>

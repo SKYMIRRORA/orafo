@@ -7,6 +7,7 @@ const catalog = {
   runtime: { tasks: [
     { taskType: 'professional.writer', roleId: 'writer', available: true },
     { taskType: 'professional.reviewer', roleId: 'reviewer', available: true },
+    { taskType: 'canon.knowledge.audit', roleId: 'reviewer', available: true, executionKind: 'specialty_text' },
     { taskType: 'future.reviewer', roleId: 'reviewer', available: false },
     { taskType: 'professional.unavailable', roleId: 'unavailable', available: true },
   ] },

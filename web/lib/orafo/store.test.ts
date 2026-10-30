@@ -699,7 +699,7 @@ describe("createStore", () => {
     });
     try {
       const copied = await store.duplicate(ids.project);
-      expect(duplicateProjectRemote).toHaveBeenCalledWith(ids.project, "雾岛来信 副本");
+      expect(duplicateProjectRemote).toHaveBeenCalledWith(ids.project, "雾岛来信 副本", undefined);
       const studio = copied.script.scriptStudio!;
       expect(copied.script.messages).toEqual([{ role: "user", text: "剧本当前话题" }]);
       expect(Object.keys(studio.nodeSessions!)).toEqual([copiedCharacterId]);

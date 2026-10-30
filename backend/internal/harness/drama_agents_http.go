@@ -149,13 +149,14 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 		})
 		r.Get("/catalog", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, http.StatusOK, drama.Catalog()) })
 		r.Get("/prepare-policy", s.dramaPreparePolicyHTTP)
+		s.dramaSpecialtyRoutes(r)
 		s.dramaCandidateRoutes(r)
 		s.dramaDirectorRoutes(r)
 		s.dramaMemoryRoutes(r)
 		s.dramaMemoryCommandRoutes(r)
 		s.dramaKnowledgeRoutes(r)
 		s.dramaTaskPlanRoutes(r)
-			s.dramaCompletionRoutes(r)
+		s.dramaCompletionRoutes(r)
 		r.Post("/plans/prepare", func(w http.ResponseWriter, r *http.Request) {
 			var input dramaPrepareHTTP
 			if err := decodeDramaHTTP(w, r, &input); err != nil {
@@ -183,7 +184,7 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 			}
 			// Replaying an old command returns its original versioned snapshot.
 			// A newly eligible same-name task must not expose legacy preparation.
-			if isProfessionalTask(prepared.Request.TaskType) && prepared.OrdinaryWritingWorkflow != 1 {
+			if isPrivateCreativeTextTask(prepared.Request.TaskType) && prepared.OrdinaryWritingWorkflow != 1 {
 				if err = s.requireProfessionalDeveloperHTTP(r); err != nil {
 					writeDramaError(w, err)
 					return
@@ -361,11 +362,11 @@ func (s *Service) dramaRunAccess(r *http.Request, run Run) error {
 	}
 	var professional bool
 	if run.ProductionTaskID != "" {
-		if err = s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM production_tasks t JOIN drama_agent_task_bindings b ON b.task_id=t.id WHERE t.plan_id=(SELECT plan_id FROM production_tasks WHERE id=$1) AND b.task_type LIKE 'professional.%' AND NOT(b.task_type IN('professional.episode_writer','professional.script_reviewer') AND COALESCE(b.binding->>'ordinaryWritingWorkflow','0')='1'))`, run.ProductionTaskID).Scan(&professional); err != nil {
+		if err = s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM production_tasks t JOIN drama_agent_task_bindings b ON b.task_id=t.id WHERE t.plan_id=(SELECT plan_id FROM production_tasks WHERE id=$1) AND `+privateDramaTaskSQL("b")+` AND NOT(b.task_type IN('professional.episode_writer','professional.script_reviewer') AND COALESCE(b.binding->>'ordinaryWritingWorkflow','0')='1'))`, run.ProductionTaskID).Scan(&professional); err != nil {
 			return err
 		}
 	} else {
-		if err = s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM production_plans p JOIN production_tasks t ON t.plan_id=p.id JOIN drama_agent_task_bindings b ON b.task_id=t.id WHERE p.run_id=$1 AND b.task_type LIKE 'professional.%' AND NOT(b.task_type IN('professional.episode_writer','professional.script_reviewer') AND COALESCE(b.binding->>'ordinaryWritingWorkflow','0')='1'))`, run.ID).Scan(&professional); err != nil {
+		if err = s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM production_plans p JOIN production_tasks t ON t.plan_id=p.id JOIN drama_agent_task_bindings b ON b.task_id=t.id WHERE p.run_id=$1 AND `+privateDramaTaskSQL("b")+` AND NOT(b.task_type IN('professional.episode_writer','professional.script_reviewer') AND COALESCE(b.binding->>'ordinaryWritingWorkflow','0')='1'))`, run.ID).Scan(&professional); err != nil {
 			return err
 		}
 	}

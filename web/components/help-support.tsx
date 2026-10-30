@@ -3,7 +3,7 @@ import { useSession } from './auth-gate';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 import { useEditorDraft } from '../lib/orafo/use-editor-draft';
 import { getSessionScope, onSessionScope } from '../lib/orafo/session-scope';
-import { emptySupportDraft, normalizeSupportInput, parseSupportDraft, sameSupportContent, supportCategories, SupportFeedbackJournal, type SupportDraft, type SupportFeedback, type SupportPending } from '../lib/orafo/support-feedback';
+import { emptySupportDraft, filterSupportFeedback, normalizeSupportInput, parseSupportDraft, sameSupportContent, supportCategories, SupportFeedbackJournal, type SupportDraft, type SupportFeedback, type SupportPending } from '../lib/orafo/support-feedback';
 import { shownError } from '../lib/orafo/shown-error';
 import type { Session } from '../lib/orafo/types';
 import './help-support.css';
@@ -40,6 +40,7 @@ function SupportBody({ session, mode, onFeedback }: { session: Session; mode: Su
   const value = draft.snapshot.value ?? emptySupportDraft;
   const [pending, setPending] = useState<SupportPending | null>(null), [ready, setReady] = useState(false), [storageError, setStorageError] = useState('');
   const [items, setItems] = useState<SupportFeedback[]>([]), [truncated, setTruncated] = useState(false), [loading, setLoading] = useState(false), [listError, setListError] = useState('');
+  const [listQuery, setListQuery] = useState(''), [nextCursor, setNextCursor] = useState(''), [loadingMore, setLoadingMore] = useState(false), [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [originalId, setOriginalId] = useState('');
   const [contact, setContact] = useState<{ email: string; businessEmail: string } | null>(null);
   const [receipt, setReceipt] = useState<SupportFeedback | null>(null);
@@ -49,10 +50,21 @@ function SupportBody({ session, mode, onFeedback }: { session: Session; mode: Su
     catch (cause) { if (current()) { setReady(false); setStorageError(failure(cause)); } }
   }
   async function loadList() {
-    const epoch = ++listEpoch.current; setLoading(true); setListError('');
-    try { const result = await journal.list(); if (!current() || epoch !== listEpoch.current) return; setItems(result.items); setTruncated(result.truncated); }
+    const epoch = ++listEpoch.current; setLoading(true); setListError(''); setNextCursor(''); setExpanded({});
+    try { const result = await journal.list(); if (!current() || epoch !== listEpoch.current) return; setItems(result.items); setTruncated(result.truncated); setNextCursor(result.nextCursor); }
     catch (cause) { if (current() && epoch === listEpoch.current) setListError(failure(cause)); }
     finally { if (current() && epoch === listEpoch.current) setLoading(false); }
+  }
+  async function loadMore() {
+    if (!nextCursor || loadingMore || loading) return;
+    const epoch = ++listEpoch.current; setLoadingMore(true); setListError('');
+    try {
+      const result = await journal.list(nextCursor);
+      if (!current() || epoch !== listEpoch.current) return;
+      setItems(previous => [...previous, ...result.items.filter(item => !previous.some(old => old.id === item.id))]);
+      setTruncated(result.truncated); setNextCursor(result.nextCursor);
+    } catch (cause) { if (current() && epoch === listEpoch.current) setListError(failure(cause)); }
+    finally { if (current() && epoch === listEpoch.current) setLoadingMore(false); }
   }
   async function loadContact() {
     setLoading(true); setError('');
@@ -106,7 +118,7 @@ function SupportBody({ session, mode, onFeedback }: { session: Session; mode: Su
         <button className="help-support-primary" type="submit" disabled={!ready || !!pending || !!storageError || busy || submitted}>{busy ? '正在核对…' : '提交站内反馈'}</button>{submitted && <p className="help-support-note">这次内容已受理。修改输入后可以提交新的反馈。</p>}
       </form>
       <section className="help-support-original"><h2>查询原请求</h2><p>已记录原请求编号时，可以在此只读核对。</p><label>原反馈请求编号<input aria-label="原反馈请求编号" value={originalId} maxLength={36} onChange={event => setOriginalId(event.target.value)}/></label><button type="button" disabled={busy || !originalId} onClick={() => void recover(originalId)}>按编号查询反馈</button></section>
-      <section className="help-support-history" aria-label="本人反馈记录"><div className="help-support-section-heading"><h2>本人反馈记录</h2><button type="button" disabled={busy || loading} onClick={() => void loadList()}>刷新本人反馈</button></div><p>仅显示本人在当前工作室最新的 100 条反馈。受理表示已保存，尚无处理进度或回复承诺。</p>{loading && <p role="status">正在读取本人反馈…</p>}{listError && <p role="alert">{listError}</p>}{!loading && !listError && !items.length && <p>当前没有本人反馈记录。</p>}{truncated && <p role="status">还有更早的反馈未显示，可用原请求编号查询。</p>}<ol>{items.map(item => <li key={item.id}><div><strong>{item.title}</strong><span>已受理 · {supportCategories[item.category]}</span></div><p className="help-support-history-body">{item.body}</p><dl><dt>受理编号</dt><dd>{item.id}</dd><dt>原请求编号</dt><dd>{item.requestId}</dd></dl></li>)}</ol></section>
+      <section className="help-support-history" aria-label="本人反馈记录"><div className="help-support-section-heading"><h2>本人反馈记录</h2><button type="button" disabled={busy || loading} onClick={() => void loadList()}>刷新本人反馈</button></div><p>仅显示本人在当前工作室最近的反馈，每次最多 100 条。受理表示已保存，尚无处理进度或回复承诺。</p><label className="help-support-history-search">搜索本人反馈<input aria-label="搜索本人反馈" value={listQuery} placeholder="标题、受理编号或请求编号" onChange={event => setListQuery(event.target.value)} /></label>{loading && <p role="status">正在读取本人反馈…</p>}{listError && <p role="alert">{listError}</p>}{!loading && !listError && !items.length && <p>当前没有本人反馈记录。</p>}{!loading && !listError && items.length > 0 && filterSupportFeedback(items, listQuery.trim()).length === 0 && <p>没有匹配的本人反馈。</p>}<ol>{filterSupportFeedback(items, listQuery.trim()).map(item => { const open = !!expanded[item.id]; return <li key={item.id}><button type="button" className="help-support-history-summary" aria-expanded={open} onClick={() => setExpanded(previous => ({ ...previous, [item.id]: !open }))}><div><strong>{item.title}</strong><span>已受理 · {supportCategories[item.category]} · {new Date(item.createdAt).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</span></div><small>{open ? '收起详情' : '查看详情'}</small></button>{open && <div className="help-support-history-detail"><p className="help-support-history-body">{item.body}</p><dl><dt>受理编号</dt><dd>{item.id}</dd><dt>原请求编号</dt><dd>{item.requestId}</dd></dl></div>}</li>; })}</ol>{nextCursor && !loading && !listError && <button type="button" className="help-support-more" disabled={loadingMore || busy} onClick={() => void loadMore()}>{loadingMore ? '正在读取更早记录…' : '继续读取更早反馈'}</button>}{truncated && !nextCursor && <p role="status">还有更早的反馈未显示，可用原请求编号查询。</p>}</section>
     </>}
   </div>;
 }

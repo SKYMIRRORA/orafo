@@ -1860,3 +1860,146 @@
 - `web/lib/orafo/script-setter-json.ts` — Typed-only root-key/Unicode checks after syntax and shape parsing.
 - `web/lib/orafo/script-setter-audit.test.ts` — Real HTTP and original ACK retention across late local edits.
 - `web/lib/orafo/script-setter-semantic-audit.test.ts` — Formal client/catalog semantic audit without tightening editable drafts.
+
+## R-1023-07 remaining system integration 2026-10-29
+- `backend/internal/assets/media_candidate_review.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/assets/media_candidate_review_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/creativeteam/runtime_selection.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/creativeteam/runtime_selection_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/creativeteam/specialty_runtime.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/creativeteam/specialty_runtime_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/data/changeset.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/data/changeset_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/data/creative_team_recipe_runtime.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/data/delivery_workbench_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/data/media_candidate_recheck.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/data/media_candidate_recheck_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/data/media_candidate_review.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/data/media_candidate_review_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/data/private_archive_projection.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/data/private_archive_projection_pg_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/data/private_archive_projection_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/data/private_project_events.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/data/private_project_events_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/data/specialty_runtime.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/data/specialty_sources.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/data/specialty_sources_pg_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/data/specialty_sources_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/data/story_series.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/data/story_series_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/domain/changeset.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/domain/changeset_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/domain/media_candidate_recheck.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/domain/media_candidate_recheck_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/domain/media_candidate_review.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/domain/media_candidate_review_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/domain/story_series.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/domain/story_series_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/drama/specialty_catalog.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/drama/specialty_catalog_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/harness/creative_team_recipe_runtime_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/harness/drama_knowledge_recipe.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/harness/drama_knowledge_recipe_pg_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/harness/drama_knowledge_recipe_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/harness/drama_specialty_boundary_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/harness/drama_specialty_http.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/harness/drama_specialty_runtime.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/harness/drama_specialty_runtime_pg_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/harness/drama_specialty_sources.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/harness/drama_specialty_types.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/harness/drama_specialty_validation.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/harness/drama_specialty_validation_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/harness/drama_story_series.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/harness/drama_story_series_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/harness/method_install_request_proof.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/harness/method_install_request_proof_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/harness/method_learning_evidence.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/harness/method_learning_evidence_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/harness/skill_authoring_operations.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/harness/skill_authoring_operations_http.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/harness/skill_authoring_operations_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/httpapi/changeset.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/httpapi/changeset_openapi.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/httpapi/changeset_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/httpapi/creative_team_runtime_selection_openapi.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/httpapi/drama_specialty_openapi.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/httpapi/drama_story_series_openapi.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/httpapi/media_candidate_recheck.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/httpapi/media_candidate_recheck_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/httpapi/media_candidate_review.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/httpapi/media_candidate_review_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/httpapi/method_reuse_center_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/httpapi/private_series_archive_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/httpapi/skill_authoring_operations_openapi.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/httpapi/skill_authoring_operations_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/internal/httpapi/story_series.go` — Explicit source, immutable version, original command and user-facing system integration.
+- `backend/internal/httpapi/story_series_test.go` — Targeted contract, PG, or isolated browser evidence.
+- `backend/migrations/146_story_series.sql` — Forward-only typed metadata or original receipt compatibility migration.
+- `backend/migrations/147_media_candidate_reviews.sql` — Forward-only typed metadata or original receipt compatibility migration.
+- `backend/migrations/148_method_command_request.sql` — Forward-only typed metadata or original receipt compatibility migration.
+- `backend/migrations/149_delivery_brief_command_receipts.sql` — Forward-only typed metadata or original receipt compatibility migration.
+- `backend/migrations/150_creative_metadata_command_receipts.sql` — Forward-only typed metadata or original receipt compatibility migration.
+- `backend/migrations/151_fixed_media_edit_refusals.sql` — Forward-only typed metadata or original receipt compatibility migration.
+- `backend/migrations/152_skill_authoring_operations.sql` — Forward-only typed metadata or original receipt compatibility migration.
+- `e2e/changeset.spec.ts` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/delivery-workbench.fixture.ts` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/delivery-workbench.spec.ts` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/media-candidate-recheck-http.mjs` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/media-candidate-review-http.html` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/media-candidate-review-http.mjs` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/media-candidate-review-http.tsx` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/method-learning.spec.ts` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/method-reuse-http.html` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/method-reuse-http.mjs` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/method-reuse-http.tsx` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/skill-authoring-http.html` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/skill-authoring-http.mjs` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/skill-authoring-http.tsx` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/specialty-runtime.spec.ts` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/story-series-http.html` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/story-series-http.mjs` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/story-series-http.tsx` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/team-recipe-runtime.config.ts` — Targeted contract, PG, or isolated browser evidence.
+- `e2e/team-recipe-runtime.spec.ts` — Targeted contract, PG, or isolated browser evidence.
+- `web/components/canvas/story-series.css` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/components/canvas/story-series.tsx` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/components/delivery-workbench.css` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/components/delivery-workbench.tsx` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/components/method-learning-evidence.tsx` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/components/method-reuse-center.css` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/components/method-reuse-center.tsx` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/components/skill-authoring-operations.css` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/components/skill-authoring-operations.tsx` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/components/specialty-runner.css` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/components/specialty-runner.tsx` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/components/timeline/change-set-preview.css` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/components/timeline/change-set-preview.tsx` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/components/timeline/media-candidate-recheck.tsx` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/components/timeline/media-candidate-review.css` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/components/timeline/media-candidate-review.tsx` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/components/timeline/media-recheck-player.tsx` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/lib/orafo/changeset.test.ts` — Targeted contract, PG, or isolated browser evidence.
+- `web/lib/orafo/changeset.ts` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/lib/orafo/delivery-command-journal.test.ts` — Targeted contract, PG, or isolated browser evidence.
+- `web/lib/orafo/delivery-command-journal.ts` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/lib/orafo/delivery-workbench.test.ts` — Targeted contract, PG, or isolated browser evidence.
+- `web/lib/orafo/delivery-workbench.ts` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/lib/orafo/media-candidate-recheck-model.ts` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/lib/orafo/media-candidate-recheck.test.ts` — Targeted contract, PG, or isolated browser evidence.
+- `web/lib/orafo/media-candidate-recheck.ts` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/lib/orafo/media-candidate-review.test.ts` — Targeted contract, PG, or isolated browser evidence.
+- `web/lib/orafo/media-candidate-review.ts` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/lib/orafo/method-learning-evidence.test.ts` — Targeted contract, PG, or isolated browser evidence.
+- `web/lib/orafo/method-learning-evidence.ts` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/lib/orafo/method-reuse-center.test.ts` — Targeted contract, PG, or isolated browser evidence.
+- `web/lib/orafo/method-reuse-center.ts` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/lib/orafo/skill-authoring-operations.test.ts` — Targeted contract, PG, or isolated browser evidence.
+- `web/lib/orafo/skill-authoring-operations.ts` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/lib/orafo/specialty-client-safety.test.ts` — Targeted contract, PG, or isolated browser evidence.
+- `web/lib/orafo/specialty-runner.test.ts` — Targeted contract, PG, or isolated browser evidence.
+- `web/lib/orafo/specialty-runner.ts` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/lib/orafo/story-series-hydration.test.ts` — Targeted contract, PG, or isolated browser evidence.
+- `web/lib/orafo/story-series.test.ts` — Targeted contract, PG, or isolated browser evidence.
+- `web/lib/orafo/story-series.ts` — Explicit source, immutable version, original command and user-facing system integration.
+- `web/lib/orafo/team-recipe-runtime.test.ts` — Targeted contract, PG, or isolated browser evidence.
+- `web/lib/orafo/team-recipe-selection.ts` — Explicit source, immutable version, original command and user-facing system integration.

@@ -197,6 +197,9 @@ export async function execute(args, options, { input = process.stdin, output = p
       ({ method, path } = prepareOperationRequest(name, { ...request, pathParameters: pairs(options.path) }));
     }
     if (!method || !path) throw new CliError('invalid_argument', 'Use api request METHOD /path or api call operationId.', { exitCode: 2 });
+    let credentialPath = path;
+    try { credentialPath = decodeURIComponent(path); } catch { /* The transport still rejects malformed paths. */ }
+    if (/^(?:\/api\/v1)?\/(?:auth|invitations)(?:\/|$)/.test(credentialPath)) rememberSecrets(request, true);
     if (client.sanitizeResult) setResultPolicy(value => client.sanitizeResult(value, path));
     return client.request(method, path, request);
   }
@@ -212,11 +215,11 @@ export async function runCli(argv, { stdout = process.stdout, stderr = process.s
   const environment = dependencies.env ?? process.env;
   let resultPolicy;
   const secrets = [environment.ORAFO_API_TOKEN, environment.ORAFO_LOGIN_PASSWORD].filter(Boolean);
-  function rememberSecrets(value) {
-    if (Array.isArray(value)) { for (const item of value) rememberSecrets(item); }
+  function rememberSecrets(value, includeTokens = false) {
+    if (Array.isArray(value)) { for (const item of value) rememberSecrets(item, includeTokens); }
     else if (value && typeof value === 'object') for (const [key, item] of Object.entries(value)) {
-      if (/^(?:password|csrf[-_]?token|cookie|authorization|x-billing-signature|(?:x[-_])?api[-_]?key|api[-_]?token|access[-_]?token|refresh[-_]?token|client[-_]?secret)$/i.test(key) && typeof item === 'string') secrets.push(item);
-      else if (typeof item === 'object') rememberSecrets(item);
+      if ((/^(?:password|csrf[-_]?token|cookie|authorization|x-billing-signature|(?:x[-_])?api[-_]?key|api[-_]?token|access[-_]?token|refresh[-_]?token|client[-_]?secret)$/i.test(key) || includeTokens && /^token$/i.test(key)) && typeof item === 'string') secrets.push(item);
+      else if (typeof item === 'object') rememberSecrets(item, includeTokens);
     }
   }
   try {

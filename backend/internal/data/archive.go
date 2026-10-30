@@ -938,5 +938,9 @@ func archiveSnapshotTx(ctx context.Context, tx pgx.Tx, id string, branchIDs ...s
 	if e != nil {
 		return domain.Snapshot{}, nil, e
 	}
+	audit, e = PortableArchiveAudit(audit)
+	if e != nil {
+		return domain.Snapshot{}, nil, e
+	}
 	return v, audit, nil
 }

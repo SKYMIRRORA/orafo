@@ -3,13 +3,22 @@ import { createProject } from "@/lib/studio";
 import { asksForCurrentPicture, asksForScriptPreparation, resolveCreation, type CreationChoice } from "./creation-brief";
 
 const general: CreationChoice = { mode: "general" };
-const start = (text: string, choice: CreationChoice = general, extra: { style?: string; ratio?: string; count?: 1 | 4 | 6 | 9; duration?: 30 | 60 | 90 | 600 } = {}) => resolveCreation({
+const start = (text: string, choice: CreationChoice = general, extra: { style?: string; ratio?: string; count?: 1 | 4 | 6 | 9; duration?: 30 | 60 | 90 | 600; explicitKind?: "image" | "video" | "agent" } = {}) => resolveCreation({
   text,
   choice,
   style: extra.style ?? "电影写实",
   ratio: extra.ratio ?? "16:9",
   count: extra.count,
   duration: extra.duration,
+  explicitKind: extra.explicitKind,
+});
+it("keeps an explicit home type choice when the sentence has no kind keyword (A-01)", () => {
+  expect(start("一只小猫在海边", general, { explicitKind: "video" })?.kind).toBe("video");
+  expect(start("一只小猫在海边", general, { explicitKind: "image" })?.kind).toBe("image");
+  expect(start("一只小猫在海边", general)?.kind).toBe("image");
+  // 关键词仍然优先：写了短剧就是短剧，写了图片就是图片。
+  expect(start("一只小猫在海边的短剧", general, { explicitKind: "video" })?.kind).toBe("agent");
+  expect(start("画一张小猫海报", general, { explicitKind: "video" })?.kind).toBe("image");
 });
 
 describe("resolveCreation", () => {

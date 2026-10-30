@@ -110,6 +110,9 @@ func loadCatalog() error {
 				raw, _ := json.Marshal(p.Definition)
 				tasks := []string{}
 				for _, task := range runtime.Tasks {
+					if _, specialty := drama.SpecialtyTask(task.TaskType); specialty {
+						continue
+					}
 					if p.Definition.RoleID != nil && task.RoleID == *p.Definition.RoleID && task.Available {
 						tasks = append(tasks, task.TaskType)
 					}

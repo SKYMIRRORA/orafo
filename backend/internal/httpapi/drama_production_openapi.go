@@ -238,4 +238,7 @@ func registerDramaProductionOpenAPI(paths, schemas domain.Row) {
 	registerDramaTaskPlanOpenAPI(paths, schemas)
 	registerDramaCompletionOpenAPI(paths, schemas)
 	registerDramaMemoryOpenAPI(paths, schemas)
+	registerCreativeTeamRuntimeSelectionOpenAPI(paths, schemas)
+	registerDramaStorySeriesOpenAPI(schemas)
+	registerDramaSpecialtyOpenAPI(paths, schemas)
 }

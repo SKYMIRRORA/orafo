@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-29T11:39:58.275Z",
+  "updatedAt": "2026-10-29T17:56:22.870Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2056,19 +2056,19 @@
     },
     {
       "ref": "refs/remotes/origin/codex/creative-team-final-check-20261028",
-      "commit": "71fddbc217fb56d70fcd99c1c45f98cf4f8636fa",
-      "disposition": "integrated",
-      "reason": "Entire later increment is one14-path docs/projection commit,0backend/web/API/migration changes. Normal merge retains originalC9fb/D04 and adds attributed API6d615/staticf680 operation receipt, independent5GET and operator36/8DOM separately. Unknown developer-list provenance/rawStrictRowsEqual=false and R02/R25 pending business remain. Root does not convert author-local references into independently verified shared evidence.",
-      "reviewedAt": "2026-10-28T11:54:57.504Z",
-      "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md"
+      "commit": "89ab29aadef7e1b683a1ac8dbefc6ad87b13bff6",
+      "disposition": "retain",
+      "reason": "本轮固定来源已按完整Git祖先与差异审阅并正常合入独立integration，原作者保留；尚待根唯一最终publish，不预填master已含本次C或actual已部署未来源码。CF/CLI两认证契约与redaction、R07纯文档边界及旧主站817/124分列。",
+      "reviewedAt": "2026-10-29T11:37:44.275Z",
+      "handoff": "docs/handoffs/R-1026-02-main-acceptance.md"
     },
     {
       "ref": "refs/remotes/origin/codex/cli-platform-deploy-20261028",
-      "commit": "358138e0e6f5199eda9d321641d8d7e5b1aa5acf",
+      "commit": "42f0b7298a241d98d0213cf4e523fc78854284b9",
       "disposition": "retain",
-      "reason": "Earlier3ee maintenance docs are already normally integrated. Later source adds real private Windows CLI/path/process cleanup and pinned native Canvas dependencies/tests, overlapping active6d deployment source; preserve original sole operator freeze. No f27/main dependency on new symbols; retain actual candidate instead of treating it as equivalent metadata or replacing current contact/session fixes.",
-      "reviewedAt": "2026-10-28T09:41:41.391Z",
-      "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md"
+      "reason": "本轮固定来源已按完整Git祖先与差异审阅并正常合入独立integration，原作者保留；尚待根唯一最终publish，不预填master已含本次C或actual已部署未来源码。CF/CLI两认证契约与redaction、R07纯文档边界及旧主站817/124分列。",
+      "reviewedAt": "2026-10-29T11:37:44.275Z",
+      "handoff": "docs/handoffs/R-1026-02-main-acceptance.md"
     },
     {
       "ref": "refs/remotes/origin/codex/somart-symbols-20261028",
@@ -2143,6 +2143,103 @@
       "reviewedAt": "2026-10-29T05:03:13.966Z",
       "handoff": "docs/handoffs/R-1028-01-script-setter-system-design.md",
       "machine": "DESKTOP-E66ZZ2F"
+    },
+    {
+      "ref": "refs/heads/codex/fix-existing-invitation-6d615-20261029",
+      "commit": "cfcb67c9fe7942a003dbde87648f2587db32cd42",
+      "machine": "DESKTOP-E66ZZ2F",
+      "disposition": "retain",
+      "reason": "本轮固定来源已按完整Git祖先与差异审阅并正常合入独立integration，原作者保留；尚待根唯一最终publish，不预填master已含本次C或actual已部署未来源码。CF/CLI两认证契约与redaction、R07纯文档边界及旧主站817/124分列。",
+      "reviewedAt": "2026-10-29T11:37:44.275Z",
+      "handoff": "docs/handoffs/R-1026-02-main-acceptance.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/fix-existing-invitation-6d615-20261029",
+      "commit": "cfcb67c9fe7942a003dbde87648f2587db32cd42",
+      "disposition": "retain",
+      "reason": "本轮固定来源已按完整Git祖先与差异审阅并正常合入独立integration，原作者保留；尚待根唯一最终publish，不预填master已含本次C或actual已部署未来源码。CF/CLI两认证契约与redaction、R07纯文档边界及旧主站817/124分列。",
+      "reviewedAt": "2026-10-29T11:37:44.275Z",
+      "handoff": "docs/handoffs/R-1026-02-main-acceptance.md"
+    },
+    {
+      "ref": "refs/heads/codex/creative-team-final-check-20261028",
+      "commit": "b3f5458b1c8af0eb892e07aa95778b12eb559b9a",
+      "machine": "DESKTOP-E66ZZ2F",
+      "disposition": "retain",
+      "reason": "本轮固定来源已按完整Git祖先与差异审阅并正常合入独立integration，原作者保留；尚待根唯一最终publish，不预填master已含本次C或actual已部署未来源码。CF/CLI两认证契约与redaction、R07纯文档边界及旧主站817/124分列。",
+      "reviewedAt": "2026-10-29T11:37:44.275Z",
+      "handoff": "docs/handoffs/R-1026-02-main-acceptance.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-writing-main-20261028",
+      "commit": "b526667607df04fd9194824420eabc6edfd9585a",
+      "machine": "DESKTOP-E66ZZ2F",
+      "disposition": "retain",
+      "reason": "本轮固定来源已按完整Git祖先与差异审阅并正常合入独立integration，原作者保留；尚待根唯一最终publish，不预填master已含本次C或actual已部署未来源码。CF/CLI两认证契约与redaction、R07纯文档边界及旧主站817/124分列。",
+      "reviewedAt": "2026-10-29T11:37:44.275Z",
+      "handoff": "docs/handoffs/R-1026-02-main-acceptance.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/integrate-writing-main-20261028",
+      "commit": "7579d2f50b173361ca03bc45c379b85fb4d2426c",
+      "disposition": "retain",
+      "reason": "本轮固定来源已按完整Git祖先与差异审阅并正常合入独立integration，原作者保留；尚待根唯一最终publish，不预填master已含本次C或actual已部署未来源码。CF/CLI两认证契约与redaction、R07纯文档边界及旧主站817/124分列。",
+      "reviewedAt": "2026-10-29T11:37:44.275Z",
+      "handoff": "docs/handoffs/R-1026-02-main-acceptance.md"
+    },
+    {
+      "ref": "refs/heads/codex/project-toolbar-c2-20261029",
+      "commit": "b00b4430eb8f36be6e3e27c58de4203a6b2fe47d",
+      "machine": "DESKTOP-E66ZZ2F",
+      "disposition": "integrated",
+      "reason": "已核完整祖先与整branch delta，只文档/派生投影/具名非执行回执；正常保双父史合入后产品相U1严格0差。当前U产品仍有新UTF8密码字节契约P2待唯一writer修复，不能以本courier或旧U1绿批准master/部署152。",
+      "reviewedAt": "2026-10-29T16:34:58.591Z",
+      "handoff": "docs/handoffs/R-1026-02-main-acceptance.md"
+    },
+    {
+      "ref": "refs/heads/codex/team-main-acceptance-20261029",
+      "commit": "fea96b501f1daeaa7eaf42fde4b8e096815178f7",
+      "machine": "DESKTOP-E66ZZ2F",
+      "disposition": "integrated",
+      "reason": "已核完整祖先与整branch delta，只文档/派生投影/具名非执行回执；正常保双父史合入后产品相U1严格0差。当前U产品仍有新UTF8密码字节契约P2待唯一writer修复，不能以本courier或旧U1绿批准master/部署152。",
+      "reviewedAt": "2026-10-29T16:34:58.591Z",
+      "handoff": "docs/handoffs/R-1026-02-main-acceptance.md"
+    },
+    {
+      "ref": "refs/heads/codex/cli-platform-deploy-20261028",
+      "commit": "7a2be9cba121651960b59665328f9e03ce8f0d3c",
+      "machine": "DESKTOP-E66ZZ2F",
+      "disposition": "integrated",
+      "reason": "已核完整祖先与整branch delta，只文档/派生投影/具名非执行回执；正常保双父史合入后产品相U1严格0差。当前U产品仍有新UTF8密码字节契约P2待唯一writer修复，不能以本courier或旧U1绿批准master/部署152。 同机此fullref原审阅为42f0b7298a241d98d0213cf4e523fc78854284b9（2026-10-29T11:37:44.275Z，retain）；原正文/父史留Git，本次按现行machine+fullref唯一键前进到7a2，不改变原旧时点。",
+      "reviewedAt": "2026-10-29T16:34:58.591Z",
+      "handoff": "docs/handoffs/R-1026-02-main-acceptance.md"
+    },
+    {
+      "ref": "refs/heads/codex/team-agent-studio-20261028",
+      "commit": "4d5e94a074d7f04e5aa2530a0a55bf0f9a57f2f4",
+      "machine": "DESKTOP-E66ZZ2F",
+      "disposition": "integrated",
+      "reason": "已核完整祖先与整branch delta，只文档/派生投影/具名非执行回执；正常保双父史合入后产品相U1严格0差。当前U产品仍有新UTF8密码字节契约P2待唯一writer修复，不能以本courier或旧U1绿批准master/部署152。",
+      "reviewedAt": "2026-10-29T16:34:58.591Z",
+      "handoff": "docs/handoffs/R-1026-02-main-acceptance.md"
+    },
+    {
+      "ref": "refs/heads/codex/cli-utf8-contract-20261030",
+      "commit": "f026e85d81ec95038395cd8ea5596d7399556b8d",
+      "machine": "DESKTOP-E66ZZ2F",
+      "disposition": "integrated",
+      "reason": "原代码C98b4f56efd9170d23aed36c2bace48c9955924a4已正常合U860且新union gates0，原审阅2026-10-29T17:30:08.326Z保历史；本D仅1Byte handoff15+/1-，正常合055无冲突、保U source-only段。维护方845安装/postverify事实与源码分列，产品相1d91/055严格0差，仅docs/features/plan轻检，不重产品。原UTF8 red/oracle误拒/唯一install保原件，不冒旧817刷新、专业/q恢复或152部署。",
+      "reviewedAt": "2026-10-29T17:41:44.340Z",
+      "handoff": "docs/handoffs/R-1018-14-password-byte-contract-20261030.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-cli-platform-delivery-20261030",
+      "commit": "d795c628aa32778e5833a6a478112d941b0c4c63",
+      "machine": "DESKTOP-E66ZZ2F",
+      "disposition": "integrated",
+      "reason": "CLI已normal no-ff合d24+39d，tree cb764180312ec9183e7f06147365ca202d5f6bab同39d；17:50:25.533Z正常atomic master+integration exit0/双remote exact d795，原task39d保。源码交付完成；3failedCIrun/7jobs steps=[]因GitHub付款或spendinglimit未开始，保持云CI缺门，本地门另列；actual source860/146–152未部署。",
+      "reviewedAt": "2026-10-29T17:56:22.870Z",
+      "handoff": "docs/handoffs/R-1018-14-cli-mcp.md"
     }
   ],
   "tasks": [
@@ -2265,15 +2362,16 @@
       "state": "active",
       "owner": "原CLI/MCP任务",
       "machine": "当前电脑",
-      "branch": "refs/remotes/origin/codex/cli-platform-deploy-20261028",
+      "branch": "refs/heads/codex/integrate-cli-platform-delivery-20261030",
       "handoff": "docs/handoffs/R-1018-14-cli-mcp.md",
-      "nextAction": "历史616已安装、3ee维护记录已合；后到358真实Windows私有路径/原生Canvas pin及生命周期候选已审retain，归6d原维护方。actual833/head140曾真实备份恢复、切换/稳定并恢复登录GET；新6d和141/142/143及最新UI须fresh兼容tuple及独立稳定业务证据。唯一CLI维护人继续串行，不复用旧C4/监督器计划或由私有文档冒最新候选已上线。",
-      "updatedAt": "2026-10-28T09:45:55.443Z",
-      "sourceCommit": "616ea1e96e16b9f87b4fee6beb229ef224897ec8",
+      "nextAction": "源码已由唯一CLI2026-10-29T17:50:25.533Z正常no-ff/atomic交master与integration双ref精确d795（双父d24+39d、tree同39d，原task39d保）。本地U860/Byte各门原实0，3failed云CIrun/7job因GitHub付款或spending limit annotation未启动且steps=[]，不冒云CI通过或代码失败；不改workflow/账单/额度/账号/重派。actual e91 clean/head145+global845新组件及freshstdio已过，旧817宿主待本人刷新；source860/SQL146–152未部署。专业q/QA独立写scope、M3/native/recheck/完整原稿CAS仍待，恢复仅方案，本批paid/native/adopt0，原6/25/4096/7800不扩。源码与另一实体ACK/实际页面/商业分别验；本轮唯一pure-doc闭环交CLI最后普通push读回，不为自身SHA或CI外部停点循环docs。",
+      "updatedAt": "2026-10-29T17:56:22.870Z",
+      "sourceCommit": "98b4f56efd9170d23aed36c2bace48c9955924a4",
       "visibility": {
         "required": true
       },
-      "reviewBy": "2026-10-29T09:45:55.443Z"
+      "reviewBy": "2026-10-30T17:56:23.225Z",
+      "deliveryCommit": "d795c628aa32778e5833a6a478112d941b0c4c63"
     },
     {
       "id": "personal-menu-delivery",
@@ -2304,11 +2402,11 @@
       "state": "active",
       "owner": "智能体整链验收，CLI唯一共享发布",
       "machine": "DESKTOP-E66ZZ2F",
-      "branch": "refs/heads/codex/deploy-writing-bridge-20261028",
-      "handoff": "docs/handoffs/R-1026-02-agent-harness-design.md",
-      "nextAction": "源码已normal atomic交付master与codex/integrate-writing-main-20261028并双ref回读36c9354f，最后source3c334333完整type/Web5062/Studio/build实际绿；Go/CLI源码不变沿原67/387独立证据，原skip/首红保。主站仍固定6d615/124与V7/静态，不因Git部署141142143。R02人类导入GET已独审，原d004 activeNull不动/新定义0/paid0；等待R25原两零模型链完成，在合法空余editor席位/独立新session/原q权限/QA正常余额成立后只在一个新QA workspace启用两岗、重导f960并沿原6Run/25请求/4096/7800真实整链，余额不足/失败停，不加币/换scope续链。真实M3/主站采用和另一机ACK仍待，保持active。",
-      "updatedAt": "2026-10-29T04:48:35.271Z",
-      "sourceCommit": "9b135bc3b89ff34cebdd237b6a7c46c3724e0b81",
+      "branch": "refs/heads/codex/integrate-cli-platform-delivery-20261030",
+      "handoff": "docs/handoffs/R-1026-02-main-acceptance.md",
+      "nextAction": "源码已由唯一CLI2026-10-29T17:50:25.533Z正常no-ff/atomic交master与integration双ref精确d795（双父d24+39d、tree同39d，原task39d保）。本地U860/Byte各门原实0，3failed云CIrun/7job因GitHub付款或spending limit annotation未启动且steps=[]，不冒云CI通过或代码失败；不改workflow/账单/额度/账号/重派。actual e91 clean/head145+global845新组件及freshstdio已过，旧817宿主待本人刷新；source860/SQL146–152未部署。专业q/QA独立写scope、M3/native/recheck/完整原稿CAS仍待，恢复仅方案，本批paid/native/adopt0，原6/25/4096/7800不扩。源码与另一实体ACK/实际页面/商业分别验；本轮唯一pure-doc闭环交CLI最后普通push读回，不为自身SHA或CI外部停点循环docs。",
+      "updatedAt": "2026-10-29T17:56:22.870Z",
+      "sourceCommit": "1d91e12f81d2c0cb0b5a556ba3b241a2bf428cd2",
       "visibility": {
         "required": true
       },
@@ -2316,7 +2414,8 @@
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "deliveryCommit": "36c9354fdda43d83813ef0cc6c54fd3ea3f8384c"
+      "reviewBy": "2026-10-30T17:56:23.225Z",
+      "deliveryCommit": "d795c628aa32778e5833a6a478112d941b0c4c63"
     },
     {
       "id": "g5-process-revocation",
@@ -2562,8 +2661,8 @@
       "machine": "DESKTOP-E66ZZ2F私有审计；共享发布仍原CLI唯一窗口",
       "branch": "refs/heads/codex/integrate-script-setter-system-design-20261028",
       "handoff": "docs/handoffs/R-1028-01-script-setter-system-design.md",
-      "nextAction": "实际D9ee508b7已atomic交master+任务ref并双ref精确回读，含同source40ae与原交接；本轮E登记真实收据。保36c/adba并全源分切片验证：Web5114/3原skip、Go21/61零skip、CLI387/4原skip、最后8App、原完整真实App2Run2Attempt2apply。云CI终态/另一机/用户视觉另验。当前实际v2catalog404，source交付不当live；用户已选先完成当前维护，等待唯一CLI维护结束通知，fresh重基当前不可变API/Web并复核141兼容闭包后串行发布/核实页，保全部原数据/WIP/费用采用与unknown，不复用旧833源或预演dump。 10-29用户报actual旧v1确认无反馈，本轮另在codex/script-setter-confirm-feedback-20261029准备b86精确三源兼容补丁：modal内真实忙态/拒绝/本地校验与保稿、原no-send guard明确反馈。真实3红+正控及前置4红→隔离回归/strict生产type/完整旧构建通过；旧v1已由人类单次例外授权根按b106 CAS静态发布6cbe/source0cf/current3b9ab，实际新tab本地无效确认立即alert、6组/10集选项复制后与原tab语义一致；未发收费生成。后续监督故障停服保历史，恢复后60.312秒13样本HTTP及新tab实际加载DLjb/本地alert通过，API6d/head140保持。Web45080/API59252共同父进程已不存在，据CLI随后回报用户确认16:00手动启动，新plan/state和49f严格监督合同仍待其独立窗口，不能冒整个平台已验；本次例外已用完，后续部署仍CLI，不替代后续141/v2或源40ae/交付9ee，另一机/费用/采用/unknown保持。 用户随后实点确认业务仍失败；原af32新thread head0/Run空，legacy固定指令误捕普通草稿的两条本地提交前阻断已形成实际源码回放红绿，两源435143/patch48841c通过11项隔离回放（含截图10集完整配方两模式各一场，原9项回执单保）/strict旧生产type/完整构建；保普通各view独立receipt和原guard。尚未发布，按维护方先当前auth/原专业、再紧接下一窄静态窗；本聊天0新publish/lifecycle/SQL/模型，不把反馈已显示当生成已通。 legacy兼容源码Cebc8bf81已随D1983951de17c42b2a083248d1ff2a8b82b4d81cd正常atomic交master+任务ref并双ref exact回读；当前仅登记E，不更换本任务原typed source40ae/交付9ee或假报主站已切。 后续用户新图typed-v2目录不可用已只读核为手启Vite/6d旧API不配套（配置账号GET catalog404，metadata路由200HTML非JSON）；catalog内置无SQL，不单迁141。soleCLI已接配套固定恢复，root0新发布/生命周期/SQL/模型，ready后再核实页。 10:30–33 CF/7fc独立HTTP/legacy GUI曾通过；后10:36组退出/8790占用、10:37 V8 failed。维护方回报用户18:36手启6b开发实例替换，正在保数据后同字节CF/7fc新control-dir再恢复及核入口。暂停进一步HTTP/稳定验收，旧f559及GUI只历史；488/141仍未发布，不称V8自发故障。 后续R2已明确ready，10:58/根11:00仅durable独核running/attempt1/r0、plan eec5/report8cb3/strictfe303/current7fc等匹配，报告14samples60+60/r0；未新GUI/HTTP或自跑冷启，不把旧GUI跨组冒新验收。488/141仍未发布，原3tab保留，入口衔接由soleCLI继续跟进。 离线7fc+最终488两源组合a0e637已通过strict旧生产type/build2841，dist224保222非HTML/115assets；未主站HTTP/GUI或发布，交soleCLI未来独立窄窗。 最新soleCLI报告约19:10 API又换954163，实际入口归因待人类回复；root未新HTTP/GUI，R2转时点历史。a0e637离线包仅CF124+7fc目标，不冒954兼容或直接apply，待统一入口及fresh配套窗口。",
-      "updatedAt": "2026-10-29T11:30:20.730Z",
+      "nextAction": "原typed source40ae/交付9ee及历史保固定交接，不更换source/delivery字段。legacy最终488两源a0e637/486e离线通过、Git54de8583已真实交master/任务ref。维护方转述人类再确认19:10手启954，kill机制unknown；soleCLI同CF/7fc新R3恢复，19:54SGT只读配置455689→entry46f→plan36cf路径/raw及fresh running/a1/r0/Run84d/登记PID/HTML/current独核匹配。新fresh-HB报告c3a1/14samples60.659+60.476/r0原45秒门通过，旧零样本旧HB失败原件/a85a保，新proof fd7666/33checks。仅核原件，不冒自跑/冷启/新GUI或业务，0root HTTP/GUI/控制/账号/SQL/model/publish。账号仅准备恢复方案非改密；专业身份暂缺不无限卡fullC845 UI，R16合CF/536/42/R07+master后C交R08唯一完整包，fresh兼容/迁移/发布与身份业务分别核。a0最窄两源保留排队不旧raw盖新版；待soleCLI新部署ready/允许范围后验实页，141/有效确认/商业品质/实体ACK单列。",
+      "updatedAt": "2026-10-29T11:56:52.293Z",
       "reviewBy": "2026-10-30T05:05:37.301Z",
       "sourceCommit": "40ae310201f5dd200a28552ead224cb9c6b86753",
       "deliveryCommit": "9ee508b75c0be62fdc5be8a296df78859f51fcb9"
@@ -2593,8 +2692,8 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/team-agent-studio-20261028",
       "handoff": "docs/handoffs/R-1028-08-team-agent-studio.md",
-      "nextAction": "用户10-29直接要求当前维护完成后更新团队/智能体主站，验证好再打开两页面；soleCLI已核人类原话并正式排下一个独立fresh兼容发布窗，当前R02/R25业务先闭合。本聊天automation-2每10分钟同线程跟进，等actual精确源/APIworker/schema/备份恢复/静态hash/稳定回执及合法零模型scope后验目录/成员配置/历史/范围/窄屏再展示。源码adba已主线回读，旧c8f19只prepared父链，当前fetch069a不冒actual；0本任务shared/SQL/model/原q定义，旧费用采用unknown门保持。",
-      "updatedAt": "2026-10-29T06:38:01.670Z",
+      "nextAction": "实际主站C2/head145+最终226静态已由soleCLI发布；正式60+60稳定与fresh备份/全库权限保全另有具名报告。正常Chrome36成员双目录/成员双深链、提示词工具参数、本人空历史/范围、刷新原内置/空态与320390保存发送可达已验，原配置0写/模型0。真实目录保留、open_in_codex queued，用户视觉待评阅。主站独立developer QA写scope缺，save409CAS/动态失权禁发/有字稿刷新/非空历史回放待验，不借原q/owner/Bearer/改allowlist；源owned CookieCAS与工具3轮不冒actual，paid/adopt/unknown/实体ACK独立。文档D415971b1已正常推任务ref并精确回读；master仍hold，统一接收由soleCLI审后CAS；未完成不删心跳且无变化安静。",
+      "updatedAt": "2026-10-29T16:07:13.629Z",
       "reviewBy": "2026-10-30T10:00:00.000Z",
       "requiredReceivers": [
         "current",
@@ -2837,8 +2936,8 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/creative-team-complete-20261029",
       "handoff": "docs/handoffs/R-1023-07-team-system-completion.md",
-      "updatedAt": "2026-10-29T10:25:13.061Z",
-      "reviewBy": "2026-10-30T10:09:07.974Z",
+      "updatedAt": "2026-10-29T14:55:53.842Z",
+      "reviewBy": "2026-10-30T14:55:53.847Z",
       "requiredReceivers": [
         "current",
         "other-computer"
@@ -2846,9 +2945,9 @@
       "visibility": {
         "required": true
       },
-      "nextAction": "已正常atomic交GitHub master与任务ref D=d84a71c2dda5575621a17d61926b0a5a49637937，双ref精确回读同SHA；源码C=577512acc0f1f5dede2347d27afb79553855332c同源验收Web5198/3原skip、类型/2896构建、App6/配方三宽退出0，backend/CLI树同前已验。整包仍active：继续跨集联合投影、类型化ChangeSet、专项profile/非短剧配方、模态观察与通用交付/方法复用。实际主站新接口/媒体品质须soleCLI fresh兼容窗及原费用批准，源码不冒另一实体ACK/云CI/主站发布；原WIP/费用/采用/unknown保持。 结束只读10:23:14Z主站已由原维护方切静态723/source7fcad与APIcfcb/head140；cfcb树无本批故事/完成证据文件，不当本轮新功能上线。E146双ref已回读，原目录新WIP保持。",
-      "sourceCommit": "577512acc0f1f5dede2347d27afb79553855332c",
-      "deliveryCommit": "d84a71c2dda5575621a17d61926b0a5a49637937"
+      "nextAction": "本批C=a04d514cad5eb66ba5fa4f52fe2e774dc51b7fd4、D=6e85b505ff23ff05f8b38c61498a8a27a0d80e60已atomic交master及任务ref并exact双回读；开发与隔离验收完成，完整Web5375/3原skip、CLI390/4原skip、类型/2930构建/全Go编译、PG/HTTP与App17+2及离线CLI包已实过。任务余关为唯一CLI新兼容部署、云CI/另一实体ACK、真实专业品质及长期适配器边界，分列不预写通过；费用/采用/unknown和原WIP保持。",
+      "sourceCommit": "a04d514cad5eb66ba5fa4f52fe2e774dc51b7fd4",
+      "deliveryCommit": "6e85b505ff23ff05f8b38c61498a8a27a0d80e60"
     },
     {
       "id": "full-completion-20261029",
@@ -2867,6 +2966,28 @@
         "required": true
       },
       "nextAction": "按页面设计审计64项剩余P1后P2逐项红绿：G01/G02/G05导航反馈、C12剧本内查找、W05/W07/W10/W11/W14、E05/E09等＋32组总交接；每项同次登记台账并实际提交推送双ref回读。共享部署/迁移/付费模型/支付渠道/视觉认可与另一实体ACK按原门，费用/采用/unknown原ID不改。"
+    },
+    {
+      "id": "project-toolbar-c2-layout",
+      "requirement": "R-1026-05",
+      "state": "active",
+      "owner": "项目工具栏C2隔离窄修",
+      "machine": "DESKTOP-E66ZZ2F",
+      "branch": "refs/heads/codex/project-toolbar-c2-20261029",
+      "handoff": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
+      "nextAction": "2026-10-29后继T源码正常合209e到S430441e4，保最新BillingCenter支付未开通语义；T type/build0，原短按钮名1280实败后仅精确false aria/DOM修测试，同新Tdist7PASS/0retry/skip。原C2 overlay4857/4855与226包资格另列。soleCLI本窗已实际发布C2 e91 clean/head145/source209e；root真Chrome七尺寸7操作hit/零重叠横溢/搜索清除/键盘及Escape通过，独审35+15与60.421+60.269秒/14/r0仅本窗。用户视觉、另一机ACK和专业收费/CAS仍待，0借q身份。仅任务ref补回执/master hold；source后继U独立交付不回灌C2、不apply146–152。完整原阶段与nextAction保R05交接/Git历史。",
+      "updatedAt": "2026-10-29T15:55:37.596Z",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ],
+      "sourceCommit": "209e91300e8a98e53734effd2cbf46a23de28acf",
+      "visibility": {
+        "required": true,
+        "evidence": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
+        "sourceCommit": "209e91300e8a98e53734effd2cbf46a23de28acf",
+        "observedAt": "2026-10-29T15:50:04.445Z"
+      }
     }
   ]
 }

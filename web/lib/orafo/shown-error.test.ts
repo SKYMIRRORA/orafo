@@ -4,6 +4,16 @@ import { shownError } from "./shown-error";
 const fallback = "请再试一次";
 
 describe("shownError", () => {
+  it("keeps original-request recovery instructions after a transport failure", () => {
+    const recovery = "原决策结果尚未确认，请保留编号并读取原任务。";
+    expect(shownError(new TypeError("Failed to fetch"), recovery)).toBe(recovery);
+    expect(shownError(new Error("NetworkError when attempting to fetch resource"), recovery)).toBe(recovery);
+  });
+
+  it("does not diagnose an arbitrary TypeError as a network outage", () => {
+    expect(shownError(new TypeError("Cannot read properties of undefined"), fallback)).toBe(fallback);
+  });
+
   it("keeps a short Chinese message", () => {
     expect(shownError(new Error("资源已存在，请刷新后重试"), fallback)).toBe("资源已存在，请刷新后重试");
   });

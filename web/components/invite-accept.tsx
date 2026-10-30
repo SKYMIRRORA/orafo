@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { acceptInvitation, accountFormError, inspectInvitation, readInviteToken, ROLE_LABEL, type InvitationPreview } from "@/lib/orafo/account-access";
+import { acceptInvitation, invitationAccountFormError, inspectInvitation, readInviteToken, ROLE_LABEL, type InvitationPreview } from "@/lib/orafo/account-access";
 import { shownError } from "@/lib/orafo/shown-error";
 import { invitationJoinUncertain } from '@/lib/orafo/account-access-state';
 import "./account-access.css";
@@ -44,7 +44,7 @@ export default function InviteAccept() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!preview || preview.status !== 'active' || unknown) return;
-    const invalid = accountFormError(name, password, mode === 'existing' ? password : confirm);
+    const invalid = invitationAccountFormError(name, password, confirm, mode);
     if (invalid || busy || !token) {
       setError(invalid);
       return;
@@ -76,7 +76,7 @@ export default function InviteAccept() {
     {priorSubmission && <p className="auth-error" role="alert">原邀请的加入结果需用原账号登录核对。当前邀请不会自动提交。</p>}
     {!preview && !error && <p>正在确认邀请</p>}
     {preview && <p>{preview.workspaceName} 邀请你以{ROLE_LABEL[preview.role] ?? "成员"}加入。</p>}
-    {closed && <p className="invite-status">这份邀请已经结束。若你已提交加入，请先返回登录核对；否则联系所有者确认。</p>}
+    {closed && <p className="invite-status" role="status">{preview.status === 'expired' ? '这份邀请已过期。请联系所有者重新发送，或返回登录。' : preview.status === 'used' ? '这份邀请已被使用。若你已加入，请返回登录；否则联系所有者确认。' : preview.status === 'revoked' ? '这份邀请已被撤销。请联系所有者确认后再试。' : '这份邀请已经结束。若你已提交加入，请先返回登录核对；否则联系所有者确认。'}</p>}
     <div className="account-invite-mode" role="group" aria-label="加入账号方式"><button type="button" aria-pressed={mode === 'existing'} disabled={busy || unknown} onClick={() => { setMode('existing'); setConfirm(''); }}>已有账号</button><button type="button" aria-pressed={mode === 'new'} disabled={busy || unknown} onClick={() => { setMode('new'); setConfirm(''); }}>新建账号</button></div>
     <p className="invite-status">{mode === 'existing' ? '填写原登录名称与密码，不会另建账号。' : '为新账号设置登录名称与密码。密码仅用于本次加入，不保存在本机恢复记录。'}</p>
     <label className="auth-field"><span>登录名称</span><input autoFocus autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} disabled={!preview || !!closed || busy || unknown} /></label>

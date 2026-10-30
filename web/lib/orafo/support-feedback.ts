@@ -9,6 +9,13 @@ export type SupportCategory = keyof typeof supportCategories;
 export type SupportDraft = { category: SupportCategory; title: string; body: string; contact: string; projectId: string };
 export type SupportInput = SupportDraft & { requestId: string };
 export type SupportFeedback = SupportInput & { id: string; userId: string; status: 'received'; createdAt: string };
+
+/** R-1029-02 W14：在已读取的本人记录里按标题/受理编号/请求编号/类型检索。 */
+export function filterSupportFeedback(items: SupportFeedback[], needle: string): SupportFeedback[] {
+  if (!needle) return items;
+  const value = needle.toLocaleLowerCase();
+  return items.filter(item => [item.title, item.id, item.requestId, item.category].some(part => part.toLocaleLowerCase().includes(value)));
+}
 export type SupportPending = { version: 1; workspaceId: string; actorId: string; input: SupportInput };
 export const emptySupportDraft: SupportDraft = { category: 'bug', title: '', body: '', contact: '', projectId: '' };
 const uuid = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
@@ -120,12 +127,17 @@ export class SupportFeedbackJournal {
     }
     this.current(); return { item, retained };
   }
-  async list() {
-    this.current(); const value = row(await this.request().request('GET', '/support/feedback', undefined, undefined, { assertCurrent: this.current })); this.current();
+  async list(before = '') {
+    this.current();
+    if (before.length > 256) throw new Error('本人反馈列表无法核对，请重新读取。');
+    const query = before ? `?before=${encodeURIComponent(before)}` : '';
+    const value = row(await this.request().request('GET', `/support/feedback${query}`, undefined, undefined, { assertCurrent: this.current })); this.current();
     if (!value || !Array.isArray(value.items) || value.items.length > 100 || typeof value.truncated !== 'boolean') throw new Error('本人反馈列表无法核对，请重新读取。');
+    const nextCursor = value.nextCursor === undefined ? '' : value.nextCursor;
+    if (typeof nextCursor !== 'string' || nextCursor.length > 256) throw new Error('本人反馈列表无法核对，请重新读取。');
     const items = value.items.map(item => feedback(item, this.session.user.id));
     if (new Set(items.map(item => item.id)).size !== items.length || new Set(items.map(item => item.requestId)).size !== items.length) throw new Error('本人反馈列表含重复回执，请重新读取。');
-    return { items, truncated: value.truncated };
+    return { items, truncated: value.truncated, nextCursor };
   }
   async contacts() {
     this.current(); const value = row(await this.request().request('GET', '/support/contact', undefined, undefined, { assertCurrent: this.current })); this.current();

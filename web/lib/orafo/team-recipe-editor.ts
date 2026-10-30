@@ -5,7 +5,7 @@ export function recipeSlotTasks(catalog: TeamCatalog, slots: TeamRecipe['slots']
   const persona = catalog.personas.find(row => row.personaId === personaId);
   if (!persona?.available || !persona.definition.roleId) return [];
   const assigned = new Set(slots.filter(slot => slot.slotId !== exceptSlotId).flatMap(slot => slot.taskTypes));
-  return catalog.runtime.tasks.filter(task => task.available && task.roleId === persona.definition.roleId && !assigned.has(task.taskType)).map(task => task.taskType);
+  return catalog.runtime.tasks.filter(task => task.available && task.executionKind !== 'specialty_text' && task.roleId === persona.definition.roleId && !assigned.has(task.taskType)).map(task => task.taskType);
 }
 
 export function newRecipeSlot(catalog: TeamCatalog, slots: TeamRecipe['slots']): TeamSlot | null {

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ScriptSetter, ScriptSetterWaiting, type ScriptSetterCharacterSource } from './script-setter';
-import { getScriptSetterCatalog } from '@/lib/orafo/script-setter-client';
+import { getScriptSetterCatalog, scriptSetterErrorMessage } from '@/lib/orafo/script-setter-client';
 import { useScriptSetterDraft } from '@/lib/orafo/script-setter-draft-hook';
 import { scriptSetterDraftScope, type ScriptSetterDraftContext } from '@/lib/orafo/script-setter-draft';
 import { getSessionScope } from '@/lib/orafo/session-scope';
@@ -76,7 +76,7 @@ function ScopedScriptSetterWorkspace(props: ScriptSetterWorkspaceProps) {
   useEffect(() => { alive.current = true; return () => { alive.current = false; previewEpoch.current++; }; }, []);
   useEffect(() => {
     let current = true; setCatalogError(null);
-    getScriptSetterCatalog().then(result => { if (current) setCatalog(result); }, () => { if (current) setCatalogError('设定服务暂未就绪，草稿已保留。稍后重新读取后可以继续。'); });
+    getScriptSetterCatalog().then(result => { if (current) setCatalog(result); }, (cause) => { if (current) setCatalogError(scriptSetterErrorMessage(cause)); });
     return () => { current = false; };
   }, [catalogEpoch]);
   useEffect(() => {
@@ -98,10 +98,12 @@ function ScopedScriptSetterWorkspace(props: ScriptSetterWorkspaceProps) {
       const result = await props.onPreview(selection);
       if (!alive.current || epoch !== previewEpoch.current || keyRef.current !== inputKey) return;
       setPreview({ inputKey, value: result });
-    } catch (cause) { if (alive.current && epoch === previewEpoch.current) setError(cause instanceof Error ? cause.message : '设定没有解析完成，草稿已保留。'); }
+    } catch (cause) { if (alive.current && epoch === previewEpoch.current) setError(scriptSetterErrorMessage(cause)); }
     finally { if (alive.current && epoch === previewEpoch.current) setPreviewBusy(false); }
   };
   const submit = async () => {
+    const gap = confirmGap;
+    if (gap) { setError(gap); return; }
     if (!previewReady || !preview || sending || props.busy || !snapshot.localSaved || snapshot.status === 'restricted') return;
     const selection = structuredClone(snapshot.selection), submitted = preview.value;
     setSending(true); setError(null);
@@ -111,7 +113,7 @@ function ScopedScriptSetterWorkspace(props: ScriptSetterWorkspaceProps) {
       if (!result.accepted) setError(result.error || '这次写作尚未受理，设定草稿已保留。');
       else { setAcceptedRun(result.runId ?? ''); setConfirmedRun(result.runId ?? ''); }
       // No draft clearing here: acceptance is not completion and later edits have their own revision.
-    } catch (cause) { if (alive.current) setError(cause instanceof Error ? cause.message : '写作受理结果待核对，请在原任务记录查看。'); }
+    } catch (cause) { if (alive.current) setError(scriptSetterErrorMessage(cause)); }
     finally { if (alive.current) setSending(false); }
   };
   const fromCast = () => {
@@ -140,11 +142,21 @@ function ScopedScriptSetterWorkspace(props: ScriptSetterWorkspaceProps) {
     if (!runId || !props.onRecover || recovering) return;
     setRecovering(true); setError(null);
     try { const result = await props.onRecover(runId); if (!alive.current) return; if (result.runId && result.runId !== runId) { setError('返回的原任务编号不一致，已保留原编号，没有重新生成。'); return; } if (!result.accepted) setError(result.error || '原写作结果仍待核对，已保留原任务编号。'); else { setAcceptedRun(runId); setConfirmedRun(runId); } }
-    catch (cause) { if (alive.current) setError(cause instanceof Error ? cause.message : '原写作结果暂不可读，原任务编号仍保留。'); }
+    catch (cause) { if (alive.current) setError(scriptSetterErrorMessage(cause)); }
     finally { if (alive.current) setRecovering(false); }
   };
   if (!catalog) return <ScriptSetterWaiting onClose={props.onClose}>{catalogError ? <><p role="alert">{catalogError}</p><button type="button" onClick={() => setCatalogEpoch(current => current + 1)}>重新读取设定目录</button></> : <><p role="status">正在读取设定目录和私有草稿</p><div className="script-setter-loading-lines" aria-hidden="true"><i /><i /><i /></div></>}</ScriptSetterWaiting>;
-  return <ScriptSetter catalog={catalog} selection={snapshot.selection} sources={props.context.characters} onChange={change} onClose={props.onClose} onPreview={() => { void parse(); }} onSubmit={() => { void submit(); }} busy={props.busy || sending} previewBusy={previewBusy} previewReady={previewReady && acceptedRun === null} canPreview={canPreview} issues={issues} error={error} onWrite={props.onWrite} onFromCast={fromCast} canDictate={props.canDictate} onSpoken={text => { const old = snapshot.selection.creativeIdea ?? ''; const next = `${old}${old ? '\n' : ''}${text}`; if (Array.from(next).length > 2000) { setError('补充故事最多2000字，语音未写入，原输入已保留。'); return; } change({ ...snapshot.selection, creativeIdea: next }); }}
+  // R-1029-05 D4-01：确认按钮的禁用与提交前置同源，并常驻缺哪一步的说明。
+  const confirmGap = (() => {
+    if (acceptedRun !== null) return '写作已受理，无需再次提交。';
+    if (!previewReady) return '先点「解析预览」，核对设定后再写一场分镜。';
+    if (!preview) return '设定已修改，请重新解析这一版。';
+    if (sending || props.busy) return '上一次写作仍在进行。';
+    if (!snapshot.localSaved) return '本机草稿保存未确认，请保留页面稍候再试。';
+    if (snapshot.status === 'restricted') return '设定草稿权限待核对。';
+    return null;
+  })();
+  return <ScriptSetter catalog={catalog} selection={snapshot.selection} sources={props.context.characters} onChange={change} onClose={props.onClose} onPreview={() => { void parse(); }} onSubmit={() => { void submit(); }} busy={props.busy || sending} previewBusy={previewBusy} previewReady={previewReady && acceptedRun === null} canPreview={canPreview} issues={issues} error={error} confirmBlockedReason={confirmGap} onWrite={props.onWrite} onFromCast={fromCast} canDictate={props.canDictate} onSpoken={text => { const old = snapshot.selection.creativeIdea ?? ''; const next = `${old}${old ? '\n' : ''}${text}`; if (Array.from(next).length > 2000) { setError('补充故事最多2000字，语音未写入，原输入已保留。'); return; } change({ ...snapshot.selection, creativeIdea: next }); }}
     status={<><p role="status" aria-live="polite">{statusText[snapshot.status]}{!snapshot.localSaved ? ' · 本机保存未确认，请保留页面' : ''}</p>{snapshot.error && <p className="script-setter-inline-issue" role="alert">{snapshot.error}</p>}{['error', 'uncertain', 'restricted'].includes(snapshot.status) && <button type="button" onClick={() => { void client.refresh(); }}>核对原草稿</button>}{snapshot.conflict && <div><button type="button" onClick={client.chooseLocal}>继续本机版本，并保留另一份</button><button type="button" onClick={client.chooseRemote}>读取服务器版本，并保留本机稿</button></div>}{snapshot.alternatives.length > 0 && <details><summary>另有 {snapshot.alternatives.length} 份窗口草稿</summary>{snapshot.alternatives.map(item => <p key={item.id}>{new Date(item.updatedAt).toLocaleString()} · {item.value.selection.creativeIdea?.slice(0, 40) || '设定草稿'} <button type="button" onClick={() => client.restore(item.id)}>恢复这份草稿</button></p>)}</details>}{(props.pendingRunId || acceptedRun) && props.onRecover && <button type="button" disabled={recovering} onClick={() => { void recover(); }}>{recovering ? '正在核对原写作结果' : '核对原写作结果'}</button>}{acceptedRun !== null && <div data-run-id={acceptedRun}><p role="status">{confirmedRun === acceptedRun ? '写作已受理，可在文字创作记录查看。设定草稿仍保留。' : '已恢复原任务编号，请先核对原写作结果。设定草稿仍保留。'}</p>{acceptedRun && <details><summary>核对原任务编号</summary><code>{acceptedRun}</code></details>}</div>}</>}
     preview={previewReady && preview ? <section className="script-setter-preview-result" aria-label="设定解析结果"><b>本次写一场分镜 · 已核对设定</b><p>共 {preview.value.constraints.length} 条约束。更改任何设定后需重新解析。</p><details><summary>查看约束与作用范围</summary><ul>{preview.value.constraints.map((constraint, index) => { const view = constraintView(constraint, preview.value.selection, catalog); return <li key={`${constraint.id}:${index}`} data-constraint-id={constraint.id}><b>{view.title}</b><span> · {view.scope} · {view.status}</span><p>{view.rule}</p></li>; })}</ul></details></section> : preview ? <p>设定已修改，请重新解析这一版。</p> : null} />;
 }

@@ -1,10 +1,11 @@
+import type { TeamRecipeSelection } from '@/lib/orafo/team-recipe-selection';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, FileText, LoaderCircle, Play, RefreshCw, Settings2, ShieldCheck } from 'lucide-react';
 import { useSession } from './auth-gate';
 import DeveloperAgentMedia from './developer-agent-media';
 import { api, OrafoApiError } from '@/lib/orafo/http';
 import { getSnapshot, listProjectRows } from '@/lib/orafo/projects';
-import { parseTeamDocument, type TeamDocumentView } from '@/lib/orafo/creative-team-center';
+import { parseTeamDocument, teamRecipeSchema, teamJSON, type TeamDocumentView } from '@/lib/orafo/creative-team-center';
 import { agentRunContextScope, agentRunError, DeveloperAgentRunClient, parseAgentRunCatalog, professionalTask, type AgentRunAdmission, type AgentRunCatalog, type AgentRunExecution, type AgentRunNavigation, type AgentRunOperation, type AgentRunPrepared, type AgentRunReviewSource, type AgentRunScope } from '@/lib/orafo/developer-agent-runner';
 import type { ProjectRow, Snapshot } from '@/lib/orafo/types';
 import type { DramaOperation } from '@/lib/orafo/drama-production';
@@ -34,6 +35,7 @@ function AgentRunWorkspace({ selectionRequest, active = true, onManagePersona, o
   const [catalog, setCatalog] = useState<AgentRunCatalog | null>(null), [projects, setProjects] = useState<ProjectRow[]>([]);
   const [projectId, setProjectId] = useState(''), [targetId, setTargetId] = useState('');
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null), [configuration, setConfiguration] = useState<TeamDocumentView | null>(null);
+  const [recipeKey,setRecipeKey]=useState(''),[recipeSlotId,setRecipeSlotId]=useState(''),[recipeDocument,setRecipeDocument]=useState<TeamDocumentView|null>(null);
   const [goal, setGoal] = useState(''), [persisted, setPersisted] = useState(true);
   const [reviewSource, setReviewSource] = useState<AgentRunReviewSource | null>(null), [handoffs, setHandoffs] = useState<DramaOperation[]>([]);
   const [memory, setMemory] = useState<ConfirmedProjectMemory | null>(null), [knowledge, setKnowledge] = useState<ConfirmedProjectKnowledge | null>(null);
@@ -60,10 +62,16 @@ function AgentRunWorkspace({ selectionRequest, active = true, onManagePersona, o
   const pending = operations.some(row => ['pending', 'unknown'].includes(row.state)) || handoffs.some(row => row.state === 'pending');
   const contextScope = useMemo(() => scope ? agentRunContextScope(scope) : null, [scopeKey(scope)]);
   const activeReviewSource = scope && personaId === 'script_reviewer' && reviewSource?.projectId === scope.projectId && reviewSource.branchId === scope.branchId && reviewSource.targetId === scope.targetId ? reviewSource : null;
-  const ready = !!configuration?.enabled && !!configuration.activeRef && !!task?.available;
+  const activeRecipeVersion=recipeDocument?.activeRef ? recipeDocument.versions.find(row=>row.revision===recipeDocument.activeRef!.revision&&row.digest===recipeDocument.activeRef!.digest):undefined;
+  const recipeBody=teamRecipeSchema.safeParse(activeRecipeVersion?.document);
+  const recipeSlots=recipeBody.success?recipeBody.data.slots.filter(slot=>slot.personaId===personaId&&slot.taskTypes.includes(`professional.${personaId}`)):[];
+  const recipeSlot=recipeSlotId?recipeSlots.find(slot=>slot.slotId===recipeSlotId):recipeSlots.length===1?recipeSlots[0]:undefined;
+  const recipeSelection:TeamRecipeSelection|undefined=recipeKey && recipeDocument?.key===recipeKey && recipeDocument.enabled && recipeDocument.activeRef && recipeSlot ? {recipeRef:{...recipeDocument.activeRef,kind:'recipe'},slotId:recipeSlot.slotId}:undefined;
+  const selectedDefinitionRef=recipeKey?recipeSelection?recipeSlot?.definitionRef:undefined:configuration?.activeRef;
+  const ready = !!configuration?.enabled && !!configuration.activeRef && !!selectedDefinitionRef && !!task?.available;
   const contextTask = useMemo(() => { if (!catalog) return null; try { return registeredProfessionalContextTask(catalog, personaId); } catch { return null; } }, [catalog, personaId]);
-  const contextBasis = JSON.stringify([scopeKey(scope), source?.revision, configuration?.activeRef?.revision, configuration?.activeRef?.digest, configuration?.enabled]);
-  const preparedCurrent = !!prepared && !prepared.memoryInvalidated && !prepared.memoryPayloadDeleted && !prepared.knowledgeInvalidated && !prepared.knowledgePayloadDeleted && ready && configuration?.activeRef?.revision === prepared.preparationPolicy.definitionRef.revision && configuration?.activeRef?.digest === prepared.preparationPolicy.definitionRef.digest && source?.revision === prepared.frozen.objectRevision;
+  const contextBasis = JSON.stringify([scopeKey(scope), source?.revision, configuration?.activeRef?.revision, configuration?.activeRef?.digest, configuration?.enabled,recipeSelection]);
+  const preparedCurrent = !!prepared && !prepared.memoryInvalidated && !prepared.memoryPayloadDeleted && !prepared.knowledgeInvalidated && !prepared.knowledgePayloadDeleted && ready && selectedDefinitionRef?.revision === prepared.preparationPolicy.definitionRef.revision && selectedDefinitionRef?.digest === prepared.preparationPolicy.definitionRef.digest && teamJSON(prepared.request.teamRecipeSelection)===teamJSON(recipeSelection) && source?.revision === prepared.frozen.objectRevision;
 
   useHelpPreservedOperation(() => { alive.current = false; current.current = null; projectEpoch.current++; actionEpoch.current++; actionLock.current = false; });
   useEffect(() => { alive.current = true; }, []);
@@ -91,6 +99,24 @@ function AgentRunWorkspace({ selectionRequest, active = true, onManagePersona, o
     }).catch(caught => { if (live && alive.current) { if (caught instanceof OrafoApiError && [401, 403].includes(caught.status)) rejectAccess(); else setError(agentRunError(caught)); } });
     return () => { live = false; };
   }, [personaId, refresh, active]);
+  useEffect(()=>{
+    let live=true;setRecipeDocument(null);setMemory(null);setKnowledge(null);
+    if(!recipeKey||!active)return;
+    void (async()=>{
+      const selection={kind:'recipe' as const,key:recipeKey};let cursor:string|undefined,first:TeamDocumentView|undefined;const seen=new Set<string>();
+      do {
+        const params=new URLSearchParams({...selection,limit:'50',...(cursor?{cursor}:{})});
+        const page=parseTeamDocument(await api.request('GET',`/developer/creative-team/documents?${params}`),{userId:session.user.id,workspaceId:session.workspace.id},'recipe',recipeKey);
+        if(!live||!alive.current||deniedRef.current)return;
+        if(!first)first=page;else if(JSON.stringify(first.activeRef)!==JSON.stringify(page.activeRef)||first.enabled!==page.enabled)throw new Error('读取期间团队配方已换版，请重新读取。');
+        else first={...first,versions:[...first.versions,...page.versions]};
+        if(!first.activeRef||first.versions.some(row=>row.revision===first!.activeRef!.revision&&row.digest===first!.activeRef!.digest))break;
+        cursor=page.nextCursor;if(cursor&&seen.has(cursor))throw new Error('团队版本分页回执重复，请保留当前选择后重新读取。');if(cursor)seen.add(cursor);
+      }while(cursor);
+      if(live&&first)setRecipeDocument(first);
+    })().catch(caught=>{if(live&&alive.current){if(caught instanceof OrafoApiError&&[401,403].includes(caught.status))rejectAccess();else setError(agentRunError(caught));}});
+    return()=>{live=false;};
+  },[recipeKey,personaId,refresh,active]);
   useEffect(() => {
     if (loadedProject.current === projectId) return; loadedProject.current = projectId;
     const epoch = ++projectEpoch.current; setSnapshot(null); setTargetId(''); setPrepared(null); setAdmission(null); setExecution(null); setConfirmed(false);
@@ -112,7 +138,7 @@ function AgentRunWorkspace({ selectionRequest, active = true, onManagePersona, o
     catch (caught) { setPersisted(false); setError(agentRunError(caught)); }
   }, [client]);
   useEffect(() => { const key = JSON.stringify([contextBasis, contextTask, goal.trim()]); if (selectionBasis.current === key) return; selectionBasis.current = key; setMemory(null); setKnowledge(null); setConfirmed(false); }, [contextBasis, contextTask, goal]);
-  async function readContextPolicy(taskType: ProjectContextTaskType) { if (!client || taskType !== contextTask) throw new Error('当前岗位或来源已变化，请重新选择。'); return client.policy(); }
+  async function readContextPolicy(taskType: ProjectContextTaskType) { if (!client || taskType !== contextTask) throw new Error('当前岗位或来源已变化，请重新选择。'); if(recipeKey&&!recipeSelection)throw new Error('请明确选择本岗位的已启用团队槽位。'); return client.policy(recipeSelection); }
   async function memoryChanged() { setPrepared(null); setConfirmed(false); setExecution(null); if (client && admission) { const before = scopeKey(client.scope), value = await client.execution(admission); if (stillHere(before)) setExecution(value); } }
 
   function editGoal(value: string) {
@@ -130,13 +156,13 @@ function AgentRunWorkspace({ selectionRequest, active = true, onManagePersona, o
   }
   function stillHere(before: string) { return alive.current && !deniedRef.current && scopeKey(current.current) === before; }
   async function prepare() {
-    if (!client || !configuration?.activeRef || !ready) return;
+    if (!client || !selectedDefinitionRef || !ready) return;
     if (!await authorize.current()) return;
     const before = scopeKey(client.scope), oldRevision = source?.revision;
     const fresh = await getSnapshot(client.scope.projectId); if (!stillHere(before)) return;
     const target = fresh.entities.find(row => row.id === client.scope.targetId);
     if (fresh.project.branchId !== client.scope.branchId || !target || target.revision !== oldRevision) { setSnapshot(fresh); throw new Error('来源已变化，请核对当前来源后重新准备。'); }
-    const next = await client.prepare(fresh, goal, configuration.activeRef, { ...(memory && contextTask && memory.key === projectMemoryGoalKey(contextTask, goal.trim()) ? { memory } : {}), ...(knowledge && contextTask && knowledge.key === projectKnowledgeGoalKey(contextTask, goal.trim()) ? { knowledge } : {}), ...(activeReviewSource ? { reviewSource: activeReviewSource } : {}) });
+    const next = await client.prepare(fresh, goal, selectedDefinitionRef, { ...(recipeSelection?{teamRecipeSelection:recipeSelection}:{}), ...(memory && contextTask && memory.key === projectMemoryGoalKey(contextTask, goal.trim()) ? { memory } : {}), ...(knowledge && contextTask && knowledge.key === projectKnowledgeGoalKey(contextTask, goal.trim()) ? { knowledge } : {}), ...(activeReviewSource ? { reviewSource: activeReviewSource } : {}) });
     if (stillHere(before)) { setPrepared(next); setAdmission(null); setExecution(null); setConfirmed(false); }
   }
   async function execute() {
@@ -155,7 +181,7 @@ function AgentRunWorkspace({ selectionRequest, active = true, onManagePersona, o
     if (!client) return;
     const before = scopeKey(client.scope), value = await client.recover(operation); if (!stillHere(before)) return;
     setConfirmed(false); if (value.reviewSource) setReviewSource(value.reviewSource);
-    if (value.prepared) { setPrepared(value.prepared); setAdmission(null); setExecution(null); }
+    if (value.prepared) { setRecipeKey(value.prepared.request.teamRecipeSelection?.recipeRef.id??''); setRecipeSlotId(value.prepared.request.teamRecipeSelection?.slotId??''); setPrepared(value.prepared); setAdmission(null); setExecution(null); }
     if (value.admission) { setHandoffs(client.handoffOperations(value.admission)); setAdmission(value.admission); setPrepared(null); const next = await client.execution(value.admission); if (stillHere(before)) setExecution(next); }
   }
   useEffect(() => {
@@ -166,13 +192,14 @@ function AgentRunWorkspace({ selectionRequest, active = true, onManagePersona, o
 
   if (denied) return <section className="developer-agent-runner dar-denied" role="alert"><ShieldCheck size={22} /><h2>开发者权限已失效</h2><p>原要求与操作身份保留在原账号下。重新取得权限后，可查询原任务继续核对。</p></section>;
   const frozen = prepared?.frozen;
-  const frozenRef = prepared?.preparationPolicy.definitionRef ?? configuration?.activeRef;
+  const frozenRef = prepared?.preparationPolicy.definitionRef ?? selectedDefinitionRef;
   const sourceValue = frozen ?? (source ? { title: source.title, type: source.type, revision: source.revision, content: source.content ?? '', properties: source.properties ?? {}, assets: snapshot?.takes.filter(take => take.entityId === source.id).map(take => snapshot.assets.find(asset => asset.id === take.assetId)).filter(Boolean) } : null);
   return <section className="developer-agent-runner" aria-label="运行系统智能体">
     <header className="dar-heading"><div><h2 ref={heading} tabIndex={-1}>运行{persona?.title || '此岗位'}</h2><p>读取工程中的真实来源，生成此岗位的文字专业方案或审阅。</p></div><button type="button" onClick={() => onManagePersona(personaId)}><Settings2 size={15} />管理此岗位</button></header>
     {busy && <p className="dar-feedback" role="status"><LoaderCircle size={15} />{busy}</p>}{error && <p className="dar-feedback dar-error" role="alert">{error}</p>}
     <div className="dar-layout">
       <div className="dar-request">
+        <section className="dar-section"><h3>本次团队与岗位</h3><label className="dar-field">采用哪份团队配方<select aria-label="本次团队配方" value={recipeKey} disabled={!!busy||!!prepared||pending} onChange={event=>{setPrepared(null);setConfirmed(false);setRecipeSlotId('');setRecipeKey(event.target.value);}}><option value="">独立岗位，沿当前生效定义</option>{catalog?.recipeTemplates.map(recipe=><option key={recipe.workType} value={recipe.workType}>{recipe.displayName}</option>)}</select></label>{recipeKey&&recipeSlots.length>1&&<label className="dar-field">本次只运行哪个成员<select aria-label="本次团队槽位" value={recipeSlotId} disabled={!!busy||!!prepared||pending} onChange={event=>{setRecipeSlotId(event.target.value);setMemory(null);setKnowledge(null);setConfirmed(false);}}><option value="">请选择本次成员</option>{recipeSlots.map(slot=><option key={slot.slotId} value={slot.slotId}>{slot.memberName} · {slot.slotId} · 定义 v{slot.definitionRef.revision}</option>)}</select></label>}{recipeKey&&<p className="dar-note">{recipeSelection&&recipeSlot?`固定配方 v${recipeSelection.recipeRef.revision} · ${recipeSlot.memberName} · 槽位 ${recipeSlot.slotId} · 岗位定义 v${recipeSlot.definitionRef.revision}`:recipeDocument?'请核对团队已启用，并明确选择本岗位的专业文字槽位。':'正在读取所选团队的固定生效版本。'}这里只准备所选岗位一次文字任务，其他成员不会自动运行。</p>}</section>
         <section className="dar-section"><h3>工程与读取来源</h3><label className="dar-field">用于哪个工程<select aria-label="智能体运行工程" value={projectId} disabled={!!busy || !!prepared || pending} onChange={event => setProjectId(event.target.value)}><option value="">选择已有工程</option>{projects.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
           {!projects.length && catalog && <p className="dar-note">当前没有可用工程。先创建工程并加入实际内容，再运行此岗位。</p>}
           {loadingSource && <p className="dar-note" role="status">正在读取工程来源…</p>}
@@ -185,7 +212,7 @@ function AgentRunWorkspace({ selectionRequest, active = true, onManagePersona, o
           {!persisted && <p className="dar-error" role="alert">要求仍在当前页面，但原操作身份无法可靠保存；本次不会发送。请先复制保留要求。</p>}
           {!prepared && <button type="button" className="dar-primary" disabled={!client || !ready || !goal.trim() || !persisted || !!busy || pending} onClick={() => void perform('准备并核对执行范围', prepare)}>准备并核对执行范围</button>}
         </section>
-        {scope && contextTask && <section className="dar-context" aria-label="本次专业任务的知识与制作记忆"><h3>本次参考，作者确认后才选入</h3><p className="dar-note">岗位配置只开放入口。固定本次整组来源后，才进入准备；媒体制作另行确认，不使用这里的选择。</p><DramaProjectMemoryPanel key={`memory:${scopeKey(scope)}`} scope={contextScope!} taskType={contextTask} goal={goal.trim()} basisKey={contextBasis} disabled={!!busy || !!prepared || pending} onSelection={setMemory} onAccessDenied={rejectAccess} onMemoryChanged={memoryChanged} readPolicy={readContextPolicy} /><DramaProjectKnowledgePanel key={`knowledge:${scopeKey(scope)}`} scope={contextScope!} taskType={contextTask} goal={goal.trim()} basisKey={contextBasis} disabled={!!busy || !!prepared || pending} onSelection={setKnowledge} onAccessDenied={rejectAccess} readPolicy={readContextPolicy} /></section>}
+        {scope && contextTask && <section className="dar-context" aria-label="本次专业任务的知识与制作记忆"><h3>本次参考，作者确认后才选入</h3><p className="dar-note">岗位配置只开放入口。固定本次整组来源后，才进入准备；媒体制作另行确认，不使用这里的选择。</p><DramaProjectMemoryPanel teamRecipeSelection={recipeSelection} key={`memory:${scopeKey(scope)}`} scope={contextScope!} taskType={contextTask} goal={goal.trim()} basisKey={contextBasis} disabled={!!busy || !!prepared || pending} onSelection={setMemory} onAccessDenied={rejectAccess} onMemoryChanged={memoryChanged} readPolicy={readContextPolicy} /><DramaProjectKnowledgePanel teamRecipeSelection={recipeSelection} key={`knowledge:${scopeKey(scope)}`} scope={contextScope!} taskType={contextTask} goal={goal.trim()} basisKey={contextBasis} disabled={!!busy || !!prepared || pending} onSelection={setKnowledge} onAccessDenied={rejectAccess} readPolicy={readContextPolicy} /></section>}
       </div>
       <aside className="dar-review" aria-label="岗位版本与运行确认"><h3>本次使用的岗位</h3><dl className="dar-facts"><div><dt>岗位</dt><dd>{persona?.name || personaId}{persona?.title && ` · ${persona.title}`}</dd></div><div><dt>生效配置</dt><dd>{frozenRef ? `v${frozenRef.revision}${!configuration?.enabled && !prepared ? ' · 已停止新派发' : ''}` : configuration ? '尚未显式启用' : '正在读取'}</dd></div><div><dt>任务范围</dt><dd>专业文字任务</dd></div></dl>
         {frozenRef && <details className="dar-source"><summary>固定岗位与来源身份</summary><pre>{format({ definitionRef: frozenRef, projectId: scope?.projectId, branchId: scope?.branchId, targetObjectId: scope?.targetId, objectRevision: prepared?.frozen.objectRevision ?? source?.revision, inputDigest: prepared?.inputDigest })}</pre></details>}

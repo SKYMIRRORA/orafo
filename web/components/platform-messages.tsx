@@ -632,7 +632,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
       <header className="platform-message-heading account-surface-hero">
         <div>
           <h1>消息中心{totalUnread > 0 && <span className="platform-message-total">{totalUnread} 条未读</span>}</h1>
-          <p>模型动态、活动与工作室公告。</p>
+          <p>模型动态、活动与工作室公告。{currentState === 'error' ? <span className="platform-message-conn is-offline" role="status">连接异常</span> : currentState === 'loading' ? <span className="platform-message-conn is-syncing" role="status">同步中</span> : <span className="platform-message-conn is-online" role="status">已连接</span>}</p>
         </div>
         <div className="platform-message-header-actions">
           <FunctionHelp topic="messages" />
@@ -680,7 +680,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
               {pageErrors[currentPane] && <div className="platform-message-page-error" role="alert"><p>{pageErrors[currentPane]} 已加载的消息与编辑仍保留。</p><button type="button" disabled={busy || pageLoading[currentPane]} onClick={() => void loadPage(currentPane, retryAppend.current[currentPane])}>重试读取消息</button></div>}
               {currentData && (currentPane === 'inbox' ? truncated : managedTruncated) && (nextPositions.current[currentPane] ? <button type="button" className="platform-message-more-history" disabled={busy || pageLoading[currentPane]} onClick={() => void loadPage(currentPane, true)}>{pageLoading[currentPane] ? '正在读取更早消息…' : '继续读取更早消息'}</button> : <p className="platform-message-note">当前服务未提供更早记录的续读位置，尚不能显示全部历史。</p>)}
             </div>
-            <div className="platform-message-list-footer"><span className="platform-message-live-dot" />仅工作室内消息<span>每分钟更新</span></div>
+            <div className="platform-message-list-footer"><span className={"platform-message-live-dot" + (currentState === "error" ? " is-offline" : "")} />{currentState === "error" ? "连接异常，列表可能不是最新" : "仅工作室内消息"}<span>{currentState === "error" ? "点上方刷新重试" : "每分钟更新"}</span></div>
           </aside>
           <div className="platform-message-reading account-surface-card" ref={detailRef} tabIndex={-1} aria-label={compose ? "编辑消息" : "消息详情"}>
             {compose ? <MessageComposer key={compose.id || "new"} developer={developer} compose={compose} busy={busy || Boolean(unresolved)} pendingReview={!busy && Boolean(unresolved)} onClose={() => navigate(() => setCompose(null))} onChange={draft => retainCompose({ ...compose, draft })} onSave={publish => publish ? requestPublish(compose) : void save(false)} /> : selected ? <article>

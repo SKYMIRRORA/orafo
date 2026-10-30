@@ -157,6 +157,7 @@ export function resolveCreation(input: {
   ratio: string;
   count?: PosterCount;
   duration?: 30 | 60 | 90 | 600;
+  explicitKind?: Mode;
 }): CreationStart | null {
   const text = input.text.trim();
   if (!text) return null;
@@ -218,6 +219,13 @@ export function resolveCreation(input: {
     explicit = true;
   } else if (/然后|突然|最后|故事|主角|一个人|他们|她|他/.test(text)) {
     work = "short";
+  }
+
+  // R-1029-05 A-01：文字没有命中任何作品关键词（落到默认图片）时，首页
+  // 显式选择的类型优先于猜测，不再静默落回图片工程；关键词与故事启发仍
+  // 优先于按钮选择。
+  if (input.explicitKind && !explicit && work === "image") {
+    if (input.explicitKind === "video") work = "video";
   }
 
   const style = spokenStyle(text, input.style);

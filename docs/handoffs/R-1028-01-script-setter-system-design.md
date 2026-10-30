@@ -1,6 +1,18 @@
 # R-1028-01 剧本设定器系统设计交接
 
-## 2026-10-29 当前运行版本再次变动：维护方报告，尚未新验
+## 2026-10-29 新R3：durable合同与新稳定报告独核通过，实页另验
+
+维护方转述用户再次直接确认19:10SGT本人手启954，具体kill机制仍unknown。唯一CLI已精确停954manual，以同CF/7fc原字节新control-legacy-auth-v8-r3-20261029恢复；这是R3，不能复用R2的8cb3报告或旧GUI。根只保存维护方原报告并安排只读核文件，没有HTTP/GUI、CIM或进程枚举、控制器写、账号/SQL/模型/发布。原报告在.local/script-setter-catalog-20261029/r3-operator-report.json。
+
+19:50:02SGT（11:50:02.458Z）首次durable独核running/attempt1/restart0，Sup53892/run84d67a18-5060-46f3-9026-fc0e996ecc1c，API71676/worker21116/Web3272均登记PPID53892、exited=false；plan/state/lock/events与strictHTML/current一致。最初消息中controller455689所指对象尚未明，本轮没有据不同对象断言程序漂移；wx首次r3-durable-verification.json rawa85a3f61695a4cf4abad6220fa2a2f451c5e954a9079c9811cd6c97a6de1dfde保原，不覆写。
+
+维护方随后给精确映射，代理19:54:42SGT（11:54:42.451Z）补核33项全真：原main C:/Users/qianye/Documents/ChatGPT/orafo/.local/dev-runtime-controller.json raw455689802facaf489720c98ccfe5e0376edffe37e2a927ec81dd4f382a4bdd44，entrypoint精确指R3/supervisor.mjs raw46f57501999544c80b6fea5ee74d854f527bcab84d00e8553e48364231842873，plan精确指R3/control-plan-cfcb67c9-static-7fcadab2-r3.json raw36cfb528a01a76d84cd9df1acf6be340c8451ee7b1f23d353eed9f9f0d21f146。配置两pin与原件都匹配，455689是配置摘要，不是supervisor程序摘要；same-byte-stage的sourceSHA256也与46f原脚本一致。state心跳19:54:38SGT，running/a1/r0、同Sup/Run/3PID登记归属，strictHTML fe303/rawStrictMatch=true，currentd2ed/source7fc/release723/API08b/CFhead140一致。
+
+首checker真实passfalse/samples0：起始HB旧stamp超过45秒，原audit/authfix-v8-r3-stability-20261029/failure.json（raw01ffd41a…2716）保留。新checker先等首个fresh running HB，再用原45秒界限、60+60/14samples；audit/authfix-v8-r3-stability-fresh-heartbeat-20261029/report.json原件rawc3a1f7546f87aaeea9de3d3572a81c8aacec4cfe1c661dd0060847a9cae8e335，19:49:17SGT（11:49:17.624Z）pass14samples、60659.3718ms预热+60476.2186ms独立稳定、r0，与当前Run/plan/children匹配。新wx独核r3-clarified-contract-verification.json rawfd7666d4c6d63ee025d12331698f33791218c8019d05d006ba2c65a6af6756d8保存完整检查；只是核原报告与fresh文件，不冒根自己重跑计时、冷启、OS进程核验或新实页通过。
+
+账号恢复方面，用户在原维护聊天只选择准备方案，未授权改密码。本聊天不碰账户；q提示关闭、c836经正常ownerAPI撤回、0qsession/0paid均仅转录维护方报告，不当root数据库核验。专业身份暂不可用不无限阻未来fullC845新版UI：维护方安排R16正常合CF/536/42/R07与master后的C交R08制作唯一完整候选，兼容/迁移/发布和专业身份业务验收仍分别守门。a0e637/486e最窄两源保留排队，不丢原修复、不拿旧Workbench/Node raw覆盖新版全源。桌面新增工作台URL入口仅打开现站，不算新包已发布。下一部署ready及允许实页范围仍由soleCLI另发；488/141、有效确认和商业品质未借本轮升档，原3tab/草稿、Run/费用/采用/unknown保持。
+
+## 2026-10-29 R2后运行版本再次变动：恢复前历史报告
 
 唯一CLI维护方最新compact快照称约19:10SGT API再次换成954163，已向人类询问实际启动入口或工具，目前尚未得到归因答案。根只收到该报告，未追加HTTP/GUI或进程读取，不把它写成root实测、不称R2自发故障或断言是谁启动。R2 10:58/11:00持久合同/8cb3报告及旧10:30GUI各自保留历史，不能继续当当前配套/稳定证明。原件索引.local/script-setter-catalog-20261029/post-r2-version-replacement-report.json。
 

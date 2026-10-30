@@ -45,7 +45,7 @@ export function StudioTopbar(props: StudioTopbarProps) {
     billingNavigationRequest, workspaceId, owner, billingProfile, onNewProject,
   } = props;
   return (
-    <header className="topbar">
+    <header className={`topbar${view === "projects" ? " topbar-projects" : ""}`}>
       <div className="topbar-start">
         <SidebarTrigger className="mobile-trigger" />
         {view === "home" && <span className="home-breadcrumb"><Aperture size={16} /><i />创作空间</span>}

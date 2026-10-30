@@ -100,3 +100,11 @@
   box-shadow:0 -12px 40px rgba(0,0,0,.35);
   outline:1px solid color-mix(in oklab, var(--accent, #8ab4ff) 45%, transparent);
 }
+/* R-1029-02 W10/W11：订单检索与完整编号 */
+.billing-order-controls{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px;}
+.billing-order-controls input{flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--line,#ffffff11);border-radius:8px;background:var(--surface,#191d1f);color:inherit;font:inherit;}
+.billing-order-controls select{padding:8px 10px;border:1px solid var(--line,#ffffff11);border-radius:8px;background:var(--surface,#191d1f);color:inherit;font:inherit;}
+.billing-order-id{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;}
+.billing-order-id button{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 5px;border:1px solid var(--line,#ffffff11);border-radius:6px;background:transparent;color:inherit;cursor:pointer;}
+.billing-order-id button:hover{border-color:var(--accent,#8ab4ff);}
+.billing-orders article{flex-wrap:wrap;row-gap:6px;}

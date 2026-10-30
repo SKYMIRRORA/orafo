@@ -81,6 +81,14 @@ func CommandPayloadSchemas() map[string]domain.Row {
 	for kind, schema := range scriptCommandPayloadSchemas() {
 		m[kind] = schema
 	}
+	for kind, schema := range mediaCandidateReviewCommandPayloadSchemas() {
+		m[kind] = schema
+	}
+	for kind, schema := range storySeriesCommandPayloadSchemas() {
+		m[kind] = schema
+	}
+	m["clip.replaceTake"]["properties"].(domain.Row)["changeSet"] = ref("ChangeSetPlanV1")
+	m["clip.replaceTake"]["properties"].(domain.Row)["mediaReview"] = ref("MediaCandidateReviewUsePin")
 	for kind, schema := range deliveryCommandPayloadSchemas() {
 		m[kind] = schema
 	}
@@ -226,8 +234,9 @@ func OpenAPI() domain.Row {
 	paths["/auth/status"] = domain.Row{"get": operation("Read initial account setup status", nil, obj(domain.Row{"needsSetup": boolSchema()}, "needsSetup"))}
 	paths["/auth/status"].(domain.Row)["get"].(domain.Row)["security"] = []domain.Row{}
 	for _, n := range []string{"setup", "login"} {
-		credentials := domain.Row{"name": str, "password": domain.Row{"type": "string", "format": "password", "minLength": 10}}
+		credentials := domain.Row{"name": str, "password": passwordByteSchema(10)}
 		if n == "login" {
+			credentials["password"] = passwordByteSchema(1)
 			credentials["workspaceId"] = id
 		}
 		op := operation("Authenticate or initialize local owner", obj(credentials, "name", "password"), ref("Session"))
@@ -237,7 +246,7 @@ func OpenAPI() domain.Row {
 		}
 		paths["/auth/"+n] = domain.Row{"post": op}
 	}
-	registerAccount := operation("Create an account and a separate workspace; an invitation is not required", obj(domain.Row{"name": str, "password": domain.Row{"type": "string", "format": "password", "minLength": 10}}, "name", "password"), ref("Session"))
+	registerAccount := operation("Create an account and a separate workspace; an invitation is not required", obj(domain.Row{"name": str, "password": passwordByteSchema(10)}, "name", "password"), ref("Session"))
 	registerAccount["security"] = []domain.Row{}
 	registerAccount["responses"].(domain.Row)["201"] = response(ref("Session"))
 	paths["/auth/register"] = domain.Row{"post": registerAccount}
@@ -295,7 +304,12 @@ func OpenAPI() domain.Row {
 	inspectInvite["security"] = []domain.Row{}
 	inspectInvite["parameters"] = []domain.Row{{"name": "token", "in": "query", "required": true, "schema": str}}
 	paths["/invitations/inspect"] = domain.Row{"get": inspectInvite}
-	acceptInvite := operation("Atomically consume invitation and create a browser session; existing mode requires an existing account and original password, new mode never reuses an account, omission preserves legacy auto behavior", obj(domain.Row{"token": str, "name": str, "password": domain.Row{"type": "string", "format": "password", "minLength": 10}, "accountMode": domain.Row{"type": "string", "enum": []string{"existing", "new"}}}, "token", "name", "password"), ref("Session"))
+	acceptInviteRequest := obj(domain.Row{"token": str, "name": str, "password": passwordByteSchema(1), "accountMode": domain.Row{"type": "string", "enum": []string{"existing", "new"}}}, "token", "name", "password")
+	acceptInviteRequest["oneOf"] = []domain.Row{
+		{"type": "object", "properties": domain.Row{"accountMode": domain.Row{"type": "string", "const": "existing"}}, "required": []string{"accountMode"}},
+		{"type": "object", "properties": domain.Row{"accountMode": domain.Row{"type": "string", "const": "new"}, "password": passwordByteSchema(10)}},
+	}
+	acceptInvite := operation("Atomically consume invitation and create a browser session; existing mode requires an existing account and original password, new mode never reuses an account, omission preserves legacy auto behavior", acceptInviteRequest, ref("Session"))
 	acceptInvite["security"] = []domain.Row{}
 	acceptInvite["responses"].(domain.Row)["201"] = response(ref("Session"))
 	paths["/invitations/accept"] = domain.Row{"post": acceptInvite}
@@ -356,6 +370,9 @@ func OpenAPI() domain.Row {
 	}
 	paths["/mcp"] = domain.Row{"post": operation("MCP 2025-11-25 stateless JSON-RPC tools endpoint", obj(domain.Row{"jsonrpc": domain.Row{"type": "string", "const": "2.0"}, "id": domain.Row{"oneOf": []domain.Row{str, integer}}, "method": str, "params": anyObj}, "jsonrpc", "method"), anyObj)}
 	registerDeliveryOpenAPI(paths, schemas)
+	registerStorySeriesOpenAPI(paths, schemas)
+	registerMediaCandidateReviewsOpenAPI(paths, schemas)
+	registerChangeSetOpenAPI(paths, schemas)
 	registerLifecycleOpenAPI(paths, schemas)
 	registerProjectTeamOpenAPI(paths, schemas)
 	registerBriefOpenAPI(paths, schemas)
@@ -394,6 +411,7 @@ func OpenAPI() domain.Row {
 	registerCollaborationOpenAPI(paths, schemas)
 	registerUploadsOpenAPI(paths, schemas)
 	registerMethodInstallOpenAPI(paths, schemas)
+	registerSkillAuthoringOperationsOpenAPI(paths, schemas)
 	registerMCPReadOpenAPI(paths, schemas)
 	registerTextRevisionOpenAPI(paths, schemas)
 	registerProjectRecipeOpenAPI(paths, schemas)

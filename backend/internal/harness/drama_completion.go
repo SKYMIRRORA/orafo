@@ -61,6 +61,9 @@ type DramaCompletionConsumer struct {
 
 func dramaCompletionGaps(t DramaCompletionTask) []string {
 	gaps := []string{}
+	if _, ok := drama.SpecialtyTask(t.TaskType); ok {
+		gaps = append(gaps, "specialty_independent_review_not_recorded")
+	}
 	reviewRequired := t.TaskType == "episode.draft" || t.TaskType == "episode.revise" || t.TaskType == "professional.episode_writer"
 	adoptionApplicable := t.TaskType == "episode.draft" || t.TaskType == "episode.revise" || t.TaskType == "shot.plan" || t.TaskType == "shot.revise"
 	if t.RunState == nil {

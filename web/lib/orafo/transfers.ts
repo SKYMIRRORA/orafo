@@ -70,3 +70,10 @@ export async function checkTransferProject(item: Pick<TransferUpload, 'projectId
   const snapshot = await read(item.projectId);
   if (snapshot.project.id !== item.projectId || snapshot.project.branchId !== item.branchId) throw new Error('当前方案已变化。请在原项目核对原方案，本页没有继续或重建上传。');
 }
+
+// R-1029-02 W07：刷新记录时保留仍有效的项目筛选；目标项目不再出现在
+// 新列表（或切换账号）时才回退到「全部」。
+export function retainTransferProjectFilter(projectId: string, projects: readonly { id: string }[]): string {
+  if (projectId === 'all') return 'all';
+  return projects.some(project => project.id === projectId) ? projectId : 'all';
+}

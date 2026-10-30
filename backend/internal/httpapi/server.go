@@ -95,6 +95,9 @@ func requireSession(w http.ResponseWriter, r *http.Request) (data.Session, bool)
 	return s, ok
 }
 func New(store *data.Store, assetService *assets.Service) *Server {
+	if assetService != nil {
+		store.MediaCandidateVerifier = assetService.VerifyMediaCandidateBytes
+	}
 	s := &Server{Store: store, Assets: assetService, AllowedOrigins: map[string]bool{}, developerUserIDs: parseDeveloperUserIDs(os.Getenv("ORAFO_DEVELOPER_USER_IDS")), ContactDelivery: contactdelivery.NewFromEnv(), contactTrustedProxies: strings.Split(os.Getenv("ORAFO_AUTH_TRUSTED_PROXY_CIDRS"), ",")}
 	s.Knowledge = knowledge.New(store)
 	s.Uploads = &uploads.Service{Store: store, Assets: assetService}
@@ -221,6 +224,9 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			s.registerAssetOrganization(r)
 			s.registerPaperEdits(r)
 			s.registerScripts(r)
+			s.registerStorySeries(r)
+			s.registerMediaCandidateReviews(r)
+			s.registerChangeSets(r)
 			s.registerBrandKits(r)
 			s.registerDelivery(r)
 			s.registerProjectLifecycle(r)

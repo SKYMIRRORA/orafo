@@ -1,5 +1,6 @@
 "use client";
 
+import type { TeamRecipeSelection } from '@/lib/orafo/team-recipe-selection';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useHelpPreservedOperation } from '@/components/function-help';
 import { DramaProductionClient, type DramaScope } from '@/lib/orafo/drama-production';
@@ -36,8 +37,8 @@ export function DramaProjectKnowledgeUsage({ scope, planId, taskId, generation, 
   return <details className="drama-knowledge-trace"><summary>知识输入与原来源记录</summary><button type="button" disabled={busy} onClick={() => void read()}>查询本代实际知识输入</button>{error && <p role="alert">{error}</p>}{usage && <><ProjectKnowledgeUsageView usage={usage} />{usage.previews.map(metadata => <button type="button" key={metadata.pin.id} disabled={busy} onClick={() => void readOriginal(metadata)}>查看原知识组 {metadata.pin.id.slice(0, 8)}</button>)}</>}{original && <section aria-label="原知识组回看"><p className="drama-note">只回看原预览，不将其重新选入当前任务。</p><ProjectKnowledgeBatch preview={original} /></section>}</details>;
 }
 
-export function DramaProjectKnowledgePanel({ scope, taskType, goal, basisKey, disabled = false, onSelection, onAccessDenied, readPolicy }: { scope: DramaScope; taskType: ProjectContextTaskType; goal: string; basisKey: string; disabled?: boolean; onSelection: (value: ConfirmedProjectKnowledge | null) => void; onAccessDenied: () => void; readPolicy?: ProjectContextPolicyReader }) {
-  const client = useMemo(() => new DramaProjectKnowledgeClient(scope), [scope.workspaceId, scope.userId, scope.projectId, scope.branchId, scope.targetId]);
+export function DramaProjectKnowledgePanel({ scope, taskType, goal, basisKey, disabled = false, onSelection, onAccessDenied, readPolicy, teamRecipeSelection }: { scope: DramaScope; taskType: ProjectContextTaskType; goal: string; basisKey: string; disabled?: boolean; onSelection: (value: ConfirmedProjectKnowledge | null) => void; onAccessDenied: () => void; readPolicy?: ProjectContextPolicyReader; teamRecipeSelection?:TeamRecipeSelection }) {
+  const client = useMemo(() => new DramaProjectKnowledgeClient(scope,{teamRecipeSelection}), [scope.workspaceId, scope.userId, scope.projectId, scope.branchId, scope.targetId, JSON.stringify(teamRecipeSelection)]);
   const production = useMemo(() => new DramaProductionClient(scope), [scope.workspaceId, scope.userId, scope.projectId, scope.branchId, scope.targetId]);
   const [query, setQuery] = useState(''), [page, setPage] = useState<ProjectKnowledgeSourcePage | null>(null), [selected, setSelected] = useState<ProjectKnowledgeReference[]>([]);
   const [preview, setPreview] = useState<ProjectKnowledgePreview | null>(null), [previewKey, setPreviewKey] = useState(''), [confirmed, setConfirmed] = useState(false), [operations, setOperations] = useState<ProjectKnowledgeOperation[]>([]);

@@ -140,7 +140,7 @@ func professionalTaskFrozenTx(ctx context.Context, tx pgx.Tx, plan ProductionPla
 			return ProductionFrozen{}, true, err
 		}
 	}
-	if !isProfessionalTask(taskType) {
+	if !isPrivateCreativeTextTask(taskType) {
 		return ProductionFrozen{}, false, nil
 	}
 	for _, resource := range binding.Resources {
@@ -155,7 +155,7 @@ func professionalTaskFrozenTx(ctx context.Context, tx pgx.Tx, plan ProductionPla
 			return ProductionFrozen{}, true, err
 		}
 	}
-	frozen, _, err := dramaTaskSourceResourcesTx(ctx, tx, plan.Scope, task.Spec.TargetObjectID, task.Frozen.ObjectRevision, taskType)
+	frozen, _, err := dramaTaskSourceResourcesTx(ctx, tx, plan.Scope, task.Spec.TargetObjectID, task.Frozen.ObjectRevision, taskType, dramaSpecialtySelectionFor(binding))
 	return frozen, true, err
 }
 
@@ -172,10 +172,10 @@ func (a *Activities) guardProfessionalProvider(ctx context.Context, run Run) err
 	var taskType string
 	var raw []byte
 	var privatePlan bool
-	if err := a.Repo.Pool.QueryRow(ctx, `SELECT b.task_type,b.binding,EXISTS(SELECT 1 FROM production_tasks other JOIN drama_agent_task_bindings original ON original.task_id=other.id WHERE other.plan_id=t.plan_id AND original.task_type LIKE 'professional.%' AND NOT(original.task_type IN('professional.episode_writer','professional.script_reviewer') AND COALESCE(original.binding->>'ordinaryWritingWorkflow','0')='1')) FROM drama_agent_task_bindings b JOIN production_tasks t ON t.id=b.task_id WHERE b.task_id=$1 AND b.generation=$2`, run.ProductionTaskID, run.ProductionGeneration).Scan(&taskType, &raw, &privatePlan); err != nil {
+	if err := a.Repo.Pool.QueryRow(ctx, `SELECT b.task_type,b.binding,EXISTS(SELECT 1 FROM production_tasks other JOIN drama_agent_task_bindings original ON original.task_id=other.id WHERE other.plan_id=t.plan_id AND `+privateDramaTaskSQL("original")+` AND NOT(original.task_type IN('professional.episode_writer','professional.script_reviewer') AND COALESCE(original.binding->>'ordinaryWritingWorkflow','0')='1')) FROM drama_agent_task_bindings b JOIN production_tasks t ON t.id=b.task_id WHERE b.task_id=$1 AND b.generation=$2`, run.ProductionTaskID, run.ProductionGeneration).Scan(&taskType, &raw, &privatePlan); err != nil {
 		return err
 	}
-	if !privatePlan && !isProfessionalTask(taskType) {
+	if !privatePlan && !isPrivateCreativeTextTask(taskType) {
 		return nil
 	}
 	var binding DramaTaskBinding
@@ -190,7 +190,13 @@ func (a *Activities) guardProfessionalProvider(ctx context.Context, run Run) err
 
 // Source material is frozen from the actual scoped object, independently of the
 // author's goal. Metadata describes an asset; it never claims a media observation.
-func dramaTaskSourceResourcesTx(ctx context.Context, tx pgx.Tx, scope Scope, target string, expected int64, taskType string) (ProductionFrozen, []DramaFrozenResource, error) {
+func dramaTaskSourceResourcesTx(ctx context.Context, tx pgx.Tx, scope Scope, target string, expected int64, taskType string, specialty ...*DramaSpecialtySelection) (ProductionFrozen, []DramaFrozenResource, error) {
+	if isSpecialtyTask(taskType) {
+		if len(specialty) != 1 {
+			return ProductionFrozen{}, nil, invocationError("DRAMA_SPECIALTY_REQUIRED", "专项缺少本代原选择")
+		}
+		return dramaSpecialtySourceResourcesTx(ctx, tx, scope, target, expected, taskType, specialty[0])
+	}
 	if !isProfessionalTask(taskType) {
 		return dramaSourceResourcesTx(ctx, tx, scope, target, expected)
 	}
@@ -261,10 +267,11 @@ func dramaTaskSourceResourcesTx(ctx context.Context, tx pgx.Tx, scope Scope, tar
 }
 
 type professionalRead struct {
-	InputRefID   string          `json:"inputRefId"`
-	SourceDigest string          `json:"sourceDigest"`
-	Data         json.RawMessage `json:"data"`
-	Coverage     struct {
+	StorySeriesContext *DramaStorySeriesContext `json:"storySeriesContext,omitempty"`
+	InputRefID         string                   `json:"inputRefId"`
+	SourceDigest       string                   `json:"sourceDigest"`
+	Data               json.RawMessage          `json:"data"`
+	Coverage           struct {
 		ReadReceiptID string `json:"readReceiptId"`
 		Complete      bool   `json:"complete"`
 	} `json:"coverage"`
@@ -286,6 +293,9 @@ func dramaProfessionalRead(binding DramaTaskBinding, args json.RawMessage, callI
 	}
 	if source, ok := refs[in.InputRefID]; ok {
 		out := professionalRead{InputRefID: source.InputRefID, SourceDigest: source.Digest, Data: source.Data}
+		if source.InputRefID == "professional-source" {
+			out.StorySeriesContext = binding.StorySeries
+		}
 		out.Coverage.ReadReceiptID = callID
 		out.Coverage.Complete = true
 		return marshal(out), nil

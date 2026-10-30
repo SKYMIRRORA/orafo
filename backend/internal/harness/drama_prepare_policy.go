@@ -16,23 +16,25 @@ import (
 // DramaPreparePolicy is the creator-facing preparation contract, not the
 // Developer's professional prompt or a permission to dispatch a model.
 type DramaPreparePolicy struct {
-	ProjectID        string                       `json:"projectId"`
-	BranchID         string                       `json:"branchId"`
-	TargetObjectID   string                       `json:"targetObjectId"`
-	TaskType         string                       `json:"taskType"`
-	RoleID           string                       `json:"roleId"`
-	RoleRevision     int                          `json:"roleRevision"`
-	Available        bool                         `json:"available"`
-	PolicyDigest     string                       `json:"policyDigest"`
-	DefinitionSource string                       `json:"definitionSource"`
-	DefinitionRef    *creativeteam.Ref            `json:"definitionRef,omitempty"`
-	RecipeRef        *creativeteam.Ref            `json:"recipeRef,omitempty"`
-	MemberName       string                       `json:"memberName,omitempty"`
-	Limits           map[string]int               `json:"limits"`
-	MemoryPolicy     creativeteam.RetrievalPolicy `json:"memoryPolicy"`
-	KnowledgePolicy  creativeteam.RetrievalPolicy `json:"knowledgePolicy"`
-	Model            string                       `json:"model,omitempty"`
-	ConfigurationID  string                       `json:"configurationId,omitempty"`
+	SpecialtyProfileRef *creativeteam.SpecialtyProfileRef `json:"specialtyProfileRef,omitempty"`
+	ProjectID           string                            `json:"projectId"`
+	BranchID            string                            `json:"branchId"`
+	TargetObjectID      string                            `json:"targetObjectId"`
+	TaskType            string                            `json:"taskType"`
+	RoleID              string                            `json:"roleId"`
+	RoleRevision        int                               `json:"roleRevision"`
+	Available           bool                              `json:"available"`
+	PolicyDigest        string                            `json:"policyDigest"`
+	DefinitionSource    string                            `json:"definitionSource"`
+	DefinitionRef       *creativeteam.Ref                 `json:"definitionRef,omitempty"`
+	RecipeRef           *creativeteam.Ref                 `json:"recipeRef,omitempty"`
+	SlotID              string                            `json:"slotId,omitempty"`
+	MemberName          string                            `json:"memberName,omitempty"`
+	Limits              map[string]int                    `json:"limits"`
+	MemoryPolicy        creativeteam.RetrievalPolicy      `json:"memoryPolicy"`
+	KnowledgePolicy     creativeteam.RetrievalPolicy      `json:"knowledgePolicy"`
+	Model               string                            `json:"model,omitempty"`
+	ConfigurationID     string                            `json:"configurationId,omitempty"`
 }
 
 // Historical prepared policies predate one or both retrieval controls. Keep
@@ -58,6 +60,7 @@ func (p DramaPreparePolicy) MarshalJSON() ([]byte, error) {
 // returns only this allowlisted projection of that original snapshot; it never
 // resolves current active configuration while recovering an older prepare.
 type DramaPreparedPublic struct {
+	StorySeries             *DramaStorySeriesSummary  `json:"storySeries,omitempty"`
 	WritingPlan             *data.DramaWritingPlanPin `json:"writingPlan,omitempty"`
 	OrdinaryWritingWorkflow int                       `json:"ordinaryWritingWorkflow,omitempty"`
 	CommandID               string                    `json:"commandId"`
@@ -80,16 +83,16 @@ type DramaPreparedPublic struct {
 }
 
 func dramaPreparedPublic(in DramaPrepared) DramaPreparedPublic {
-	return DramaPreparedPublic{WritingPlan: in.WritingPlan, OrdinaryWritingWorkflow: in.OrdinaryWritingWorkflow, CommandID: in.CommandID, Request: in.Request, RoleID: in.RoleID, InputDigest: in.InputDigest, ConfigurationID: in.ConfigurationID, Resources: in.Resources, Frozen: in.Frozen, InputVector: in.InputVector, ApprovalRequired: in.ApprovalRequired, DefinitionSourceDigest: in.DefinitionSourceDigest, PreparationPolicy: in.PreparationPolicy, MemorySelections: in.MemorySelections, MemoryInvalidated: in.MemoryInvalidated, MemoryPayloadDeleted: in.MemoryPayloadDeleted, KnowledgeSelections: in.KnowledgeSelections, KnowledgeInvalidated: in.KnowledgeInvalidated, KnowledgePayloadDeleted: in.KnowledgePayloadDeleted}
+	return DramaPreparedPublic{StorySeries: dramaSeriesSummary(in.StorySeries), WritingPlan: in.WritingPlan, OrdinaryWritingWorkflow: in.OrdinaryWritingWorkflow, CommandID: in.CommandID, Request: in.Request, RoleID: in.RoleID, InputDigest: in.InputDigest, ConfigurationID: in.ConfigurationID, Resources: in.Resources, Frozen: in.Frozen, InputVector: in.InputVector, ApprovalRequired: in.ApprovalRequired, DefinitionSourceDigest: in.DefinitionSourceDigest, PreparationPolicy: in.PreparationPolicy, MemorySelections: in.MemorySelections, MemoryInvalidated: in.MemoryInvalidated, MemoryPayloadDeleted: in.MemoryPayloadDeleted, KnowledgeSelections: in.KnowledgeSelections, KnowledgeInvalidated: in.KnowledgeInvalidated, KnowledgePayloadDeleted: in.KnowledgePayloadDeleted}
 }
 
-func (r *Repository) DramaPreparePolicy(ctx context.Context, scope Scope, target, taskType string) (DramaPreparePolicy, error) {
+func (r *Repository) DramaPreparePolicy(ctx context.Context, scope Scope, target, taskType string, selection ...*creativeteam.RuntimeSelection) (DramaPreparePolicy, error) {
 	tx, err := r.Pool.Begin(ctx)
 	if err != nil {
 		return DramaPreparePolicy{}, err
 	}
 	defer tx.Rollback(ctx)
-	out, err := resolveDramaPreparePolicyTx(ctx, tx, scope, target, taskType)
+	out, err := resolveDramaPreparePolicyTx(ctx, tx, scope, target, taskType, selection...)
 	if err != nil {
 		return out, err
 	}
@@ -99,7 +102,7 @@ func (r *Repository) DramaPreparePolicy(ctx context.Context, scope Scope, target
 // Shared by the read-only endpoint and actual Prepare's transaction. Existing
 // production authority, source eligibility and configuration locks are retained;
 // no Run, command, provider quote, approval or configuration is written.
-func resolveDramaPreparePolicyTx(ctx context.Context, tx pgx.Tx, scope Scope, target, taskType string) (DramaPreparePolicy, error) {
+func resolveDramaPreparePolicyTx(ctx context.Context, tx pgx.Tx, scope Scope, target, taskType string, selection ...*creativeteam.RuntimeSelection) (DramaPreparePolicy, error) {
 	task, err := drama.Task(taskType)
 	if err != nil {
 		return DramaPreparePolicy{}, err
@@ -129,7 +132,14 @@ func resolveDramaPreparePolicyTx(ctx context.Context, tx pgx.Tx, scope Scope, ta
 			return DramaPreparePolicy{}, err
 		}
 	}
-	team, err := data.ResolveCreativeTeamRuntimeTx(ctx, tx, scope.WorkspaceID, task.RoleID, taskType)
+	var selected *creativeteam.RuntimeSelection
+	if len(selection) > 1 {
+		return DramaPreparePolicy{}, invocationError("DRAMA_REQUEST_INVALID", "one explicit recipe slot is required")
+	}
+	if len(selection) == 1 {
+		selected = selection[0]
+	}
+	team, err := data.ResolveSelectedCreativeTeamRuntimeTx(ctx, tx, scope.WorkspaceID, task.RoleID, taskType, selected)
 	if err != nil {
 		return DramaPreparePolicy{}, err
 	}
@@ -170,6 +180,9 @@ func assembleDramaPreparePolicy(scope Scope, target string, task drama.TaskDefin
 		out.DefinitionSource = "creative_team"
 		out.DefinitionRef = team.DefinitionRef
 		out.RecipeRef = team.RecipeRef
+		if isProfessionalTask(task.TaskType) && team.RecipeRef != nil {
+			out.SlotID = team.SlotID
+		}
 		out.MemberName = team.MemberName
 		out.MemoryPolicy = team.Definition.MemoryPolicy
 		out.KnowledgePolicy = DramaKnowledgePolicyForTask(task.TaskType, team.Definition.KnowledgePolicy)
@@ -190,14 +203,14 @@ func (s *Service) dramaPreparePolicyHTTP(w http.ResponseWriter, r *http.Request)
 		writeDramaError(w, invocationError("DRAMA_REQUEST_INVALID", "准备策略查询编码无效"))
 		return
 	}
-	allowed := map[string]bool{"projectId": true, "branchId": true, "targetObjectId": true, "taskType": true}
+	allowed := map[string]bool{"projectId": true, "branchId": true, "targetObjectId": true, "taskType": true, "teamRecipeSelection": true, "specialtySelection": true}
 	for key, values := range q {
 		if !allowed[key] || len(values) != 1 || values[0] == "" {
 			writeDramaError(w, invocationError("DRAMA_REQUEST_INVALID", "准备策略查询包含未知、重复或空字段"))
 			return
 		}
 	}
-	if len(q) != len(allowed) || !domain.ValidID(q.Get("projectId")) || !domain.ValidID(q.Get("branchId")) || !domain.ValidID(q.Get("targetObjectId")) {
+	if (len(q) != 4 && !(len(q) == 5 && (q.Get("teamRecipeSelection") != "" || q.Get("specialtySelection") != ""))) || !domain.ValidID(q.Get("projectId")) || !domain.ValidID(q.Get("branchId")) || !domain.ValidID(q.Get("targetObjectId")) {
 		writeDramaError(w, invocationError("DRAMA_SCOPE_INVALID", "请选择明确工程、分支和目标"))
 		return
 	}
@@ -210,12 +223,35 @@ func (s *Service) dramaPreparePolicyHTTP(w http.ResponseWriter, r *http.Request)
 		writeDramaError(w, err)
 		return
 	}
-	out, err := s.Repo.DramaPreparePolicy(r.Context(), scope, q.Get("targetObjectId"), q.Get("taskType"))
+	selection, parseErr := creativeteam.ParseRuntimeSelection(q.Get("teamRecipeSelection"))
+	if parseErr != nil {
+		writeDramaError(w, invocationError("DRAMA_REQUEST_INVALID", parseErr.Error()))
+		return
+	}
+	profileSelection, parseErr := parseDramaSpecialtySelection(q.Get("specialtySelection"))
+	if parseErr != nil {
+		writeDramaError(w, invocationError("DRAMA_REQUEST_INVALID", parseErr.Error()))
+		return
+	}
+	var out DramaPreparePolicy
+	if isSpecialtyTask(q.Get("taskType")) {
+		if selection != nil {
+			writeDramaError(w, invocationError("DRAMA_SPECIALTY_COMBINATION_UNSUPPORTED", "专项未登记团队组合"))
+			return
+		}
+		out, err = s.Repo.DramaSpecialtyPreparePolicy(r.Context(), scope, q.Get("targetObjectId"), q.Get("taskType"), profileSelection)
+	} else {
+		if profileSelection != nil {
+			writeDramaError(w, invocationError("DRAMA_SPECIALTY_INVALID", "普通任务不能夹带专项"))
+			return
+		}
+		out, err = s.Repo.DramaPreparePolicy(r.Context(), scope, q.Get("targetObjectId"), q.Get("taskType"), selection)
+	}
 	if err != nil {
 		writeDramaError(w, err)
 		return
 	}
-	if isProfessionalTask(q.Get("taskType")) && s.Gateway != nil {
+	if isPrivateCreativeTextTask(q.Get("taskType")) && s.Gateway != nil {
 		capability, configuration, e := s.Gateway.MethodConfiguration("text.generate")
 		if e != nil {
 			writeDramaError(w, e)

@@ -1,3 +1,4 @@
+import { teamRecipeSelectionSchema, type TeamRecipeSelection } from './team-recipe-selection';
 import { captureSessionOperation, sessionOperationHttp } from './session-operation';
 import { z } from 'zod';
 import { api, OrafoApiError, type Http } from './http';
@@ -22,11 +23,11 @@ const sourcePageSchema = z.object({ ...scopeFields, sources: array(sourceSchema)
 export type ProjectKnowledgeSourcePage = z.infer<typeof sourcePageSchema>;
 const previewSchema = z.object({ ...scopeFields, queryDigest: sha, usable: z.boolean(), selection: projectKnowledgeSelectionSchema, sources: array(sourceSchema), caps: capsSchema, blockingCodes: array(z.string()), createdAt: z.string() });
 export type ProjectKnowledgePreview = z.infer<typeof previewSchema>;
-const previewMetadataSchema = z.object({ pin: projectKnowledgePinSchema, taskType: z.string(), queryDigest: sha, targetObjectId: uuid, usable: z.boolean() }).strict();
+const previewMetadataSchema = z.object({ teamRecipeSelection:teamRecipeSelectionSchema.optional(), pin: projectKnowledgePinSchema, taskType: z.string(), queryDigest: sha, targetObjectId: uuid, usable: z.boolean() }).strict();
 export type ProjectKnowledgePreviewMetadata = z.infer<typeof previewMetadataSchema>;
 const usageSchema = z.object({ planId: uuid, taskId: uuid, generation: z.number().int().positive(), runId: uuid, knowledgeSelections: array(projectKnowledgeSelectionSchema), knowledgeInvalidated: z.boolean(), knowledgePayloadDeleted: z.boolean(), previews: array(previewMetadataSchema), usages: array(z.object({ operationId: z.string().min(1).max(500), step: z.number().int().min(1).max(64), attemptStatus: z.string(), usageCertainty: z.string(), selections: array(projectKnowledgeSelectionSchema), knowledgeIds: array(uuid) })) });
 export type ProjectKnowledgeUsage = z.infer<typeof usageSchema>;
-const operationSchema = z.object({ id: uuid, taskType: z.string(), queryDigest: sha, entries: z.array(projectKnowledgeReferenceSchema).min(1).max(3), requestDigest: sha, state: z.enum(['pending', 'accepted', 'rejected']), createdAt: z.string(), pinDigest: sha.optional() }).strict();
+const operationSchema = z.object({ teamRecipeSelection:teamRecipeSelectionSchema.optional(), id: uuid, taskType: z.string(), queryDigest: sha, entries: z.array(projectKnowledgeReferenceSchema).min(1).max(3), requestDigest: sha, state: z.enum(['pending', 'accepted', 'rejected']), createdAt: z.string(), pinDigest: sha.optional() }).strict();
 export type ProjectKnowledgeOperation = z.infer<typeof operationSchema>;
 const journalSchema = z.object({ version: z.literal(1), scope: z.string(), operations: z.array(operationSchema).max(200) }).strict();
 export class ProjectKnowledgeError extends Error {
@@ -49,12 +50,14 @@ export class DramaProjectKnowledgeClient {
   private busy = false;
   private operationGuard: (() => void) | null = null;
   private readonly enforceSession: boolean;
-  constructor(readonly scope: DramaScope, deps: { http?: Pick<Http, 'request'>; storage?: Pick<Storage, 'getItem' | 'setItem'> } = {}) {
+ private readonly recipeSelection?:TeamRecipeSelection;
+  constructor(readonly scope: DramaScope, deps: { http?: Pick<Http, 'request'>; storage?: Pick<Storage, 'getItem' | 'setItem'>; teamRecipeSelection?:TeamRecipeSelection } = {}) {
     if (Object.values(scope).some(value => !uuid.safeParse(value).success)) throw scopeError();
+ this.recipeSelection=deps.teamRecipeSelection?teamRecipeSelectionSchema.parse(deps.teamRecipeSelection):undefined;
     this.identity = [scope.workspaceId, scope.userId, scope.projectId, scope.branchId, scope.targetId].join(':'); this.slot = `orafo:drama-project-knowledge:v1:${this.identity}`;
     this.enforceSession = !deps.http; this.http = deps.http ?? sessionOperationHttp(scope,()=>this.operationGuard); try { this.storage = deps.storage ?? (typeof localStorage === 'undefined' ? undefined : localStorage); } catch { this.storage = undefined; }
   }
-  private query() { return new URLSearchParams({ projectId: this.scope.projectId, branchId: this.scope.branchId, targetObjectId: this.scope.targetId }); }
+  private query(selection:TeamRecipeSelection|null=this.recipeSelection??null) { const params=new URLSearchParams({ projectId: this.scope.projectId, branchId: this.scope.branchId, targetObjectId: this.scope.targetId }); if(selection)params.set('teamRecipeSelection',JSON.stringify(selection));return params; }
   operations(): ProjectKnowledgeOperation[] {
     try { if (!this.storage) throw journalError(); const raw = this.storage.getItem(this.slot); if (raw === null) return []; const parsed = journalSchema.parse(JSON.parse(raw)); if (parsed.scope !== this.identity) throw scopeError(); return parsed.operations; } catch { throw journalError(); }
   }
@@ -92,15 +95,15 @@ export class DramaProjectKnowledgeClient {
     const guard = captureSessionOperation(this.scope, this.enforceSession); guard();
     this.busy = true; this.operationGuard = guard;
     try {
-      const request = { id: crypto.randomUUID(), projectId: this.scope.projectId, branchId: this.scope.branchId, targetObjectId: this.scope.targetId, taskType, goal: normalized, entries };
-      const op: ProjectKnowledgeOperation = { id: request.id, taskType, queryDigest: await projectKnowledgeDigest(normalized), entries, requestDigest: await projectKnowledgeDigest(JSON.stringify(request)), state: 'pending', createdAt: new Date().toISOString() }; this.save(op);
+      const request = { ...(this.recipeSelection?{teamRecipeSelection:this.recipeSelection}:{}), id: crypto.randomUUID(), projectId: this.scope.projectId, branchId: this.scope.branchId, targetObjectId: this.scope.targetId, taskType, goal: normalized, entries };
+      const op: ProjectKnowledgeOperation = { ...(this.recipeSelection?{teamRecipeSelection:this.recipeSelection}:{}), id: request.id, taskType, queryDigest: await projectKnowledgeDigest(normalized), entries, requestDigest: await projectKnowledgeDigest(JSON.stringify(request)), state: 'pending', createdAt: new Date().toISOString() }; this.save(op);
       try { const value = this.checkPreview(await this.http.request('POST', '/runtime/drama-agents/v1/knowledge-preview', request), op); this.save({ ...op, state: 'accepted', pinDigest: value.selection.pin.digest }); return value; }
       catch (error) { if (error instanceof OrafoApiError && error.code !== 'auth_scope_changed' && error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status)) this.save({ ...op, state: 'rejected' }); throw error; }
     } finally { this.busy = false; this.operationGuard=null; }
   }
   async recover(operation: ProjectKnowledgeOperation) {
     const op = this.operations().find(value => value.id === operation.id); if (!op || op.requestDigest !== operation.requestDigest || op.taskType !== operation.taskType || op.queryDigest !== operation.queryDigest) throw scopeError();
-    const params = this.query(); params.set('taskType', op.taskType); params.set('queryDigest', op.queryDigest);
+    const params = this.query(op.teamRecipeSelection??null); params.set('taskType', op.taskType); params.set('queryDigest', op.queryDigest);
     try { const value = this.checkPreview(await this.http.request('GET', `/runtime/drama-agents/v1/knowledge-previews/${op.id}?${params}`), op); this.save({ ...op, state: 'accepted', pinDigest: value.selection.pin.digest }); return value; }
     catch (error) { if (error instanceof OrafoApiError && error.status === 404) throw new ProjectKnowledgeError('pending', '暂未读到原知识预览，不能证明请求未受理；保留原 ID，仅查询原操作。'); throw error; }
   }
@@ -111,7 +114,7 @@ export class DramaProjectKnowledgeClient {
   }
   async originalPreview(metadata: ProjectKnowledgePreviewMetadata, selection: ProjectKnowledgeSelection) {
     if (!previewMetadataSchema.safeParse(metadata).success || !projectKnowledgeSelectionSchema.safeParse(selection).success || metadata.targetObjectId !== this.scope.targetId || metadata.pin.id !== selection.pin.id || metadata.pin.digest !== selection.pin.digest) throw scopeError();
-    const params = this.query(); params.set('taskType', metadata.taskType); params.set('queryDigest', metadata.queryDigest);
+    const params = this.query(metadata.teamRecipeSelection??null); params.set('taskType', metadata.taskType); params.set('queryDigest', metadata.queryDigest);
     const op: ProjectKnowledgeOperation = { id: metadata.pin.id, taskType: metadata.taskType, queryDigest: metadata.queryDigest, entries: selection.entries, pinDigest: metadata.pin.digest, state: 'accepted', requestDigest: '0'.repeat(64), createdAt: '' };
     return this.checkPreview(await this.http.request('GET', `/runtime/drama-agents/v1/knowledge-previews/${metadata.pin.id}?${params}`), op);
   }

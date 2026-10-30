@@ -189,6 +189,9 @@ func load() error {
 	if err := registerProfessionalTasks(compiler, &roles, &tasks, &ops); err != nil {
 		return err
 	}
+	if err := registerSpecialtyTasks(compiler, &tasks, &ops); err != nil {
+		return err
+	}
 	if err := registerAgentMediaOperations(compiler, &ops); err != nil {
 		return err
 	}
@@ -232,6 +235,13 @@ func load() error {
 		h.Write(raw)
 		h.Write([]byte{0})
 	}
+	specialtyRaw, err := json.Marshal(SpecialtyTasks())
+	if err != nil {
+		return err
+	}
+	h.Write([]byte("specialty-tasks-v1\x00"))
+	h.Write(specialtyRaw)
+	h.Write([]byte{0})
 	mediaRaw, err := json.Marshal(AgentMediaOperations())
 	if err != nil {
 		return err

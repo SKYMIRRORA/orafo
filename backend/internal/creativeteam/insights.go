@@ -57,30 +57,31 @@ type TraceUsage struct {
 }
 
 type TraceSummary struct {
-	PlanID                 string      `json:"planId"`
-	TaskID                 string      `json:"taskId"`
-	Generation             int         `json:"generation"`
-	CurrentGeneration      int         `json:"currentGeneration"`
-	PlanRevision           int64       `json:"planRevision"`
-	TaskRevision           int64       `json:"taskRevision"`
-	RunID                  string      `json:"runId"`
-	TaskType               string      `json:"taskType"`
-	RoleID                 string      `json:"roleId"`
-	RoleRevision           int         `json:"roleRevision"`
-	GatewayConfigurationID string      `json:"gatewayConfigurationId"`
-	MemberID               string      `json:"memberId,omitempty"`
-	MemberName             string      `json:"memberName,omitempty"`
-	DefinitionRef          *InsightRef `json:"definitionRef,omitempty"`
-	RecipeRef              *InsightRef `json:"recipeRef,omitempty"`
-	DefinitionSource       string      `json:"definitionSource"`
-	SourceDigest           string      `json:"sourceDigest"`
-	InputDigest            string      `json:"inputDigest"`
-	State                  string      `json:"state"`
-	Control                string      `json:"control,omitempty"`
-	CreatedAt              time.Time   `json:"createdAt"`
-	UpdatedAt              time.Time   `json:"updatedAt"`
-	Counts                 TraceCounts `json:"counts"`
-	Usage                  TraceUsage  `json:"usage"`
+	SpecialtyProfileRef    *SpecialtyProfileRef `json:"specialtyProfileRef,omitempty"`
+	PlanID                 string               `json:"planId"`
+	TaskID                 string               `json:"taskId"`
+	Generation             int                  `json:"generation"`
+	CurrentGeneration      int                  `json:"currentGeneration"`
+	PlanRevision           int64                `json:"planRevision"`
+	TaskRevision           int64                `json:"taskRevision"`
+	RunID                  string               `json:"runId"`
+	TaskType               string               `json:"taskType"`
+	RoleID                 string               `json:"roleId"`
+	RoleRevision           int                  `json:"roleRevision"`
+	GatewayConfigurationID string               `json:"gatewayConfigurationId"`
+	MemberID               string               `json:"memberId,omitempty"`
+	MemberName             string               `json:"memberName,omitempty"`
+	DefinitionRef          *InsightRef          `json:"definitionRef,omitempty"`
+	RecipeRef              *InsightRef          `json:"recipeRef,omitempty"`
+	DefinitionSource       string               `json:"definitionSource"`
+	SourceDigest           string               `json:"sourceDigest"`
+	InputDigest            string               `json:"inputDigest"`
+	State                  string               `json:"state"`
+	Control                string               `json:"control,omitempty"`
+	CreatedAt              time.Time            `json:"createdAt"`
+	UpdatedAt              time.Time            `json:"updatedAt"`
+	Counts                 TraceCounts          `json:"counts"`
+	Usage                  TraceUsage           `json:"usage"`
 }
 
 // TraceEntry has no free-form payload, prompt, goal, report, source text or error

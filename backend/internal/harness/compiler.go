@@ -231,24 +231,25 @@ func RefreshRenderHash(r *PromptRender) {
 }
 
 type Skill struct {
-	DomainExecution *domain.MethodDomainExecutionV1 `json:"domainExecution,omitempty"`
-	Execution       *MethodExecutionV1              `json:"execution,omitempty"`
-	ID              string                          `json:"id"`
-	Version         string                          `json:"version"`
-	Title           string                          `json:"title"`
-	Description     string                          `json:"description"`
-	Instructions    string                          `json:"instructions"`
-	RequiredInputs  []string                        `json:"requiredInputs"`
-	Outputs         []string                        `json:"outputs"`
-	Capabilities    []string                        `json:"capabilities"`
-	Tools           []string                        `json:"tools"`
-	Status          string                          `json:"status"`
-	Verification    string                          `json:"verification"`
-	WhenNotToUse    []string                        `json:"whenNotToUse"`
-	Checks          []string                        `json:"checks"`
-	Inputs          []Variable                      `json:"inputs,omitempty"`
-	Steps           []MethodStep                    `json:"steps,omitempty"`
-	Examples        []MethodExample                 `json:"examples,omitempty"`
+	LearningEvidenceRef *MethodLearningEvidenceRef      `json:"learningEvidenceRef,omitempty"`
+	DomainExecution     *domain.MethodDomainExecutionV1 `json:"domainExecution,omitempty"`
+	Execution           *MethodExecutionV1              `json:"execution,omitempty"`
+	ID                  string                          `json:"id"`
+	Version             string                          `json:"version"`
+	Title               string                          `json:"title"`
+	Description         string                          `json:"description"`
+	Instructions        string                          `json:"instructions"`
+	RequiredInputs      []string                        `json:"requiredInputs"`
+	Outputs             []string                        `json:"outputs"`
+	Capabilities        []string                        `json:"capabilities"`
+	Tools               []string                        `json:"tools"`
+	Status              string                          `json:"status"`
+	Verification        string                          `json:"verification"`
+	WhenNotToUse        []string                        `json:"whenNotToUse"`
+	Checks              []string                        `json:"checks"`
+	Inputs              []Variable                      `json:"inputs,omitempty"`
+	Steps               []MethodStep                    `json:"steps,omitempty"`
+	Examples            []MethodExample                 `json:"examples,omitempty"`
 }
 
 func BuiltinSkills() []Skill {

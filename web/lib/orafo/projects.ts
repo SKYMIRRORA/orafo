@@ -223,7 +223,7 @@ export function sendCommand(session: Session, index: SyncIndex, command: Planned
 type LeaseProof = { resourceKind: string; resourceId: string; clientId: string; token: string; generation: number };
 
 export type PreparedLeasedCommand = ReturnType<typeof commandBody>;
-export type PreparedLeasedCommandGuards = { isCurrent?: () => boolean; beforePost?: () => void };
+export type PreparedLeasedCommandGuards = { isCurrent?: () => boolean; beforePost?: () => void; deliveryAction?: 'freeze' | 'seal' };
 const locallyNotDispatched = new WeakSet<Error>();
 const notDispatchedCauses = new WeakMap<Error, unknown>();
 /** Only the live sender can attest this; serialized flags and HTTP errors cannot. */
@@ -238,6 +238,7 @@ export function prepareLeasedCommand(identity: { workspaceId: string; actorId: s
 export async function sendPreparedLeasedCommand(body: PreparedLeasedCommand, guards: PreparedLeasedCommandGuards = {}) {
   let dispatched = false;
   try {
+  if (guards.deliveryAction && body.type !== `delivery.${guards.deliveryAction}`) throw new Error('交付操作与原命令不符，没有发送。');
   const {assertCurrent, namespace} = operationScope();
   const expectedIdentity = body.workspaceId + ':' + body.actor.id;
   const check = () => {
@@ -274,7 +275,8 @@ export async function sendPreparedLeasedCommand(body: PreparedLeasedCommand, gua
   }
   check(); guards.beforePost?.(); check();
   dispatched = true;
-  const result = await api.request<CommandResult>("POST", `/projects/${index.projectId}/commands`, { ...body, ...(editLeases.length ? { editLeases } : {}) }, {}, { keepalive: true });
+  const path = guards.deliveryAction ? `/projects/${index.projectId}/delivery/${guards.deliveryAction}` : `/projects/${index.projectId}/commands`;
+  const result = await api.request<CommandResult>("POST", path, { ...body, ...(editLeases.length ? { editLeases } : {}) }, {}, { keepalive: true });
   check(); return result;
   } catch (error) {
     if (!dispatched) { const local = new Error(error instanceof Error ? error.message : "原剪辑尚未派发。"); locallyNotDispatched.add(local); notDispatchedCauses.set(local, error); throw local; }
@@ -304,14 +306,15 @@ export function uploadAsset(projectId: string, input: { branchId: string; entity
     : api.request<{ asset: AssetRow; take: TakeRow | null; entityId: string }>("POST", path, form, headers);
 }
 
-export async function duplicateProjectRemote(id: string, name: string): Promise<{ id: string; idMap: Record<string, string> }> {
+export async function duplicateProjectRemote(id: string, name: string, operationId: string = crypto.randomUUID()): Promise<{ id: string; idMap: Record<string, string> }> {
   const {assertCurrent}=operationScope();
   const archive = await api.requestBlob('GET',`/projects/${encodeURIComponent(id)}/export?format=zip`);
   assertCurrent();
   const form = new FormData();
   form.append("file", archive, "project.zip");
   form.append("name", name);
-  const result = await api.request<{ project?: { id?: string }; projectId?: string; id?: string; idMap?: Record<string, string> }>("POST", "/projects/import", form);
+  // B-05：同一次复制重试复用原 operationId 作为导入幂等键，避免多出一份副本。
+  const result = await api.request<{ project?: { id?: string }; projectId?: string; id?: string; idMap?: Record<string, string> }>("POST", "/projects/import", form, { "Idempotency-Key": operationId });
   assertCurrent();
   const created = result.project?.id ?? result.projectId ?? result.id;
   if (!created) throw new Error("复制完成但没有拿到新项目编号");
