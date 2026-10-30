@@ -1,0 +1,158 @@
+package data
+
+import (
+	"context"
+	"testing"
+	"time"
+
+	"orafo/internal/domain"
+)
+
+// Isolated PG integration for durable keyword/tsvector retrieve chunks.
+// Requires ORAFO_TEST_DATABASE_URL (schema-isolated via testStore); not the desktop app DB.
+func TestKnowledgeRetrieveChunksPGKeywordTsvector(t *testing.T) {
+	s, p, _ := fixture(t)
+	ctx := context.Background()
+	now := time.Now().UTC()
+
+	allowed, _, _ := grantKnowledgeFixture(t, s, p)
+
+	// Second verified meme with overlapping Chinese tokens but NO model_input grant.
+	deniedIn := knowledgeFixtureInput()
+	deniedIn.ID = domain.ID()
+	deniedIn.Title = "未许可的信息差同事夹具"
+	deniedIn.Summary = "信息差让同事误判，但未授予 model_input"
+	deniedIn.Mechanism = "信息差 同事 测试"
+	denied, err := s.ImportKnowledgeMeme(ctx, p, deniedIn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	denied, err = s.PatchKnowledgeMeme(ctx, p, denied.ID, denied.Revision, "verified", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	docs, err := s.ListKnowledgeRetrieveCorpus(ctx, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(docs) < 2 {
+		t.Fatalf("corpus size %d", len(docs))
+	}
+
+	// Grant fixture uses Chinese body (信息差 / 同事 / 误会). Keyword = strpos on search_text.
+	terms := []string{"信息差"}
+	hits, err := s.SyncAndSearchKnowledgeRetrieve(ctx, p, docs, terms, 8, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(hits) == 0 {
+		t.Fatal("expected keyword hits from granted meme")
+	}
+	for _, h := range hits {
+		if h.Reference.KnowledgeID != allowed.ID {
+			t.Fatalf("denied/other body leaked via index: %+v", h)
+		}
+		if h.Body == "" || h.ChunkID == "" || h.Reference.PermissionRevision < 1 {
+			t.Fatalf("incomplete hit %+v", h)
+		}
+		if h.Score < 1 {
+			t.Fatalf("score %+v", h)
+		}
+	}
+
+	var chunkCount int
+	if err := s.Pool.QueryRow(ctx, `SELECT count(*) FROM knowledge_retrieve_chunks WHERE workspace_id=$1 AND knowledge_id=$2`, p.WorkspaceID, allowed.ID).Scan(&chunkCount); err != nil {
+		t.Fatal(err)
+	}
+	if chunkCount < 1 {
+		t.Fatal("granted meme not persisted in knowledge_retrieve_chunks")
+	}
+	var deniedChunks int
+	if err := s.Pool.QueryRow(ctx, `SELECT count(*) FROM knowledge_retrieve_chunks WHERE workspace_id=$1 AND knowledge_id=$2`, p.WorkspaceID, denied.ID).Scan(&deniedChunks); err != nil {
+		t.Fatal(err)
+	}
+	if deniedChunks != 0 {
+		t.Fatalf("denied meme indexed: %d", deniedChunks)
+	}
+
+	// CJK honesty: title contains 误会反转 — strpos path, not zh FTS config.
+	cjkHits, err := s.SyncAndSearchKnowledgeRetrieve(ctx, p, docs, []string{"误会"}, 8, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	foundCJK := false
+	for _, h := range cjkHits {
+		if h.Reference.KnowledgeID == allowed.ID {
+			foundCJK = true
+		}
+	}
+	if !foundCJK {
+		t.Fatal("expected CJK strpos hit on granted fixture title")
+	}
+
+	// Latin scaffolding: index an English-only granted card and match via strpos (+ tsvector simple).
+	engIn := knowledgeFixtureInput()
+	engIn.ID = domain.ID()
+	engIn.Title = "english keyword standin fixture"
+	engIn.Summary = "information gap makes a careful lead misjudge a coworker"
+	engIn.Mechanism = "show evidence before the lead misreads coworker signals"
+	engIn.Tags = []string{"test", "reversal"}
+	engIn.Characters = []string{"careful lead", "coworker"}
+	engIn.Uses = []string{"plant evidence early"}
+	engIn.Pitfalls = []string{"avoid buzzwords alone"}
+	eng, err := s.ImportKnowledgeMeme(ctx, p, engIn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	eng, err = s.PatchKnowledgeMeme(ctx, p, eng.ID, eng.Revision, "verified", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	until := time.Now().UTC().Add(time.Hour)
+	if _, err = s.KnowledgeModelInputCommand(ctx, p, eng.ID, KnowledgeModelInputCommand{
+		CommandID: domain.ID(), Action: "grant", ExpectedRevision: eng.Revision,
+		Basis: "original english fixture allows model input", ValidUntil: &until,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	docs, err = s.ListKnowledgeRetrieveCorpus(ctx, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	engHits, err := s.SyncAndSearchKnowledgeRetrieve(ctx, p, docs, []string{"information", "gap", "coworker"}, 8, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	foundEng := false
+	for _, h := range engHits {
+		if h.Reference.KnowledgeID == eng.ID {
+			foundEng = true
+		}
+		if h.Reference.KnowledgeID == denied.ID {
+			t.Fatalf("denied leaked: %+v", h)
+		}
+	}
+	if !foundEng {
+		t.Fatal("expected latin keyword/tsvector hits on english granted meme")
+	}
+
+	allowed, err = s.KnowledgeMeme(ctx, p, allowed.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	withdraw := KnowledgeModelInputCommand{
+		CommandID: domain.ID(), Action: "withdraw",
+		ExpectedRevision: allowed.Revision, ExpectedPermissionRevision: allowed.ModelInputPermission.Revision,
+	}
+	if _, err := s.KnowledgeModelInputCommand(ctx, p, allowed.ID, withdraw); err != nil {
+		t.Fatal(err)
+	}
+	var afterWithdraw int
+	if err := s.Pool.QueryRow(ctx, `SELECT count(*) FROM knowledge_retrieve_chunks WHERE workspace_id=$1 AND knowledge_id=$2`, p.WorkspaceID, allowed.ID).Scan(&afterWithdraw); err != nil {
+		t.Fatal(err)
+	}
+	if afterWithdraw != 0 {
+		t.Fatalf("chunks remained after withdraw: %d", afterWithdraw)
+	}
+}
