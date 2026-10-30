@@ -112,6 +112,6 @@ Batch21 is **read-only inventory + 拍板 ledger**. No Page status upgrades for 
 
 ## Commit tip
 
-- Ledger: _(this commit)_ (`docs(canvas): Batch21 acceptance ledger — 拍板 + mem/mod-3/SoftImage/o8-o9/design-std`)
+- Ledger: 94daf69bf (`docs(canvas): Batch21 acceptance ledger — 拍板 + mem/mod-3/SoftImage/o8-o9/design-std`)
 - Base at Batch21 start: `e15cd9369` (Batch20 annotate)
 - Local only — do not push.
