@@ -71,11 +71,11 @@ export const knowledgeRetrieveCopy = {
   idle: '输入问题后用关键词检索替身查找已核验且允许模型输入的知识片段（不是向量检索）。',
   loading: '正在检索知识库…',
   emptyQuery: '请先输入检索内容（最多 200 字）。',
-  noHit: '没有找到匹配的知识片段（含空库或词面未命中）。这是诚实无命中，不是检索失败，也不是向量检索。可换关键词，或先在上方导入并核验条目。',
+  noHit: '没有找到匹配的知识片段（含空库或词面未命中）。这是诚实无命中（no_hit），不是索引不可用（unavailable），不是检索失败，也不是向量检索。可换关键词，或先在上方导入并核验条目。',
   notWired: '暂时连不上检索服务。知识列表与导入仍可用；这不是检索成功，也未使用向量检索。',
   noPermission: '当前账户无权检索知识库。这不是检索成功，也不会把内容当作已允许的模型输入。',
   permissionUnavailable: '有条目词面匹配，但缺少当前有效的模型输入许可，正文未返回，也未当作允许输入。请在详情中核对许可后再检索。',
-  unavailable: '有允许模型输入的词面匹配，但分块或索引构建失败，正文未返回，也未当作检索成功。请核对条目内容完整性后再试。',
+  unavailable: '有允许模型输入的词面匹配，但分块或索引构建失败（indexFailed / knowledge_unavailable）。这不是无命中（no_hit），正文未返回，也未当作检索成功。请核对条目内容完整性后再试。',
   loadError: '检索暂时没有完成。请核对网络后重试；不要把这次当作检索成功。',
   okPrefix: '找到可引用的知识片段',
   deniedPartial: '另有词面匹配条目因缺少模型输入许可未返回正文。',
@@ -241,6 +241,18 @@ export function knowledgeRetrieveSurface(input: {
     };
   }
   if (response.status === 'no_hit' || response.hits.length === 0) {
+    const indexFailed = Number(response.indexFailedMatched ?? 0);
+    // Track A: empty hits + indexFailedMatched > 0 is knowledge_unavailable (not no_hit).
+    // Client-side honesty if a 200 body still carries that count.
+    if (Number.isFinite(indexFailed) && indexFailed > 0) {
+      return {
+        kind: 'unavailable',
+        message: knowledgeRetrieveCopy.unavailable,
+        showHits: false,
+        showRetry: true,
+        modelInputSucceeded: false,
+      };
+    }
     return {
       kind: 'no-hit',
       message: knowledgeRetrieveCopy.noHit,
@@ -275,8 +287,9 @@ export function createKnowledgeRetrieveClient(http: Http = api) {
 export const knowledgeRetrieve = createKnowledgeRetrieveClient();
 
 /** Manage-face honesty for upload/list/delete against existing meme APIs (no invented endpoints).
- * Upload = POST /knowledge/memes/import; delete = soft archive via PATCH status=archived (no hard DELETE).
- * Track A Batch4 lifecycle tip was not available at Batch4 land — UI maps existing contract only.
+ * Upload = POST /knowledge/memes/import; soft archive = PATCH status=archived when Track A Batch5 tip is present.
+ * Batch6: soft-archive UI stays honest placeholder (待后端) until rag-1 Batch5 tip; never fake success on 404.
+ * Hard DELETE / dedicated upload remain not_implemented — never claim purge/storage success.
  */
 export const knowledgeManageCopy = {
   listLoading: '正在读取知识库',
@@ -285,7 +298,7 @@ export const knowledgeManageCopy = {
   listNoPermission: '当前账户无权读取知识库列表',
   listNoPermissionDetail: '这不是列表已加载成功；请联系工作室管理员确认权限后再试。',
   emptyCorpusTitle: '知识库目前没有条目',
-  emptyCorpusDetail: '这是空库，不是检索失败，也不是向量索引。可检查新梗、带来源导入，或先用下方常青机制写故事。',
+  emptyCorpusDetail: '这是空库，不是检索失败，也不是向量索引。空库不等于检索无命中（no_hit），也不等于索引不可用（unavailable）。可检查新梗、带来源导入，或先用下方常青机制写故事。',
   filteredEmptyTitle: '没有找到这个梗',
   filteredEmptyDetail: '试试人物类型或剧情机制。筛选结果为空不等于空库。',
   filteredStatusEmptyTitle: '这个状态下还没有记录',
@@ -300,6 +313,12 @@ export const knowledgeManageCopy = {
   deleteCertainInvalid: '归档未完成，请核对后再试。不要把这次当作已删除。',
   deleteUncertain: '归档结果暂未确认，列表保留原状态。可重新读取后再操作；不要把这次当作已删除。',
   deleteNotHard: '本页归档为软归档（PATCH status=archived），不是硬删除接口。',
+  deleteNotImplemented: '硬删除尚未实现（待后端）。不要把 404 当作已删除成功；请改用软归档就绪后再操作。',
+  softArchivePlaceholderButton: '归档这条记录（待后端）',
+  softArchivePlaceholderNote: '软归档待后端就绪后再开放。本页不会假装归档成功，也不会把未接线或 404 当成已归档。',
+  softArchiveWaiting: '待后端',
+  emptyCorpusVsRetrieveDetail: '空库不等于检索无命中（no_hit），也不等于索引不可用（unavailable）。',
+  detailEmptyPartsNote: '待补充项表示本条拆解尚未写全，不是检索无命中，也不是索引不可用。',
 } as const;
 
 export type KnowledgeManageFailureKind = 'no-permission' | 'conflict' | 'invalid' | 'uncertain';
@@ -320,7 +339,7 @@ export function knowledgeUploadFailureMessage(error: unknown): { kind: Knowledge
   return { kind: 'uncertain', message: knowledgeManageCopy.uploadUncertain };
 }
 
-/** Map archive (soft-delete) failures. Never claim hard-delete success. */
+/** Map archive (soft-delete) failures. Never claim hard-delete success or treat 404 as archived. */
 export function knowledgeDeleteFailureMessage(error: unknown): { kind: KnowledgeManageFailureKind; message: string } {
   if (error instanceof OrafoApiError) {
     if ([401, 403].includes(error.status) || error.code === 'forbidden' || error.code === 'unauthorized') {
@@ -329,11 +348,59 @@ export function knowledgeDeleteFailureMessage(error: unknown): { kind: Knowledge
     if (error.status === 409 || error.code === 'conflict') {
       return { kind: 'conflict', message: knowledgeManageCopy.deleteCertainConflict };
     }
-    if ([400, 404, 413, 415, 422, 429].includes(error.status) || error.code === 'invalid_argument' || error.code === 'not_found') {
+    if (error.code === 'not_implemented' || error.status === 404 || error.code === 'not_found' || error.code === 'http_404') {
+      return { kind: 'invalid', message: knowledgeManageCopy.deleteNotImplemented };
+    }
+    if ([400, 413, 415, 422, 429].includes(error.status) || error.code === 'invalid_argument') {
       return { kind: 'invalid', message: knowledgeManageCopy.deleteCertainInvalid };
     }
   }
   return { kind: 'uncertain', message: knowledgeManageCopy.deleteUncertain };
+}
+
+/**
+ * Soft-archive UI gate for Track B.
+ * Batch6: rag-1 Batch5 tip not committed in sibling worktree → honest placeholder only (待后端).
+ * When Track A Batch5 tip lands with real PATCH status=archived, flip to 'wired' and call review(..., 'archived').
+ * Never fake success on 404 / not_implemented.
+ */
+export type KnowledgeSoftArchiveUiMode = 'placeholder' | 'wired';
+export const KNOWLEDGE_SOFT_ARCHIVE_UI_MODE: KnowledgeSoftArchiveUiMode = 'placeholder';
+
+export function knowledgeSoftArchiveSurface(mode: KnowledgeSoftArchiveUiMode = KNOWLEDGE_SOFT_ARCHIVE_UI_MODE): {
+  mode: KnowledgeSoftArchiveUiMode;
+  canSubmit: boolean;
+  buttonLabel: string;
+  note: string;
+  waitingLabel: string;
+} {
+  if (mode === 'wired') {
+    return {
+      mode,
+      canSubmit: true,
+      buttonLabel: '归档这条记录',
+      note: knowledgeManageCopy.deleteNotHard,
+      waitingLabel: '',
+    };
+  }
+  return {
+    mode: 'placeholder',
+    canSubmit: false,
+    buttonLabel: knowledgeManageCopy.softArchivePlaceholderButton,
+    note: knowledgeManageCopy.softArchivePlaceholderNote,
+    waitingLabel: knowledgeManageCopy.softArchiveWaiting,
+  };
+}
+
+/** Distinguish empty-corpus list vs retrieve no_hit vs unavailable for detail/list honesty. */
+export function knowledgeCorpusEmptyHonesty(kind: 'empty-corpus' | 'no_hit' | 'unavailable'): { label: string; detail: string } {
+  if (kind === 'no_hit') {
+    return { label: '检索无命中', detail: knowledgeRetrieveCopy.noHit };
+  }
+  if (kind === 'unavailable') {
+    return { label: '索引不可用', detail: knowledgeRetrieveCopy.unavailable };
+  }
+  return { label: '空库', detail: knowledgeManageCopy.emptyCorpusDetail };
 }
 
 /** Library list surface for empty / error honesty (existing meme list). */

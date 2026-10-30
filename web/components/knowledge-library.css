@@ -546,3 +546,35 @@
 .knowledge-library-editorial .knowledge-retrieve-denied{
   color: var(--ds-warning, #e7cf9d);
 }
+
+
+/* Batch6 residual honesty: soft-archive placeholder + empty-distinction (--ds-* thin, knowledge-library only). */
+.knowledge-soft-archive-placeholder{
+  opacity: .55;
+  cursor: not-allowed;
+  text-decoration: line-through;
+  text-decoration-color: transparent;
+}
+.knowledge-soft-archive-note,
+.knowledge-detail-empty-honesty{
+  margin: var(--ds-space-2, 8px) 0;
+  font-size: var(--ds-font-size-sm, 12px);
+  line-height: var(--ds-line-height-sm, 1.7);
+  color: var(--ds-text-4, var(--text-4));
+}
+.knowledge-soft-archive-note[data-soft-archive-mode="placeholder"]{
+  color: var(--ds-warning, #d6b277);
+}
+.knowledge-retrieve-status[data-empty-distinction="no_hit"]{
+  /* keep Batch5 no-hit tone; attribute for tests/E2E honesty */
+}
+.knowledge-retrieve-status[data-empty-distinction="unavailable"]{
+  /* keep Batch5 unavailable tone; attribute for tests/E2E honesty */
+}
+.knowledge-library-editorial .knowledge-soft-archive-note,
+.knowledge-library-editorial .knowledge-detail-empty-honesty{
+  color: var(--ds-text-4, var(--text-4));
+}
+.knowledge-library-editorial .knowledge-soft-archive-note[data-soft-archive-mode="placeholder"]{
+  color: var(--ds-warning, #d6b277);
+}

@@ -16,6 +16,9 @@ import {
   knowledgeRetrieveIndexFailedNote,
   knowledgeRetrieveMatchStrategyNote,
   knowledgeRetrieveSurface,
+  knowledgeSoftArchiveSurface,
+  knowledgeCorpusEmptyHonesty,
+  KNOWLEDGE_SOFT_ARCHIVE_UI_MODE,
   normalizeRetrieveQuery,
   validateRetrieveQuery,
   type KnowledgeRetrieveResponse,
@@ -260,5 +263,111 @@ describe('knowledge manage upload/delete failure honesty', () => {
     expect(knowledgeManageCopy.deleteUncertain).toMatch(/不要把这次当作已删除/);
     expect(knowledgeManageCopy.deleteNotHard).toMatch(/软归档|archived/);
     expect(knowledgeManageCopy.deleteNotHard).not.toMatch(/硬删除成功|已彻底删除/);
+  });
+});
+
+
+describe('Batch6 soft-archive placeholder + empty-error honesty', () => {
+  it('keeps soft-archive UI as honest placeholder (待后端) and never claims wired success', () => {
+    expect(KNOWLEDGE_SOFT_ARCHIVE_UI_MODE).toBe('placeholder');
+    const surface = knowledgeSoftArchiveSurface();
+    expect(surface.mode).toBe('placeholder');
+    expect(surface.canSubmit).toBe(false);
+    expect(surface.buttonLabel).toContain(knowledgeManageCopy.softArchiveWaiting);
+    expect(surface.buttonLabel).toMatch(/待后端/);
+    expect(surface.note).toMatch(/待后端/);
+    expect(surface.note).toMatch(/不会假装归档成功|不会把未接线或 404 当成已归档/);
+    expect(surface.note).not.toMatch(/已归档成功|硬删除成功/);
+    const wired = knowledgeSoftArchiveSurface('wired');
+    expect(wired.canSubmit).toBe(true);
+    expect(wired.buttonLabel).toBe('归档这条记录');
+    expect(wired.note).toBe(knowledgeManageCopy.deleteNotHard);
+  });
+
+  it('maps hard-delete / not_implemented 404 without faking archive success', () => {
+    expect(knowledgeDeleteFailureMessage(new OrafoApiError(404, { code: 'not_implemented', message: 'x' }))).toMatchObject({
+      kind: 'invalid', message: knowledgeManageCopy.deleteNotImplemented,
+    });
+    expect(knowledgeDeleteFailureMessage(new OrafoApiError(404, { code: 'not_found', message: 'x' }))).toMatchObject({
+      kind: 'invalid', message: knowledgeManageCopy.deleteNotImplemented,
+    });
+    expect(knowledgeManageCopy.deleteNotImplemented).toMatch(/待后端|尚未实现/);
+    expect(knowledgeManageCopy.deleteNotImplemented).toMatch(/不要把 404 当作已删除成功/);
+  });
+
+  it('treats empty hits with indexFailedMatched as unavailable, not no_hit', () => {
+    const surface = knowledgeRetrieveSurface({
+      query: '职场',
+      loading: false,
+      response: {
+        ...hitResponse,
+        status: 'no_hit',
+        hits: [],
+        matchedDocuments: 0,
+        deniedOrUnknownMatched: 0,
+        indexFailedMatched: 2,
+      },
+      error: null,
+      submitted: true,
+    });
+    expect(surface.kind).toBe('unavailable');
+    expect(surface.modelInputSucceeded).toBe(false);
+    expect(surface.showHits).toBe(false);
+    expect(surface.showRetry).toBe(true);
+    expect(surface.message).toBe(knowledgeRetrieveCopy.unavailable);
+    expect(surface.message).toMatch(/不是无命中|indexFailed|knowledge_unavailable/);
+    expect(knowledgeRetrieveCopy.noHit).toMatch(/不是索引不可用/);
+    expect(knowledgeRetrieveCopy.unavailable).toMatch(/不是无命中/);
+  });
+
+  it('keeps pure no_hit distinct from unavailable when indexFailedMatched is 0', () => {
+    const surface = knowledgeRetrieveSurface({
+      query: '职场',
+      loading: false,
+      response: {
+        ...hitResponse,
+        status: 'no_hit',
+        hits: [],
+        matchedDocuments: 0,
+        deniedOrUnknownMatched: 0,
+        indexFailedMatched: 0,
+      },
+      error: null,
+      submitted: true,
+    });
+    expect(surface.kind).toBe('no-hit');
+    expect(surface.message).toBe(knowledgeRetrieveCopy.noHit);
+    expect(surface.message).not.toBe(knowledgeRetrieveCopy.unavailable);
+  });
+
+  it('exposes corpus empty honesty labels for list/detail vs retrieve kinds', () => {
+    const empty = knowledgeCorpusEmptyHonesty('empty-corpus');
+    expect(empty.label).toBe('空库');
+    expect(empty.detail).toMatch(/不等于检索无命中/);
+    expect(empty.detail).toMatch(/不等于索引不可用/);
+    const noHit = knowledgeCorpusEmptyHonesty('no_hit');
+    expect(noHit.label).toBe('检索无命中');
+    expect(noHit.detail).toBe(knowledgeRetrieveCopy.noHit);
+    const unavailable = knowledgeCorpusEmptyHonesty('unavailable');
+    expect(unavailable.label).toBe('索引不可用');
+    expect(unavailable.detail).toBe(knowledgeRetrieveCopy.unavailable);
+    expect(knowledgeManageCopy.detailEmptyPartsNote).toMatch(/不是检索无命中/);
+    expect(knowledgeManageCopy.detailEmptyPartsNote).toMatch(/不是索引不可用/);
+    expect(knowledgeManageCopy.emptyCorpusVsRetrieveDetail).toMatch(/空库不等于检索无命中/);
+  });
+
+  it('keeps Batch6 user-visible manage/soft-archive copy free of tip/worktree/SHA jargon', () => {
+    const banned = /tip|worktree|SHA|rag-?1|rag-?2|track-?[ab]|Batch\d|agent/i;
+    for (const key of [
+      'softArchivePlaceholderButton',
+      'softArchivePlaceholderNote',
+      'softArchiveWaiting',
+      'deleteNotImplemented',
+      'emptyCorpusVsRetrieveDetail',
+      'detailEmptyPartsNote',
+      'emptyCorpusDetail',
+    ] as const) {
+      expect(knowledgeManageCopy[key]).not.toMatch(banned);
+    }
   });
 });
