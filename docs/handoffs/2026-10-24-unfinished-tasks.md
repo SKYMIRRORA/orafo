@@ -64,7 +64,7 @@
 
 - **已经完成：** 个人/节点/剧本存档、55 轮历史翻页、原任务恢复、服务器草稿保存、冲突保留两份及双标签账号隔离已在独立环境验过；3068 项前端通过，3 项条件跳过。
 - **未完成 / 诚实状态（2026-10-30 复核）：** 个人游标分页、节点归档/搜索/草稿/导出等主线能力已在 master 侧落地（见 [产品接线状态](R-1021-16-product-wiring-status.md)）。B5 已说明 PR5 全量合并不安全、仅挑了 adversarial 晚结算测试；**不要再把「整支 wave1 未合入」写成唯一缺口**。
-- **下一步：** 个人同步删除（154）、read-state（155）、个人服务端 fork lineage（156 POST forks）已接（见接线状态）；剩余大项：DeletionMarker 异步清理、节点删除/fork、fork 历史前缀自动合并、个人删/fork UI、硬滚动同步、跨设备附件、20/40/4000 全量迁离。工程内嵌 `forkConversationThrough` ≠ 服务端 fork。
+- **下一步：** 个人同步删除（154）、read-state（155）、个人服务端 fork lineage（156 POST forks）已接（见接线状态）；剩余大项：DeletionMarker 异步清理（pending+诚实空错已有，见 Batch F/G）、节点删除/fork 产品（拒绝头已有，禁假硬删）、fork 历史前缀自动合并、个人删/fork UI 深化、硬滚动同步（软跳诚实收口已有）、跨设备附件、20/40/4000 全量迁离。工程内嵌 `forkConversationThrough` ≠ 服务端 fork。
 - **完成标准：** 空本地缓存仍可从服务器找回个人/节点记录；冲突不覆盖本机输入；账号 A→B 后旧内容与晚到响应不能进入 B；删除后晚到回执不得复活正文。
 - **分支位置（历史）：** `codex/conversation-history-wave1`；现行以 master + [B5](B5-conversation-history-wave1-merge.md) + [接线状态](R-1021-16-product-wiring-status.md) 为准。
 
@@ -82,19 +82,20 @@
 
 ### 5 个人智能体主台完整验收
 
-关联 R-1020-35。2026-10-30 Batches A–F 审计交接：`2026-10-30-personal-agent-batch-{A,B,C,D}-*.md`、[Batch E ledger](2026-10-30-personal-agent-batch-E-ledger.md)、[Batch F soft-jump + DeletionMarker pending](2026-10-30-personal-agent-batch-F-soft-jump-deletion-marker.md)。**五档不假升：隔离证据 ≠ 主台验收。**
+关联 R-1020-35。2026-10-30/31 Batches A–G 审计交接：`2026-10-30-personal-agent-batch-{A,B,C,D}-*.md`、[Batch E ledger](2026-10-30-personal-agent-batch-E-ledger.md)、[Batch F soft-jump + DeletionMarker pending](2026-10-30-personal-agent-batch-F-soft-jump-deletion-marker.md)、[Batch G honesty + prefs](2026-10-30-personal-agent-batch-G-honesty-prefs.md)。**五档不假升：隔离证据 ≠ 主台验收。**
 
 - **已经完成：** 固定源码验收与主台临时记忆新增、更正、启停、重复启用拒绝、刷新回读；验收两条记忆最后均停用。
-- **隔离已验 / 隔离部分已验（2026-10-30 A–F；均标 主台未验）：**
+- **隔离已验 / 隔离部分已验（2026-10-30/31 A–G；均标 主台未验）：**
   - A 记忆闭环：`compilePersonal` 围栏+工具路径（正文非自动注入属设计）；NL 意图单元；harness PG 遗忘/撤回；历史 fallback+工具（见 Batch A）。
   - B §5 切片：HTTP 审阅生命周期与跨账号隔离；Command GET/unknown；ForgetPurges；data PersonalAgent/Memory（见 Batch B）。**未本轮实测** 原报价/Meter/支付。
   - C 个人会话删除确认 + fork UI（unit/mock）；阅读 tip 仍为软提示非硬滚动（见 Batch C）。
   - D member vs personal 客户端边界（unit/mock）；member 下拒个人私写；settings/memory-intent 仅轻量 `:member:` 命名空间拒绝，未打 mem-*（见 Batch D）。
   - F 软跳到上次读到 + `relativeOffset` PUT 路径；DeletionMarker **pending** 同事务写入（mig **159**）+ 会话内 soft refuse（unit/mock + harness PG）。**仍非**硬滚动自动同步；**仍非** DeletionMarker 异步清理/导出撤权/outbox 扫墓；节点删/fork 未做（见 Batch F）。
-- **未完成（主台未验及大项）：** 共享主台 / 双账号浏览器上的 NL 记忆审阅→POST、模型实际读取记忆正文、零费用遗忘后新 Run 无旧文；原报价确认、图像任务及费用/刷新找回（不冒充已恢复）；DeletionMarker **异步全链路**、硬滚动 auto sync、节点删/fork；mem-* 记忆管理页改写。两项冲突/读取提示只有本机修复草案。
+  - G hard-scroll 诚实收口（「仅软跳提示…自动硬滚动未就绪」）；DeletionMarker async/export/outbox **空错/拒绝态**（code-only，保留 mig **159**）；node delete·fork **拒绝头**（禁假硬删）；**prefs GET/PUT** `/personal-agent/preferences` 字段 `personalMemoryEnabled`（mig **160**）+ 非禁区 `personal-memory-prefs.ts` 供 mem-2；workspace 勾选改走真实 API（见 Batch G）。**仍非**硬滚动 worker / DeletionMarker 异步全链路 / 节点硬删产品。
+- **未完成（主台未验及大项）：** 共享主台 / 双账号浏览器上的 NL 记忆审阅→POST、模型实际读取记忆正文、零费用遗忘后新 Run 无旧文；原报价确认、图像任务及费用/刷新找回（不冒充已恢复）；DeletionMarker **异步全链路**、硬滚动 auto sync、节点删/fork 产品路径；mem-* 记忆管理页改写（prefs API 已就绪，见 Batch G / mem-2 接线）。两项冲突/读取提示只有本机修复草案。
 - **下一步：** 主台专项复验上述隔离项；零费用生命周期与双账号隔离先验。支付/图像商业恢复与旧任务另轨。沿用户决定，原负责人完成集成后再安排受控部署。
 - **完成标准：** 原报价与批准绑定，unknown 沿原 child 查询；关闭/遗忘后没有继续消费失效记忆；草稿和晚到响应不串用户。旧商业额度已经耗尽，新增调用另报实际报价。**不能把隔离 unit/PG PASS 写成主台已验。**
-- **来源：** 原目录 `docs/handoffs/R-1020-35-personal-agent-main.md`，主台预检及未验清单；A–F 审计 tip 见各 handoff；E ledger `4236f995b`；F 见本批 tip（确认 `git log -1`）。
+- **来源：** 原目录 `docs/handoffs/R-1020-35-personal-agent-main.md`，主台预检及未验清单；A–G 审计 tip 见各 handoff；E ledger `4236f995b`；F `9b5f04a7a`；G 见本批 tip（确认 `git log -1`）。
 
 ### 6 产品团队原529任务与真实自主执行
 
