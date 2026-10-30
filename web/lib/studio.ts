@@ -443,7 +443,7 @@ export const ideas = [
  { id: 'mars', title: '落日之后，还有宇宙', category: 'fantasy', label: '奇思妙想', image: '/images/desert.jpg', author: '远方计划', duration: '00:48', prompt: '遥远星球上的橙红沙海，落日映照起伏的沙丘。一个微小的探险者走向天际，在无声世界里寻找新的信号。史诗科幻风格，宽银幕。' },
 ];
 export type Idea = typeof ideas[number];
-export const filters = [{ id: 'all', name: '为你推荐' }, { id: 'film', name: '电影感' }, { id: 'anime', name: '动画世界' }, { id: 'ad', name: '创意广告' }, { id: 'fantasy', name: '奇思妙想' }];
+export const filters = [{ id: 'all', name: '全部' }, { id: 'film', name: '电影感' }, { id: 'anime', name: '动画世界' }, { id: 'ad', name: '创意广告' }, { id: 'fantasy', name: '奇思妙想' }];
 const shotTitles = ['建立世界', '故事发生', '情绪推进', '余韵与回响'];
 
 function isPoint(value: unknown): value is Point {

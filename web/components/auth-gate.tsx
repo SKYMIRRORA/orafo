@@ -59,7 +59,7 @@ function BrandPanel() {
     <aside className="auth-visual" aria-hidden="true">
       <div className="auth-visual-main">
         <BrandMark />
-        <h2 className="auth-visual-title">把灵感<br />做成作品</h2>
+        <h2 className="auth-visual-title">把想法<br />做成作品</h2>
         <p className="auth-visual-copy">从一个想法开始，逐步写出剧本、整理分镜，把画面与声音放进同一部作品。</p>
         <ul className="auth-visual-list">
           <li><span />剧本、分镜与剪辑接着做</li>
