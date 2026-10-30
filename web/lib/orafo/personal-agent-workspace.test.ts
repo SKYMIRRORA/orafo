@@ -126,10 +126,39 @@ describe('personal history controls', () => {
       readState: null,
     });
     expect(html).toContain('上次读到序号 3');
-    expect(html).toContain('仅软跳提示，非硬同步；自动硬滚动未就绪');
-    expect(html).toContain('data-sync="soft-only"');
+    // Batch K: tip-ahead + turn resolvable → when-present honesty (auto path armed; soft jump CTA remains).
+    expect(html).toContain('data-sync="hard-scroll-when-present"');
+    expect(html).toContain('data-hard-scroll-status="armed"');
+    expect(html).toContain('目标在页内时自动滚到该轮');
     expect(html).toContain('跳到该序号');
     expect(html).toContain('data-turn-id="22222222-2222-4222-8222-222222222222"');
+    expect(html).not.toContain('硬滚动同步已完成');
+    expect(html).not.toContain('仅软跳提示，非硬同步；自动硬滚动未就绪');
+  });
+
+  it('marks awaiting honesty when tip turn is not in the loaded page (Batch K)', () => {
+    const turn = {
+      id: '22222222-2222-4222-8222-222222222222',
+      text: 'hello',
+      run: { id: '33333333-3333-4333-8333-333333333333', state: 'succeeded', planRevision: 1, scope: {}, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' },
+      createdAt: '2026-10-18T00:00:00Z',
+      historyOrder: '1',
+      proposals: [],
+    };
+    const html = page({
+      conversations: [{ id: '11111111-1111-4111-8111-111111111111', title: 't', revision: 1, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' }],
+      currentConversationId: '11111111-1111-4111-8111-111111111111',
+      detail: {
+        conversation: { id: '11111111-1111-4111-8111-111111111111', title: 't', revision: 1, createdAt: '2026-10-18T00:00:00Z', updatedAt: '2026-10-18T00:00:00Z' },
+        turns: [turn as never],
+      },
+      readTip: { lastReadSeq: 9, deviceId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', updatedAt: '2026-10-18T00:00:00Z' },
+      readState: { conversationId: '11111111-1111-4111-8111-111111111111', deviceId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', anchorItemId: turn.id, relativeOffset: 0, lastReadSeq: 1, revision: 1, updatedAt: '2026-10-18T00:00:00Z' },
+    });
+    expect(html).toContain('上次读到序号 9');
+    expect(html).toContain('data-sync="hard-scroll-awaiting-element"');
+    expect(html).toContain('目标轮次不在当前页');
+    expect(html).toContain('跳到该序号');
     expect(html).not.toContain('硬滚动同步已完成');
   });
 });
