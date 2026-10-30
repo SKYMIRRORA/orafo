@@ -93,6 +93,7 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 - Batch1 handoff tip：`92557e0905103da6f3e1946e5fd19f4a6712e86c`
 - Batch2 tip：c99d679378d669593c65ae5e4b4dbbc17d9b0245
 - Batch2 handoff tip：`f6937727191359fb7217bf30a83b89583c8e525a`
+- Batch3 tip：`8a1652da4109cab012e306c62d6e8aa0bab17947`
 
 ---
 
@@ -193,3 +194,8 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 1. 主台 retrieve 路由合入后的真实浏览器核对仍延期（本批不代验）。
 2. 全站 `--ds-*` 仍归 design-std；本批不扩到 knowledge-library 以外。
 3. 其他 purpose（非 `model_input`）若未来开放，需管理员另定契约与文案；本批 UI **故意不提供**切换。
+
+### 本地 tip（不 push）
+
+- Batch3 substantive：`8a1652da4109cab012e306c62d6e8aa0bab17947`
+
