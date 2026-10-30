@@ -9,7 +9,7 @@ import { visualStyles } from '@/lib/studio';
 import type { CreationStart } from '@/lib/orafo/creation-brief';
 import { buildDramaCreativeBrief, evergreenDramaMechanisms, type DramaMemeSelection } from '@/lib/orafo/drama-creative';
 import { effectiveMemeStatus, filterKnowledgeMemes, formatKnowledgeTime, isCertainKnowledgeRejection, knowledge, knowledgeContentMatches, knowledgeMemeSelection, knowledgeMemeModelSelection, knowledgeSingleLineList, knowledgeSourceStatus, mergeKnowledgeCatalog, parseKnowledgeSingleLineList, memeStatusNames, safeKnowledgeSourceUrl, validateKnowledgeInput, KnowledgePermissionClient, knowledgePermissionState, knowledgePermissionOperationsForCard, type KnowledgePermissionOperation, type KnowledgeLibrary as LibraryData, type KnowledgeMeme, type MemeFilter, type MemeImport } from '@/lib/orafo/knowledge';
-import { knowledgeRetrieve, knowledgeRetrieveSurface, knowledgeRetrieveDeniedNote, knowledgeLibraryListSurface, knowledgeRetrieveCopy, type KnowledgeRetrieveHit, type KnowledgeRetrieveResponse } from '@/lib/orafo/knowledge-retrieve';
+import { knowledgeRetrieve, knowledgeRetrieveSurface, knowledgeRetrieveDeniedNote, knowledgeLibraryListSurface, knowledgeRetrieveCopy, knowledgeManageCopy, knowledgeUploadFailureMessage, knowledgeDeleteFailureMessage, type KnowledgeRetrieveHit, type KnowledgeRetrieveResponse } from '@/lib/orafo/knowledge-retrieve';
 import './knowledge-library.css';
 import './canvas/drama-project-knowledge.css';
 
@@ -19,7 +19,8 @@ const lines = (text: string) => text.split(/\n/).map(value => value.trim()).filt
 export default function KnowledgeLibrary({ onCreate, canManage = false, namespace }: { onCreate: (brief: CreationStart) => Promise<void>; canManage?: boolean; namespace: string }) {
  const [data, setData] = useState<LibraryData | null>(null);
  const [catalog, setCatalog] = useState<Record<string, KnowledgeMeme>>({});
- const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
+ const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error' | 'no-permission'>('loading');
+ const [listError, setListError] = useState<unknown | null>(null);
  const [query, setQuery] = useState('');
  const [filter, setFilter] = useState<MemeFilter>('all');
  const [pagePosition, setPagePosition] = useState<{binding:string;cursor:string;previous:string[]}>({binding:'',cursor:'',previous:[]});
@@ -69,16 +70,19 @@ export default function KnowledgeLibrary({ onCreate, canManage = false, namespac
  const load = useCallback(async (quiet = false) => {
   if (busyRef.current) return;
   const version = ++readVersion.current;
-  if (!quiet) setLoadState('loading');
+  if (!quiet) { setLoadState('loading'); setListError(null); }
   try {
    const position=JSON.stringify(queryRef.current);
    const next = await knowledge.list(queryRef.current);
    if (!mounted.current || version !== readVersion.current) return;
-   responsePosition.current=position;receive(next); setLoadState('ready'); if (!quiet) setNotice('');
-  } catch {
+   responsePosition.current=position;receive(next); setListError(null); setLoadState('ready'); if (!quiet) setNotice('');
+  } catch (error) {
    if (mounted.current && version === readVersion.current) {
-    if (!quiet) setLoadState('error');
-    else setNotice('暂时没有读到新记录，当前列表保留。');
+    if (!quiet) {
+     setListError(error);
+     const denied = error instanceof OrafoApiError && ([401, 403].includes(error.status) || error.code === 'forbidden' || error.code === 'unauthorized');
+     setLoadState(denied ? 'no-permission' : 'error');
+    } else setNotice('暂时没有读到新记录，当前列表保留。不要把这次当作列表已刷新成功。');
    }
   }
  }, [receive]);
@@ -106,7 +110,7 @@ export default function KnowledgeLibrary({ onCreate, canManage = false, namespac
  useEffect(() => { if (activeId && window.matchMedia('(max-width: 700px)').matches) detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [activeId]);
  useEffect(() => { if (importOpen) editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [importOpen, editing?.id]);
 
- const perform = async (name: string, operation: () => Promise<LibraryData>) => {
+ const perform = async (name: string, operation: () => Promise<LibraryData>, onError?: (error: unknown) => string) => {
   if (busyRef.current) return;
   busyRef.current = name; readVersion.current++; setBusy(name); setNotice('');
   try {
@@ -114,9 +118,13 @@ export default function KnowledgeLibrary({ onCreate, canManage = false, namespac
    if (!mounted.current) return;
    receive(next);
    const filtered = await knowledge.list(queryRef.current);
-   if (mounted.current) { receive(filtered); setLoadState('ready'); }
-  } catch {
-   if (mounted.current) setNotice(name === 'refresh' ? '本次检查结果暂未确认，列表保留。可重新读取状态。' : '操作结果暂未确认，可重新读取状态后再操作。');
+   if (mounted.current) { receive(filtered); setListError(null); setLoadState('ready'); }
+  } catch (error) {
+   if (mounted.current) {
+    if (onError) setNotice(onError(error));
+    else if (name === 'refresh') setNotice('本次检查结果暂未确认，列表保留。可重新读取状态。不要把这次当作检查成功。');
+    else setNotice('操作结果暂未确认，可重新读取状态后再操作。不要把这次当作已成功。');
+   }
   } finally { busyRef.current = ''; if (mounted.current) setBusy(''); }
  };
 
@@ -159,7 +167,7 @@ export default function KnowledgeLibrary({ onCreate, canManage = false, namespac
     if (updated.status === 'archived') setSelectedIds(ids => ids.filter(id => id !== updated.id));
    }
    return knowledge.list(queryRef.current);
-  });
+  }, error => status === 'archived' ? knowledgeDeleteFailureMessage(error).message : (error instanceof OrafoApiError && [401, 403].includes(error.status) ? knowledgeManageCopy.uploadCertainForbidden : '核验结果暂未确认，可重新读取后再操作。不要把这次当作已成功。'));
  };
  const create = async () => {
   if (!idea.trim() || busyRef.current) return;
@@ -205,7 +213,7 @@ export default function KnowledgeLibrary({ onCreate, canManage = false, namespac
   finally { busyRef.current = ''; if (mounted.current) setBusy(''); }
  };
 
- const listSurface = knowledgeLibraryListSurface({ loadState, hasData: !!data, visibleCount: visible.length, query, filterAll: filter === 'all' });
+ const listSurface = knowledgeLibraryListSurface({ loadState, hasData: !!data, visibleCount: visible.length, query, filterAll: filter === 'all', error: listError });
  const retrieveSurface = knowledgeRetrieveSurface({ query: retrieveQuery, loading: retrieveLoading, response: retrieveResponse, error: retrieveError, submitted: retrieveSubmitted });
  const retrieveDeniedNote = knowledgeRetrieveDeniedNote(retrieveResponse?.deniedOrUnknownMatched);
  const runRetrieve = async () => {
@@ -241,7 +249,7 @@ export default function KnowledgeLibrary({ onCreate, canManage = false, namespac
   <div className="knowledge-filters"><label>来源站点<select aria-label="筛选知识来源站点" value={sourceFilter} onChange={event => setSourceFilter(event.target.value)}><option value="">当前返回的全部来源</option>{sourceOptions.map(source => <option key={source} value={source}>{source}</option>)}</select></label><label>发现于此日期之后<input type="date" aria-label="筛选知识发现日期" value={observedAfter} onChange={event => setObservedAfter(event.target.value)} /></label><p role="status">当前返回范围内 {visible.length} 条匹配</p>{(sourceFilter || observedAfter) && <button type="button" onClick={() => { setSourceFilter(''); setObservedAfter(''); }}>清除来源与日期筛选</button>}</div>
   <div className={`knowledge-reading${active ? ' has-detail' : ''}`}>
    <section className="knowledge-results" aria-label="热梗列表" aria-busy={loadState === 'loading'}>
-    {listSurface.kind === 'loading' ? <div className="knowledge-empty"><RefreshCw size={24} className="knowledge-spinning" /><h2>{listSurface.title}</h2></div> : listSurface.kind === 'load-error' ? <div className="knowledge-empty"><BookOpen size={26} /><h2>{listSurface.title}</h2><p>{listSurface.detail}</p><button type="button" className="secondary-button" onClick={() => void load()}>重新读取</button></div> : listSurface.kind !== 'ready' ? <div className="knowledge-empty"><Search size={26} /><h2>{listSurface.title}</h2><p>{listSurface.detail}</p>{canManage && (listSurface.kind === 'empty' || listSurface.kind === 'filtered-empty') && <button type="button" className="secondary-button knowledge-empty-import" onClick={() => { setEditing(null); setImportOpen(true); }}>带来源导入</button>}</div> : pageItems.map(meme => {
+    {listSurface.kind === 'loading' ? <div className="knowledge-empty" data-kind="loading"><RefreshCw size={24} className="knowledge-spinning" /><h2>{listSurface.title}</h2></div> : listSurface.kind === 'load-error' || listSurface.kind === 'no-permission' ? <div className="knowledge-empty" data-kind={listSurface.kind}><BookOpen size={26} /><h2>{listSurface.title}</h2><p>{listSurface.detail}</p>{listSurface.kind === 'load-error' && <button type="button" className="secondary-button" onClick={() => void load()}>重新读取</button>}</div> : listSurface.kind !== 'ready' ? <div className="knowledge-empty" data-kind={listSurface.kind}><Search size={26} /><h2>{listSurface.title}</h2><p>{listSurface.detail}</p>{canManage && (listSurface.kind === 'empty' || listSurface.kind === 'filtered-empty') && <button type="button" className="secondary-button knowledge-empty-import" onClick={() => { setEditing(null); setImportOpen(true); }}>带来源导入</button>}</div> : pageItems.map(meme => {
      const status = effectiveMemeStatus(meme);
      return <article key={meme.id} className={`knowledge-meme${activeId === meme.id ? ' is-selected' : ''}`}><button type="button" className="knowledge-meme-open" aria-expanded={activeId === meme.id} onClick={() => setActiveId(activeId === meme.id ? null : meme.id)}><div><span className="knowledge-status" data-status={status}>{memeStatusNames[status]}</span><span className="knowledge-meme-date">发现 {formatKnowledgeTime(meme.observedAt)}</span></div><h2>{meme.title}</h2><p>{meme.summary}</p><footer><span>{meme.tags.slice(0, 3).join(' · ') || meme.mechanism || '待补充剧情机制'}</span><ChevronRight size={16} /></footer></button><span className="knowledge-meme-use">{selectedIds.includes(meme.id) && <Check size={13} />}有效至 {formatKnowledgeTime(meme.expiresAt)}</span></article>;
     })}
@@ -328,7 +336,7 @@ function MemeImportForm({ meme, namespace, restored, onPendingChange, onClose, o
   const status = frozen?.status ?? (meme && checked ? 'verified' : 'candidate');
   if (status === 'verified' && (!content.mechanism || !content.uses.length || !content.pitfalls.length || Date.parse(content.expiresAt) <= Date.now())) { setMessage('核验前请补充剧情机制、用法和避坑，并更新有效期。'); return; }
   if (!meme) {
-   if (!intents.save(content)) { setMessage('浏览器暂时无法保留这次提交，尚未发送。请允许会话存储后重试。'); return; }
+   if (!intents.save(content)) { setMessage(knowledgeManageCopy.uploadSessionBlocked); return; }
    onPendingChange(content);
   }
   lock.current = true; setBusy(true); setFrozen({ content, status }); setMessage('');
@@ -338,11 +346,12 @@ function MemeImportForm({ meme, namespace, restored, onPendingChange, onClose, o
    if (!meme) { intents.clear(content.id); onPendingChange(null); }
    await onImported(updated);
   } catch (error) {
+   const failure = knowledgeUploadFailureMessage(error);
    if (isCertainKnowledgeRejection(error)) {
     if (!meme) { intents.clear(content.id); onPendingChange(null); }
     setFrozen(null);
-    setMessage(error.status === 409 ? '记录已有更新，请关闭表单后重新打开再编辑。' : error.status === 403 ? '当前账户不能修改知识库，请联系工作室管理员。' : '内容未保存，请核对字段限制、来源和有效期后重试。');
-   } else setMessage('保存结果暂未确认。本次内容已保留，可核对记录或重试同一次保存。');
+    setMessage(failure.message);
+   } else setMessage(failure.message);
   } finally { lock.current = false; setBusy(false); }
  };
  return <form className="knowledge-import" onSubmit={event => void submit(event)}>
@@ -360,7 +369,7 @@ function MemeImportForm({ meme, namespace, restored, onPendingChange, onClose, o
    <label>使用避坑 · 每行一项，最多 16 项<textarea required maxLength={8100} value={fields.pitfalls} onChange={event => set('pitfalls', event.target.value)} placeholder="出处、人物伤害、过时表达或套用风险，每项不超过 500 字" /></label>
    {meme && <label className="knowledge-review-check"><input type="checkbox" checked={checked} onChange={event => setChecked(event.target.checked)} />我已核对全部出处、发布时间和上述拆解</label>}
   </fieldset>
-  <p role="status">{message}</p>
+  <p role="status" className={message ? 'knowledge-manage-status' : undefined} data-failed={message ? 'true' : undefined}>{message}</p>
   <footer>{frozen && <button type="button" className="secondary-button" disabled={busy} onClick={async () => { setBusy(true); try { const current = await knowledge.get(frozen.content.id); if (knowledgeContentMatches(current, frozen.content, meme ? frozen.status : undefined)) { if (!meme) { intents.clear(frozen.content.id); onPendingChange(null); } await onImported(current); } else if (meme && current.revision !== meme.revision) { setFrozen(null); setMessage('记录已有更新，请关闭表单后重新打开再编辑。'); } else setMessage('目前没有读到本次更改，可以重试同一次保存。'); } catch (error) { setMessage(error instanceof OrafoApiError && error.status === 404 ? '目前没有读到本次记录，可以重试同一次保存。' : '暂时无法核对记录，本次内容继续保留。'); } finally { setBusy(false); } }}>核对保存记录</button>}<button type="submit" className="primary-button" disabled={busy}>{busy ? '正在保存' : frozen ? '重试同一次保存' : meme ? checked ? '保存并标为已核验' : '保存拆解 · 待核验' : '保存为待核验'}</button></footer>
  </form>;
 }

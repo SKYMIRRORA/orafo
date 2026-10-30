@@ -434,3 +434,51 @@
   background: var(--ds-surface, var(--surface));
   border-radius: var(--ds-radius-xl, 16px);
 }
+
+
+/* Batch4 design-tokens pilot continuation (--ds-* with shell fallbacks). Knowledge library manage/empty honesty only; not sitewide. */
+.knowledge-empty{
+  padding: var(--ds-space-10, 40px) var(--ds-space-6, 24px);
+  gap: var(--ds-space-3, 12px);
+  color: var(--ds-text-3, var(--text-3));
+  border-radius: var(--ds-radius-lg, 12px);
+}
+.knowledge-empty[data-kind="empty"],
+.knowledge-empty[data-kind="filtered-empty"]{
+  border: 1px dashed var(--ds-line, var(--line));
+  background: var(--ds-bg-elev, var(--bg-elev, transparent));
+}
+.knowledge-empty[data-kind="load-error"],
+.knowledge-empty[data-kind="no-permission"]{
+  border: 1px solid var(--ds-line-strong, var(--line-strong, var(--line)));
+  background: var(--ds-surface-2, var(--surface-2, transparent));
+}
+.knowledge-empty h2{
+  color: var(--ds-text, var(--text));
+  font-size: var(--ds-font-size-md, 16px);
+  line-height: var(--ds-line-height-normal, 1.5);
+}
+.knowledge-empty p{
+  color: var(--ds-text-3, var(--text-3));
+  font-size: var(--ds-font-size-sm, 12px);
+  line-height: var(--ds-line-height-loose, 1.75);
+}
+.knowledge-manage-status[data-failed="true"]{
+  margin: var(--ds-space-3, 12px) 0 0;
+  padding: var(--ds-space-3, 12px) var(--ds-space-3, 12px);
+  border-radius: var(--ds-radius-md, 8px);
+  border: 1px solid var(--ds-line, var(--line));
+  background: var(--ds-surface-2, var(--surface-2, transparent));
+  color: var(--ds-warning, #e7cf9d);
+  font-size: var(--ds-font-size-sm, 12px);
+  line-height: var(--ds-line-height-normal, 1.5);
+}
+.knowledge-library-editorial .knowledge-empty[data-kind="empty"],
+.knowledge-library-editorial .knowledge-empty[data-kind="filtered-empty"]{
+  border-color: var(--ds-line, var(--line));
+  background: var(--ds-bg-elev, var(--bg-elev));
+}
+.knowledge-library-editorial .knowledge-manage-status[data-failed="true"]{
+  color: var(--ds-warning, #e7cf9d);
+  border-color: var(--ds-line-strong, var(--line-strong));
+}

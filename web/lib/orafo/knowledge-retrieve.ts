@@ -239,30 +239,96 @@ export function createKnowledgeRetrieveClient(http: Http = api) {
 
 export const knowledgeRetrieve = createKnowledgeRetrieveClient();
 
+/** Manage-face honesty for upload/list/delete against existing meme APIs (no invented endpoints).
+ * Upload = POST /knowledge/memes/import; delete = soft archive via PATCH status=archived (no hard DELETE).
+ * Track A Batch4 lifecycle tip was not available at Batch4 land — UI maps existing contract only.
+ */
+export const knowledgeManageCopy = {
+  listLoading: '正在读取知识库',
+  listLoadError: '知识库暂时没有读出来',
+  listLoadErrorDetail: '请重新读取；不要把这次当作列表已加载成功。',
+  listNoPermission: '当前账户无权读取知识库列表',
+  listNoPermissionDetail: '这不是列表已加载成功；请联系工作室管理员确认权限后再试。',
+  emptyCorpusTitle: '知识库目前没有条目',
+  emptyCorpusDetail: '这是空库，不是检索失败，也不是向量索引。可检查新梗、带来源导入，或先用下方常青机制写故事。',
+  filteredEmptyTitle: '没有找到这个梗',
+  filteredEmptyDetail: '试试人物类型或剧情机制。筛选结果为空不等于空库。',
+  filteredStatusEmptyTitle: '这个状态下还没有记录',
+  filteredStatusEmptyDetail: '切换筛选或导入有出处的条目。筛选结果为空不等于空库。',
+  uploadCertainConflict: '记录已有更新，请关闭表单后重新打开再编辑。',
+  uploadCertainForbidden: '当前账户不能修改知识库，请联系工作室管理员。',
+  uploadCertainInvalid: '内容未保存，请核对字段限制、来源和有效期后重试。',
+  uploadUncertain: '保存结果暂未确认。本次内容已保留，可核对记录或重试同一次保存。不要把这次当作导入成功。',
+  uploadSessionBlocked: '浏览器暂时无法保留这次提交，尚未发送。请允许会话存储后重试。',
+  deleteCertainForbidden: '当前账户不能归档知识记录，请联系工作室管理员。',
+  deleteCertainConflict: '记录已有更新，归档未完成。请重新读取后再试。',
+  deleteCertainInvalid: '归档未完成，请核对后再试。不要把这次当作已删除。',
+  deleteUncertain: '归档结果暂未确认，列表保留原状态。可重新读取后再操作；不要把这次当作已删除。',
+  deleteNotHard: '本页归档为软归档（PATCH status=archived），不是硬删除接口。',
+} as const;
+
+export type KnowledgeManageFailureKind = 'no-permission' | 'conflict' | 'invalid' | 'uncertain';
+
+/** Map import/review upload failures. Certain 4xx never look like success; uncertain keep pending content. */
+export function knowledgeUploadFailureMessage(error: unknown): { kind: KnowledgeManageFailureKind; message: string } {
+  if (error instanceof OrafoApiError) {
+    if ([401, 403].includes(error.status) || error.code === 'forbidden' || error.code === 'unauthorized') {
+      return { kind: 'no-permission', message: knowledgeManageCopy.uploadCertainForbidden };
+    }
+    if (error.status === 409 || error.code === 'conflict') {
+      return { kind: 'conflict', message: knowledgeManageCopy.uploadCertainConflict };
+    }
+    if ([400, 404, 413, 415, 422, 429].includes(error.status) || error.code === 'invalid_argument' || error.code === 'not_found') {
+      return { kind: 'invalid', message: knowledgeManageCopy.uploadCertainInvalid };
+    }
+  }
+  return { kind: 'uncertain', message: knowledgeManageCopy.uploadUncertain };
+}
+
+/** Map archive (soft-delete) failures. Never claim hard-delete success. */
+export function knowledgeDeleteFailureMessage(error: unknown): { kind: KnowledgeManageFailureKind; message: string } {
+  if (error instanceof OrafoApiError) {
+    if ([401, 403].includes(error.status) || error.code === 'forbidden' || error.code === 'unauthorized') {
+      return { kind: 'no-permission', message: knowledgeManageCopy.deleteCertainForbidden };
+    }
+    if (error.status === 409 || error.code === 'conflict') {
+      return { kind: 'conflict', message: knowledgeManageCopy.deleteCertainConflict };
+    }
+    if ([400, 404, 413, 415, 422, 429].includes(error.status) || error.code === 'invalid_argument' || error.code === 'not_found') {
+      return { kind: 'invalid', message: knowledgeManageCopy.deleteCertainInvalid };
+    }
+  }
+  return { kind: 'uncertain', message: knowledgeManageCopy.deleteUncertain };
+}
+
 /** Library list surface for empty / error honesty (existing meme list). */
-export type KnowledgeLibraryListSurfaceKind = 'loading' | 'load-error' | 'empty' | 'filtered-empty' | 'ready';
+export type KnowledgeLibraryListSurfaceKind = 'loading' | 'load-error' | 'no-permission' | 'empty' | 'filtered-empty' | 'ready';
 
 export function knowledgeLibraryListSurface(input: {
-  loadState: 'loading' | 'ready' | 'error';
+  loadState: 'loading' | 'ready' | 'error' | 'no-permission';
   hasData: boolean;
   visibleCount: number;
   query: string;
   filterAll: boolean;
+  error?: unknown | null;
 }): { kind: KnowledgeLibraryListSurfaceKind; title: string; detail: string } {
   if (input.loadState === 'loading' && !input.hasData) {
-    return { kind: 'loading', title: '正在读取知识库', detail: '' };
+    return { kind: 'loading', title: knowledgeManageCopy.listLoading, detail: '' };
+  }
+  if (input.loadState === 'no-permission' || (input.loadState === 'error' && input.error instanceof OrafoApiError && ([401, 403].includes(input.error.status) || input.error.code === 'forbidden' || input.error.code === 'unauthorized'))) {
+    return { kind: 'no-permission', title: knowledgeManageCopy.listNoPermission, detail: knowledgeManageCopy.listNoPermissionDetail };
   }
   if (input.loadState === 'error') {
-    return { kind: 'load-error', title: '知识库暂时没有读出来', detail: '请重新读取；不要把这次当作列表已加载成功。' };
+    return { kind: 'load-error', title: knowledgeManageCopy.listLoadError, detail: knowledgeManageCopy.listLoadErrorDetail };
   }
   if (input.visibleCount === 0) {
     if (input.query.trim()) {
-      return { kind: 'filtered-empty', title: '没有找到这个梗', detail: '试试人物类型或剧情机制。' };
+      return { kind: 'filtered-empty', title: knowledgeManageCopy.filteredEmptyTitle, detail: knowledgeManageCopy.filteredEmptyDetail };
     }
     if (input.filterAll) {
-      return { kind: 'empty', title: '先把有出处的灵感放进来', detail: '可以检查新梗、带来源导入，也可以先用下面的常青机制写故事。' };
+      return { kind: 'empty', title: knowledgeManageCopy.emptyCorpusTitle, detail: knowledgeManageCopy.emptyCorpusDetail };
     }
-    return { kind: 'filtered-empty', title: '这个状态下还没有记录', detail: '切换筛选或导入有出处的条目。' };
+    return { kind: 'filtered-empty', title: knowledgeManageCopy.filteredStatusEmptyTitle, detail: knowledgeManageCopy.filteredStatusEmptyDetail };
   }
   return { kind: 'ready', title: '', detail: '' };
 }

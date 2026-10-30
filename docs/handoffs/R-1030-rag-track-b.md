@@ -198,4 +198,66 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 ### 本地 tip（不 push）
 
 - Batch3 substantive：`8a1652da4109cab012e306c62d6e8aa0bab17947`
+---
 
+## Batch4（2026-10-30 Asia/Singapore）— 管理面上传/列表/归档失败 + 空库诚实
+
+### 管理员裁定（本批锁定，未改）
+
+| 项 | 裁定 |
+| --- | --- |
+| 主台 Track A retrieve 烟雾 | **延期** — 保持 **主台未验**；不伪造绿 |
+| 检索入口是否放在短剧创作旁 | **不加** |
+| 全站 `--ds-*` | **归 design-std** — 仅继续 knowledge-library 薄试点 |
+
+### Track A Batch4 lifecycle
+
+- 核对 `.local/rag1-20261030` tip（当时仍为 retrieve mig/PG 批；**未见**独立 Batch4 upload/list/delete lifecycle 契约）。
+- **本批为 UI-only**：对照既有 meme 契约实现诚实态，**不发明**新 endpoint，不把软归档伪装成硬删除成功。
+
+| 既有契约 | UI 映射 |
+| --- | --- |
+| `POST /knowledge/memes/import` | 上传/导入失败表面（`knowledgeUploadFailureMessage`） |
+| `GET /knowledge/memes` | 列表失败 / 无权 / 空库（`knowledgeLibraryListSurface`） |
+| `PATCH ... status=archived` | 归档（软删除）失败表面（`knowledgeDeleteFailureMessage`）；文案明确不是硬删除接口 |
+
+### 交付
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| 上传失败诚实 | shipped | 403/409/4xx 确定拒绝 vs 不确定未确认；不确定不声称导入成功 |
+| 列表失败 / 无权 | shipped | `load-error` / `no-permission`；不把失败当列表已加载 |
+| 空库 | shipped | `empty` 文案区分空库 ≠ 检索失败 ≠ 向量索引；筛空注明 ≠ 空库 |
+| 归档失败诚实 | shipped | 失败不声称已删除；保留原列表 |
+| `--ds-*` 薄续 | shipped | empty / manage-status 接到 `--ds-*`（仍带 fallback）；不全站 |
+| 403 / `local_keyword_standin` / 关键词检索替身 / purpose-fixed | 保持 | Batch1–3 规则不变 |
+| vitest | shipped | `knowledge-retrieve.test.ts` + `knowledge.test.ts` → **27 passed** |
+| 浏览器 | **主台未验** | 与裁定一致 |
+
+### 变更文件
+
+- `web/lib/orafo/knowledge-retrieve.ts`（`knowledgeManageCopy` / upload·delete failure / list surface 空库·无权）
+- `web/lib/orafo/knowledge-retrieve.test.ts`
+- `web/components/knowledge-library.tsx`
+- `web/components/knowledge-library.css`（Batch4 `--ds-*` 薄试点）
+- `docs/handoffs/R-1030-rag-track-b.md`（本段）
+
+未改：backend · payments · G-04 · Decision · GPU · harness · o6 / mod-* / personal-agent-workspace。不 push / 不 PR / 不 amend BOM 历史。不在用户文案写 tip / worktree / SHA。
+
+### 验证
+
+```text
+npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
+```
+
+（在 `web/` 执行）→ **27 passed**（Asia/Singapore 2026-10-30）。
+
+### Residuals / 需 orafo管理员
+
+1. 主台 retrieve 路由合入后的真实浏览器核对仍延期（本批不代验；**主台未验**）。
+2. Track A 若后续落地独立 lifecycle（真上传/硬删除等），需管理员给出契约后再改 UI；本批刻意不发明。
+3. 全站 `--ds-*` 仍归 design-std；本批不扩到 knowledge-library 以外。
+
+### 本地 tip（不 push）
+
+- Batch4 substantive：（commit 后填）

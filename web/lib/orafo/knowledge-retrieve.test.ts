@@ -5,6 +5,9 @@ import {
   KNOWLEDGE_RETRIEVE_PURPOSE,
   createKnowledgeRetrieveClient,
   knowledgeLibraryListSurface,
+  knowledgeManageCopy,
+  knowledgeUploadFailureMessage,
+  knowledgeDeleteFailureMessage,
   knowledgeRetrieveCopy,
   knowledgeRetrieveDeniedNote,
   knowledgeRetrieveEngineLabel,
@@ -159,24 +162,64 @@ describe('knowledge retrieve surface honesty', () => {
 });
 
 describe('knowledge library list surface honesty', () => {
-  it('covers loading, load failure, empty library, and filtered empty', () => {
+  it('covers loading, load failure, empty corpus, filtered empty, and no-permission', () => {
     expect(knowledgeLibraryListSurface({
       loadState: 'loading', hasData: false, visibleCount: 0, query: '', filterAll: true,
-    })).toMatchObject({ kind: 'loading', title: '正在读取知识库' });
+    })).toMatchObject({ kind: 'loading', title: knowledgeManageCopy.listLoading });
     expect(knowledgeLibraryListSurface({
       loadState: 'error', hasData: false, visibleCount: 0, query: '', filterAll: true,
-    })).toMatchObject({ kind: 'load-error', title: '知识库暂时没有读出来' });
+    })).toMatchObject({ kind: 'load-error', title: knowledgeManageCopy.listLoadError });
+    expect(knowledgeLibraryListSurface({
+      loadState: 'error', hasData: false, visibleCount: 0, query: '', filterAll: true,
+      error: new OrafoApiError(403, { code: 'forbidden', message: 'no' }),
+    })).toMatchObject({ kind: 'no-permission', title: knowledgeManageCopy.listNoPermission });
     expect(knowledgeLibraryListSurface({
       loadState: 'ready', hasData: true, visibleCount: 0, query: '', filterAll: true,
-    })).toMatchObject({ kind: 'empty', title: '先把有出处的灵感放进来' });
+    })).toMatchObject({ kind: 'empty', title: knowledgeManageCopy.emptyCorpusTitle });
+    expect(knowledgeManageCopy.emptyCorpusDetail).toMatch(/空库/);
+    expect(knowledgeManageCopy.emptyCorpusDetail).not.toMatch(/向量\s*RAG|已加载成功/);
     expect(knowledgeLibraryListSurface({
       loadState: 'ready', hasData: true, visibleCount: 0, query: '不存在', filterAll: true,
-    })).toMatchObject({ kind: 'filtered-empty', title: '没有找到这个梗' });
+    })).toMatchObject({ kind: 'filtered-empty', title: knowledgeManageCopy.filteredEmptyTitle });
+    expect(knowledgeManageCopy.filteredEmptyDetail).toMatch(/不等于空库/);
     expect(knowledgeLibraryListSurface({
       loadState: 'ready', hasData: true, visibleCount: 0, query: '', filterAll: false,
     }).kind).toBe('filtered-empty');
     expect(knowledgeLibraryListSurface({
       loadState: 'ready', hasData: true, visibleCount: 2, query: '', filterAll: true,
     }).kind).toBe('ready');
+  });
+});
+
+describe('knowledge manage upload/delete failure honesty', () => {
+  it('maps upload failures without faking success', () => {
+    expect(knowledgeUploadFailureMessage(new OrafoApiError(403, { code: 'forbidden', message: 'x' }))).toMatchObject({
+      kind: 'no-permission', message: knowledgeManageCopy.uploadCertainForbidden,
+    });
+    expect(knowledgeUploadFailureMessage(new OrafoApiError(409, { code: 'conflict', message: 'x' }))).toMatchObject({
+      kind: 'conflict', message: knowledgeManageCopy.uploadCertainConflict,
+    });
+    expect(knowledgeUploadFailureMessage(new OrafoApiError(400, { code: 'invalid_argument', message: 'x' }))).toMatchObject({
+      kind: 'invalid', message: knowledgeManageCopy.uploadCertainInvalid,
+    });
+    expect(knowledgeUploadFailureMessage(new Error('network'))).toMatchObject({
+      kind: 'uncertain', message: knowledgeManageCopy.uploadUncertain,
+    });
+    expect(knowledgeManageCopy.uploadUncertain).toMatch(/不要把这次当作导入成功/);
+  });
+
+  it('maps archive/delete failures without claiming hard delete', () => {
+    expect(knowledgeDeleteFailureMessage(new OrafoApiError(403, { code: 'forbidden', message: 'x' }))).toMatchObject({
+      kind: 'no-permission', message: knowledgeManageCopy.deleteCertainForbidden,
+    });
+    expect(knowledgeDeleteFailureMessage(new OrafoApiError(409, { code: 'conflict', message: 'x' }))).toMatchObject({
+      kind: 'conflict', message: knowledgeManageCopy.deleteCertainConflict,
+    });
+    expect(knowledgeDeleteFailureMessage(new OrafoApiError(500, { code: 'internal', message: 'x' }))).toMatchObject({
+      kind: 'uncertain', message: knowledgeManageCopy.deleteUncertain,
+    });
+    expect(knowledgeManageCopy.deleteUncertain).toMatch(/不要把这次当作已删除/);
+    expect(knowledgeManageCopy.deleteNotHard).toMatch(/软归档|archived/);
+    expect(knowledgeManageCopy.deleteNotHard).not.toMatch(/硬删除成功|已彻底删除/);
   });
 });
