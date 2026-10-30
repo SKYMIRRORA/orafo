@@ -12,6 +12,7 @@
 | 154 | 本流 R-1021-16 个人删除闸门 | 原误用 153 的 `personal_conversation_deletion.sql` 已 `git mv` → `154_personal_conversation_deletion.sql`，与 C-02 并存 |
 | 155 | 本流 ConversationReadState | `155_personal_conversation_read_state.sql` |
 | 156 | 本流 ConversationThread fork lineage | `156_personal_conversation_fork.sql`（见下） |
+| 159 | 本流 DeletionMarker pending（Batch F） | 159_personal_conversation_deletion_marker.sql（**勿用 157**：157 锁定 rag knowledge；158=admin_tasks） |
 
 核对：origin/master 最高迁移为 152；本工作树磁盘仅有 154/155/156（无 153 文件）。peer stash/分支上的 C-02/D5-01 文件保持不动。
 
@@ -34,7 +35,7 @@
 | 会话删除 + deletionEpoch（个人同步闸门） | **本批已接**：迁移 `154_personal_conversation_deletion.sql`（`deleted`/`deletion_epoch`/`deleted_at`）；`DELETE /personal/conversations/{id}` + `expectedRevision` CAS；`CreatePersonalTurn` 同锁拒新写；列表/快照/`PersonalConversation` 过滤已删 | **未宣称**：DeletionMarker 异步清理、导出撤权、outbox 扫墓、节点会话删除、跨设备拒传。节点仍仅 `archived` |
 | 从已完成轮 fork（服务端 ConversationThread） | **本批已接薄切片（个人）**：`156_personal_conversation_fork.sql`（`source_conversation_id`/`fork_through_turn_id`/`fork_through_seq`/`fork_source_digest`）；`POST /personal/conversations/{id}/forks`（requestId/throughTurnId/expectedSourceDigest）；服务端重算前缀 digest；进行中边界 409；**零新 Run**；不复制 turn 行（前缀引用，客户端可读来源 GET） | **未宣称**：节点 fork、历史页自动合并前缀、ContextManifest、可执行队列复制 |
 | 从已完成轮 fork（工程内嵌投影） | **本批已接薄切片**：`forkConversationThrough(project, cardId, throughCount)` —— 归档当前头，新头复制至已完成 agent 轮前缀；无 lineage 字段、无服务端 API、不碰 canvas UI | 勿与设计 ConversationThread fork 混称为已上线 |
-| 阅读位置 / ConversationReadState | **本批已接薄切片（个人服务端+客户端）**：`155_…sql`；`PUT/GET /personal/conversations/{id}/read-state`；客户端 `PersonalAgentRuntimeClient.syncReadState`/`reportReadThrough`（deviceId + CAS，跟随时推进 tip）；工作区仅提示「上次读到序号」——**非硬滚动同步** | **未宣称**：硬滚动/relativeOffset 恢复、节点 read-state、列表未读角标、OpenAPI/generated 同步 |
+| 阅读位置 / ConversationReadState | **本批已接薄切片（个人服务端+客户端）**：`155_…sql`；`PUT/GET /personal/conversations/{id}/read-state`；客户端 `PersonalAgentRuntimeClient.syncReadState`/`reportReadThrough`（deviceId + CAS，跟随时推进 tip）；工作区 tip「上次读到」+ Batch F soft jump；PUT 可带 relativeOffset——**仍非硬滚动同步** | **未宣称**：硬滚动 auto sync、节点 read-state、列表未读角标、OpenAPI/generated 同步 |
 | 跨设备附件原件同步 | 设计有；代码无附件同步路径 | **无薄切片**：跳过 |
 | 工程内嵌投影迁离 20/40/4000 | `LEGACY_PROJECT_HISTORY_LIMITS` + `reportSanitizeConversationMetadata` 可观测截断 | **无薄迁移切片**：独立存档/个人分页已是另一条路径；全量迁离需产品切流，非本批 |
 
@@ -44,7 +45,7 @@
 
 
 
-## 客户端接线补充（2026-10-30，本批；Batch C/E 更新）
+## 客户端接线补充（2026-10-30，本批；Batch C/E/F 更新）
 
 | 能力 | 结论 |
 | --- | --- |
@@ -52,10 +53,11 @@
 | 工程 `forkConversationThrough` → `POST …/forks` | **停**：工程内嵌投影 fork ≠ 个人 ConversationThread lineage；两边各自薄切片，不混称 |
 | 个人 DELETE / fork 客户端 UI | **已接（Batch C，`090f8dd3f`）**：工作区删除确认 → `DELETE …/conversations/{id}` + CAS；已完成轮 fork CTA → `POST …/forks`（`personal_fork_prefix_v1`，零新 Run）；member 模式隐藏且 runtime 拒写。**隔离已验 (unit/mock)**；**主台未验**。见 [Batch C](2026-10-30-personal-agent-batch-C-delete-fork-ui.md) |
 | member vs personal 边界 | **已接（Batch D，`2577f3479`）**：`personal-member-boundary` 围栏；个人私写拒写。**隔离已验 (unit/mock)**；**主台未验** |
-| 硬滚动同步 / relativeOffset 恢复 | **仍未接 / 产品已定「提示非硬同步」**：客户端故意不按 relativeOffset 强制 scrollTop；Batch C 未改此决策 |
-| 跨设备附件 / 20·40·4000 迁离 / DeletionMarker 异步 / 节点删·fork | **仍无薄切片**（见上表）。**不宣称** DeletionMarker 全链路或节点删除/fork |
+| 硬滚动同步 / relativeOffset 恢复 | **仍不硬同步**（产品已定「提示非硬同步」）。**Batch F 薄切片**：tip「跳到该序号」用户主动 soft jump；`reportReadThrough` 可 PUT `relativeOffset`；**不**在打开时按远端 tip 强制 scrollTop |
+| DeletionMarker pending 写入 | **已接薄切片（Batch F，mig 159）**：DELETE 同事务写 `personal_conversation_deletion_markers`（`processing_state=pending`）；客户端 `knownDeletions` 会话内 soft refuse。**隔离已验**（harness PG + unit）。**未宣称**异步清理 / 导出撤权 / outbox 扫墓 |
+| 跨设备附件 / 20·40·4000 迁离 / DeletionMarker 异步 / 节点删·fork | **异步 DeletionMarker / 节点删·fork 仍无薄切片**。**不宣称**全链路或节点删除/fork |
 
-**R-1021-16 诚实状态（Batch E）**：服务端个人删除 / read-state / fork、客户端 read-state 钩子、**个人删+fork UI**、member 边界已齐（隔离/unit）。余下明确大项：硬滚动、DeletionMarker 全链路、节点删/fork、附件同步、迁离 20/40/4000、主台双账号验收。见 [Batch E ledger](2026-10-30-personal-agent-batch-E-ledger.md)。
+**R-1021-16 诚实状态（Batch F）**：服务端个人删除 / read-state / fork、客户端 read-state 钩子、**个人删+fork UI**、member 边界、**soft jump + relativeOffset PUT**、**DeletionMarker pending（159）** 已齐（隔离/unit/PG）。余下明确大项：硬滚动 auto sync、DeletionMarker 异步全链路、节点删/fork、附件同步、迁离 20/40/4000、主台双账号验收。见 [Batch F](2026-10-30-personal-agent-batch-F-soft-jump-deletion-marker.md) / [Batch E ledger](2026-10-30-personal-agent-batch-E-ledger.md)。
 
 ## 本轮交付
 

@@ -67,3 +67,7 @@ Do **not** read these as 主台验收.
 3. Hard-scroll read-state; DeletionMarker full chain; node delete/fork — still open R16 large items
 4. mem-* collision: fence depends on `:member:` in namespace string
 5. Series A–E complete for this brief; ask Kane before any push
+
+## Batch F follow-up (2026-10-30)
+
+See [Batch F](2026-10-30-personal-agent-batch-F-soft-jump-deletion-marker.md). Soft jump + DeletionMarker **pending** (mig **159**) shipped under isolation; hard-scroll auto sync / DeletionMarker async+export+outbox / node delete·fork remain residual. **主台未验**. No five-tier fake upgrade.
