@@ -1,5 +1,26 @@
 # 10月28日代码文档对齐与真实缺口接续
 
+## 2026-10-30 接收最新主线后继续开发
+
+用户明确“拉下最新内容做下合并 然后继续开发”。已fetch并在本轮干净隔离树从e7865aad正常快进到GitHub master `01abe87e082cefd88b0f0cf1ccca286a25aae573`，共10笔后到记录/240路径，原有模型/SoVITS/草稿/费用修复全保。认证API与tracking136/136个head逐SHA一致。此时R09已正式交付C9d8157→Def5cdef→E01abe，作者同包124、885接口/801路径/2373schema及153–156源码都有具名证据；下文06:xx把abe候选retain、122待验、861/146–152写当前的段落均保原时点，不能再当最新结论。
+
+本轮继续的是已接源上的真实缺陷，并非重复实现R09旧清单：
+
+| 具体问题 | 本轮修复与保护 | 实际验证 |
+| --- | --- | --- |
+| SoVITS已受理且保存的原票据，在工人归档前丢inline/spool后无法取回 | Go ResumeProvider只GET同版本桥的原operation，严格绑定原模型/配置/原ID/字数并校验WAV与采样率；Runtime只显式加入gptsovits原op回执，不放开所有adapter | Gateway原红→38含子例通过；真实PG原checkpoint拒绝红→新旧6顶层恢复/准入全过，无skip |
+| 账号安全JSON不同大小写/Unicode别名可覆写同字段 | 与encoding/json相同的EqualFold重复字段拒绝，原大小/字段/非空/CSRF边界保持 | 7个原红与修后纯例、真实HTTP安全测试分别留证 |
+| 旧密码已校验的邀请可在改密后继续开会话 | bcrypt保持锁外，实际消费邀请/建立membership和session前按同user锁最终比较已验hash，旧密码拒绝且不消费原邀请 | 独立PG受控原红→旧密码0member/session、原invite可用、新密码合法加入绿 |
+| 在途切换可在其原会话被撤销后重新开会话 | 同user锁下重核原browser Cookie、当前与目标membership后在同事务建会话 | 两种真实在途撤销原红→合法切换正控与最终安全12顶层/21含子例全绿；默认完整PG34/45亦过 |
+| 资源提交等待时只改version/tool的新编辑被旧ACK清掉本机草稿 | 将全部编辑输入纳入未加入资源的dirty/保稿判定，仍显式取回 | 实际App原红→完整tools7/security8/financial4三规格19例通过 |
+| 另一窗口已有未知密码操作，已打开窗口仍可建新命令 | 刷新并检查所有原操作metadata，查原ID；外窗GET确认不清本窗RAM中未提交密码 | 原生双页storage事件POST2→1、原GET1，密码不入两类浏览器storage；完整19例通过 |
+
+只读恢复限已经持久的受理票据；未受理/未保存ProviderJob的POST失联仍unknown，既不自动GET推测成功也不二次POST。配置/密钥/桥版本变化保原票据待核，SoVITS不转其它audio billing track，404/坏音频/重定向/未知GET不释放或替换原票据。真实PG恢复沿同Run/operation只一attempt/一budget/一个未采用候选；无新迁移、价目或API，CLI仅正规更新Runtime来源指纹，885/801/2373不变。真实GPU、语音听审、共享主台与费用实账未在此轮执行。
+
+本轮最终验证：新完整Web5506通过/3原条件skip及Studio通过，整仓type与2968模块标准生产构建通过；原正式builder同包13spec/126项在322.140秒全过，0skip/fail/flaky，--report complete=true，1622输入/208产物逐raw SHA无漂移，正式被测208文件与标准build产物逐字节相同。全CLI407通过/4原skip；Go全build及原15包557顶层/1609含子例通过、11原条件skip事件（7顶层+4子例）单列；Python桥13、Gateway新SoVITS38、真实PG新旧恢复6、安全12/21及默认完整34/45各分组均通过。没有将重复覆盖组混加成总用例数。准确C/D/E、GitHub回读和最终CI由后继实际收据补齐。Go纯例与PG、普通App合成HTTP、真实引擎、用户视觉、源码签收和运行部署保持分项。未完成事项仍以42项计划和各固定交接为准，不因本轮修复把平台全部结案。R09原任务新增requiredReceivers两实体条件，未伪填任何另一机ACK。
+
+原红及冻结回执保本机`.local/postmerge-20261030/`、`.local/account-security-audit-20261030/`及`.local/personal-authoring-races-1030/final-receipt.json`及`.local/page-completion-final-stage6/final-summary.json`，不把文档发布当另一机取得物理原件。独立PG只用自有容器/随机schema；原三工作区的HEAD/index/合并和81/328/13份tracked改动于本轮只读核对仍与旧baseline完全一致，未操作原数据/媒体/服务。
+
 ## 已推GitHub的实际交付回执（2026-10-30 UTC）
 
 2026-10-30T07:01:21.890Z，源码C=`cfbfac62f620427d0f09e7d48f7a09ae010c9ccf`，交付记录D=`3d18246f9c0415efb0bbc9b85f1aed8e421d9e4c`已正常atomic推送到GitHub master及codex/code-document-alignment-20261030，两ref完整SHA再次读取均为D。本机current source ACK只签D；另一物理电脑接收、主站新版、视觉与商业未签。后继E只补此实际回执，最终E结果以Git远端/CI读回为准，不自引未来SHA。

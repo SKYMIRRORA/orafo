@@ -40,7 +40,7 @@ export default defineConfig({
   reporter: [['line'], ['json', { outputFile: resolve(output, 'results.json') }]],
   metadata: {
     stage,
-    expectedTests: stage === 'stage6' ? 124 : stage === 'stage5' ? 123 : stage === 'stage3' || stage === 'stage4' ? 122 : 110,
+    expectedTests: stage === 'stage6' ? 126 : stage === 'stage5' ? 123 : stage === 'stage3' || stage === 'stage4' ? 122 : 110,
     freezeCommand: 'node e2e/page-completion-final.build.mjs',
     receipt: `${relativeOutput}/build-receipt.json`,
     boundary: 'One frozen production App; explicit synthetic HTTP fixtures; no live backend or paid providers.',

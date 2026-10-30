@@ -6,10 +6,10 @@ const sources=[
  'data/account_authoring_features_test.go','data/account_security_test.go','data/project_spending_test.go','data/page_completion_upgrade_test.go',
  'data/knowledge_meme_paging_test.go','data/workspace_completion_test.go','data/workspace_read_lists_test.go',
  'httpapi/account_authoring_features_test.go','httpapi/account_security_test.go','httpapi/knowledge_meme_paging_test.go',
- 'httpapi/workspace_completion_test.go','harness/decision_safety_pg_test.go',
+ 'httpapi/workspace_completion_test.go','harness/decision_safety_pg_test.go','harness/sovits_recovery_pg_test.go',
 ];
 const required=sources.flatMap(file=>[...readFileSync(resolve(root,'backend/internal',file),'utf8').matchAll(/^func (Test\w+)\(t \*testing.T\)/gm)].map(match=>({name:match[1],pkg:'orafo/internal/'+file.split('/')[0]})));
-if(required.length<27||new Set(required.map(row=>row.name)).size!==required.length)throw Error('Page completion test inventory is unexpectedly incomplete');
+if(required.length<30||new Set(required.map(row=>row.name)).size!==required.length)throw Error('Page completion test inventory is unexpectedly incomplete');
 if(process.argv[2]==='--pattern'){console.log('^('+required.map(row=>row.name).join('|')+')$');}
 else{
  if(!process.argv[2])throw Error('Pass Go -json evidence, or --pattern');

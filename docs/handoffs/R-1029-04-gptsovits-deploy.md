@@ -36,6 +36,9 @@ ORAFO_ALLOW_HTTP_PROVIDER=true
 
 ## 原任务恢复及容量边界
 
+2026-10-30接续：Go已接已持久gptsovits受理票据的原GET恢复，Runtime按原operation保存该类回执，工人inline/spool丢失后可沿原Run取回同WAV并登记未采用候选；配置/原ID/模型/字数/音频格式和采样率均受检。Gateway38含子例、真实独立PG新旧6顶层通过（无skip），0真实engine/新收费/共享发布。未获受理或未保存ProviderJob的初始POST失联仍保unknown，不自动再POST或猜测成功；私有缓存GET/缺缓存待核不冒真实GPU或主站已验。
+
+
 桥接先持久写原 operation 的 dispatch 标记，才发唯一一次 native POST；成功原 WAV 写入 SQLite 后才回复。原 ID+同请求只回缓存，改正文等返回 409；`GET <basePath>/operations/<original-id>` 只读原回执，不触发引擎。
 
 官方明确 4xx 拒绝为 `confirmed_failed`；5xx、网络错误、重定向、坏 MIME/截断/坏音频等保 `unknown_outcome`。重启后 dispatching/unknown 也不重发。下游丢响应但桥接已有成功记录，可 GET 回原 WAV；上游丢响应且无原 WAV 不能重建，须保留原 ORAFO Run/operation 和 journal 人工核对，不改成已失败、已取消或新任务。未新增 Runtime 自动重试、自动退款或普通采用入口。

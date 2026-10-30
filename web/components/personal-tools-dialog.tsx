@@ -23,6 +23,7 @@ function parseFinancialRedemption(raw:string|null):PendingRedemption|null{if(raw
 function parseFinancialIssue(raw:string|null):PendingIssue|null{if(raw===null)return null;const value=JSON.parse(raw);if(!value||!validFinancialId(value.requestId)||!Number.isSafeInteger(value.credits)||value.credits<1||value.credits>5000000||typeof value.expiresAt!=='string'||!Number.isFinite(Date.parse(value.expiresAt))||!Number.isSafeInteger(value.maxUses)||value.maxUses<1||value.maxUses>100||Object.keys(value).some(key=>!['requestId','credits','expiresAt','maxUses'].includes(key)))throw new Error('原签发记录无法完整核对，请保留记录并回到原环境查询。');return{requestId:value.requestId,credits:value.credits,expiresAt:value.expiresAt,maxUses:value.maxUses}}
 
 const emptyComposer=():AuthoringComposer=>({name:'',instruction:'',version:'1.0.0',toolId:CREATIVE_TOOLS[0]?.id??''});
+function hasComposerDraft(value:AuthoringComposer){const initial=emptyComposer();return !!value.name||!!value.instruction||value.version!==initial.version||value.toolId!==initial.toolId}
 export function PersonalToolsDialog(props:Props){
  const verified=useCacheScope();
  if(!verified||verified.workspaceId!==props.session.workspace.id||verified.actorId!==props.session.user.id)return <Dialog open={props.open} onOpenChange={props.onOpenChange}><DialogContent className="personal-tools"><DialogTitle>账号与创作设置</DialogTitle><DialogDescription>正在核对当前账号和存档服务，尚未读取或保存私有设置。</DialogDescription></DialogContent></Dialog>;
@@ -70,7 +71,7 @@ function PersonalToolsEditor({open,pane,onOpenChange,session,onRefresh,namespace
   return()=>{epoch.current++};
  },[open,namespace]);
  const pendingSave=!!pendingMeta;
- const dirty=!!doc&&(documentValue(doc)!==saved||!!newName||!!newInstruction),draftAvailable=!!local.snapshot.value;
+ const dirty=!!doc&&(documentValue(doc)!==saved||hasComposerDraft(composer)),draftAvailable=!!local.snapshot.value;
  function close(next:boolean){if(!next&&(dirty||pendingRef.current||importing||financialToken.current)){setCloseRequested(true);return}if(!next){epoch.current++;opened.current=false}onOpenChange(next)}
  function discardAndClose(){
   // Unknown saves retain their original identity and candidate for read-only recovery.
@@ -93,9 +94,9 @@ function PersonalToolsEditor({open,pane,onOpenChange,session,onRefresh,namespace
   if(!written.current&&retained){
    // A read-only confirmation must not erase a separately retained draft
    // that this page has not explicitly restored into its editor.
-   if(documentValue(retained.document)!==documentValue(value)||retained.composer.name||retained.composer.instruction)local.client.setValue({...retained,document:acknowledgeAuthoring(retained.document,value),pending:null});
+   if(documentValue(retained.document)!==documentValue(value)||hasComposerDraft(retained.composer))local.client.setValue({...retained,document:acknowledgeAuthoring(retained.document,value),pending:null});
    else local.client.setValue(null);
-  }else if(documentValue(next)===documentValue(value)&&!composerRef.current.name&&!composerRef.current.instruction)local.client.setValue(null);else remember();
+  }else if(documentValue(next)===documentValue(value)&&!hasComposerDraft(composerRef.current))local.client.setValue(null);else remember();
   setMessage(later?'原保存已确认；等待期间的新编辑仍保留，请另行审阅后保存。':checked?'已核对：服务端保存的是本页内容。':'设置已保存到当前账号与工作室。');
  }
  async function persist(){
@@ -128,7 +129,7 @@ function PersonalToolsEditor({open,pane,onOpenChange,session,onRefresh,namespace
   if(new TextEncoder().encode(entry.name.trim()).length>120||new TextEncoder().encode(entry.instruction).length>(kind==='skills'?65536:16384)){setMessage('名称上限120字节，技能指令64 KiB，扩展指令16 KiB；原输入已保留');return}
   if(working[kind].length>=20){setMessage('每类最多保存20项，请先整理已有资源');return}
   const base={id:crypto.randomUUID(),name:entry.name.trim(),instruction:entry.instruction};
-  composerRef.current={...entry,name:'',instruction:''};setComposerState(composerRef.current);
+  composerRef.current=kind==='plugins'?emptyComposer():{...entry,name:'',instruction:''};setComposerState(composerRef.current);
   change(kind==='skills'?{...working,skills:[...working.skills,base]}:{...working,plugins:[...working.plugins,{id:base.id,name:base.name,version:entry.version,toolId:entry.toolId,instructions:base.instruction}]});
  }
  const exportPackage=()=>{const working=docRef.current;if(working)downloadAuthoringFile('orafo-private-resources.json',JSON.stringify({schemaVersion:1,skills:working.skills,plugins:working.plugins},null,2))};

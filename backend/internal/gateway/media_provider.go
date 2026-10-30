@@ -340,15 +340,29 @@ func (g *Gateway) ResumeProvider(ctx context.Context, r Request, job ProviderJob
 	if job.ID == "" || len(job.ID) > 200 {
 		return pending("Stored provider receipt is invalid.")
 	}
+	if job.Kind == "gptsovits-tts" && (r.Modality != "speech" || r.Speech == nil || r.Speech.Model != sovitsModelID || job.ID != r.OperationID || !sovitsOperation.MatchString(job.ID) || job.Characters != utf8.RuneCountInString(r.Speech.Text)) {
+		return pending("The original bridge receipt does not match its frozen speech request.")
+	}
 	channel := g.Video
 	if r.Modality == "speech" {
 		channel = g.speechChannel(r.Speech.Model)
 	}
 	if job.ConfigurationID != channelFingerprint(channel) {
-		if original := g.billingReceiptGateway(r, job.ConfigurationID); original != nil {
-			return original.ResumeProvider(ctx, r, job)
+		if job.Kind != "gptsovits-tts" {
+			if original := g.billingReceiptGateway(r, job.ConfigurationID); original != nil {
+				return original.ResumeProvider(ctx, r, job)
+			}
 		}
 		return pending("The configured provider account or model changed; restore the original configuration to retrieve this receipt.")
+	}
+	if job.Kind == "gptsovits-tts" {
+		inline, seconds, err := g.retrieveSovitsAudio(ctx, r, job)
+		if err != nil {
+			return pending("The original bridge receipt is retained. Query this same operation after its cached audio is available.")
+		}
+		job.OutputSeconds = seconds
+		job.DownloadURL = ""
+		return inlineAudioResult(r, job, inline), nil
 	}
 	retrievalCtx := ctx
 	if videoReceipt(job.Kind) {

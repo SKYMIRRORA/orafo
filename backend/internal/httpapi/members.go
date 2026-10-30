@@ -155,8 +155,11 @@ func (s *Server) workspaces(w http.ResponseWriter, r *http.Request) {
 	respond(w, 200, domain.Row{"workspaces": v})
 }
 func (s *Server) switchWorkspace(w http.ResponseWriter, r *http.Request) {
-	p, _ := Principal(r)
-	ss, e := s.Store.SwitchWorkspace(r.Context(), p, chi.URLParam(r, "workspaceID"))
+	current, ok := requireSession(w, r)
+	if !ok {
+		return
+	}
+	ss, e := s.Store.SwitchWorkspace(r.Context(), current.Principal, chi.URLParam(r, "workspaceID"), current.Token)
 	if e != nil {
 		fail(w, r, e)
 		return

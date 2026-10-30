@@ -8,9 +8,113 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"golang.org/x/crypto/bcrypt"
 )
+
+func TestAccountSecurityPGPasswordChangeRejectsPreviouslyVerifiedInvitation(t *testing.T) {
+	s, p, _ := fixture(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	current, err := s.Login(ctx, "test-owner", "test-password-1234")
+	if err != nil {
+		t.Fatal(err)
+	}
+	host, err := s.Register(ctx, "invitation-security-host", "invitation-host-password")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = s.GrantTier(ctx, host.Principal.WorkspaceID, "yuhua"); err != nil {
+		t.Fatal(err)
+	}
+	invite, err := s.CreateInvitation(ctx, host.Principal, "viewer", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// This fixture-only barrier is after invitation bcrypt and before any new
+	// membership/session. Real password change can therefore commit while the
+	// original invitation request still carries its prevalidated old hash.
+	const barrier = 103015601
+	blocker, err := s.Pool.Acquire(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer blocker.Release()
+	if _, err = blocker.Exec(ctx, `SELECT pg_advisory_lock($1)`, int64(barrier)); err != nil {
+		t.Fatal(err)
+	}
+	defer blocker.Exec(context.Background(), `SELECT pg_advisory_unlock($1)`, int64(barrier))
+	if _, err = s.Pool.Exec(ctx, fmt.Sprintf(`CREATE FUNCTION account_security_pause_invitation() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF OLD.name_key='test-owner' THEN PERFORM pg_advisory_xact_lock(%d); END IF; RETURN OLD; END $$; CREATE TRIGGER account_security_pause_invitation BEFORE DELETE ON auth_login_failures FOR EACH ROW EXECUTE FUNCTION account_security_pause_invitation()`, barrier)); err != nil {
+		t.Fatal(err)
+	}
+	type outcome struct {
+		session Session
+		err     error
+	}
+	done := make(chan outcome, 1)
+	go func() {
+		ss, e := s.AcceptInvitationWithMode(ctx, domain.String(invite, "token"), "test-owner", "test-password-1234", "existing")
+		done <- outcome{ss, e}
+	}()
+	paused := false
+	for deadline := time.Now().Add(8 * time.Second); time.Now().Before(deadline); {
+		if err = s.Pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM pg_locks WHERE locktype='advisory' AND classid=0 AND objid=$1 AND NOT granted)`, uint32(barrier)).Scan(&paused); err != nil {
+			t.Fatal(err)
+		}
+		if paused {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if !paused {
+		t.Fatal("invitation did not reach the post-bcrypt barrier")
+	}
+	changed, err := s.ChangeOwnAccountPassword(ctx, p, current.Token, ChangeOwnPassword{RequestID: domain.ID(), CurrentPassword: "test-password-1234", NewPassword: "new-invitation-password"})
+	if err != nil || changed.Kind != "password" {
+		t.Fatal("real password change did not commit", err)
+	}
+	if _, err = blocker.Exec(ctx, `SELECT pg_advisory_unlock($1)`, int64(barrier)); err != nil {
+		t.Fatal(err)
+	}
+	var stale outcome
+	select {
+	case stale = <-done:
+	case <-ctx.Done():
+		t.Fatal("invitation did not return after the barrier")
+	}
+	if stale.err == nil {
+		_, authErr := s.Authenticate(ctx, stale.session.Token, false)
+		if authErr == nil {
+			t.Fatal("previously verified old password minted a surviving invitation session after password change")
+		}
+		t.Fatal("old invitation incorrectly reported success after password change")
+	}
+	if errorCode(stale.err) != "unauthenticated" {
+		t.Fatal("old credential was not rejected at the final invitation gate", stale.err)
+	}
+	var members, sessions int
+	var unconsumed bool
+	if err = s.Pool.QueryRow(ctx, `SELECT count(*) FROM memberships WHERE workspace_id=$1 AND user_id=$2`, host.Principal.WorkspaceID, p.UserID).Scan(&members); err != nil {
+		t.Fatal(err)
+	}
+	if err = s.Pool.QueryRow(ctx, `SELECT count(*) FROM auth_sessions WHERE workspace_id=$1 AND user_id=$2`, host.Principal.WorkspaceID, p.UserID).Scan(&sessions); err != nil {
+		t.Fatal(err)
+	}
+	if err = s.Pool.QueryRow(ctx, `SELECT accepted_at IS NULL AND accepted_by IS NULL FROM workspace_invitations WHERE token_hash=$1`, Hash(domain.String(invite, "token"))).Scan(&unconsumed); err != nil {
+		t.Fatal(err)
+	}
+	if members != 0 || sessions != 0 || !unconsumed {
+		t.Fatal("stale credential left membership, session or consumed invitation", members, sessions, unconsumed)
+	}
+	accepted, err := s.AcceptInvitationWithMode(ctx, domain.String(invite, "token"), "test-owner", "new-invitation-password", "existing")
+	if err != nil || accepted.Principal.UserID != p.UserID || accepted.Principal.WorkspaceID != host.Principal.WorkspaceID {
+		t.Fatal("current credential could not consume the original invitation", err)
+	}
+	if _, err = s.Authenticate(ctx, accepted.Token, false); err != nil {
+		t.Fatal("valid invitation no longer issued its browser session", err)
+	}
+}
 
 func TestAccountSecurityPGPasswordReceiptAndPrivateSessionRevocation(t *testing.T) {
 	s, p, _ := fixture(t)

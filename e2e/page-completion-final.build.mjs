@@ -2,7 +2,7 @@
 //   node e2e/page-completion-final.build.mjs
 //   ORAFO_MEDIA_REVIEW_FFMPEG=<installed ffmpeg executable> node node_modules/@playwright/test/cli.js test -c e2e/page-completion-final.config.ts
 //   node e2e/page-completion-final.build.mjs --report
-// The default stage6 verifies the current 124-case integration. Older stage
+// The default stage6 verifies the current 126-case integration. Older stage
 // names are retained for their corresponding historical source checkouts.
 // --serve only verifies and serves the already frozen package. It never builds.
 // --refresh-tests accepts e2e-only edits after checking every compiled input
@@ -127,7 +127,7 @@ if (mode === '--build') {
     for (const suite of result.suites ?? []) visit(suite);
     const counts = [...files.values()].sort((a, b) => a.file.localeCompare(b.file));
     const integrated = ['stage3', 'stage4', 'stage5', 'stage6'].includes(stage);
-    const expectedByFile = { 'account-security.spec.ts': 7, 'billing.spec.ts': 2, 'creation-page-audit.spec.ts': 21, 'director-budget-completion.spec.ts': 20, 'emotion-comparison.spec.ts': 27, 'help-context-navigation.spec.ts': 6, 'model-management.spec.ts': stage === 'stage6' ? 10 : integrated ? 9 : 3, 'page-completion.spec.ts': stage === 'stage5' || stage === 'stage6' ? 6 : 5, 'personal-financial-races.spec.ts': 4, 'personal-tools-races.spec.ts': 6, 'script-setter-recovery.spec.ts': integrated ? 8 : 2, 'workspace-archive-recovery.spec.ts': 1, 'workspace-completion.spec.ts': 6 };
+    const expectedByFile = { 'account-security.spec.ts': stage === 'stage6' ? 8 : 7, 'billing.spec.ts': 2, 'creation-page-audit.spec.ts': 21, 'director-budget-completion.spec.ts': 20, 'emotion-comparison.spec.ts': 27, 'help-context-navigation.spec.ts': 6, 'model-management.spec.ts': stage === 'stage6' ? 10 : integrated ? 9 : 3, 'page-completion.spec.ts': stage === 'stage5' || stage === 'stage6' ? 6 : 5, 'personal-financial-races.spec.ts': 4, 'personal-tools-races.spec.ts': stage === 'stage6' ? 7 : 6, 'script-setter-recovery.spec.ts': integrated ? 8 : 2, 'workspace-archive-recovery.spec.ts': 1, 'workspace-completion.spec.ts': 6 };
     const expectedTotal = Object.values(expectedByFile).reduce((sum, count) => sum + count, 0);
     const complete = result.stats?.expected === expectedTotal && result.stats?.skipped === 0 && result.stats?.unexpected === 0 && result.stats?.flaky === 0 && counts.length === Object.keys(expectedByFile).length && counts.every(row => row.total === expectedByFile[row.file] && row.passed === row.total && !row.failed && !row.skipped) && !(result.errors ?? []).length;
     const summary = { schemaVersion: 1, stage, complete, packageSha256: receipt.artifact.sha256, sourceSha256: receipt.inputs.sha256, compiledSha256: orderedHash(receipt.inputs.files.filter(row=>!row.path.startsWith('e2e/'))), testSha256: orderedHash(receipt.inputs.files.filter(row=>row.path.startsWith('e2e/'))), gitHeadAtBuild: receipt.gitHead, stats: result.stats, files: counts, boundary: 'Synthetic HTTP receipts and generated media on one frozen production App; not shared deployment, commercial calls or user visual acceptance.' };

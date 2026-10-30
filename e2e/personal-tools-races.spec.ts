@@ -117,3 +117,49 @@ test('original save confirmation after reload preserves an un-restored later loc
   await expect(reopened.getByLabel('文字', { exact: true })).toHaveValue('丢回执后继续写的水印'); expect(writes).toBe(1);
   expect(prepared.ledger.writes).toEqual([]); expect(prepared.ledger.unhandled).toEqual([]); expect(prepared.ledger.pageErrors).toEqual([]);
 });
+
+test('unadded plugin version and tool survive a late settings acknowledgement and explicit draft recovery', async ({ page }) => {
+  const prepared = await prepare(page); let saved = defaultAuthoring(), writes = 0, release!: () => void, started!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; }), requestStarted = new Promise<void>(resolve => { started = resolve; });
+  await page.route('**/api/v1/auth/authoring', async route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: saved });
+    expect(route.request().method()).toBe('PUT');
+    const value = route.request().postDataJSON(); writes++; expect(value.expectedRevision).toBe(saved.revision);
+    saved = { revision: saved.revision + 1, preferences: value.preferences, skills: value.skills, plugins: value.plugins };
+    started(); await gate; return route.fulfill({ json: saved });
+  });
+  try {
+    const dialog = await openTools(page); await dialog.getByRole('tab', { name: '水印', exact: true }).click();
+    await dialog.getByLabel('文字', { exact: true }).fill('已送出的水印设置');
+    await dialog.getByRole('button', { name: '保存设置与资源', exact: true }).click(); await requestStarted;
+    await dialog.getByRole('tab', { name: '扩展', exact: true }).click();
+    await dialog.getByLabel('版本', { exact: true }).fill('2.7.3');
+    const tool = dialog.getByRole('combobox', { name: '调用工具', exact: true });
+    const target = (await tool.locator('option').nth(1).getAttribute('value'))!;
+    expect(target).not.toBe(await tool.inputValue());
+    await tool.selectOption(target);
+    await expect(dialog.getByLabel('名称', { exact: true })).toHaveValue('');
+    await expect(dialog.getByLabel('工作流指令（最多16 KiB）', { exact: true })).toHaveValue('');
+    release();
+    await expect(dialog.getByText('原保存已确认；等待期间的新编辑仍保留，请另行审阅后保存。', { exact: true })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: '取回本机创作草稿', exact: true })).toBeVisible();
+    await dialog.getByRole('button', { name: '关闭', exact: true }).click();
+    await expect(dialog.getByRole('button', { name: '继续编辑', exact: true })).toBeVisible();
+    await dialog.getByRole('button', { name: '继续编辑', exact: true }).click();
+    await page.reload();
+    const reopened = await openTools(page); await reopened.getByRole('button', { name: '取回本机创作草稿', exact: true }).click();
+    await reopened.getByRole('tab', { name: '扩展', exact: true }).click();
+    await expect(reopened.getByLabel('版本', { exact: true })).toHaveValue('2.7.3');
+    await expect(reopened.getByRole('combobox', { name: '调用工具', exact: true })).toHaveValue(target);
+    expect(writes).toBe(1); expect(saved.plugins).toEqual([]);
+    await reopened.getByLabel('名称', { exact: true }).fill('已完成的扩展');
+    await reopened.getByLabel('工作流指令（最多16 KiB）', { exact: true }).fill('完整工作流\r\n“保留原句”');
+    await reopened.getByRole('button', { name: '加入扩展草稿', exact: true }).click();
+    await reopened.getByRole('button', { name: '保存设置与资源', exact: true }).click();
+    await expect(reopened.getByText('设置已保存到当前账号与工作室。', { exact: true })).toBeVisible();
+    expect(writes).toBe(2); expect(saved.plugins[0]).toMatchObject({ name: '已完成的扩展', version: '2.7.3', toolId: target, instructions: '完整工作流\n“保留原句”' });
+    await expect(reopened.getByRole('button', { name: '使用已保存版本', exact: true })).toBeEnabled();
+    await reopened.getByRole('button', { name: '关闭', exact: true }).click(); await expect(reopened).toBeHidden();
+    expect(prepared.ledger.writes).toEqual([]); expect(prepared.ledger.unhandled).toEqual([]); expect(prepared.ledger.pageErrors).toEqual([]);
+  } finally { release(); }
+});

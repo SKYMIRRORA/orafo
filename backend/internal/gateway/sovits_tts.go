@@ -183,15 +183,21 @@ func sovitsWAVInfo(data []byte) (int, float64, error) {
 
 // A bounded private JSON envelope carries up to 8 MiB WAV (base64 is larger
 // than the generic providerJSON 2 MiB cap). Never retry or follow redirects.
-func (g *Gateway) sovitsJSON(ctx context.Context, body any, operation string, out any) error {
+func (g *Gateway) sovitsJSON(ctx context.Context, method, suffix string, body any, operation string, out any) error {
 	unknown := func() error {
 		return &Error{"PROVIDER_RESPONSE_INVALID", "No confirmed bridge audio receipt; preserve the original operation and do not repeat generation.", "unknown_outcome", false}
 	}
-	raw, err := json.Marshal(body)
+	var raw []byte
+	var err error
+	var input io.Reader
+	if body != nil {
+		raw, err = json.Marshal(body)
+		input = bytes.NewReader(raw)
+	}
 	if err != nil || len(raw) > 16<<10 || !sovitsOperation.MatchString(operation) {
 		return &Error{"REQUEST_INVALID", "Invalid bridge request.", "not_dispatched", false}
 	}
-	req, err := http.NewRequestWithContext(ctx, "POST", g.AudioSovits.Endpoint+"/tts", bytes.NewReader(raw))
+	req, err := http.NewRequestWithContext(ctx, method, g.AudioSovits.Endpoint+suffix, input)
 	if err != nil {
 		return &Error{"REQUEST_INVALID", "Invalid bridge endpoint.", "not_dispatched", false}
 	}
@@ -231,6 +237,15 @@ func (g *Gateway) sovitsJSON(ctx context.Context, body any, operation string, ou
 	return nil
 }
 
+type sovitsAudioReceipt struct {
+	Code int `json:"code"`
+	Data struct {
+		Audio      string  `json:"audio"`
+		SampleRate int     `json:"sample_rate"`
+		Duration   float64 `json:"duration"`
+	} `json:"data"`
+}
+
 func (g *Gateway) createSovitsAudio(ctx context.Context, r Request) (ProviderJob, *inlineAudio, error) {
 	rate, format := audioRateFormat(*r.Speech)
 	lang := "zh"
@@ -240,33 +255,48 @@ func (g *Gateway) createSovitsAudio(ctx context.Context, r Request) (ProviderJob
 	body := map[string]any{"text": r.Speech.Text, "text_lang": lang, "voice": strings.TrimSpace(r.Speech.Voice), "media_type": "base64", "sample_rate": rate}
 	// Only the versioned preset bridge returns this envelope. Stock api_v2
 	// consumes server-owned reference parameters and returns binary audio.
-	var out struct {
-		Code int `json:"code"`
-		Data struct {
-			Audio      string  `json:"audio"`
-			SampleRate int     `json:"sample_rate"`
-			Duration   float64 `json:"duration"`
-		} `json:"data"`
-	}
-	if err := g.sovitsJSON(ctx, body, r.OperationID, &out); err != nil {
+	var out sovitsAudioReceipt
+	if err := g.sovitsJSON(ctx, http.MethodPost, "/tts", body, r.OperationID, &out); err != nil {
 		return ProviderJob{}, nil, err
 	}
-	if out.Code != 0 || out.Data.Audio == "" {
-		return ProviderJob{}, nil, &Error{"PROVIDER_RESPONSE_INVALID", "Bridge did not return a confirmed audio receipt.", "unknown_outcome", false}
-	}
-	raw, err := base64.StdEncoding.DecodeString(out.Data.Audio)
-	if err != nil || len(raw) == 0 || len(raw) > sovitsMaxAudioBytes {
-		return ProviderJob{}, nil, &Error{"PROVIDER_RESPONSE_INVALID", "GPT-SoVITS returned audio that could not be read.", "unknown_outcome", false}
-	}
-	actualRate, duration, err := sovitsWAVInfo(raw)
+	inline, seconds, err := sovitsInlineAudio(out, rate, format)
 	if err != nil {
 		return ProviderJob{}, nil, err
 	}
+	job := ProviderJob{Kind: "gptsovits-tts", ID: r.OperationID, Characters: utf8.RuneCountInString(r.Speech.Text), OutputSeconds: seconds}
+	return job, inline, nil
+}
+
+// Only an already durable accepted ticket reaches this path. A missing or
+// ambiguous GET keeps that ticket pending; it must never repeat POST /tts.
+func (g *Gateway) retrieveSovitsAudio(ctx context.Context, r Request, job ProviderJob) (*inlineAudio, int, error) {
+	rate, format := audioRateFormat(*r.Speech)
+	if err := g.validateSovitsAudio(r, rate, format); err != nil {
+		return nil, 0, err
+	}
+	var out sovitsAudioReceipt
+	if err := g.sovitsJSON(ctx, http.MethodGet, "/operations/"+job.ID, nil, job.ID, &out); err != nil {
+		return nil, 0, err
+	}
+	return sovitsInlineAudio(out, rate, format)
+}
+
+func sovitsInlineAudio(out sovitsAudioReceipt, rate int, format string) (*inlineAudio, int, error) {
+	if out.Code != 0 || out.Data.Audio == "" {
+		return nil, 0, &Error{"PROVIDER_RESPONSE_INVALID", "Bridge did not return a confirmed audio receipt.", "unknown_outcome", false}
+	}
+	raw, err := base64.StdEncoding.DecodeString(out.Data.Audio)
+	if err != nil || len(raw) == 0 || len(raw) > sovitsMaxAudioBytes {
+		return nil, 0, &Error{"PROVIDER_RESPONSE_INVALID", "GPT-SoVITS returned audio that could not be read.", "unknown_outcome", false}
+	}
+	actualRate, duration, err := sovitsWAVInfo(raw)
+	if err != nil {
+		return nil, 0, err
+	}
 	if actualRate != rate || out.Data.SampleRate != rate {
-		return ProviderJob{}, nil, &Error{"PROVIDER_AUDIO_INVALID", "Bridge returned a different sample rate from the approved control.", "unknown_outcome", false}
+		return nil, 0, &Error{"PROVIDER_AUDIO_INVALID", "Bridge returned a different sample rate from the approved control.", "unknown_outcome", false}
 	}
 	seconds := int(duration + 0.5)
 	mime, name := audioMIME(format)
-	job := ProviderJob{Kind: "gptsovits-tts", ID: r.OperationID, Characters: utf8.RuneCountInString(r.Speech.Text), OutputSeconds: seconds}
-	return job, &inlineAudio{Data: raw, MIME: mime, Name: name}, nil
+	return &inlineAudio{Data: raw, MIME: mime, Name: name}, seconds, nil
 }

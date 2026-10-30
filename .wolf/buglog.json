@@ -28604,6 +28604,264 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-30T07:39:29.828Z"
+    },
+    {
+      "id": "postmerge1030-sovits-readonly-recovery",
+      "timestamp": "2026-10-30T15:14:41.815Z",
+      "error_message": "Original accepted gptsovits ticket returns PROVIDER_RECONCILE_REQUIRED after inline/spool loss",
+      "file": "backend/internal/gateway/media_provider.go",
+      "root_cause": "ResumeProvider only recognized download/task kinds, although the private bridge already stored original WAV.",
+      "fix": "Add authenticated original-operation GET, frozen model/ID/characters/config checks and WAV/rate validation; no secondary billing route or POST. Original1red→38 passing incl original adapter cases.",
+      "tags": [
+        "postmerge-recovery-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:14:41.815Z"
+    },
+    {
+      "id": "postmerge1030-sovits-durable-ticket",
+      "timestamp": "2026-10-30T15:14:41.815Z",
+      "error_message": "PROVIDER_RECEIPT_STORAGE_FAILED for confirmed SoVITS inline audio",
+      "file": "backend/internal/harness/media_receipts.go",
+      "root_cause": "CheckpointProvider whitelist allowed only dashscope-tts and minimax-video-v2; SoVITS could not durably checkpoint a supported recoverable result.",
+      "fix": "Explicitly accept only gptsovits ticket bound to original op with bounded characters and no download URL. PG original failure retained; restart recovery/unknown-no-ticket plus original media6 top pass. No broad adapter allowlist expansion.",
+      "tags": [
+        "postmerge-recovery-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:14:41.815Z"
+    },
+    {
+      "id": "postmerge1030-account-json-fold-shadow",
+      "timestamp": "2026-10-30T15:14:41.815Z",
+      "error_message": "Case/Unicode-fold aliases silently overwrite original requestId/password/session field",
+      "file": "backend/internal/httpapi/account_security.go",
+      "root_cause": "Duplicate-key detection was exact-case while encoding/json struct decoding performs case and Unicode simple-fold matches.",
+      "fix": "Reject EqualFold aliases before final strict decoding. Seven actual negative failures and post-fix real HTTP proof retained.",
+      "tags": [
+        "postmerge-recovery-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:14:41.815Z"
+    },
+    {
+      "id": "postmerge1030-invitation-old-password-tail",
+      "timestamp": "2026-10-30T15:14:41.815Z",
+      "error_message": "Old-password invitation mints a surviving browser session after password change",
+      "file": "backend/internal/data/members.go",
+      "root_cause": "bcrypt succeeded before transaction final mutation; invitation membership/session creation did not serialize with final user password change.",
+      "fix": "Keep bcrypt outside added lock, compare verified hash under user FOR UPDATE before any membership/grant/invite consumption and session. Controlled PG red; old request rejected with invite/member/session intact; new password joins same original invite.",
+      "tags": [
+        "postmerge-recovery-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:14:41.815Z"
+    },
+    {
+      "id": "postmerge1030-revoked-workspace-switch-tail",
+      "timestamp": "2026-10-30T15:14:41.815Z",
+      "error_message": "A request authenticated before password/session revocation mints a replacement Cookie through workspace switch",
+      "file": "backend/internal/data/account_security.go",
+      "root_cause": "SwitchWorkspace used stale Principal to create a new session without checking the original browser token at final mutation.",
+      "fix": "Pass real authenticated token; same user row transaction rechecks active original session/current membership and locks target membership before new session. Two controlled HTTP/PG red cases; legitimate still-current Cookie succeeds.",
+      "tags": [
+        "postmerge-recovery-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:14:41.815Z"
+    },
+    {
+      "id": "postmerge1030-resource-unsaved-version-tool",
+      "timestamp": "2026-10-30T15:14:41.815Z",
+      "error_message": "Late resource ACK removes draft for version/tool-only edits made during PUT",
+      "file": "web/components/personal-tools-dialog.tsx",
+      "root_cause": "Dirty and durable draft predicates omitted two editable extension fields.",
+      "fix": "Use the full composer input for unsaved edit protection, preserve late changes; after adding resource reset the consumed composer whose contents already exist in that resource. Real original failure, extended consumed-state regression and final checks retain strict inputs/close/refresh.",
+      "tags": [
+        "postmerge-recovery-20261030"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-30T15:14:41.815Z"
+    },
+    {
+      "id": "postmerge1030-cross-window-security-command",
+      "timestamp": "2026-10-30T15:14:41.815Z",
+      "error_message": "Second open window sends a new password POST while another window has an unresolved original command",
+      "file": "web/components/account-security-panel.tsx",
+      "root_cause": "Metadata refresh exposed foreign drafts only as alternatives, while pending checks inspected only selected value.",
+      "fix": "Include refreshed original-operation metadata, query original ID only and block another POST; foreign receipt never clears this window unsubmitted RAM passwords. Native two-window storage event red2POST→1POST and originalGET proof.",
+      "tags": [
+        "postmerge-recovery-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:14:41.815Z"
+    },
+    {
+      "id": "postmerge1030-runtime-fixture-plan-version",
+      "timestamp": "2026-10-30T15:14:41.815Z",
+      "error_message": "PG original intent failed PLAN_SUPERSEDED before reaching SoVITS checkpoint",
+      "file": ".local/postmerge-runtime-pg.mjs",
+      "root_cause": "New test passed its pre-create Run rather than the committed plan revision to PrepareAttempt.",
+      "fix": "Read the persisted Run after transition; preserve initial fixture failure separately, then obtain actual original checkpoint rejection before product fix.",
+      "tags": [
+        "postmerge-recovery-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:14:41.815Z"
+    },
+    {
+      "id": "postmerge1030-runtime-fixture-ffprobe",
+      "timestamp": "2026-10-30T15:14:41.815Z",
+      "error_message": "New and original media recovery both hit FINALIZATION_FAILED during archive",
+      "file": ".local/postmerge-runtime-pg.mjs",
+      "root_cause": "Owned test runner omitted the installed FFprobe directory, so valid original WAV could not be registered.",
+      "fix": "Add real installed FFmpeg/FFprobe bin to owned runner PATH; original unchanged six tests passed, no product behavior weakened.",
+      "tags": [
+        "postmerge-recovery-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:14:41.815Z"
+    },
+    {
+      "id": "postmerge1030-windows-path-case",
+      "timestamp": "2026-10-30T15:14:41.815Z",
+      "error_message": "Full CLI404pass/3fail/4skip: icacls.exe ENOENT and missing Git version",
+      "file": ".local/postmerge-suite-checks.mjs",
+      "root_cause": "Spreading process.env loses case-insensitive lookup; constructing env.PATH from missing uppercase property dropped original Windows Path/System32/Git.",
+      "fix": "Capture actual Path case from process.env, remove duplicate-case keys and prepend known Go/FFmpeg to one preserved Path. Full unchanged suite407pass/4 original skips.",
+      "tags": [
+        "postmerge-recovery-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:14:41.815Z"
+    },
+    {
+      "id": "postmerge1030-python-alias",
+      "timestamp": "2026-10-30T15:14:41.815Z",
+      "error_message": "Python subprocess exited9009 before unittest startup",
+      "file": ".local/postmerge-suite-checks.mjs",
+      "root_cause": "The WindowsApps Python alias was selected instead of the installed interpreter.",
+      "fix": "Use existing explicit Workbuddy Python executable; real Python bridge13/13 passed with real local FFmpeg. Initial alias failure retained.",
+      "tags": [
+        "postmerge-recovery-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:14:41.815Z"
+    },
+    {
+      "id": "postmerge1030-invitation-fixture-wrapper",
+      "timestamp": "2026-10-30T15:14:41.815Z",
+      "error_message": "22P02 during post-invitation tail-window assertion",
+      "file": "backend/internal/data/account_security_test.go",
+      "root_cause": "Fixture assumed CreateInvitation returned a top-level id, but it returns an invitation wrapper.",
+      "fix": "Locate the same original invitation by fixture token hash; preserve failed attempt and real original-vulnerability red, then same-invite positive and negative proofs passed.",
+      "tags": [
+        "postmerge-recovery-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:14:41.815Z"
+    },
+    {
+      "id": "postmerge1030-resource-consumed-edit-regression",
+      "timestamp": "2026-10-30T15:14:41.815Z",
+      "error_message": "First draft fix leaves normal close disabled after resource was saved and used",
+      "file": "web/components/personal-tools-dialog.tsx",
+      "root_cause": "Full composer dirty predicate also counted already-consumed version/tool inputs.",
+      "fix": "Extend real App test through save/use/close, reset composer after its inputs have been copied into new resource; retain source candidate and failed test, then final full suite required.",
+      "tags": [
+        "postmerge-recovery-20261030"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-30T15:14:41.815Z"
+    },
+    {
+      "id": "postmerge1030-owned-red-output-directory",
+      "timestamp": "2026-10-30T15:14:41.815Z",
+      "error_message": "First PG/gateway red command could not create output path",
+      "file": ".local/postmerge-go-check.mjs",
+      "root_cause": "Output directory was mistakenly created relative to backend while log target was repository .local.",
+      "fix": "Use repository-root Node runner with explicit cwd and logs; ignored mistaken empty directory retained, no filesystem deletion or product change.",
+      "tags": [
+        "postmerge-recovery-20261030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:14:41.815Z"
+    },
+    {
+      "id": "postmerge1030-foundation-source-anchor",
+      "timestamp": "2026-10-30T15:17:41.941Z",
+      "error_message": "features:build/check refused D-BASE-146 changed or ambiguous source anchor",
+      "file": "docs/design/feature-details-foundation.json",
+      "root_cause": "The current R-1021-09 ledger row was updated with the actual latest user request, so its exact source anchor and locator became stale.",
+      "fix": "Review actual current row and change only D-BASE-146 source line66 to97 and its exact anchor. All other object fields/progress/relations remain identical;327 affected source anchors independently verified unique. Original guard retained, no blanket metadata refresh.",
+      "tags": [
+        "postmerge-recovery-20261030",
+        "source-provenance"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-30T15:17:41.941Z"
+    },
+    {
+      "id": "personal-native-select-race-fixture-1030",
+      "error_message": "Exact wrapped native select getByLabel option lookup timed out in new controlled race fixture",
+      "file": "e2e/personal-tools-races.spec.ts",
+      "root_cause": "The native select accessible combobox role/name is the stable real control; wrapping label text did not match exact getByLabel lookup.",
+      "fix": "Use exact combobox role/name for reading/selecting tool values, preserve initial failure and all product assertions.",
+      "tags": [
+        "R-1028-09",
+        "test-fixture"
+      ],
+      "evidence": {
+        "execution": {
+          "mode": "red",
+          "nativeExit": 1,
+          "args": [
+            "C:\\Users\\qianye\\.codex\\worktrees\\code-document-alignment-20261030\\orafo\\node_modules\\@playwright\\test\\cli.js",
+            "test",
+            "-c",
+            "C:\\Users\\qianye\\.codex\\worktrees\\code-document-alignment-20261030\\orafo\\.local\\personal-authoring-races-1030\\playwright.config.ts",
+            "-g",
+            "unadded plugin version and tool survive"
+          ],
+          "output": "C:\\Users\\qianye\\.codex\\worktrees\\code-document-alignment-20261030\\orafo\\.local\\personal-authoring-races-1030\\red.log",
+          "inputs": 1568,
+          "drift": []
+        },
+        "report": ".local/personal-authoring-races-1030/red/results.json",
+        "failure": "Native select wrapping label text requires exact role/name; getByLabel option lookup timed out. Corrected fixture locator only, original failure retained."
+      },
+      "timestamp": "2026-10-30T15:18:26.295Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:18:26.295Z"
+    },
+    {
+      "id": "personal-race-spec-iterative-edit-1030",
+      "error_message": "personal-tools-races.spec.ts required more than two edits while completing the new full lifecycle regression",
+      "file": "e2e/personal-tools-races.spec.ts",
+      "root_cause": "Initial regression required exact real select locator, then full completion/use-saved lifecycle coverage to catch a consumed-form edge.",
+      "fix": "Keep every intermediate red/build and final strict126 proof; assertions, timeouts and retries were never weakened.",
+      "tags": [
+        "R-1028-09",
+        "iterative-edit"
+      ],
+      "evidence": "personal-tools-races.spec.ts edited more than twice: initial controlled regression, exact native-select locator correction, then completion/use-saved lifecycle extension. Red setup, genuine two product failures, and initial consumed-form regression are all retained; no assertion/timeout/retry was relaxed.",
+      "timestamp": "2026-10-30T15:18:26.295Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:18:26.295Z"
+    },
+    {
+      "id": "postmerge1030-security-tests-iterative",
+      "timestamp": "2026-10-30T15:19:04.222Z",
+      "error_message": "Security regression files required more than two edits across strict JSON, invitation and switch race cases",
+      "file": "backend/internal/httpapi/account_security_test.go",
+      "root_cause": "Completing controlled real transaction tails and legal positive paths required extending the fixture, including a corrected invitation response-wrapper assertion.",
+      "fix": "Preserve all original vulnerability failures, fixture failure and final source seals;12top21 targeted and34top45 defaultPG passed with all old assertions and strict inventory.",
+      "tags": [
+        "postmerge-recovery-20261030",
+        "iterative-edit"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-30T15:19:04.222Z"
     }
   ]
 }
