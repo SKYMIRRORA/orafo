@@ -95,3 +95,17 @@
 - commits：矩阵+evidence；脑图 CI 注；本笔记（可分可合）。
 - 跳过支付假完成 / Comfy / o6 / poster/workbench/artboard；未动 knowledge。
 - 未 push。
+
+
+## Batch11 I04 FE invoke
+
+| 项 | 判定 | 说明 |
+| --- | --- | --- |
+| web 非 generated skill invoke | **缺**（0 命中） | 仅 generated `api.d.ts` 有类型；无消费 client |
+| 诚实薄片？ | **否** | I04 要求 catalog 区分 + 预览/准入/报价确认；禁止把 manual 模板改成点击执行 |
+| 交付 | gap 文档 | `docs/handoffs/R-1030-I04-skill-invoke-fe-gap.md`；AI09 evidence/矩阵 remaining 指向该文 |
+| A05 / AI09 | 仍 **partial** | 不写 verified |
+| 支付 / CI 绿 / 分支保护 | 只记缺口 | 未假完成 |
+| delivery-audit 缺口表 | 未改原文 | — |
+
+跳过 Comfy / o6 / poster/workbench/artboard；未动 knowledge；未 push。
