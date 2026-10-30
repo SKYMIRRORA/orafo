@@ -11,7 +11,7 @@ Hard avoid: poster/workbench export ownership (mod-5 owns export paths; this bat
 | SHA | Role |
 | --- | --- |
 | `632f53ba6` | Batch52 ledger tip (filled after commit) |
-| `TBD_BATCH52_ANNOTATE` | Batch52 annotate (tip SHA + Page 6q) |
+| `094fc1521` | Batch52 annotate (tip SHA + Page 6q) |
 | `c95d7322c` / `50b9f7d0a` / `85340b635` | Batch51 ledger + annotate + SHA fill (HEAD) |
 | `ac9026689` / `9e7d1051f` | Batch50 ledger + SHA fill annotate |
 
@@ -178,7 +178,7 @@ Batch52 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 ## Commit tip
 
 - Ledger tip: `632f53ba6` — docs(canvas): Batch52 acceptance ledger — P no-162 vs Q 162 locked + o8 b57 549c9f0c9 + o9 B52 c7e79e38b + personal-O/mig161 + W06/W05/E19/listDenied/30w carried
-- Annotate: `TBD_BATCH52_ANNOTATE` — docs(canvas): Batch52 annotate — tip 632f53ba6 + Page 6q + P no-162 / Q 162 lock
+- Annotate: `094fc1521` — docs(canvas): Batch52 annotate — tip 632f53ba6 + Page 6q + P no-162 / Q 162 lock
 - Base HEAD: `85340b635` · Prior ledger `c95d7322c` · Batch51 annotate `50b9f7d0a` · SHA fill `85340b635`
 - Page: https://cursor.com/canvas/store-3aa09140-d4d4-4d26-8584-a2aa0dfe78ad/c57ce0ae-0e03-404e-9a4d-6d075cad1bfe order **6q** - P no-162 vs Q 162 locked + o8 batch57 + o9 Batch52
 - Status: CLEAR-验收待命 (parallels WAITING; P honest pending no-162; Q 162 locked WIP; 30w parked; no fake GREEN)
@@ -188,5 +188,5 @@ Batch52 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 ## Local commits
 
 - tip `632f53ba6` ledger
-- annotate `TBD_BATCH52_ANNOTATE` after Page 6q
+- annotate `094fc1521` after Page 6q
 - Local only - do not push.
