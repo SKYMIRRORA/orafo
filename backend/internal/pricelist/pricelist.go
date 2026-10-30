@@ -73,6 +73,14 @@ func QuoteCall(c Call) (Quote, error) {
 		}
 		return Quote{}, unavailable
 	case "speech":
+		if strings.HasPrefix(c.Model, "gptsovits-v2") {
+			if c.Characters < 1 {
+				return Quote{}, domain.E("price_unavailable", "配音还没有可计费的文字")
+			}
+			q, err := item("speech.sovits.local", c.Model, rounded(int64(c.Characters), 1, 1_000), true)
+			q.Version = "sovits-local-2026-10-30"
+			return q, err
+		}
 		if c.Model != "qwen3-tts-flash" && (len(c.Model) < len("qwen3-tts-flash") || c.Model[:len("qwen3-tts-flash")] != "qwen3-tts-flash") {
 			return Quote{}, unavailable
 		}
