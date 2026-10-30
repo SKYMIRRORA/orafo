@@ -167,7 +167,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
 
   return <div className={`ctd${pane === 'connections' ? ' is-connections' : ''}`}>
     {!embedded && <><header className="ctd-heading">
-      <div><h1>工具与插件</h1><p>探索创作工具，管理工作室的服务与连接。</p></div>
+      <div><h1>工具与插件</h1><p>浏览创作工具，管理工作室的服务与连接。</p></div>
       <span ref={node => { guideTrigger.current = node?.querySelector('button') ?? null; }}><FunctionHelp topic={pane === 'connections' ? 'connections' : 'tools'} onOpen={() => setGuide(true)} /></span>
     </header>
     <div className="ctd-tabs" role="group" aria-label="资源类型">
