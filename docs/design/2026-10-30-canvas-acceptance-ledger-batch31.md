@@ -10,7 +10,7 @@ Hard avoid: poster/workbench export ownership (mod-5 owns export paths); layer-a
 
 | SHA | Role |
 | --- | --- |
-| _(this commit)_ | Batch31 ledger tip |
+| 16cb8ccb | Batch31 ledger tip |
 | `0f3e02cfa` / `1df4ce42a` | Batch30 annotate + ledger |
 | `bf251ff35` / `90292a2e7` | Batch29 annotate + ledger |
 
@@ -145,6 +145,6 @@ Batch31 is **read-only inventory**. No Page canvas mega upgrades. No product cod
 
 ## Commit tip
 
-- Ledger tip: _(filled on annotate)_ — `docs(canvas): Batch31 acceptance ledger — mod-2/o10/o11/o3/o9/o8/feat-b + parked mem/rag`
+- Ledger tip: 16cb8ccb (full 16cb8ccb8dcd5ecdf39e36a1b13079aacf2231a2) — docs(canvas): Batch31 acceptance ledger — mod-2/o10/o11/o3/o9/o8/feat-b + parked mem/rag
 - Base HEAD: `0f3e02cfa` · Prior ledger `1df4ce42a`
 - Local only — do not push.
