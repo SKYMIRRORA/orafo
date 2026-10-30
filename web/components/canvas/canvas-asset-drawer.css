@@ -212,3 +212,13 @@
  .canvas-asset-filter { height: 44px; font-size: var(--type-ui, 16px); }
  .canvas-asset-foot > button { min-height: 44px; }
 }
+
+.canvas-asset-empty {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.canvas-asset-empty button {
+  font: inherit;
+  cursor: pointer;
+}
