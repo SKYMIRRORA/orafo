@@ -11,7 +11,7 @@
 | Worktree | `C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\.local\\live-reverify-5b28-20261030` |
 | machineId | `583d2104-269e-477d-9cd5-7954f6caa835` |
 | Kit SoT | `.local/live-verify-20261030/results-30p.json` (= `w06-w06-e09-e16-results.json`) |
-| listDenied tip | `f4a95cdd6` (not re-run this batch) |
+| listDenied tip | `f4a95cdd6` — **PASS live re-verify 30t** (see close note) |
 | Push | NO (local only; do not push) |
 
 ## Closed by W06 / E09 / E16 live-reverify (30n → 30o → 30p)
@@ -38,7 +38,7 @@ Handoffs: `2026-10-30n`, `2026-10-30o`, `2026-10-30p`.
 | ID / gap | Status | Why leftover | Tipability |
 | --- | --- | --- | --- |
 | **W06-return-keep** | **PARTIAL** (30r) | Live archive tab emptyVisible=true; rows=0 open-project=0 — cannot leave `#storage` via archive→project. sessionStorage filter keep write observed on-page. No product tip. | Closed residual as honest PARTIAL; re-open only when live account has archive project row. |
-| listDenied / activeList | tipped `f4a95cdd6`; not re-run on 30o/30p | Prior wire only | Optional re-run only; not a new product hole. |
+| listDenied / activeList | **PASS** (30t live) | tip `f4a95cdd6` live-confirmed studio-home + `#assets/` forbidden; unit 11/11 | Closed residual as live PASS; no product retip. |
 
 ### B. Page-design-audit still open (outside this kit)
 
@@ -87,9 +87,11 @@ Handoffs: `2026-10-30n`, `2026-10-30o`, `2026-10-30p`.
 
 ## Recommended next owner / suite (thinnest honest)
 
-1. **E19 closed 30s as PASS** (fill-example undo). Pick next thin leftover from section B (not payment/GPU/deploy/forbidden).
-2. **W06-return-keep:** closed 30r as honest **PARTIAL** (no archive project row). Re-open only when live account has an archive project row with open-project control.
-3. **Do not assign here:** W18 skeleton, payment/W10–W11, MuseTalk/MiniMax, shared deploy, Drama Available fake-complete, G-04 enable, channel-keys/o3, developer:true-only E10–E12 without a developer test account.
+1. **listDenied closed 30t as PASS** (live 403 wire on studio-home + `#assets/`). No product retip.
+2. **E19 closed 30s as PASS** (fill-example undo).
+3. **W06-return-keep:** closed 30r as honest **PARTIAL** (no archive project row). Re-open only when live account has an archive project row with open-project control.
+4. Pick next thin leftover from section B (not payment/GPU/deploy/forbidden).
+5. **Do not assign here:** W18 skeleton, payment/W10–W11, MuseTalk/MiniMax, shared deploy, Drama Available fake-complete, G-04 enable, channel-keys/o3, developer:true-only E10–E12 without a developer test account.
 
 ## This tip deliverable
 
@@ -120,3 +122,15 @@ NO / do not push
 | Reason | Live `#tools/utility-text-chunk`: 填入示例 + 撤销示例 restores prior input/options; result cleared; options-only prior fixed in `example-fill-undo.ts`. Unit 2/2. |
 | Evidence | `.local/live-verify-20261030/e19-fill-example-undo-results.json` at=2026-10-30T17:27:25.019Z → **2026-10-31T01:27:25 Asia/Singapore** |
 | vs 30p kit | Kit W06/E09/E16 PASS at `957c379df` / results-30p.json **unchanged**. |
+
+## 30t close note (listDenied)
+
+| Field | Value |
+| --- | --- |
+| Handoff | `docs/handoffs/2026-10-30t-live-reverify-listDenied.md` |
+| Verdict | **PASS** |
+| Reason | Live 403 on `/api/v1/projects/page` → studio-home + ProjectAssetLibrary (`#assets/`) show forbidden copy with role=alert; no retry/create; not empty. Unit 11/11. |
+| Evidence | `.local/live-verify-20261030/results-30t-listDenied.json` at=2026-10-30T17:39:14.549Z → **2026-10-31T01:39:14 Asia/Singapore** |
+| Code tip | `f4a95cdd6` **unchanged** (no product retip) |
+| vs 30p kit | Kit W06/E09/E16 PASS at `957c379df` / results-30p.json **unchanged**. |
+| W06-return-keep | Still PARTIAL `b15ca0944` — not re-run. |
