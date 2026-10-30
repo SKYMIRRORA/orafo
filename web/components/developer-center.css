@@ -30,9 +30,9 @@
 .developer-overview-head h1{margin:0 0 6px;font-size:22px;font-weight:650;letter-spacing:.2px}
 .developer-overview-head p{margin:0 0 20px;color:var(--muted-foreground,#9aa3ab);font-size:14px}
 .developer-overview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.developer-overview-card{display:flex;flex-direction:column;gap:6px;min-height:96px;padding:16px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;cursor:pointer}
+.developer-overview-card{display:flex;flex-direction:column;gap:8px;min-height:112px;padding:16px 18px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;cursor:pointer;transition:border-color .15s ease,background .15s ease,transform .15s ease}
 .developer-overview-card:hover{border-color:var(--seal);background:var(--surface-raised,var(--surface))}
 .developer-overview-card strong{font-size:15px;font-weight:650}
-.developer-overview-card span{font-size:13px;color:var(--muted-foreground,#9aa3ab)}
+.developer-overview-card span{font-size:13px;line-height:1.55;color:var(--muted-foreground,#9aa3ab)}
 .developer-overview-card:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
 @media(max-width:767px){.developer-overview-grid{grid-template-columns:1fr}}

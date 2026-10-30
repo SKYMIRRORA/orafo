@@ -22,8 +22,8 @@ export type StudioTopbarProps = {
   libraryFilters: readonly { id: string; name: string }[];
   resourcePane: CreationResourcePane;
   onResourcePane: (pane: CreationResourcePane) => void;
-  developerTool: DeveloperTool;
-  onDeveloperTool: (tool: DeveloperTool) => void;
+  developerTool: DeveloperTool | null;
+  onDeveloperTool: (tool: DeveloperTool | null) => void;
   activeSkill: Skill | null | undefined;
   viewTitle: string;
   searchSlot: ReactNode;

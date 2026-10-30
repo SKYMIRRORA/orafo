@@ -180,4 +180,22 @@ export class DeveloperAgentMediaClient {
       return this.readRun(stored);
     });
   }
+  /** H-04: pause/cancel via GET run → require planRevision → POST /runtime/runs/{id}/inputs. Terminal runs return false，不重派。 */
+  async control(operation: AgentMediaOperation, kind: "pause" | "cancel"): Promise<boolean> {
+    const guard=captureSessionOperation(this.scope,this.enforceSession); guard();
+    const original = this.operations().find(row => row.commandId === operation.commandId && row.runId === operation.runId); if (!original) throw invalid();
+    const runRaw = await this.request('GET', `/runtime/runs/${original.runId}`);
+    const run = z.object({ id: uuid, state: z.string(), planRevision: z.number().int().positive().optional(), scope: z.object({ projectId: uuid, branchId: uuid }).passthrough() }).passthrough().safeParse(runRaw);
+    if (!run.success || run.data.id !== original.runId || run.data.scope.projectId !== this.scope.projectId || run.data.scope.branchId !== this.scope.branchId) throw invalid();
+    if (["succeeded", "failed", "cancelled"].includes(run.data.state)) return false;
+    if (run.data.planRevision == null) throw invalid();
+    try {
+      await this.request('POST', `/runtime/runs/${encodeURIComponent(original.runId)}/inputs`, { messageId: crypto.randomUUID(), kind, expectedPlanRevision: run.data.planRevision });
+      return true;
+    } catch (error) {
+      if (definite(error)) throw error;
+      throw pending();
+    }
+  }
+
 }

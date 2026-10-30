@@ -163,4 +163,36 @@ describe('developer media original identities and exact fee confirmation', () =>
     await client.prepare(input, policy()); expect(client.operations().some(row => row.runId === unknown.runId)).toBe(true); expect(client.operations().some(row => row.runId === complete[0].runId)).toBe(false); expect(client.operations()).toHaveLength(152);
     expect([...memory.values()].every(value => !value.includes('实际冻结来源正文'))).toBe(true);
   });
+  it('sends pause/cancel inputs with the read plan revision and refuses finished runs (H-04)', async () => {
+    const http = vi.fn(async (method: string, path: string, body?: unknown): Promise<unknown> => path.includes('/policy?') ? policy() : method === 'POST' && path.includes('/prepare') ? prepared(body as Record<string, unknown>) : null);
+    const client = new DeveloperAgentMediaClient(scope, { current: () => current, authorize: async () => true, http: { request: http as never }, storage });
+    await client.prepare(input, policy()); const original = client.operations()[0];
+    const run = (state: string, planRevision?: number) => ({ id: original.runId, state, scope: { projectId: scope.projectId, branchId: scope.branchId }, ...(planRevision != null ? { planRevision } : {}) });
+    http.mockImplementation(async (method, path, body) => {
+      if (method === 'GET' && path === `/runtime/runs/${original.runId}`) return run('running', 3);
+      if (method === 'POST' && path === `/runtime/runs/${original.runId}/inputs`) return { inputs: [body] };
+      return {};
+    });
+    await expect(client.control(original, 'pause')).resolves.toBe(true);
+    await expect(client.control(original, 'cancel')).resolves.toBe(true);
+    const posts = http.mock.calls.filter(([method, path]) => method === 'POST' && String(path).endsWith('/inputs'));
+    expect(posts).toHaveLength(2);
+    expect(posts[0][2]).toMatchObject({ kind: 'pause', expectedPlanRevision: 3 });
+    expect(posts[1][2]).toMatchObject({ kind: 'cancel', expectedPlanRevision: 3 });
+    const beforeFinished = http.mock.calls.length;
+    http.mockImplementation(async (method, path) => method === 'GET' && path === `/runtime/runs/${original.runId}` ? run('succeeded', 3) : {});
+    await expect(client.control(original, 'cancel')).resolves.toBe(false);
+    expect(http.mock.calls.slice(beforeFinished).every(row => row[0] === 'GET')).toBe(true);
+  });
+  it('refuses control when planRevision is missing (H-04)', async () => {
+    const http = vi.fn(async (method: string, path: string, body?: unknown): Promise<unknown> => path.includes('/policy?') ? policy() : method === 'POST' ? prepared(body as Record<string, unknown>) : null);
+    const client = new DeveloperAgentMediaClient(scope, { current: () => current, authorize: async () => true, http: { request: http as never }, storage });
+    await client.prepare(input, policy()); const original = client.operations()[0];
+    const beforeMissing = http.mock.calls.length;
+    http.mockImplementation(async () => ({ id: original.runId, state: 'running', scope: { projectId: scope.projectId, branchId: scope.branchId } }));
+    await expect(client.control(original, 'pause')).rejects.toThrow('回执');
+    expect(http.mock.calls.slice(beforeMissing).every(row => row[0] === 'GET')).toBe(true);
+    expect(http.mock.calls.slice(beforeMissing).some(row => row[0] === 'POST')).toBe(false);
+  });
+
 });

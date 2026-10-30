@@ -14,7 +14,7 @@ import './developer-center.css';
 
 type Props = {
   tool: DeveloperTool | null;
-  onSelect: (tool: DeveloperTool) => void;
+  onSelect: (tool: DeveloperTool | null) => void;
   onOpenProject: (id: string) => void;
   onOpenAssets: () => void;
 };
@@ -57,7 +57,7 @@ export function DeveloperToolSelector({ tool, onChange }: { tool: DeveloperTool;
   return <label className="developer-tool-select"><select aria-label="开发者工具" value={tool} onChange={event => onChange(event.target.value as DeveloperTool)}>{DEVELOPER_TOOLS.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select><ChevronDown size={13} aria-hidden="true" /></label>;
 }
 
-export function DeveloperTypeNav({ tool, onChange }: { tool: DeveloperTool; onChange: (tool: DeveloperTool) => void }) {
+export function DeveloperTypeNav({ tool, onChange }: { tool: DeveloperTool | null; onChange: (tool: DeveloperTool | null) => void }) {
   const navigation = useRef<HTMLElement>(null);
   useEffect(() => {
     const reveal = () => {
@@ -71,7 +71,7 @@ export function DeveloperTypeNav({ tool, onChange }: { tool: DeveloperTool; onCh
     window.addEventListener('resize', reveal);
     return () => window.removeEventListener('resize', reveal);
   }, [tool]);
-  return <nav ref={navigation} className="developer-type-nav" aria-label="开发者工具">{DEVELOPER_TOOLS.map(item => <button key={item.id} type="button" aria-current={tool === item.id ? 'page' : undefined} onClick={() => onChange(item.id)}>{item.name}</button>)}</nav>;
+  return <nav ref={navigation} className="developer-type-nav" aria-label="开发者工具"><button type="button" aria-current={tool === null ? 'page' : undefined} onClick={() => onChange(null)}>总览</button>{DEVELOPER_TOOLS.map(item => <button key={item.id} type="button" aria-current={tool === item.id ? 'page' : undefined} onClick={() => onChange(item.id)}>{item.name}</button>)}</nav>;
 }
 
 export function DeveloperTools({ tool, onOpenProject, onOpenAssets }: Props) {
@@ -91,18 +91,18 @@ export function DeveloperTools({ tool, onOpenProject, onOpenAssets }: Props) {
 // real entry, without fabricated runtime statistics. Old bookmarks pointing at
 // removed sub-paths land here as well, so the six real entries are visible.
 export const DEVELOPER_TOOL_PURPOSE: Record<DeveloperTool, string> = {
-  transfers: '上传与下载记录、本浏览器交接与恢复',
-  council: '项目例会日报、行动与人工处理历史',
-  agents: '系统智能体岗位目录与配置',
-  'creative-team': '创作团队成员、配方与真实运行',
-  models: '模型资料、启停与说明维护',
-  console: '运行、用量、能力与健康观察',
+  transfers: '上传与下载记录、本浏览器交接与恢复。核对原件送达与取回，不改创作内容。',
+  council: '项目例会日报、行动与人工处理历史。只读原报告，人工决定不自动执行。',
+  agents: '系统智能体岗位目录与配置。按职责找成员，进入工作台配置、对话与专业运行。',
+  'creative-team': '创作团队成员、配方与真实运行。管理定义版本、启用与试装配。',
+  models: '模型资料、启停与说明维护。按原编号检索与核对编辑，不虚构价目。',
+  console: '运行、用量、能力与健康观察。按原任务核对参数与费用来源。',
 };
 
-export function DeveloperOverview({ onSelect }: { onSelect: (tool: DeveloperTool) => void }) {
+export function DeveloperOverview({ onSelect }: { onSelect: (tool: DeveloperTool | null) => void }) {
   return <section className="developer-home" aria-label="开发者中心">
     <div className="developer-overview">
-      <header className="developer-overview-head"><h1>开发者中心</h1><p>选择一项工具继续。指向已不存在入口的旧书签会回到这里，六项工具都可直接进入。</p></header>
+      <header className="developer-overview-head"><h1>开发者中心</h1><p>维护入口集中在此。选择一项工具继续；指向已不存在入口的旧书签也会回到这里，六项工具都可直接进入。</p></header>
       <div className="developer-overview-grid">
         {DEVELOPER_TOOLS.map(item => <button key={item.id} type="button" className="developer-overview-card" onClick={() => onSelect(item.id)}><strong>{item.name}</strong><span>{DEVELOPER_TOOL_PURPOSE[item.id]}</span></button>)}
       </div>
