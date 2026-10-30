@@ -28,7 +28,7 @@ Handoffs: `2026-10-30n`, `2026-10-30o`, `2026-10-30p`.
 
 ## Stale docs corrected this tip
 
-- `docs/design/2026-10-28-page-design-audit.md` 30n footnote still said W06/E09/E16 **待验/BLOCKED** after auth timeout — **superseded** by 30o/30p. Table rows + X11 note updated with honest residual (W06 return-keep still open).
+- `docs/design/2026-10-28-page-design-audit.md` 30n footnote still said W06/E09/E16 **待验/BLOCKED** after auth timeout — **superseded** by 30o/30p. Table rows + X11 note updated; W06-return-keep closed 30r as honest PARTIAL (no archive project row).
 - `docs/handoffs/2026-10-30d-deferred-blockers.md` 30n footnote W06/E09/E16 BLOCKED — superseded pointer added.
 
 ## Leftover suite IDs / gaps (NOT covered by W06/E09/E16 PASS)
@@ -37,7 +37,7 @@ Handoffs: `2026-10-30n`, `2026-10-30o`, `2026-10-30p`.
 
 | ID / gap | Status | Why leftover | Tipability |
 | --- | --- | --- | --- |
-| **W06-return-keep** | OPEN residual | Full acceptance = archive row → project → back with filter/page/scroll keep. Kit PASS did not leave `#storage`. | Thin live extension + maybe code if keep broken; needs archive rows in test account. Honest PARTIAL if no archive project row. |
+| **W06-return-keep** | **PARTIAL** (30r) | Live archive tab emptyVisible=true; rows=0 open-project=0 — cannot leave `#storage` via archive→project. sessionStorage filter keep write observed on-page. No product tip. | Closed residual as honest PARTIAL; re-open only when live account has archive project row. |
 | listDenied / activeList | tipped `f4a95cdd6`; not re-run on 30o/30p | Prior wire only | Optional re-run only; not a new product hole. |
 
 ### B. Page-design-audit still open (outside this kit)
@@ -87,8 +87,8 @@ Handoffs: `2026-10-30n`, `2026-10-30o`, `2026-10-30p`.
 
 ## Recommended next owner / suite (thinnest honest)
 
-1. **Preferred:** **W06-return-keep live residual** on this same WT/kit — extend soft suite to: set a storage filter → open an archived project row (must change hash away from `#storage`) → return → assert filter/search draft kept. If account has zero archive project rows → record **PARTIAL** with honest note (no fake PASS). Product fix only if keep is proven broken.
-2. **Alt thin product (other owner):** **E19** local-utility fill-example undo / restore prior input — no payment/GPU/deploy; keep ResilientImage/`--ds-*` untouched.
+1. **Preferred next thin product:** **E19** local-utility fill-example undo / restore prior input — no payment/GPU/deploy; keep ResilientImage/`--ds-*` untouched.
+2. **W06-return-keep:** closed 30r as honest **PARTIAL** (no archive project row). Re-open only when live account has an archive project row with open-project control.
 3. **Do not assign here:** W18 skeleton, payment/W10–W11, MuseTalk/MiniMax, shared deploy, Drama Available fake-complete, G-04 enable, channel-keys/o3, developer:true-only E10–E12 without a developer test account.
 
 ## This tip deliverable
@@ -100,3 +100,13 @@ Handoffs: `2026-10-30n`, `2026-10-30o`, `2026-10-30p`.
 ## Push
 
 NO / do not push
+
+## 30r close note (W06-return-keep)
+
+| Field | Value |
+| --- | --- |
+| Handoff | `docs/handoffs/2026-10-30r-live-reverify-w06-return-keep.md` |
+| Verdict | **PARTIAL** |
+| Reason | Live account archive@default emptyVisible=true; rows=0; open-project=0 (re-run confirmed not filter artifact) — cannot leave `#storage` via archive→project. sessionStorage filter keep write observed while on page. No product tip. |
+| Evidence | `.local/live-verify-20261030/w06-return-keep-results.json` (= `results-30r-w06-return-keep.json`) at=2026-10-30T17:14:20.827Z → **2026-10-31T01:14:20 Asia/Singapore** |
+| vs 30p kit | Kit W06/E09/E16 PASS at `957c379df` / results-30p.json **unchanged**; residual closed as honest PARTIAL (not Fixed). |
