@@ -13,7 +13,7 @@
 .concept-home.studio-home-polish .home-greeting {
   max-width: 680px;
   margin: 0 0 24px;
-  color: var(--text-1, #ededed);
+  color: var(--ds-text, var(--text-1, #ededed));
   font-size: 30px;
   font-weight: 600;
   line-height: 36px;
@@ -24,14 +24,14 @@
 .concept-home.studio-home-polish .prompt-surface {
   min-height: 176px;
   padding: 24px 24px 16px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--ds-line, var(--line));
   border-radius: 16px;
   background: #1f1f1f;
   box-shadow: 0 8px 32px #00000010;
 }
 
 .concept-home.studio-home-polish .prompt-surface:focus-within {
-  border-color: color-mix(in oklab,var(--seal) 45%,var(--line-strong));
+  border-color: color-mix(in oklab,var(--ds-accent, var(--seal)) 45%,var(--ds-line-strong, var(--line-strong)));
 }
 
 .concept-home.studio-home-polish textarea.home-idea {
@@ -63,7 +63,7 @@
   min-height: 96px;
   gap: 16px;
   padding: 16px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--ds-line, var(--line));
   border-radius: 16px;
   background: #181818;
 }
@@ -106,7 +106,7 @@
   min-height: 112px;
   height: auto;
   padding: 16px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--ds-line, var(--line));
   border-radius: 16px;
   background: #181818;
 }
@@ -123,12 +123,12 @@
 }
 
 .concept-home.studio-home-polish :is(.creation-path, .creative-tool):hover {
-  border-color: var(--line-strong);
+  border-color: var(--ds-line-strong, var(--line-strong));
   background: #1f1f1f;
 }
 
 .concept-home.studio-home-polish :is(button, textarea):focus-visible {
-  outline: 2px solid var(--seal, #aaf5d9);
+  outline: 2px solid var(--ds-accent, var(--seal, #aaf5d9));
   outline-offset: 4px;
 }
 
@@ -196,7 +196,7 @@
 }
 .home-projects-empty {
   margin: 0;
-  color: var(--text-3);
+  color: var(--ds-text-3, var(--text-3));
   font-size: 0.92rem;
   line-height: 1.45;
 }

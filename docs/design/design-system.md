@@ -257,3 +257,7 @@ web/components/account-card-theme.css 将账号卡 --account-surface-* 桥到 --
 ## 12. Batch3 试点与 CLEAR
 
 web/components/workspace-settings.css 关键表面色桥到 --ds-*（保留回退）。设计标准试点轨 **CLEAR**；全站迁移另派。详见 [R-1030 handoff](../handoffs/R-1030-frontend-design-standard.md)。
+
+## 13. Site-1 全站分批第1批
+
+home / community / inspiration（非画布）：`studio-home-*`、`studio-shell`、`studio-library`、`community.css`（`--community-*`→`--ds-*` 桥）、`campaign-landing` 关键 hex。模式同试点：`var(--ds-*, …)` 回退。详见 [R-1030 handoff](../handoffs/R-1030-frontend-design-standard.md)。
