@@ -64,7 +64,7 @@
 
 - **已经完成：** 个人/节点/剧本存档、55 轮历史翻页、原任务恢复、服务器草稿保存、冲突保留两份及双标签账号隔离已在独立环境验过；3068 项前端通过，3 项条件跳过。
 - **未完成 / 诚实状态（2026-10-30 复核）：** 个人游标分页、节点归档/搜索/草稿/导出等主线能力已在 master 侧落地（见 [产品接线状态](R-1021-16-product-wiring-status.md)）。B5 已说明 PR5 全量合并不安全、仅挑了 adversarial 晚结算测试；**不要再把「整支 wave1 未合入」写成唯一缺口**。
-- **下一步：** 删除（deletionEpoch 闸门）、服务端 ConversationThread fork、阅读位置、跨设备附件仍为大项（见接线状态 blocker）。工程内嵌已有 `forkConversationThrough` + sanitize 截断报告，**勿**当作服务端 fork/删除已上线；20/40/4000 全量迁离仍无薄切片。
+- **下一步：** 个人同步删除闸门已接（见接线状态）；剩余大项：DeletionMarker 异步清理、节点删除、服务端 ConversationThread fork、ConversationReadState、跨设备附件、20/40/4000 全量迁离。工程内嵌 `forkConversationThrough` ≠ 服务端 fork。
 - **完成标准：** 空本地缓存仍可从服务器找回个人/节点记录；冲突不覆盖本机输入；账号 A→B 后旧内容与晚到响应不能进入 B；删除后晚到回执不得复活正文。
 - **分支位置（历史）：** `codex/conversation-history-wave1`；现行以 master + [B5](B5-conversation-history-wave1-merge.md) + [接线状态](R-1021-16-product-wiring-status.md) 为准。
 

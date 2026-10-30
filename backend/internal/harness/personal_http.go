@@ -164,6 +164,38 @@ func (s *Service) personalRoutes(router chi.Router) {
 		}
 		writeJSON(w, 202, map[string]any{"turn": turn})
 	})
+	router.Delete("/personal/conversations/{conversationID}", func(w http.ResponseWriter, r *http.Request) {
+		scope, e := s.personalIdentity(r)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		var in struct {
+			ExpectedRevision int64 `json:"expectedRevision"`
+		}
+		if e = decodePersonalJSON(w, r, &in, []string{"expectedRevision"}); e != nil {
+			writeError(w, e)
+			return
+		}
+		id := chi.URLParam(r, "conversationID")
+		persona, e := s.Repo.personalConversationPersona(r.Context(), scope, id)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		if persona != "" {
+			if e = s.requireProfessionalDeveloperHTTP(r); e != nil {
+				writeError(w, e)
+				return
+			}
+		}
+		out, e := s.Repo.DeletePersonalConversation(r.Context(), scope, id, in.ExpectedRevision)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		writeJSON(w, 200, map[string]any{"deletion": out})
+	})
 	router.Post("/personal/conversations/{conversationID}/proposals/{proposalID}/confirm", func(w http.ResponseWriter, r *http.Request) { s.personalProposalInput(w, r, "confirm") })
 	router.Post("/personal/conversations/{conversationID}/proposals/{proposalID}/reject", func(w http.ResponseWriter, r *http.Request) { s.personalProposalInput(w, r, "reject") })
 }

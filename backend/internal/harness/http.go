@@ -93,7 +93,7 @@ func writeError(w http.ResponseWriter, e error) {
 		status = 404
 		code = "NOT_FOUND"
 	}
-	if strings.Contains(code, "CONFLICT") || strings.Contains(code, "SUPERSEDED") || code == "CAPABILITY_UNAVAILABLE" || code == "PERSONAL_CONVERSATION_BUSY" {
+	if strings.Contains(code, "CONFLICT") || strings.Contains(code, "SUPERSEDED") || code == "CAPABILITY_UNAVAILABLE" || code == "PERSONAL_CONVERSATION_BUSY" || code == "PERSONAL_CONVERSATION_DELETED" {
 		status = 409
 	}
 	if authStatus, ok := authHTTPStatus(code); ok {

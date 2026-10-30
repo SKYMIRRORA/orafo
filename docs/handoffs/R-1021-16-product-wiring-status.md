@@ -13,12 +13,13 @@
 | 节点历史搜索 / 导出 | R-1021-16-node-transcript-export / node-conversation-archive 交接与对应实现 | 导出有轮数/体积上限 |
 | 服务器草稿与冲突保留 | wave1 已验项；主线已有 G1/G2 语义 | PR5 全量合并按 B5 跳过 |
 | 晚结算 / 目标删除后回执篱笆 | B5 cherry-pick `node_conversation_adversarial_test.go` | 非完整 PR5 |
+| 个人会话逻辑删除 + deletionEpoch 写入闸门 | `153_personal_conversation_deletion.sql`；`personal_deletion.go`；`DELETE /personal/conversations/{id}`；`CreatePersonalTurn` 拒删后新写 | 非 DeletionMarker 全链路；节点未接删除 |
 
 ## 未接线 / 大项（诚实剩余）
 
 | 能力 | 现状 | 风险 / 本批结论 |
 | --- | --- | --- |
-| 会话删除 + DeletionMarker / deletionEpoch | 设计 §14 要求同事务 deletionEpoch 写入闸门；`personal_agent_conversations` 无 status/deleted/deletionEpoch；无 DELETE API；节点仅有 `archived`（≠ 删除） | **无薄切片**：半成品软删会假完成并有晚写复活风险。跳过，待完整闸门+迁移 |
+| 会话删除 + deletionEpoch（个人同步闸门） | **本批已接**：迁移 `153_personal_conversation_deletion.sql`（`deleted`/`deletion_epoch`/`deleted_at`）；`DELETE /personal/conversations/{id}` + `expectedRevision` CAS；`CreatePersonalTurn` 同锁拒新写；列表/快照/`PersonalConversation` 过滤已删 | **未宣称**：DeletionMarker 异步清理、导出撤权、outbox 扫墓、节点会话删除、跨设备拒传。节点仍仅 `archived` |
 | 从已完成轮 fork（服务端 ConversationThread） | 设计有 sourceThreadId / forkThroughTurnId / forkThroughSeq；个人/节点 schema 与 HTTP 均无列/无入口 | **仍未接**（大项） |
 | 从已完成轮 fork（工程内嵌投影） | **本批已接薄切片**：`forkConversationThrough(project, cardId, throughCount)` —— 归档当前头，新头复制至已完成 agent 轮前缀；无 lineage 字段、无服务端 API、不碰 canvas UI | 勿与设计 ConversationThread fork 混称为已上线 |
 | 阅读位置 / ConversationReadState | 设计有 PUT thread/read-state；无表/无 API/无客户端钩子 | **无薄切片**：跳过 |
@@ -35,4 +36,4 @@
 - `conversation-history.ts`：`LEGACY_PROJECT_HISTORY_LIMITS` + `reportSanitizeConversationMetadata`；**本批** `forkConversationThrough`（仅工程内嵌）
 - 未完成清单 §3 / §26 与品牌交接同步
 
-不冒充：服务端删除/deletionEpoch、ConversationThread fork、ConversationReadState、跨设备附件、迁离 20/40/4000。
+本批另交：个人会话同步删除闸门（migration+DELETE+晚写防护）。不冒充：DeletionMarker 异步清理、节点删除、ConversationThread fork、ConversationReadState、跨设备附件、迁离 20/40/4000。
