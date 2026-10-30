@@ -44,17 +44,18 @@
 
 
 
-## 客户端接线补充（2026-10-30，本批）
+## 客户端接线补充（2026-10-30，本批；Batch C/E 更新）
 
 | 能力 | 结论 |
 | --- | --- |
 | 个人 read-state 钩子 | **已接**：`web/lib/orafo/personal-agent-runtime.ts` GET/PUT；`use-personal-agent-runtime` 暴露 `reportReadThrough`；`personal-agent-workspace` 在 followLatest 时上报，并展示 tip 文案。 vitest：`personal conversation read-state hooks` |
-| 工程 `forkConversationThrough` → `POST …/forks` | **停**：工程内嵌投影 fork ≠ 个人 ConversationThread lineage；现有 UI 无「从已完成轮另开个人对话」入口，硬接会冒充产品流。保持两边各自薄切片，不混称 |
-| 个人 DELETE 客户端 | **停（无现成 UI）**：工作区无删除按钮/确认流；服务端 DELETE 已在。补 UI 需产品确认（列表操作 vs 设置），本批不造假入口 |
-| 硬滚动同步 / relativeOffset 恢复 | **产品已定「提示非硬同步」**：客户端故意不按 relativeOffset 强制 scrollTop |
-| 跨设备附件 / 20·40·4000 迁离 / DeletionMarker 异步 / 节点删·fork | 仍无薄切片（见上表） |
+| 工程 `forkConversationThrough` → `POST …/forks` | **停**：工程内嵌投影 fork ≠ 个人 ConversationThread lineage；两边各自薄切片，不混称 |
+| 个人 DELETE / fork 客户端 UI | **已接（Batch C，`090f8dd3f`）**：工作区删除确认 → `DELETE …/conversations/{id}` + CAS；已完成轮 fork CTA → `POST …/forks`（`personal_fork_prefix_v1`，零新 Run）；member 模式隐藏且 runtime 拒写。**隔离已验 (unit/mock)**；**主台未验**。见 [Batch C](2026-10-30-personal-agent-batch-C-delete-fork-ui.md) |
+| member vs personal 边界 | **已接（Batch D，`2577f3479`）**：`personal-member-boundary` 围栏；个人私写拒写。**隔离已验 (unit/mock)**；**主台未验** |
+| 硬滚动同步 / relativeOffset 恢复 | **仍未接 / 产品已定「提示非硬同步」**：客户端故意不按 relativeOffset 强制 scrollTop；Batch C 未改此决策 |
+| 跨设备附件 / 20·40·4000 迁离 / DeletionMarker 异步 / 节点删·fork | **仍无薄切片**（见上表）。**不宣称** DeletionMarker 全链路或节点删除/fork |
 
-**R-1021-16 诚实薄工作是否耗尽**：服务端个人删除 / read-state / fork 与客户端 read-state 钩子已齐。余下要么缺产品入口（个人删 UI、个人 fork UI），要么明确大项（附件同步、迁离、DeletionMarker、节点、硬滚动）。本流无更多「不改产品决策就能诚实接线」的薄切片。
+**R-1021-16 诚实状态（Batch E）**：服务端个人删除 / read-state / fork、客户端 read-state 钩子、**个人删+fork UI**、member 边界已齐（隔离/unit）。余下明确大项：硬滚动、DeletionMarker 全链路、节点删/fork、附件同步、迁离 20/40/4000、主台双账号验收。见 [Batch E ledger](2026-10-30-personal-agent-batch-E-ledger.md)。
 
 ## 本轮交付
 
@@ -62,4 +63,4 @@
 - `conversation-history.ts`：`LEGACY_PROJECT_HISTORY_LIMITS` + `reportSanitizeConversationMetadata`；**本批** `forkConversationThrough`（仅工程内嵌）
 - 未完成清单 §3 / §26 与品牌交接同步
 
-本批另交：个人同步删除（154）、read-state（155）、个人 ConversationThread fork lineage（156 + POST forks）、**客户端 read-state 钩子**（GET/PUT + tip 提示）。不冒充：DeletionMarker 异步清理、节点删除/fork、历史自动合并前缀、硬滚动同步、个人删/fork UI、跨设备附件、迁离 20/40/4000、工程 forkConversationThrough 冒充 POST forks。
+本批另交：个人同步删除（154）、read-state（155）、个人 ConversationThread fork lineage（156 + POST forks）、**客户端 read-state 钩子**（GET/PUT + tip 提示）。Batch C/D 另交：**个人删确认+fork UI**、member 边界（隔离 unit；主台未验）。不冒充：DeletionMarker 异步清理、节点删除/fork、历史自动合并前缀、硬滚动同步、主台验收、跨设备附件、迁离 20/40/4000、工程 forkConversationThrough 冒充 POST forks。
