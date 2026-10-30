@@ -9633,13 +9633,14 @@
       "parentName": "创作过程保存分享 R-1021-14",
       "title": "展开原步骤并核对当前任务去向",
       "progress": "有边界",
-      "basis": "原过程步骤继续展示允许字段与原ID；本批当前作者过程行接共享只读原任务去向，沿原50项分页与coverage，不另建历史档案。",
+      "basis": "原过程步骤继续展示允许字段与原ID；本批当前作者过程行接共享只读原任务去向，沿原50项分页与coverage，不另建历史档案。 2026-10-30沿原Run补精确原会话导航和原轮定位。",
       "intent": "把当前步骤的原任务交给已证产物和实际使用位置消费，而非只列一个编号",
       "inputs": [
         "当前工程/分支的原ProcessStep、runId/operation/command引用与coverage"
       ],
       "outputs": [
-        "允许的操作/状态摘要、原回执编号及可明确打开的私有原任务去向"
+        "允许的操作/状态摘要、原回执编号及可明确打开的私有原任务去向",
+        "明确打开已核原thread并定位原Run回答，旧稿保持"
       ],
       "preconditions": [
         "当前作者对原过程与私有Run可读，workspace/actor/project/branch/run身份可核",
@@ -9648,13 +9649,14 @@
       "acceptance": [
         "展开步骤与查看任务仅查询，不执行生成、确认、采用或组接",
         "没有原证明不从聊天、同名、时间接近或可写provenance补造产物关联",
-        "固定版本步骤仍按当时记录只读展示，不把本次当前采用或当前usage补进历史"
+        "固定版本步骤仍按当时记录只读展示，不把本次当前采用或当前usage补进历史",
+        "fresh trace及原thread/turn/run/target逐项核对后只GET打开；丢权限或关闭后的晚回不切旧稿"
       ],
-      "boundary": "只展示允许字段、原ID与当前可核导航，不含聊天正文、Prompt、隐藏思维或原执行请求，也不据摘要宣称完整送模上下文。2026-10-26本批恢复树及合fcae9069、51f20b1e后的交付包普通页面各2条已通过；原候选/采用/两处usage精确定位及原ID GET恢复、0业务POST已验，本批未部署，商业模型与真实作品质量未验。原会话与Production仅提供已核ID元数据，完整thread/Production导航、公开分享sourceEpoch/outbox派生撤回未由本批开放。",
+      "boundary": "私有作者范围的原任务去向与原会话精确导航有边界；不复制Prompt或隐藏思维，不生成/采用/重派。Production完整导航、公开sourceEpoch/outbox撤回、共享部署和商业质量仍待后续。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 26,
-        "anchor": "G5当前过程入口：原候选预览、生成历史的独立“查看原任务去向”按钮、当前创作过程行和原会话“查看原任务”复用同一私有面板；原thread/turn及父子工具回执校验保持。过程沿原50项分页和coverage，不另建档案；固定版本历史不冒充当前采用或当前clip位置，原会话/Production完整导航及公开分享来源水位/outbox仍未由本批完成。"
+        "line": 596,
+        "anchor": "G5原会话精确导航（2026-10-30）：当前过程/候选的原任务去向提供“打开原会话”；点击先fresh trace核thread/turn/唯一target，再GET原thread及turns/by-run原Run，逐项核workspace/actor/project/branch/thread/turn/run/target与原轮绑定后打开普通会话并定位原回答。成功前不切旧会话，两次保稿检查阻止本机存储失败丢稿；换账号/范围/路由、关闭后晚回及撤权均拒绝或清私有投影。全链只GET，不创建话题、发送、采用或重派；Production完整导航及公开sourceEpoch/outbox派生撤回仍待后续。"
       },
       "relations": []
     },

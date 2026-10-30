@@ -4,7 +4,7 @@ import { getSessionScope, onSessionScope } from '@/lib/orafo/session-scope';
 import { formatConsoleTime, type ParameterExecution } from '@/lib/orafo/platform-console';
 
 const names: Record<string, string> = { size: '尺寸', count: '请求数量', maxOutputTokens: '请求输出 token 上限', 'budget.maxSteps': '最多步骤', 'budget.maxImages': '图片预算', 'budget.maxAudio': '音频预算', 'budget.maxVideos': '视频预算', 'budget.maxOutputTokens': '输出 token 上限', 'budget.maxDurationSeconds': '任务期限（秒）', 'video.durationSeconds': '视频时长（秒）', 'video.resolution': '视频分辨率', 'video.ratio': '视频比例', 'video.model': '视频模型选项', 'speech.voice': '声音', 'speech.language': '语种', 'speech.model': '语音模型选项', 'speech.sampleRate': '采样率', 'speech.format': '音频格式', 'text.thinking': '思考选项' };
-const states: Record<string, string> = { prepared: '意图已保存', intent_saved: '意图已保存', succeeded: '已完成', failed: '已确认失败', unknown_outcome: '结果未知', accepted_pending: '已受理，等待原结果', submitted: '已提交', cancelled: '已取消' };
+const states: Record<string, string> = { prepared: '意图已保存', intent_saved: '意图已保存', succeeded: '已完成', failed: '已确认失败', unknown_outcome: '结果未知', accepted_pending: '等待原结果核对', submitted: '已提交', cancelled: '已取消' };
 const eventNames: Record<string, string> = { 'run.accepted': '运行受理', 'run.state_changed': '运行状态变化', 'attempt.intent_saved': '尝试意图保存', 'attempt.succeeded': '尝试完成', 'attempt.failed': '尝试确认失败', 'attempt.unknown_outcome': '尝试结果未知', 'attempt.accepted_pending': '尝试等待原结果' };
 const subscribeSession = (listener: () => void) => onSessionScope(listener);
 const noSubscribe = () => () => undefined;

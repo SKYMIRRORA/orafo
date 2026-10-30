@@ -37,6 +37,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-30 R-1024-03] 用户要求先拉最新核真正未完并自主开发、不再提问；沿现行任务推进和实际验证，保旧WIP/数据及原费用、采用与unknown边界。
+
 - [2026-10-29 R08资格收口] govuln v1.9的module scan既不能带pattern，也需有实际Go包cwd；先读固定工具帮助/源码，保正确API父证据，按同输入/tool/DB严格继承，实际module闭包与全部declaredrequires不同，不说全系统无漏洞。Go SDK工具用官方go tool -n定位，先export已证ELF再做易失败封装。Docker自动IPAM耗尽不删他网/改daemon，核所有IPAM与hostroutes后用新owned internal小CIDR。交接必须发当前真实group/PID/deadline，不能把失败旧report当仍跑，源窗结束不等纯docs。finalseal的外部已审metadata用单文件path+hash白名单，不泛化放行private。
 
 - [2026-10-29 R08派发] 子agent已completed时send_message只排队不启动；后续执行必须followup_task，并取真实launch startedAt/PID/独有端口回执再向协调方报已开始。不能把工具发消息成功当测试已运行。PowerShell下rg的文件参数通配符不会按shell展开，使用目录参数加-g筛选。
@@ -629,6 +631,8 @@ budget_tokens: 2000
 - [2026-10-20] 续做原连续性作品沿R-1018-09、R-1018-10记同目标进度前进。旧tmpfs验收库丢失，残存18份匹配媒体/22成功spool但缺一份最终文字响应，不能伪称完整工程恢复。用户明确授权新持久化项目重跑并接受新增模型费用，旧三个未知请求仍待核账，不把新任务冒充旧单重试。新环境真实停启/备份还原通过也不等于完整备份产品，专项与普通按钮、收费确认、审阅/采用/固定首帧/入片/文件各关继续分开。
 
 ## Key Learnings
+
+- [2026-10-30 R07/G5] 数据库限流零cooldown不得以先取now和后持锁last_hit误判冷却；重复XFF要合并再右向解析。原会话导航必须同时核fresh trace和服务端原轮绑定，成功前保稿；恢复协议新身份头必须核服务器回显，旧桥忽略头不能当同源证明。
 
 - [2026-10-29 R02身份停点] 人类忘记口令时先精确关闭owned安全窗并撤销未消费邀请，不倒推旧v2原因、不读旧Cookie或SQL加人。已审CF无忘密/免密接受/新建workspace路由，普通owner非developer且无专业active定义不能替完整专业链；缺省4000不冒Legacy自动硬帽。身份阻点非模型失败，旧批准仍有效，主站与源码可独立继续。R2旧稳定后再失败必须把await/ready标为历史，不报全历史0restart。
 

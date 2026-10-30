@@ -10,6 +10,14 @@ const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')
 function trace(): RunTrace { return { schemaVersion: 1, identity: { workspaceId: id(1), actorId: id(2), projectId: id(3), branchId: id(4), runId: id(5) }, run: { revision: 2, state: 'succeeded', modality: 'image', createdAt: '2026-10-26T00:00:00Z' }, source: { available: true, readOnly: false, targets: [{ entityId: id(6), revision: 1 }] }, outputs: [{ entityId: id(6), takeId: id(7), takeRevision: 2, assetId: id(8), sha256: 'b'.repeat(64), selected: false, status: 'candidate', registration: { commandId: id(9), eventId: 10 }, adoption: { commandId: id(13), eventId: 14 }, usages: [{ usageId: id(11), takeId: id(7), revision: 3, targetEntityId: id(6), trackId: id(12), kind: 'media', startTick: 48, durationTick: 48, sourceInTick: 0, timebase: 24, sourceTimebase: 24, playbackRate: { numerator: 1, denominator: 1 } }] }], omissions: [] }; }
 
 describe('private original result navigation', () => {
+  it('offers original conversation navigation only with its single proved current source and an explicit receiver', () => {
+    const value = trace(); value.nodeConversation = { threadId: id(30), turnId: id(31) }; const onOpenConversation = vi.fn();
+    expect(renderToStaticMarkup(createElement(RunTraceContent, { trace: value, onOpenConversation }))).toContain('打开原会话');
+    expect(renderToStaticMarkup(createElement(RunTraceContent, { trace: value }))).not.toContain('打开原会话');
+    value.source.targets.push({ entityId: id(32), revision: 1 });
+    expect(renderToStaticMarkup(createElement(RunTraceContent, { trace: value, onOpenConversation }))).not.toContain('打开原会话');
+    expect(onOpenConversation).not.toHaveBeenCalled();
+  });
   it('shows exact Take/Asset/command/usage identities while separating adoption from usage', () => {
     const onOpenUsage = vi.fn(), onFocusEntity = vi.fn(), html = renderToStaticMarkup(createElement(RunTraceContent, { trace: trace(), onOpenUsage, onFocusEntity }));
     for (const label of ['当前节点未采用此 Take', '片段使用独立于节点采用', '原 Take', '原 Asset', 'SHA256', '可核采用命令', '定位这处剪辑', '时间线 2秒', '时长 2秒']) expect(html).toContain(label);

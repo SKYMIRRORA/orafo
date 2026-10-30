@@ -11,6 +11,21 @@ function deferred<T>() { let resolve!: (value: T) => void; const promise = new P
 const client = (request: ReturnType<typeof vi.fn>) => ({ request }) as unknown as Pick<Http, 'request'>;
 
 describe('original Run trace proof reader', () => {
+  it.each(['thread', 'turn', 'target', 'missing', 'multiple', 'unchanged'] as const)('freshly verifies every original conversation pointer: %s', async change => {
+    const initial = trace(); initial.nodeConversation = { threadId: id(30), turnId: id(31) };
+    const next = structuredClone(initial);
+    if (change === 'thread') next.nodeConversation!.threadId = id(32);
+    if (change === 'turn') next.nodeConversation!.turnId = id(32);
+    if (change === 'target') next.source.targets[0].entityId = id(32);
+    if (change === 'multiple') next.source.targets.push({ entityId: id(32), revision: 1 });
+    if (change === 'missing') delete next.nodeConversation;
+    const request = vi.fn().mockResolvedValueOnce(initial).mockResolvedValueOnce(next), reader = new RunTraceReader(scope, client(request)), action = vi.fn();
+    await reader.load();
+    const follow = followRunTraceLink(reader, { kind: 'conversation', target: { threadId: id(30), turnId: id(31), targetObjectId: id(6) } }, () => true, action);
+    if (change === 'unchanged') { await follow; expect(action).toHaveBeenCalledOnce(); }
+    else { await expect(follow).rejects.toThrow('无法核实'); expect(action).not.toHaveBeenCalled(); }
+    expect(request.mock.calls.every(call => call[0] === 'GET')).toBe(true);
+  });
   it('uses only the exact GET with no body and accepts real RFC3339 offsets and independent Production identity', async () => {
     const request = vi.fn().mockResolvedValue(trace()), signal = new AbortController().signal;
     expect(await readRunTrace(scope, { http: client(request), signal })).toEqual(trace());

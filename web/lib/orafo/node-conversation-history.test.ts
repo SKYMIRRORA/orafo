@@ -23,6 +23,50 @@ function server(initial = page([])) {
 }
 afterEach(() => vi.useRealTimers());
 
+describe('exact original Run conversation navigation', () => {
+  const target = { threadId: C2, turnId: id(101), runId: id(101), targetObjectId: O2 };
+  const original = () => {
+    const row = turn(1, { conversationId: C2 });
+    row.run = { ...row.run!, scope: { projectId: P, branchId: B, objectIds: [O2] }, nodeConversation: { threadId: C2, turnId: row.id } } as typeof row.run;
+    return row;
+  };
+  function fixture() {
+    const backend = server(page([turn(50)])), fallback = backend.request.getMockImplementation()!, saved = storage();
+    backend.request.mockImplementation((method, path, body) => path === `${ROOT}/${C2}` ? Promise.resolve(page([], 'original-older', head({ id: C2, targetObjectId: O2 }))) : path === `${ROOT}/${C2}/turns/by-run/${target.runId}` ? Promise.resolve({ turn: original() }) : fallback(method, path, body));
+    return { backend, saved, client: new NodeConversationHistoryClient(P, B, 'original', backend.http, saved) };
+  }
+  it('reads the exact older turn by original Run and keeps the current view until all proofs arrive', async () => {
+    const h = fixture(); await h.client.initialize(O); const previous = h.client.getSnapshot().detail, slow = deferred<unknown>(), fallback = h.backend.request.getMockImplementation()!, preserve = vi.fn();
+    h.backend.request.mockImplementation((method, path, body) => path.includes('/turns/by-run/') ? slow.promise : fallback(method, path, body));
+    const opening = h.client.openOriginalRun(target, () => true, preserve);
+    await vi.waitFor(() => expect(h.backend.request.mock.calls.some(([, path]) => path.includes('/turns/by-run/'))).toBe(true));
+    expect(h.client.getSnapshot().detail).toBe(previous); expect(preserve).not.toHaveBeenCalled();
+    slow.resolve({ turn: original() }); expect(await opening).toBe(true);
+    expect(h.client.getSnapshot().detail).toMatchObject({ conversation: { id: C2, targetObjectId: O2 }, turns: [{ id: target.turnId, runId: target.runId }], olderCursor: 'original-older' });
+    expect(preserve).toHaveBeenCalledOnce(); expect(h.backend.request.mock.calls.every(([method]) => method === 'GET')).toBe(true); h.client.dispose();
+  });
+  it.each(['turn', 'run', 'binding', 'target', 'unavailable', 'archived'] as const)('rejects mismatched %s without replacing current private text or drafts', async kind => {
+    const h = fixture(); await h.client.initialize(O); const previous = h.client.getSnapshot().detail, pointers = [...h.saved.data], fallback = h.backend.request.getMockImplementation()!;
+    h.backend.request.mockImplementation((method, path, body) => {
+      if (path === `${ROOT}/${C2}`) return Promise.resolve(page([], null, head({ id: C2, targetObjectId: kind === 'target' ? O : O2, sourceAvailable: kind !== 'unavailable', archived: kind === 'archived' })));
+      if (path.includes('/turns/by-run/')) { const row = original(); if (kind === 'turn') row.id = id(999); if (kind === 'run') row.runId = id(999); if (kind === 'binding') (row.run as any).nodeConversation.turnId = id(999); return Promise.resolve({ turn: row }); }
+      return fallback(method, path, body);
+    });
+    expect(await h.client.openOriginalRun(target)).toBe(false); expect(h.client.getSnapshot().detail).toBe(previous); expect([...h.saved.data]).toEqual(pointers); h.client.dispose();
+  });
+  it('drops a late original reply after its owner leaves and preserves a failed local draft checkpoint', async () => {
+    const h = fixture(); await h.client.initialize(O); const previous = h.client.getSnapshot().detail, slow = deferred<unknown>(), fallback = h.backend.request.getMockImplementation()!; let current = true;
+    h.backend.request.mockImplementation((method, path, body) => path.includes('/turns/by-run/') ? slow.promise : fallback(method, path, body));
+    const pending = h.client.openOriginalRun(target, () => current); await vi.waitFor(() => expect(h.backend.request.mock.calls.some(([, path]) => path.includes('/turns/by-run/'))).toBe(true)); current = false; slow.resolve({ turn: original() }); expect(await pending).toBe(false); expect(h.client.getSnapshot().detail).toBe(previous);
+    h.backend.request.mockImplementation(fallback); expect(await h.client.openOriginalRun(target, () => true, () => { throw new Error('草稿尚未保存'); })).toBe(false); expect(h.client.getSnapshot().detail).toBe(previous); expect(h.client.getSnapshot().error).toContain('草稿尚未保存'); h.client.dispose();
+  });
+  it.each([401, 403, 404])('clears old private projections on original-turn %s without changing stored draft records', async status => {
+    const h = fixture(); await h.client.initialize(O); const pointers = [...h.saved.data], fallback = h.backend.request.getMockImplementation()!;
+    h.backend.request.mockImplementation((method, path, body) => path.includes('/turns/by-run/') ? Promise.reject(new OrafoApiError(status, { code: 'AUTH_REVOKED', message: 'private' })) : fallback(method, path, body));
+    expect(await h.client.openOriginalRun(target)).toBe(false); expect(h.client.getSnapshot()).toMatchObject({ detail: null, conversations: [], accessRevoked: true }); expect([...h.saved.data]).toEqual(pointers); h.client.dispose();
+  });
+});
+
 describe('server node history search', () => {
   it('binds query/cursor and rejects late pages while preserving the selected original thread', async () => {
     const backend = server(page([turn(1)])), fallback = backend.request.getMockImplementation()!, slow = deferred<unknown>(), pointers = storage(), beforeCreate = vi.fn();

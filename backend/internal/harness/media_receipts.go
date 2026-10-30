@@ -16,7 +16,8 @@ import (
 // Only the gateway may produce a provider ticket. Protected attempt storage
 // owns temporary download URLs and the configuration fingerprint.
 func (r *Repository) CheckpointProvider(ctx context.Context, op string, job gateway.ProviderJob) error {
-	if job.ID == "" || job.ConfigurationID == "" || (job.Kind != "dashscope-tts" && job.Kind != "minimax-video-v2") {
+	sovits := job.Kind == "gptsovits-tts" && job.ID == op && len(job.RequestHash) == 64
+	if job.ID == "" || job.ConfigurationID == "" || (job.Kind != "dashscope-tts" && job.Kind != "minimax-video-v2" && !sovits) {
 		return errors.New("PROVIDER_RECEIPT_INVALID")
 	}
 	tx, e := r.Pool.Begin(ctx)
@@ -34,15 +35,22 @@ func (r *Repository) CheckpointProvider(ctx context.Context, op string, job gate
 	}
 	var old gateway.Result
 	var raw []byte
+	var requestRaw []byte
 	var status string
-	if e = tx.QueryRow(ctx, `SELECT status,result FROM runtime_attempts WHERE operation_id=$1 FOR UPDATE`, op).Scan(&status, &raw); e != nil {
+	if e = tx.QueryRow(ctx, `SELECT status,result,request FROM runtime_attempts WHERE operation_id=$1 FOR UPDATE`, op).Scan(&status, &raw, &requestRaw); e != nil {
 		return e
 	}
 	if e = json.Unmarshal(raw, &old); e != nil {
 		return e
 	}
+	if sovits {
+		var original gateway.Request
+		if json.Unmarshal(requestRaw, &original) != nil || !gateway.SovitsReceiptMatches(original, job) {
+			return errors.New("PROVIDER_RECEIPT_INVALID")
+		}
+	}
 	if old.ProviderJob != nil {
-		if old.ProviderJob.ID != job.ID || old.ProviderJob.Kind != job.Kind || old.ProviderJob.ConfigurationID != job.ConfigurationID {
+		if old.ProviderJob.ID != job.ID || old.ProviderJob.Kind != job.Kind || old.ProviderJob.ConfigurationID != job.ConfigurationID || old.ProviderJob.RequestHash != job.RequestHash {
 			return &RuntimeError{"PROVIDER_RECEIPT_CONFLICT", "Original provider task is immutable"}
 		}
 		return tx.Commit(ctx)
@@ -60,6 +68,9 @@ func (r *Repository) CheckpointProvider(ctx context.Context, op string, job gate
 	old.ProviderJob = &job
 	old.ProviderRequestID = job.ID
 	old.Outcome = "accepted"
+	if sovits {
+		old.Outcome = "unknown_outcome"
+	}
 	old.UsageCertainty = "unreported"
 	if _, e = tx.Exec(ctx, `UPDATE runtime_attempts SET status='accepted_pending',result=$2,updated_at=now() WHERE operation_id=$1`, op, marshal(old)); e != nil {
 		return e
@@ -67,7 +78,13 @@ func (r *Repository) CheckpointProvider(ctx context.Context, op string, job gate
 	if _, e = tx.Exec(ctx, `UPDATE runtime_budget SET status='pending_retrieval' WHERE operation_id=$1`, op); e != nil {
 		return e
 	}
-	if e = appendEvent(ctx, tx, runID, "provider.accepted", map[string]any{"operationId": op, "providerJobId": job.ID, "providerKind": job.Kind, "retrieval": "same_ticket_read_only"}); e != nil {
+	event := "provider.accepted"
+	if sovits {
+		// The bridge identity is saved before dispatch; acceptance or audio
+		// success has not yet been observed.
+		event = "provider.dispatch_recorded"
+	}
+	if e = appendEvent(ctx, tx, runID, event, map[string]any{"operationId": op, "providerJobId": job.ID, "providerKind": job.Kind, "retrieval": "same_ticket_read_only"}); e != nil {
 		return e
 	}
 	return tx.Commit(ctx)
@@ -135,6 +152,7 @@ func publicRuntimeValue(value any) any {
 			if job, ok := x["providerJob"].(map[string]any); ok {
 				delete(job, "downloadUrl")
 				delete(job, "configurationId")
+				delete(job, "requestHash")
 			}
 			for _, child := range x {
 				redact(child)
@@ -153,6 +171,7 @@ func publicProviderResult(result gateway.Result) gateway.Result {
 		job := *result.ProviderJob
 		job.DownloadURL = ""
 		job.ConfigurationID = ""
+		job.RequestHash = ""
 		result.ProviderJob = &job
 	}
 	return result
@@ -249,7 +268,11 @@ func (a *Activities) finishProviderResponse(ctx context.Context, run Run, attemp
 		}
 		if result.ProviderJob != nil && (providerError.Certainty == "accepted_pending" || providerError.Certainty == "unknown_outcome") {
 			attempt.Status = "accepted_pending"
-			attempt.Error = &gateway.Error{Code: "PROVIDER_RETRIEVAL_PENDING", Message: "供应商已受理，原票据已保存。继续取回原结果不会重复提交生成。 " + providerError.Message, Certainty: "accepted_pending"}
+			message := "供应商已受理，原票据已保存。继续取回原结果不会重复提交生成。 "
+			if result.ProviderJob.Kind == "gptsovits-tts" {
+				message = "原合成操作已记录，结果仍待核对。继续取回只读取原操作，不会重新生成。 "
+			}
+			attempt.Error = &gateway.Error{Code: "PROVIDER_RETRIEVAL_PENDING", Message: message + providerError.Message, Certainty: "accepted_pending"}
 		}
 		if e := a.Repo.Settle(ctx, attempt); e != nil {
 			return StepResult{}, e

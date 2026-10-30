@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-30T07:45:13.689Z",
+  "generatedAt": "2026-10-30T15:10:30.834Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "e70f90de58a109a04756347dcf03a86cfd5271dd893517d524a012adafe08b4d"
+      "sha256": "88dabd827c50fc3b599b2bc5ef9611b72216cb6508e79842edd6f9831af5c210"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "354c657894bbb8f7cd50d9d2fb16a7cb5baa576b996f435bcd8fb61429a3e9c9"
+      "sha256": "d4f1e631a84c664c90fbf464f2ad0b4c95c9a6edcc02f034bc20c74826c6ef9b"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "d1fc0a677c3c928ede66bcf7b9088e0f14c6e976f7602d3425cbb96304956b65"
+      "sha256": "7eac53a1b8e9aeed222a25ba5c8e6bc005445e2a40d34f26c3ecfd7934c40376"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "e599b7313f88f1461714b8885156cabfa45f7bb1800a09398ff3cb751156b1b0"
+      "sha256": "3b9281f981e05b479ec571d9de2bb8245ad15f8172af31c3e989bd7c17724740"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "285b41c9262b58d6590261c52a43dfd4223fb18e7c28331652839f4db2b1690f"
+      "sha256": "6255c04a46489764afc28a823ca9f759566b206edc3bc3af772a1faee156d1ed"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -65,7 +65,7 @@
     {
       "path": "docs/design/feature-details-production.json",
       "label": "图文、短剧、画布与素材操作细项",
-      "sha256": "3da70ebb4691f5e494385a1856ce2645da5a2d06c99c61ab8ded3f2f58211231"
+      "sha256": "91dd4d990ceaaea722e26699c51d94b81055e031d184a53d190206b2efcaa414"
     },
     {
       "path": "docs/design/feature-details-future.json",
@@ -265,7 +265,7 @@
     {
       "path": "docs/handoffs/R-1026-07-engineering-audit.md",
       "label": "操作细项引用依据",
-      "sha256": "ca76aa570b77d54715675b87d2b6f6b76fd34d054f59a3969f8032c8274d05cf"
+      "sha256": "637dff1e080846920e949dd28d6ef20f6be65c15a8d92d6b899191852d4c95fb"
     },
     {
       "path": "web/components/account-access.tsx",
@@ -405,7 +405,7 @@
     {
       "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
       "label": "操作细项引用依据",
-      "sha256": "ef901f2e2b72c9cfff4d0082bfbc2fadb4700939c823eac5b5ffeb1033e7a6e1"
+      "sha256": "4393174e3e18a5ea1aa01c73f9151ad35c538e8516e5ff7119a0945108acd2e1"
     },
     {
       "path": "docs/design/2026-10-20-canvas-frontend-design.md",
@@ -31221,13 +31221,14 @@
       "parentName": "创作过程保存分享 R-1021-14",
       "title": "展开原步骤并核对当前任务去向",
       "progress": "有边界",
-      "basis": "原过程步骤继续展示允许字段与原ID；本批当前作者过程行接共享只读原任务去向，沿原50项分页与coverage，不另建历史档案。",
+      "basis": "原过程步骤继续展示允许字段与原ID；本批当前作者过程行接共享只读原任务去向，沿原50项分页与coverage，不另建历史档案。 2026-10-30沿原Run补精确原会话导航和原轮定位。",
       "intent": "把当前步骤的原任务交给已证产物和实际使用位置消费，而非只列一个编号",
       "inputs": [
         "当前工程/分支的原ProcessStep、runId/operation/command引用与coverage"
       ],
       "outputs": [
-        "允许的操作/状态摘要、原回执编号及可明确打开的私有原任务去向"
+        "允许的操作/状态摘要、原回执编号及可明确打开的私有原任务去向",
+        "明确打开已核原thread并定位原Run回答，旧稿保持"
       ],
       "preconditions": [
         "当前作者对原过程与私有Run可读，workspace/actor/project/branch/run身份可核",
@@ -31236,17 +31237,18 @@
       "acceptance": [
         "展开步骤与查看任务仅查询，不执行生成、确认、采用或组接",
         "没有原证明不从聊天、同名、时间接近或可写provenance补造产物关联",
-        "固定版本步骤仍按当时记录只读展示，不把本次当前采用或当前usage补进历史"
+        "固定版本步骤仍按当时记录只读展示，不把本次当前采用或当前usage补进历史",
+        "fresh trace及原thread/turn/run/target逐项核对后只GET打开；丢权限或关闭后的晚回不切旧稿"
       ],
-      "boundary": "只展示允许字段、原ID与当前可核导航，不含聊天正文、Prompt、隐藏思维或原执行请求，也不据摘要宣称完整送模上下文。2026-10-26本批恢复树及合fcae9069、51f20b1e后的交付包普通页面各2条已通过；原候选/采用/两处usage精确定位及原ID GET恢复、0业务POST已验，本批未部署，商业模型与真实作品质量未验。原会话与Production仅提供已核ID元数据，完整thread/Production导航、公开分享sourceEpoch/outbox派生撤回未由本批开放。",
+      "boundary": "私有作者范围的原任务去向与原会话精确导航有边界；不复制Prompt或隐藏思维，不生成/采用/重派。Production完整导航、公开sourceEpoch/outbox撤回、共享部署和商业质量仍待后续。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 26,
-        "anchor": "G5当前过程入口：原候选预览、生成历史的独立“查看原任务去向”按钮、当前创作过程行和原会话“查看原任务”复用同一私有面板；原thread/turn及父子工具回执校验保持。过程沿原50项分页和coverage，不另建档案；固定版本历史不冒充当前采用或当前clip位置，原会话/Production完整导航及公开分享来源水位/outbox仍未由本批完成。"
+        "line": 596,
+        "anchor": "G5原会话精确导航（2026-10-30）：当前过程/候选的原任务去向提供“打开原会话”；点击先fresh trace核thread/turn/唯一target，再GET原thread及turns/by-run原Run，逐项核workspace/actor/project/branch/thread/turn/run/target与原轮绑定后打开普通会话并定位原回答。成功前不切旧会话，两次保稿检查阻止本机存储失败丢稿；换账号/范围/路由、关闭后晚回及撤权均拒绝或清私有投影。全链只GET，不创建话题、发送、采用或重派；Production完整导航及公开sourceEpoch/outbox派生撤回仍待后续。"
       },
       "relations": [],
       "parentKey": "bdeff5f0431f43fe",
-      "sourceExcerpt": "G5当前过程入口：原候选预览、生成历史的独立“查看原任务去向”按钮、当前创作过程行和原会话“查看原任务”复用同一私有面板；原thread/turn及父子工具回执校验保持。过程沿原50项分页和coverage，不另建档案；固定版本历史不冒充当前采用或当前clip位置，原会话/Production完整导航及公开分享来源水位/outbox仍未由本批完成。",
+      "sourceExcerpt": "G5原会话精确导航（2026-10-30）：当前过程/候选的原任务去向提供“打开原会话”；点击先fresh trace核thread/turn/唯一target，再GET原thread及turns/by-run原Run，逐项核workspace/actor/project/branch/thread/turn/run/target与原轮绑定后打开普通会话并定位原回答。成功前不切旧会话，两次保稿检查阻止本机存储失败丢稿；换账号/范围/路由、关闭后晚回及撤权均拒绝或清私有投影。全链只GET，不创建话题、发送、采用或重派；Production完整导航及公开sourceEpoch/outbox派生撤回仍待后续。",
       "catalogPath": "docs/design/feature-details-production.json"
     },
     {

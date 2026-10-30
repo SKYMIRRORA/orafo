@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { followRunTraceLink, RunTraceReader, runTraceScopeKey, type RunTrace, type RunTraceDestination, type RunTraceScope, type RunTraceUsageTarget } from '@/lib/orafo/run-trace';
+import { followRunTraceLink, RunTraceReader, runTraceScopeKey, type RunTrace, type RunTraceConversationTarget, type RunTraceDestination, type RunTraceScope, type RunTraceUsageTarget } from '@/lib/orafo/run-trace';
 import { getSessionScope, onSessionScope } from '@/lib/orafo/session-scope';
 import { activityState } from '@/lib/orafo/workspace-activity';
 import './run-trace-dialog.css';
@@ -18,14 +18,16 @@ export type RunTraceDialogProps = {
   expectedTakeId?: string;
   onOpenUsage?: (target: RunTraceUsageTarget) => void | Promise<void>;
   onFocusEntity?: (entityId: string) => void | Promise<void>;
+  onOpenConversation?: (target: RunTraceConversationTarget) => void | Promise<void>;
   isCurrent?: () => boolean;
 };
 
-export function RunTraceContent({ trace, disabled = false, onOpenUsage, onFocusEntity }: { trace: RunTrace; disabled?: boolean; onOpenUsage?: (target: RunTraceUsageTarget) => void; onFocusEntity?: (entityId: string) => void }) {
+export function RunTraceContent({ trace, disabled = false, onOpenUsage, onFocusEntity, onOpenConversation }: { trace: RunTrace; disabled?: boolean; onOpenUsage?: (target: RunTraceUsageTarget) => void; onFocusEntity?: (entityId: string) => void; onOpenConversation?: (target: RunTraceConversationTarget) => void }) {
   return <section className="run-trace-content" data-trace-run={trace.identity.runId}>
     <dl className="run-trace-facts"><div><dt>原任务</dt><dd><code>{trace.identity.runId}</code></dd></div><div><dt>当前状态</dt><dd>{mediaNames[trace.run.modality] ?? trace.run.modality} · {activityState[trace.run.state] ?? trace.run.state}</dd></div><div><dt>任务修订</dt><dd>{trace.run.revision}</dd></div></dl>
     {!trace.source.available && <p role="status">原来源已不可用或当前不可读取。保留原任务身份，不借用当前选中节点的内容。</p>}
     {trace.nodeConversation && <p className="run-trace-note">原话题 <code>{trace.nodeConversation.threadId}</code>，原轮次 <code>{trace.nodeConversation.turnId}</code>。</p>}
+    {trace.nodeConversation && trace.source.available && trace.source.targets.length === 1 && onOpenConversation && <button type="button" disabled={disabled} onClick={() => onOpenConversation({ ...trace.nodeConversation!, targetObjectId: trace.source.targets[0].entityId })}>打开原会话</button>}
     {trace.production && <details className="run-trace-proof"><summary>原制作任务</summary><dl><div><dt>计划</dt><dd><code>{trace.production.planId}</code></dd></div><div><dt>制作运行</dt><dd><code>{trace.production.runId}</code></dd></div>{trace.production.taskId && <div><dt>任务</dt><dd><code>{trace.production.taskId}</code>{trace.production.generation && <> · 第{trace.production.generation}代</>}</dd></div>}</dl></details>}
     <h3>已核实的结果</h3>
     {!trace.outputs.length && <p role="status">尚无可核实的结果关联。任务完成不等于产物已登记，这里不会按名称或素材说明猜测。</p>}
@@ -43,7 +45,7 @@ export function RunTraceContent({ trace, disabled = false, onOpenUsage, onFocusE
   </section>;
 }
 
-export function RunTraceDialog({ open, scope, expectedTakeId, onOpenChange, onOpenUsage, onFocusEntity, isCurrent }: RunTraceDialogProps) {
+export function RunTraceDialog({ open, scope, expectedTakeId, onOpenChange, onOpenUsage, onFocusEntity, onOpenConversation, isCurrent }: RunTraceDialogProps) {
   const session = useSyncExternalStore(subscribeSession, getSessionScope, getSessionScope);
   const key = scope ? `${runTraceScopeKey(scope)}:${expectedTakeId ?? ''}` : '', reader = useMemo(() => scope ? new RunTraceReader(scope, undefined, expectedTakeId) : null, [key, session.generation]); // eslint-disable-line react-hooks/exhaustive-deps
   const state = useSyncExternalStore(reader?.subscribe ?? (() => () => undefined), reader?.getSnapshot ?? (() => idle), reader?.getSnapshot ?? (() => idle));
@@ -74,6 +76,6 @@ export function RunTraceDialog({ open, scope, expectedTakeId, onOpenChange, onOp
     {verified && state.error && <p role="alert">{state.error}</p>}
     {navigationError && <p role="alert">{navigationError}</p>}
     {trace && expectedTakeId && <p className="run-trace-note">本次从候选 <code>{expectedTakeId}</code> 核对原任务产物。</p>}
-    {trace && <RunTraceContent trace={trace} disabled={navigating} onOpenUsage={onOpenUsage ? target => { void navigate({ kind: 'usage', target }, () => onOpenUsage(target)); } : undefined} onFocusEntity={onFocusEntity ? entityId => { void navigate({ kind: 'entity', entityId }, () => onFocusEntity(entityId)); } : undefined} />}
+    {trace && <RunTraceContent trace={trace} disabled={navigating} onOpenUsage={onOpenUsage ? target => { void navigate({ kind: 'usage', target }, () => onOpenUsage(target)); } : undefined} onFocusEntity={onFocusEntity ? entityId => { void navigate({ kind: 'entity', entityId }, () => onFocusEntity(entityId)); } : undefined} onOpenConversation={onOpenConversation ? target => { void navigate({ kind: 'conversation', target }, () => onOpenConversation(target)); } : undefined} />}
   </div><footer><button type="button" disabled={!verified || state.loading || navigating} onClick={() => { if (!reader || !verified) return; const generation = owner.current.generation, route = typeof location === 'undefined' ? '' : location.hash; void reader.load(() => current(generation, session.generation, route)); }}>重新读取原任务去向</button></footer></DialogContent></Dialog>;
 }

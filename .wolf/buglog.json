@@ -28604,6 +28604,137 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-30T07:39:29.828Z"
+    },
+    {
+      "id": "unfinished1030-password-zero-cooldown",
+      "timestamp": "2026-10-30T15:10:20.038Z",
+      "error_message": "Cross-pool zero-cooldown password source bucket admitted only 10 of 48 requests instead of 40.",
+      "file": "backend/internal/data/contact_auth.go",
+      "root_cause": "Earlier timestamp can acquire the shared bucket lock after a later request, so last_hit incorrectly acts as a cooldown.",
+      "fix": "Apply last_hit cooldown comparison only for positive cooldown; isolated concurrent PG test proves exactly 40 admissions and original contact cooldown still passes.",
+      "tags": [
+        "R-1024-03",
+        "R-1026-07",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:10:20.038Z"
+    },
+    {
+      "id": "unfinished1030-duplicate-forwarded-fields",
+      "timestamp": "2026-10-30T15:10:20.038Z",
+      "error_message": "Trusted proxy parsing used only the first X-Forwarded-For field.",
+      "file": "backend/internal/httpapi/contact_auth.go",
+      "root_cause": "Header.Get omitted later transport-appended header fields and could select client-controlled first-field identity.",
+      "fix": "Join all ordered Header.Values before the existing right-to-left trusted proxy walk; cover spoofed duplicate fields before chi.RealIP.",
+      "tags": [
+        "R-1024-03",
+        "R-1026-07",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:10:20.038Z"
+    },
+    {
+      "id": "unfinished1030-sovits-original-recovery",
+      "timestamp": "2026-10-30T15:10:20.038Z",
+      "error_message": "Completed bridge audio could not be recovered by the original Runtime operation after a lost POST response.",
+      "file": "backend/internal/gateway/sovits_tts.go",
+      "root_cause": "Inline path stored the receipt after the response, Runtime did not admit this provider kind, and ResumeProvider lacked original GET handling.",
+      "fix": "Save immutable private operation/config/request digest before dispatch; GET only with bridge journal digest echo, validate original request and WAV, keep unknown pending.",
+      "tags": [
+        "R-1024-03",
+        "R-1026-07",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:10:20.038Z"
+    },
+    {
+      "id": "unfinished1030-doc-helper-template",
+      "timestamp": "2026-10-30T15:10:20.038Z",
+      "error_message": "Local documentation helper failed JavaScript parsing before evaluation.",
+      "file": ".local/record-unfinished-progress.mjs",
+      "root_cause": "Double escaping Markdown backticks inside a template closed the literal before parsing completed.",
+      "fix": "Remove unnecessary inline-code backticks; helper then ran successfully with no partial mutation from the failed parse.",
+      "tags": [
+        "R-1024-03",
+        "R-1026-07",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:10:20.038Z"
+    },
+    {
+      "id": "unfinished1030-original-reply-mobile-focus",
+      "timestamp": "2026-10-30T15:11:16.685Z",
+      "error_message": "Opening an original Run scrolled to its first user message and could leave the answer below the mobile input area.",
+      "file": "web/components/canvas/workspace-assistant.tsx",
+      "root_cause": "The existing focus effect selected the first message matching the Run, rather than the final answer in that same turn.",
+      "fix": "Locate the last message for the exact original Run; ordinary App tests require the answer text fully visible at desktop, 390 and 320 widths.",
+      "tags": [
+        "R-1023-04",
+        "mobile",
+        "navigation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:11:16.685Z"
+    },
+    {
+      "id": "unfinished1030-dispatch-marker-outcome",
+      "timestamp": "2026-10-30T15:20:21.344Z",
+      "error_message": "A pre-dispatch durable marker still used an accepted outcome and a generic UI accepted label.",
+      "file": "backend/internal/harness/media_receipts.go",
+      "root_cause": "The existing provider receipt path assumed every stored receipt proved external acceptance.",
+      "fix": "SoVITS markers retain unknown_outcome and dispatch_recorded, pending UI says original result needs verification; explicit dispatch rejection now agrees in Result and Error.",
+      "tags": [
+        "R-1024-03",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:20:21.344Z"
+    },
+    {
+      "id": "unfinished1030-cli-workspace-dependency",
+      "timestamp": "2026-10-30T15:20:21.344Z",
+      "error_message": "The isolated CLI suite failed import of ajv-formats before twenty test modules could load.",
+      "file": "packages/cli/src/contracts.mjs",
+      "root_cause": "The reused root and web dependencies omitted the separately installed packages/cli/node_modules directory.",
+      "fix": "Attach the matching existing CLI dependency directory through an ignored junction and rerun the real suite; package files remain unchanged.",
+      "tags": [
+        "R-1024-03",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:20:21.344Z"
+    },
+    {
+      "id": "unfinished1030-runtime-probe-environment",
+      "timestamp": "2026-10-30T15:20:21.344Z",
+      "error_message": "Isolated SoVITS Runtime synthesis reached Sink FINALIZATION_FAILED during test setup.",
+      "file": "backend/internal/harness/sovits_receipts_test.go",
+      "root_cause": "The test command supplied ORAFO_FFPROBE but the asset probe reads FFPROBE_PATH; the initial hold assertion also scanned nullable unsettled credits into int64.",
+      "fix": "Use the actual FFPROBE_PATH executable and a nullable settlement assertion; real PG success and rejection Meter paths then pass without product fallback.",
+      "tags": [
+        "R-1024-03",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:20:21.344Z"
+    },
+    {
+      "id": "unfinished1030-catalog-runtime-seal",
+      "timestamp": "2026-10-30T15:20:21.344Z",
+      "error_message": "CLI catalog source hash check became stale after the Runtime receipt source changed.",
+      "file": "packages/cli/src/catalog.mjs",
+      "root_cause": "The bundled Runtime source fingerprint still represented the previous receipt implementation.",
+      "fix": "Regenerate from actual registered routes and current immutable Runtime inputs, then rerun catalog integrity and CLI contracts.",
+      "tags": [
+        "R-1024-03",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-30T15:20:21.344Z"
     }
   ]
 }

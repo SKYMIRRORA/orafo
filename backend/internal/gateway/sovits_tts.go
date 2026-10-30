@@ -13,6 +13,7 @@ package gateway
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
@@ -37,6 +38,7 @@ const sovitsMaxAudioBytes = 8 << 20
 
 const sovitsProtocol = "presets-v1"
 const sovitsProtocolHeader = "X-ORAFO-Sovits-Protocol"
+const sovitsRequestHashHeader = "X-ORAFO-Sovits-Request-SHA256"
 
 var sovitsBasePath = regexp.MustCompile(`^/v1/[a-f0-9]{64}$`)
 var sovitsToken = regexp.MustCompile(`^[A-Za-z0-9_-]{32,256}$`)
@@ -184,6 +186,10 @@ func sovitsWAVInfo(data []byte) (int, float64, error) {
 // A bounded private JSON envelope carries up to 8 MiB WAV (base64 is larger
 // than the generic providerJSON 2 MiB cap). Never retry or follow redirects.
 func (g *Gateway) sovitsJSON(ctx context.Context, body any, operation string, out any) error {
+	return g.sovitsRequest(ctx, "POST", "/tts", body, operation, "", out)
+}
+
+func (g *Gateway) sovitsRequest(ctx context.Context, method, path string, body any, operation, requestHash string, out any) error {
 	unknown := func() error {
 		return &Error{"PROVIDER_RESPONSE_INVALID", "No confirmed bridge audio receipt; preserve the original operation and do not repeat generation.", "unknown_outcome", false}
 	}
@@ -191,7 +197,11 @@ func (g *Gateway) sovitsJSON(ctx context.Context, body any, operation string, ou
 	if err != nil || len(raw) > 16<<10 || !sovitsOperation.MatchString(operation) {
 		return &Error{"REQUEST_INVALID", "Invalid bridge request.", "not_dispatched", false}
 	}
-	req, err := http.NewRequestWithContext(ctx, "POST", g.AudioSovits.Endpoint+"/tts", bytes.NewReader(raw))
+	var payload io.Reader
+	if method == "POST" {
+		payload = bytes.NewReader(raw)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, g.AudioSovits.Endpoint+path, payload)
 	if err != nil {
 		return &Error{"REQUEST_INVALID", "Invalid bridge endpoint.", "not_dispatched", false}
 	}
@@ -199,6 +209,9 @@ func (g *Gateway) sovitsJSON(ctx context.Context, body any, operation string, ou
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Client-Request-Id", operation)
 	req.Header.Set(sovitsProtocolHeader, sovitsProtocol)
+	if requestHash != "" {
+		req.Header.Set(sovitsRequestHashHeader, requestHash)
+	}
 	client := g.Client
 	if client == nil {
 		client = &http.Client{}
@@ -216,6 +229,27 @@ func (g *Gateway) sovitsJSON(ctx context.Context, body any, operation string, ou
 	if response.Header.Get(sovitsProtocolHeader) != sovitsProtocol {
 		return unknown()
 	}
+	if method == "GET" && response.Header.Get(sovitsRequestHashHeader) != requestHash {
+		// Earlier bridge versions ignored this request header. Requiring the
+		// journal's echo prevents adopting an unbound old cached response.
+		return unknown()
+	}
+	if method == "GET" && response.StatusCode != http.StatusOK {
+		// A missing record, authentication failure or still-running request
+		// cannot prove that the original synthesis failed. Only the bridge's
+		// exact journal rejection can settle a previously dispatched request.
+		var failure struct {
+			Code      string `json:"code"`
+			Certainty string `json:"certainty"`
+		}
+		if response.StatusCode == http.StatusUnprocessableEntity {
+			raw, readErr := io.ReadAll(io.LimitReader(response.Body, 4097))
+			if readErr == nil && len(raw) <= 4096 && json.Unmarshal(raw, &failure) == nil && failure.Code == "ORIGINAL_REQUEST_REJECTED" && failure.Certainty == "confirmed_failed" {
+				return &Error{"PROVIDER_AUDIO_FAILED", "The bridge journal confirms that the original synthesis was rejected.", "confirmed_failed", false}
+			}
+		}
+		return unknown()
+	}
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
 		certainty := "confirmed_failed"
 		if response.StatusCode >= 500 || response.StatusCode < 400 {
@@ -231,42 +265,135 @@ func (g *Gateway) sovitsJSON(ctx context.Context, body any, operation string, ou
 	return nil
 }
 
-func (g *Gateway) createSovitsAudio(ctx context.Context, r Request) (ProviderJob, *inlineAudio, error) {
-	rate, format := audioRateFormat(*r.Speech)
+func sovitsBody(r Request) map[string]any {
+	rate, _ := audioRateFormat(*r.Speech)
 	lang := "zh"
 	if r.Speech.Language == "English" {
 		lang = "en"
 	}
-	body := map[string]any{"text": r.Speech.Text, "text_lang": lang, "voice": strings.TrimSpace(r.Speech.Voice), "media_type": "base64", "sample_rate": rate}
+	return map[string]any{"text": r.Speech.Text, "text_lang": lang, "voice": strings.TrimSpace(r.Speech.Voice), "media_type": "base64", "sample_rate": rate}
+}
+
+// Match the bridge's existing Python canonical JSON journal digest. In
+// particular HTML stays literal and JSON U+2028/U+2029 escapes are decoded;
+// escaped user backslashes must remain untouched.
+func sovitsRequestHash(body map[string]any) string {
+	var encoded bytes.Buffer
+	encoder := json.NewEncoder(&encoded)
+	encoder.SetEscapeHTML(false)
+	if encoder.Encode(body) != nil {
+		return ""
+	}
+	raw := bytes.TrimSuffix(encoded.Bytes(), []byte{'\n'})
+	canonical := make([]byte, 0, len(raw))
+	for i := 0; i < len(raw); {
+		if raw[i] == '\\' && i+1 < len(raw) {
+			if i+6 <= len(raw) && (string(raw[i:i+6]) == `\u2028` || string(raw[i:i+6]) == `\u2029`) {
+				separator := "\u2028"
+				if raw[i+5] == '9' {
+					separator = "\u2029"
+				}
+				canonical = append(canonical, separator...)
+				i += 6
+				continue
+			}
+			canonical = append(canonical, raw[i:i+2]...)
+			i += 2
+			continue
+		}
+		canonical = append(canonical, raw[i])
+		i++
+	}
+	return fmt.Sprintf("%x", sha256.Sum256(canonical))
+}
+
+// SovitsReceiptMatches compares trusted attempt material with a private
+// gateway receipt. It does not authorize a dispatch or trust a caller hash.
+func SovitsReceiptMatches(r Request, job ProviderJob) bool {
+	if r.Modality != "speech" || r.Speech == nil || r.Speech.Model != sovitsModelID || job.Kind != "gptsovits-tts" || job.ID != r.OperationID || !sovitsOperation.MatchString(job.ID) || job.RequestHash == "" || (r.Speech.Language != "" && r.Speech.Language != "Chinese" && r.Speech.Language != "English") {
+		return false
+	}
+	_, format := audioRateFormat(*r.Speech)
+	return format == "wav" && job.RequestHash == sovitsRequestHash(sovitsBody(r))
+}
+
+type sovitsAudioEnvelope struct {
+	Code int `json:"code"`
+	Data struct {
+		Audio      string  `json:"audio"`
+		SampleRate int     `json:"sample_rate"`
+		Duration   float64 `json:"duration"`
+	} `json:"data"`
+}
+
+func (g *Gateway) createSovitsAudio(ctx context.Context, r Request) (ProviderJob, *inlineAudio, error) {
+	body := sovitsBody(r)
+	job := ProviderJob{Kind: "gptsovits-tts", ID: r.OperationID, ConfigurationID: channelFingerprint(g.AudioSovits), RequestHash: sovitsRequestHash(body), Characters: utf8.RuneCountInString(r.Speech.Text)}
+	if !sovitsOperation.MatchString(r.OperationID) || r.Checkpoint == nil {
+		return ProviderJob{}, nil, &Error{"REQUEST_INVALID", "An original operation and durable receipt are required.", "not_dispatched", false}
+	}
+	// Persist the original retrieval identity before the only bridge POST.
+	// A crash before dispatch remains unresolved rather than starting again.
+	if err := r.Checkpoint(ctx, job); err != nil {
+		return ProviderJob{}, nil, &Error{"PROVIDER_RECEIPT_STORAGE_FAILED", "Original bridge retrieval identity could not be stored; no synthesis was sent.", "not_dispatched", false}
+	}
 	// Only the versioned preset bridge returns this envelope. Stock api_v2
 	// consumes server-owned reference parameters and returns binary audio.
-	var out struct {
-		Code int `json:"code"`
-		Data struct {
-			Audio      string  `json:"audio"`
-			SampleRate int     `json:"sample_rate"`
-			Duration   float64 `json:"duration"`
-		} `json:"data"`
-	}
+	var out sovitsAudioEnvelope
 	if err := g.sovitsJSON(ctx, body, r.OperationID, &out); err != nil {
-		return ProviderJob{}, nil, err
+		return job, nil, err
 	}
+	inline, seconds, err := decodeSovitsAudio(r, out)
+	job.OutputSeconds = seconds
+	return job, inline, err
+}
+
+func decodeSovitsAudio(r Request, out sovitsAudioEnvelope) (*inlineAudio, int, error) {
+	rate, format := audioRateFormat(*r.Speech)
 	if out.Code != 0 || out.Data.Audio == "" {
-		return ProviderJob{}, nil, &Error{"PROVIDER_RESPONSE_INVALID", "Bridge did not return a confirmed audio receipt.", "unknown_outcome", false}
+		return nil, 0, &Error{"PROVIDER_RESPONSE_INVALID", "Bridge did not return a confirmed audio receipt.", "unknown_outcome", false}
 	}
 	raw, err := base64.StdEncoding.DecodeString(out.Data.Audio)
 	if err != nil || len(raw) == 0 || len(raw) > sovitsMaxAudioBytes {
-		return ProviderJob{}, nil, &Error{"PROVIDER_RESPONSE_INVALID", "GPT-SoVITS returned audio that could not be read.", "unknown_outcome", false}
+		return nil, 0, &Error{"PROVIDER_RESPONSE_INVALID", "GPT-SoVITS returned audio that could not be read.", "unknown_outcome", false}
 	}
 	actualRate, duration, err := sovitsWAVInfo(raw)
 	if err != nil {
-		return ProviderJob{}, nil, err
+		return nil, 0, err
 	}
 	if actualRate != rate || out.Data.SampleRate != rate {
-		return ProviderJob{}, nil, &Error{"PROVIDER_AUDIO_INVALID", "Bridge returned a different sample rate from the approved control.", "unknown_outcome", false}
+		return nil, 0, &Error{"PROVIDER_AUDIO_INVALID", "Bridge returned a different sample rate from the approved control.", "unknown_outcome", false}
 	}
 	seconds := int(duration + 0.5)
 	mime, name := audioMIME(format)
-	job := ProviderJob{Kind: "gptsovits-tts", ID: r.OperationID, Characters: utf8.RuneCountInString(r.Speech.Text), OutputSeconds: seconds}
-	return job, &inlineAudio{Data: raw, MIME: mime, Name: name}, nil
+	return &inlineAudio{Data: raw, MIME: mime, Name: name}, seconds, nil
+}
+
+func (g *Gateway) resumeSovitsAudio(ctx context.Context, r Request, job ProviderJob) (Result, error) {
+	result := Result{ProviderJob: &job, ProviderRequestID: job.ID, Outcome: "unknown_outcome", UsageCertainty: "unreported"}
+	pending := func() (Result, error) {
+		return result, &Error{"PROVIDER_RECONCILE_REQUIRED", "The original bridge receipt is retained; only retrieve this operation after its configuration and journal are available.", "accepted_pending", false}
+	}
+	if !SovitsReceiptMatches(r, job) || !sovitsValid(g.AudioSovits, g.AudioSovitsVoices) {
+		return pending()
+	}
+	var out sovitsAudioEnvelope
+	if err := g.sovitsRequest(ctx, "GET", "/operations/"+job.ID, nil, job.ID, job.RequestHash, &out); err != nil {
+		if ge, ok := err.(*Error); ok && ge.Certainty == "confirmed_failed" {
+			result.Outcome = "confirmed_failed"
+			return result, err
+		}
+		return pending()
+	}
+	inline, seconds, err := decodeSovitsAudio(r, out)
+	if err != nil {
+		return pending()
+	}
+	job.OutputSeconds = seconds
+	job.Characters = utf8.RuneCountInString(r.Speech.Text)
+	job.DownloadURL = ""
+	result.Outcome = "confirmed_succeeded"
+	result.UsageCertainty = "characters_known_price_unknown"
+	result.Artifacts = []Artifact{{MIME: inline.MIME, Data: inline.Data, Name: inline.Name, Provenance: map[string]any{"providerJobId": job.ID, "providerProtocol": job.Kind, "generationMode": "text_to_audio", "characters": job.Characters}}}
+	return result, nil
 }

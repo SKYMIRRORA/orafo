@@ -32,6 +32,7 @@ import wave
 
 PROTOCOL = "presets-v1"
 PROTOCOL_HEADER = "X-ORAFO-Sovits-Protocol"
+REQUEST_HASH_HEADER = "X-ORAFO-Sovits-Request-SHA256"
 MAX_JSON = 16 * 1024
 MAX_AUDIO = 8 * 1024 * 1024
 RATES = {8000, 16000, 24000, 32000, 48000}
@@ -387,6 +388,8 @@ def make_server(bridge: Bridge, host="127.0.0.1", port=9881):
                 self.send_header("Cache-Control", "no-store")
                 self.send_header("Connection", "close")
                 self.send_header(PROTOCOL_HEADER, PROTOCOL)
+                if getattr(self, "receipt_request_hash", None) is not None:
+                    self.send_header(REQUEST_HASH_HEADER, self.receipt_request_hash)
                 self.end_headers()
                 self.wfile.write(encoded)
             except OSError:
@@ -440,7 +443,16 @@ def make_server(bridge: Bridge, host="127.0.0.1", port=9881):
                 prefix = bridge.path + "/operations/"
                 if not self.path.startswith(prefix) or not OPERATION.fullmatch(self.path[len(prefix):]):
                     raise BridgeError(404, "ORIGINAL_RECEIPT_NOT_FOUND")
-                self.success(bridge.cached(bridge.journal.lookup(bridge.configuration, self.path[len(prefix):])))
+                row = bridge.journal.lookup(bridge.configuration, self.path[len(prefix):])
+                expected = self.headers.get(REQUEST_HASH_HEADER)
+                if expected is not None:
+                    if not re.fullmatch(r"[a-f0-9]{64}", expected):
+                        raise BridgeError(400, "ORIGINAL_REQUEST_HASH_INVALID")
+                    if row is not None and not hmac.compare_digest(expected, row[0]):
+                        raise BridgeError(409, "ORIGINAL_REQUEST_MISMATCH", "unknown_outcome")
+                if row is not None:
+                    self.receipt_request_hash = row[0]
+                self.success(bridge.cached(row))
             except BridgeError as error:
                 self.reply(error.status, {"code": error.code, "certainty": error.certainty})
             except (OSError, ValueError, sqlite3.Error):

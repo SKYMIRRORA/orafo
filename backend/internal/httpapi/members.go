@@ -127,6 +127,9 @@ func (s *Server) acceptInvitation(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if !s.claimPasswordNetwork(w, r) {
+		return
+	}
 	ss, e := s.Store.AcceptInvitationWithMode(r.Context(), b.Token, b.Name, b.Password, mode)
 	if e != nil {
 		fail(w, r, e)

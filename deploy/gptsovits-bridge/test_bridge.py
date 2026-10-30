@@ -3,6 +3,7 @@ import base64
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import http.client
 import io
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -145,15 +146,19 @@ class BridgeTests(unittest.TestCase):
         thread.start()
         self.addCleanup(lambda: (server.shutdown(), server.server_close(), thread.join(timeout=2)))
 
-    def request(self, *, body=None, operation="op-1", method="POST", path=None, token=TOKEN, protocol=bridge.PROTOCOL, raw=None):
+    def request(self, *, body=None, operation="op-1", method="POST", path=None, token=TOKEN, protocol=bridge.PROTOCOL, raw=None, request_hash=None):
         connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=4)
         headers = {"Authorization": "Bearer " + token, bridge.PROTOCOL_HEADER: protocol,
                    "Content-Type": "application/json", "X-Client-Request-Id": operation}
+        if request_hash is not None:
+            headers[bridge.REQUEST_HASH_HEADER] = request_hash
         payload = raw if raw is not None else bridge.canonical(self.body if body is None else body)
         try:
             connection.request(method, path or self.bridge.path + "/tts", body=payload if method == "POST" else None, headers=headers)
             response = connection.getresponse()
             self.assertEqual(response.getheader(bridge.PROTOCOL_HEADER), bridge.PROTOCOL)
+            if request_hash is not None and response.status in {200, 422}:
+                self.assertEqual(response.getheader(bridge.REQUEST_HASH_HEADER), request_hash)
             return response.status, json.loads(response.read())
         finally:
             connection.close()
@@ -200,6 +205,18 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(self.request(operation="lost")[0], 200)
         self.assertEqual(len(self.calls), 1)
 
+    def test_cached_get_checks_original_request_hash_without_dispatch(self):
+        body = dict(self.body, text="中<>&\u2028\u2029\\u2028\n\"")
+        first = self.request(body=body)
+        self.assertEqual(first[0], 200)
+        path = self.bridge.path + "/operations/op-1"
+        expected = hashlib.sha256(bridge.canonical(body)).hexdigest()
+        self.assertEqual(self.request(method="GET", path=path, request_hash=expected), first)
+        self.assertEqual(self.request(method="GET", path=path, request_hash="0"*64)[0], 409)
+        self.assertEqual(self.request(method="GET", path=path, request_hash="invalid")[0], 400)
+        self.assertEqual(self.request(method="GET", path=path+"-missing", request_hash=expected)[0], 404)
+        self.assertEqual(len(self.calls), 1)
+
     def test_invalid_caller_fields_auth_limits_never_reach_engine(self):
         invalid = [dict(self.body, voice="missing"), dict(self.body, voice="../reference.wav"),
             dict(self.body, voice="https://evil/ref.wav"), dict(self.body, ref_audio_path="/etc/passwd"),
@@ -232,6 +249,8 @@ class BridgeTests(unittest.TestCase):
         self.mode = "400"
         self.assertEqual(self.request()[0], 422)
         self.assertEqual(self.request()[1]["certainty"], "confirmed_failed")
+        expected = hashlib.sha256(bridge.canonical(self.body)).hexdigest()
+        self.assertEqual(self.request(method="GET", path=self.bridge.path+"/operations/op-1", request_hash=expected)[0], 422)
         self.assertEqual(len(self.calls), 1)
 
     def test_total_deadline_interrupts_slow_headers_and_releases_connection_and_timer(self):

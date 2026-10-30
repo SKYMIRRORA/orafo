@@ -29,7 +29,7 @@ const contactPeerContext contextKey = "orafo.contact-peer"
 // forwarding headers. Only an explicitly trusted proxy can supply a client IP.
 func (s *Server) preserveContactPeer(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		peer := contactClientIP(r.RemoteAddr, r.Header.Get("X-Forwarded-For"), s.contactTrustedProxies)
+		peer := contactClientIP(r.RemoteAddr, strings.Join(r.Header.Values("X-Forwarded-For"), ","), s.contactTrustedProxies)
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), contactPeerContext, peer)))
 	})
 }

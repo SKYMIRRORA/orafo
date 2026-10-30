@@ -27,7 +27,8 @@ const traceSchema = z.object({
 export type RunTraceScope = z.infer<typeof scopeSchema>;
 export type RunTrace = z.infer<typeof traceSchema>;
 export type RunTraceUsageTarget = Pick<z.infer<typeof usageSchema>, 'usageId' | 'takeId' | 'revision'>;
-export type RunTraceDestination = { kind: 'usage'; target: RunTraceUsageTarget } | { kind: 'entity'; entityId: string };
+export type RunTraceConversationTarget = { threadId: string; turnId: string; targetObjectId: string };
+export type RunTraceDestination = { kind: 'usage'; target: RunTraceUsageTarget } | { kind: 'entity'; entityId: string } | { kind: 'conversation'; target: RunTraceConversationTarget };
 export const runTraceScopeKey = (scope: RunTraceScope) => [scope.workspaceId, scope.actorId, scope.projectId, scope.branchId, scope.runId].join(':');
 const invalid = () => new Error('原任务去向的身份或证明无法核对，未建立结果关联。');
 const candidateMismatch = () => new Error('这条候选尚不能与原任务产物核对，未建立结果关联。');
@@ -114,6 +115,8 @@ export async function followRunTraceLink(reader: RunTraceReader, destination: Ru
   const fresh = reader.getSnapshot().trace;
   const proven = fresh?.source.available && (target.kind === 'usage'
     ? fresh.outputs.some(output => output.takeId === target.target.takeId && output.usages.some(usage => usage.usageId === target.target.usageId && usage.takeId === target.target.takeId && usage.revision === target.target.revision))
+    : target.kind === 'conversation'
+    ? fresh.nodeConversation?.threadId === target.target.threadId && fresh.nodeConversation.turnId === target.target.turnId && fresh.source.targets.length === 1 && fresh.source.targets[0].entityId === target.target.targetObjectId
     : fresh.source.targets.some(entity => entity.entityId === target.entityId) || fresh.outputs.some(output => output.entityId === target.entityId));
   if (!proven) throw new Error('原来源或使用位置已无法核实，未继续定位。');
   await action();

@@ -590,3 +590,9 @@ G2归原素材与Production模块。侧栏选项目→真实分片上传/校验�
 本机证据均位于本工作树被忽略的 `.local/g5-validation/`。首轮类型检查借到总审查树的新Zod4，原G5合后manifest仍为3.25.76而产生旧`z.record`签名错误；保失败日志，仅在本树忽略目录引用已有3.25.76重验通过，未改总审查树依赖或旧业务源码。命令路径/工具缓冲错误仅为验证操作错误，不当产品缺陷。
 
 自有fixture正常stop文件退出（Go PASS），preview按PID/完整命令行核身份后停止；独立新PG容器 `7a231817ed7c67ecd80a20bb733a3a9cc6ea384ea7ba2d367e345b2daeab68ce` 已stop并回读exited，8908/5308/55884无监听，新卷保留。已有容器、共享服务/数据库和其他工作树不动。此集成交还总审查代理正常合并，未由本子任务push；最终主线与远端交付按总审查交接及Git回读，不当共享部署或专业质量验收。完整thread/Production导航和公开分享来源撤回仍保原待接范围。
+
+## 2026-10-30 原任务打开原会话
+
+G5原会话精确导航（2026-10-30）：当前过程/候选的原任务去向提供“打开原会话”；点击先fresh trace核thread/turn/唯一target，再GET原thread及turns/by-run原Run，逐项核workspace/actor/project/branch/thread/turn/run/target与原轮绑定后打开普通会话并定位原回答。成功前不切旧会话，两次保稿检查阻止本机存储失败丢稿；换账号/范围/路由、关闭后晚回及撤权均拒绝或清私有投影。全链只GET，不创建话题、发送、采用或重派；Production完整导航及公开sourceEpoch/outbox派生撤回仍待后续。
+
+具体本轮验收和交付在[R03固定交接](R-1024-03-unfinished-completion.md#2026-10-30-自主接续开发)，此前2026-10-26仅元数据范围保留为历史。

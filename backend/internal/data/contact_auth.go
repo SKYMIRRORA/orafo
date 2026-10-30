@@ -322,7 +322,7 @@ func contactClaimLimits(ctx context.Context, tx pgx.Tx, now time.Time, limits ..
 			return false, err
 		}
 		reset := !now.Before(start.Add(limit.window))
-		if !reset && hits >= limit.maximum || last != nil && now.Before(last.Add(limit.cooldown)) {
+		if !reset && hits >= limit.maximum || limit.cooldown > 0 && last != nil && now.Before(last.Add(limit.cooldown)) {
 			allowed = false
 		}
 		updates = append(updates, bucket{limit, reset})

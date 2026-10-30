@@ -226,6 +226,33 @@ export class NodeConversationHistoryClient {
     catch (e) { if (this.valid(epoch, view, read) && !this.fail(e, true)) this.publish({ error: message(e, '对话暂未读出，原任务编号已保留。') }); return false; }
     finally { if (this.valid(epoch, view, read)) { this.publish({ loading: false }); this.schedule(); } }
   };
+  /** Open an exact proved historical Run without creating a thread or replaying it. */
+  openOriginalRun = async (target: { threadId: string; turnId: string; runId: string; targetObjectId: string }, owner: () => boolean = () => true, beforeCommit: () => void = () => undefined) => {
+    Object.values(target).forEach(uid);
+    if (this.snapshot.accessRevoked || this.disposed || !owner()) return false;
+    const epoch = this.epoch, view = ++this.view, read = ++this.read; this.older++; this.stop();
+    const current = () => this.valid(epoch, view, read) && owner();
+    // Keep the existing view and its drafts until both private GETs are verified.
+    this.publish({ loading: true, error: null });
+    try {
+      const next = this.parseDetail(await this.http.request('GET', `${ROOT}/${target.threadId}`), target.threadId);
+      if (!current()) return false;
+      if (next.conversation.targetObjectId !== target.targetObjectId || !next.conversation.sourceAvailable || next.conversation.archived) throw new Error('原会话来源已变化，未切换当前对话。');
+      const body = obj(await this.http.request('GET', `${ROOT}/${target.threadId}/turns/by-run/${target.runId}`));
+      if (!current()) return false;
+      const original = parseTurn(body.turn, target.threadId); checkRunScope(original, next.conversation);
+      const binding = (original.run as (RunRow & { nodeConversation?: { threadId: string; turnId: string } }) | undefined)?.nodeConversation;
+      if (original.id !== target.turnId || original.kind !== 'run' || original.runId !== target.runId || original.run?.id !== target.runId || binding?.threadId !== target.threadId || binding.turnId !== target.turnId || compareOrder(original.historyOrder, next.conversation.headOrder) > 0) throw new Error('原轮次与任务无法核对，未切换当前对话。');
+      beforeCommit();
+      if (!current()) return false;
+      this.publish({ targetObjectId: target.targetObjectId });
+      this.accept({ ...next, turns: mergeNodeConversationTurns(next.turns, [original]) }, 'replace', next.turns.map(turn => turn.id));
+      return true;
+    } catch (error) {
+      if (current() && !this.fail(error, true)) this.publish({ error: message(error, '原会话暂未核实，保留当前对话与草稿。') });
+      return false;
+    } finally { if (this.valid(epoch, view, read)) { this.publish({ loading: false }); this.schedule(); } }
+  };
   private async readOriginals(next: NodeConversationDetail, epoch: number, view: number, read: number, explicit: boolean) {
     for (const pointer of this.pending.values()) {
       if (pointer.threadId !== next.conversation.id) continue;

@@ -35,11 +35,15 @@ type VideoInput struct {
 	Model           string `json:"model,omitempty"`
 }
 
-// ProviderJob is a receipt for an already accepted, possibly billable request.
+// ProviderJob preserves the identity of a possibly dispatched, possibly billable
+// request. SoVITS records its retrieval identity before dispatch; this alone
+// does not prove acceptance or success.
 // Only trusted gateway code creates it. DownloadURL may be a signed temporary
-// address: keep it in protected attempt storage, never in public capabilities.
+// address; RequestHash binds private input material. Keep these and the
+// configuration fingerprint in protected attempt storage, never public views.
 type ProviderJob struct {
 	ConfigurationID string `json:"configurationId"`
+	RequestHash     string `json:"requestHash,omitempty"`
 	Kind            string `json:"kind"`
 	ID              string `json:"id"`
 	DownloadURL     string `json:"downloadUrl,omitempty"`
@@ -277,6 +281,13 @@ func (g *Gateway) generateMedia(ctx context.Context, r Request) (Result, error) 
 	if r.Modality == "speech" && catalogAudio(r.Speech.Model) != "" {
 		created, inline, err := g.createCatalogAudio(ctx, r)
 		if err != nil {
+			if created.ID != "" {
+				outcome := "unknown_outcome"
+				if providerError, ok := err.(*Error); ok && providerError.Certainty == "confirmed_failed" {
+					outcome = "confirmed_failed"
+				}
+				return Result{ProviderJob: &created, ProviderRequestID: created.ID, Outcome: outcome, UsageCertainty: "unreported"}, err
+			}
 			return Result{}, err
 		}
 		if inline != nil {
@@ -334,6 +345,9 @@ func (g *Gateway) generateMedia(ctx context.Context, r Request) (Result, error) 
 // accepted task after worker restart without creating another billable request.
 func (g *Gateway) ResumeProvider(ctx context.Context, r Request, job ProviderJob) (Result, error) {
 	result := Result{ProviderJob: &job, ProviderRequestID: job.ID, Outcome: "accepted", UsageCertainty: "unreported"}
+	if job.Kind == "gptsovits-tts" {
+		result.Outcome = "unknown_outcome"
+	}
 	pending := func(message string) (Result, error) {
 		return result, &Error{"PROVIDER_RECONCILE_REQUIRED", message, "accepted_pending", false}
 	}
@@ -342,6 +356,9 @@ func (g *Gateway) ResumeProvider(ctx context.Context, r Request, job ProviderJob
 	}
 	channel := g.Video
 	if r.Modality == "speech" {
+		if r.Speech == nil {
+			return pending("The original speech request is unavailable.")
+		}
 		channel = g.speechChannel(r.Speech.Model)
 	}
 	if job.ConfigurationID != channelFingerprint(channel) {
@@ -349,6 +366,9 @@ func (g *Gateway) ResumeProvider(ctx context.Context, r Request, job ProviderJob
 			return original.ResumeProvider(ctx, r, job)
 		}
 		return pending("The configured provider account or model changed; restore the original configuration to retrieve this receipt.")
+	}
+	if job.Kind == "gptsovits-tts" {
+		return g.resumeSovitsAudio(ctx, r, job)
 	}
 	retrievalCtx := ctx
 	if videoReceipt(job.Kind) {

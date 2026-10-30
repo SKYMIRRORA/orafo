@@ -146,8 +146,8 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
  const log = useRef<HTMLDivElement>(null);
  useEffect(() => { /* wave-b-focus-scroll */
   if (record.view !== 'chat' || !record.focusRunId || !log.current) return;
-  const match = Array.from(log.current.querySelectorAll('[data-message-id]')).find(el => el.classList.contains('is-focused'));
-  match?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  const match = Array.from(log.current.querySelectorAll('[data-message-id]')).filter(el => el.classList.contains('is-focused')).at(-1);
+  match?.scrollIntoView({ block: 'center', behavior: 'smooth' });
  }, [record.view, record.focusRunId, props.messages.length]);
  const box = useRef<HTMLTextAreaElement>(null);
  useEffect(() => { if (props.focusToken) box.current?.focus(); }, [props.focusToken]);

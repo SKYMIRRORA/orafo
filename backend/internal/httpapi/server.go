@@ -574,6 +574,9 @@ func (s *Server) setup(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, e)
 		return
 	}
+	if !s.claimPasswordNetwork(w, r) {
+		return
+	}
 	ss, e := s.Store.Setup(r.Context(), b.Name, b.Password)
 	if e != nil {
 		fail(w, r, e)
@@ -589,6 +592,9 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 	}
 	if e := decode(w, r, &b); e != nil {
 		fail(w, r, e)
+		return
+	}
+	if !s.claimPasswordNetwork(w, r) {
 		return
 	}
 	ss, e := s.Store.Register(r.Context(), b.Name, b.Password)
@@ -607,6 +613,9 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	}
 	if e := decode(w, r, &b); e != nil {
 		fail(w, r, e)
+		return
+	}
+	if !s.claimPasswordNetwork(w, r) {
 		return
 	}
 	ss, e := s.Store.LoginWorkspace(r.Context(), b.Name, b.Password, b.WorkspaceID)

@@ -54,7 +54,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { WorkspaceAssets } from '@/components/canvas/workspace-assets';
 import { WorkspaceActivity } from '@/components/canvas/workspace-activity';
 import { RunTraceDialog } from '@/components/run-trace-dialog';
-import type { RunTraceScope } from '@/lib/orafo/run-trace';
+import type { RunTraceConversationTarget, RunTraceScope } from '@/lib/orafo/run-trace';
 import { readRunTraceFocus, runTraceFocusIsCurrent, runTraceSessionIsCurrent } from '@/lib/orafo/run-trace-context';
 import { resolveTimelineUsageLocation, type TimelineLocationRequest, type TimelineUsageLocation } from '@/lib/orafo/timeline-location';
 import { WorkspaceAnchors } from '@/components/canvas/workspace-anchors';
@@ -759,7 +759,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const activeText = textRecords.find(task => task.cardId === selectedNode.id && isTextTaskActive(task));
  const blockedConversationCards = [...new Set([...textRecords.filter(isTextTaskActive).map(task => task.cardId), ...Object.entries(jobs).filter(([, job]) => job.status === 'running').map(([id]) => id), ...(scriptBusy ? [draft.script.id] : [])])];
  const canvasHistoryControls = { ...nodeHistoryControls, exportHostKey: 'canvas', exportActive: !suspended&&!navigationOnly&&!scriptOpen&&(workspaceView==='workflow'||workspaceView==='dialogue')&&(workspaceView!=='workflow'||!selectedAuxiliary&&chatOpen) };
- const readOnlyConversation = serverDetail && historyDetached ? <ReadOnlyNodeConversation title={serverDetail.conversation.targetTitle} kind={serverDetail.conversation.targetKind} messages={historyMessages} turns={serverDetail.turns} history={canvasHistoryControls} entries={conversationEntries} activeId={serverDetail.conversation.id} scriptId={draft.script.id} blockedCardIds={blockedConversationCards} onSelect={openConversation} onReadRun={readConversationRun} /> : null;
+ const readOnlyConversation = serverDetail && historyDetached ? <ReadOnlyNodeConversation title={serverDetail.conversation.targetTitle} kind={serverDetail.conversation.targetKind} messages={historyMessages} turns={serverDetail.turns} history={canvasHistoryControls} entries={conversationEntries} activeId={serverDetail.conversation.id} scriptId={draft.script.id} blockedCardIds={blockedConversationCards} onSelect={openConversation} onReadRun={readConversationRun} focusRunRequest={focusRunRequest} /> : null;
  const shot = draft.shots.find(item => item.id === selectedNode.id) ?? draft.shots.at(0);
  const posterCard = posterEditId ? draft.shots.find(item => item.id === posterEditId && item.kind === 'poster') : undefined;
  const repaintCard = repaintId ? draft.shots.find(item => item.id === repaintId && item.kind === 'poster') : undefined;
@@ -1455,6 +1455,28 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   const current = () => runTraceFocusIsCurrent(context, { contextKey: traceContextRef.current, session: getSessionScope(), route: typeof location === 'undefined' ? '' : location.hash, enabled: traceAlive.current && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current) });
   setRunTrace(null);
   focusNode(id, current);
+ }
+ async function openTraceConversation(target: RunTraceConversationTarget) {
+  const origin = runTrace, route = typeof location === 'undefined' ? '' : location.hash;
+  const current = () => traceIsCurrent(origin) && conversationScopeCurrent() && (typeof location === 'undefined' || location.hash === route);
+  const preserveDrafts = () => {
+   const stores = new Set([...assistantDraftStores.current.values(), scriptDraftStore.current]);
+   for (const store of stores) if (store) {
+    store.flush();
+    if (!store.getSnapshot().saved) throw new Error('当前草稿尚未保存到本机，请保留输入后再打开原会话。');
+   }
+  };
+  if (!origin || !current() || conversationBlocked(target.targetObjectId)) throw new Error('原会话范围尚未核实。');
+  preserveDrafts();
+  const opened = await nodeHistory.client.openOriginalRun({ ...target, runId: origin.scope.runId }, current, preserveDrafts);
+  if (!current()) return;
+  if (!opened) { if (nodeHistory.client.getSnapshot().accessRevoked) setRunTrace(null); throw new Error('原会话暂未核实。'); }
+  setLegacySelection(null); setJob(target.targetObjectId);
+  if (findNode(projectRef.current, target.targetObjectId)) setSelectedIds([target.targetObjectId]);
+  setAuxiliarySelectedId(''); setDescriptionActive(false); setMediaStudio(null);
+  setScriptOpen(false); setChatOpen(true); setMobilePane('chat'); setWorkspaceView('workflow');
+  setFocusRunRequest({ id: crypto.randomUUID(), runId: origin.scope.runId, view: 'chat' });
+  setRunTrace(null);
  }
  function conversationBlocked(cardId: string) {
   return tasks.current.pending.has(cardId) || cardId === projectRef.current.script.id && !!scriptTask.current || textTaskHistory.list(projectRef.current.id).some(task => task.cardId === cardId && isTextTaskActive(task));
@@ -3977,7 +3999,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    else if (action === 'characters') setLooksOpen(true);
    else if (action === 'shortcuts') setHelp(true);
   }} />
-  <RunTraceDialog open={!!runTrace && traceIsCurrent(runTrace)} scope={runTrace?.scope ?? null} expectedTakeId={runTrace?.expectedTakeId} isCurrent={() => traceIsCurrent(runTrace)} onOpenChange={open => { if (!open) setRunTrace(null); }} onOpenUsage={locateTraceUsage} onFocusEntity={focusTraceEntity} /><GenerationHistoryDialog onOpenRun={(id, takeId) => { setGenerationOpen(false); openRunTrace(id, takeId); }} open={generationOpen} onOpenChange={setGenerationOpen} project={draft} candidates={candidateGroups} onOpenAsset={asset => { if (asset.canFocus === false || !asset.cardId) { toast.info('这条结果还没挂在画布节点上'); return; } setGenerationOpen(false); focusNode(asset.cardId); }} />
+  <RunTraceDialog open={!!runTrace && traceIsCurrent(runTrace)} scope={runTrace?.scope ?? null} expectedTakeId={runTrace?.expectedTakeId} isCurrent={() => traceIsCurrent(runTrace)} onOpenChange={open => { if (!open) setRunTrace(null); }} onOpenUsage={locateTraceUsage} onFocusEntity={focusTraceEntity} onOpenConversation={openTraceConversation} /><GenerationHistoryDialog onOpenRun={(id, takeId) => { setGenerationOpen(false); openRunTrace(id, takeId); }} open={generationOpen} onOpenChange={setGenerationOpen} project={draft} candidates={candidateGroups} onOpenAsset={asset => { if (asset.canFocus === false || !asset.cardId) { toast.info('这条结果还没挂在画布节点上'); return; } setGenerationOpen(false); focusNode(asset.cardId); }} />
   <CharacterLookDialog open={looksOpen} onOpenChange={setLooksOpen} project={draft} candidates={candidateGroups} shotId={!canvasStart && selectedMeta.kind === 'shot' ? selectedNode.id : undefined} onFocus={id => { setLooksOpen(false); focusNode(id); }} onCreate={() => { setLooksOpen(false); addCard('character'); }} onUse={id => { if (selectedMeta.kind !== 'shot') return; const linked = shot?.characters?.includes(id); toggleLink('characters', id); toast.success(linked ? '已从当前镜头拿下' : '已放进当前镜头'); }} />
   {directorOpen && <DirectorConsole overlay launch="latest" onClose={() => setDirectorOpen(false)} onAddReference={onAddReference} />}
   <SmartEditDialog open={smartEditOpen} shotCount={draft.shots.filter(shot => shot.kind !== 'poster').length} videoCount={draft.shots.filter(shot => shot.kind !== 'poster' && (shot.video || shot.image)).length} selectedTitle={draft.shots.find(shot => shot.id === selectedNode.id && shot.kind !== 'poster')?.title ?? ''} canBatch={batchAdOpenings(draft.shots.map(shot => ({ id: shot.id, prompt: shot.prompt, kind: shot.kind })), draft.shots.find(shot => shot.id === selectedNode.id && shot.kind !== 'poster')?.id ?? draft.shots.find(shot => shot.kind !== 'poster' && shot.prompt.trim())?.id ?? '').filled > 0} batchReason={batchAdOpenings(draft.shots.map(shot => ({ id: shot.id, prompt: shot.prompt, kind: shot.kind })), draft.shots.find(shot => shot.id === selectedNode.id && shot.kind !== 'poster')?.id ?? draft.shots.find(shot => shot.kind !== 'poster' && shot.prompt.trim())?.id ?? '').reason} onOpenChange={setSmartEditOpen} onMode={runSmartEdit} onBatch={writeAdOpenings} />

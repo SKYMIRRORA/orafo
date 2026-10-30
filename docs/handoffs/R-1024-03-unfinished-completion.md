@@ -265,3 +265,27 @@ Council当前真实PG/HTTP1与独立普通App9、相关72单元通过；多实�
 新组合完整4250Web/原3skip+Studio、标准含tsc/test2747各exit0。同201包完整32普通App actual PASS，52.630435s/0skipretryflakyerrors，报告SHA 2cefe59d0c28527d4a023b30cba7a94821a317d5d11ffd35fc36ab4e339f4ce5；3953源/合同/测试与201包0漂移（26484b21cb24495dbfa3a06633489a4ab66d460a91f1e753fb067765dbf71420/f5ada5d0e2e16c724e009d92ec2d789879de39cf74bc6964d73c4f5a77454b9b）。Go30top+162sub=192唯一PASS/0skipfail，新增权限错误/私有上下文原门回归；2490原Go/SQL/mod范围0漂移、PG初末0/0，API compile0/contracts无tests。旧b1的4248/32/191和首轮oracle失败各保版本，不相加。
 
 803操作/735路径/2129schema、169Runtime503，CLI169PASS/4原skip与离仓离线包actual0/0generationRequests重新通过；本次runtimeSources摘要1eb436674f06e6a7addff8b87a4891f31bab97335e2c896c34ea3e7aaef33817，旧摘要/包保留。主线实际交付SHA与准确CI另记。情绪4a883ff5及PDF8c355eae独立候选继续汇合，PDF仍资格未闭合；音量0–4预览范围源代码缺口已确认，未伪称一致或听感通过。
+
+`#`#` `2`0`2`6`-`1`0`-`3`0` `自`主`接`续`开`发`
+`
+`用`户`原`话`：`「`拉`取`最`新`内`容` `看`下`哪`些`还`没`做` `你`帮`忙`去`开`发` `不`要`问`我` `你`自`己`决`定`」`。`沿`R`-`1`0`2`4`-`0`3`、`R`-`1`0`2`3`-`0`4`与`R`-`1`0`2`6`-`0`7`同`目`标`进`度`前`进`，`具`体`切`片`和`默`认`参`数`由`代`理`实`施`判`断`，`不`冒`充`用`户`逐`项`指`定`。`
+`
+`本`轮`已`f`e`t`c`h` `G`i`t`H`u`b` `o`r`i`g`i`n`/`m`a`s`t`e`r` `0`1`a`b`e`8`7`e`0`8`2`c`e`f`d`8`8`b`0`f`0`c`f`1`c`c`c`a`2`8`6`a`2`5`a`a`e`5`7`3`，`在`独`立` `c`o`d`e`x`/`u`n`f`i`n`i`s`h`e`d`-`d`e`v`e`l`o`p`m`e`n`t`-`2`0`2`6`1`0`3`0` `开`发`。`原`主`目`录`H`E`A`D`3`8`4`f`3`0`0`d`及`1`7`9`项`W`I`P`保`留`，`未`接`管`其`他`树`或`运`行`数`据`。`
+`
+`本`轮`实`施`密`码`公`开`入`口`可`信`来`源`节`流`、`原`R`u`n`精`确`原`会`话`导`航`、`S`o`V`I`T`S`私`有`原`结`果`G`E`T`恢`复`。`最`终`验`证`与`实`际`源`码`C`/`文`档`D`/`远`端`回`读`在`本`节`后`续`记`录`；`源`码`不`冒`共`享`部`署`、`收`费`品`质`或`另`一`实`体`A`C`K`。`
+
+### 本轮实现与最终验证
+
+| 切片 | 已实现及验证 | 仍保留的边界 |
+| --- | --- | --- |
+| 密码入口 | 登录/注册/首次设置/邀请接受在bcrypt前共用可信来源40次、全局400次/15分钟，原用户名8次保持；IPv6 /64、代理链、并发及故障拒绝。真实隔离PG41顶层/85含子，0失败/跳过。零cooldown误拒和重复XFF首字段漏洞同时修复。 | 默认数字由代理实施；共享未部署，远程Temporal TLS/mTLS仍待独立核。 |
+| 原任务到原会话 | fresh trace和原thread+turns/by-run核身份/原轮/target后只GET打开；两次保稿、离页/关闭/失权围栏；最后原回答居中。6个普通App全过，1280/390/320正文100%可见、横溢0、0写；130相关单元过。 | HTTP是合成夹具，非共享账号/商业模型；Production导航和公开来源撤回仍未完成。 |
+| SoVITS原结果 | POST前私有持久原op/config/requestHash；重启只GET，校验journal摘要回显和WAV；旧桥/缺票/异常保原unknown，原确拒绝才释放。真实Runtime、资产登记、未采用候选与原Meter均实证：held(NULL)到settled1，另原确拒绝released0，各原POST1、原attempt1，replay不再派发。Python14项使用stock模拟器与真实FFmpeg通过。 | 预派marker不当供应商已受理；旧无hash票据不补造。桥默认关闭，无真实引擎/GPU、收费、共享部署或商业质量验收。 |
+
+最终合包：Web5524通过/3原条件跳过、Studio通过、最后106相关测试通过、整仓类型与2968模块生产构建通过；全gateway169顶层/436含子通过、1原LiveImage跳过，原票据兼容与SoVITS组合5顶层通过、0跳过，含真实PG恢复/资产/Meter链与纯隐私/输入用例，全Go编译通过。CLI885注册操作/801路径/2373schema无缺项，最终整套CLI与文档/投影检查结果在下条收据记录。
+
+证据仅本机ignored：.local/unfinished-web-final.json、unfinished-final-build.log、unfinished-gateway-final.jsonl、unfinished-receipts-final.jsonl、password-network-validation/、sovits-verification/、run-trace-conversation/results.json。保留原失败：并发10/48、两次390几何裁切、错误ffprobe变量/nullable测试断言、缺CLI工作区依赖与旧catalog哈希。修正后验证不抹旧原件，不将环境失败当产品已通过。
+
+已核实际5173/8790本轮无监听；未启动/部署共享API、worker或迁移。仅本任务PostgreSQL容器正常停止并保卷，其他容器保持。原目录仍179项WIP，HEAD384f300d保持。源码实际C/文档D和GitHub回读在真实发生后续记。
+
+本轮CLI整套407通过、4原条件跳过；885注册目录重新生成后检查通过。features:build→features:check、docs:check、plan:validate和diff检查均通过。源码与运行分开：目前无共享部署；准确交付哈希及CI只在后续实际发生后登记。

@@ -343,13 +343,14 @@ function threadSummary(entry: ConversationEntry) {
 }
 
 /** A removed source has its own transcript; a canvas selection supplies no context or actions. */
-export function ReadOnlyNodeConversation({ title, kind, messages, turns, history, entries, activeId, scriptId, blockedCardIds, onSelect, onReadRun }: {
+export function ReadOnlyNodeConversation({ title, kind, messages, turns, history, entries, activeId, scriptId, blockedCardIds, onSelect, onReadRun, focusRunRequest }: {
  title: string; kind: string; messages: NodeConversationMessage[]; turns?: NodeConversationTurn[] | null; history: NodeConversationHistoryControls;
  entries: ConversationEntry[]; activeId: string; scriptId: string; blockedCardIds: string[];
  onSelect: (id: string) => boolean | Promise<boolean>; onReadRun?: (runId: string) => void | Promise<void>;
+ focusRunRequest?: NodeFocusRunRequest | null;
 }) {
  const labels: Record<string, string> = { script: '剧本', actor: '角色', character: '角色', scene: '场景', shot: '镜头', reference: '参考' };
- const { view, setView, focusRunId, showNodeRecord, showChatRecord, focusRun } = useNodeRecordView(activeId);
+ const { view, setView, focusRunId, showNodeRecord, showChatRecord, focusRun } = useNodeRecordView(activeId, focusRunRequest);
  return <section className="node-conversation-readonly" aria-label="原节点只读对话">
   <header><div><small>{labels[kind] ?? '原节点'} · 对话记录</small><h2>{title || '原节点'}</h2></div><ConversationHistory entries={entries} activeId={activeId} scriptId={scriptId} blockedCardIds={blockedCardIds} onSelect={onSelect} history={history} /></header>
   <ConversationRecordControls history={history} />

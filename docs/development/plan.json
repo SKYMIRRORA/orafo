@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-30T07:45:13.355Z",
+  "updatedAt": "2026-10-30T15:07:18.918Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2518,13 +2518,13 @@
     {
       "id": "g5-process-revocation",
       "requirement": "R-1023-04",
-      "state": "queued",
-      "owner": "待认领",
-      "machine": "待认领",
-      "branch": "refs/remotes/origin/master",
+      "state": "active",
+      "owner": "Codex自主接续开发",
+      "machine": "DESKTOP-N1GVQUH",
+      "branch": "refs/heads/codex/unfinished-development-20261030",
       "handoff": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-      "nextAction": "先按原设计选择完整会话/Production导航或公开来源撤回一条，明确接收方与对象水位后实施验证。",
-      "updatedAt": "2026-10-27T01:56:36.643Z"
+      "nextAction": "2026-10-30认领原Run到原会话的精确只读导航：fresh trace和原thread/turn/run/target核验后定位原轮，保护旧稿/换scope晚回。Production导航与公开sourceEpoch/outbox撤回仍待后续；本轮验收/源码交付/共享可见分别记录。",
+      "updatedAt": "2026-10-30T15:07:18.918Z"
     },
     {
       "id": "recovery-wip-review",
@@ -2560,13 +2560,13 @@
     {
       "id": "trusted-network-auth-controls",
       "requirement": "R-1026-07",
-      "state": "queued",
-      "owner": "待认领",
-      "machine": "待认领",
-      "branch": "refs/remotes/origin/master",
+      "state": "active",
+      "owner": "Codex自主接续开发",
+      "machine": "DESKTOP-N1GVQUH",
+      "branch": "refs/heads/codex/unfinished-development-20261030",
       "handoff": "docs/testing/2026-10-27-security-review.md",
-      "nextAction": "P1：联系人验证码已有目标/IP/全局限流，不能当密码登录全来源节流已完成。在原密码用户名8次/15分钟上先固定可信代理/网络来源再加全局/来源策略；远程Temporal单独核TLS/mTLS，不信客户端Forwarded。",
-      "updatedAt": "2026-10-27T02:51:48.250Z"
+      "nextAction": "2026-10-30认领密码入口可信来源与数据库共享节流，保原用户名门及可信代理配置；并核零冷却并发与重复XFF。密码专项、准确源码交付与共享发布分别核；远程Temporal TLS/mTLS仍独立待核。",
+      "updatedAt": "2026-10-30T15:07:18.918Z"
     },
     {
       "id": "minimax-original-94",
