@@ -6,6 +6,7 @@ import {
   createKnowledgeRetrieveClient,
   knowledgeLibraryListSurface,
   knowledgeRetrieveCopy,
+  knowledgeRetrieveEngineLabel,
   knowledgeRetrieveErrorSurface,
   knowledgeRetrieveSurface,
   normalizeRetrieveQuery,
@@ -89,15 +90,19 @@ describe('knowledge retrieve surface honesty', () => {
     expect(surface.modelInputSucceeded).toBe(true);
     expect(surface.showHits).toBe(true);
     expect(surface.message).toContain(knowledgeRetrieveCopy.okPrefix);
-    expect(surface.message).toContain('本地关键词');
+    expect(surface.message).toContain(knowledgeRetrieveCopy.engineLabel);
+    expect(surface.message).toContain(KNOWLEDGE_RETRIEVE_ENGINE);
+    expect(surface.message).not.toMatch(/向量/);
+    expect(knowledgeRetrieveEngineLabel()).toBe('关键词检索替身（local_keyword_standin）');
   });
 
-  it('maps 404 to not-wired and permission codes without fake success', () => {
+  it('maps 404 unreachable fallback and 403 knowledge_permission_unavailable without fake success', () => {
     expect(knowledgeRetrieveErrorSurface(new OrafoApiError(404, { code: 'not_found', message: 'missing' }))).toMatchObject({
       kind: 'not-wired',
       message: knowledgeRetrieveCopy.notWired,
       modelInputSucceeded: false,
     });
+    // Admin: knowledge_permission_unavailable is HTTP 403
     expect(knowledgeRetrieveErrorSurface(new OrafoApiError(403, { code: 'knowledge_permission_unavailable', message: 'denied' }))).toMatchObject({
       kind: 'permission-unavailable',
       message: knowledgeRetrieveCopy.permissionUnavailable,
@@ -113,6 +118,15 @@ describe('knowledge retrieve surface honesty', () => {
       modelInputSucceeded: false,
       showRetry: true,
     });
+  });
+
+  it('never claims vector RAG in engine label or copy', () => {
+    expect(knowledgeRetrieveEngineLabel()).toContain('关键词检索替身');
+    expect(knowledgeRetrieveEngineLabel()).toContain('local_keyword_standin');
+    expect(knowledgeRetrieveEngineLabel()).not.toMatch(/向量\s*RAG|向量检索云|cloud vector/i);
+    for (const value of Object.values(knowledgeRetrieveCopy)) {
+      expect(value).not.toMatch(/向量\s*RAG/);
+    }
   });
 
   it('keeps user-visible retrieve copy free of tip/worktree/SHA/agent jargon', () => {

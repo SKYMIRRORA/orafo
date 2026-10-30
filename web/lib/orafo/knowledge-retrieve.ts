@@ -62,16 +62,26 @@ export type KnowledgeRetrieveSurface = {
 };
 
 export const knowledgeRetrieveCopy = {
-  idle: '输入问题后检索已核验且允许模型输入的知识片段。',
+  idle: '输入问题后用关键词检索替身查找已核验且允许模型输入的知识片段（不是向量检索）。',
   loading: '正在检索知识库…',
   emptyQuery: '请先输入检索内容（最多 200 字）。',
   noHit: '没有找到匹配的知识片段。可换关键词，或先在上方导入并核验条目。',
-  notWired: '检索接口尚未接线。知识列表与导入仍可用；检索结果需等服务接好后再试。',
+  notWired: '暂时连不上检索服务。知识列表与导入仍可用；这不是检索成功，也未使用向量检索。',
   noPermission: '当前账户无权检索知识库。这不是检索成功，也不会把内容当作已允许的模型输入。',
   permissionUnavailable: '有条目词面匹配，但缺少当前有效的模型输入许可，正文未返回，也未当作允许输入。请在详情中核对许可后再检索。',
   loadError: '检索暂时没有完成。请核对网络后重试；不要把这次当作检索成功。',
   okPrefix: '找到可引用的知识片段',
+  engineLabel: '关键词检索替身',
+  engineId: 'local_keyword_standin',
 } as const;
+
+/** User-facing engine label. Never call this 向量 RAG. */
+export function knowledgeRetrieveEngineLabel(engine = KNOWLEDGE_RETRIEVE_ENGINE): string {
+  if (engine === KNOWLEDGE_RETRIEVE_ENGINE || engine === knowledgeRetrieveCopy.engineId) {
+    return `${knowledgeRetrieveCopy.engineLabel}（${KNOWLEDGE_RETRIEVE_ENGINE}）`;
+  }
+  return `${knowledgeRetrieveCopy.engineLabel}（${engine}）`;
+}
 
 export function normalizeRetrieveQuery(query: string): string {
   return query.trim().replace(/\s+/g, ' ');
@@ -84,7 +94,10 @@ export function validateRetrieveQuery(query: string): string | null {
   return null;
 }
 
-/** Map HTTP / API failures into an honest retrieve surface. */
+/** Map HTTP / API failures into an honest retrieve surface.
+ * knowledge_permission_unavailable is HTTP 403 (admin); invalid_argument is 400.
+ * 404 / network → labeled unreachable fallback only (not a mock primary path).
+ */
 export function knowledgeRetrieveErrorSurface(error: unknown): KnowledgeRetrieveSurface {
   if (error instanceof OrafoApiError) {
     if (error.status === 404 || error.code === 'not_found' || error.code === 'http_404') {
@@ -192,7 +205,7 @@ export function knowledgeRetrieveSurface(input: {
   }
   return {
     kind: 'ok',
-    message: `${knowledgeRetrieveCopy.okPrefix}（${response.hits.length}）· 引擎 ${response.engine === KNOWLEDGE_RETRIEVE_ENGINE ? '本地关键词' : response.engine}`,
+    message: `${knowledgeRetrieveCopy.okPrefix}（${response.hits.length}）· ${knowledgeRetrieveEngineLabel(response.engine)}`,
     showHits: true,
     showRetry: false,
     modelInputSucceeded: true,

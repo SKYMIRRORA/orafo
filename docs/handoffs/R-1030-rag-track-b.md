@@ -24,12 +24,22 @@
 | --- | --- | --- |
 | 审计交接本文 | shipped | 表面 / 缺口 / 接线结论 |
 | `knowledge-retrieve.ts` | shipped | 请求/响应类型、客户端、`knowledgeRetrieveSurface` / 错误映射、列表空态 surface |
-| `KnowledgeLibrary` 检索面板 | shipped | 查询框 + 结果区；404→「检索接口尚未接线」；`knowledge_permission_unavailable` / 401·403 **绝不**标成 model_input 成功 |
+| `KnowledgeLibrary` 检索面板 | shipped | 查询框 + 结果区；引擎标「关键词检索替身」；404/不可达→标注回退；`knowledge_permission_unavailable`→**403**；401·403 **绝不**标成 model_input 成功 |
 | 列表空态/失败文案 | shipped | 改走 `knowledgeLibraryListSurface`，与既有文案对齐并可测 |
 | vitest | shipped | `knowledge-retrieve.test.ts` |
 | 用户文案 | shipped | 中文产品语；无 tip / worktree / SHA / 内部轨名 |
 
-**接线结论**：客户端按 Track A 契约调用真实 `POST /knowledge/retrieve`。因本仓库 tip **尚未合入** Track A 路由，运行时常见 404 → 用户可见 **「检索接口尚未接线」**（`modelInputSucceeded=false`）。不是假成功；列表/导入仍走既有 memes API。
+**接线结论**：客户端**主路径**为真实 `POST /api/v1/knowledge/retrieve`（无 mock 主路径）。引擎文案固定为 **关键词检索替身（local_keyword_standin）**，绝不声称向量 RAG。`knowledge_permission_unavailable` 按管理员裁定映射 **HTTP 403**。仅当 HTTP 不可达/404 时显示连不上服务的标注回退（`modelInputSucceeded=false`）。列表/导入仍走既有 memes API。
+
+## 2.1) 管理员 / Track A 纠偏（同分支 follow-up）
+
+| 项 | 裁定 |
+| --- | --- |
+| 主路径 | 真实 POST retrieve；mock 不作主路径 |
+| 引擎展示 | 关键词检索替身 / `local_keyword_standin`；禁止向量 RAG |
+| `knowledge_permission_unavailable` | **HTTP 403**（按 code 优先于一般 forbidden） |
+| `invalid_argument` | **HTTP 400** |
+| `no_hit` | **HTTP 200** + `status=no_hit` |
 
 ## 3) 变更文件
 
@@ -50,8 +60,8 @@
 | 200 | `{ status: "ok" \| "no_hit", engine: "local_keyword_standin", query, purpose, hits[], matchedDocuments, deniedOrUnknownMatched }` |
 | Hit | `{ chunkId, field, text, score, reference: { knowledgeId, revision, documentDigest, permissionRevision, permissionDigest } }` |
 | 无词面命中 | 200 + `status=no_hit` + `hits=[]`（UI：`no-hit`） |
-| 有命中但无 model_input 许可 | **错误** `code=knowledge_permission_unavailable`，**不得**带正文；UI：`permission-unavailable`，`modelInputSucceeded=false` |
-| 未部署路由 | 404 → UI：`not-wired`（「检索接口尚未接线」） |
+| 有命中但无 model_input 许可 | **HTTP 403** + `code=knowledge_permission_unavailable`，**不得**带正文；UI：`permission-unavailable`，`modelInputSucceeded=false` |
+| HTTP 不可达 / 未部署路由 | 404 或 network → UI：`not-wired` / `load-error`（标注回退，非 mock 主路径） |
 | 无会话/无权限 | 401/403 → UI：`no-permission` |
 | Cache | `Cache-Control: private, no-store`（UI 不缓存成功假象） |
 
@@ -75,3 +85,8 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 ```
 
 （在 `web/` 目录执行）
+
+## 8) 本地 tip（不 push）
+
+- Batch1 初提交：`b0bcfe5cca97104190e4c1707270f2184a85d893`
+- Follow-up（本纠偏）：见同分支最新 tip（提交后由 git 记录）
