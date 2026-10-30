@@ -10,8 +10,8 @@ Hard avoid: poster/workbench export ownership (mod-5 owns export paths; this bat
 
 | SHA | Role |
 | --- | --- |
-| *(this commit)* | Batch39 ledger tip |
-| *(annotate follow-up)* | Batch39 annotate (tip SHA + Page 6d) |
+| `f874ac271` | Batch39 ledger tip |
+| *(annotate this commit)* | Batch39 annotate (tip SHA + Page 6d) |
 | `321c8b093` / `7f087935a` / `d9b321d64` | Batch38 annotate SHA fill + annotate + ledger |
 | `6866601b2` / `3a400e7e5` / `d1aa54d51` / `542e0a34c` | Batch37 tips-table + annotate SHA fill + annotate + ledger |
 
@@ -156,8 +156,8 @@ Batch39 is **read-only inventory**. No Page canvas mega upgrades (except AS_OF /
 
 ## Commit tip
 
-- Ledger tip: *(fill after commit)* - docs(canvas): Batch39 acceptance ledger — 33 172bb5ac1 + W06-return-keep 进行中 + personal-J/o8/o9 B35 + parked
-- Annotate: *(fill after Page 6d)* fills tip SHA after Page order 6d
+- Ledger tip: f874ac271 (full f874ac271ea519c583f6e3071b171e0f3a5970dc) - docs(canvas): Batch39 acceptance ledger — 33 172bb5ac1 + W06-return-keep 进行中 + personal-J/o8/o9 B35 + parked
+- Annotate: *(this commit)* fills tip SHA after Page order 6d
 - Base HEAD: `321c8b093` · Prior ledger `d9b321d64` · Batch38 annotate chain `7f087935a`/`321c8b093`
-- Page: order **6d** - 33 Overall PASS carried + W06-return-keep 进行中 on `172bb5ac1`
+- Page: order **6d** — 33 Overall PASS carried + W06-return-keep 进行中 on `172bb5ac1`
 - Local only - do not push.
