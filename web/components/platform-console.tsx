@@ -110,7 +110,7 @@ export default function PlatformConsole({ onOpenProject }: { onOpenProject: (pro
       <div>
         <p className="platform-kicker">工作区</p>
         <h1>参数台</h1>
-        <p>一次参数执行一行。作品正文、对话和密钥留在项目里。开发记录不进画布。</p>
+        <p>按原参数执行核对健康、用量、未结束任务与费用分录。作品正文、对话和密钥留在项目里；开发记录不写进画布。管理员与开发人员视图只改展示深度，不改变服务端开发者门禁。</p>
       </div>
       <div className="platform-actions">
         <div className="platform-depth" role="radiogroup" aria-label="查看深度">
@@ -139,29 +139,29 @@ export default function PlatformConsole({ onOpenProject }: { onOpenProject: (pro
 function Ops({ data, admission, release, metrics, onUnknown }: { data: ConsoleSnapshot | null; admission: { title: string; detail: string }; release: { title: string; detail: string }; metrics: ReturnType<typeof executionMetrics>; onUnknown: () => void }) {
   return <div className="platform-ops">
     <article>
-      <p>能否接新活</p>
+      <p>接单与健康</p>
       <h2>{data ? admission.title : "正在读取"}</h2>
-      <p>{data ? admission.detail : "健康、能力和用量还在读取。"}</p>
+      <p>{data ? admission.detail : "健康、能力和用量还在读取；没有用旧成功采样顶替本次结果。"}</p>
       {data ? <p className="platform-quiet">进程 {probeLabel(data.healthLive)} · 数据库与对象存储 {probeLabel(data.healthReady)}</p> : null}
       <p className="platform-quiet">发行 {release.title}</p>
       <p className="platform-quiet">{release.detail}</p>
       {data?.capabilities && data.usage ? <ModelStatus capabilities={data.capabilities} usage={data.usage} /> : data ? <p className="platform-quiet">用量暂时取不到，可以再刷新一次。</p> : null}
     </article>
     <article>
-      <p>有没有卡住的活</p>
+      <p>未结束运行</p>
       <h2>{metrics.open} 次仍未结束</h2>
-      <p>排队、执行和等待都算在里面。下方按原首次运行事件列出等待，不当供应商耗时或全量分布。</p>
+      <p>排队、执行和等待都计入。下方按原首次运行事件列出等待，不代表供应商响应耗时，也不代表全工作室分布。</p>
     </article>
     <article>
-      <p>有没有对不上的账</p>
+      <p>结果未知与费用</p>
       <h2>{metrics.unknown} 次结果未知{metrics.oldestUnknown ? `，最早一笔已搁置 ${metrics.oldestUnknown}` : ""}</h2>
-      <p>下方按原尝试操作号核对积分预留与结算分录。图片额度预记和供应商最终账单分别核对。</p>
+      <p>按原尝试操作号核对积分预留与结算分录。图片额度预记与供应商最终账单须分别核对，不能互相顶替。</p>
       {metrics.unknown > 0 ? <button type="button" className="secondary-button" onClick={onUnknown}>查看这些运行</button> : null}
     </article>
     <article>
-      <p>坏了能不能找回来</p>
-      <h2>备份还没有接到这一页</h2>
-      <p>备份时点尚无已核完成回执。工作进程持久心跳见下方，未采样或过期均明确显示未知。不能从这里发起恢复。</p>
+      <p>备份与恢复</p>
+      <h2>备份尚未接到本页</h2>
+      <p>尚无已核验完成的备份回执，备份时点未知。下方工作进程心跳仅表示采样是否新鲜，过期不能断言已停。本页只读观测，不能发起恢复。</p>
     </article>
     <ConsoleObservations packet={data?.observations ?? null}/>
   </div>;

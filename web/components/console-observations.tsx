@@ -4,7 +4,7 @@ import { assetVerificationText, feeObservationText, queueObservationText, worker
 export function ConsoleObservations({ packet }: { packet: ConsoleObservationPacket | null }) {
   const [now, setNow] = useState(() => performance.now());
   useEffect(() => { const timer = setInterval(() => setNow(performance.now()), 10_000); return () => clearInterval(timer); }, []);
-  if (!packet) return <article className="platform-observations"><h2>观测尚不可读</h2><p>队列、原费用和工作进程采样未知，请刷新后重新核对。没有用旧成功采样代替本次读取。</p></article>;
+  if (!packet) return <article className="platform-observations"><h2>观测尚不可读</h2><p>队列等待、原费用分录与工作进程采样本次未知。请刷新后重新核对；不会用上一次成功采样顶替。</p></article>;
   const data = packet.data;
   const elapsed = Math.max(0, now - packet.requestedMonotonic);
   return <section className="platform-observations" aria-label="持久运行观测">

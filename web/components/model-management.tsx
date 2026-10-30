@@ -584,7 +584,7 @@ export default function ModelManagement() {
             <header>
               <div>
                 <h2>缺失模型</h2>
-                <p>通道已公布、资料还没盖住的上游名字。补资料仍走原来的「补充资料」保存路径。</p>
+                <p>通道侧已公布、但本地资料尚未覆盖的上游名称。补充说明仍走原「补充资料」保存路径，不会虚构价目或可用性。</p>
               </div>
               <button type="button" onClick={() => setMissingOpen(false)}>关闭</button>
             </header>
@@ -695,7 +695,7 @@ function ModelCapsule({
   const billing = billingLabel(row);
   const billKind = billingKind(row);
   const statusNote = modelStateExplanation(row);
-  const summary = (row.summary || '').trim() || '暂无说明';
+  const summary = (row.summary || '').trim() || '尚未填写说明';
   const summaryLine = upstream ? `${summary} · ${upstream}` : summary;
   // R-1029-05 H-05：复制模型编号的成功/失败都要有落地反馈。
   const [copied, setCopied] = useState(false);
@@ -802,7 +802,7 @@ function ModelDetail({
           {STATE_LABEL[state]}
         </span>
       </header>
-      <p className="model-management-detail-summary">{row.summary || '暂无说明'}</p>
+      <p className="model-management-detail-summary">{row.summary || '尚未填写说明'}</p>
       {row.wait?.trim() ? <p className="model-management-detail-wait" role="note">{row.wait.trim()}</p> : null}
       <div className="model-management-detail-grid">
         <section>

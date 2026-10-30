@@ -1,7 +1,8 @@
 .platform-console{display:flex;flex-direction:column;gap:20px;width:min(1180px,100%);margin:0 auto;padding-bottom:96px;color:var(--text)}
 .platform-head{display:flex;justify-content:space-between;gap:20px 28px;align-items:flex-end;flex-wrap:wrap}
 .platform-kicker{margin:0 0 6px;color:var(--text-4);font-size:12px;letter-spacing:0}
-.platform-head h1,.platform-preview h2,.platform-ops h2{margin:0;font-weight:560;letter-spacing:-.03em}
+.platform-head h1,.platform-preview h2,.platform-ops>article>p:first-child{margin:0 0 6px;color:var(--text-3);font-size:12px;font-weight:560;letter-spacing:.04em;text-transform:none}
+.platform-ops h2{margin:0;font-weight:560;letter-spacing:-.03em}
 .platform-head h1{font-size:32px;line-height:1.15}
 .platform-head p:last-child{margin:8px 0 0;max-width:40em;color:var(--text-3);line-height:1.65}
 .platform-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
