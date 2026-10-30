@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { NodeRelationsButton, NodeRelationsContents } from '@/components/canvas/node-relations';
 import { snapshotFixture } from './fixtures';
-import { projectNodeRelations, relationNeighborIds } from './node-relations';
+import { projectNodeRelations, relationNeighborIds, relationUnlocatableHint } from './node-relations';
 import type { ReferenceBindingRow } from './workspace-anchors';
 import type { Snapshot } from './types';
 
@@ -151,5 +151,23 @@ describe('node relation viewing controls', () => {
     expect((html.match(/data-relation-kind="association"/g) ?? []).length).toBe(50);
     expect(html).toContain('aria-expanded="false"'); expect(locate).not.toHaveBeenCalled();
     expect(html).toContain('不是全工程历史或完整路径'); expect(html).not.toContain('PRIVATE_');
+  });
+});
+
+
+describe('relationUnlocatableHint', () => {
+  it('explains project endpoints as engineering scope rather than off-canvas nodes', () => {
+    expect(relationUnlocatableHint({ id: 'p', kind: 'project', title: '工程', entityIds: [] }, '去向', [])).toContain('工程范围');
+  });
+
+  it('distinguishes multi-bound assets and unmounted clips from mere off-canvas nodes', () => {
+    expect(relationUnlocatableHint({ id: 'a', kind: 'asset', title: '原件', entityIds: ['e1', 'e2'] }, '来源', [])).toContain('多个节点');
+    expect(relationUnlocatableHint({ id: 'c', kind: 'clip', title: '片段', entityIds: [] }, '去向', [])).toContain('未挂节点');
+  });
+
+  it('says the object remains in the snapshot when locateId exists but is not on the current canvas', () => {
+    const hint = relationUnlocatableHint({ id: 'e', kind: 'entity', title: '角色', entityIds: ['e'], locateId: 'e' }, '去向', []);
+    expect(hint).toContain('未在当前画布显示');
+    expect(hint).toContain('本工程快照');
   });
 });

@@ -18,6 +18,29 @@ export function relationNeighborIds(data: NodeRelations): string[] {
   return [...new Set(data.rows.flatMap(row => [...row.from.entityIds, ...row.to.entityIds]))].filter(id => id !== data.target?.id);
 }
 
+/** C17: honest reason when an endpoint cannot be located on the current canvas. */
+export function relationUnlocatableHint(endpoint: RelationEndpoint, side: string, locatableIds: readonly string[]): string {
+  if (endpoint.kind === 'project') return `${side}为工程范围，不是画布上的节点`;
+  if (endpoint.locateId && locatableIds.includes(endpoint.locateId)) {
+    return `${side}可定位`;
+  }
+  if (!endpoint.locateId) {
+    if (endpoint.kind === 'asset' && endpoint.entityIds.length > 1) {
+      return `${side}原件关联多个节点，无法单一定位`;
+    }
+    if (endpoint.kind === 'asset' && endpoint.entityIds.length === 0) {
+      return `${side}原件没有挂接节点，无法定位画布`;
+    }
+    if (endpoint.kind === 'clip' && endpoint.entityIds.length === 0) {
+      return `${side}片段未挂节点，无法定位画布`;
+    }
+    return `${side}没有可定位的画布对象`;
+  }
+  // locateId known but not on the current canvas board
+  return `${side}未在当前画布显示（对象仍在本工程快照中）`;
+}
+
+
 const object = (value: unknown): Record<string, unknown> | null => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;
 const positive = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
 const text = (value: unknown) => typeof value === 'string' ? value : '';
