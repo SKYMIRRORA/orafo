@@ -242,6 +242,33 @@ func (s *Service) personalRoutes(router chi.Router) {
 		}
 		writeJSON(w, 200, map[string]any{"readState": state, "tip": tip})
 	})
+	router.Post("/personal/conversations/{conversationID}/forks", func(w http.ResponseWriter, r *http.Request) {
+		scope, e := s.personalIdentity(r)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		var in personalForkPut
+		if e = decodePersonalJSON(w, r, &in, []string{"id", "requestId", "throughTurnId", "expectedSourceDigest"}); e != nil {
+			writeError(w, e)
+			return
+		}
+		sourceID := chi.URLParam(r, "conversationID")
+		if e = s.authorizeMemberConversationHTTP(r, scope, sourceID); e != nil {
+			writeError(w, e)
+			return
+		}
+		conversation, fork, created, e := s.Repo.ForkPersonalConversation(r.Context(), scope, sourceID, in)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		status := 200
+		if created {
+			status = 201
+		}
+		writeJSON(w, status, map[string]any{"conversation": conversation, "fork": fork})
+	})
 	router.Post("/personal/conversations/{conversationID}/proposals/{proposalID}/confirm", func(w http.ResponseWriter, r *http.Request) { s.personalProposalInput(w, r, "confirm") })
 	router.Post("/personal/conversations/{conversationID}/proposals/{proposalID}/reject", func(w http.ResponseWriter, r *http.Request) { s.personalProposalInput(w, r, "reject") })
 }
