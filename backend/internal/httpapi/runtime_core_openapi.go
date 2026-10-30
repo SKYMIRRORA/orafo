@@ -164,6 +164,7 @@ func registerRuntimeCoreOpenAPI(paths, schemas domain.Row) {
 	const targetID = "33333333-3333-4333-8333-333333333333"
 
 	set("/runtime/tools", "get", operation("Read registered tool definitions; discovery neither executes tools nor grants permission", "200", obj(domain.Row{"tools": arr(read(harness.ToolDefinition{}))}, "tools"), "", nil))
+	set("/runtime/member-tools", "get", operation("Read the registered member conversation tool registry; discovery neither executes tools nor grants permission", "200", obj(domain.Row{"tools": arr(read(harness.ToolDefinition{}))}, "tools"), "", nil))
 	canvasRequest := b.object(reflect.TypeOf(harness.CreateCanvasAgentRunRequest{}), true)
 	canvasFields := canvasRequest["properties"].(domain.Row)
 	for _, field := range []string{"id", "projectId", "targetObjectId"} {

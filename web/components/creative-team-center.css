@@ -232,6 +232,8 @@
 .ct-insights>header p{margin-top:10px;color:var(--ct-muted);font-size:14px;max-width:55em}
 .ct-scope-fields{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .ct-scope-fields input{font-size:13px}
+.ct-scope-fields select{font-size:13px}
+.ct-scope-fields .ct-text-action{align-self:end;justify-self:start;background:none;border:none;color:var(--ct-accent,var(--ct-muted));text-decoration:underline;cursor:pointer;padding:4px 0;font-size:12px}
 .ct-trace-table-wrap{overflow-x:auto;max-width:100%}
 .ct-trace-table,.ct-comparison{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
 .ct-trace-table th,.ct-comparison th{color:var(--ct-muted);font-size:12px;font-weight:400}

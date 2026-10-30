@@ -312,6 +312,13 @@ func (s *Service) Handler() http.Handler {
 		}
 		writeJSON(w, 200, map[string]any{"tools": ToolDefinitions()})
 	})
+	router.Get("/member-tools", func(w http.ResponseWriter, r *http.Request) {
+		if _, _, e := s.identity(r); e != nil {
+			writeError(w, e)
+			return
+		}
+		writeJSON(w, 200, map[string]any{"tools": MemberConversationToolDefinitions()})
+	})
 	router.Get("/skills", func(w http.ResponseWriter, r *http.Request) {
 		if _, _, e := s.identity(r); e != nil {
 			writeError(w, e)

@@ -3,6 +3,7 @@ import type { GenerationQuote } from './generation-quote';
 import { onSessionScope } from './session-scope';
 import { writeProtected } from './cache/protected-storage';
 import { HistorySearchError, normalizeHistorySearch, historySearchURL, verifyHistorySearchEcho } from './history-search';
+import { memberToolRegistered, loadRegisteredMemberTools } from './member-tools';
 
 export type PersonalConversation = { id: string; title: string; revision: number; createdAt: string; updatedAt: string; personaId?: string };
 export type PersonalRun = {
@@ -51,7 +52,6 @@ type RuntimeOptions = {
 };
 const ROOT = '/runtime/personal/conversations';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MEMBER_TOOLS = new Set(['project_list', 'current_project_read', 'current_objects_list', 'current_object_read', 'conversation_history_read', 'current_runs_read', 'sandbox_report_read', 'sandbox_inspect', 'image_propose']);
 const ACTIVE = new Set(['queued', 'running', 'pausing', 'cancel_requested']);
 const ATTENTION = new Set(['waiting_external', 'interrupted']);
 const unknownMessage = '这次请求是否已接收还需核对。已保留原编号，请查询原请求。';
@@ -111,7 +111,7 @@ function turn(value: unknown, personaId?: string): PersonalTurn {
   run(row.run);
   if (personaId) {
     const runtime = object(object(row.run).personalAgent), ref = object(runtime.memberDefinitionRef), policy = object(runtime.memberPolicy);
-    if (runtime.memberPersonaId !== personaId || ref.kind !== 'definition' || ref.id !== personaId || !Number.isSafeInteger(ref.revision) || Number(ref.revision) < 1 || typeof ref.digest !== 'string' || !/^[a-f0-9]{64}$/.test(ref.digest) || !Number.isSafeInteger(policy.maxSteps) || Number(policy.maxSteps) < 1 || Number(policy.maxSteps) > 6 || !Array.isArray(policy.toolIds) || policy.toolIds.some(id => typeof id !== 'string' || !MEMBER_TOOLS.has(id)) || new Set(policy.toolIds).size !== policy.toolIds.length) throw new PersonalRuntimeError('本轮运行与成员配置无法核对，请重新读取原记录。');
+    if (runtime.memberPersonaId !== personaId || ref.kind !== 'definition' || ref.id !== personaId || !Number.isSafeInteger(ref.revision) || Number(ref.revision) < 1 || typeof ref.digest !== 'string' || !/^[a-f0-9]{64}$/.test(ref.digest) || !Number.isSafeInteger(policy.maxSteps) || Number(policy.maxSteps) < 1 || Number(policy.maxSteps) > 6 || !Array.isArray(policy.toolIds) || policy.toolIds.some(id => typeof id !== 'string' || !memberToolRegistered(id)) || new Set(policy.toolIds).size !== policy.toolIds.length) throw new PersonalRuntimeError('本轮运行与成员配置无法核对，请重新读取原记录。');
   }
   for (const proposal of row.proposals) {
     const item = object(proposal); id(item.id);
@@ -227,6 +227,7 @@ export class PersonalAgentRuntimeClient {
 
   constructor(namespace: string, private readonly http: Pick<Http, 'request'> = api, private readonly options: RuntimeOptions = {}) {
     if (options.personaId !== undefined && !/^[a-z][a-z0-9_]{0,79}$/.test(options.personaId)) throw new PersonalRuntimeError('成员身份无效。');
+    if (options.personaId !== undefined) void loadRegisteredMemberTools();
     this.key = `orafo:personal-runtime:v1:${namespace}${options.personaId ? `:member:${options.personaId}` : ''}`;
     this.storage = options.storage === undefined ? (() => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } })() : options.storage;
     try {

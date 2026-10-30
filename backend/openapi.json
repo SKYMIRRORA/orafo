@@ -422518,6 +422518,104 @@
       },
       "parameters": []
     },
+    "/runtime/member-tools": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "tools": {
+                      "items": {
+                        "$ref": "#/components/schemas/RuntimeCoreReadHarnessToolDefinition"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "tools"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Authorized result in the current workspace and project scope."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeCoreError"
+                }
+              }
+            },
+            "description": "Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeCoreError"
+                }
+              }
+            },
+            "description": "Verified session or API token required."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeCoreError"
+                }
+              }
+            },
+            "description": "Current authority revoked or insufficient."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeCoreError"
+                }
+              }
+            },
+            "description": "Original visible resource or receipt not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeCoreError"
+                }
+              }
+            },
+            "description": "Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeCoreError"
+                }
+              }
+            },
+            "description": "RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read the registered member conversation tool registry; discovery neither executes tools nor grants permission",
+        "x-orafo-authorization": "Current verified identity; project routes also check current workspace/project membership. API token read/write scope and cookie-write CSRF are enforced by the API middleware."
+      }
+    },
     "/runtime/memories": {
       "get": {
         "parameters": [

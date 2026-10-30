@@ -1,5 +1,6 @@
 import { api, OrafoApiError, type Http } from './http';
 import { captureSessionOperation, sessionOperationHttp } from './session-operation';
+import { memberToolRegistered, loadRegisteredMemberTools } from './member-tools';
 import { z } from 'zod';
 
 export const CREATIVE_TEAM_BASE = '/developer/creative-team';
@@ -37,7 +38,7 @@ export const MEMBER_CONVERSATION_TOOLS = [
   { id: 'sandbox_inspect', name: '检查素材', description: '按已确认的范围启动素材检查。' },
   { id: 'image_propose', name: '提出图像制作方案', description: '提出制作方案，用户另行确认输入与精确报价。' },
 ] as const;
-export const teamConversationPolicySchema = z.object({ toolIds: z.array(z.enum(MEMBER_CONVERSATION_TOOLS.map(tool => tool.id))).refine(ids => new Set(ids).size === ids.length, '工具不能重复'), maxSteps: z.number().int().min(1).max(6) }).strict();
+export const teamConversationPolicySchema = z.object({ toolIds: z.array(z.string().min(1).max(120)).refine(ids => new Set(ids).size === ids.length && ids.every(memberToolRegistered), '工具不能重复或未注册'), maxSteps: z.number().int().min(1).max(6) }).strict();
 export const teamDefinitionSchema = z.object({ personaId: z.string(), roleId: z.string().nullable(), displayName: z.string(), purpose: z.string(), professionalPrompt: z.string(), operationIds: z.array(z.string()), limits: z.record(z.string(), z.number().int()), conversationPolicy: teamConversationPolicySchema.optional(), mediaLimits: teamMediaLimitsSchema.optional(), modelPolicy: z.object({ mode: z.string(), method: z.string() }), contextPolicy: contextSchema, knowledgePolicy: teamKnowledgePolicySchema, memoryPolicy: teamMemoryPolicySchema, qualityChecklist: z.array(z.string()) });
 const slotSchema = z.object({ slotId: z.string(), personaId: z.string(), memberName: z.string(), definitionRef: refSchema, taskTypes: z.array(z.string()), handoffStrategy: z.string() });
 export const teamRecipeSchema = z.object({ workType: z.string(), displayName: z.string(), description: z.string(), slots: z.array(slotSchema) });
@@ -100,6 +101,7 @@ export class CreativeTeamClient {
   constructor(readonly identity: TeamIdentity, private readonly options: { current: () => TeamIdentity | null; http?: Pick<Http, 'request'>; storage?: LocalStore; onDenied?: () => void }) {
     this.enforceSession = !options.http;
     this.http = options.http ?? sessionOperationHttp(identity,()=>null);
+    void loadRegisteredMemberTools();
     try { this.storage = options.storage ?? (typeof localStorage === 'undefined' ? undefined : localStorage); } catch { /* Reads remain available; mutations require storage. */ }
     this.prefix = `orafo:creative-team:v1:${encodeURIComponent(identity.workspaceId)}:${encodeURIComponent(identity.userId)}`;
   }
