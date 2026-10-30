@@ -16,7 +16,8 @@ export default function HelpSupport({ mode, onClose }: { mode: SupportMode; onCl
   const scope = useSyncExternalStore(subscribe, getSessionScope, getSessionScope);
   // Authentication owns the top modal while a session is suspended. Retire
   // this window before showing a successor so it cannot hide reauthentication.
-  if (scope.phase !== 'active') return null;
+  // R-1029-05 I3-01：会话未核对时不再静默消失，给出可读的占位说明。
+  if (scope.phase !== 'active') return <Dialog open onOpenChange={() => onClose()}><DialogContent className="help-support" style={{ translate: 'none' }} showCloseButton={false} overlayClassName="help-support-overlay"><header className="help-support-header"><div><DialogTitle>{mode === 'feedback' ? '问题反馈' : '联系我们'}</DialogTitle><DialogDescription>当前工作室</DialogDescription></div><button type="button" aria-label="关闭反馈与联系" onClick={onClose}>关闭</button></header><p role="status">登录状态待核对，恢复后可填写反馈与联系渠道。请先确认账号与工作室会话。</p></DialogContent></Dialog>;
   return <SupportWindow key={`${session.workspace.id}:${session.user.id}:${scope.generation}`} initialMode={mode} session={session} onClose={onClose}/>;
 }
 function SupportWindow({ initialMode, session, onClose }: { initialMode: SupportMode; session: Session; onClose: () => void }) {
