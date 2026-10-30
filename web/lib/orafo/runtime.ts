@@ -1,5 +1,6 @@
 import type { NodeKind, Project } from "@/lib/studio";
 import { api, OrafoApiError } from "./http";
+import { shownError } from "./shown-error";
 import { compileFilmImagePrompt, requireFilmCompiledPrompt } from "./film-prompt";
 import { compileRecipeGoal } from "./node-look";
 import type { ReferenceFence } from "./reference-fence";
@@ -159,7 +160,7 @@ export function imagePromptReadiness(project: Project, cardId: string): { prompt
     if (compiled) return { prompt: compiled.prompt, diagnostics: compiled.diagnostics, blocked: compiled.diagnostics.length > 0 };
     return { prompt: imagePrompt(project, cardId), diagnostics: [], blocked: false };
   } catch (error) {
-    return { prompt: "", diagnostics: [`连续性依赖无法读取：${error instanceof Error ? error.message : "请核对人物、场景与镜头设计"}`], blocked: true };
+    return { prompt: "", diagnostics: [`连续性依赖无法读取：${shownError(error, "请核对人物、场景与镜头设计")}`], blocked: true };
   }
 }
 

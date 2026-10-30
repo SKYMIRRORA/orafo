@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { api, OrafoApiError } from './http';
+import { shownError } from './shown-error';
 import { cacheScopeKey, cacheScopeNamespace, parseCacheScope, type CacheScope } from './cache/scope';
 import { getSessionScope } from './session-scope';
 import { requireBrowserSlotLock, BrowserSlotLockUnavailable } from './browser-slot-lock';
@@ -76,7 +77,7 @@ export class NodeConversationArchiveJournal {
       const entry=entrySchema.parse({version:1,namespace:cacheScopeNamespace(binding.scope),cacheKey:binding.key,workspaceId:binding.scope.workspaceId,actorId:binding.scope.actorId,threadId,request,requestDigest});
       if(request.projectId!==this.deps.projectId||request.branchId!==this.deps.branchId)throw scopeError();
       await this.locked(binding,async()=>{const found=await this.found(binding);if(found.entry)throw pendingError();if(!await this.slots().compareAndSet(this.key(binding.scope),found.snapshot,JSON.stringify(entry),()=>this.current(binding)))throw pendingError();this.project(binding.scope,JSON.stringify(entry));});this.current(binding);prepared={binding,entry};
-    }catch(cause){throw new NodeArchiveNotSentError(cause instanceof Error?cause.message:'原操作无法持久保存，没有发送请求。');}
+    }catch(cause){throw new NodeArchiveNotSentError(shownError(cause,'原操作无法持久保存，没有发送请求。'));}
     const{binding,entry}=prepared;this.current(binding);
     let response:unknown;try{response=await(this.deps.http??api).request('POST',`/runtime/node-conversations/${threadId}/archive-operations`,entry.request,undefined,{keepalive:true});}
     catch(cause){this.current(binding);if(cause instanceof OrafoApiError&&cause.status===409&&cause.code==='NODE_CONVERSATION_METADATA_CONFLICT'){response=await(this.deps.http??api).request('GET',`/runtime/node-conversations/${threadId}/archive-operations/${entry.request.operationId}`);}else throw cause;}

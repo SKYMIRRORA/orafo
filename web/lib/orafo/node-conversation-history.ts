@@ -1,4 +1,5 @@
 import { api, OrafoApiError, type Http } from './http';
+import { shownError } from './shown-error';
 import { getSessionScope, onSessionScope } from './session-scope';
 import { cacheScopeKey, cacheScopeNamespace, parseCacheScope, type CacheScope } from './cache/scope';
 import { downloadNodeTranscript, readNodeTranscript, serializeNodeTranscript, type NodeTranscriptFormat } from './node-conversation-export';
@@ -31,7 +32,7 @@ const compareOrder = (a: string, b: string) => a.length - b.length || (a < b ? -
 const denied = (e: unknown) => e instanceof OrafoApiError && (e.status === 401 || e.status === 403 || e.code === 'AUTH_REVOKED');
 const expired = (e: unknown) => e instanceof OrafoApiError && /NODE_CONVERSATION_CURSOR_(INVALID|EXPIRED)$/.test(e.code);
 function verifyArchiveList(body:Record<string,unknown>,expected:boolean){if(body.archived!==expected&&!(body.archived===undefined&&!expected))throw new Error('返回列表的归档筛选条件不一致，原列表与草稿已保留。');}
-function message(e: unknown, fallback: string) { return e instanceof OrafoApiError ? e.code === 'HISTORY_SEARCH_UNAVAILABLE' ? '全文搜索暂不可用，请重试；已保留上次列表和当前对话。' : e.code === 'NODE_CONVERSATION_HEAD_CONFLICT' ? '这个对话已在别处更新，请重新读取后核对原输入，再明确发送。' : expired(e) ? '这次历史分页已失效，请重新读取。已保留当前内容。' : fallback : e instanceof Error ? e.message : fallback; }
+function message(e: unknown, fallback: string) { return e instanceof OrafoApiError ? e.code === 'HISTORY_SEARCH_UNAVAILABLE' ? '全文搜索暂不可用，请重试；已保留上次列表和当前对话。' : e.code === 'NODE_CONVERSATION_HEAD_CONFLICT' ? '这个对话已在别处更新，请重新读取后核对原输入，再明确发送。' : expired(e) ? '这次历史分页已失效，请重新读取。已保留当前内容。' : fallback : shownError(e, fallback); }
 function parseHead(value: unknown, projectId: string, branchId: string): NodeConversation {
   const row = obj(value); uid(row.id); uid(row.targetObjectId);
   if (row.projectId !== projectId || row.branchId !== branchId || typeof row.title !== 'string' || typeof row.targetTitle !== 'string' || typeof row.targetKind !== 'string' || typeof row.sourceAvailable !== 'boolean' || typeof row.readOnly !== 'boolean' || !['complete', 'legacy_partial'].includes(String(row.coverage)) || typeof row.createdAt !== 'string' || typeof row.updatedAt !== 'string') throw new Error('返回的对话不属于当前工程和分支。');
@@ -120,7 +121,7 @@ export class NodeConversationHistoryClient {
   refreshArchiveState=async()=>{
     const epoch=this.epoch,read=++this.archiveReadEpoch;
     try{const entry=await this.journal().read();if(this.valid(epoch)&&read===this.archiveReadEpoch&&(entry!==null||this.snapshot.archivePending!==null))this.publish({archivePending:entry});}
-    catch(cause){if(this.valid(epoch)&&read===this.archiveReadEpoch&&this.snapshot.archiveSupported)this.publish({archiveError:cause instanceof Error?cause.message:'原收纳编号尚未核对，没有发送。'});}
+    catch(cause){if(this.valid(epoch)&&read===this.archiveReadEpoch&&this.snapshot.archiveSupported)this.publish({archiveError:shownError(cause,'原收纳编号尚未核对，没有发送。')});}
   };
   setArchiveFilter=(archived:boolean)=>{if(this.disposed)return Promise.resolve();this.publish({archivedList:archived,listOnlyRead:true});return this.refreshList();};
   setThreadArchived=async(threadId:string,archived:boolean,owner:()=>boolean=()=>true)=>{

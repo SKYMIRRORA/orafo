@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { api, OrafoApiError, type Http } from './http';
+import { shownError } from './shown-error';
 import { getSessionScope } from './session-scope';
 import { isPreparedCommandNotDispatched, prepareLeasedCommand, sendPreparedLeasedCommand } from './projects';
 import type { PlannedCommand } from './diff';
@@ -59,9 +60,9 @@ export class DeliveryCommandJournal {
       if (!this.current()) throw blocked(); const result = resultSchema.parse(raw); if (result.commandId !== operation.id || result.branchId !== this.scope.branchId) throw invalid();
       const accepted: DeliveryOperation = { ...operation, state: 'accepted', result: summarizeResult(result) }; this.persist(accepted); return accepted;
     } catch (error) {
-      if (isPreparedCommandNotDispatched(error)) { const known: DeliveryOperation = { ...operation, state: 'not_sent', code: 'LOCAL_NOT_DISPATCHED', error: error instanceof Error ? error.message : '交付尚未派发。' }; this.persist(known); throw Error(known.error); }
-      if (error instanceof OrafoApiError && [400, 409, 422].includes(error.status) && /^(invalid_argument|revision_conflict|brief_changed|delivery_incomplete|delivery_review_required|already_packaged|source_changed|checksum_mismatch|use_context_changed|delivery_use_|asset_use_)/.test(error.code)) { this.persist({ ...operation, state: 'rejected', code: error.code, error: error.message }); throw error; }
-      throw Error(`${error instanceof Error ? error.message : '交付响应尚待核对。'} 原提交 ${operation.id} 已保留，请只查询原命令。`);
+      if (isPreparedCommandNotDispatched(error)) { const known: DeliveryOperation = { ...operation, state: 'not_sent', code: 'LOCAL_NOT_DISPATCHED', error: shownError(error, '交付尚未派发。') }; this.persist(known); throw Error(known.error); }
+      if (error instanceof OrafoApiError && [400, 409, 422].includes(error.status) && /^(invalid_argument|revision_conflict|brief_changed|delivery_incomplete|delivery_review_required|already_packaged|source_changed|checksum_mismatch|use_context_changed|delivery_use_|asset_use_)/.test(error.code)) { this.persist({ ...operation, state: 'rejected', code: error.code, error: shownError(error, '交付请求未通过核对，原提交已保留。') }); throw error; }
+      throw Error(`${shownError(error, '交付响应尚待核对。')} 原提交 ${operation.id} 已保留，请只查询原命令。`);
     } finally { sending.delete(this.prefix); }
   }
   async recover(id: string): Promise<DeliveryOperation> {
