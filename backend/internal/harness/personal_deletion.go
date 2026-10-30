@@ -19,8 +19,9 @@ type PersonalConversationDeletion struct {
 	DeletedAt      time.Time `json:"deletedAt"`
 }
 
-// PersonalDeletionMarkerAsyncResult is the DeletionMarker worker receipt
-// (Batch H async-cleanup empty-refs; Batch I export-revoke; Batch J outbox tombstone).
+// PersonalDeletionMarkerAsyncResult is the DeletionMarker worker / honesty receipt
+// (Batch H async-cleanup empty-refs; Batch I export-revoke; Batch J outbox tombstone;
+// Batch M mixed-kind honesty surface — never advances mixed to done / full-chain).
 // Full chain is never claimed by a single thin worker.
 type PersonalDeletionMarkerAsyncResult struct {
 	Processed         bool      `json:"processed"`
@@ -30,10 +31,12 @@ type PersonalDeletionMarkerAsyncResult struct {
 	ConversationID    string    `json:"conversationId,omitempty"`
 	DeletionEpoch     int64     `json:"deletionEpoch,omitempty"`
 	ProcessingState   string    `json:"processingState,omitempty"`
-	AsyncCleanup      string    `json:"asyncCleanup,omitempty"` // ran_empty | not_ready
-	ExportRevoke      string    `json:"exportRevoke"`             // ran_refs | not_ready
-	OutboxTombstone   string    `json:"outboxTombstone"`          // ran_refs | not_ready (Batch J outbox-kind)
+	AsyncCleanup      string    `json:"asyncCleanup,omitempty"` // ran_empty | empty | error | not_ready
+	ExportRevoke      string    `json:"exportRevoke"`           // ran_refs | partial | refused | error | not_ready
+	OutboxTombstone   string    `json:"outboxTombstone"`        // ran_refs | partial | refused | error | not_ready
 	AffectedRefsCount int       `json:"affectedRefsCount,omitempty"`
+	MixedKindClass    string    `json:"mixedKindClass,omitempty"`   // empty|export_only|outbox_only|mixed|unknown|error (Batch M)
+	MixedDisposition  string    `json:"mixedDisposition,omitempty"` // surfaced|idle|n/a (Batch M)
 	Note              string    `json:"note"`
 	ProcessedAt       time.Time `json:"processedAt,omitempty"`
 }
@@ -86,7 +89,7 @@ func (r *Repository) DeletePersonalConversation(ctx context.Context, scope Scope
 		return out, err
 	}
 	// Thin DeletionMarker write: pending only. Async cleanup / export revoke / outbox tombstone
-	// are separate workers (Batch H/I/J); DELETE envelope stays residual not_ready.
+	// are separate workers (Batch H/I/J); mixed honesty is Batch M inspect (no done). DELETE envelope stays residual not_ready.
 	_, err = tx.Exec(ctx, `INSERT INTO personal_conversation_deletion_markers (workspace_id, actor_id, conversation_id, deletion_epoch, deleted_at, affected_refs, processing_state, backup_expiry_status) VALUES ($1,$2,$3,$4,$5,'[]'::jsonb,'pending','unset') ON CONFLICT DO NOTHING`, scope.WorkspaceID, scope.ActorID, id, out.DeletionEpoch, out.DeletedAt)
 	if err != nil {
 		return out, err
@@ -179,7 +182,6 @@ func (r *Repository) ProcessPersonalDeletionMarkerOnce(ctx context.Context) (Per
 	out.Note = "async cleanup ran for empty affected_refs → done; export revoke / outbox tombstone still not_ready (full chain not claimed)"
 	return out, nil
 }
-
 
 // ProcessPersonalDeletionMarkerExportRevokeOnce claims one pending marker whose
 // non-empty affected_refs are all kind=export, then pending -> processing -> done.
@@ -291,8 +293,6 @@ func (r *Repository) ProcessPersonalDeletionMarkerExportRevokeOnce(ctx context.C
 	return out, nil
 }
 
-
-
 // ProcessPersonalDeletionMarkerOutboxTombstoneOnce claims one pending marker whose
 // non-empty affected_refs are all kind=outbox, then pending -> processing -> done.
 // Batch J thin slice: marker-local outbox-ref tombstone receipt only. No personal
@@ -401,6 +401,170 @@ func (r *Repository) ProcessPersonalDeletionMarkerOutboxTombstoneOnce(ctx contex
 	out.ProcessedAt = time.Now().UTC()
 	out.Note = "outbox tombstone ran for outbox-kind affected_refs -> done (marker-local); export revoke / asyncCleanup still not_ready (full chain not claimed)"
 	return out, nil
+}
+
+// PersonalAffectedRefsClassification is the Batch M kind-class for honesty.
+type PersonalAffectedRefsClassification struct {
+	Class      string   `json:"class"` // empty|export_only|outbox_only|mixed|unknown|error
+	Kinds      []string `json:"kinds,omitempty"`
+	Count      int      `json:"count"`
+	HasExport  bool     `json:"hasExport"`
+	HasOutbox  bool     `json:"hasOutbox"`
+	HasUnknown bool     `json:"hasUnknown"`
+}
+
+// ClassifyPersonalAffectedRefs classifies affected_refs JSON for Batch M honesty.
+// Pure helper — does not mutate markers or claim worker completion.
+func ClassifyPersonalAffectedRefs(refsRaw []byte) PersonalAffectedRefsClassification {
+	out := PersonalAffectedRefsClassification{Class: "empty", Kinds: nil, Count: 0}
+	if len(refsRaw) == 0 || string(refsRaw) == "null" {
+		return out
+	}
+	var refs []map[string]any
+	if err := json.Unmarshal(refsRaw, &refs); err != nil {
+		out.Class = "error"
+		return out
+	}
+	if len(refs) == 0 {
+		return out
+	}
+	kindSet := map[string]struct{}{}
+	for _, ref := range refs {
+		kind, _ := ref["kind"].(string)
+		kindSet[kind] = struct{}{}
+		switch kind {
+		case "export":
+			out.HasExport = true
+		case "outbox":
+			out.HasOutbox = true
+		default:
+			out.HasUnknown = true
+		}
+	}
+	for k := range kindSet {
+		if k != "" {
+			out.Kinds = append(out.Kinds, k)
+		}
+	}
+	out.Count = len(refs)
+	switch {
+	case out.HasUnknown:
+		out.Class = "unknown"
+	case out.HasExport && out.HasOutbox:
+		out.Class = "mixed"
+	case out.HasExport:
+		out.Class = "export_only"
+	case out.HasOutbox:
+		out.Class = "outbox_only"
+	default:
+		out.Class = "unknown"
+		out.HasUnknown = true
+	}
+	return out
+}
+
+// HonestyFromPersonalAffectedRefs builds a Batch M honesty receipt from refs without
+// claiming processing done / full-chain / cron. Used by inspect + tests.
+func HonestyFromPersonalAffectedRefs(refsRaw []byte) PersonalDeletionMarkerAsyncResult {
+	c := ClassifyPersonalAffectedRefs(refsRaw)
+	out := PersonalDeletionMarkerAsyncResult{
+		Processed:         false,
+		ProcessingState:   "pending",
+		AsyncCleanup:      "not_ready",
+		ExportRevoke:      "not_ready",
+		OutboxTombstone:   "not_ready",
+		AffectedRefsCount: c.Count,
+		MixedKindClass:    c.Class,
+		MixedDisposition:  "surfaced",
+	}
+	switch c.Class {
+	case "empty":
+		out.AsyncCleanup = "empty"
+		out.Note = "affected_refs empty: Batch H async cleanup path applicable; export/outbox not claimed; full chain not claimed"
+	case "export_only":
+		out.Note = "affected_refs export-only: Batch I export revoke applicable; not claimed done here; full chain not claimed"
+	case "outbox_only":
+		out.Note = "affected_refs outbox-only: Batch J outbox tombstone applicable; not claimed done here; full chain not claimed"
+	case "mixed":
+		out.ExportRevoke = "partial"
+		out.OutboxTombstone = "partial"
+		out.Note = "affected_refs mixed export+outbox: H/I/J kind-only workers do not claim; honest partial; full chain / cron not claimed"
+	case "unknown":
+		out.ExportRevoke = "refused"
+		out.OutboxTombstone = "refused"
+		out.Note = "affected_refs unknown kind: refuse pretend-complete; full chain / cron not claimed"
+	default:
+		out.AsyncCleanup = "error"
+		out.ExportRevoke = "error"
+		out.OutboxTombstone = "error"
+		out.MixedKindClass = "error"
+		out.Note = "affected_refs unreadable: honest error; refuse pretend-complete / full chain"
+	}
+	return out
+}
+
+// InspectPersonalDeletionMarkerMixedKindOnce surfaces honesty for one pending marker
+// whose affected_refs are mixed (export+outbox) or unknown — without advancing
+// processing_state to done. Batch M thin honesty slice (no fake full-chain / cron).
+func (r *Repository) InspectPersonalDeletionMarkerMixedKindOnce(ctx context.Context) (PersonalDeletionMarkerAsyncResult, error) {
+	out := PersonalDeletionMarkerAsyncResult{
+		AsyncCleanup:     "not_ready",
+		ExportRevoke:     "not_ready",
+		OutboxTombstone:  "not_ready",
+		MixedDisposition: "idle",
+		Note:             "DeletionMarker mixed-kind honesty inspect: mixed/unknown pending only; does not claim done / full-chain / cron",
+	}
+	tx, err := r.Pool.Begin(ctx)
+	if err != nil {
+		return out, err
+	}
+	defer tx.Rollback(ctx)
+
+	var workspaceID, actorID, conversationID string
+	var deletionEpoch int64
+	var refsRaw []byte
+	var processingState string
+	// Mixed or unknown: non-empty pending that is neither export-only nor outbox-only.
+	err = tx.QueryRow(ctx, `
+		SELECT workspace_id, actor_id, conversation_id, deletion_epoch, affected_refs, processing_state
+		FROM personal_conversation_deletion_markers
+		WHERE processing_state = 'pending'
+		  AND affected_refs IS NOT NULL
+		  AND jsonb_typeof(affected_refs) = 'array'
+		  AND jsonb_array_length(affected_refs) > 0
+		  AND EXISTS (
+		    SELECT 1 FROM jsonb_array_elements(affected_refs) AS elem
+		    WHERE COALESCE(elem->>'kind', '') <> 'export'
+		  )
+		  AND EXISTS (
+		    SELECT 1 FROM jsonb_array_elements(affected_refs) AS elem
+		    WHERE COALESCE(elem->>'kind', '') <> 'outbox'
+		  )
+		ORDER BY deleted_at ASC
+		FOR UPDATE SKIP LOCKED
+		LIMIT 1`).Scan(&workspaceID, &actorID, &conversationID, &deletionEpoch, &refsRaw, &processingState)
+	if errors.Is(err, pgx.ErrNoRows) {
+		out.Idle = true
+		out.MixedDisposition = "idle"
+		out.Note = "no pending mixed/unknown DeletionMarker; idle (no fake complete)"
+		return out, tx.Commit(ctx)
+	}
+	if err != nil {
+		return out, err
+	}
+
+	honesty := HonestyFromPersonalAffectedRefs(refsRaw)
+	honesty.WorkspaceID, honesty.ActorID, honesty.ConversationID = workspaceID, actorID, conversationID
+	honesty.DeletionEpoch = deletionEpoch
+	honesty.ProcessingState = processingState // remain pending
+	honesty.Processed = false
+	honesty.Idle = false
+	honesty.MixedDisposition = "surfaced"
+	// Explicitly do NOT update processing_state — honesty surface only.
+	if err = tx.Commit(ctx); err != nil {
+		return out, err
+	}
+	return honesty, nil
 }
 
 // personalConversationPersonaLocked loads persona for delete auth, including

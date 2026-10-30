@@ -1,16 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
   asyncCleanupRanEmptyHonesty,
+  classifyAffectedRefs,
   deletionMarkerClaimsFullChain,
   deletionMarkerFullChainRefused,
   deletionMarkerResidualMessage,
   exportRevokeRanRefsHonesty,
+  honestyForAffectedRefs,
+  mixedKindHonesty,
   outboxTombstoneRanRefsHonesty,
   parseDeletionMarkerHonesty,
   pendingDeletionMarkerHonesty,
+  unknownKindHonesty,
 } from './personal-deletion-marker';
 
-describe('personal-deletion-marker honesty (Batch G/H/I/J)', () => {
+describe('personal-deletion-marker honesty (Batch G/H/I/J/M)', () => {
   it('defaults to pending + not_ready residuals (no full-chain claim)', () => {
     const h = pendingDeletionMarkerHonesty();
     expect(h.processingState).toBe('pending');
@@ -21,10 +25,11 @@ describe('personal-deletion-marker honesty (Batch G/H/I/J)', () => {
     expect(h.note.length).toBeGreaterThan(0);
   });
 
-  it('maps empty/error/refuse residual messages honestly', () => {
+  it('maps empty/error/refuse/partial residual messages honestly', () => {
     expect(deletionMarkerResidualMessage('asyncCleanup', 'empty').length).toBeGreaterThan(0);
     expect(deletionMarkerResidualMessage('exportRevoke', 'refused').length).toBeGreaterThan(0);
     expect(deletionMarkerResidualMessage('outboxTombstone', 'error').length).toBeGreaterThan(0);
+    expect(deletionMarkerResidualMessage('exportRevoke', 'partial')).toContain('partial');
     expect(deletionMarkerResidualMessage('asyncCleanup')).toContain('not_ready');
     expect(deletionMarkerFullChainRefused().length).toBeGreaterThan(0);
   });
@@ -74,5 +79,64 @@ describe('personal-deletion-marker honesty (Batch G/H/I/J)', () => {
     expect(deletionMarkerResidualMessage('outboxTombstone', 'ran_refs')).toContain('ran_refs');
     expect(parseDeletionMarkerHonesty(h)?.outboxTombstone).toBe('ran_refs');
     expect(h.note.toLowerCase()).toContain('outbox');
+  });
+
+  it('Batch M classifies empty / export_only / outbox_only / mixed / unknown / error', () => {
+    expect(classifyAffectedRefs([])).toMatchObject({ class: 'empty', count: 0 });
+    expect(classifyAffectedRefs(null)).toMatchObject({ class: 'empty' });
+    expect(classifyAffectedRefs([{ kind: 'export', id: 'e1' }]).class).toBe('export_only');
+    expect(classifyAffectedRefs([{ kind: 'outbox', id: 'o1' }, { kind: 'outbox', id: 'o2' }]).class).toBe('outbox_only');
+    expect(classifyAffectedRefs([{ kind: 'export', id: 'e1' }, { kind: 'outbox', id: 'o1' }])).toMatchObject({
+      class: 'mixed',
+      hasExport: true,
+      hasOutbox: true,
+      hasUnknown: false,
+    });
+    expect(classifyAffectedRefs([{ kind: 'blob', id: 'x' }]).class).toBe('unknown');
+    expect(classifyAffectedRefs([{ kind: 'export' }, { kind: 'weird' }]).class).toBe('unknown');
+    expect(classifyAffectedRefs({ not: 'array' }).class).toBe('error');
+  });
+
+  it('Batch M mixed honesty stays pending with partial; never full-chain', () => {
+    const h = honestyForAffectedRefs([{ kind: 'export', id: 'e1' }, { kind: 'outbox', id: 'o1' }]);
+    expect(h.processingState).toBe('pending');
+    expect(h.exportRevoke).toBe('partial');
+    expect(h.outboxTombstone).toBe('partial');
+    expect(h.asyncCleanup).toBe('not_ready');
+    expect(h.mixedKindClass).toBe('mixed');
+    expect(h.mixedDisposition).toBe('surfaced');
+    expect(deletionMarkerClaimsFullChain(h)).toBe(false);
+    expect(h.note.toLowerCase()).toMatch(/mixed|混合/);
+    expect(parseDeletionMarkerHonesty(h)?.exportRevoke).toBe('partial');
+    expect(deletionMarkerClaimsFullChain({
+      processingState: 'done',
+      asyncCleanup: 'partial',
+      exportRevoke: 'partial',
+      outboxTombstone: 'partial',
+      note: 'fake',
+    })).toBe(false);
+  });
+
+  it('Batch M unknown / error honesty refuses pretend-complete', () => {
+    const u = honestyForAffectedRefs([{ kind: 'mystery', id: 'm1' }]);
+    expect(u.processingState).toBe('pending');
+    expect(u.mixedKindClass).toBe('unknown');
+    expect(u.exportRevoke).toBe('refused');
+    expect(u.outboxTombstone).toBe('refused');
+    expect(deletionMarkerClaimsFullChain(u)).toBe(false);
+    const e = honestyForAffectedRefs('bad');
+    expect(e.mixedKindClass).toBe('error');
+    expect(e.asyncCleanup).toBe('error');
+    expect(deletionMarkerClaimsFullChain(e)).toBe(false);
+    expect(unknownKindHonesty().note.length).toBeGreaterThan(0);
+    expect(mixedKindHonesty().exportRevoke).toBe('partial');
+  });
+
+  it('Batch M empty honesty surfaces empty async path without claiming done', () => {
+    const h = honestyForAffectedRefs([]);
+    expect(h.processingState).toBe('pending');
+    expect(h.asyncCleanup).toBe('empty');
+    expect(h.mixedKindClass).toBe('empty');
+    expect(deletionMarkerClaimsFullChain(h)).toBe(false);
   });
 });

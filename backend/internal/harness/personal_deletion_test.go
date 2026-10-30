@@ -360,3 +360,178 @@ func TestPersonalDeletionMarkerOutboxTombstoneSkipsExportOrMixed(t *testing.T) {
 		}
 	}
 }
+
+
+// TestClassifyPersonalAffectedRefsMixedKind is Batch M pure classification.
+func TestClassifyPersonalAffectedRefsMixedKind(t *testing.T) {
+	cases := []struct {
+		raw   string
+		class string
+	}{
+		{`[]`, "empty"},
+		{`null`, "empty"},
+		{`[{"kind":"export","id":"e1"}]`, "export_only"},
+		{`[{"kind":"outbox","id":"o1"}]`, "outbox_only"},
+		{`[{"kind":"export","id":"e1"},{"kind":"outbox","id":"o1"}]`, "mixed"},
+		{`[{"kind":"blob","id":"x"}]`, "unknown"},
+		{`{"not":"array"}`, "error"},
+	}
+	for _, tc := range cases {
+		got := ClassifyPersonalAffectedRefs([]byte(tc.raw))
+		if got.Class != tc.class {
+			t.Fatalf("raw=%s class=%q want %q", tc.raw, got.Class, tc.class)
+		}
+		h := HonestyFromPersonalAffectedRefs([]byte(tc.raw))
+		if h.Processed || h.ProcessingState == "done" {
+			t.Fatalf("honesty must not claim done: %+v", h)
+		}
+		if tc.class == "mixed" {
+			if h.ExportRevoke != "partial" || h.OutboxTombstone != "partial" || h.MixedKindClass != "mixed" {
+				t.Fatalf("mixed honesty %+v", h)
+			}
+		}
+		if tc.class == "unknown" {
+			if h.ExportRevoke != "refused" || h.OutboxTombstone != "refused" {
+				t.Fatalf("unknown honesty %+v", h)
+			}
+		}
+		if tc.class == "error" {
+			if h.AsyncCleanup != "error" || h.ExportRevoke != "error" {
+				t.Fatalf("error honesty %+v", h)
+			}
+		}
+	}
+}
+
+// TestPersonalDeletionMarkerMixedKindHonestySurface is Batch M: inspect mixed/unknown
+// markers, surface partial/refused honesty, leave processing_state pending (no fake done).
+func TestPersonalDeletionMarkerMixedKindHonestySurface(t *testing.T) {
+	a, _, p, _, _ := productionFixture(t)
+	ctx := context.Background()
+	scope := Scope{WorkspaceID: p.WorkspaceID, ActorID: p.UserID}
+
+	mk := func(title, refsJSON string) (string, int64) {
+		c, _, err := a.Repo.CreatePersonalConversation(ctx, scope, uuid.NewString(), title)
+		if err != nil {
+			t.Fatal(err)
+		}
+		c, err = a.Repo.PersonalConversation(ctx, scope, c.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		del, err := a.Repo.DeletePersonalConversation(ctx, scope, c.ID, c.Revision)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = a.Repo.Pool.Exec(ctx, `UPDATE personal_conversation_deletion_markers SET affected_refs=$5::jsonb WHERE workspace_id=$1 AND actor_id=$2 AND conversation_id=$3 AND deletion_epoch=$4`, scope.WorkspaceID, scope.ActorID, c.ID, del.DeletionEpoch, refsJSON)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return c.ID, del.DeletionEpoch
+	}
+
+	mixedID, mixedEpoch := mk("mixed-honesty", `[{"kind":"export","id":"e1"},{"kind":"outbox","id":"o1"}]`)
+	unknownID, unknownEpoch := mk("unknown-honesty", `[{"kind":"mystery","id":"m1"}]`)
+	// export-only must NOT be claimed by mixed inspect
+	exportID, exportEpoch := mk("export-skip-mixed", `[{"kind":"export","id":"e9"}]`)
+
+	seen := map[string]bool{}
+	for i := 0; i < 8; i++ {
+		result, err := a.Repo.InspectPersonalDeletionMarkerMixedKindOnce(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if result.Idle {
+			break
+		}
+		if result.Processed {
+			t.Fatalf("mixed inspect must not Processed=true: %+v", result)
+		}
+		if result.ProcessingState != "pending" {
+			t.Fatalf("must stay pending: %+v", result)
+		}
+		if result.ConversationID == exportID {
+			t.Fatalf("must not surface export-only as mixed: %+v", result)
+		}
+		seen[result.ConversationID] = true
+		if result.ConversationID == mixedID {
+			if result.MixedKindClass != "mixed" || result.ExportRevoke != "partial" || result.OutboxTombstone != "partial" {
+				t.Fatalf("mixed receipt %+v", result)
+			}
+			if result.MixedDisposition != "surfaced" {
+				t.Fatalf("disposition %+v", result)
+			}
+		}
+		if result.ConversationID == unknownID {
+			if result.MixedKindClass != "unknown" || result.ExportRevoke != "refused" {
+				t.Fatalf("unknown receipt %+v", result)
+			}
+		}
+	}
+	if !seen[mixedID] || !seen[unknownID] {
+		t.Fatalf("expected to surface mixed+unknown; seen=%v", seen)
+	}
+	for id, epoch := range map[string]int64{mixedID: mixedEpoch, unknownID: unknownEpoch, exportID: exportEpoch} {
+		var state string
+		err := a.Repo.Pool.QueryRow(ctx, `SELECT processing_state FROM personal_conversation_deletion_markers WHERE workspace_id=$1 AND actor_id=$2 AND conversation_id=$3 AND deletion_epoch=$4`, scope.WorkspaceID, scope.ActorID, id, epoch).Scan(&state)
+		if err != nil || state != "pending" {
+			t.Fatalf("must stay pending id=%s state=%q err=%v", id, state, err)
+		}
+	}
+}
+
+// TestPersonalDeletionMarkerKindWorkersStillSkipMixed ensures H/I/J still leave mixed pending.
+func TestPersonalDeletionMarkerKindWorkersStillSkipMixed(t *testing.T) {
+	a, _, p, _, _ := productionFixture(t)
+	ctx := context.Background()
+	scope := Scope{WorkspaceID: p.WorkspaceID, ActorID: p.UserID}
+	c, _, err := a.Repo.CreatePersonalConversation(ctx, scope, uuid.NewString(), "mixed-skip-workers")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err = a.Repo.PersonalConversation(ctx, scope, c.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	del, err := a.Repo.DeletePersonalConversation(ctx, scope, c.ID, c.Revision)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = a.Repo.Pool.Exec(ctx, `UPDATE personal_conversation_deletion_markers SET affected_refs='[{"kind":"export","id":"e1"},{"kind":"outbox","id":"o1"}]'::jsonb WHERE workspace_id=$1 AND actor_id=$2 AND conversation_id=$3 AND deletion_epoch=$4`, scope.WorkspaceID, scope.ActorID, c.ID, del.DeletionEpoch)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, run := range []struct {
+		name string
+		fn   func(context.Context) (PersonalDeletionMarkerAsyncResult, error)
+	}{
+		{"async", a.Repo.ProcessPersonalDeletionMarkerOnce},
+		{"export", a.Repo.ProcessPersonalDeletionMarkerExportRevokeOnce},
+		{"outbox", a.Repo.ProcessPersonalDeletionMarkerOutboxTombstoneOnce},
+	} {
+		for i := 0; i < 4; i++ {
+			result, err := run.fn(ctx)
+			if err != nil {
+				t.Fatalf("%s: %v", run.name, err)
+			}
+			if result.Processed && result.ConversationID == c.ID {
+				t.Fatalf("%s must not process mixed: %+v", run.name, result)
+			}
+			if result.Idle {
+				break
+			}
+		}
+	}
+	var state string
+	err = a.Repo.Pool.QueryRow(ctx, `SELECT processing_state FROM personal_conversation_deletion_markers WHERE workspace_id=$1 AND actor_id=$2 AND conversation_id=$3 AND deletion_epoch=$4`, scope.WorkspaceID, scope.ActorID, c.ID, del.DeletionEpoch).Scan(&state)
+	if err != nil || state != "pending" {
+		t.Fatalf("mixed must stay pending state=%q err=%v", state, err)
+	}
+	insp, err := a.Repo.InspectPersonalDeletionMarkerMixedKindOnce(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if insp.Idle || insp.ConversationID != c.ID || insp.MixedKindClass != "mixed" || insp.Processed {
+		t.Fatalf("inspect mixed %+v", insp)
+	}
+}
