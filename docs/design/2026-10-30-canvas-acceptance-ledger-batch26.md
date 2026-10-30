@@ -1,8 +1,8 @@
 # Canvas acceptance ledger - Batch26 (o6)
 
-AS_OF: 2026-10-30 ~23:25 Asia/Singapore — Batch26 post-freeze FYI follow-up (docs-only). Base: annotate `8307f913d` / ledger `8ffdbd046`. Local only — **do not push**. **merge/push still NOT authorized.**
+AS_OF: 2026-10-30 ~23:28 Asia/Singapore — Batch26 post-freeze FYI follow-up #2 (docs-only). Base: FYI `2e11411ed` / annotate `8307f913d` / ledger `8ffdbd046`. Local only — **do not push**. **merge/push still NOT authorized.**
 
-Scope (FYI amend): (1) **rag-1 Batch6** tip `1dee7127e` sibling GREEN+WAITING (archived exclude + error-code table; not pushed). (2) **33 admin FORMAL** — login max-depth **CLEAR** tips `5b28f5131` + drawer `088d77dd3`; W06/E09/E16 suite **BLOCKED** (auth-timeout); listDenied inject `e865733ce` **≠ product PASS**; **never** fake GREEN from Playwright literal "passed"; overall 33 复验 stays **WAITING** until suite clears. Carry prior Batch26 rows + **mod-5** `61e97dd9c`. **No product UI / mig edits.** Prefer skip vitest.
+Scope (FYI amend): (1) **rag-1 Batch6** tip `1dee7127e` sibling GREEN+WAITING (not pushed). (2) **33 admin FORMAL** — login max-depth **CLEAR** (`5b28f5131`+`088d77dd3`); W06/E09/E16 **BLOCKED**; listDenied `e865733ce` ≠ PASS; overall 33 **WAITING**; never fake GREEN from Playwright "passed". (3) **mod-5 poster loading** tip `f789512ab` sibling GREEN+WAITING (baseline empty/error `61e97dd9c`; not pushed). Carry prior Batch26 rows. **No product UI / mig edits.** Prefer skip vitest.
 
 Hard avoid: poster/workbench 导出 (mod-5 owns); layer-animation*; product rewrites from acceptance; G-04/Decision/DeepSeek/harness; fake 画布 mega / payment / GPU; never push; no history rewrite; **do NOT edit other tracks' migration files**.
 
@@ -55,6 +55,7 @@ Recorded for orafo admin (禁空等). **o6 Batch26 notes only — does not creat
 | **33 W06/E09/E16** | same reverify WT | suite **BLOCKED** (auth-timeout); prior 30m BLOCKED `f1864cb9e` | **No** |
 | **33 listDenied inject** | (follow-on tip B) | tip `e865733ce` wires listDenied/activeList → studio-home forbidden — **≠ product PASS** | **No** |
 | **mod-5 poster 空错** (carried) | `mod5/poster-export-empty-error` | tip `61e97dd9c` — **local, not pushed** | **No** |
+| **mod-5 poster loading** | `mod5/poster-export-loading-honesty` | tip `f789512ab` (full `f789512abcc3693d034409fb1019deb7a412e6d4`) loading/success honesty on baseline `61e97dd9c`; **local, not pushed** | **No** |
 
 Carried from Batch25 (still OUT unless noted): mod-4 `a2479ddb5` · mem-1 `6c6a33ab3` · 33 home `69010b946` · feat-a P0 CLEAR `5b28f5131` · C02–C03 `0b6ac433b` · feat-c `ed3584325` · design-std Site-5 `d0abbaa4c` · personal F `253997fd6` (159 no-push) · rag-1 Batch5 `050c2b5e4` (Batch6 refreshed above) · mod-1 AdminTask · rag-2 · o3 · SoftImage · **o9 wiring IN HEAD** `3010dc281`.
 
@@ -68,6 +69,7 @@ Carried from Batch25 (still OUT unless noted): mod-4 `a2479ddb5` · mem-1 `6c6a3
 - o9 Batch17: `2a111ba64` — `docs/handoffs/R-1030-docs-drift-scan-notes.md` scan note (getSnapshot fix tip + 待复验 + mig159 pointer). Docs-only sibling; does **not** move o9 wiring tip. **Not on HEAD.**
 - rag-1 Batch6: `1dee7127e` + handoff `docs/handoffs/R-1030-rag-track-a.md` Batch6 — archived exclusion regressions (list+corpus) + OpenAPI `x-orafo-knowledge-error-codes` table; vector still 诚实阻断; **not pushed**. **Not on HEAD.**
 - 33 FORMAL (admin): handoff `docs/handoffs/2026-10-30n-live-reverify-w06-e09-e16.md` @ tip `088d77dd3` — login max-depth **CLEAR** (`5b28f5131` + drawer JSX unblock); W06/E09/E16 **BLOCKED** auth-timeout; Playwright `3 passed` ≠ product PASS. listDenied inject `e865733ce` recorded, **not** product PASS. Overall 33 复验 → **WAITING**.
+- mod-5 poster loading: `f789512ab` + handoff `docs/handoffs/R-1030-mod5-poster-loading-honesty.md` — busy label / cancel/timeout maps / no fake green; parent baseline `61e97dd9c`; **not pushed**. **Not on HEAD.**
 - Acceptance HEAD probes (`8307f913d`): **0** `--ds-*` CSS hits · migs stop at **153** starred (150–153 present; no 154–159)
 
 ## Matrix — Batch26 reconcile (updated tips)
@@ -86,6 +88,7 @@ Carried from Batch25 (still OUT unless noted): mod-4 `a2479ddb5` · mem-1 `6c6a3
 | **33 listDenied** | sibling inject | **injected / wiring only — NOT product PASS** + merge WAITING | Tip `e865733ce` (o11 `5b363f1ab` + `604b` path). Do not upgrade home/product rows from this tip alone. |
 | **33 复验 (overall)** | sibling live-verify | **WAITING** (login CLEAR; suite still BLOCKED) | Admin formal split rows above. Do **not** flip overall CLEAR while W06/E09/E16 BLOCKED. Never fake GREEN from Playwright literal "passed". |
 | **mod-5** poster 空错 (carried) | sibling poster-export | **sibling GREEN + merge WAITING** (local not pushed) | Tip `61e97dd9c` carried from Batch25 FYI. o6 docs-only — does not touch poster-* from acceptance. |
+| **mod-5** poster loading | sibling poster-export | **sibling GREEN (loading/success honesty) + merge WAITING** (local not pushed) | Tip `f789512ab` on baseline `61e97dd9c` (busy label, cancel/timeout maps, no fake green). o6 docs-only — does not touch poster-* from acceptance. |
 
 ## Mig ID table (refreshed)
 
@@ -118,6 +121,7 @@ Carried from Batch25 (still OUT unless noted): mod-4 `a2479ddb5` · mem-1 `6c6a3
 | SoftImage / o3 / o10 | sibling CLEAR/GREEN/partial + WAITING; brand shell before icon |
 | o9 wiring-integrity | **IN HEAD** (`3010dc281`) |
 | **mod-5 poster 空错** | sibling GREEN `61e97dd9c` + merge WAITING (local, not pushed) |
+| **mod-5 poster loading** | sibling GREEN `f789512ab` (baseline `61e97dd9c`) + merge WAITING (local, not pushed) |
 | M-制作卡 / DD-* canvas mega | Batch19 open/partial/rules-only/GPU — **no upgrade** |
 | merge/push | **NOT authorized** |
 | personal **159** | **no-push** (admin; Batch26 continue) |
@@ -154,16 +158,18 @@ Batch26 is **read-only inventory**. No Page status upgrades for canvas mega IDs 
 - Prefer skip vitest on acceptance HEAD (Batch26).
 - Page `c57ce0ae` order **5q** + AS_OF after commit (EditCanvas).
 
-### Post-freeze FYI (admin formal — this amend)
+### Post-freeze FYI (admin formal)
 
-- **rag-1 Batch6** `1dee7127e` verified OUT on disk (`rag1/track-a-retrieve`); sibling GREEN+WAITING; not pushed.
-- **33 formal split** (supersedes informal mid-report): login max-depth **CLEAR** (`5b28f5131` + `088d77dd3`); W06/E09/E16 **BLOCKED** auth-timeout; listDenied `e865733ce` injected ≠ product PASS; Playwright literal "passed" ≠ GREEN; overall 33 复验 remains **WAITING**.
+- **rag-1 Batch6** `1dee7127e` verified OUT on disk (`rag1/track-a-retrieve`); sibling GREEN+WAITING; not pushed. (FYI commit `2e11411ed`)
+- **33 formal split** (supersedes informal mid-report): login max-depth **CLEAR** (`5b28f5131` + `088d77dd3`); W06/E09/E16 **BLOCKED** auth-timeout; listDenied `e865733ce` injected ≠ product PASS; Playwright literal "passed" ≠ GREEN; overall 33 复验 remains **WAITING**. (FYI commit `2e11411ed`)
+- **mod-5 poster loading** `f789512ab` verified OUT on disk (`mod5/poster-export-loading-honesty`); parent/baseline `61e97dd9c`; sibling GREEN+WAITING; not pushed. (this FYI commit)
 
 ## Commit tip
 
 - Ledger tip: 8ffdbd046 — `docs(canvas): Batch26 acceptance ledger — mem-2/feat-b/mod-2/o11/o8/o9/33`
 - Annotate: `8307f913d`
-- Follow-up (this commit): rag-1 Batch6 `1dee7127e` + 33 formal CLEAR/BLOCKED/WAITING split
+- Follow-up FYI #1: `2e11411ed` — rag-1 Batch6 `1dee7127e` + 33 formal CLEAR/BLOCKED/WAITING split
+- Follow-up FYI #2 (this commit): mod-5 poster loading `f789512ab` (baseline `61e97dd9c`)
 - Base at Batch26 start: `dcf5ea621` (Batch25 follow-up / mod-5 FYI)
 - Prior: Batch25 ledger `75619dd49` · annotate `eeeb7e9ed` · mod-5 follow-up `dcf5ea621`
 - Local only — do not push.
