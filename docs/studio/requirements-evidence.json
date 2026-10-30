@@ -759,6 +759,28 @@
     "actual": "真实UI确认偏好后编译包含对应memoryId，停用和删除后不再包含，刷新后已删除条目消失，另一项目保持隔离。",
     "remaining": "测试未发模型请求，因此历史请求副本、索引/摘要/缓存及外部供应商删除传播仍需独立证据。"
   },
+  "K01": {
+    "status": "partial",
+    "implementation": [
+      "backend/migrations/052_skill_invocations.sql",
+      "backend/internal/harness/skill_invocation_http.go",
+      "backend/internal/harness/skill_invocation_runtime.go",
+      "backend/internal/harness/skill_invocation_repository.go",
+      "backend/internal/harness/skill_invocation_compile.go",
+      "backend/internal/harness/skill_invocation_manual.go",
+      "backend/internal/harness/skill_invocation_types.go",
+      "backend/internal/httpapi/skill_invocation_openapi.go",
+      "backend/internal/harness/method_install_http.go",
+      "backend/internal/harness/method_install_runtime.go"
+    ],
+    "evidence": [
+      "docs/design/2026-10-23-system-integration-review.md",
+      "docs/handoffs/R-1030-I04-skill-invoke-fe-gap.md",
+      "docs/handoffs/R-1030-docs-drift-scan-notes.md"
+    ],
+    "actual": "后端 Skill Invocation 已具备模板编译/能力校验切片：CompileSkillInvocation、validateMethodExecution、validatePipelineMethod（MissingCapabilities）；HTTP preview/admission/create/inputs；method-install 固定版安装与依赖锁。与 AI09 后端切片重叠，不另造第二套执行合同。",
+    "remaining": "K01 全文「模板实例化、能力校验、Agent/工作流和输出贯通」未端到端验收：web 非 generated 无通用 skill-invocations 客户端（I04，另开产品轨，本批不碰）；主站 skills 仍为 prompt-template/manual；不标 verified，不假绿。"
+  },
   "K03": {
     "status": "partial",
     "implementation": [
@@ -1866,6 +1888,26 @@
     ],
     "actual": "发布默认独立CAS；真实UI回退默认v4至v2发生在两个已接受Run执行前，隔离实际worker分别使用原v4和新v2固定消息，各仅1次本机HTTP请求；最终Attempt的basePreviewId与运行FrozenPrompt发布版可在既有制作中心只读追溯。 2026-09-21正式8089同一作者4组通过；Run POST在浏览器测试层阻断，零付费调用。",
     "remaining": "文字固定版/默认回退主链已有实际mock证据；全部媒体与供应商异常、全部并发/权限组合和跨项目发布管理仍待验，保持partial。"
+  },
+  "PF19.1": {
+    "status": "partial",
+    "implementation": [
+      "web/lib/orafo/tool-directory.ts",
+      "web/lib/orafo/local-tool-catalog.ts",
+      "web/lib/orafo/local-tool-catalog.test.ts",
+      "web/components/creative-tool-directory.tsx",
+      "web/components/local-tools.tsx",
+      "web/lib/studio.ts",
+      "web/components/method-reuse-center.tsx",
+      "web/lib/orafo/method-reuse-center.ts",
+      "docs/help/function-map.json"
+    ],
+    "evidence": [
+      "docs/handoffs/R-1030-docs-drift-scan-notes.md",
+      "docs/help/function-map.json"
+    ],
+    "actual": "已有目录/标签/连接态与专用流边界：tool-directory（directoryMatches、disabledReason、connectionState available/unavailable+reason）；local-tool-catalog（requiresDedicatedFlow、capability receipts 只描述配置不执行）；creative-tool-directory/local-tools UI；studio.ts skills 过滤/标签/related；method-reuse-center 来源/依赖 available+reason；function-map 保留 tools.dedicated.*/tools.unavailable.* 标记。",
+    "remaining": "PF19.1「按目标、输入、输出、成本/能力前提和示例找 Skill/工具，并解释当前为什么适用或不可用」未形成任务驱动发现：现状多为关键词/标签浏览与连接回执，不等于目标-成本-能力前提匹配；不把 method-reuse / product-visual 专链或静态 skills[] 冒充面向任务发现完成；不标 verified。"
   },
   "PF19.2": {
     "status": "partial",
