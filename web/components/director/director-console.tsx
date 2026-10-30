@@ -159,7 +159,7 @@ function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, l
  }, [dirty, active]);
 
  function updateBoxes(next: Stage[] | ((previous: Stage[]) => Stage[])) {
-  try { ticket()(); } catch { return false; }
+  try { ticket()(); } catch { setSaveState({ kind: 'error', message: '账号或存档范围已变化，编辑已暂停。本页修改仍保留，核对后可重试或导出。' }); return false; }
   const value = typeof next === 'function' ? next(boxesRef.current) : next;
   boxesRef.current = value; setBoxes(value); requestSave();
   return true;

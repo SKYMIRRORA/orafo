@@ -7,7 +7,7 @@ type Props = {
   document: string;
   draft: string;
   busy: boolean;
-  onGenerate: (instruction: string) => void;
+  onGenerate: (instruction: string) => boolean | void;
   onArrange: (document: string, ready: boolean) => void;
 };
 
@@ -37,8 +37,9 @@ export function ScriptClassificationPanel({ document, draft, busy, onGenerate, o
     const instruction = screenwriterBrief(category.id, next.keywords);
     if (!instruction) { setNote("这个分类还不能生成"); return; }
     if (!blank) { setNote("文稿里已经有内容。一键生成只用于空稿，已有稿用整理。"); return; }
-    setNote("已交给剧本编导。这一步会调用文字模型，不出图。");
-    onGenerate(instruction);
+    // R-1029-05 D4-07：只有父层真正受理后才写「已交给」；被拦时如实说明。
+    const accepted = onGenerate(instruction);
+    setNote(accepted === false ? "没有发出：当前不能生成，原因见右侧对话区。" : "已交给剧本编导。这一步会调用文字模型，不出图。");
   };
 
   const arrange = () => {
