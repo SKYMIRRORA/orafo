@@ -53,7 +53,7 @@
 | 工程 `forkConversationThrough` → `POST …/forks` | **停**：工程内嵌投影 fork ≠ 个人 ConversationThread lineage；两边各自薄切片，不混称 |
 | 个人 DELETE / fork 客户端 UI | **已接（Batch C，`090f8dd3f`）**：工作区删除确认 → `DELETE …/conversations/{id}` + CAS；已完成轮 fork CTA → `POST …/forks`（`personal_fork_prefix_v1`，零新 Run）；member 模式隐藏且 runtime 拒写。**隔离已验 (unit/mock)**；**主台未验**。见 [Batch C](2026-10-30-personal-agent-batch-C-delete-fork-ui.md) |
 | member vs personal 边界 | **已接（Batch D，`2577f3479`）**：`personal-member-boundary` 围栏；个人私写拒写。**隔离已验 (unit/mock)**；**主台未验** |
-| 硬滚动同步 / relativeOffset 恢复 | **Batch K+L+N**：when-present tip-ahead + tip-not-ahead restore + **Batch N unconditional open-path planner**（tip-ahead OR relative-offset；umbrella `data-unconditional-*`）；连续 scroll-persist = helper + debounce only。**仍非**跨设备/主台全量硬同步完成；same-seq PUT 连续 persist 仍 residual |
+| 硬滚动同步 / relativeOffset 恢复 | **Batch K+L+N**：when-present tip-ahead + tip-not-ahead restore + **Batch N unconditional open-path planner**（tip-ahead OR relative-offset；umbrella `data-unconditional-*`）；**Batch P** continuous same-seq PUT + honesty.**仍非**跨设备/主台全量硬同步完成；DeletionMarker cron 仍 residual |
 | DeletionMarker pending 写入 | **已接薄切片（Batch F，mig 159）**：DELETE 同事务写 `personal_conversation_deletion_markers`（`processing_state=pending`）；客户端 `knownDeletions` 会话内 soft refuse。**隔离已验**（harness PG + unit）。**未宣称**异步清理 / 导出撤权 / outbox 扫墓 |
 | 跨设备附件 / 20·40·4000 迁离 / DeletionMarker 异步 / 节点删·fork | **Batch H+I+J+M**：async cleanup 空 refs（`ran_empty`）+ export revoke export-kind（`ran_refs`）+ outbox tombstone outbox-kind（`ran_refs`）+ **mixed-kind 诚实态**（`partial`/`refused`/`error`/`empty`，inspect 不 done）。**仍非** cron 全链路；**仍非**节点删·fork。**Batch K+L+N**：when-present + tip-not-ahead restore + unconditional open-path（隔离 unit）；跨设备/主台全量仍 residual；连续 persist product-complete 仍 residual |
 
@@ -138,8 +138,18 @@ Batch O note (2026-10-31 Asia/Singapore)
 - Shipped **node conversation sync-tombstone hard-delete thin slice**: mig **161** (`deleted` / `deletion_epoch` / `deleted_at`); harness `DeleteNodeConversation` CAS on `revision`; HTTP DELETE returns honesty envelope (`syncTombstone=applied`; DeletionMarker / async / export / outbox / cron / fullChain = `not_ready`).
 - Gates: ReadOnly includes `c.deleted`; list snapshot `deleted=false`; archive/GET/original refuse `NODE_CONVERSATION_DELETED` (409).
 - Client honesty: `personal-node-boundary` kind=`thin` + `data-node-hard-delete=sync-tombstone`. Fork still refuse. Do **not** edit conversation-history* (mod-3).
-- **Not claimed:** node DeletionMarker table/cron, async full-chain, continuous scroll-persist product-complete (same-seq PUT), dual-account / 主台 cross-device sync (WAITING).
+- **Not claimed:** node DeletionMarker table/cron, async full-chain, dual-account / 主台 cross-device sync (WAITING).
 - No payment / G-04 / Decision / GPU / image / Meter / mem-2 UI. No push.
 - Labels: **隔离已验** vs **主台未验** (dual-account WAITING). No five-tier fake upgrade.
 - Feat SHA / handoff `2026-10-31-personal-agent-batch-O-node-hard-delete.md` (confirm `git log -1`).
+
+## Personal-agent Batch P note (2026-10-31 Asia/Singapore)
+
+- Shipped **continuous scroll-persist same-seq PUT** thin slice: `shouldSkipSameSeqReadStatePut` allows relativeOffset/anchor update when lastReadSeq unchanged; true duplicates / local-ahead skip; `ReportReadThroughResult` honesty (`empty`/`skipped`/`applied`/`conflict`/`error`).
+- Workspace: 280ms debounce + `data-continuous-scroll-persist=*`; light status note. Tip-ahead / followLatest still empty (planner).
+- Conflict: remote_ahead stops without overwrite; same-seq different offset retries CAS PUT.
+- **Not claimed:** DeletionMarker cron/full-chain, dual-account / desk cross-device sync (WAITING), node fork, mem-2 UI.
+- **No mig 162** (relative_offset schema already present). No payment / G-04 / Decision / GPU / image / Meter. No push.
+- Labels: **isolation verified** vs **desk not verified** (dual-account WAITING). No five-tier fake upgrade.
+- Feat SHA / handoff `2026-10-31-personal-agent-batch-P-continuous-scroll-persist.md` (confirm `git log -1`).
 
