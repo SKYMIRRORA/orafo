@@ -1,6 +1,6 @@
 /**
- * Node conversation delete/fork honesty on personal-agent surfaces (Batch O).
- * Thin sync-tombstone slice authorized for node logical delete; DeletionMarker
+ * Node conversation delete/fork honesty on personal-agent surfaces (Batch O/Q).
+ * Thin sync-tombstone delete (O) + thin sync fork prefix (Q). DeletionMarker
  * cron / async cleanup / export revoke / outbox / full-chain NOT claimed.
  * Do not edit conversation-history* (mod-3).
  */
@@ -9,6 +9,9 @@ export type PersonalNodeAction = 'delete' | 'fork';
 
 /** data-node-hard-delete attr values (never claim full-chain done). */
 export type NodeHardDeleteDataAttr = 'sync-tombstone' | 'empty' | 'error' | 'partial';
+
+/** data-node-fork attr values (never claim full-chain done). */
+export type NodeForkDataAttr = 'thin-prefix' | 'empty' | 'error' | 'refuse';
 
 export type PersonalNodeActionHeader =
   | { kind: 'thin'; title: string; body: string }
@@ -24,9 +27,9 @@ export function personalNodeActionHeader(action: PersonalNodeAction): PersonalNo
     };
   }
   return {
-    kind: 'refuse',
-    title: '节点另开对话未在本表面提供',
-    body: '个人智能体表面的「从此处另开对话」仅针对个人会话 fork。节点 fork 未接入本表面；禁止当作已完成节点 fork。',
+    kind: 'thin',
+    title: '节点会话另开对话（薄片）',
+    body: '节点会话提供同步 fork 薄片（前缀引用 + digest，零新 Run）。DeletionMarker cron / 异步全链路仍未就绪；禁止假升完成。',
   };
 }
 
@@ -63,14 +66,66 @@ export function personalNodeHardDeleteHonesty(sync: 'applied' | 'empty' | 'error
   return base;
 }
 
+/** Honesty envelope mirroring harness NodeForkHonestyEnvelope residuals. */
+export function personalNodeForkHonesty(sync: 'applied' | 'empty' | 'error' | 'refuse' = 'applied'): {
+  syncFork: string;
+  deletionMarker: string;
+  asyncCleanup: string;
+  exportRevoke: string;
+  outboxTombstone: string;
+  cronDispatch: string;
+  fullChain: string;
+  note: string;
+} {
+  const base = {
+    syncFork: sync,
+    deletionMarker: 'not_ready',
+    asyncCleanup: 'not_ready',
+    exportRevoke: 'not_ready',
+    outboxTombstone: 'not_ready',
+    cronDispatch: 'not_ready',
+    fullChain: 'not_ready',
+    note: 'Batch Q node sync fork thin slice only; DeletionMarker cron / async cleanup / export revoke / outbox / full-chain not claimed',
+  };
+  if (sync === 'empty') {
+    return { ...base, deletionMarker: 'empty', note: 'Batch Q: no node conversation fork target; DeletionMarker cron / full-chain not claimed' };
+  }
+  if (sync === 'error') {
+    return { ...base, deletionMarker: 'error', asyncCleanup: 'error', fullChain: 'refused', note: 'Batch Q: node fork error residual; refuse pretend DeletionMarker cron / full-chain complete' };
+  }
+  if (sync === 'refuse') {
+    return {
+      ...base,
+      deletionMarker: 'refused',
+      asyncCleanup: 'refused',
+      exportRevoke: 'refused',
+      outboxTombstone: 'refused',
+      cronDispatch: 'refused',
+      fullChain: 'refused',
+      note: 'Batch Q: refuse pretend node fork full-chain / DeletionMarker cron complete',
+    };
+  }
+  return base;
+}
+
 /** Workspace data-node-hard-delete attr for the thin sync-tombstone slice. */
 export function personalNodeHardDeleteDataAttr(): NodeHardDeleteDataAttr {
   return 'sync-tombstone';
 }
 
-/** Visible/sr-only honesty note for the thin slice (not full-chain done). */
+/** Workspace data-node-fork attr for the thin sync-fork prefix slice. */
+export function personalNodeForkDataAttr(): NodeForkDataAttr {
+  return 'thin-prefix';
+}
+
+/** Visible/sr-only honesty note for the thin delete slice (not full-chain done). */
 export function personalNodeHardDeleteHonestyNote(): string {
   return personalNodeActionHeader('delete').body;
+}
+
+/** Visible/sr-only honesty note for the thin fork slice (not full-chain done). */
+export function personalNodeForkHonestyNote(): string {
+  return personalNodeActionHeader('fork').body;
 }
 
 /**
@@ -81,8 +136,9 @@ export function personalNodeHardDeleteRefused(): string {
   return '节点硬删除全链路未完成：DeletionMarker cron / 异步清理 / 导出撤权 / outbox 扫墓仍未就绪；禁止假升完成。';
 }
 
+/** Residual: full fork product / DeletionMarker cron still refused. */
 export function personalNodeForkRefused(): string {
-  return personalNodeActionHeader('fork').body;
+  return '节点 fork 全链路未完成：DeletionMarker cron / 异步清理 / 导出撤权 / outbox 扫墓仍未就绪；禁止假升完成。';
 }
 
 /** Personal delete confirm header (honest; not node hard-delete full-chain). */

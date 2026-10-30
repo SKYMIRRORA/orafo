@@ -70,6 +70,7 @@ func nodeOwnerReadAuthority(ctx context.Context, q branchQuery, scope Scope) err
 }
 
 const nodeConversationColumns = `c.id::text,c.workspace_id::text,c.project_id::text,c.branch_id::text,c.target_object_id::text,c.target_title,c.target_kind,c.title,c.head_order::text,c.coverage,c.created_at,c.updated_at,c.archived,c.metadata_revision::text,c.revision,c.deleted,
+ COALESCE(c.source_conversation_id::text,''),COALESCE(c.fork_through_turn_id,''),COALESCE(c.fork_through_seq,0),c.fork_source_digest,c.fork_request_id,
  EXISTS(SELECT 1 FROM creative_entities e WHERE e.id=c.target_object_id AND e.workspace_id=c.workspace_id AND e.project_id=c.project_id AND e.branch_id=c.branch_id),
  (c.deleted OR c.archived OR p.status<>'active' OR m.role NOT IN ('owner','editor') OR NOT EXISTS(SELECT 1 FROM creative_entities e WHERE e.id=c.target_object_id AND e.workspace_id=c.workspace_id AND e.project_id=c.project_id AND e.branch_id=c.branch_id))`
 
@@ -82,7 +83,7 @@ func loadNodeConversation(ctx context.Context, q branchQuery, owner Scope, id st
 	if lock {
 		suffix = " FOR UPDATE OF c"
 	}
-	err := q.QueryRow(ctx, `SELECT `+nodeConversationColumns+` FROM node_conversations c JOIN projects p ON p.id=c.project_id AND p.workspace_id=c.workspace_id JOIN memberships m ON m.workspace_id=c.workspace_id AND m.user_id=c.actor_id AND m.disabled_at IS NULL WHERE c.id=$1 AND c.workspace_id=$2 AND c.actor_id=$3`+suffix, id, owner.WorkspaceID, owner.ActorID).Scan(&c.ID, &c.WorkspaceID, &c.ProjectID, &c.BranchID, &c.TargetObjectID, &c.TargetTitle, &c.TargetKind, &c.Title, &c.HeadOrder, &c.Coverage, &c.CreatedAt, &c.UpdatedAt, &c.Archived, &c.MetadataRevision, &c.Revision, &c.Deleted, &c.SourceAvailable, &c.ReadOnly)
+	err := q.QueryRow(ctx, `SELECT `+nodeConversationColumns+` FROM node_conversations c JOIN projects p ON p.id=c.project_id AND p.workspace_id=c.workspace_id JOIN memberships m ON m.workspace_id=c.workspace_id AND m.user_id=c.actor_id AND m.disabled_at IS NULL WHERE c.id=$1 AND c.workspace_id=$2 AND c.actor_id=$3`+suffix, id, owner.WorkspaceID, owner.ActorID).Scan(&c.ID, &c.WorkspaceID, &c.ProjectID, &c.BranchID, &c.TargetObjectID, &c.TargetTitle, &c.TargetKind, &c.Title, &c.HeadOrder, &c.Coverage, &c.CreatedAt, &c.UpdatedAt, &c.Archived, &c.MetadataRevision, &c.Revision, &c.Deleted, &c.SourceConversationID, &c.ForkThroughTurnID, &c.ForkThroughSeq, &c.ForkSourceDigest, &c.ForkRequestID, &c.SourceAvailable, &c.ReadOnly)
 	return c, err
 }
 func nodeScope(owner Scope, c NodeConversation) Scope {
