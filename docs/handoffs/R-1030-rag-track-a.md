@@ -1,0 +1,151 @@
+# R-1030 RAG Track A Batch1 — retrieve thin slice (Asia/Singapore)
+
+Worktree: `C:\Users\qianye\Documents\ChatGPT\orafo\.local\rag1-20261030`  
+Branch: `rag1/track-a-retrieve`  
+Owner: Track A (API / data / retrieve / permissions)  
+Out of scope: `web/components/knowledge-library*` (rag-2 UI), o6 canvas, mod-*, personal-agent, payment/G-04/Decision/GPU/deepseek-harness  
+**NO push / NO PR**
+
+## 1) Audit — existing ingest / retrieve / model_input
+
+Baseline read: `docs/design/2026-10-23-创作团队系统/03-语料知识库与创作机制.md`, `backend/internal/knowledge/`, `data/knowledge_*`, `docs/help/articles/knowledge-and-inspiration.md`, `docs/testing/2026-10-26-knowledge-inspiration-permission.md`.
+
+| Path | What exists today | Gap for RAG |
+| --- | --- | --- |
+| Trend ingest | `knowledge.Service` public feed refresh → curated `knowledge_memes` candidates | Not a corpus chunk index; no embeddings |
+| Curated store | `knowledge_memes` + verify/status/expiry | No durable chunk / vector table |
+| model_input rights | grant/withdraw commands + `KnowledgeModelInputPermission` on meme; `KnowledgeReferenceForMeme` gates body | Single axis only (`model_input`); design also has analyze/index/adapt/export/share |
+| Drama knowledge-sources | Prepare/admit/send with pinned `KnowledgeReference` digests | Selection of known IDs, not query→retrieve |
+| Retrieve API | **Missing before this batch** | Added thin keyword stand-in below |
+| Vector / cloud RAG | None; no embedding provider key in-repo | **Blocked** — do not fake as shipped |
+
+Honest conclusion: pre-Batch1 knowledge is meme feeds + explicit model_input grant + reference digests for drama send. It is **not** vector RAG. Batch1 lands a **permission-filtered keyword retrieve** over already-verified curated memes, labeled `engine=local_keyword_standin`.
+
+## 2) What landed (thin slice)
+
+| Piece | Location | Behavior |
+| --- | --- | --- |
+| Keyword retrieve core | `backend/internal/knowledge/retrieve.go` | `RetrieveFromCorpus` / `IndexModelInputChunks` / `Service.Retrieve` |
+| Corpus list (no permission prefilter) | `backend/internal/data/knowledge_retrieve.go` | Verified + unexpired memes; retrieve loop distinguishes no-hit vs denied |
+| HTTP | `POST /api/v1/knowledge/retrieve` via `registerKnowledgeRetrieve` | Session/bearer; `Cache-Control: private, no-store` |
+| OpenAPI | `registerKnowledgeRetrieveOpenAPI` | Reuses existing `KnowledgeReference` schema (no duplicate def) |
+| Unit tests | `knowledge/retrieve_test.go`, `httpapi/knowledge_retrieve_openapi_test.go` | empty / no_hit / denied-no-body / allowed hits / unsupported purpose |
+
+Rules enforced:
+
+- Denied / unknown / expired model_input → **never** emit chunk body; error `knowledge_permission_unavailable`.
+- Lexical no match → HTTP 200, `status=no_hit`, empty `hits`.
+- Empty query → `invalid_argument`.
+- Purpose other than `model_input` → `invalid_argument` (not faked as allowed).
+- No model dispatch, no payment, no GPU claim.
+
+## 3) API contract for rag-2
+
+### `POST /api/v1/knowledge/retrieve`
+
+Auth: session cookie or bearer (same as other `/knowledge/*`).  
+Body max: 64 KiB (OpenAPI `x-orafo-request-body-max-bytes`).
+
+**Request**
+
+```json
+{
+  "query": "information gap coworker",
+  "purpose": "model_input",
+  "limit": 8
+}
+```
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `query` | yes | 1..200 runes after trim; whitespace/comma/semicolon/`|` split into terms; all terms must match document blob |
+| `purpose` | no (default `model_input`) | Batch1 **only** `model_input` |
+| `limit` | no (default 8) | 1..20 |
+
+**Success 200**
+
+```json
+{
+  "status": "ok",
+  "engine": "local_keyword_standin",
+  "query": "information gap coworker",
+  "purpose": "model_input",
+  "hits": [
+    {
+      "chunkId": "<knowledgeId>:summary:1",
+      "field": "summary",
+      "text": "...",
+      "score": 3,
+      "reference": {
+        "knowledgeId": "...",
+        "revision": 3,
+        "documentDigest": "...",
+        "permissionRevision": 1,
+        "permissionDigest": "..."
+      }
+    }
+  ],
+  "matchedDocuments": 1,
+  "deniedOrUnknownMatched": 0
+}
+```
+
+| `status` | When |
+| --- | --- |
+| `ok` | ≥1 permission-allowed hit |
+| `no_hit` | no lexical document match (`hits=[]`, HTTP 200) |
+
+`engine` is always `local_keyword_standin` until a durable vector path + key exist. UI must not label this as cloud vector RAG.
+
+**Errors (structured `Error` body, same as rest of API)**
+
+| Code | Typical HTTP | Meaning for UI |
+| --- | --- | --- |
+| `invalid_argument` | 400 | empty/too-long query, bad limit, unsupported purpose |
+| `forbidden` / auth | 401/403 | no session / workspace access |
+| `knowledge_permission_unavailable` | 400 (default fail map) | lexical matches existed but **none** had current explicit model_input; **hits empty; never fake-send body** |
+| store / DB unavailable | 5xx / as existing | do not invent hits |
+
+Partial success: if some docs match and are allowed, response is `ok` with only allowed hits; denied matches increment `deniedOrUnknownMatched` but do not appear in `hits`.
+
+## 4) Tests run
+
+Commands (from worktree `backend/`):
+
+```text
+go test ./internal/knowledge/ -count=1 -run "Retrieve|IndexModelInput"
+go test ./internal/httpapi/ -count=1 -run "KnowledgeRetrieveOpenAPI"
+```
+
+Outcomes filled after local run in §6 tip commit note.
+
+## 5) Residual / blockers (honest)
+
+| Item | Status |
+| --- | --- |
+| Durable chunk / vector table + embeddings | **Blocked** — no cloud vector key; stand-in only |
+| Multi-axis rights (analyze/index/adapt/export/share) | Residual — Batch1 gates on existing `modelInputPermission` only |
+| Payment / G-04 / Decision enablement | Out of scope — not faked |
+| GPU / deepseek-harness | Out of scope — not faked |
+| Knowledge library UI | Owned by **rag-2** — do not touch `web/components/knowledge-library*` |
+| PG integration test for ListKnowledgeRetrieveCorpus | Needs `ORAFO_TEST_DATABASE_URL`; unit retrieve path is pure in-memory fixtures |
+| Explicit HTTP status for `knowledge_permission_unavailable` | Currently default 400 via `fail()`; 管理员 may want dedicated 403 mapping without changing drama paths |
+
+## 6) Decisions needed from orafo管理员
+
+1. Confirm Batch1 UI may call `POST /knowledge/retrieve` and show `engine=local_keyword_standin` honesty copy (not “vector RAG”).
+2. Whether `knowledge_permission_unavailable` on retrieve should stay default **400** or get an explicit **403** in `fail()` (shared with drama knowledge paths).
+3. Next batch: durable local PG keyword/tsvector vs wait for embedding provider key — pick one before claiming “RAG index”.
+4. Whether analyze/index axes must be separate grants before any non-`model_input` retrieve purpose is opened.
+
+## 7) Files touched this batch
+
+- `backend/internal/knowledge/retrieve.go`
+- `backend/internal/knowledge/retrieve_test.go`
+- `backend/internal/data/knowledge_retrieve.go`
+- `backend/internal/httpapi/knowledge_retrieve.go`
+- `backend/internal/httpapi/knowledge_retrieve_openapi.go`
+- `backend/internal/httpapi/knowledge_retrieve_openapi_test.go`
+- `backend/internal/httpapi/server.go` (wire register)
+- `backend/internal/httpapi/openapi.go` (wire OpenAPI)
+- `docs/handoffs/R-1030-rag-track-a.md`
