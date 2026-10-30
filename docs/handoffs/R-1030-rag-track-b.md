@@ -89,4 +89,4 @@ npx vitest run lib/orafo/knowledge-retrieve.test.ts lib/orafo/knowledge.test.ts
 ## 8) 本地 tip（不 push）
 
 - Batch1 初提交：`b0bcfe5cca97104190e4c1707270f2184a85d893`
-- Follow-up（本纠偏）：见同分支最新 tip（提交后由 git 记录）
+- Follow-up（本纠偏）：`10ba01ce77c1778163916fe234b979ceca7a21e1`
