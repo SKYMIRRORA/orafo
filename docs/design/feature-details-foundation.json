@@ -9859,8 +9859,8 @@
       "basis": "现行HelpCenter两个入口→独立HelpSupport复用四用户API；IDB/锁/CAS、会话和窗口围栏、Go真实PG/HTTP及同包14+25页面证明分别留证，不借旧384时点升档。",
       "source": {
         "path": "backend/internal/data/support_feedback.go",
-        "line": 133,
-        "anchor": "func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage bool) (out SupportFeedbackList, err error) {"
+        "line": 174,
+        "anchor": "func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage bool, cursor SupportFeedbackCursor) (out SupportFeedbackList, err error) {"
       },
       "relations": []
     },

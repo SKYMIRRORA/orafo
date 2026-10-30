@@ -377,3 +377,35 @@ R04补门精确范围：原typed双类清理的dramacontext全包另实际3顶�
 2026-10-29，R-1023-07/R-1025-03同目标进度前进、有边界：R25通过受支持Chrome Tab接口修复了实际主站URL/独立窗口元数据、真实DOM读取和普通菜单操作；旧Native两次硬停止仅保历史，未修改安全策略。03:40:35.729Z的browser-repair-proof.json由R07只读peer核SHA命中，guest=false、registrationAllowed=false，不能据修复报匿名已就绪、已注册或业务通过。当前仍需保护既有共享登录会话，由唯一CLI维护者启动已审隔离QA入口后，再核guest与fresh before；本聊天不操作该入口，也不重复要求用户授权/开窗。R25双链仍未通过，保原请求ID、费用、采用及unknown；修复回执时R25仍0新账号/项目/Run/费用/DB/生命周期，本聊天持续0新增主站/DB/UI/模型。
 
 修复证明为`C:/Users/qianye/Documents/ChatGPT/orafo/.local/team-main-acceptance-20261029/ui-evidence/browser-repair-proof.json`，SHA `1f78d369d39c8d49be4c6c85f561305bfd3a279fc68a2e130faa953554c85a34`。peer仅查看该JSON最小字段，未读取私人DOM正文、截图、Cookie、token或余额。成功项限定为metadata、actual DOM read、profile menu normal click、fresh DOM read；不将未在JSON逐项列出的交互扩成独立证明。隔离QA壳的审阅/启动与后续guest归R25及唯一CLI各自回执，未由R07启动或放行注册。
+
+## 2026年10月29日专业真实链与独立品质验收接续
+
+2026-10-29，R-1023-07/R-1026-02同目标进度前进、有边界：用户明确要求继续完成“专业创作整链及商业品质验收”。沿原同一批MiniMax-M3最多6个收费Run/25请求/每次4096输出/7800积分，不因换聊天增加额度或重派unknown。CLI保持唯一主站生命周期/DB/发布操作，R02负责原实际执行，R07负责完整真实产物的独立品质审阅；R25两条本地工具业务及05:45:34.350668Z after已通过并关闭，不重跑或借作本收费链基线。当前R02回执仍0真实收费Run/请求/积分、无本批unknown；先解决受控运行恢复与原账号加入QA兼容，HTTP200不替代稳定、身份或付费放行。
+
+本轮先完成已批准的f960单场首action案例。QA工作室中的工程、实体与ScriptDocument须重新核当前actor、权限、版本、完整正文和输入摘要；原d004人类稿与默认定义不动，原观察不替QA当前身份。首action原文“周拿起钥匙，摸过刻痕。”可增加已有物件上的可见迟疑与追查动作；其余三块、独立空raw、scene/lineage、元数据与布局完整保留。林关于门房的说法仍是说法，不能变成客观真相、断言钥匙已开锁或添加无源人物/道具/背景。
+
+| 工序 | 本轮实际验收原件与通过条件 |
+| --- | --- |
+| 入场 | 唯一CLI受控稳定与本轮fresh before，合法QA/editor及原开发者身份、完整canonical、当前版本/摘要、真实余额和报价；缺一不派发 |
+| 专业writer | 固定原task/generation/Run及模型/定义/报价，完整原稿读取与完整RoleResult；首writer结束后暂停，由R07审专业方案的守源与可执行性。方案不是正文或补丁，不直接采用 |
+| 独审与条件返工 | 不同审校任务实际读取同一产物/源；真实finding才沿原writer task新代次返工，完整复验全部原问题。clean可跳过，不制造问题凑六Run |
+| 原生桥与成稿品质 | 两份固定专业方案的offer/validate/accept与实际双来源读取，原生episode.revise候选再审实际文字。可见新动作及比对已知刻痕不自动算新事实，须定位引句判断因果、物理连贯、节拍及末段衔接 |
+| 复验、采用与恢复 | 原生独立recheck绑定确切候选及完整读取；明确选择后唯一CAS采用和恰一次script.save，前后完整文档仅允许目标文本/合法版本变化；丢回执及重载只查原ID，不补POST或第二保存 |
+
+品质四态为blocked、insufficient_evidence、needs_revision、acceptable，每条绑定实际字段/引句、理由、原约束和真实finding。真实质量问题与执行failed/unknown分开；后者停止新收费，前者仅沿原已批条件返工。当前原件未产生，判断保持null，不以loopback、报告自称通过、页面完成或字数增加代替品质验收。
+
+两名只读审阅者已分别核创作品质与契约关口，量表SHA为`3a3953b52285195ccb1c6d422f257d011b8593423296df10edd58b4192d7a151`；源量表未改。R07私有验收准备为`.local/r07-professional-acceptance-20261029/acceptance-plan.json`，无凭据或新模型调用。这个157字节单场样例只支持本范围局部改稿可制作性、专业问题闭合和真实采用结论，不代表完整一集、36岗位、视听成片、商业销量或平台表现。更大商业样本须单独定范围/报价，不挤进本批批准；实际R02执行回执见[主站整链记录](R-1026-02-main-acceptance.md)。
+
+## 2026年10月29日完整剧本目标与正常账号验证停点
+
+2026-10-29，R-1023-07/R-1026-02进度前进：人类明确商业品质目标为“完整短剧剧本”，不增加当前已批准批次费用。当前f960单动作专业技术链继续原6Run/25请求/4096输出/7800积分，不把它通过扩大为完整剧本商业通过。R07另备完整独立短剧《这一遍别删》v2，3名成年角色、2场、33轮对白，4796 UTF8字节/1265汉字；180秒仅设计目标，未实演。根与独立冷读发现并闭合一处手机/箱体连续性补注，作为本地准备基线可用，平台商业最终判断仍null。
+
+完整稿v2 SHA `8176138745ef149db7152e7f93ae0591c715953813e13cc383c14e1b4d4b7324`，v1原件保留。自有helper只解析一次并固定UUID，实际复用cfcb生产ValidateScript/ValidateArchiveGraph：105块/2场/3说话角色/33轮对白，71段及全对白逐字反投影相同；保尾部空白raw，不删源换ID。只读重验8文件0漂移。工程ZIP8950字节/SHA `6db4e0b14f8caccf6b71b426458150088876d5a17752259096b2564658356159`，两注册JSON条目、manifest与scope、Go及根Python CRC均通过。human原文8176与派生Fountain4865字节/SHA `7e72ae120b0b6a408bd9a53b2b7dce78a3b0acd4fb23e7808bcde406e2f02730`分列；ZIP的originalDocument是Fountain，不冒human原字节。源稿、工程与审阅在本机`.local/r07-professional-acceptance-20261029/`，另有独立备份，不随Git或冒另一机已收到。
+
+后续完整稿平台验收还须正常导入与新鲜实际actor/scope/版本/全文/摘要、完整105块读取及两专业产物、真实上下文与4096输出容纳性、实际核价/余额和明确批次许可；不挤入原小样本余量。native读取默认50/max100，完整性按真实覆盖并集而非末页标签；本稿原冻结器略过1尾空白成为104块，至少两页，单step可多工具但整代额度仍核。native recheck3步没有仅由分页造成的静态必败结论，也不保证模型会选最短路径。
+
+本段截至2026-10-29T11:06:47Z记录：必要auth兼容已由唯一CLI发布，旧10:27稳定后的10:36退出与手启并行记录保留；不能把旧f559当未来ready。同字节R2已由CLI完成两段60秒稳定与359表后验，除心跳新增/观测时间外358表一致，Run/费用/成员/订阅未变。正规新PowerShell7凭据窗口已真实打开，当时阶段credential_prompt/awaiting_password，原账号尚待正常验证加入独立QA。R07不收取/读取密码、Cookie或token，当时尚无本批M3原件和扣费；后续认证及模型状态以R02最新原回执为准，本段不重开或重试认证。首writer后停审保持。完整稿本地审阅/格式通过不替代平台模型、独立专业复验、唯一CAS采用/原ID恢复或市场表现。
+
+交付分工接续：CLI已解除仅Git源发布冻结；R02要求R07将这14项纯文档/进度投影在自有分支本地提交，由R02源整合方正常保作者合并并统一推送回读。R07不在此工作树合入新master或替换actual CF124/7fc/R2，不新增主站、数据库、模型或产品测试操作。先前features:check、docs:check、plan:validate及diff检查均实际exit0；文档时点补注后只重生/核对相关投影与文档结构。commit SHA由提交后真实Git历史和协调回执提供，不回写自身。
+
+本轮接手动态检查另记：sync:fetch已仅fetch GitHub，实际exit1，原因是本树14项明确自有WIP及相对fresh master954163095bb54b6d0efc3ac83fbe19648abe36cb独有1/落后63，不在本树强行快进。plan:check实际exit1、14项阻断/62项提醒，反映既有全局排程和本机分支/接收/页面证据，未为本次局部文档交付删改其他任务或冒全部计划通过；局部plan:validate结构检查与动态检查分别记录。后续源整合按R02指定fresh master→CF→CLI→R07历史正常合并。

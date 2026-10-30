@@ -17,6 +17,7 @@ import (
 var tableNames = map[string]string{"projectLifecycleEvent": "project_lifecycle_events", "paperEdit": "paper_edits", "scriptDocument": "script_documents", "deliveryDraft": "delivery_drafts", "deliveryRevision": "delivery_revisions", "deliveryPackage": "delivery_packages", "transcriptionJob": "transcription_jobs", "transcript": "transcripts", "project": "projects", "entity": "creative_entities", "boardItem": "board_items", "relation": "relations", "brief": "briefs", "briefRevision": "brief_revisions", "requirementChange": "requirement_changes", "referenceBinding": "reference_bindings", "take": "takes", "clip": "clips", "clipReplacement": "clip_replacement_plans", "caption": "captions", "constraint": "constraints", "comment": "review_comments", "checkpoint": "checkpoints", "review": "review_rounds", "reviewDecision": "review_decisions", "reviewRequirement": "reviewer_requirements", "asset": "assets", "track": "tracks", "branch": "branches", "board": "boards", "timeline": "timelines"}
 
 type commandTx struct {
+	mediaCandidateVerifier    func(context.Context, domain.Row) error
 	teamReviewWrite           bool
 	emotionDesignWrite        bool
 	emotionChangesAuthorized  bool
@@ -119,6 +120,18 @@ func (s *Store) execute(ctx context.Context, p Principal, c domain.Command, prof
 		}
 	}
 	semantic := c
+	if c.Type == domain.MediaCandidateReviewSaveCommand {
+		semantic.Payload, e = domain.CanonicalMediaCandidateReviewPayload(c.Payload)
+		if e != nil {
+			return result, e
+		}
+	}
+	if c.Type == domain.StorySeriesSaveCommand {
+		semantic.Payload, e = domain.CanonicalStorySeriesPayload(c.Payload)
+		if e != nil {
+			return result, e
+		}
+	}
 	if isNovelEpisodeCommand(c.Type) {
 		semantic.Payload, e = domain.DecodeNovelEpisodeCommand(c.Type, c.Payload)
 		if e != nil {
@@ -368,7 +381,7 @@ func (s *Store) execute(ctx context.Context, p Principal, c domain.Command, prof
 			}
 		}()
 	}
-	x := &commandTx{ctx: ctx, tx: tx, p: p, c: c, project: project, changes: []domain.Change{}, revisions: map[string]int64{}}
+	x := &commandTx{ctx: ctx, tx: tx, p: p, c: c, project: project, changes: []domain.Change{}, revisions: map[string]int64{}, mediaCandidateVerifier: s.MediaCandidateVerifier}
 	if propReceipt {
 		if e = x.propReceiptSources(); e != nil {
 			return result, e
@@ -438,6 +451,11 @@ func (s *Store) execute(ctx context.Context, p Principal, c domain.Command, prof
 	if len(x.changes) == 0 {
 		return result, domain.E("no_change", "命令没有产生可提交的修改")
 	}
+	if hasChangeSetPayload(c.Payload) {
+		if e = x.verifyChangeSetProtection(); e != nil {
+			return result, e
+		}
+	}
 	if profile != nil {
 		if e = profile.verifyChanges(x); e != nil {
 			return result, e
@@ -485,7 +503,7 @@ func (s *Store) execute(ctx context.Context, p Principal, c domain.Command, prof
 	}
 	rb, _ := json.Marshal(result)
 	var semanticRequest []byte
-	if isTextRevisionCommand(c.Type) || c.Type == domain.ProjectRecipeCommand || isPaperExistingCommand(c.Type) || isStoryOutlineCommand(c.Type) || c.Type == domain.FilmStepApply {
+	if isTextRevisionCommand(c.Type) || c.Type == domain.ProjectRecipeCommand || isPaperExistingCommand(c.Type) || isStoryOutlineCommand(c.Type) || c.Type == domain.FilmStepApply || c.Type == domain.StorySeriesSaveCommand || c.Type == domain.MediaCandidateReviewSaveCommand {
 		semanticRequest = canonical
 	}
 	_, e = tx.Exec(ctx, `INSERT INTO commands(id,workspace_id,project_id,branch_id,actor_id,type,request_hash,payload,result,changes,correlation_id,semantic_request) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`, c.CommandID, p.WorkspaceID, c.ProjectID, c.BranchID, p.UserID, c.Type, fingerprint, c.Payload, rb, changes, c.CorrelationID, semanticRequest)
@@ -892,6 +910,10 @@ func (x *commandTx) apply() error {
 		return x.saveScript()
 	case "script.story-state.save":
 		return x.saveStoryState()
+	case domain.StorySeriesSaveCommand:
+		return x.saveStorySeries()
+	case domain.MediaCandidateReviewSaveCommand:
+		return x.saveMediaCandidateReview()
 	case "coverage.requirement.upsert":
 		return x.upsertScriptRequirement()
 	case "coverage.link.upsert":
@@ -1262,6 +1284,16 @@ func (x *commandTx) apply() error {
 	case "clip.audio.fades.set":
 		return x.setClipAudioFades()
 	case "clip.replaceTake":
+		if hasChangeSetPayload(x.c.Payload) {
+			var body domain.Row
+			if json.Unmarshal(x.c.Payload, &body) != nil {
+				return domain.E("invalid_argument", "局部变更请求不完整")
+			}
+			if _, ok := body["mediaReview"]; ok {
+				return domain.E("changeset_unsupported", "请分别核对局部变更与人审使用；本适配器尚未固定两者的共同保护范围")
+			}
+			return x.applyChangeSet()
+		}
 		return x.replaceTake()
 	case "caption.upsert":
 		return x.upsertCaption()
@@ -1618,6 +1650,12 @@ func (x *commandTx) undoCommand() error {
 	}
 	if actor != x.p.UserID {
 		return domain.E("forbidden", "只能撤销当前用户自己的操作")
+	}
+	if kind == domain.StorySeriesSaveCommand {
+		return domain.E("not_undoable", "系列资料保留本人版本，请在故事系列入口明确修订")
+	}
+	if kind == domain.MediaCandidateReviewSaveCommand {
+		return domain.E("not_undoable", "人审记录保留原版本，请在原核对入口明确修订")
 	}
 	if strings.HasPrefix(kind, "emotion.design.") {
 		return domain.E("not_undoable", "情绪设计保留原历史，请从创作意图入口明确修订")

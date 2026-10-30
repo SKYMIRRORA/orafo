@@ -8,7 +8,7 @@ import (
 )
 
 func (s *Service) authorizeProfessionalHTTP(r *http.Request, taskType string) error {
-	if !isProfessionalTask(taskType) {
+	if !isPrivateCreativeTextTask(taskType) {
 		return nil
 	}
 	if taskType == professionalWriterTask || taskType == professionalReviewerTask {
@@ -38,7 +38,7 @@ func (s *Service) requireProfessionalDeveloperHTTP(r *http.Request) error {
 
 func (s *Service) authorizeProfessionalPlanHTTP(r *http.Request, planID string) error {
 	var professional bool
-	err := s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM production_tasks t JOIN drama_agent_task_bindings b ON b.task_id=t.id WHERE t.plan_id=$1 AND b.task_type LIKE 'professional.%' AND NOT(b.task_type IN('professional.episode_writer','professional.script_reviewer') AND COALESCE(b.binding->>'ordinaryWritingWorkflow','0')='1'))`, planID).Scan(&professional)
+	err := s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM production_tasks t JOIN drama_agent_task_bindings b ON b.task_id=t.id WHERE t.plan_id=$1 AND `+privateDramaTaskSQL("b")+` AND NOT(b.task_type IN('professional.episode_writer','professional.script_reviewer') AND COALESCE(b.binding->>'ordinaryWritingWorkflow','0')='1'))`, planID).Scan(&professional)
 	if err != nil {
 		return err
 	}
@@ -63,7 +63,7 @@ func (s *Service) authorizeProfessionalPrepareHTTP(r *http.Request, scope Scope,
 			return err
 		}
 	}
-	if isProfessionalTask(prepared.Request.TaskType) && prepared.OrdinaryWritingWorkflow != 1 {
+	if isPrivateCreativeTextTask(prepared.Request.TaskType) && prepared.OrdinaryWritingWorkflow != 1 {
 		return s.requireProfessionalDeveloperHTTP(r)
 	}
 	return s.authorizeProfessionalHTTP(r, prepared.Request.TaskType)
@@ -75,7 +75,7 @@ func (s *Service) authorizeProfessionalRequestHTTP(r *http.Request, scope Scope,
 			return err
 		}
 	}
-	if !isProfessionalTask(in.TaskType) {
+	if !isPrivateCreativeTextTask(in.TaskType) {
 		return nil
 	}
 	if in.TaskType != professionalWriterTask && in.TaskType != professionalReviewerTask {

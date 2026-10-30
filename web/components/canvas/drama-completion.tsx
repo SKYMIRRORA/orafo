@@ -6,7 +6,7 @@ import { dramaTaskLabel, type DramaScope } from '@/lib/orafo/drama-production';
 import './drama-completion.css';
 
 const states: Record<string,string> = { succeeded: '运行成功', running: '执行中', queued: '排队中', failed: '运行失败', cancelled: '已取消', waiting_external: '结果待核对', interrupted: '结果待核对', waiting_input: '等待补充', waiting_approval: '等待确认', blocked: '等待处理' };
-const gaps: Record<string,string> = { run_not_recorded: '尚未读到原运行记录', run_not_succeeded: '原运行尚未成功', artifact_not_recorded: '尚未记录本代产物', artifact_contract_not_passed: '产物合同未通过', independent_review_not_recorded: '尚未记录这份产物的独审', review_has_open_findings: '独审仍有未闭问题', review_run_not_succeeded: '有独审运行尚未成功', review_contract_not_passed: '有独审报告合同尚未通过', review_eligibility_not_checked: '采用资格仍需从原候选核对', adoption_not_recorded: '尚未记录人工采用', downstream_read_not_recorded: '尚未记录下游完整读取' };
+const gaps: Record<string,string> = { run_not_recorded: '尚未读到原运行记录', run_not_succeeded: '原运行尚未成功', artifact_not_recorded: '尚未记录本代产物', artifact_contract_not_passed: '产物合同未通过', independent_review_not_recorded: '尚未记录这份产物的独审', review_has_open_findings: '独审仍有未闭问题', review_run_not_succeeded: '有独审运行尚未成功', review_contract_not_passed: '有独审报告合同尚未通过', review_eligibility_not_checked: '采用资格仍需从原候选核对', adoption_not_recorded: '尚未记录人工采用', downstream_read_not_recorded: '尚未记录下游完整读取', specialty_independent_review_not_recorded: '专项建议尚未记录独立复核' };
 export function DramaCompletionEvidence({ report }: { report: DramaCompletion }) {
   return <div className="drama-completion-evidence">
     <p className="drama-note">当前计划 v{report.planRevision}，仅显示各任务当前代次。运行、候选、独审、人工采用与下游读取分别核对。历史记录保留在原任务中；这里不判断作品质量或整项目验收。</p>

@@ -3,6 +3,7 @@ package harness
 import (
 	"time"
 
+	"orafo/internal/creativeteam"
 	"orafo/internal/data"
 )
 
@@ -19,13 +20,14 @@ type DramaKnowledgeSelection struct {
 }
 
 type DramaKnowledgePreviewRequest struct {
-	ID             string                    `json:"id"`
-	ProjectID      string                    `json:"projectId"`
-	BranchID       string                    `json:"branchId"`
-	TargetObjectID string                    `json:"targetObjectId"`
-	TaskType       string                    `json:"taskType"`
-	Goal           string                    `json:"goal"`
-	Entries        []data.KnowledgeReference `json:"entries"`
+	TeamRecipeSelection *creativeteam.RuntimeSelection `json:"teamRecipeSelection,omitempty"`
+	ID                  string                         `json:"id"`
+	ProjectID           string                         `json:"projectId"`
+	BranchID            string                         `json:"branchId"`
+	TargetObjectID      string                         `json:"targetObjectId"`
+	TaskType            string                         `json:"taskType"`
+	Goal                string                         `json:"goal"`
+	Entries             []data.KnowledgeReference      `json:"entries"`
 }
 
 type DramaKnowledgeCaps struct {
@@ -81,9 +83,10 @@ type DramaKnowledgeUsage struct {
 }
 
 type DramaKnowledgePreviewMetadata struct {
-	Pin            DramaKnowledgePreviewPin `json:"pin"`
-	TaskType       string                   `json:"taskType"`
-	QueryDigest    string                   `json:"queryDigest"`
-	TargetObjectID string                   `json:"targetObjectId"`
-	Usable         bool                     `json:"usable"`
+	TeamRecipeSelection *creativeteam.RuntimeSelection `json:"teamRecipeSelection,omitempty"`
+	Pin                 DramaKnowledgePreviewPin       `json:"pin"`
+	TaskType            string                         `json:"taskType"`
+	QueryDigest         string                         `json:"queryDigest"`
+	TargetObjectID      string                         `json:"targetObjectId"`
+	Usable              bool                           `json:"usable"`
 }

@@ -1,6 +1,80 @@
 # R-1026-05 / R-1026-06 页面整理与主页面交付
 
-现行阅读顺序：先看下节「2026-10-28 主页样式统一续行回执」，再按日期查早期设计与部署证据。旧独立色系、统一金色、主页面源数和进程均保留历史，不以旧sidecar概括当前整包。2026-10-26在主线`6dbd3854`所做入口/帮助对齐与知识许可修复仍完整保留在末节，其当时源码候选/未部署边界不冒当前全量部署结论；各自后续接入按实际回执，用户视觉认可仍单列。
+2026-10-29，R-1026-02 / R-1026-05 后继T（固定209e）：在已收绿S430441e4b492feee55bd9230ce750766005610c4上正常合209e91300e8a98e53734effd2cbf46a23de28acf，保原作者与全部新主线支付语义；生产只增项目页header class及19行局部CSS，BillingCenter/邀请/查找/后端CLI合同相S不变。T完整type与新2901模块/4.50秒原Vite构建均exit0；原incoming短按钮名1280实败保留，仅测试按paymentReady=false精确校正aria和DOM文案后，同208文件/27039822B冻结Tdist真实七尺寸7通过、0重试/跳过（34.592秒），非S/C2旧包。
+
+七份账本与21组几何/截图均核过，195次API读取为严格合成夹具，写/未知API/pageError/外部导航/弹窗均0；14次源码metadata请求由独立preview拒至127:1，不声称零网络尝试。新msedge与preview退出、5479监听0，已立即CPUrelease。root只读核320×600及1280×480截图未见顶栏裁切叠压，仍非主站/用户视觉认可。C2 e91运行及原R09 C2 overlay原字节资格继续独立，未把T回灌旧候选、未apply；本树只待root发布任务ref精确回读、CLI最后实读diff/SUMMARY后再明确ordinary atomic master授权，当前未push/master/main/SQL/模型/费用/账号恢复或采用。
+
+## 2026-10-29 项目工具栏最终窄层：隔离验收通过，未合master或共享发布
+## 2026-10-29 C2本窗真Chrome与维护tuple回执（有边界）
+
+本窗root用真Chrome3/extension/tab386373516在15:45:09.547Z–15:50:04.445Z只读新#projects，7个CSS尺寸/7业务目标全hit、overlap0/整页横溢0；桌面搜索155.4px无匹配后清除回39项目，320七tab ArrowRight/End/Home与移动侧栏、个人菜单open-Escape通过，warn/error[]。已恢复默认2048×983并保留新页，旧tab未刷新或导航。CLI报告e91 clean/head145、source209/release6a506442/current89564af4，UI后15:50:11.138Z独审35checks/errors[]与15:51:48Z closing15checks全真；同窗新稳定14样本/60.4212786秒预热+60.2690781秒独立/r0/45秒HB界限有效，不借旧R3。226路径HTTP由CLI执行，代理只核byte/SHA原件。未触发业务写点击、导入对话/chooser、生成、保存、Run、支付、凭据、服务/SQL/publish操作，正常读/cache/auth同步不冒全局0write。仅本窗工具栏验收，不升整项/模型/用户视觉，不冒未来不重启、冷启或设定器业务已通；图像实字节JPEG、裁图尺寸与CSS viewport分列，两份早期.png命名的JPEG仅provisional excluded，首份未paint、第二份为settled副本。
+
+精确UI时段和逐尺寸原件见私有`.local/project-toolbar/actual-chrome-c2-20261029/ui-observation.json`（raw前缀9e065575）；公开小回执为[本窗回执](../../deploy/frontend-overlays/R-1026-05-C2-project-toolbar-live-20261029.json)。15:44:46Z soleCLI明确新tuple可纯只读，最初tuple为其报告；随后UI与物理独审分别留证。root产品源0变，未将前轮stage或静态候选当本次实页证明。
+
+| 本窗证据 | 已核事实与边界 |
+| --- | --- |
+| 维护tuple | run42d0bd2f-aa57-415a-ab2a-0a6d04c0f933/sup82352/API17052/worker92156/Web77052；e91 clean/head145、source209/release6a506442/current89564af4。 |
+| UI后独审 | verifiedAt15:50:11.138Z晚于UI结束15:50:04.445Z，35checks/errors[]；HB15:50:07.266Z、报告age3851ms、running/attempt1/restarts0，同run/Sup/三PID及strictHTML8db/current895/source209/release6a/APIe91/head145一致。owned `.local/project-toolbar/c2-managed-tuple-verification.json` SHA256=7e9b60430c8618cca9cca3cca7dbabdf158a24f45030fb13b440fa2bfcae435a。 |
+| 本组稳定 | 新report at15:45:52.861Z，14样本、60.4212786秒预热+60.2690781秒独立观察、r0/45秒HB约束；raw SHA256=75ccc589ab861b5201ae6a8193740baffd02b7a447d8075450e2e2fda545506b，仅本窗口有效。 |
+| HTTP与closing | 226HTTP证明ac235由CLI实际执行；代理只核226路径byte/SHA对release/sealed b400一致，不称代理发HTTP。15:51:48Z closing proof前缀1c7b7723，15checks全真。 |
+
+接受的图像实字节均为JPEG，裁去浏览器滚动区域；以下文件名所示CSS viewport与实际图片像素分别列示。两份早期以.png命名的JPEG保原件并排除：首份未paint，第二份是settled副本，正式截图用其.jpg副本，不以早期文件名宣称图片格式。工具表面NodeFilter/createTreeWalker不支持的异常另列，不混为页面warn/error。
+
+| CSS viewport | JPEG实际像素 |
+| --- | --- |
+| 1280×720 | 1275×717 |
+| 1220×720 | 1215×717 |
+| 1280×480 | 1275×478 |
+| 1440×900 | 1435×897 |
+| 1600×900 | 1595×897 |
+| 390×720 | 386×712 |
+| 320×600 | 315×591 |
+| 默认恢复2048×983 | 2043×981 |
+
+**目录边界另列**：CLI随后正式报告，其原合法owner/developer=false会话在actual C2执行`get.runtime.script-setter.v2.catalog` GET，exit0/ok=true/schemaVersion2，raw SHA256=787e806e9a2d8ff55356a822d8acdbce5986745ff7ffdf83cf193982c584e9de，原件在维护方工作根`.local/c2-bootstrap-qualification-20261029/actual-script-setter-v2-catalog.json`。本聊天未重读该原件，这是CLI报告；该身份不是q原tab，不冒q UI恢复、生成或收费质量已验。旧截图故障保留，原q编辑器/草稿不刷新、不越scope点原“重新读取”；用户可按普通按钮自行再读。工具栏绿不作设定器业务绿。
+
+## 2026-10-29 源码任务ref实收与私有file staging（实际发布前历史）
+
+源码C=209e91300e8a98e53734effd2cbf46a23de28acf已正常commit经data-home钩子、push origin refs/heads/codex/project-toolbar-c2-20261029并exact ls-remote回读。产品恰2源，另有必要2测试/patch/索引/文档；Git两产品blob LF与b913/68b8、patch257原pins已核。已交唯一CLI/source integrator→R16正常审合；本聊天没推master，不推测其它聊天后续是否已合。后续主线及实际发布以维护方另回执为准。
+
+根获维护方明确可逆copy授权，仅在私有base C:/Users/qianye/.orafo/platform/20261028-cli-mcp-eec2d815/c2-e91da7f8-145-5dbdd03e-3ffe-4abb-af9d-c4f84cde31c9 的新frontend-layer执行file staging，actual exit0。286载荷=two-source-overlay2＋delivery-dist226＋58小证据，连3控制文件共289。payload-manifest rawfd2a9ff5e9b685235ebd4bc27bab41753ec1f57b7f1214929a2b842b40034b99，staging-receipt rawc06e1884dd12c1d44a5c610666d073c569f45740e63f31a41c9eb7fcfe994c57，intent3920bd285fc324e53a69bcb314c8894937151dd3ff49f3ab3e8ac78a8ebd95f0。不把layer-source4857整树复制覆盖base/source；原source/bin/runtime-migrations/support和所有复制源保持。
+
+首WinPS5 Get-Acl模块autoload失败在mkdir前、copy0，原log2716341367f619cd51397320327a087e4862a01f6bfedba6dde1dd23ad6f55c0和首helper保原。仅只读诊断当前PS7 ACL成功后，维护方再次明确单次继续；固定pwsh入口raw362a356ce7f0940ec74f73a8fc2c990a2cc24a38a11c90bbd8eca947110ad139，修后helper raw6ed44bf85c193d356bef1ac8a9a5c1caabc33d4d1b644c25752790e4912bbf39，重核子dir不存在/父私有ACL/原5003完整bytes再单次执行，未改global modulePath/权限，不是盲重试。父/子owner=current、Allow仅current/SYSTEM/Admin三条FullControl（继承true、Protectedfalse）。
+
+独立后审实际重核289全部path/bytes/SHA，0extra/symlink/hardlink、所有nlink1；另对原base5003/5003全部payload实际重hash，与原copy-manifest raw1ebd095fd477568bec6cb72465f340816b771df90c7fc7b4b355f5af6e3d6a01一致、零变化，原staging-receipt9908bb1deaa2f4bb312e9882b2f55bb8519847cf0724a890e9a488bb8d844258及intent0e0f5e55…亦不变。新阶段控制件fd2a/c06e/3920仍原bytes；owned后审回执.local/project-toolbar/durable-staging-independent-verification.json raw9540872d26148d3be4fccb08d4d4941a9682f73f78fd9a3612a00910b34ba199。审计比较器首轮误比数组顺序、改按唯一path完整行集合后通过，原错误如实留回执，不是文件/hash错误，不改旧件。
+
+额外source mapping将不可变base/source的4855路径＋两newLF overlay重建完整4857输入ffa660；combined build sourceRoot仍本树.local/project-toolbar/layer-source未拷入base。source身份用完整Git209e，officialFrontendClosureDigest明确null：精确C2 support旧frontend-delivery只支持root/dist/api/source/label，--source仅不验证的字符串，不接sourceRoot/源manifest或计算官方frontend closure；也不会拒dirtytrue/错误API commit。不可把全4857摘要、distDigest或planLiveSource CAS摘要当官方frontend闭包。若将来指定实现该合同的新工具，才映射实际组合sourceRoot/manifest。
+
+后续只有soleCLI在独立外门fresh确认actual8790=e91dirtyfalse/head145后，才可使用新独立deliveryroot、--dist <本frontend-layer/delivery-dist> --api http://127.0.0.1:8790 --source 209e91300e8a98e53734effd2cbf46a23de28acf --label <C2 e91+R05 toolbar> 进行prepare/publish；本次未执行这些参数，绝不拿820dirty目标prepare。保持published=false/deploymentReady=false，本聊天0prepare/publish/HTTP/API/candidate-bin执行/共享启停/SQL/model/账号，原费用/采用/unknown不变。以下最终包验收与更早准备期各按其时点保留。
+
+
+## 2026-10-29 项目工具栏最终窄层隔离验收（实际发布前历史）
+
+原C2 e91da7f826ee0ac2597ddc39667e32c142e0517b的最终同7case全红，候选最终交付目录7PASS/0skip/0retry（25.154325s）：1280/短屏原搜索宽0，1220原归档/导入box重叠32.625px，1440/1600原导入文字超44px按钮14.5px，390/320原侧栏触点被筛选盖。原C2的1280 box重叠仍为0，临时mainWIP长支付label才是27.825px，不混写。最终7tabs End/Home/Arrow、必有动作完整露出/hit、桌面搜索、导入打开/Escape不选文件和strict writes/unhandled/pageErrors[]全通过。根目视最终1280×720、1280×480、320×600图，手机新建已收标题右侧44px；用户视觉仍单列。
+
+最终构建以qualified父source-manifest558edb5c…/artifact reusead9512a8…原字节为准：managed Web有1033项仅CRLF投影差异，未整树覆盖。owned4857源保4855，Web1135保1133，仅2LF变更；newsourceDigest ffa660649ee8da406b6a2286917952c4d0e5076c39e4637a4042809421677dc1。实际该层Vite2898模块27.80s/exit0、后全raw核无漂移。两new LF pins为topbar b913e12c388d76deefad8e93e9a1083f98857566d31dc7add9c2b87bbe8b5f71/5152B、CSS68b8c13e859fbd49dc9a35c48d24210af7fdd517b849ae40a3d2f13dea0cc1d4/11506B；仅projects class和局部排布，无handler/DTO/配色字体或WIP BillingCenter/payment语义变化。
+
+交付输入恰two-source-overlay两LF源＋delivery-dist＋asset-manifest，4857全源只作私有构建输入。dist226文件/119 assets路径/86587686B，digest b4009faa7a21217327fccf7ed59c0e6d91f052332943279fa45d025e3208cf88，HTML8db25c437ad05a8ee9fd7ad16a37f9ad6b8be1be8633f391d4ecea8823b99835，入口index-BP79ZcYw.js/index-DCjI9bdl.css。父207非HTML＋16具名旧资源=223路径原bytes全保，newdist208外实际retention18（含旧C2两主assets）；16名/15对象按路径保别名，异hash拒绝，不写死208＋16=224。seal的addedProtectedFiles0仅第二次实际copy计数，第一轮已拷，最终retainedOnly18另列。
+
+完整私有包在本树.local/project-toolbar，FINAL rawb99837639c94eea5e59a2dd7fe96304770b629a527bb45e47f1e4862c7c709bc，asset-manifest raw98a293c1b35a71835b5780ba7649a67d5db23e8eb34a134cba6340f56c01c0ca，source-seal82300fb4…/dist-seal3676ac30…，独审2ff40691…已核原父/层/资源/patch。LF补丁raw257041a0c5fc437476acdefeca307c2937cd7993e69d59e3a59a2e64b4d2be60；私有git以core.autocrlf=false/core.eol=lf check/apply命中new2pins。初构建缺Zod、初sealer全局CRLF投影、独审receipt装配ReferenceError等metadata失败保原；没有挪用旧绿或修改父/global设置。原初版、手机优化版及当前父raw版各自留证。
+
+[窄层索引](../../deploy/frontend-overlays/R-1026-05-C2-project-toolbar.json)与[LF补丁](../../deploy/frontend-overlays/R-1026-05-C2-project-toolbar.patch)供source integrator/soleCLI读取。master source hold继续，先正常任务ref提交推送回读；主线独立合并和实际兼容发布由维护方安排。0主目录WIP/父qualified/raw目录写，0共享服务/SQL/模型/账号/费用/采用/unknown改变，不覆盖R08旧封技术包、不冒实际主站/旧标签业务/全产品资格或用户视觉验收。下节CPU等待等准备记录均保历史。
+
+
+## 2026-10-29 项目工具栏C2准备期（历史，最终结果见上）
+
+本次是原R-1026-05页面统一与可用性目标补验，不新编号或标改口。用户授权的soleCLI协调先给临时源码前端只读窗口：20:45:10.603–20:50:35.387SGT只在新tab5读取#projects，原标签/草稿未reload；1280×720实图178项目、console warn/error[]、无整页横溢，但归档tab与导入按钮盒子重叠27.825px。它是会HMR的mainWIP，不是fixed C2或正式release；普通会话/cache/auth同步可能写，不能称全系统0write。原截图和完整时段在原home-unity树.local/script-setter-catalog-20261029/temporary-source-projects-*，新ready澄清回执1a446016只核记录，不当实际发布。
+
+按维护方后续要求在本任务独立managed worktree project-toolbar-c2-20261029/orafo固定C2 e91da7f826ee0ac2597ddc39667e32c142e0517b复验，不碰原main WIP。完整未改C2 build28.56s/exit0，1280×720真实App+严格隔离GET夹具的原红例exit1：归档盒子612..671、导入698.375..742.375，盒子重叠0；但导入文字右至756.875、超44px按钮14.5px，搜索input宽0。不可把WIP的27.825px盒子重叠写成该C2 1280结果。该次原始geometry/截图/runner保private red，测试随后加强，最终同一套红绿尚待跑。
+
+来源差异已只读查明：C2 BillingCenter.tsx114固定短label/aria积分加油包（raw98da5338d09cae40548c02cdef405de0e82328be80001ef4160df694c7263019/30525B）；mainWIP该次119在paymentReady=false（含读取中）时显示积分（未开通支付）、aria积分加油包，支付未开通（rawbf61ffe6ddfeac1f787b0080471cf412718d109fa5886b1832bd4bb6b5c9f403/34143B），原show(topup)不变。该长label增加横向压力；同源结论仅限先比较的topbar/shell/library/import/tabs五布局文件，不能扩大成全部渲染输入相同。billing CSS语义差异仅新增订单区8行，与header无关。未复制WIP BillingCenter或改付款状态文案。
+
+候选只改StudioTopbar的projects专属header class与studio-shell.css项目局部约束：内部Tabs可缩、actions防缩、导入宽随内容，空间不足时重排为独立筛选行，手机只局部横滚tabs并让actions/billing换行；原callbacks/props/DTO、业务数据和现有配色字体保持。candidate完整build20.26s/exit0；独立代码审查未见产品阻断，不把审查当页面绿。测试用现有真实App help夹具与死API端口1、精确synthetic七位余额GET，拒全部写/未知API；覆盖1220、1280、1280短屏480高、1440、1600、390、320，量盒子交叠、必有动作完整可见/点击框、桌面搜索、七tabs End/Home/Arrow键与导入打开/Escape，绝不选文件或真正导入/新建。
+
+唯一CLI为R08原8门验收要求CPU暂让，本任务已完成的两构建及原红例都退出，通知后未启动新Go/TS/Vite或浏览器测试。master push仍冻结；下一步等其明确释放CPU后重跑最终同suite C2红与候选全矩阵绿、实看1280/短屏截图，才在任务分支正常交付。当前未commit/push/共享发布、未启停API/worker/DB、未迁SQL或执行模型/账户动作，不冒已上线、用户视觉认可或C2/R08封包已接本补丁。阶段manifest在本树.local/project-toolbar/preliminary.json，所有未完成门保持显式。
+
+
+现行阅读顺序：先看上方「2026-10-29 项目工具栏C2隔离修复」，再看「2026-10-28 主页样式统一续行回执」，再按日期查早期设计与部署证据。旧独立色系、统一金色、主页面源数和进程均保留历史，不以旧sidecar概括当前整包。2026-10-26在主线`6dbd3854`所做入口/帮助对齐与知识许可修复仍完整保留在末节，其当时源码候选/未部署边界不冒当前全量部署结论；各自后续接入按实际回执，用户视觉认可仍单列。
 
 2026-10-28后续边界更新：本章此前实页发现的个人中心登录绑定404，已按用户后续明确要求沿R-1026-09受控升级恢复；两实际地址和原本人IAB刷新/重新加载均已核，邮箱/手机持久开关仍关闭。具体API833/head140、保全及有限读取证据见[登录绑定修复](R-1026-09-email-phone-login.md)。本章旧404和旧PID仍属之前时点，不改写旧图；最终static/商业与视觉评阅各自分列。
 
@@ -245,3 +319,10 @@ Windows默认CRLF检出会破坏固定overlay的patchSHA256。两份原blob保�
 另发现并修复知识库旧灵感入口绕过原卡模型输入许可、自动认领新版本以及等待期间旧输入继续创建的真实契约缺陷。候选/unknown 保读保选，使用前须当前核验与许可有效且原条目/许可版本一致；fresh 回读拒绝改版或撤回，输入/作用域变化不创建。普通 prompt 没有 R07 持久 source binding，派发后的跨进程原子撤回不在本次修复范围。
 
 原码七例 0 次预期/实际 1 次 `onCreate` 的业务反例保留；当前 `6dbd3854` 检查点 19 真实组件 UI、122 邻近/帮助单元（57+65）、4 导出测试、14 篇帮助检查及完整类型均通过。许可原 ID 未决即使刷新再创建仍阻，内容编辑未知仅保当前实例阻断，两者不混写。首次 13 UI 的 8 个定位错误、后续扩展未知刷新时 1 个状态容器定位错误及 14/15/17 PASS 阶段单列保留。此前 canonical 2825 模块构建只属未含最后编辑保存通知的阶段；验收中主线前进到 `01c8bdee`，正常合入后的最终整包构建由主代理补，不借旧包宣称新主线已验。具体输入、产物摘要、失败与自有环境见 [知识灵感许可回归](../testing/2026-10-26-knowledge-inspiration-permission.md)。这不是共享部署、真实付费/PG业务或新增视觉认可；本代理未暂存、提交、推送或更新实际主页面，主代理统一集成。
+
+
+### 后继T接续前的C2任务nextAction原文（历史）
+
+```text
+固定C2e91两产品源局部修，qualified父raw4857保4855，sourceffa660/delivery226(b4009f)保223旧路径；实际最终构建2898/27.80s与同7case绿25.154325s/0retry、69项独核通过，原7红/中间版均保留。仅正常推任务ref后精确回读，给soleCLI/source integrator独立合C2及fresh兼容发布；master source hold仍不推，未实际部署/用户视觉或另一机ACK。0原父/mainWIP/服务/SQL/模型/账号/费用/采用/unknown改变，不带WIPbilling语义或覆盖R08封技术包。
+```

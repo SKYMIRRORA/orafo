@@ -6,6 +6,7 @@ import { EditorDraftStatus } from '@/components/editor-draft-status';
 import { useEditorDraft } from '@/lib/orafo/use-editor-draft';
 import { StoryStateClient, emptyStoryState, storyBlockAnchor, storyStateSchema, type StoryState, type StoryStateContext, type StoryStateScope } from '@/lib/orafo/story-state';
 import './story-state.css';
+import {StorySeriesLauncher} from './story-series';
 
 type Form={kind:'fact'|'knowledge'|'obligation';id:string;text:string;block:string;otherBlock:string;factId:string;subject:string;knowledge:'known'|'believed'|'suspected'|'unknown';order:string;useOrder:string;plan:string;disposition:'tracking'|'open'|'cancelled'|'completed';reason:string};
 type Draft={basisRevision:number;state:StoryState;form:Form};
@@ -75,6 +76,7 @@ export function StoryStatePanel(props:Props){
   async function save(){if(!context||stale)return;if(formPending)throw new Error('先把当前条目加入草稿，或明确取消这项编辑。');await props.beforeSave?.();await client.save(context,state);if(!alive.current)return;local.client.setValue(null);const next=await client.read();if(!alive.current)return;setContext(next);setState(next.document.storyState??emptyStoryState());setBasis(next.revision);setNotice('故事状态已保存，正文没有改写。');}
   const badge=(kind:'facts'|'knowledge'|'obligations',id:string)=>dirty?'草稿待保存':labels[context?.projection[kind].find(v=>v.id===id)?.state??'']??'待核对';
   return <section className="story-state-panel" aria-label="故事状态工作面">
+    <StorySeriesLauncher projectId={props.projectId} branchId={props.branchId} entityId={props.entityId} draftScope={props.draftScope} beforeSave={props.beforeSave}/>
     <div className="story-state-actions"><button type="button" disabled={busy} onClick={()=>perform(()=>load(!context))}>重新读取已保存检查</button>{pending&&<button type="button" disabled={busy} onClick={()=>perform(async()=>{await client.recover();await load();setNotice('原保存回执已核对，没有重新发送。');})}>查询原保存</button>}{busy&&<span role="status">正在核对…</span>}</div>
     {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
     <p className="story-state-note">原文锚匹配只表示版本一致。事实、角色信念与观众是否理解需要分别审阅；本页不产生模型调用。</p>

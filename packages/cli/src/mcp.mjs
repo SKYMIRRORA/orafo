@@ -159,12 +159,15 @@ async function callWorkflow(client, args, signal, writing, intentDirectory) {
   }
 }
 
-function requestSecrets(args) {
+function requestSecrets(args, path = '') {
   const secrets = [];
+  let credentialPath = path || (typeof args.path === 'string' ? args.path : findOperation(args.operationId)?.path ?? '');
+  try { credentialPath = decodeURIComponent(credentialPath); } catch { credentialPath = ''; }
+  const includeTokens = /^(?:\/api\/v1)?\/(?:auth|invitations)(?:\/|$)/.test(credentialPath);
   const visit = value => {
     if (!record(value) && !Array.isArray(value)) return;
     for (const [key, item] of Object.entries(value)) {
-      if (/^(?:password|csrf[-_]?token|cookie|authorization|x-billing-signature|(?:x[-_])?api[-_]?key|api[-_]?token|access[-_]?token|refresh[-_]?token|client[-_]?secret)$/i.test(key) && typeof item === 'string') secrets.push(item);
+      if ((/^(?:password|csrf[-_]?token|cookie|authorization|x-billing-signature|(?:x[-_])?api[-_]?key|api[-_]?token|access[-_]?token|refresh[-_]?token|client[-_]?secret)$/i.test(key) || includeTokens && /^token$/i.test(key)) && typeof item === 'string') secrets.push(item);
       else if (item && typeof item === 'object') visit(item);
     }
   };
@@ -177,7 +180,7 @@ function requestSecrets(args) {
 }
 
 function publicResult(client, value, path, args = {}) {
-  return sanitize(typeof client.sanitizeResult === 'function' ? client.sanitizeResult(value, path) : redact(value), requestSecrets(args));
+  return sanitize(typeof client.sanitizeResult === 'function' ? client.sanitizeResult(value, path) : redact(value), requestSecrets(args, path));
 }
 
 async function requestOptions(args, signal) {

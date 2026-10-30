@@ -279,7 +279,6 @@ export function ScriptEditor(props: ScriptEditorProps) {
   if (editing) {
    const box = editor.current;
    if (!box) return;
-   box.focus();
    box.setSelectionRange(match.start, match.end);
    const lineHeight = parseFloat(getComputedStyle(box).lineHeight) || 28;
    box.scrollTop = Math.max(0, match.line * lineHeight - 40);
@@ -385,7 +384,7 @@ export function ScriptEditor(props: ScriptEditorProps) {
  }
 
  return <Dialog open={open} onOpenChange={value => { if (!value) props.onClose(); }}>
-   <DialogContent ref={root} className="script-editor-dialog canvas-surface" style={{ translate: 'none', transform: 'none' }} showCloseButton={false} onOpenAutoFocus={event => { event.preventDefault(); if (assistantActive) assistantPanel.current?.focus(); else instructionBox.current?.focus(); }}>
+   <DialogContent ref={root} className="script-editor-dialog canvas-surface" style={{ translate: 'none', transform: 'none' }} showCloseButton={false} onEscapeKeyDown={event => { if (findOpen) { event.preventDefault(); closeFind(); } }} onOpenAutoFocus={event => { event.preventDefault(); if (assistantActive) assistantPanel.current?.focus(); else instructionBox.current?.focus(); }}>
    <DialogTitle className="sr-only">剧本编辑器 · {project.script.title || project.title}</DialogTitle>
    <DialogDescription className="sr-only">在左侧目录查看剧本，在正文编辑完整文稿，或通过右侧对话继续创作。可切换全能创作、原创剧本、故事改编和导演执导。</DialogDescription>
    <header className="script-editor-toolbar">

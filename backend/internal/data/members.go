@@ -373,8 +373,14 @@ func (s *Store) AcceptInvitationWithMode(ctx context.Context, token, name, passw
 	if len(token) < 32 || len(token) > 100 {
 		return out, domain.E("not_found", "邀请链接无效")
 	}
-	if name == "" || len(name) > 100 || len(password) < 10 || len(password) > 72 {
-		return out, domain.E("invalid_argument", "账户名最多 100 字节，密码需要 10–72 字节")
+	minimumPasswordBytes := 10
+	passwordRequirement := "账户名最多 100 字节，密码需要 10–72 字节"
+	if accountMode == "existing" {
+		minimumPasswordBytes = 1
+		passwordRequirement = "账户名最多 100 字节，密码需要 1–72 字节"
+	}
+	if name == "" || len(name) > 100 || len(password) < minimumPasswordBytes || len(password) > 72 {
+		return out, domain.E("invalid_argument", passwordRequirement)
 	}
 	key := strings.ToLower(name)
 	allowed, e := s.claimLoginAttempt(ctx, key)

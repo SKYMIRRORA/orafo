@@ -64,6 +64,11 @@ func archiveForeignOrigin(asset domain.Row) (*foreignArchiveOrigin, error) {
 // Assets and source grants are untouched. Import still establishes new local
 // Asset IDs, quota and pending use records through the original import path.
 func PortableArchiveSnapshot(source domain.Snapshot) (domain.Snapshot, error) {
+	public, e := portablePrivateSnapshot(source)
+	if e != nil {
+		return domain.Snapshot{}, e
+	}
+	source = public
 	foreign := map[string]domain.Row{}
 	assetsByID := map[string]domain.Row{}
 	takesByID := map[string]domain.Row{}

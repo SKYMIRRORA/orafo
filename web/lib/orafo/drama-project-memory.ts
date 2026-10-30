@@ -1,4 +1,5 @@
 import { captureSessionOperation, sessionOperationHttp } from './session-operation';
+import { teamRecipeSelectionSchema, teamRecipeQuery, type TeamRecipeSelection } from './team-recipe-selection';
 import { z } from "zod";
 import { api, OrafoApiError, type Http } from "./http";
 import type { DramaScope } from "./drama-production";
@@ -23,7 +24,7 @@ const actionSchema = z.enum(["create", "confirm", "disable", "contested", "forge
 export type ProjectMemoryAction = z.infer<typeof actionSchema>;
 const receiptSchema = z.object({ commandId: uuid, projectId: uuid, branchId: uuid, targetObjectId: uuid, action: actionSchema, memoryId: uuid, revision: z.number().int().positive(), status: z.string(), createdAt: z.string() }).strict();
 export type ProjectMemoryReceipt = z.infer<typeof receiptSchema>;
-const operationSchema = z.object({ id: uuid, kind: z.enum(["command", "preview"]), state: z.enum(["pending", "accepted", "rejected"]), requestDigest: sha, createdAt: z.string(), action: actionSchema.optional(), memoryId: uuid.optional(), expectedRevision: z.number().int().nonnegative().optional(), expectedStatus: z.string().optional(), taskType: z.string().optional(), queryDigest: sha.optional(), receipt: receiptSchema.optional() }).strict();
+const operationSchema = z.object({ teamRecipeSelection:teamRecipeSelectionSchema.optional(), id: uuid, kind: z.enum(["command", "preview"]), state: z.enum(["pending", "accepted", "rejected"]), requestDigest: sha, createdAt: z.string(), action: actionSchema.optional(), memoryId: uuid.optional(), expectedRevision: z.number().int().nonnegative().optional(), expectedStatus: z.string().optional(), taskType: z.string().optional(), queryDigest: sha.optional(), receipt: receiptSchema.optional() }).strict();
 export type ProjectMemoryOperation = z.infer<typeof operationSchema>;
 const journalSchema = z.object({ version: z.literal(1), scope: z.string(), operations: z.array(operationSchema).max(200) }).strict();
 export type NewProjectMemory = { kind: "preference" | "lesson"; predicate: string; value: string; source: string; status: "candidate" | "confirmed"; validUntil?: string };
@@ -105,13 +106,14 @@ export class DramaProjectMemoryClient {
     if (value.usable && value.selection) for (const ref of value.selection.entries) { const entry = retrieval.selected.find(entry => entry.id === ref.memoryId)!; if (await projectMemoryDigest(entry.value) !== ref.valueSHA256) throw invalid(); }
     return value;
   }
-  async preview(taskType: ProjectContextTaskType, goal: string) {
+  async preview(taskType: ProjectContextTaskType, goal: string, selection?: TeamRecipeSelection) {
     requireProjectContextTask(taskType);
     return this.exclusive(async () => {
       // This ordinary editor is limited to 4,000 scalars; no truncated query is substituted.
       if (!validText(goal, 4000) || Array.from(goal).length > 4000) throw invalid();
-      const request = { id: crypto.randomUUID(), projectId: this.scope.projectId, branchId: this.scope.branchId, targetObjectId: this.scope.targetId, taskType, goal };
-      const op: ProjectMemoryOperation = { id: request.id, kind: "preview", state: "pending", requestDigest: await projectMemoryDigest(JSON.stringify(request)), taskType, queryDigest: await projectMemoryDigest(goal), createdAt: new Date().toISOString() };
+      const selected=selection?teamRecipeSelectionSchema.parse(selection):undefined;
+      const request = { ...(selected?{teamRecipeSelection:selected}:{}), id: crypto.randomUUID(), projectId: this.scope.projectId, branchId: this.scope.branchId, targetObjectId: this.scope.targetId, taskType, goal };
+      const op: ProjectMemoryOperation = { ...(selected?{teamRecipeSelection:selected}:{}), id: request.id, kind: "preview", state: "pending", requestDigest: await projectMemoryDigest(JSON.stringify(request)), taskType, queryDigest: await projectMemoryDigest(goal), createdAt: new Date().toISOString() };
       this.save(op);
       try { const result = await this.checkPreview(await this.http.request("POST", "/runtime/drama-agents/v1/memory-preview", request), op); this.save({ ...op, state: "accepted" }); return result; }
       catch (error) { if (definite(error)) this.save({ ...op, state: "rejected" }); throw error; }
@@ -122,7 +124,7 @@ export class DramaProjectMemoryClient {
     const original = this.operations().find(value => value.id === operation.id); if (!original || original.requestDigest !== operation.requestDigest || original.kind !== operation.kind) throw scopeError();
     try {
       if (original.kind === "command") { const receipt = this.checkReceipt(await this.http.request("GET", `/runtime/drama-agents/v1/memory-commands/${original.id}?${this.query()}`), original); guard(); this.save({ ...original, state: "accepted", receipt }); return { receipt }; }
-      const preview = await this.checkPreview(await this.http.request("GET", `/runtime/drama-agents/v1/memory-previews/${original.id}?${this.query()}&taskType=${encodeURIComponent(original.taskType!)}&queryDigest=${original.queryDigest}`), original); guard(); this.save({ ...original, state: "accepted" }); return { preview };
+      const preview = await this.checkPreview(await this.http.request("GET", `/runtime/drama-agents/v1/memory-previews/${original.id}?${this.query()}&taskType=${encodeURIComponent(original.taskType!)}&queryDigest=${original.queryDigest}${teamRecipeQuery(original.teamRecipeSelection)}`), original); guard(); this.save({ ...original, state: "accepted" }); return { preview };
     } catch (error) { if (error instanceof OrafoApiError && error.status === 404) throw new ProjectMemoryError("pending", `${error.message}。这不能证明原请求未受理；保留原 ID 与未发草稿，只查询原操作。`); throw error; }
   }
   async usage(planId: string, taskId: string, generation: number, runId: string) {

@@ -1,0 +1,176 @@
+{
+  "format": 1,
+  "requirementIds": [
+    "R-1026-05"
+  ],
+  "baselineCommit": "e91da7f826ee0ac2597ddc39667e32c142e0517b",
+  "scope": "Projects-only toolbar layout; no WIP BillingCenter/payment behavior, handler, API or data change.",
+  "parent": {
+    "path": "C:/Users/qianye/.orafo/candidates/r08-c2-20261029-e91da7f8-qualified",
+    "sourceManifestSHA256": "558edb5c09a2617c3d53b109a611307876a89cbf9bad0672a7ad7074939ab1f2",
+    "artifactManifestSHA256": "ad9512a8d573af4a81e1105b41e6aa0873f5aa7321e3ec0965fac2cd392e9297",
+    "retentionInput": {
+      "path": "C:/Users/qianye/.codex/worktrees/cli-platform-deploy-20261028/orafo/.local/c2-deployment-plan-20261029/asset-retention-inputs.json",
+      "sha256": "f8df5f9a7b58674774195eab837ea199e7264793696e39ad20aaa08e857e07f2",
+      "namedExtras": 16,
+      "uniqueExtraObjects": 15
+    }
+  },
+  "patch": "R-1026-05-C2-project-toolbar.patch",
+  "patchSHA256": "257041a0c5fc437476acdefeca307c2937cd7993e69d59e3a59a2e64b4d2be60",
+  "files": [
+    {
+      "path": "web/components/studio-topbar.tsx",
+      "oldSHA256": "8a0f84c1964a6bee40a4b602787e0e601b4259d1ee3837811ba2276d0359601c",
+      "oldBytes": 5102,
+      "newSHA256": "b913e12c388d76deefad8e93e9a1083f98857566d31dc7add9c2b87bbe8b5f71",
+      "newBytes": 5152,
+      "lineEndings": "LF",
+      "authorWorkingCopySHA256": "474d09dec7e3da5d3f56fb115acd806ece675d4963cd350d60faa578de6200bc"
+    },
+    {
+      "path": "web/components/studio-shell.css",
+      "oldSHA256": "40b53317a503e48b4a6b34e3d0426a5ebc97daf11c74d19f38ff5017f4d5e1fc",
+      "oldBytes": 10321,
+      "newSHA256": "68b8c13e859fbd49dc9a35c48d24210af7fdd517b849ae40a3d2f13dea0cc1d4",
+      "newBytes": 11506,
+      "lineEndings": "LF",
+      "authorWorkingCopySHA256": "176b2e7cad3cbdb3a1c964ddb8217fad25350b2450633e3023e2da27d58320d4"
+    }
+  ],
+  "buildSource": {
+    "digest": "ffa660649ee8da406b6a2286917952c4d0e5076c39e4637a4042809421677dc1",
+    "files": 4857,
+    "preserved": 4855,
+    "webFiles": 1135,
+    "preservedWebFiles": 1133,
+    "sourceSealSHA256": "82300fb4c2a40e9d17fb61e8582688a46940c3703c67d42b86aa0c823964f0c6"
+  },
+  "dist": {
+    "digest": "b4009faa7a21217327fccf7ed59c0e6d91f052332943279fa45d025e3208cf88",
+    "fileCount": 226,
+    "totalBytes": 86587686,
+    "assetPaths": 119,
+    "htmlSHA256": "8db25c437ad05a8ee9fd7ad16a37f9ad6b8be1be8633f391d4ecea8823b99835",
+    "htmlBytes": 621,
+    "entryAssets": [
+      "assets/index-BP79ZcYw.js",
+      "assets/index-DCjI9bdl.css"
+    ],
+    "protectedPaths": 223,
+    "parentNonHTML": 207,
+    "namedOldExtras": 16,
+    "uniqueOldObjects": 15,
+    "retainedOnlyPaths": [
+      "assets/index-9aZq443a.js",
+      "assets/index-B80d_lgX.js",
+      "assets/index-BDxFHOOR.css",
+      "assets/index-BY-6rD8G.js",
+      "assets/index-BncjW8S0.js",
+      "assets/index-C3soHB78.js",
+      "assets/index-CI5tKWTB.js",
+      "assets/index-CQ9YCZgO.js",
+      "assets/index-CXo1Y4kE.css",
+      "assets/index-CYZ6dLnK.js",
+      "assets/index-Cq7UttqZ.js",
+      "assets/index-D5S_ug_I.js",
+      "assets/index-D8_rVTpy.css",
+      "assets/index-DLjbnepQ.js",
+      "assets/index-Dc3e21Be.js",
+      "assets/index-Dw4RNt-s.css",
+      "assets/index-q6mDaFsT.css",
+      "assets/index-v86nMv1R.css"
+    ],
+    "allProtectedBytesPreserved": true,
+    "retentionCountDerivedFromActualUnion": true,
+    "assetManifestSHA256": "98a293c1b35a71835b5780ba7649a67d5db23e8eb34a134cba6340f56c01c0ca",
+    "distSealSHA256": "3676ac30b194da195bab76ebc7d532766c645b1ebb0c834b72b8d08a1fb51775"
+  },
+  "application": "In an owned exact qualified C2 parent copy, verify both old LF raw pins before applying with git -c core.autocrlf=false -c core.eol=lf apply --check then apply; verify both after LF pins. Never apply to the main WIP or overwrite the R08 sealed parent. Fresh runtime/API/controller/CAS remains sole coordinator work.",
+  "validation": {
+    "build": {
+      "exitCode": 0,
+      "modules": 2898,
+      "bundleSeconds": 27.8,
+      "scope": "Exact qualified parent raw source plus two LF UI changes; isolated config/env files disabled and autologin false; no backend or Go requalification."
+    },
+    "red": {
+      "stats": {
+        "startTime": "2026-10-29T13:35:55.824Z",
+        "duration": 43385.486000000004,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 7,
+        "flaky": 0
+      },
+      "exitCode": 1,
+      "scope": "Same final seven-case suite on frozen unmodified C2 build; actual failures retain source-specific causes, not blanket1280 box overlap."
+    },
+    "green": {
+      "stats": {
+        "startTime": "2026-10-29T13:50:30.713Z",
+        "duration": 25154.324999999997,
+        "expected": 7,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "exitCode": 0,
+      "retries": 0,
+      "scope": "Actual final226-file delivery directory; required buttons fully visible/hittable, desktop search, all7 tabs keyboard End/Home/arrows, import Dialog open/Escape without file selection; strict fixture writes/unknown/pageErrors empty."
+    },
+    "tests": [
+      {
+        "path": "e2e/project-toolbar-layout.spec.ts",
+        "sha256": "fa9be29b57c7b397d7ba5ad0f2a73cda065a58a737f5229e31560161805ddfce"
+      },
+      {
+        "path": "e2e/project-toolbar-layout.config.ts",
+        "sha256": "2b7f2c3902515470667a240312c00be667f4df02b0356662a255afccd84c2b68"
+      },
+      {
+        "path": "e2e/help-test-fixtures.ts",
+        "sha256": "a224a6ebf302cdd49b1bb903d7a4e491ea2e75c2e6e1d5a06c660048ebb8f687"
+      },
+      {
+        "path": "e2e/help-center.server.mjs",
+        "sha256": "6e77ea64f08f8da61e1197f5ee5838ca045c86078fee97b176a007c0dce927fa"
+      }
+    ],
+    "visualReview": "Final1280x720,1280x480 and320x600 screenshots manually inspected. User visual acceptance remains separate.",
+    "independentAudit": {
+      "path": "final-layer-independent-audit.json",
+      "sha256": "2ff40691e091c64f25f909accc496d4e7490011f11ecda2b5d361f1e3a742c30",
+      "pass": true,
+      "scope": "Raw full parent/layer/source/dist/retention/patch audit only; separate from actual seven-case browser report."
+    }
+  },
+  "privateBundle": {
+    "root": "C:\\Users\\qianye\\.codex\\worktrees\\project-toolbar-c2-20261029\\orafo\\.local\\project-toolbar",
+    "twoSourceOverlay": "C:\\Users\\qianye\\.codex\\worktrees\\project-toolbar-c2-20261029\\orafo\\.local\\project-toolbar\\two-source-overlay",
+    "dist": "C:\\Users\\qianye\\.codex\\worktrees\\project-toolbar-c2-20261029\\orafo\\.local\\project-toolbar\\delivery-dist",
+    "assetManifest": "C:\\Users\\qianye\\.codex\\worktrees\\project-toolbar-c2-20261029\\orafo\\.local\\project-toolbar\\asset-manifest.json",
+    "finalSHA256": "b99837639c94eea5e59a2dd7fe96304770b629a527bb45e47f1e4862c7c709bc",
+    "note": "Private source, screenshot and binary dist evidence is not delivered through Git. Publish input is exactly the twoSourceOverlay plus the final dist and asset manifest, not the4857-file build source."
+  },
+  "boundaries": {
+    "parentDirectoryWrites": 0,
+    "mainSourceWrites": 0,
+    "sharedServices": 0,
+    "mainHTTP": 0,
+    "mainGUI": 0,
+    "SQL": 0,
+    "provider": 0,
+    "account": 0,
+    "publish": 0,
+    "masterPush": 0
+  },
+  "next": "Push task ref only while master source hold remains. Sole coordinator integrates only two product sources and offline static layer after fresh parent/current/API/controller compatibility and CAS; do not overwrite WIP BillingCenter/payment behavior or R08 technical package.",
+  "finalVerification": {
+    "path": ".local/project-toolbar/final-manifest-verification.json",
+    "sha256": "4910851411c50b0b096805a80198ded40614defab350aa048cdff0d7303584b1",
+    "checks": 69,
+    "errors": [],
+    "scope": "Independent raw manifest/19 evidence/7 ledger/7 screenshot-byte and geometry consistency review; visual inspection by root separately."
+  }
+}

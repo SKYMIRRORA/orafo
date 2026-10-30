@@ -212,6 +212,9 @@ func ValidateRecipe(d Recipe) ValidationReport {
 			r.Add("slot_tasks_unavailable", path, "没有该槽位的可执行任务", false)
 		}
 		for _, tt := range s.TaskTypes {
+			if _, ok := drama.SpecialtyTask(tt); ok {
+				r.Add("specialty_requires_explicit_entry", path, "专项任务须独立选择专业画像和真实来源，不可加入通用配方", true)
+			}
 			found := false
 			for _, t := range drama.Catalog().Tasks {
 				if t.TaskType == tt && p.Definition.RoleID != nil && t.RoleID == *p.Definition.RoleID {

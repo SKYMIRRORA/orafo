@@ -164,3 +164,46 @@ test('ordinary run defaults follow Go admission while protected and context-poli
   rejects(() => prepareOperationRequest('post.runtime.runs', { body: { projectId: project, goal: 'x', admissionVersion: 1, imageEdit: {} } }));
   rejects(() => prepareOperationRequest('post.runtime.runs', { body: { projectId: project, goal: 'x', contextPolicy: {} } }));
 });
+
+test('UTF-8 byte bounds validate JSON, multipart and raw text without rewriting values', () => {
+  const password = { type: 'string', minLength: 1, maxLength: 72, 'x-orafo-min-utf8-bytes': 10, 'x-orafo-max-utf8-bytes': 72 };
+  const object = { type: 'object', properties: { password }, required: ['password'], additionalProperties: false };
+  const operation = (type, schema) => ({ parameters: [], requestBody: { required: true, content: { [type]: { schema } } } });
+  const cases = [
+    ['ascii-nine', 'a'.repeat(9), false], ['ascii-ten', 'a'.repeat(10), true],
+    ['ascii-72', 'a'.repeat(72), true], ['ascii-73', 'a'.repeat(73), false],
+    ['chinese-nine-bytes', '密'.repeat(3), false], ['chinese-twelve-bytes', '密'.repeat(4), true],
+    ['chinese-72-bytes', '密'.repeat(24), true], ['chinese-75-bytes', '密'.repeat(25), false],
+    ['emoji-eight-bytes', '🔑'.repeat(2), false], ['emoji-ten-bytes', '🔑'.repeat(2) + 'aa', true],
+    ['emoji-72-bytes', '🔑'.repeat(18), true], ['emoji-73-bytes', '🔑'.repeat(18) + 'a', false],
+    ['decomposed-72-bytes', 'e\u0301'.repeat(24), true], ['empty', '', false],
+  ];
+  for (const [label, value, valid] of cases) {
+    const body = Object.freeze({ password: value }), form = new FormData(); form.append('password', value);
+    for (const [media, schema, options] of [
+      ['application/json', object, { body }],
+      ['multipart/form-data', object, { form }],
+      ['text/plain', password, { rawBody: value, contentType: 'text/plain' }],
+    ]) {
+      const run = () => validateOperationRequest(operation(media, schema), options);
+      if (valid) assert.doesNotThrow(run, `${media}: ${label}`);
+      else rejects(run);
+    }
+    assert.equal(body.password, value); assert.equal(form.get('password'), value);
+  }
+});
+
+test('UTF-8 byte keywords reject malformed limits and do not expose rejected data', () => {
+  const operation = schema => ({ parameters: [], requestBody: { required: true, content: { 'application/json': { schema } } } });
+  for (const keyword of ['x-orafo-min-utf8-bytes', 'x-orafo-max-utf8-bytes']) {
+    for (const limit of [-1, 1.5, '10', 2 * 1024 * 1024 + 1]) rejects(() => validateOperationRequest(operation({ type: 'string', [keyword]: limit }), { body: 'fixture' }), 'schema_unavailable');
+  }
+  const secret = '🔑'.repeat(19);
+  assert.throws(() => validateOperationRequest(operation({ type: 'string', 'x-orafo-max-utf8-bytes': 72 }), { body: secret }), error => {
+    assert.equal(error.code, 'contract_violation');
+    assert.equal(error.details.issues[0].keyword, 'x-orafo-max-utf8-bytes');
+    assert.equal(JSON.stringify(error.details).includes(secret), false);
+    return true;
+  });
+  validateOperationRequest(operation({ type: 'object', properties: { password: { type: 'boolean', const: true } }, required: ['password'], additionalProperties: false }), { body: { password: true } });
+});

@@ -267,3 +267,5 @@ SDK 支持 body/query/headers/FormData/rawBody/contentType/output/dryRun/signal�
 
 持续 SSE 接口需指定有限窗口：原始 API 使用 `--event-limit 100 --event-duration-ms 1000`，MCP 使用 `eventStream: {maxEvents:100,durationMs:1000}`。事件不进入本机输出文件；外部取消仍报告取消。项目流的 cursor 是完整十进制 int64 字符串；协作 snapshot 没有持久事件 ID，不将其作为历史续读。`--dry-run` 保留零生成、零上传、零本机输出写入。
 
+密码长度按原始 UTF-8 字节校验。新账号、初始化和省略邀请模式保持 10–72 字节；既有账号登录、显式 existing 邀请和原密码复核保持 1–72 字节，不裁剪空白或做 Unicode 归一化。正式契约的 `x-orafo-min-utf8-bytes` / `x-orafo-max-utf8-bytes` 由 CLI、SDK 和 MCP 的共用校验器执行；JSON Schema 的 `minLength` / `maxLength` 仍按字符计数，不能单独代替字节限制。仅适用于字符串密码字段，登录方式中的布尔 `password` 不变。详见 [密码字节契约修复](../../docs/handoffs/R-1018-14-password-byte-contract-20261030.md)。
+
