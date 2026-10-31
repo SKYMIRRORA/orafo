@@ -3,6 +3,7 @@
 **Branch:** `feat-a/honesty-empty-error-20261030`
 **Track:** A — adjacent residual after A21-N03
 **Start tip:** `597a4f59a794fbad1773282e39113d4b2f07b034` (`597a4f59a`)
+**Result tip:** `6c6e74dbfc2610d8921c0d970f85bc36f59f18b0` (`6c6e74dbf`)
 **Inventory:** docs/handoffs/R-1031-feat-a-batch40-post-n03-current-srt-INVENTORY.md
 **Machine:** `583d2104-269e-477d-9cd5-7954f6caa835` · WT `C:\Users\qianye\Documents\ChatGPT\orafo-feat-a-wt`
 **Asia/Singapore:** 2026-10-31 ~21:50+08
@@ -39,3 +40,10 @@ cd web; npx vitest run lib/orafo/film-render.test.ts lib/orafo/browser-download-
 
 ## Blockers
 None for this residual. Further source expansion needs admin un-PARK.
+
+<details>
+<summary>tip SHA</summary>
+
+6c6e74dbfc2610d8921c0d970f85bc36f59f18b0
+
+</details>
