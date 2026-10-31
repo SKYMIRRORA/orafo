@@ -1,14 +1,16 @@
 /**
  * WO-01 / P1-F: read-only supervise (pending-acceptance) list + acceptance detail honesty.
  * WO-02 / P1-F: explicit Accept/Reject + persistent re-read honesty (appended below).
+ * WO-03 / P1-F: lost-response recovery by original operation identity (appended below).
  *
- * Desk evidence (Bot WT tip atop WO-01, 2026-10-31 Asia/Singapore):
+ * Desk evidence (Bot WT tip atop WO-02, 2026-10-31 Asia/Singapore):
  * - Bots registry EXISTS: GET/POST /bots, GET/PATCH /bots/:id (creator-private registry only).
  * - No pending-acceptance / supervise-object list or detail endpoint, OpenAPI path, or store.
- * - No bot-acceptances decide API (GET /api/v1/bot-acceptances NOT invented this run).
+ * - No bot-acceptances decide / receipt-query API (GET /api/v1/bot-acceptances NOT invented this run).
  * - Bot id MUST NOT be treated as supervise/acceptance object id by default (A19 WO-01 AC3).
- * Decision: list + decision wiring = not-wired (honest STUB). Never invent Decision/G-04/payment,
- * never GET /bots as a stand-in for 待验收, never fake zero-records or fake 「已验收」.
+ * Decision: list + decision + outcome-query wiring = not-wired (honest STUB). Never invent
+ * Decision/G-04/payment, never GET /bots as a stand-in for 待验收, never fake zero-records
+ * or fake 「已验收」, never auto-replay write as lost-response recovery.
  */
 
 /** live reserved for when WO-12 + real supervise API exist; production stays not-wired. */
@@ -284,7 +286,7 @@ export function normalizeSuperviseDetailFields(
  *
  * Extends WO-01 supervise module. Production decision wiring stays not-wired until a real
  * bot-acceptance decide API exists. Admin CLEAR: do NOT invent live GET /api/v1/bot-acceptances
- * in this slice (that knife is AFTER WO-02 and WO-03 stubs).
+ * in this slice (that knife is AFTER WO-03 stub; live API still deferred).
  *
  * Rules:
  * - Entering detail / switching object / viewing evidence NEVER sends a decision.
@@ -594,3 +596,413 @@ export function resolvePersistedDecisionSuccess(input: {
 }
 
 
+/**
+ * WO-03 / P1-F: after lost response, query result by original operation identity.
+ *
+ * Extends WO-02 decide honesty. When an accept/reject response is lost (network drop /
+ * unknown outcome), recover by querying with the **original** operation identity
+ * (acceptance id + intended action) — never by guessing from UI alone, never by
+ * inventing a new operation id, never by auto-replaying the write.
+ *
+ * Production outcome-query wiring stays not-wired until a real receipt-query contract
+ * exists (WO-12 / live bot-acceptances). Admin CLEAR: do NOT invent live
+ * GET /api/v1/bot-acceptances in this slice.
+ *
+ * Rules:
+ * - Preserve identity before / at send time; refresh must still find that identity.
+ * - Unknown / lost response → 「结果待核对」/「结果未确认，可按原操作查询」; never infer success/fail.
+ * - 「核对原操作」/ refresh = contract READ only; shouldReplaySuperviseDecisionAsRecovery is always false.
+ * - Not-found / query-fail / still-processing ≠ "original op did not execute" and ≠ fake success.
+ * - Apply recovered result only when receipt id matches the preserved identity + current selection.
+ * - If no query contract: record 「原回执查询合同未满足」; never use a second write as recovery.
+ * - Banned: invent Decision/G-04/payment, bot↔bot, fake confirmed accepted/rejected.
+ */
+
+/** live reserved for when receipt-query API exists; production stays not-wired. */
+export type BotSuperviseOutcomeQueryWiring = 'not-wired' | 'live';
+
+export const BOT_SUPERVISE_OUTCOME_QUERY_WIRING: BotSuperviseOutcomeQueryWiring = 'not-wired';
+
+/**
+ * Original operation identity for decide recovery (A17-09 / WO-03).
+ * acceptanceId is the supervise/acceptance object id — NOT bot registry id by default.
+ */
+export type BotSuperviseOperationIdentity = {
+  acceptanceId: string;
+  intendedAction: BotSuperviseDecisionAction;
+  /** Optional correlation id when a later contract supplies one; never invent here. */
+  clientRequestId?: string | null;
+};
+
+export type BotSuperviseOutcomeUiState =
+  | 'not-wired'
+  | 'idle'
+  | 'outcome-unconfirmed'
+  | 'querying'
+  | 'query-failed'
+  | 'not-found-yet'
+  | 'still-processing'
+  | 'confirmed-accepted'
+  | 'confirmed-rejected'
+  | 'contract-unmet'
+  | 'unauthorized'
+  | 'identity-mismatch';
+
+export type BotSuperviseOutcomeQueryControls = {
+  state: BotSuperviseOutcomeUiState;
+  /** 「核对原操作」 control is rendered when true. */
+  showQueryAction: boolean;
+  queryEnabled: boolean;
+  queryLabel: string;
+  statusTitle: string;
+  statusCopy: string;
+  role: 'status' | 'alert';
+  /** True only when a contract-confirmed recovery may show 「已验收」/「已拒绝」. */
+  mayShowPersistedSuccess: boolean;
+  /** Preserved identity echoed for UI/tests; null when none. */
+  identity: BotSuperviseOperationIdentity | null;
+};
+
+export const BOT_SUPERVISE_OUTCOME_NOT_WIRED_COPY =
+  '原回执查询合同未满足（尚未接线）。丢响应后不能以再次写请求充当恢复；结果未确认时不会假装已验收或已拒绝。';
+
+export const BOT_SUPERVISE_OUTCOME_UNCONFIRMED_COPY =
+  '结果未确认，可按原操作查询。服务端可能已处理但响应丢失；不会推断成功或失败，也不会自动重放 accept/reject。';
+
+export const BOT_SUPERVISE_OUTCOME_QUERYING_COPY =
+  '正在按原操作身份读取回执。这是只读核对，不会重放 accept/reject，也不会另造操作 ID。';
+
+export const BOT_SUPERVISE_OUTCOME_QUERY_FAILED_COPY =
+  '原操作回执查询失败。不能据此判定原操作未执行，也不会显示「已验收」。';
+
+export const BOT_SUPERVISE_OUTCOME_NOT_FOUND_COPY =
+  '暂未查到原操作回执。不能据此判定原操作未执行或已失败，也不会显示「已验收」。';
+
+export const BOT_SUPERVISE_OUTCOME_STILL_PROCESSING_COPY =
+  '原操作仍处理中。结果待核对；不会推断成功或失败，也不会自动重放写请求。';
+
+export const BOT_SUPERVISE_OUTCOME_CONTRACT_UNMET_COPY =
+  '原回执查询合同未满足。不能以再次写请求充当恢复，也不会假装已核对成功。';
+
+export const BOT_SUPERVISE_OUTCOME_UNAUTHORIZED_COPY =
+  '当前会话无权查询原操作回执（或未登录）。不会假装已核对或已验收。';
+
+export const BOT_SUPERVISE_OUTCOME_IDENTITY_COPY =
+  '恢复回执与原操作身份或当前选中对象不一致。不会把结果写入另一个对象，也不会显示「已验收」。';
+
+export const BOT_SUPERVISE_OUTCOME_CONFIRMED_ACCEPTED_COPY =
+  '已按原操作身份读回权威验收通过结果，并与同一对象回执对齐。';
+
+export const BOT_SUPERVISE_OUTCOME_CONFIRMED_REJECTED_COPY =
+  '已按原操作身份读回权威验收拒绝结果，并与同一对象回执对齐。';
+
+/**
+ * Build / preserve the original operation identity before a decide send.
+ * Returns null when acceptanceId or action is missing — never invents ids.
+ */
+export function buildSuperviseOperationIdentity(input: {
+  acceptanceId?: string | null;
+  intendedAction?: BotSuperviseDecisionAction | null;
+  clientRequestId?: string | null;
+}): BotSuperviseOperationIdentity | null {
+  const acceptanceId = (input.acceptanceId && String(input.acceptanceId).trim()) || '';
+  if (!acceptanceId) return null;
+  if (input.intendedAction !== 'accept' && input.intendedAction !== 'reject') return null;
+  const identity: BotSuperviseOperationIdentity = {
+    acceptanceId,
+    intendedAction: input.intendedAction,
+  };
+  if (input.clientRequestId != null && String(input.clientRequestId).trim()) {
+    identity.clientRequestId = String(input.clientRequestId).trim();
+  }
+  return identity;
+}
+
+/**
+ * True when a decide attempt has an unknown / lost response and must not invent success.
+ * UI-only guesses (button pressed, optimistic toast) are NOT confirmation.
+ */
+export function isSuperviseOutcomeUnconfirmed(input: {
+  /** Decide was attempted (explicit action sent or would-be send under live). */
+  decideAttempted?: boolean;
+  /** Transport / client lost the response or never got a parseable outcome. */
+  responseLostOrUnknown?: boolean;
+  /** Authoritative confirmed outcome already applied. */
+  confirmedOutcome?: 'accepted' | 'rejected' | null;
+}): boolean {
+  if (input.confirmedOutcome === 'accepted' || input.confirmedOutcome === 'rejected') {
+    return false;
+  }
+  return Boolean(input.decideAttempted && input.responseLostOrUnknown);
+}
+
+/**
+ * Gate: only when outcome-query wiring is live AND an explicit query intent is supplied
+ * AND a preserved original identity exists may a READ recovery query be sent.
+ * Navigate / open / refresh-without-identity never queries; never invents identity.
+ */
+export function shouldQuerySuperviseOutcomeByIdentity(input: {
+  wiring?: BotSuperviseOutcomeQueryWiring;
+  identity?: BotSuperviseOperationIdentity | null;
+  /** Must be set only from explicit 「核对原操作」 or recovery-refresh that carries identity. */
+  explicitQuery?: boolean;
+}): boolean {
+  const wiring = input.wiring ?? BOT_SUPERVISE_OUTCOME_QUERY_WIRING;
+  if (wiring !== 'live') return false;
+  if (!input.explicitQuery) return false;
+  const id = input.identity;
+  if (!id || !id.acceptanceId) return false;
+  if (id.intendedAction !== 'accept' && id.intendedAction !== 'reject') return false;
+  return true;
+}
+
+/**
+ * Recovery must NEVER auto-replay accept/reject writes (WO-03 AC3 / AC8).
+ * Always false — kept as a named gate for shells and tests.
+ */
+export function shouldReplaySuperviseDecisionAsRecovery(_input?: {
+  wiring?: BotSuperviseOutcomeQueryWiring;
+  identity?: BotSuperviseOperationIdentity | null;
+  responseLostOrUnknown?: boolean;
+}): false {
+  return false;
+}
+
+/**
+ * Apply a recovered authoritative outcome only when receipt matches the preserved
+ * operation identity AND the current selected supervise object (WO-03 AC5 / AC6).
+ */
+export function shouldApplyRecoveredSuperviseOutcome(input: {
+  identity: BotSuperviseOperationIdentity | null | undefined;
+  currentSelectedId?: string | null;
+  receiptId?: string | null;
+}): boolean {
+  if (!input.identity || !input.identity.acceptanceId) return false;
+  const selected = (input.currentSelectedId && String(input.currentSelectedId).trim()) || '';
+  const receipt = (input.receiptId && String(input.receiptId).trim()) || '';
+  if (!selected || !receipt) return false;
+  return (
+    input.identity.acceptanceId === selected &&
+    input.identity.acceptanceId === receipt
+  );
+}
+
+/**
+ * Map a live recovery read to persisted success. not-wired / unconfirmed / mismatch → null.
+ * Aligns with resolvePersistedDecisionSuccess: no fake confirmed accepted/rejected.
+ */
+export function resolveRecoveredOutcomeSuccess(input: {
+  wiring?: BotSuperviseOutcomeQueryWiring;
+  identity?: BotSuperviseOperationIdentity | null;
+  currentSelectedId?: string | null;
+  receiptId?: string | null;
+  /** Authoritative status from receipt query — not UI guess. */
+  receiptStatus?: 'accepted' | 'rejected' | 'pending' | 'error' | 'missing' | null;
+  contractConfirmed?: boolean;
+}): 'accepted' | 'rejected' | null {
+  const wiring = input.wiring ?? BOT_SUPERVISE_OUTCOME_QUERY_WIRING;
+  if (wiring !== 'live') return null;
+  if (!input.contractConfirmed) return null;
+  if (
+    !shouldApplyRecoveredSuperviseOutcome({
+      identity: input.identity,
+      currentSelectedId: input.currentSelectedId,
+      receiptId: input.receiptId,
+    })
+  ) {
+    return null;
+  }
+  const action = input.identity?.intendedAction;
+  if (input.receiptStatus === 'accepted' && action === 'accept') return 'accepted';
+  if (input.receiptStatus === 'rejected' && action === 'reject') return 'rejected';
+  return null;
+}
+
+/**
+ * Resolve lost-response / outcome-query UI.
+ * not-wired: show disabled 「核对原操作」 + honest contract-unmet copy; never fake success.
+ */
+export function resolveSuperviseOutcomeQueryControls(input: {
+  wiring?: BotSuperviseOutcomeQueryWiring;
+  /** Decision wiring — if not-wired, outcome query stays not-wired too. */
+  decisionWiring?: BotSuperviseDecisionWiring;
+  listWiring?: BotSuperviseListWiring;
+  identity?: BotSuperviseOperationIdentity | null;
+  outcomeUnconfirmed?: boolean;
+  querying?: boolean;
+  queryErrorKind?: BotSuperviseErrorKind | null;
+  queryErrorCopy?: string | null;
+  /** Live query saw no receipt yet. */
+  notFoundYet?: boolean;
+  stillProcessing?: boolean;
+  /** After contract-confirmed recovery match. */
+  recoveredSuccess?: 'accepted' | 'rejected' | null;
+  /** Explicit: existing interfaces cannot query original result. */
+  contractUnmet?: boolean;
+}): BotSuperviseOutcomeQueryControls {
+  const wiring = input.wiring ?? BOT_SUPERVISE_OUTCOME_QUERY_WIRING;
+  const decisionWiring = input.decisionWiring ?? BOT_SUPERVISE_DECISION_WIRING;
+  const listWiring = input.listWiring ?? BOT_SUPERVISE_LIST_WIRING;
+  const identity = input.identity ?? null;
+
+  if (
+    wiring === 'not-wired' ||
+    decisionWiring === 'not-wired' ||
+    listWiring === 'not-wired' ||
+    input.contractUnmet
+  ) {
+    const unmetLive = Boolean(input.contractUnmet && wiring === 'live');
+    return {
+      state: unmetLive ? 'contract-unmet' : 'not-wired',
+      showQueryAction: true,
+      queryEnabled: false,
+      queryLabel: '核对原操作（未接线）',
+      statusTitle: unmetLive ? '原回执查询合同未满足' : '原回执查询尚未接线',
+      statusCopy: unmetLive
+        ? BOT_SUPERVISE_OUTCOME_CONTRACT_UNMET_COPY
+        : BOT_SUPERVISE_OUTCOME_NOT_WIRED_COPY,
+      role: 'status',
+      mayShowPersistedSuccess: false,
+      identity,
+    };
+  }
+
+  if (input.recoveredSuccess === 'accepted') {
+    return {
+      state: 'confirmed-accepted',
+      showQueryAction: true,
+      queryEnabled: false,
+      queryLabel: '核对原操作',
+      statusTitle: '已验收',
+      statusCopy: BOT_SUPERVISE_OUTCOME_CONFIRMED_ACCEPTED_COPY,
+      role: 'status',
+      mayShowPersistedSuccess: true,
+      identity,
+    };
+  }
+
+  if (input.recoveredSuccess === 'rejected') {
+    return {
+      state: 'confirmed-rejected',
+      showQueryAction: true,
+      queryEnabled: false,
+      queryLabel: '核对原操作',
+      statusTitle: '已拒绝',
+      statusCopy: BOT_SUPERVISE_OUTCOME_CONFIRMED_REJECTED_COPY,
+      role: 'status',
+      mayShowPersistedSuccess: true,
+      identity,
+    };
+  }
+
+  if (input.querying) {
+    return {
+      state: 'querying',
+      showQueryAction: true,
+      queryEnabled: false,
+      queryLabel: '核对原操作',
+      statusTitle: '正在核对原操作…',
+      statusCopy: BOT_SUPERVISE_OUTCOME_QUERYING_COPY,
+      role: 'status',
+      mayShowPersistedSuccess: false,
+      identity,
+    };
+  }
+
+  if (input.queryErrorKind === 'unauthorized') {
+    return {
+      state: 'unauthorized',
+      showQueryAction: true,
+      queryEnabled: false,
+      queryLabel: '核对原操作',
+      statusTitle: '无权查询原操作',
+      statusCopy: input.queryErrorCopy ?? BOT_SUPERVISE_OUTCOME_UNAUTHORIZED_COPY,
+      role: 'alert',
+      mayShowPersistedSuccess: false,
+      identity,
+    };
+  }
+
+  if (input.queryErrorKind === 'other' && input.queryErrorCopy === BOT_SUPERVISE_OUTCOME_IDENTITY_COPY) {
+    return {
+      state: 'identity-mismatch',
+      showQueryAction: true,
+      queryEnabled: Boolean(identity),
+      queryLabel: '核对原操作',
+      statusTitle: '回执身份不符',
+      statusCopy: BOT_SUPERVISE_OUTCOME_IDENTITY_COPY,
+      role: 'alert',
+      mayShowPersistedSuccess: false,
+      identity,
+    };
+  }
+
+  if (input.queryErrorKind) {
+    return {
+      state: 'query-failed',
+      showQueryAction: true,
+      queryEnabled: Boolean(identity),
+      queryLabel: '核对原操作',
+      statusTitle: '原操作查询失败',
+      statusCopy: input.queryErrorCopy ?? BOT_SUPERVISE_OUTCOME_QUERY_FAILED_COPY,
+      role: 'alert',
+      mayShowPersistedSuccess: false,
+      identity,
+    };
+  }
+
+  if (input.stillProcessing) {
+    return {
+      state: 'still-processing',
+      showQueryAction: true,
+      queryEnabled: Boolean(identity),
+      queryLabel: '核对原操作',
+      statusTitle: '结果待核对',
+      statusCopy: BOT_SUPERVISE_OUTCOME_STILL_PROCESSING_COPY,
+      role: 'status',
+      mayShowPersistedSuccess: false,
+      identity,
+    };
+  }
+
+  if (input.notFoundYet) {
+    return {
+      state: 'not-found-yet',
+      showQueryAction: true,
+      queryEnabled: Boolean(identity),
+      queryLabel: '核对原操作',
+      statusTitle: '结果待核对',
+      statusCopy: BOT_SUPERVISE_OUTCOME_NOT_FOUND_COPY,
+      role: 'status',
+      mayShowPersistedSuccess: false,
+      identity,
+    };
+  }
+
+  if (input.outcomeUnconfirmed) {
+    return {
+      state: 'outcome-unconfirmed',
+      showQueryAction: true,
+      queryEnabled: Boolean(identity),
+      queryLabel: '核对原操作',
+      statusTitle: '结果待核对',
+      statusCopy: BOT_SUPERVISE_OUTCOME_UNCONFIRMED_COPY,
+      role: 'alert',
+      mayShowPersistedSuccess: false,
+      identity,
+    };
+  }
+
+  return {
+    state: 'idle',
+    showQueryAction: true,
+    queryEnabled: Boolean(identity),
+    queryLabel: '核对原操作',
+    statusTitle: '可按原操作查询',
+    statusCopy:
+      '若决定响应丢失或结果未确认，请按原操作身份（验收对象 ID + 意图动作）只读核对；不会自动重放写请求。',
+    role: 'status',
+    mayShowPersistedSuccess: false,
+    identity,
+  };
+}

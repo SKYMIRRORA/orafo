@@ -14,10 +14,14 @@ import {
   BOT_SUPERVISE_DECISION_WIRING,
   BOT_SUPERVISE_DETAIL_UNKNOWN_FIELD,
   BOT_SUPERVISE_LIST_WIRING,
+  BOT_SUPERVISE_OUTCOME_QUERY_WIRING,
   normalizeSuperviseDetailFields,
   resolveBotSuperviseDecisionControls,
   resolveBotSuperviseDetailState,
   resolveBotSuperviseListState,
+  resolveSuperviseOutcomeQueryControls,
+  shouldQuerySuperviseOutcomeByIdentity,
+  shouldReplaySuperviseDecisionAsRecovery,
   shouldSendSuperviseDecision,
   superviseDetailEnterImpliesDecision,
 } from '@/lib/orafo/bot-supervise';
@@ -565,7 +569,7 @@ function BotSuperviseListShell(props: {
   );
 }
 
-/** WO-01+WO-02 / P1-F: #bot-admin/supervise/:id — detail + explicit Accept/Reject. Opening ≠ decide. */
+/** WO-01+WO-02+WO-03 / P1-F: detail + Accept/Reject + lost-response original-op query. Opening ≠ decide. */
 function BotSuperviseDetailShell(props: {
   superviseId: string;
   shellMode: StudioShellMode;
@@ -584,6 +588,13 @@ function BotSuperviseDetailShell(props: {
     wiring: BOT_SUPERVISE_DECISION_WIRING,
     listWiring: BOT_SUPERVISE_LIST_WIRING,
   });
+  // WO-03: stub path — no preserved in-flight identity yet (decide never sends under not-wired).
+  const outcomeUi = resolveSuperviseOutcomeQueryControls({
+    wiring: BOT_SUPERVISE_OUTCOME_QUERY_WIRING,
+    decisionWiring: BOT_SUPERVISE_DECISION_WIRING,
+    listWiring: BOT_SUPERVISE_LIST_WIRING,
+    identity: null,
+  });
 
   const onAccept = () => {
     // Honesty gate: production not-wired → never send; no fake success.
@@ -595,7 +606,7 @@ function BotSuperviseDetailShell(props: {
     ) {
       return;
     }
-    // live path reserved — no invent API in WO-02 stub.
+    // live path reserved — no invent API in WO-02/WO-03 stub.
   };
 
   const onReject = () => {
@@ -609,12 +620,30 @@ function BotSuperviseDetailShell(props: {
     }
   };
 
+  const onQueryOriginalOperation = () => {
+    // Recovery is READ-only; never auto-replay write (WO-03 AC3/AC8).
+    if (shouldReplaySuperviseDecisionAsRecovery()) {
+      return;
+    }
+    if (
+      !shouldQuerySuperviseOutcomeByIdentity({
+        wiring: BOT_SUPERVISE_OUTCOME_QUERY_WIRING,
+        identity: outcomeUi.identity,
+        explicitQuery: true,
+      })
+    ) {
+      return;
+    }
+    // live receipt-query reserved — no invent API in WO-03 stub.
+  };
+
   return (
     <section
       data-bot-route="admin-supervise-detail"
       aria-label="验收详情"
       data-supervise-detail-wiring={BOT_SUPERVISE_LIST_WIRING}
       data-supervise-decision-wiring={BOT_SUPERVISE_DECISION_WIRING}
+      data-supervise-outcome-query-wiring={BOT_SUPERVISE_OUTCOME_QUERY_WIRING}
       data-supervise-id={props.superviseId}
       data-supervise-enter-implies-decision="false"
     >
@@ -705,6 +734,37 @@ function BotSuperviseDetailShell(props: {
             {!decisionUi.mayShowPersistedSuccess && (
               <p role="note" data-supervise-no-fake-accepted="">
                 当前不会显示「已验收」成功态（未接线、错误或尚未合同确认回执时均如此）。
+              </p>
+            )}
+          </div>
+        )}
+        {outcomeUi.showQueryAction && (
+          <div
+            className="empty-state"
+            role={outcomeUi.role}
+            data-supervise-outcome-state={outcomeUi.state}
+            data-supervise-outcome-may-show-success={outcomeUi.mayShowPersistedSuccess ? 'true' : 'false'}
+          >
+            <h2>{outcomeUi.statusTitle}</h2>
+            <p>{outcomeUi.statusCopy}</p>
+            <div className="empty-state-actions" data-supervise-outcome-actions="">
+              <button
+                type="button"
+                className="secondary-button"
+                data-supervise-action="query-original-operation"
+                disabled={!outcomeUi.queryEnabled}
+                aria-disabled={!outcomeUi.queryEnabled}
+                onClick={onQueryOriginalOperation}
+              >
+                {outcomeUi.queryLabel}
+              </button>
+            </div>
+            <p role="note" data-supervise-no-replay-recovery="">
+              丢响应后按原操作身份只读查询；不会自动重放 accept/reject，也不会另造操作 ID。
+            </p>
+            {!outcomeUi.mayShowPersistedSuccess && (
+              <p role="note" data-supervise-outcome-no-fake="">
+                结果未确认时不会假装已验收或已拒绝（未接线、查询失败或合同未满足时均如此）。
               </p>
             )}
           </div>

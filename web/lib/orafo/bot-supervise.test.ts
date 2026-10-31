@@ -9,12 +9,25 @@ import {
   BOT_SUPERVISE_LIST_NOT_WIRED_COPY,
   BOT_SUPERVISE_LIST_WIRING,
   BOT_SUPERVISE_LIST_ZERO_COPY,
+  BOT_SUPERVISE_OUTCOME_NOT_FOUND_COPY,
+  BOT_SUPERVISE_OUTCOME_NOT_WIRED_COPY,
+  BOT_SUPERVISE_OUTCOME_QUERY_FAILED_COPY,
+  BOT_SUPERVISE_OUTCOME_QUERY_WIRING,
+  BOT_SUPERVISE_OUTCOME_STILL_PROCESSING_COPY,
+  BOT_SUPERVISE_OUTCOME_UNCONFIRMED_COPY,
+  buildSuperviseOperationIdentity,
+  isSuperviseOutcomeUnconfirmed,
   normalizeSuperviseDetailFields,
   resolveBotSuperviseDecisionControls,
   resolveBotSuperviseDetailState,
   resolveBotSuperviseListState,
   resolvePersistedDecisionSuccess,
+  resolveRecoveredOutcomeSuccess,
+  resolveSuperviseOutcomeQueryControls,
+  shouldApplyRecoveredSuperviseOutcome,
   shouldApplySuperviseDetailRead,
+  shouldQuerySuperviseOutcomeByIdentity,
+  shouldReplaySuperviseDecisionAsRecovery,
   shouldSendSuperviseDecision,
   superviseDetailEnterImpliesDecision,
 } from './bot-supervise';
@@ -292,5 +305,260 @@ describe('bot-supervise WO-02 / P1-F explicit accept-reject honesty', () => {
       expect(ui.statusTitle).not.toBe('已验收');
       expect(ui.statusCopy).not.toMatch(/^已验收$/);
     }
+  });
+});
+
+
+describe('bot-supervise WO-03 / P1-F lost-response original-operation query', () => {
+  it('production outcome-query wiring stays not-wired; replay-as-recovery always false', () => {
+    expect(BOT_SUPERVISE_OUTCOME_QUERY_WIRING).toBe('not-wired');
+    expect(shouldReplaySuperviseDecisionAsRecovery()).toBe(false);
+    expect(
+      shouldReplaySuperviseDecisionAsRecovery({
+        wiring: 'live',
+        identity: { acceptanceId: 'acc-1', intendedAction: 'accept' },
+        responseLostOrUnknown: true,
+      }),
+    ).toBe(false);
+    expect(BOT_SUPERVISE_OUTCOME_NOT_WIRED_COPY).toMatch(/原回执查询合同未满足/);
+    expect(BOT_SUPERVISE_OUTCOME_NOT_WIRED_COPY).toMatch(/再次写请求/);
+    expect(BOT_SUPERVISE_OUTCOME_UNCONFIRMED_COPY).toMatch(/结果未确认，可按原操作查询/);
+  });
+
+  it('buildSuperviseOperationIdentity preserves id+action; never invents', () => {
+    expect(buildSuperviseOperationIdentity({ acceptanceId: '', intendedAction: 'accept' })).toBeNull();
+    expect(buildSuperviseOperationIdentity({ acceptanceId: 'acc-1', intendedAction: null })).toBeNull();
+    expect(
+      buildSuperviseOperationIdentity({
+        acceptanceId: '  acc-1  ',
+        intendedAction: 'reject',
+        clientRequestId: ' cr-9 ',
+      }),
+    ).toEqual({
+      acceptanceId: 'acc-1',
+      intendedAction: 'reject',
+      clientRequestId: 'cr-9',
+    });
+  });
+
+  it('lost response is unconfirmed; confirmed outcome clears unconfirmed; no invent success', () => {
+    expect(
+      isSuperviseOutcomeUnconfirmed({
+        decideAttempted: true,
+        responseLostOrUnknown: true,
+      }),
+    ).toBe(true);
+    expect(
+      isSuperviseOutcomeUnconfirmed({
+        decideAttempted: true,
+        responseLostOrUnknown: true,
+        confirmedOutcome: 'accepted',
+      }),
+    ).toBe(false);
+    expect(
+      isSuperviseOutcomeUnconfirmed({
+        decideAttempted: false,
+        responseLostOrUnknown: true,
+      }),
+    ).toBe(false);
+  });
+
+  it('shouldQuery only when live + explicitQuery + preserved identity', () => {
+    const identity = buildSuperviseOperationIdentity({
+      acceptanceId: 'acc-1',
+      intendedAction: 'accept',
+    });
+    expect(
+      shouldQuerySuperviseOutcomeByIdentity({
+        wiring: 'not-wired',
+        identity,
+        explicitQuery: true,
+      }),
+    ).toBe(false);
+    expect(
+      shouldQuerySuperviseOutcomeByIdentity({
+        wiring: 'live',
+        identity: null,
+        explicitQuery: true,
+      }),
+    ).toBe(false);
+    expect(
+      shouldQuerySuperviseOutcomeByIdentity({
+        wiring: 'live',
+        identity,
+        explicitQuery: false,
+      }),
+    ).toBe(false);
+    expect(
+      shouldQuerySuperviseOutcomeByIdentity({
+        wiring: 'live',
+        identity,
+        explicitQuery: true,
+      }),
+    ).toBe(true);
+  });
+
+  it('not-wired outcome UI: 核对原操作 visible but disabled; no fake 已验收', () => {
+    const ui = resolveSuperviseOutcomeQueryControls({
+      wiring: 'not-wired',
+      decisionWiring: 'not-wired',
+      listWiring: 'not-wired',
+      outcomeUnconfirmed: true,
+      identity: { acceptanceId: 'acc-1', intendedAction: 'accept' },
+    });
+    expect(ui.state).toBe('not-wired');
+    expect(ui.showQueryAction).toBe(true);
+    expect(ui.queryEnabled).toBe(false);
+    expect(ui.mayShowPersistedSuccess).toBe(false);
+    expect(ui.statusTitle).not.toBe('已验收');
+    expect(ui.statusCopy).toBe(BOT_SUPERVISE_OUTCOME_NOT_WIRED_COPY);
+    expect(ui.queryLabel).toMatch(/未接线/);
+  });
+
+  it('decision/list not-wired forces outcome not-wired even if outcome wiring overridden', () => {
+    const ui = resolveSuperviseOutcomeQueryControls({
+      wiring: 'live',
+      decisionWiring: 'not-wired',
+      listWiring: 'live',
+    });
+    expect(ui.state).toBe('not-wired');
+    expect(ui.mayShowPersistedSuccess).toBe(false);
+    expect(ui.queryEnabled).toBe(false);
+  });
+
+  it('outcome-unconfirmed shows 结果待核对 / 结果未确认 path; never invents success', () => {
+    const identity = { acceptanceId: 'acc-1', intendedAction: 'accept' as const };
+    const ui = resolveSuperviseOutcomeQueryControls({
+      wiring: 'live',
+      decisionWiring: 'live',
+      listWiring: 'live',
+      identity,
+      outcomeUnconfirmed: true,
+    });
+    expect(ui.state).toBe('outcome-unconfirmed');
+    expect(ui.statusTitle).toBe('结果待核对');
+    expect(ui.statusCopy).toBe(BOT_SUPERVISE_OUTCOME_UNCONFIRMED_COPY);
+    expect(ui.mayShowPersistedSuccess).toBe(false);
+    expect(ui.queryEnabled).toBe(true);
+  });
+
+  it('not-found / query-fail / still-processing never claim 已验收 or "did not execute"', () => {
+    for (const partial of [
+      { notFoundYet: true, state: 'not-found-yet', copy: BOT_SUPERVISE_OUTCOME_NOT_FOUND_COPY },
+      {
+        stillProcessing: true,
+        state: 'still-processing',
+        copy: BOT_SUPERVISE_OUTCOME_STILL_PROCESSING_COPY,
+      },
+      {
+        queryErrorKind: 'network' as const,
+        state: 'query-failed',
+        copy: BOT_SUPERVISE_OUTCOME_QUERY_FAILED_COPY,
+      },
+    ]) {
+      const ui = resolveSuperviseOutcomeQueryControls({
+        wiring: 'live',
+        decisionWiring: 'live',
+        listWiring: 'live',
+        identity: { acceptanceId: 'acc-1', intendedAction: 'reject' },
+        notFoundYet: partial.notFoundYet,
+        stillProcessing: partial.stillProcessing,
+        queryErrorKind: partial.queryErrorKind,
+      });
+      expect(ui.state).toBe(partial.state);
+      expect(ui.statusCopy).toBe(partial.copy);
+      expect(ui.mayShowPersistedSuccess).toBe(false);
+      expect(ui.statusTitle).not.toBe('已验收');
+      expect(ui.statusCopy).toMatch(/不能据此判定原操作未执行|不会推断成功或失败/);
+    }
+  });
+
+  it('apply recovered outcome only when identity matches selected + receipt; switch-object blocked', () => {
+    const identity = { acceptanceId: 'acc-A', intendedAction: 'accept' as const };
+    expect(
+      shouldApplyRecoveredSuperviseOutcome({
+        identity,
+        currentSelectedId: 'acc-A',
+        receiptId: 'acc-A',
+      }),
+    ).toBe(true);
+    expect(
+      shouldApplyRecoveredSuperviseOutcome({
+        identity,
+        currentSelectedId: 'acc-B',
+        receiptId: 'acc-A',
+      }),
+    ).toBe(false);
+    expect(
+      shouldApplyRecoveredSuperviseOutcome({
+        identity,
+        currentSelectedId: 'acc-A',
+        receiptId: 'acc-OTHER',
+      }),
+    ).toBe(false);
+  });
+
+  it('resolveRecoveredOutcomeSuccess: not-wired / unconfirmed / mismatch invent nothing', () => {
+    const identity = { acceptanceId: 'acc-1', intendedAction: 'accept' as const };
+    expect(
+      resolveRecoveredOutcomeSuccess({
+        wiring: 'not-wired',
+        identity,
+        currentSelectedId: 'acc-1',
+        receiptId: 'acc-1',
+        receiptStatus: 'accepted',
+        contractConfirmed: true,
+      }),
+    ).toBeNull();
+    expect(
+      resolveRecoveredOutcomeSuccess({
+        wiring: 'live',
+        identity,
+        currentSelectedId: 'acc-1',
+        receiptId: 'acc-1',
+        receiptStatus: 'accepted',
+        contractConfirmed: false,
+      }),
+    ).toBeNull();
+    expect(
+      resolveRecoveredOutcomeSuccess({
+        wiring: 'live',
+        identity,
+        currentSelectedId: 'acc-B',
+        receiptId: 'acc-1',
+        receiptStatus: 'accepted',
+        contractConfirmed: true,
+      }),
+    ).toBeNull();
+    expect(
+      resolveRecoveredOutcomeSuccess({
+        wiring: 'live',
+        identity,
+        currentSelectedId: 'acc-1',
+        receiptId: 'acc-1',
+        receiptStatus: 'pending',
+        contractConfirmed: true,
+      }),
+    ).toBeNull();
+    expect(
+      resolveRecoveredOutcomeSuccess({
+        wiring: 'live',
+        identity,
+        currentSelectedId: 'acc-1',
+        receiptId: 'acc-1',
+        receiptStatus: 'accepted',
+        contractConfirmed: true,
+      }),
+    ).toBe('accepted');
+    expect(
+      resolveRecoveredOutcomeSuccess({
+        wiring: 'live',
+        identity: { acceptanceId: 'acc-1', intendedAction: 'reject' },
+        currentSelectedId: 'acc-1',
+        receiptId: 'acc-1',
+        receiptStatus: 'rejected',
+        contractConfirmed: true,
+      }),
+    ).toBe('rejected');
   });
 });
