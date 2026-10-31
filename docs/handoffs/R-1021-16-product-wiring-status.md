@@ -170,3 +170,12 @@ Batch O note (2026-10-31 Asia/Singapore)
 - **Blockers parked:** DeletionMarker cron/async full-chain 禁假升; dual-account / 跨设备 / 主台 full hard sync **WAITING** (**no** agent-33 tip/steps fabricated); mem-2 UI / conversation-history* 勿碰; 跨设备附件 WAITING; 20/40/4000 无薄切片; payment/G-04/Decision/GPU/image/Meter out of scope; mig 159–162 do not push.
 - Labels: K–Q **隔离已验** vs **主台未验** (dual-account WAITING). No five-tier fake upgrade.
 - Handoff `2026-10-31-personal-agent-batch-R-parked-clear-inventory.md` (confirm `git log -1`).
+
+## Personal-agent Batch S note (2026-10-31 Asia/Singapore)
+
+- **Dual-account desk checklist** + local harness re-PASS; **push unlocked** (admin) for mig **159–162** + Series K–Q tips; merge-train careful.
+- Live dual-account browser verdict owned by **agent 33** → status **WAITING-33-live** / 主台未验 until 33 returns. This note does **not** claim dual-account GREEN.
+- Local Batch S evidence: `go test` harness (deletion/fork/node) exit 0; httpapi preferences/personal exit 0; vitest 6 files / 131 PASS (deletion-marker, hard-scroll, member-boundary, memory-prefs, node-boundary, runtime).
+- **Still not claimed:** DeletionMarker cron / async full-chain; mem-2 UI; conversation-history*; payment/G-04/Decision/GPU/image/Meter; desk GREEN without 33.
+- Labels: K–Q + S local **隔离已验**; dual-account **WAITING-33-live**. No five-tier fake upgrade.
+- Handoff `2026-10-31-personal-agent-batch-S-dual-account-desk.md` (confirm `git log -1`).
