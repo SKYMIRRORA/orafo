@@ -2,6 +2,7 @@ import type { NodeKind, Project } from "@/lib/studio";
 import { api, OrafoApiError } from "./http";
 import { shownError } from "./shown-error";
 import { readRequiredArrayField } from "./structural-response-contract";
+import { paginationDirectionAvailable, runListDirectionContract } from "./pagination-direction-contract";
 import { compileFilmImagePrompt, requireFilmCompiledPrompt } from "./film-prompt";
 import { compileRecipeGoal } from "./node-look";
 import type { ReferenceFence } from "./reference-fence";
@@ -83,7 +84,7 @@ export async function getRun(id: string): Promise<RunRow> {
   return api.request<RunRow>("GET", `/runtime/runs/${encodeURIComponent(id)}`);
 }
 
-export type RunListPage = { runs: RunRow[]; nextCursor?: string };
+export type RunListPage = { runs: RunRow[]; nextCursor?: string; hasNext: boolean };
 export async function listRunsPage(projectId: string, branchId: string, options: { cursor?: string; limit?: number } = {}): Promise<RunListPage> {
   if (options.limit !== undefined && (!Number.isSafeInteger(options.limit) || options.limit < 1 || options.limit > 100) || options.cursor !== undefined && (typeof options.cursor !== "string" || options.cursor.length > 1024)) throw new Error("运行分页参数无效，没有发送请求。");
   const query = new URLSearchParams({ projectId, branchId });
@@ -94,7 +95,8 @@ export async function listRunsPage(projectId: string, branchId: string, options:
   if (!runsField.ok || body.nextCursor !== undefined && (typeof body.nextCursor !== "string" || body.nextCursor.length > 1024)) throw new Error("原运行分页回执不完整，请刷新核对；没有重新生成。");
   const runs = runsField.items;
   if (runs.some(run => !run?.id || run.scope?.projectId !== projectId || run.scope?.branchId !== branchId)) throw new Error("原运行分页范围不匹配，没有采用或重派。");
-  return { runs, ...(body.nextCursor ? { nextCursor: body.nextCursor } : {}) };
+  const direction = runListDirectionContract(body);
+  return { runs, hasNext: direction.hasNext === true, ...(direction.nextCursor ? { nextCursor: direction.nextCursor } : {}) };
 }
 
 /** Reads all bounded pages. Network or cursor failures reject the whole view;
@@ -109,7 +111,7 @@ export async function listRuns(projectId: string, branchId: string): Promise<Run
       if (ids.has(run.id)) throw new Error("原运行分页出现重复身份，请刷新核对；没有重新生成。");
       ids.add(run.id); runs.push(run);
     }
-    if (!current.nextCursor) return runs;
+    if (!paginationDirectionAvailable(runListDirectionContract(current), "next") || !current.nextCursor) return runs;
     if (cursors.has(current.nextCursor)) throw new Error("原运行分页没有推进，请刷新核对；没有重新生成。");
     cursors.add(current.nextCursor); cursor = current.nextCursor;
   }

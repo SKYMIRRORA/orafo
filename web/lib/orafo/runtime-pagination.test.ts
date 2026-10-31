@@ -69,7 +69,28 @@ describe("read-only runtime history pagination", () => {
 
   it("still accepts a present empty runs array as legal empty", async () => {
     vi.spyOn(api, "request").mockResolvedValueOnce({ runs: [] });
-    await expect(listRunsPage(ids.project, ids.branch)).resolves.toEqual({ runs: [] });
+    await expect(listRunsPage(ids.project, ids.branch)).resolves.toEqual({ runs: [], hasNext: false });
+  });
+
+
+  it("publishes hasNext only from nextCursor — empty page may continue; full page without cursor does not", async () => {
+    const request = vi.spyOn(api, "request")
+      .mockResolvedValueOnce({ runs: [], nextCursor: "more" })
+      .mockResolvedValueOnce({ runs: [row(1), row(2)], nextCursor: undefined });
+    await expect(listRunsPage(ids.project, ids.branch)).resolves.toEqual({ runs: [], nextCursor: "more", hasNext: true });
+    await expect(listRunsPage(ids.project, ids.branch)).resolves.toEqual({ runs: [row(1), row(2)], hasNext: false });
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  it("listRuns follows explicit next direction only and stops without inventing reverse", async () => {
+    const request = vi.spyOn(api, "request")
+      .mockResolvedValueOnce({ runs: [row(1)], nextCursor: "p2" })
+      .mockResolvedValueOnce({ runs: [row(2)] });
+    await expect(listRuns(ids.project, ids.branch)).resolves.toEqual([row(1), row(2)]);
+    expect(request.mock.calls.map((c) => c[1])).toEqual([
+      `/runtime/runs?projectId=${ids.project}&branchId=${ids.branch}`,
+      `/runtime/runs?projectId=${ids.project}&branchId=${ids.branch}&cursor=p2`,
+    ]);
   });
 
 });

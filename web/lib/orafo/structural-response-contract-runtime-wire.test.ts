@@ -21,6 +21,6 @@ describe("A23-N01 runtime wire — structural break ≠ empty", () => {
     request.mockResolvedValueOnce({} as never);
     await expect(listRunsPage(ids.project, ids.branch)).rejects.toThrow("不完整");
     request.mockResolvedValueOnce({ runs: [] });
-    await expect(listRunsPage(ids.project, ids.branch)).resolves.toEqual({ runs: [] });
+    await expect(listRunsPage(ids.project, ids.branch)).resolves.toEqual({ runs: [], hasNext: false });
   });
 });
