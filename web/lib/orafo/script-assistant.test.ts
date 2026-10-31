@@ -231,7 +231,8 @@ describe("requestScriptReply", () => {
     expect(context.scenes[0].name).toBe("修复室");
     expect(context.shots[0].characters).toEqual(["林岚"]);
     expect(goal).toContain("伏笔与回收");
-    expect(goal).toContain("其他章节逐字保留");
+    expect(goal).toContain("其他未选章节须与当前稿按既有章节切分核对一致");
+    expect(goal).not.toContain("逐字保留");
     expect(postCalls()).toHaveLength(1);
   });
 
@@ -303,6 +304,21 @@ describe("requestScriptReply", () => {
     expect(result.document).toBeNull();
     expect(result.issues.length).toBeGreaterThan(0);
     expect(project.script.prompt).not.toBe(document);
+  });
+
+  it("does not treat CRLF-only unselected edits as chapter-split mismatches, and goal omits 逐字", async () => {
+    // Same object+version manuscript; unselected 背景设定 differs only by CRLF→LF.
+    // documentSegments rewrites line endings before compare, so the guard accepts.
+    // Goal copy must therefore not promise character-verbatim 逐字 for those chapters.
+    const original = "# 雨夜来信\r\n\r\n## 背景设定\r\n旧城雨季。\r\n\r\n## 故事大纲\r\n来信抵达。";
+    const document = "# 雨夜来信\n\n## 背景设定\n旧城雨季。\n\n## 故事大纲\n来信已改写。";
+    request.mockResolvedValueOnce({ capabilities: [{ id: "text.generate", available: true }] }).mockResolvedValueOnce(row({ result: { text: JSON.stringify({ reply: "已改大纲。", document, issues: [] }) } }));
+    const result = await requestScriptReply(input({ project: { ...project, script: { ...project.script, prompt: original } }, instruction: "只修改大纲", section: "故事大纲" }));
+    expect(result.document).toBe(document);
+    expect(result.issues).toEqual([]);
+    const goal = (postCalls()[0][2] as { goal: string }).goal;
+    expect(goal).toContain("其他未选章节须与当前稿按既有章节切分核对一致");
+    expect(goal).not.toMatch(/其他章节逐字|逐字保留/);
   });
 
   it("protects a different canonical section even if nested below the selected heading", async () => {

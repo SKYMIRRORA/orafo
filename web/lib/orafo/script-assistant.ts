@@ -128,6 +128,10 @@ function documentSegments(document: string, selected: string) {
   return segments;
 }
 
+/** Unselected sections are checked via documentSegments: CR/LF lines are
+ * split, rejoined with LF, then segment edges trimmed. That is the established
+ * chapter-split channel — not raw character-verbatim of the manuscript — so the
+ * goal must not claim 逐字 for unselected chapters. */
 function protectUnselectedSections(original: string, proposed: ScriptReply, section: string): ScriptReply {
   if (proposed.document === null) return proposed;
   const selected = SECTION_NAMES[section] ?? headingName(section);
@@ -206,7 +210,7 @@ function buildGoal(input: ScriptReplyInput): string {
     "[[script-assistant:v1]]",
     modeText[mode],
     "用自然中文对话。用户只提问、讨论或尚未决定时，reply 回答，document 为 null，不要擅自改稿。",
-    "用户明确要求起草或修改时，document 才可返回修改后的完整 Markdown 剧本，最多 24000 个字符；保持清晰的标题层级。只修改本次要求涉及的章节，其他章节逐字保留；不要把全文缩成摘要。",
+    "用户明确要求起草或修改时，document 才可返回修改后的完整 Markdown 剧本，最多 24000 个字符；保持清晰的标题层级。只修改本次要求涉及的章节，其他未选章节须与当前稿按既有章节切分核对一致；不要把全文缩成摘要。",
     "完整 document 是已有正典。卡片 brief 只是描述摘要。尊重已确认的姓名、身份、关系、动机、背景规则和关键情节，不擅自改名、删人、改结局或跳过已确认阶段。",
     "提交文稿前逐项检查时间顺序、人物行动与知识边界、场景和道具状态、因果承接、人物弧线、伏笔与回收、分集顺序及上下集衔接。新设定不能和已有正典冲突。",
     "存在未解决的矛盾、关键前提缺失或需要作者选择时，在 issues 写清具体问题，document 必须为 null，reply 解释下一步。不得声称质量已经获得外部验证。",
