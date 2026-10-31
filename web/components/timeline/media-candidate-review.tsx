@@ -4,6 +4,7 @@ import {z} from 'zod';
 import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/ui/dialog';
 import {EditorDraftStatus} from '@/components/editor-draft-status';
 import {useEditorDraft} from '@/lib/orafo/use-editor-draft';
+import {shownError} from '@/lib/orafo/shown-error';
 import {currentSession} from '@/lib/orafo/auth';
 import {MediaCandidateReviewClient,MediaPlaybackCoverage,mediaCandidateReviewSchema,mediaCoverageContains,mediaReviewUseCommand,type MediaReview,type MediaReviewSource,type MediaReviewView,type MediaReviewScope} from '@/lib/orafo/media-candidate-review';
 import type {PlannedCommand} from '@/lib/orafo/diff';
@@ -15,7 +16,7 @@ type Draft={id:string;revision:number;takeId:string;document:MediaReview|null;us
 const draftSchema=z.object({id:z.string().uuid(),revision:z.number().int().nonnegative(),takeId:z.string().uuid(),document:mediaCandidateReviewSchema.nullable(),useStart:z.string(),useEnd:z.string(),evidence:z.string().max(4000)}).strict();
 function parseDraft(v:unknown):Draft|null{const r=draftSchema.safeParse(v);return r.success?r.data:null;}
 const seconds=(v:number)=>(v/1000).toFixed(3),stateLabels={not_reviewed:'未核对',observed:'我亲自看过 / 听过',inferred:'依据内容推断',uncertain:'仍不确定'};
-const message=(e:unknown)=>e instanceof Error?e.message:'本次操作未完成，当前输入保持。';
+const message=(e:unknown)=>shownError(e,'本次操作未完成，当前输入保持。');
 
 export function MediaCandidateReviewLauncher(props:Props){const[open,setOpen]=useState(false);return <><button type="button" disabled={props.disabled} onClick={()=>setOpen(true)}>人审候选与使用范围</button><Dialog open={open} onOpenChange={setOpen}><DialogContent className="media-review-dialog canvas-surface" style={{translate:'none',transform:'none'}}><DialogTitle>人工核对媒体候选</DialogTitle><DialogDescription>亲自查看或播放原候选，保存明确范围与判断，再确认替换这一处时间线使用。其他位置及原生成记录保留。</DialogDescription>{open&&<MediaCandidateReviewPanel key={[props.projectId,props.branchId,props.usageId,...props.draftScope].join(':')} {...props}/>}</DialogContent></Dialog></>}
 

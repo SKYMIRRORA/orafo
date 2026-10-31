@@ -455,7 +455,7 @@ describe("requestCanvasReply", () => {
 
   it("requires the available text.generate capability and does not fall back to media", async () => {
     request.mockResolvedValueOnce({ capabilities: [{ id: "image.generate", available: true }, { id: "text.generate", available: false }] });
-    await expect(requestCanvasReply(input())).rejects.toThrow("文字模型还没有配置，在 backend/.env.local 填好 ORAFO_TEXT_* 后重新运行 npm run dev。");
+    await expect(requestCanvasReply(input())).rejects.toThrow("文字模型还没有配置，在 backend/.env.local 填好文本生成相关配置后重新运行 npm run dev。");
     expect(postCalls()).toHaveLength(0);
   });
 
@@ -557,7 +557,7 @@ describe("requestCanvasReply", () => {
     request.mockRejectedValueOnce(new OrafoApiError(401, { code: "UNAUTHORIZED", message: "token=secret" }));
     await expect(requestCanvasReply(input())).rejects.toThrow("登录已过期，请重新登录后继续创作。");
     request.mockResolvedValueOnce({ capabilities: [{ id: "text.generate", available: true }] }).mockImplementationOnce(admit({ state: "failed", reason: "PROVIDER_NOT_CONFIGURED: http://private-provider.example/key=secret" }));
-    await expect(requestCanvasReply(input())).rejects.toThrow("文字模型还没有配置，在 backend/.env.local 填好 ORAFO_TEXT_* 后重新运行 npm run dev。");
+    await expect(requestCanvasReply(input())).rejects.toThrow("文字模型还没有配置，在 backend/.env.local 填好文本生成相关配置后重新运行 npm run dev。");
     expect(postCalls()).toHaveLength(2);
   });
 });

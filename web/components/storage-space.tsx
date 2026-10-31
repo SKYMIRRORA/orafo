@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, AudioLines, Check, ChevronDown, FileText, HardDrive, Image as ImageIcon, LoaderCircle, Pause, RefreshCw, Search, Upload, Video, X } from "lucide-react";
 import { getBilling, type BillingAccount } from "@/lib/orafo/billing";
 import { listProjectRows } from "@/lib/orafo/projects";
+import { projectListPhaseFromError, projectListState, type ProjectListPhase } from "@/lib/orafo/project-list-state";
 import { libraryError, listLibraryUploads, uploadLibraryFile, type LibraryUpload, type LibraryUploadListing, type LibraryUploadProgress } from "@/lib/orafo/media-library";
 import { cancelOriginalStorageUpload, listStorageFiles, readOriginalStorageUpload, storageBytes, storageCapacity, storageExactBytes, storageUploadExpired, validateStorageUploads, type StorageFile, type StorageFiles, type StorageFileFilter } from "@/lib/orafo/storage-space";
 import { readArchiveImportOperationById, type ArchiveImportOperation } from "@/lib/orafo/project-archive-import";
@@ -48,7 +49,7 @@ export default function StorageSpace({ session, onAssets, onOpenProject, onMembe
   const filesGeneration = useRef(0);
   const filesRequestKey = useRef("");
   const [projects, setProjects] = useState<ProjectRow[]>([]);
-  const [projectsError, setProjectsError] = useState(false);
+  const [listPhase, setListPhase] = useState<ProjectListPhase>("loading");
   const [projectId, setProjectId] = useState(initialView.projectId);
   const [uploads, setUploads] = useState<LibraryUploadListing | null>(null);
   const [uploadsBusy, setUploadsBusy] = useState(false);
@@ -70,7 +71,7 @@ export default function StorageSpace({ session, onAssets, onOpenProject, onMembe
   useEffect(() => {
     lifecycle.current++;
     setBilling(null); setBillingAt(null); setBillingError(false); setFiles(null); setFileRows([]); setSelectedFile(null);
-    setProjects([]); setProjectId(""); setUploads(null); setActiveUpload(null); setCancelTarget(null);
+    setProjects([]); setListPhase("loading"); setProjectId(""); setUploads(null); setActiveUpload(null); setCancelTarget(null);
     setUploadError(""); setUploadActionError(""); setUploadNotice(""); setOperation(null); setProgress(null);
     const remembered=readStorageView(identity);restoreView.current=remembered;setSearch(remembered.search);setFilter(remembered.filter);setTab(remembered.tab);setProjectId(remembered.projectId);operationLock.current = false;
     return () => { lifecycle.current++; controller.current?.abort(); operationLock.current = false; };
@@ -107,14 +108,15 @@ export default function StorageSpace({ session, onAssets, onOpenProject, onMembe
 
   useEffect(() => {
     let current = true;
-    setProjectsError(false);
+    setListPhase("loading");
     void listProjectRows("active").then(value => {
-      if (current) { setProjects(value); setProjectId(previous => value.some(item => item.id === previous) ? previous : value[0]?.id ?? ""); }
-    }).catch(() => { if (current) setProjectsError(true); });
+      if (current) { setProjects(value); setListPhase("ready"); setProjectId(previous => value.some(item => item.id === previous) ? previous : value[0]?.id ?? ""); }
+    }).catch(cause => { if (current) { setProjects([]); setListPhase(projectListPhaseFromError(cause)); } });
     return () => { current = false; };
   }, [identity, version]);
 
   const selectedProject = projects.find(project => project.id === projectId);
+  const listEmpty = projectListState({ phase: listPhase, count: projects.length, query: "" });
   useEffect(() => {
     let current = true;
     setUploadError("");
@@ -241,12 +243,14 @@ export default function StorageSpace({ session, onAssets, onOpenProject, onMembe
       {files && <p className="storage-scope">当前工作室，含归档项目。{filter.query || filter.media !== "all" ? `筛选结果 ${files.filtered.count} 份原件，占用 ${storageBytes(files.filtered.bytes)}` : `共 ${files.summary.fileCount} 份已登记原件`}。同一原件的多处引用不重复列出。</p>}
       {filesError && <div className="storage-error" role="alert"><span>文件明细读取失败：{filesError}{fileRows.length > 0 && "下方保留上次读取的原件和统计，请留意更新时间。"}</span><button type="button" onClick={refresh}>重新读取</button></div>}
       {filesBusy && !fileRows.length ? <WorkspaceLoading label="正在读取已登记原件"/> : fileRows.length ? <><div className="storage-file-list"><div className="storage-file-columns" aria-hidden="true"><span>文件 / 所属项目</span><span>登记大小</span><span>新增时间</span><span /></div>{fileRows.map(item => <div className="storage-file-row" key={item.id}><button type="button" className="storage-file-name storage-file-preview" onClick={() => setSelectedFile(item)} aria-label={`预览原件：${item.name || "未命名原件"}`}><FileIcon mime={item.mimeType} /><span><strong title={item.name}>{item.name || "未命名原件"}</strong><span>{item.projectName || "所属项目未记录"}{item.projectStatus === "archived" ? " · 已归档" : ""}</span></span></button><span title={storageExactBytes(item.size)}>{storageBytes(item.size)}</span><time dateTime={item.createdAt}>{dateTime(item.createdAt)}</time>{item.projectId ? <button type="button" className="storage-file-open" onClick={() => openProject(item.projectId)} aria-label={`回到项目：${item.projectName}`}><ArrowUpRight size={16} /></button> : <span />}</div>)}</div>{files?.nextCursor && <button type="button" className="storage-more" disabled={filesBusy} onClick={() => void moreFiles()}>{filesBusy ? "正在读取…" : "加载更多原件"}</button>}<p className="storage-scope">已显示 {fileRows.length} 份原件。未采用不等于可删除，清理前仍需核对运行与历史引用。</p></> : !filesError && <div className="storage-empty"><HardDrive size={32} strokeWidth={1.2} /><h2>{filter.query || filter.media !== "all" ? "没有符合条件的文件" : "还没有已登记原件"}</h2><p>{filter.query || filter.media !== "all" ? "试试其他名称或类型。" : "前往资产页，为项目上传第一份材料。"}</p><button type="button" onClick={() => { if (filter.query || filter.media !== "all") { setSearch(""); setFilter(emptyFilter); } else onAssets(); }}>{filter.query || filter.media !== "all" ? "清除筛选" : "查看资产"}</button></div>}
-    </div> : <div className="storage-uploads account-surface-card"><div className="storage-upload-heading"><div><h2>按项目查看原上传</h2><p>这里只显示本人在所选活动项目分支最近的上传，最多 200 条；不代表工作室全部预留。</p></div><label><span className="sr-only">上传所属项目</span><select value={projectId} disabled={!!operation || !projects.length} onChange={event => { setProjectId(event.target.value); setUploadNotice(""); setUploadActionError(""); setActiveUpload(null); }}><option value="" disabled>选择项目</option>{projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label></div>
-      {projectsError && <div className="storage-error" role="alert">项目列表暂时无法读取。<button type="button" onClick={refresh}>重试</button></div>}
+    </div> : <div className="storage-uploads account-surface-card"><div className="storage-upload-heading"><div><h2>按项目查看原上传</h2><p>这里只显示本人在所选活动项目分支最近的上传，最多 200 条；不代表工作室全部预留。</p></div><label><span className="sr-only">上传所属项目</span><select value={projectId} disabled={!!operation || listPhase !== "ready" || !projects.length} onChange={event => { setProjectId(event.target.value); setUploadNotice(""); setUploadActionError(""); setActiveUpload(null); }}><option value="" disabled>{listPhase === "loading" ? "正在读取项目…" : listPhase === "forbidden" ? "没有权限" : listPhase === "error" ? "项目读不出来" : "选择项目"}</option>{projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label></div>
+      {listPhase === "loading" && listEmpty && <p className="storage-upload-notice" role="status">{listEmpty.title}</p>}
+      {listPhase === "forbidden" && listEmpty && <div className="storage-error" role="alert">{listEmpty.title}。这不是空列表，也不是读取失败。</div>}
+      {listPhase === "error" && listEmpty && <div className="storage-error" role="alert"><span>{listEmpty.title}</span><button type="button" onClick={refresh}>{listEmpty.action ?? "再试一次"}</button></div>}
       {uploadError && <div className="storage-error" role="alert"><span>{uploadError}{uploads?.items.length ? " 下方保留上次读取的原上传记录，操作前仍会核对服务端状态。" : ""}</span><button type="button" disabled={!!operation} onClick={refresh}>刷新原记录</button></div>}
       {uploadActionError && <div className="storage-error" role="alert"><span>{uploadActionError}</span><button type="button" disabled={!!operation} onClick={() => { setUploadActionError(""); refresh(); }}>刷新原记录</button></div>}
       {uploadNotice && <p className="storage-upload-notice" role="status"><Check size={15} />{uploadNotice}</p>}
-      {uploadsBusy ? <WorkspaceLoading label="正在读取原上传"/> : uploads?.items.length ? <div className="storage-upload-list">{uploads.items.map(item => <div className="storage-upload-row" key={item.id}><div className="storage-file-name"><Upload size={19} /><div><strong>{item.name}</strong><span>{storageUploadExpired(item) && ["uploading", "checking"].includes(item.state) ? "已过期" : statusNames[item.state] || item.state} · 文件 {storageBytes(item.size)}{item.state === "uploading" ? ` · 已传输 ${storageBytes(item.receivedBytes)}` : ""}</span></div></div><div className="storage-upload-actions">{operation === "resume" && activeUpload?.id === item.id ? <button type="button" onClick={() => controller.current?.abort()}><Pause size={14} />暂停</button> : writable && item.state === "uploading" && !storageUploadExpired(item) ? <button type="button" disabled={!!operation} onClick={() => { setActiveUpload(item); if (fileInput.current) { fileInput.current.value = ""; fileInput.current.click(); } }}>重选原文件继续</button> : null}{writable && ["uploading", "checking"].includes(item.state) && !storageUploadExpired(item) && <button type="button" disabled={!!operation} onClick={() => setCancelTarget(item)}>取消上传</button>}</div>{activeUpload?.id === item.id && progress && <p className="storage-upload-progress" role="status">{progress.phase === "hashing" ? "核对原文件" : progress.phase === "checking" ? "服务端检查" : "上传中"} {progress.total > 0 ? `${Math.floor(progress.bytes / progress.total * 100)}%` : ""}</p>}</div>)}</div> : !uploadError && !projectsError && <div className="storage-empty"><Upload size={30} strokeWidth={1.2} /><h2>{projects.length ? "这个项目还没有本人上传记录" : "先从一个项目开始"}</h2><p>其他成员的上传和不在当前范围的记录不会在这里显示。</p><button type="button" onClick={onAssets}>前往资产</button></div>}
+      {uploadsBusy ? <WorkspaceLoading label="正在读取原上传"/> : uploads?.items.length ? <div className="storage-upload-list">{uploads.items.map(item => <div className="storage-upload-row" key={item.id}><div className="storage-file-name"><Upload size={19} /><div><strong>{item.name}</strong><span>{storageUploadExpired(item) && ["uploading", "checking"].includes(item.state) ? "已过期" : statusNames[item.state] || item.state} · 文件 {storageBytes(item.size)}{item.state === "uploading" ? ` · 已传输 ${storageBytes(item.receivedBytes)}` : ""}</span></div></div><div className="storage-upload-actions">{operation === "resume" && activeUpload?.id === item.id ? <button type="button" onClick={() => controller.current?.abort()}><Pause size={14} />暂停</button> : writable && item.state === "uploading" && !storageUploadExpired(item) ? <button type="button" disabled={!!operation} onClick={() => { setActiveUpload(item); if (fileInput.current) { fileInput.current.value = ""; fileInput.current.click(); } }}>重选原文件继续</button> : null}{writable && ["uploading", "checking"].includes(item.state) && !storageUploadExpired(item) && <button type="button" disabled={!!operation} onClick={() => setCancelTarget(item)}>取消上传</button>}</div>{activeUpload?.id === item.id && progress && <p className="storage-upload-progress" role="status">{progress.phase === "hashing" ? "核对原文件" : progress.phase === "checking" ? "服务端检查" : "上传中"} {progress.total > 0 ? `${Math.floor(progress.bytes / progress.total * 100)}%` : ""}</p>}</div>)}</div> : !uploadError && listPhase === "ready" && <div className="storage-empty"><Upload size={30} strokeWidth={1.2} /><h2>{projects.length ? "这个项目还没有本人上传记录" : (listEmpty?.title ?? "先从一个项目开始")}</h2><p>其他成员的上传和不在当前范围的记录不会在这里显示。</p><button type="button" onClick={onAssets}>前往资产</button></div>}
       <input className="sr-only" type="file" ref={fileInput} aria-label="选择待恢复上传的原文件" onChange={event => { const file = event.target.files?.[0]; if (file) void resume(file); }} />
     </div>}
     <Dialog open={!!selectedFile} onOpenChange={open => { if (!open) setSelectedFile(null); }}><DialogContent className="asset-preview-dialog">{selectedFile && <OriginalAssetDetail file={selectedFile} onOpenProject={id => { setSelectedFile(null); openProject(id); }} />}</DialogContent></Dialog>

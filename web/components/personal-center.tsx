@@ -15,6 +15,7 @@ import {PersonalToolsDialog,type PersonalToolsPane} from './personal-tools-dialo
 import { AccessKeyDialog, WorkspaceTeamDialog } from './account-access';
 import { PersonalControlDialog } from './personal-controls';
 import { TierMark } from './billing-marks';
+import { BRAND_PLUGIN_LABEL } from '@/lib/brand';
 
 export type PersonalCenterActions = {
  session: Session;
@@ -80,7 +81,7 @@ export default function PersonalCenter(props: Props) {
     <button type="button" className="personal-mode" onClick={()=>openTools('appearance')}><Moon/><span>外观设置</span><ChevronRight className="personal-chevron"/></button>
     {session.role==='owner'&&<button type="button" onClick={()=>openPanel('redeem')}><Gift/><span>权益兑换</span><ChevronRight className="personal-chevron"/></button>}
     <button type="button" onClick={()=>openPanel('watermark')}><Stamp/><span>AI 水印设置</span><ChevronRight className="personal-chevron"/></button>
-    <button type="button" onClick={()=>openPanel('plugin')}><Plug/><span>ORAFO Plugin</span><ChevronRight className="personal-chevron"/></button>
+    <button type="button" onClick={()=>openPanel('plugin')}><Plug/><span>{BRAND_PLUGIN_LABEL}</span><ChevronRight className="personal-chevron"/></button>
     <details className="personal-upcoming"><summary>私有创作与导出</summary><button type="button" onClick={()=>openTools('skills')}><Stamp/><span>私有技能</span><ChevronRight className="personal-chevron"/></button><button type="button" onClick={()=>openTools('plugins')}><Plug/><span>工作流扩展</span><ChevronRight className="personal-chevron"/></button><button type="button" onClick={()=>openTools('watermark')}><Stamp/><span>导出副本水印</span><ChevronRight className="personal-chevron"/></button>{session.role==='owner'&&<button type="button" onClick={()=>openTools('redeem')}><Gift/><span>签发码兑换</span><ChevronRight className="personal-chevron"/></button>}</details>
     <button type="button" aria-label="创作动态" onClick={()=>go(props.onNotifications)}><Activity/><span>创作动态</span><ChevronRight className="personal-chevron"/></button>
     <button type="button" aria-label={props.messageUnread?`消息，${props.messageUnread} 条未读`:'消息'} onClick={()=>go(props.onMessages)}><Mail/><span>消息</span>{(props.messageUnread??0)>0&&<em className="personal-message-count">{props.messageUnread!>99?'99+':props.messageUnread}</em>}<ChevronRight className="personal-chevron"/></button>

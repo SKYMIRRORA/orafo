@@ -175,7 +175,7 @@ describe("speech runs", () => {
     expect(speechBlocked([])).toBe(SPEECH_HINT);
     expect(speechBlocked([{ id: "audio.tts", available: false }])).toBe(SPEECH_HINT);
     expect(speechBlocked(capabilities)).toBeNull();
-    expect(SPEECH_HINT).toBe("在 backend/.env.local 填写 ORAFO_TTS_* 后重新运行 npm run dev");
+    expect(SPEECH_HINT).toBe("在 backend/.env.local 填写语音合成相关配置后重新运行 npm run dev");
   });
 });
 
@@ -188,7 +188,7 @@ describe("video request helpers", () => {
     expect(videoControls("9:16", 30, "MiniMax-H3-Max")).toMatchObject({ durationSeconds: 5, ratio: "9:16", adjustedDuration: true });
     expect(videoControls("16:9", 6, "wan3.0-video")).toMatchObject({ durationSeconds: 6, resolution: "720P" });
     expect(videoControls("16:9", 6, "doubao-seedance-2-5-260628")).toMatchObject({ durationSeconds: 6, resolution: "720p" });
-    expect(videoBlocked(undefined)).toContain("ORAFO_VIDEO_");
+    expect(videoBlocked(undefined)).toContain("视频生成相关配置");
     expect(videoBlocked([{ id: "video.generate", available: true, model: "MiniMax-H3" }])).toBeNull();
   });
 
@@ -239,8 +239,8 @@ describe("image request helpers", () => {
       { id: "image.multireference", modality: "image", available: multireference },
     ];
     expect(generationBlocker(undefined, { references: 2 })).toBeNull();
-    expect(generationBlocker(caps(false, true), { references: 0 })).toBe("出图模型还没有配置：在 backend/.env.local 填好 ORAFO_IMAGE_* 后重新运行 npm run dev");
-    expect(generationBlocker([], { references: 0 })).toBe("出图模型还没有配置：在 backend/.env.local 填好 ORAFO_IMAGE_* 后重新运行 npm run dev");
+    expect(generationBlocker(caps(false, true), { references: 0 })).toBe("出图模型还没有配置：在 backend/.env.local 填好图片生成相关配置后重新运行 npm run dev");
+    expect(generationBlocker([], { references: 0 })).toBe("出图模型还没有配置：在 backend/.env.local 填好图片生成相关配置后重新运行 npm run dev");
     expect(generationBlocker(caps(true, false), { references: 1 })).toBe("参考图出图还没有配置；去掉参考图即可直接出图");
     expect(generationBlocker(caps(true, false), { references: 0 })).toBeNull();
     expect(generationBlocker(caps(true, true), { references: 3 })).toBeNull();

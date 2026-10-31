@@ -5,6 +5,7 @@ import {getSessionScope} from '@/lib/orafo/session-scope';
 import type {Session} from '@/lib/orafo/types';
 import {SupportThread} from './support-thread';
 import type {SupportFeedback} from '@/lib/orafo/support-feedback';
+import { shownError } from '@/lib/orafo/shown-error';
 
 export type SupportProcessing={operationId:string;feedbackId:string;revision:number;state:'received'|'processing'|'needs_information'|'resolved';reply:string;updatedAt:string};
 type Channels={email:string;businessEmail:string;revision:number};
@@ -21,7 +22,7 @@ export function SupportAdmin({session,mode,onSaved}:{session:Session;mode:'conta
  const [channels,setChannels]=useState<Channels|null>(null),[email,setEmail]=useState(''),[businessEmail,setBusinessEmail]=useState('');
  const [items,setItems]=useState<(SupportFeedback&{processing?:SupportProcessing})[]>([]),[cursor,setCursor]=useState(''),[query,setQuery]=useState('');
  const [selected,setSelected]=useState<SupportFeedback&{processing?:SupportProcessing}|null>(null),[state,setState]=useState<SupportProcessing['state']>('processing'),[reply,setReply]=useState('');
- const fail=(cause:unknown)=>cause instanceof Error?cause.message:'暂时无法核对，输入和原编号保持。';
+ const fail=(cause:unknown)=>shownError(cause,'暂时无法核对，输入和原编号保持。');
  useEffect(()=>{live.current=true;try{const raw=sessionStorage.getItem(key);if(raw){const value=JSON.parse(raw);if(!value||!['channels','progress'].includes(value.kind)||!value.body)throw Error();setPending(value)}}catch{setBlocked(true);setError('本机原处理记录无法读取，已暂停新保存。请保留浏览器记录。')}return()=>{live.current=false}},[key]);
  async function load(more=false){if(locked.current)return;locked.current=true;setBusy(true);setError('');try{
   if(mode==='contact'){const result=await api.request<Channels>('GET','/support/contact');if(!current())return;if(!Number.isSafeInteger(result.revision)||result.revision<0)throw Error('当前服务还未提供联系渠道配置，请更新后重新读取。');setChannels(result);setEmail(result.email);setBusinessEmail(result.businessEmail)}

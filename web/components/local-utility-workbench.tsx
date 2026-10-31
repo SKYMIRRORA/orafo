@@ -11,6 +11,7 @@ import { FunctionHelp, useHelpPreservedOperation } from './function-help';
 import QRCode from 'qrcode';
 import type { LocalUtility } from '@/lib/orafo/local-utility-catalog';
 import { runLocalUtility, type LocalUtilityResult } from '@/lib/orafo/local-utility-engine';
+import { shownError } from '@/lib/orafo/shown-error';
 import './local-utility-workbench.css';
 
 export function LocalUtilityWorkbench({ tool }: { tool: LocalUtility }) {
@@ -75,7 +76,7 @@ export function LocalUtilityWorkbench({ tool }: { tool: LocalUtility }) {
         const computed = runLocalUtility(tool.id, input, options);
         if (current()) setResult(computed);
       }
-    } catch (cause) { if (current()) setError(cause instanceof Error ? cause.message : '处理失败，请检查输入。'); }
+    } catch (cause) { if (current()) setError(shownError(cause, '处理失败，请检查输入。')); }
     finally { if (current()) setBusy(false); }
   }
   async function copyResult() {

@@ -5,6 +5,7 @@ import { ArrowUpRight, Coins, Copy, Gem, HardDrive, HelpCircle, KeyRound, Mail, 
 import { toast } from 'sonner';
 import { getBilling, formatCredits, type BillingAccount } from '@/lib/orafo/billing';
 import { api } from '@/lib/orafo/http';
+import { shownError } from '@/lib/orafo/shown-error';
 import type { Session } from '@/lib/orafo/types';
 import { AccessKeyDialog, WorkspaceTeamDialog } from './account-access';
 import './account-card-theme.css';
@@ -73,7 +74,7 @@ export function LegacyStorageSpace({ session, onAssets, onOpenProject }: { sessi
  useEffect(() => {
   const current = ++generation.current;
   setPage(null); setRows([]); setLoading(true); setError(''); setMore(false); moreLock.current = false;
-  load().then(value => { if (current === generation.current) { setPage(value); setRows(value.items); } }, failure => { if (current === generation.current) setError(failure instanceof Error ? failure.message : '文件列表暂时无法读取。'); }).finally(() => { if (current === generation.current) setLoading(false); });
+  load().then(value => { if (current === generation.current) { setPage(value); setRows(value.items); } }, failure => { if (current === generation.current) setError(shownError(failure, '文件列表暂时无法读取。')); }).finally(() => { if (current === generation.current) setLoading(false); });
   return () => { generation.current++; };
  }, [session.workspace.id, session.user.id, filter, version]);
  const loadMore = async () => {
@@ -81,7 +82,7 @@ export function LegacyStorageSpace({ session, onAssets, onOpenProject }: { sessi
   const current = generation.current;
   moreLock.current = true; setMore(true); setError('');
   try { const value = await load(page.nextCursor); if (current === generation.current) { setPage(value); setRows(previous => { const ids = new Set(previous.map(item => item.id)); return [...previous, ...value.items.filter(item => !ids.has(item.id))]; }); } }
-  catch (failure) { if (current === generation.current) setError(failure instanceof Error ? failure.message : '后续文件暂时无法读取，已保留当前列表。'); }
+  catch (failure) { if (current === generation.current) setError(shownError(failure, '后续文件暂时无法读取，已保留当前列表。')); }
   finally { if (current === generation.current) { moreLock.current = false; setMore(false); } }
  };
  const capacity = account.account?.capacity;

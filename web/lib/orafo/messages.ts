@@ -22,7 +22,7 @@ export const messageActionLabel: Record<MessageAction, string> = {
   projects: "打开项目",
   skills: "打开技能",
   knowledge: "打开知识库",
-  explore: "打开灵感广场",
+  explore: "打开创意示例",
   director: "打开导演台",
   console: "打开参数台",
 };

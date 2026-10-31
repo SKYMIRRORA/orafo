@@ -35,7 +35,7 @@ describe("qwen dictation", () => {
   });
 
   it("uses fixed chinese when qwen does not return text", () => {
-    expect(dictationFailure(new OrafoApiError(503, { code: "capability_unavailable", message: "provider" }))).toContain("ORAFO_TTS_*");
+    expect(dictationFailure(new OrafoApiError(503, { code: "capability_unavailable", message: "provider" }))).toContain("语音合成相关配置");
     expect(dictationFailure(new OrafoApiError(502, { code: "http_502", message: "bad gateway" }))).toBe("千问这次没有返回文字，请再说一次");
     expect(dictationFailure(new Error("microphone"))).toBe("千问这次没有返回文字，请再说一次");
   });

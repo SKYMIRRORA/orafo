@@ -119,7 +119,7 @@ const movements = ['按描述', '固定镜头', '缓慢推进', '缓慢拉远', 
 const durations = [2, 3, 4, 5, 6, 8, 10, 12, 15];
 
 export function CanvasComposer(props: CanvasComposerProps) {
- const speechHint = props.speechBlocked?.includes('ORAFO_TTS_') ? '配音服务尚未配置' : props.speechBlocked;
+ const speechHint = props.speechBlocked;
  const box = useRef<HTMLTextAreaElement>(null);
  const lineBox = useRef<HTMLTextAreaElement>(null);
  const captionBox = useRef<HTMLTextAreaElement>(null);

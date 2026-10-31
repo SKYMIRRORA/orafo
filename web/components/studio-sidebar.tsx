@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { Code2, BookOpen, Box, ClipboardList, Compass, FolderOpen, HelpCircle, Images, LayoutDashboard, LayoutTemplate, Mail, PanelLeft, Plus, Settings2, Sparkles, ListChecks, Users } from 'lucide-react';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarProvider, useSidebar } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { BRAND_NAME, BRAND_MARK_LETTER } from '@/lib/brand';
 
 const COLLAPSE_SETTLE_MS = 150;
 const SIDEBAR_AUTO_COLLAPSE = 1024;
@@ -12,7 +13,7 @@ const SIDEBAR_COOKIE = 'sidebar_state';
 const NAV = [
  { id: 'home', name: '首页', icon: LayoutDashboard },
  { id: 'projects', name: '项目', icon: FolderOpen },
- { id: 'explore', name: '灵感广场', icon: Compass },
+ { id: 'explore', name: '创意示例', icon: Compass },
 ] as const;
 
 type StudioView = 'assets' | 'asset-management' | 'account' | 'storage' | 'home' | 'projects' | 'explore' | 'editor' | 'tools' | 'skills' | 'skill' | 'developer' | 'features' | 'knowledge' | 'director' | 'messages' | 'creative-admin';
@@ -115,14 +116,14 @@ function StudioSidebarBody(props: {
   <div className={shell} style={collapsed && wide ? { width: 'var(--sidebar-width)', flexShrink: 0, alignSelf: 'flex-start' } : undefined}>
    <SidebarHeader className="side-brand">
     {wide && (
-     <button type="button" className="brand-home" onClick={() => props.onNavigate('home')} aria-label="ORAFO 首页">
+     <button type="button" className="brand-home" onClick={() => props.onNavigate('home')} aria-label={`${BRAND_NAME} 首页`}>
       <span className="brand-mark"><svg width="27" height="27" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M12 3 2 14l10 11 10-11L12 3Z" stroke="currentColor" strokeWidth="1.7"/><path d="M16 3 6 14l10 11 10-11L16 3Z" stroke="currentColor" strokeWidth="1.7"/></svg></span>
-      <span className="brand-name">ORAFO</span>
+      <span className="brand-name">{BRAND_NAME}</span>
      </button>
     )}
     {!isMobile && (
      <RailButton className="sidebar-toggle" label={wide ? '收起侧边栏' : '展开侧边栏'} expanded={!collapsed} onClick={toggleSidebar} tip>
-      {!wide && <span className="rail-mark" aria-hidden="true">O</span>}
+      {!wide && <span className="rail-mark" aria-hidden="true">{BRAND_MARK_LETTER}</span>}
       <PanelLeft className="panel-icon" size={glyph} />
      </RailButton>
     )}
@@ -154,10 +155,10 @@ function StudioSidebarBody(props: {
      <RailButton label="创作管理员" active={props.view === 'creative-admin'} onClick={() => props.onNavigate('creative-admin')} tip={tip} tipDetail="用一句话说目标，看四态进度与行动历史；不替代个人助手"><ClipboardList size={glyph}/>{wide && <span>创作管理员</span>}</RailButton>
      <RailButton label="3D导演台" active={props.view === 'director'} onClick={() => props.onNavigate('director')} tip={tip} tipDetail="素模站位与机位预览，支持几何 OBJ 与全景背景副本"><Box size={glyph}/>{wide && <span>3D导演台</span>}</RailButton>
      <RailButton label="创作资源" active={props.view === 'tools' || props.view === 'skills' || props.view === 'skill'} onClick={() => props.onNavigate('skills')} tip={tip} tipDetail="技能/专用工具/插件连接合集；创作团队在开发者中心，不在此执行"><Sparkles size={glyph}/>{wide && <span>创作资源</span>}</RailButton>
-     {wide && <span className="side-section-label">探索</span>}
-     <RailButton label="创作知识库" active={props.view === 'knowledge'} onClick={() => props.onNavigate('knowledge')} tip={tip} tipDetail="方法、规范与参考文档；与灵感广场、创作者社区、创作资源分列"><BookOpen size={glyph}/>{wide && <span>创作知识库</span>}</RailButton>
-     <RailButton label="灵感广场" active={props.view === 'explore' && !props.assetView} onClick={() => props.onNavigate('explore')} tip={tip} tipDetail="浏览案例与灵感，不等于知识库"><Compass size={glyph}/>{wide && <span>灵感广场</span>}</RailButton>
-     <RailButton label="创作者社区" active={false} onClick={() => { history.pushState(null, '', '#community'); window.dispatchEvent(new HashChangeEvent('hashchange')); }} tip={tip} tipDetail="看公开作品与做法，也可发布；不等于灵感广场或创作知识库"><Users size={glyph}/>{wide && <span>创作者社区</span>}</RailButton>
+     {wide && <span className="side-section-label">浏览</span>}
+     <RailButton label="创作知识库" active={props.view === 'knowledge'} onClick={() => props.onNavigate('knowledge')} tip={tip} tipDetail="方法、规范与参考文档；与创意示例、创作者社区、创作资源分列"><BookOpen size={glyph}/>{wide && <span>创作知识库</span>}</RailButton>
+     <RailButton label="创意示例" active={props.view === 'explore' && !props.assetView} onClick={() => props.onNavigate('explore')} tip={tip} tipDetail="浏览平台创意示例；社区作品见创作者社区。不等于知识库"><Compass size={glyph}/>{wide && <span>创意示例</span>}</RailButton>
+     <RailButton label="创作者社区" active={false} onClick={() => { history.pushState(null, '', '#community'); window.dispatchEvent(new HashChangeEvent('hashchange')); }} tip={tip} tipDetail="看公开作品与做法，也可发布；不等于创意示例或创作知识库"><Users size={glyph}/>{wide && <span>创作者社区</span>}</RailButton>
     </nav>
    </SidebarContent>
    <SidebarFooter className="side-footer">

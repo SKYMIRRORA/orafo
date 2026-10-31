@@ -4,6 +4,7 @@ import { EditorDraftStatus } from '@/components/editor-draft-status';
 import { executionState } from '@/components/assistant/execution-workbench';
 import { cacheScopeNamespace, type CacheScope } from '@/lib/orafo/cache/scope';
 import { getSessionScope, onSessionScope } from '@/lib/orafo/session-scope';
+import { shownError } from '@/lib/orafo/shown-error';
 import { useExecutionFormDraft } from '@/lib/orafo/use-execution-form-draft';
 import { LOCAL_PRODUCTION_NOTICE, LocalProductionClient, localSources, localTextSources, type LocalInspection, type LocalOperationResult, type LocalPending, type LocalProject, type LocalTaskPin, type LocalTaskView } from '@/lib/orafo/local-production';
 import type { Snapshot } from '@/lib/orafo/types';
@@ -15,7 +16,7 @@ type Draft = { noteId: string; takeId: string; planId: string };
 const empty = (): Draft => ({ noteId: '', takeId: '', planId: '' });
 const parseDraft = (value: unknown): Draft | null => { if (!value || typeof value !== 'object') return null; const row = value as Draft; return ['noteId', 'takeId', 'planId'].every(key => typeof row[key as keyof Draft] === 'string' && row[key as keyof Draft].length < 100) ? { noteId: row.noteId, takeId: row.takeId, planId: row.planId } : null; };
 const taskName = (view: LocalTaskView) => view.task.spec.recipe === 'text.prepare' ? '文稿整理' : '素材检查';
-const problem = (cause: unknown) => cause instanceof Error ? cause.message : '原结果暂时无法核对，请保留原编号后重新读取。';
+const problem = (cause: unknown) => shownError(cause, '原结果暂时无法核对，请保留原编号后重新读取。');
 
 function ImagePreview({ image }: { image: Blob }) {
   const [url, setURL] = useState('');

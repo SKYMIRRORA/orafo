@@ -11,6 +11,7 @@ import { OrafoApiError } from "@/lib/orafo/http";
 import type { Project } from "@/lib/studio";
 import { FilmExportJournal, filmExportStorageKey, requireCurrentFilmExport, requireSettledTimelineForExport, startJournaledFilmExport } from "@/lib/orafo/film-export-entry";
 import { exportDimensions } from '@/lib/orafo/creation-page-navigation';
+import { shownError } from "@/lib/orafo/shown-error";
 
 const terminal = new Set(["succeeded", "failed", "cancelled"]);
 const unavailable = "原导出状态暂时取不到；没有创建另一份任务，可稍后核对。";
@@ -19,7 +20,7 @@ export function FilmExportDialog({ project, branchId, onSave, onClose, isCurrent
   const scope = { workspaceId: session.workspace.id, actorId: session.user.id, projectId: project.id, branchId };
   const storageKey = filmExportStorageKey(scope);
   const journal = useMemo(() => { let storage: Storage | undefined; try { storage = localStorage; } catch { /* blocked storage must refuse a new export */ } return new FilmExportJournal(scope, storage); }, [storageKey]);
-  const [initial] = useState(() => { try { return { prepared: journal.read(), error: "" }; } catch (error) { return { prepared: null, error: error instanceof Error ? error.message : "原导出记录无法核对" }; } });
+  const [initial] = useState(() => { try { return { prepared: journal.read(), error: "" }; } catch (error) { return { prepared: null, error: shownError(error, "原导出记录无法核对") }; } });
   const [prepared, setPrepared] = useState<PreparedFilmExport | null>(initial.prepared);
   const [receipt, setReceipt] = useState<FilmExportReceipt | null>(null);
   const [busy, setBusy] = useState(false);
@@ -36,7 +37,7 @@ export function FilmExportDialog({ project, branchId, onSave, onClose, isCurrent
     if (!current()) return;
     lock.current = true; setBusy(true); setMessage("");
     try { await action(); }
-    catch (error) { if (current()) setMessage(error instanceof OrafoApiError ? `导出尚未完成（${error.code}）。原身份已保留，请核对原导出。` : error instanceof Error ? error.message : "导出尚未完成，镜头与剪辑均已保留。"); }
+    catch (error) { if (current()) setMessage(error instanceof OrafoApiError ? `导出尚未完成。原身份已保留，请核对原导出。` : shownError(error, "导出尚未完成，镜头与剪辑均已保留。")); }
     finally { lock.current = false; if (current()) setBusy(false); }
   };
   useEffect(() => {

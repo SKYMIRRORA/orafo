@@ -8,6 +8,7 @@ import { DramaProductionClient, type DramaOperation, type DramaPlan, type DramaS
 import { requireProjectContextTask } from './drama-context-task';
 import { projectMemoryGoalKey, projectMemoryPinSchema, projectMemoryPolicySchema, projectMemorySelectionSchema, type ProjectMemorySelection } from './drama-project-memory';
 import { projectKnowledgeGoalKey, projectKnowledgePinSchema, projectKnowledgePolicySchema, projectKnowledgeSelectionSchema, type ProjectKnowledgeSelection } from './drama-project-knowledge';
+import { shownError } from "./shown-error";
 
 export const AGENT_RUN_BASE = '/runtime/drama-agents/v1';
 export const professionalTextBudget = { maxSteps: 3, maxImages: 0, maxAudio: 0, maxVideos: 0, maxOutputTokens: 4000, maxDurationSeconds: 600 } as const;
@@ -72,7 +73,7 @@ const samePin = (left: unknown, right: unknown) => { if (left === undefined || r
 function directPinMatches(pin: unknown, selections: { pin: { id: string; digest: string }; inherited: boolean }[] | undefined) { const direct = (selections ?? []).filter(value => !value.inherited); return pin === undefined ? direct.length === 0 : direct.length === 1 && samePin(pin, direct[0].pin); }
 const scopeKey = (scope: AgentRunScope) => [scope.workspaceId, scope.userId, scope.projectId, scope.branchId, scope.targetId, scope.personaId].map(encodeURIComponent).join(':');
 const rejected = (error: unknown) => error instanceof OrafoApiError && error.code !== 'auth_scope_changed' && error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status);
-export const agentRunError = (error: unknown) => error instanceof Error ? error.message : '原任务暂时无法读取，请保留当前要求。';
+export const agentRunError = (error: unknown) => shownError(error, '原任务暂时无法读取，请保留当前要求。');
 export function agentExecutionBounds(policy: AgentRunPolicy) {
   const limits = Object.fromEntries(Object.entries(professionalTextLimits).map(([key, value]) => [key, Math.min(value, policy.limits[key as keyof typeof policy.limits])])) as z.infer<typeof limitsSchema>;
   const budget = { ...professionalTextBudget, maxSteps: limits.maxModelSteps, maxOutputTokens: limits.outputTokenLimit, maxDurationSeconds: Math.floor(limits.deadlineMs / 1000) };

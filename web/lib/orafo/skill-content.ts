@@ -1,4 +1,5 @@
 import type { Skill } from '../studio.ts';
+import { BRAND_NAME } from '../brand';
 
 export type SkillGuide = {
  outcome: string;
@@ -21,7 +22,7 @@ const sharedBoundaries = [
 ];
 
 const builtinSource: SkillGuide['source'] = {
- label: 'ORAFO 内置方法',
+ label: `${BRAND_NAME} 内置方法`,
  note: '按当前创作工序编写；下方输入与输出为原创静态示意，未调用模型或生成媒体。',
 };
 const rewrittenSource: SkillGuide['source'] = {
@@ -173,7 +174,7 @@ E：与旧同事创业，先面对自己曾经的管理错误。
   checks: ['原文事实、已有设定与新增设计可区分。', '已有对象不换名、不重复建同名卡；全剧画风一致。', '跨镜服装、空间与持物状态能逐项对照。'],
   boundaries: ['没有剧本先补正文；一次最多24张人物和场景卡。', '结构化连续性目标沿正式制作编辑器修改；旧媒体保留，生成和采用另走原入口。'],
   example: { presentation: 'columns', input: '动画短剧，修鞋师傅穿蓝围裙，孩子来取红童鞋。整理人物和店门口。', output: '卡片提案示意\n师傅：保留蓝围裙，口袋位置作为待选设计。\n孩子：只沿正文确定身份，未写年龄先列问题。\n修鞋铺：门在左；红童鞋初始放柜台，递还后归孩子。\n这是原创文字设定，尚无图片文件。' },
-  source: { label: '参考 short-drama-assets · ORAFO 适配', url: 'https://github.com/zenstory-ai/drama-skills/tree/fdb7b7c58017e3eae64eca382c2a85ede368dab0/skills/short-drama-assets', note: 'MIT；参考时点 fdb7b7c，方法与示意为原创改写，非原包；未执行上游脚本。' },
+  source: { label: `参考 short-drama-assets · ${BRAND_NAME} 适配`, url: 'https://github.com/zenstory-ai/drama-skills/tree/fdb7b7c58017e3eae64eca382c2a85ede368dab0/skills/short-drama-assets', note: 'MIT；参考时点 fdb7b7c，方法与示意为原创改写，非原包；未执行上游脚本。' },
  },
  'script-rewrite': {
   outcome: '围绕人物此刻的目的和潜台词，逐句打磨原对白并保留其他正文。',
@@ -182,7 +183,7 @@ E：与旧同事创业，先面对自己曾经的管理错误。
   checks: ['每个原句精确且唯一，替换范围不重叠。', '人物目标、事实和关系保留，语言习惯能区分角色。', '动作、旁白和未点名对白保持，不把局改变成整稿重写。'],
   boundaries: ['一次最多40处原句替换；重复原句需先由作者区分定位。', '不改镜头台词字段或配音；结构化多块正文需逐段在正式编辑器处理。'],
   example: { presentation: 'prose', input: '原稿已写师傅再次给鞋底补胶；原句“我一直在等你回来拿鞋。”，他不肯承认惦记，其他对白与动作保持。', output: '原创改法示意\n原句：我一直在等你回来拿鞋。\n替换句：鞋底又粘了一遍。试试。\n说明：把直说的惦记藏在原稿已写的补胶里；师傅仍在还鞋，没有补写新情节。' },
-  source: { label: '参考 sw-dialogue · ORAFO 适配', url: 'https://github.com/jtydhr88/screenwriting-skills/tree/51115f18d160aa8b2ac5813e4432b6f0b425358f/plugins/screenwriting/skills/sw-dialogue', note: 'MIT原创方法部分；参考时点 51115f1。方法与示意原创改写，未复制书籍、剧本或译文引文。' },
+  source: { label: `参考 sw-dialogue · ${BRAND_NAME} 适配`, url: 'https://github.com/jtydhr88/screenwriting-skills/tree/51115f18d160aa8b2ac5813e4432b6f0b425358f/plugins/screenwriting/skills/sw-dialogue', note: 'MIT原创方法部分；参考时点 51115f1。方法与示意原创改写，未复制书籍、剧本或译文引文。' },
  },
  'female-serial': {
   outcome: '把提供的女频材料切成有连续性依据的竖屏分集与逐镜制作方案。',
@@ -207,7 +208,7 @@ E：与旧同事创业，先面对自己曾经的管理错误。
   checks: ['每镜一个主要动作或信息变化，时长可容纳。', '人物视线、左右、光源与道具持有者跨镜接续。', '引用ID真实，已有镜头名称、关联、对白和媒体保留。'],
   boundaries: ['缺任一必要卡就列问题，不能编ID；一次最多40镜。', '已有结构化连续性沿正式制作编辑器修改；本次不生成视频或首帧。'],
   example: { presentation: 'sequence', input: '师傅递还童鞋，15秒；师傅、孩子、修鞋铺卡已在工程，原对白保持。', output: '原创分镜示意\n01 中景5秒：师傅把童鞋推到柜台前，孩子在画面右。\n02 近景4秒：孩子伸手接鞋，鞋从左向右移动。\n03 双人中景6秒：孩子抱鞋抬头，师傅收回手；沿用原对白。\n引用原卡，尚无分镜图或视频文件。' },
-  source: { label: '参考 short-drama-storyboard · ORAFO 适配', url: 'https://github.com/zenstory-ai/drama-skills/tree/fdb7b7c58017e3eae64eca382c2a85ede368dab0/skills/short-drama-storyboard', note: 'MIT；参考时点 fdb7b7c。方法与示意为原创改写，未复制脚本；文字方案不代表首帧已采用。' },
+  source: { label: `参考 short-drama-storyboard · ${BRAND_NAME} 适配`, url: 'https://github.com/zenstory-ai/drama-skills/tree/fdb7b7c58017e3eae64eca382c2a85ede368dab0/skills/short-drama-storyboard', note: 'MIT；参考时点 fdb7b7c。方法与示意为原创改写，未复制脚本；文字方案不代表首帧已采用。' },
  },
  'micro-drama': {
   outcome: '把多集开发拆成可确认的阶段，点名哪一集后才写该集正文。',

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { shownError } from "@/lib/orafo/shown-error";
 import { TimelineCommandJournal, TIMELINE_HISTORY_LIMIT, timelineUndoCommand, type TimelineCommandOperation, type TimelineCommandScope } from "@/lib/orafo/timeline-command-journal";
 import type { PlannedCommand } from "@/lib/orafo/diff";
 
@@ -20,7 +21,7 @@ export function TimelineRecovery({ scope, busy, onRecovered, onPendingChange, on
   };
   useEffect(() => {
     live.current = { mounted: true, identity, route: location.hash, epoch: live.current.epoch + 1 };
-    const read = () => { try { show(); } catch (error) { setMessage(error instanceof Error ? error.message : "本机原剪辑记录暂不可读。"); onPendingChange?.(1); } };
+    const read = () => { try { show(); } catch (error) { setMessage(shownError(error, "本机原剪辑记录暂不可读。")); onPendingChange?.(1); } };
     read(); window.addEventListener("storage", read); window.addEventListener("orafo:timeline-command", read);
     return () => { live.current.mounted = false; live.current.epoch += 1; window.removeEventListener("storage", read); window.removeEventListener("orafo:timeline-command", read); };
   }, [journal]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -28,14 +29,14 @@ export function TimelineRecovery({ scope, busy, onRecovered, onPendingChange, on
     if (busy || lock.current) return;
     const epoch = live.current.epoch; if (!current(epoch)) return; lock.current = true; setWorking(true); setMessage("");
     try { const op = await journal.recover(id, () => current(epoch)); if (!current(epoch)) return; show(); await onRecovered?.(); if (current(epoch)) setMessage(op.state === "accepted" ? onRecovered ? "已查询到原修改成功回执，并回读当前剪辑；未续发批次余项。" : "已查询到原修改成功回执；未续发批次余项。" : "原修改未提交，请核对当前剪辑后明确重新编辑。"); }
-    catch (error) { if (current(epoch)) { try { show(); } catch { onPendingChange?.(1); } setMessage(error instanceof Error ? error.message : "原剪辑状态仍待核对，没有重新发送。"); } }
+    catch (error) { if (current(epoch)) { try { show(); } catch { onPendingChange?.(1); } setMessage(shownError(error, "原剪辑状态仍待核对，没有重新发送。")); } }
     finally { lock.current = false; if (current(epoch)) setWorking(false); }
   }
   async function undo(id: string) {
     if (!onUndo || busy || lock.current) return;
     const epoch = live.current.epoch; if (!current(epoch)) return; lock.current = true; setWorking(true); setMessage("");
     try { if (journal.entries().some(row => row.state === "pending")) throw new Error("原剪辑操作仍待核对，没有继续撤销。"); const op = await journal.recover(id, () => current(epoch)); if (!current(epoch)) return; const command = timelineUndoCommand(op); if (!command) throw new Error("原操作已撤销或无法按完整回执撤销，没有发送。"); await onUndo(command); if (!current(epoch)) return; const original = await journal.recover(id, () => current(epoch)); if (!original.undoneBy) throw new Error("原撤销结果仍待核对，没有再次发送。"); if (!current(epoch)) return; show(); await onRecovered?.(); if (current(epoch)) setMessage("已核对原撤销回执并回读剪辑；没有覆盖后来修改。"); }
-    catch (error) { if (current(epoch)) { try { show(); } catch { onPendingChange?.(1); } setMessage(error instanceof Error ? error.message : "撤销仍待核对，请查询原剪辑操作。"); } }
+    catch (error) { if (current(epoch)) { try { show(); } catch { onPendingChange?.(1); } setMessage(shownError(error, "撤销仍待核对，请查询原剪辑操作。")); } }
     finally { lock.current = false; if (current(epoch)) setWorking(false); }
   }
   return <TimelineRecoveryContent rows={rows} disabled={busy || working} message={message} more={more} onRecover={id => { void recover(id); }} onUndo={onUndo ? id => { void undo(id); } : undefined} onMore={() => { try { show(true); } catch (error) { setMessage(error instanceof Error ? error.message : "本机历史暂不可读。"); } }} />;

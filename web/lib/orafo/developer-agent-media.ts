@@ -2,6 +2,7 @@ import { captureSessionOperation, sessionOperationHttp } from './session-operati
 import { z } from 'zod';
 import { api, OrafoApiError, type Http } from './http';
 import { teamJSON, teamMediaLimitsSchema } from './creative-team-center';
+import { shownError } from "./shown-error";
 
 export const AGENT_MEDIA_BASE = '/runtime/developer-agent-media/v1';
 export type AgentMediaModality = 'image' | 'speech' | 'video';
@@ -44,7 +45,7 @@ const invalid = () => new AgentMediaError('invalid', '原媒体回执无法核�
 const storageError = () => new AgentMediaError('storage', '媒体原身份暂时无法可靠读写。请保留要求和原编号，恢复浏览器存储后只查询原操作；不会自动重新发送。');
 const pending = () => new AgentMediaError('pending', '原媒体操作结果仍待核对；只查询原身份，没有重新派发。');
 const definite = (error: unknown) => error instanceof OrafoApiError && error.code !== 'auth_scope_changed' && error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status);
-export const agentMediaError = (error: unknown) => error instanceof Error ? error.message : '媒体制作暂时无法核对，请保留当前要求。';
+export const agentMediaError = (error: unknown) => shownError(error, '媒体制作暂时无法核对，请保留当前要求。');
 export const mediaFileURL = (file: AgentMediaFile) => `/api/v1/assets/${encodeURIComponent(file.assetId)}/file`;
 export function mediaParameterOptions(capability: AgentMediaCapability, key: string): string[] { return (capability.parameters[key]?.options ?? []).map(String); }
 export function mediaParameterDefault(capability: AgentMediaCapability, key: string): string { const value = capability.parameters[key]?.default; return value === undefined ? mediaParameterOptions(capability, key)[0] ?? '' : String(value); }

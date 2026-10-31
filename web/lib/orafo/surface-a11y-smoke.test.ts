@@ -70,8 +70,8 @@ describe("ED5/X6/X8 surface a11y smokes (source-level)", () => {
   it("sidebar tipDetails distinguish community/canvas/knowledge/skills (X6 deepen)", () => {
     const src = read("components/studio-sidebar.tsx");
     expect(src).toContain("与侧栏素材库、项目内素材分列");
-    expect(src).toContain("与灵感广场、创作者社区、创作资源分列");
-    expect(src).toContain("不等于灵感广场或创作知识库");
+    expect(src).toContain("与创意示例、创作者社区、创作资源分列");
+    expect(src).toContain("不等于创意示例或创作知识库");
     expect(src).toContain("创作团队在开发者中心，不在此执行");
   });
 

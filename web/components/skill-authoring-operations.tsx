@@ -5,6 +5,7 @@ import {Dialog,DialogContent,DialogDescription,DialogTitle} from '@/components/u
 import {EditorDraftStatus} from '@/components/editor-draft-status';
 import {useEditorDraft} from '@/lib/orafo/use-editor-draft';
 import {getSessionScope} from '@/lib/orafo/session-scope';
+import {shownError} from '@/lib/orafo/shown-error';
 import {listProjectRows} from '@/lib/orafo/projects';
 import {methodSkillSchema,type MethodSkill} from '@/lib/orafo/method-reuse-center';
 import {methodLearningEvidenceSchema} from '@/lib/orafo/method-learning-evidence';
@@ -15,7 +16,7 @@ import './skill-authoring-operations.css';
 type Props={projectId:string;draftScope:readonly string[];readOnly?:boolean;disabled?:boolean};
 const draftSchema=z.object({learningEvidence:methodLearningEvidenceSchema.optional(),mode:z.enum(['save','copy','status']),skill:methodSkillSchema,namespace:z.enum(['builtin','project']),sourceProject:z.string(),sourceId:z.string(),sourceVersion:z.string(),pin:skillAuthoringSourcePinSchema.nullable(),copyId:z.string(),copyVersion:z.string(),copyStatus:z.enum(['draft','published']),nextStatus:z.enum(['deprecated','revoked'])}).strict();
 type Draft=z.infer<typeof draftSchema>;function parseDraft(v:unknown):Draft|null{const p=draftSchema.safeParse(v);return p.success?p.data:null;}
-const shown=(e:unknown)=>e instanceof Error?e.message:'原作者操作尚未完成，输入与编号保持。';
+const shown=(e:unknown)=>shownError(e,'原作者操作尚未完成，输入与编号保持。');
 const names:Record<string,string>={draft:'草稿',published:'已发布',deprecated:'已弃用',revoked:'已撤销','version.save':'新固定版本','version.copy':'跨来源复用','version.status':'固定版本状态'};
 
 export function SkillAuthoringLauncher(props:Props){const[open,setOpen]=useState(false);return <><button type="button" disabled={props.disabled} onClick={()=>setOpen(true)}>编写与发布方法版本</button><Dialog open={open} onOpenChange={setOpen}><DialogContent className="skill-author-dialog canvas-surface" style={{inset:0,margin:'auto',height:'fit-content',translate:'none',transform:'none'}}><DialogTitle>编写与发布固定方法版本</DialogTitle><DialogDescription>先核对完整方法、固定版本与校验结果，再明确保存草稿或发布。版本发布不等于项目已添加、启用或开始制作。</DialogDescription>{open&&<SkillAuthoringPanel key={[props.projectId,...props.draftScope].join(':')} {...props}/>}</DialogContent></Dialog></>}

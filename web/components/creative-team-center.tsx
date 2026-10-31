@@ -345,6 +345,7 @@ function ScopeFields({ projectId, branchId, onProject, onBranch }: { projectId: 
   const [projects, setProjects] = useState<TeamScopeProject[]>([]);
   const [branches, setBranches] = useState<TeamScopeBranch[]>([]);
   const [loadError, setLoadError] = useState('');
+  const [branchError, setBranchError] = useState('');
   const [manual, setManual] = useState(false);
   useEffect(() => {
     let alive = true; setLoadError('');
@@ -352,13 +353,13 @@ function ScopeFields({ projectId, branchId, onProject, onBranch }: { projectId: 
     return () => { alive = false; };
   }, []);
   useEffect(() => {
-    if (!projectId) { setBranches([]); return; }
-    let alive = true;
-    void loadTeamScopeBranches(projectId).then(list => { if (alive) setBranches(list); }).catch(() => { if (alive) setBranches([]); });
+    if (!projectId) { setBranches([]); setBranchError(''); return; }
+    let alive = true; setBranchError('');
+    void loadTeamScopeBranches(projectId).then(list => { if (alive) { setBranches(list); setBranchError(''); } }).catch(() => { if (alive) { setBranches([]); setBranchError('原分支列表暂时无法读取，可点「直接填写编号」使用原编号。这不是空列表。'); } });
     return () => { alive = false; };
   }, [projectId]);
   if (manual) return <div className="ct-scope-fields"><label className="ct-field">原工程 ID<input value={projectId} onChange={event => onProject(event.target.value.trim())} placeholder="只读取当前作者有权访问的原工程" /></label><label className="ct-field">原分支 ID<input value={branchId} onChange={event => onBranch(event.target.value.trim())} placeholder="固定原分支" /></label></div>;
-  return <div className="ct-scope-fields"><label className="ct-field">原工程<select aria-label="原工程选择" value={projectId} onChange={event => { onProject(event.target.value); const picked = projects.find(row => row.id === event.target.value); onBranch(picked?.defaultBranchId ?? ''); }}><option value="">选择当前账号有权访问的工程</option>{projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label><label className="ct-field">原分支<select aria-label="原分支选择" value={branchId} onChange={event => onBranch(event.target.value)} disabled={!projectId || !branches.length}><option value="">固定原分支</option>{branches.map(branch => <option key={branch.id} value={branch.id}>{branch.name}</option>)}</select></label>{loadError ? <p className="ct-muted">{loadError}</p> : <button type="button" className="ct-text-action" onClick={() => setManual(true)}>直接填写编号</button>}</div>;
+  return <div className="ct-scope-fields"><label className="ct-field">原工程<select aria-label="原工程选择" value={projectId} onChange={event => { onProject(event.target.value); const picked = projects.find(row => row.id === event.target.value); onBranch(picked?.defaultBranchId ?? ''); }}><option value="">选择当前账号有权访问的工程</option>{projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label><label className="ct-field">原分支<select aria-label="原分支选择" value={branchId} onChange={event => onBranch(event.target.value)} disabled={!projectId || !branches.length}><option value="">{branchError ? '分支读不出来' : '固定原分支'}</option>{branches.map(branch => <option key={branch.id} value={branch.id}>{branch.name}</option>)}</select></label>{branchError ? <p className="ct-muted" role="alert">{branchError}</p> : null}{loadError ? <p className="ct-muted">{loadError}</p> : <button type="button" className="ct-text-action" onClick={() => setManual(true)}>直接填写编号</button>}</div>;
 }
 function Coverage({ value }: { value: TeamTraceList['coverage'] }) { return <p className="ct-muted">本页 {value.returned} 条，{value.hasMore ? '仍有后续记录' : value.completeForQuery ? '当前查询范围已读完' : '当前覆盖有限'}。范围限原作者、工程和分支。</p>; }
 function TracePanel({ client, onOpenProject, perform, busy, onOperations, onComparison }: { client: CreativeTeamClient; onOpenProject: Props['onOpenProject']; perform: Perform; busy: boolean; onOperations: () => void; onComparison: (candidate: TeamFixedCase) => void }) {

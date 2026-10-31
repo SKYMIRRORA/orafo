@@ -1,5 +1,6 @@
 import { LocalEditorDraftStore, draftObject } from './editor-draft';
 import { api, OrafoApiError, type Http } from './http';
+import { shownError } from './shown-error';
 import type { CacheScope } from './cache/scope';
 import { getSessionScope, onSessionScope } from './session-scope';
 import { emptyScriptSetterSelection, parseScriptSetterSelection, type ScriptSetterSelectionV2 } from './script-setter-v2';
@@ -110,7 +111,7 @@ export class ScriptSetterDraftClient {
   private denied(error: unknown) { return error instanceof OrafoApiError && [401, 403].includes(error.status); }
   private failure(error: unknown, fallback: string) {
     if (this.denied(error)) { this.cancelTimer(); this.publish({ status: 'restricted', error: '设定器草稿的权限已变化，请在原账号核对。', conflict: null }); }
-    else this.publish({ status: this.record.pending ? 'uncertain' : 'error', error: error instanceof Error ? error.message : fallback });
+    else this.publish({ status: this.record.pending ? 'uncertain' : 'error', error: shownError(error, fallback) });
   }
   start = async () => {
     this.alive = true;
@@ -180,7 +181,7 @@ export class ScriptSetterDraftClient {
         try { const remote = await this.latest(); if (this.current()) this.publish({ status: 'conflict', conflict: remote, error: '这份设定已在别处更新，两份内容均已保留。' }); }
         catch (readError) { if (this.current()) this.failure(readError, '请重新读取服务器草稿。'); }
       } else if (error instanceof OrafoApiError && [400, 422].includes(error.status)) {
-        this.record.pending = null; this.persist(); this.publish({ status: 'error', error: error.code.startsWith('SCRIPT_SETTER_') && error.message.length <= 1000 ? `${error.message}。本机输入已保留，请修改后再保存。` : '服务器未接受这份草稿，本机输入已保留，请检查说明后再保存。' });
+        this.record.pending = null; this.persist(); this.publish({ status: 'error', error: (() => { const detail = shownError(error, ''); return error.code.startsWith('SCRIPT_SETTER_') && detail ? `${detail}。本机输入已保留，请修改后再保存。` : '服务器未接受这份草稿，本机输入已保留，请检查说明后再保存。'; })() });
       } else this.failure(error, '原草稿保存结果待核对，已保留原保存身份。');
       return false;
     } finally { this.saving = false; }

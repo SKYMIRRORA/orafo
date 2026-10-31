@@ -13,6 +13,7 @@ import { createDeveloperSessionRefresh, expiredDeveloperSession, readDeveloperSe
 import { activateSessionScope, clearSessionScope, getSessionScope, onExternalSessionChange, sessionIdentity } from '@/lib/orafo/session-scope';
 import { runSessionSignOut, type SessionSignOutFrame } from '@/lib/orafo/session-operation';
 import { contactAddressProblem, contactCodeProblem, getPublicLoginMethods, remainingCodeSeconds, requestLoginCode, type ContactCodeReceipt, type ContactMethod, type PublicLoginMethods } from '@/lib/orafo/contact-auth';
+import { BRAND_NAME, BRAND_SLOGAN } from '@/lib/brand';
 
 type SessionContextValue = { session: Session; signOut: () => Promise<void>; refreshDeveloperAccess: () => Promise<boolean> };
 type Phase =
@@ -40,7 +41,7 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
           <path d="M16 3 6 14l10 11 10-11L16 3Z" stroke="currentColor" strokeWidth="1.7" />
         </svg>
       </span>
-      <span className="brand-name">ORAFO</span>
+      <span className="brand-name">{BRAND_NAME}</span>
     </div>
   );
 }
@@ -58,7 +59,7 @@ function BrandPanel() {
     <aside className="auth-visual" aria-hidden="true">
       <div className="auth-visual-main">
         <BrandMark />
-        <h2 className="auth-visual-title">把灵感<br />做成作品</h2>
+        <h2 className="auth-visual-title">把想法<br />做成作品</h2>
         <p className="auth-visual-copy">从一个想法开始，逐步写出剧本、整理分镜，把画面与声音放进同一部作品。</p>
         <ul className="auth-visual-list">
           <li><span />剧本、分镜与剪辑接着做</li>
@@ -66,7 +67,7 @@ function BrandPanel() {
           <li><span />生成前确认模型与费用</li>
         </ul>
       </div>
-      <p className="auth-visual-foot">ORAFO · 本地创作工作台</p>
+      <p className="auth-visual-foot">{BRAND_NAME} · {BRAND_SLOGAN}</p>
     </aside>
   );
 }

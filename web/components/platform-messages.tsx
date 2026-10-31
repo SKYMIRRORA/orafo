@@ -12,6 +12,7 @@ import { EditorDraftStatus } from './editor-draft-status';
 import { clearMessageComposeDraft, messageComposeDraftForWrite, messageComposeDraftStore, type MessageCompose as Compose, type MessageComposeDraft } from '@/lib/orafo/message-compose-draft';
 import type { EditorDraftSnapshot } from '@/lib/orafo/editor-draft';
 import { getSessionScope, onSessionScope } from '@/lib/orafo/session-scope';
+import { shownError } from '@/lib/orafo/shown-error';
 import {
   MESSAGE_ACTIONS,
   MESSAGE_KINDS,
@@ -50,6 +51,7 @@ import {
 import './account-card-theme.css';
 import "./platform-messages.css";
 import './message-reading-polish.css';
+import { BRAND_NAME, BRAND_MARK_LETTER } from '@/lib/brand';
 
 const filters: { id: MessageFilter; label: string }[] = [
   { id: "unread", label: "未读" },
@@ -390,7 +392,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
       }
     } catch (error) {
       try { assertCurrent(); } catch { return; }
-      setPageErrors(current => ({ ...current, [side]: error instanceof Error ? error.message : '消息读取失败，原列表已保留，请重试。' }));
+      setPageErrors(current => ({ ...current, [side]: shownError(error, '消息读取失败，原列表已保留，请重试。') }));
       if (!prior) { if (side === 'inbox') setState('error'); else setManagedState('error'); }
     } finally {
       try { assertCurrent(); setPageLoading(current => ({ ...current, [side]: false })); } catch { /* Retired requests do not alter the next scope. */ }
@@ -684,12 +686,12 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
             <div className="platform-message-list-items" aria-busy={currentState === "loading"}>
               {currentState === "loading" && <div className="platform-message-loading" role="status"><RefreshCw size={18} className="is-spinning" /><p>正在读取消息…</p></div>}
               {currentState === "error" && <div className="platform-message-empty"><Mail size={27} /><h2>消息暂时无法加载</h2><p>请检查连接后重新试试。</p><button type="button" onClick={() => void load()}><RefreshCw size={14} />重新加载</button></div>}
-              {currentState === "ready" && visible.length === 0 && <div className="platform-message-empty"><Inbox size={28} /><h2>{restricted ? onlyUnread ? "未读消息已处理完" : "没有找到相关消息" : pane === "sent" ? "还没有发布记录" : "收件箱很安静"}</h2><p>{restricted ? "试试其他关键词，或查看全部消息。" : pane === "sent" ? "保存的草稿和发布记录会出现在这里。" : "新的模型动态、活动与公告会在这里送达。"}</p>{restricted && <button type="button" onClick={resetFilters}>查看全部消息<ChevronRight size={14} /></button>}</div>}
+              {currentState === "ready" && visible.length === 0 && <div className="platform-message-empty"><Inbox size={28} /><h2>{restricted ? onlyUnread ? "未读消息已处理完" : "没有找到相关消息" : pane === "sent" ? "还没有发布记录" : "收件箱没有消息"}</h2><p>{restricted ? "试试其他关键词，或查看全部消息。" : pane === "sent" ? "保存的草稿和发布记录会出现在这里。" : "新的模型动态、活动与公告会在这里送达。"}</p>{restricted && <button type="button" onClick={resetFilters}>查看全部消息<ChevronRight size={14} /></button>}</div>}
               {visible.map(item => {
                 const Icon = kindIcons[item.kind];
                 return <button type="button" key={item.id} className={"platform-message-row" + (item.id === selectedId ? " is-selected" : "") + (pane === "inbox" && !item.read ? " is-unread" : "")} aria-current={item.id === selectedId ? "true" : undefined} disabled={busy} onClick={() => navigate(() => { setSelectedId(item.id); setCompose(null); })}>
                   <span className="platform-message-row-top"><i data-kind={item.kind}><Icon size={12} />{messageKindLabel[item.kind]}</i>{item.pinned && <em>置顶</em>}{pane === "sent" && "status" in item && <em>{messagePhase(item as ManagedMessage)}</em>}<time dateTime={shownWhen(item)}>{formatMessageWhen(shownWhen(item))}</time></span>
-                  <strong>{item.title}</strong><small>{item.summary}</small><span className="platform-message-row-bottom">{item.subject === "model" && item.modelId ? catalogLabel(item.modelId) : item.subject === "membership" ? "会员与积分" : "ORAFO 工作室"}<ChevronRight size={13} /></span>
+                  <strong>{item.title}</strong><small>{item.summary}</small><span className="platform-message-row-bottom">{item.subject === "model" && item.modelId ? catalogLabel(item.modelId) : item.subject === "membership" ? "会员与积分" : `${BRAND_NAME}工作室`}<ChevronRight size={13} /></span>
                 </button>;
               })}
               {currentData && <p className="platform-message-note">已加载 {source.length} 条。{pageSupported.current[currentPane] ? '搜索覆盖当前授权范围的标题、摘要、正文、模型名称和编号；筛选后再分页。' : '当前为兼容读取，完整搜索与续读需更新消息服务。'}</p>}
@@ -717,7 +719,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
                   {pane === "inbox" && !selected.read && <button type="button" className="platform-message-open" disabled={busy} onClick={() => void markRead([selected.id])}><Check size={16} />知道了</button>}
                   {selected.action !== "none" && canSeeDeveloperAction(selected.action, developer) && <button type="button" className="platform-message-destination" onClick={() => onOpen(selected.action)}>{messageActionLabel[selected.action]}<ArrowUpRight size={16} /></button>}
                 </div>
-                <footer className="platform-message-article-footer"><span className="platform-message-sender"><span>O</span>ORAFO 工作室</span><span>{pane === "inbox" ? selected.read ? "你已读过这条消息" : "点击「知道了」后标记为已读" : "仅所有者可以管理消息"}</span></footer>
+                <footer className="platform-message-article-footer"><span className="platform-message-sender"><span>{BRAND_MARK_LETTER}</span>{BRAND_NAME}工作室</span><span>{pane === "inbox" ? selected.read ? "你已读过这条消息" : "点击「知道了」后标记为已读" : "仅所有者可以管理消息"}</span></footer>
                 {owner && managedSelected && <div className="platform-message-management">
                   <p>{managedSelected.readCount} / {readers} 人已读 · {managedSelected.supersededBy ? "已被接替" : messagePhase(managedSelected)}</p>
                   {managedSelected.status !== "archived" && <div className="platform-message-actions"><button type="button" disabled={busy} onClick={() => navigate(() => edit(managedSelected))}>编辑消息</button><button type="button" disabled={busy} onClick={() => setArchiving(managedSelected)}>归档</button>{managedSelected.status === "draft" && <button type="button" className="is-send" disabled={busy} onClick={() => requestPublish(managedSelected)}><Send size={14} />发布草稿</button>}</div>}

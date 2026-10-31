@@ -1,10 +1,12 @@
 import type { NodeKind, Project } from "@/lib/studio";
 import { api, OrafoApiError } from "./http";
+import { shownError } from "./shown-error";
 import { compileFilmImagePrompt, requireFilmCompiledPrompt } from "./film-prompt";
 import { compileRecipeGoal } from "./node-look";
 import type { ReferenceFence } from "./reference-fence";
 import type { ExecutionSummary, TargetSnapshot } from "./generation-source";
 import type { ScriptSetterRunBinding } from "./script-setter-v2";
+import { capabilityConfigFillHint, CAPABILITY_CONFIG_FAMILY } from "@/lib/brand";
 
 export type ImageEditRequest = { sourceAssetId: string; sourceTakeId: string; maskAssetId: string };
 export type ImageCapabilityId = "image.generate" | "image.multireference";
@@ -158,7 +160,7 @@ export function imagePromptReadiness(project: Project, cardId: string): { prompt
     if (compiled) return { prompt: compiled.prompt, diagnostics: compiled.diagnostics, blocked: compiled.diagnostics.length > 0 };
     return { prompt: imagePrompt(project, cardId), diagnostics: [], blocked: false };
   } catch (error) {
-    return { prompt: "", diagnostics: [`连续性依赖无法读取：${error instanceof Error ? error.message : "请核对人物、场景与镜头设计"}`], blocked: true };
+    return { prompt: "", diagnostics: [`连续性依赖无法读取：${shownError(error, "请核对人物、场景与镜头设计")}`], blocked: true };
   }
 }
 
@@ -194,8 +196,9 @@ export function describeFailure(reason?: string): string {
   return FAILURES.find(([codes]) => codes.includes(code))?.[1] ?? `生成未完成（${code}）。${next}`;
 }
 
-export const IMAGE_EDIT_HINT = "在 backend/.env.local 填写 ORAFO_IMAGE_EDIT_* 后重新运行 npm run dev";
-export const SPEECH_HINT = "在 backend/.env.local 填写 ORAFO_TTS_* 后重新运行 npm run dev";
+export const IMAGE_EDIT_HINT = capabilityConfigFillHint("image_edit");
+export const SPEECH_HINT = capabilityConfigFillHint("tts");
+export const IMAGE_GENERATE_BLOCKED = `出图模型还没有配置：在 backend/.env.local 填好${CAPABILITY_CONFIG_FAMILY.image}后重新运行 npm run dev`;
 
 export function speechBlocked(capabilities: Capability[] | undefined): string | null {
   if (capabilities?.some((capability) => capability.id === "audio.tts" && capability.available)) return null;
@@ -217,7 +220,7 @@ const VIDEO_RATIOS = ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"];
 
 export function videoBlocked(capabilities: Capability[] | undefined): string | null {
   if (capabilities?.some((capability) => capability.id === "video.generate" && capability.available)) return null;
-  return "视频模型还没有配置：在 backend/.env.local 填好 ORAFO_VIDEO_* 后重新运行 npm run dev";
+  return `视频模型还没有配置：在 backend/.env.local 填好${CAPABILITY_CONFIG_FAMILY.video}后重新运行 npm run dev`;
 }
 
 const VIDEO_MODEL_SPECS: Record<string, { min: number; max: number; resolution: string; durations?: number[]; ratio?: string }> = {
@@ -284,7 +287,7 @@ export function imageEditBlocked(capabilities: Capability[] | undefined): string
 export function generationBlocker(capabilities: Capability[] | undefined, input: { references: number }): string | null {
   if (!capabilities) return null;
   const available = (id: string) => capabilities.some((capability) => capability.id === id && capability.available);
-  if (!available("image.generate")) return "出图模型还没有配置：在 backend/.env.local 填好 ORAFO_IMAGE_* 后重新运行 npm run dev";
+  if (!available("image.generate")) return IMAGE_GENERATE_BLOCKED;
   if (input.references > 0 && !available("image.multireference")) return "参考图出图还没有配置；去掉参考图即可直接出图";
   return null;
 }

@@ -4,6 +4,7 @@ import { EditorDraftStatus } from '@/components/editor-draft-status';
 import { useCacheScope } from '@/lib/orafo/cache/use-input-draft';
 import { cacheScopeNamespace } from '@/lib/orafo/cache/scope';
 import { getSessionScope, onSessionScope } from '@/lib/orafo/session-scope';
+import { shownError } from '@/lib/orafo/shown-error';
 import { useEditorDraft } from '@/lib/orafo/use-editor-draft';
 import { api } from '@/lib/orafo/http';
 import { DeliveryCommandJournal, type DeliveryOperation } from '@/lib/orafo/delivery-command-journal';
@@ -16,7 +17,7 @@ export type DeliveryWorkbenchProps = { session: Session; projectId: string; bran
 const subscribeSession = (listener: () => void) => onSessionScope(() => listener());
 const labels: Record<DeliveryKind, string> = { video: '成片', audio: '独立音频', cover: '封面', subtitles: '字幕', 'source-project': '可编辑源工程', notes: '交付说明' };
 const formats: Record<DeliveryKind, string> = { video: 'mp4', audio: 'wav', cover: 'png', subtitles: 'srt', 'source-project': 'zip', notes: 'txt' };
-const issue = (build: () => unknown) => { try { build(); return ''; } catch (error) { return error instanceof Error ? error.message : '当前来源尚待核对。'; } };
+const issue = (build: () => unknown) => { try { build(); return ''; } catch (error) { return shownError(error, '当前来源尚待核对。'); } };
 
 export function DeliveryWorkbench(props: DeliveryWorkbenchProps) {
   const verified = useCacheScope(), session = useSyncExternalStore(subscribeSession, getSessionScope, getSessionScope);
@@ -43,21 +44,21 @@ function DeliveryWorkbenchBody(props: DeliveryWorkbenchProps & { scope: Delivery
   const formBasis = JSON.stringify(form);
   useEffect(() => { setFreezeConfirmed(false); setReviewConfirmed(false); setSealConfirmed(false); }, [formBasis, context?.projectRevision, selected, fixed?.round.revision]);
   useEffect(() => { mounted.current = true; void refresh(); return () => { mounted.current = false; epoch.current++; }; }, [scopeKey]);
-  function showOperations() { try { setOperations(journal.entries()); setJournalError(''); } catch (reason) { setJournalError((reason as Error).message); } }
+  function showOperations() { try { setOperations(journal.entries()); setJournalError(''); } catch (reason) { setJournalError(shownError(reason, '交付操作记录暂时无法读取。')); } }
   async function refresh(): Promise<DeliveryContext | null> {
     const at = ++epoch.current; setBusy('读取原交付清单'); setError(''); setFreezeConfirmed(false); setReviewConfirmed(false); setSealConfirmed(false);
     const reads = await Promise.allSettled([readDeliveryContext(scope), readDeliveryProject(scope)]);
     if (!mounted.current || at !== epoch.current || !props.namespaceCurrent()) return null;
     const [delivery, originals] = reads;
-    if (originals.status === 'fulfilled') { setAssets(originals.value.assets); setProjectStatus(originals.value.status); setAssetError(''); } else { setAssets([]); setProjectStatus('unverified'); setAssetError(originals.reason instanceof Error ? originals.reason.message : '工程原件暂时无法读取。'); }
-    if (delivery.status === 'rejected') { setContext(null); setFixed(null); setError(delivery.reason instanceof Error ? delivery.reason.message : '原交付清单暂时无法读取。'); setBusy(''); return null; }
+    if (originals.status === 'fulfilled') { setAssets(originals.value.assets); setProjectStatus(originals.value.status); setAssetError(''); } else { setAssets([]); setProjectStatus('unverified'); setAssetError(shownError(originals.reason, '工程原件暂时无法读取。')); }
+    if (delivery.status === 'rejected') { setContext(null); setFixed(null); setError(shownError(delivery.reason, '原交付清单暂时无法读取。')); setBusy(''); return null; }
     const next = delivery.value; setContext(next); if (!local.client.getSnapshot().value) local.client.setValue(initialDeliveryForm(next)); showOperations(); setBusy('');
     const choice = selectedRef.current || next.revisions[0]?.id; if (choice && next.revisions.some(revision => revision.id === choice)) { setSelected(choice); void loadFixed(choice); }
     return next;
   }
   async function loadFixed(id: string) {
     const at = ++epoch.current; setFixed(null); setError(''); setReviewConfirmed(false); setSealConfirmed(false);
-    try { const next = await readFixedDelivery(scope, id); if (mounted.current && at === epoch.current && props.namespaceCurrent()) setFixed(next); } catch (reason) { if (mounted.current && at === epoch.current) setError((reason as Error).message); }
+    try { const next = await readFixedDelivery(scope, id); if (mounted.current && at === epoch.current && props.namespaceCurrent()) setFixed(next); } catch (reason) { if (mounted.current && at === epoch.current) setError(shownError(reason, '固定交付暂时无法读取。')); }
   }
   function update(next: DeliveryForm) { if (!writable || blocked) return; local.client.setValue(next); setNotice(''); }
   function patchRequirement(id: string, change: Partial<DeliveryRequirement>) { if (form) update({ ...form, requirements: form.requirements.map(requirement => requirement.id === id ? { ...requirement, ...change } : requirement) }); }
@@ -78,7 +79,7 @@ function DeliveryWorkbenchBody(props: DeliveryWorkbenchProps & { scope: Delivery
       }
       if (planned.type === 'delivery.freeze' && typeof planned.payload.id === 'string') { setSelected(planned.payload.id); setTab('fixed'); void loadFixed(planned.payload.id); }
       setNotice(`原提交 ${operation.id} 已收到完整回执。`);
-    } catch (reason) { if (mounted.current && props.namespaceCurrent()) { setError((reason as Error).message); showOperations(); } }
+    } catch (reason) { if (mounted.current && props.namespaceCurrent()) { setError(shownError(reason, '交付操作尚未完成，原清单已保留。')); showOperations(); } }
     finally { if (mounted.current) setBusy(''); }
   }
   async function recover(id: string) {
@@ -94,9 +95,9 @@ function DeliveryWorkbenchBody(props: DeliveryWorkbenchProps & { scope: Delivery
         if (typeof target === 'string') { setSelected(target); setTab('fixed'); void loadFixed(target); }
       }
     }
-    catch (reason) { if (mounted.current) setError((reason as Error).message); } finally { if (mounted.current) setBusy(''); }
+    catch (reason) { if (mounted.current) setError(shownError(reason, '交付操作尚未完成，原清单已保留。')); } finally { if (mounted.current) setBusy(''); }
   }
-  function buildAndPerform(label: string, build: () => PlannedCommand) { try { void perform(label, build()); } catch (reason) { setError((reason as Error).message); } }
+  function buildAndPerform(label: string, build: () => PlannedCommand) { try { void perform(label, build()); } catch (reason) { setError(shownError(reason, '当前指令尚待核对。')); } }
   const video = context ? successfulDeliveryRenders(context) : [], audio = context ? successfulDeliveryRenders(context, true) : [];
   const freezeIssue = form && context ? issue(() => deliveryFreezeCommand(scope, context, form, true, '00000000-0000-4000-8000-000000000001')) : '原交付清单尚未读取。';
   const reviewIssue = !mayReview ? '当前角色或工程状态不允许提交正式审核。' : fixed ? issue(() => deliveryReviewCommand(scope, fixed, 'approved', reviewNote, true)) : '先读取原固定版本。';
@@ -113,7 +114,7 @@ function DeliveryWorkbenchBody(props: DeliveryWorkbenchProps & { scope: Delivery
       {kind === 'notes' ? <label>固定说明正文<textarea aria-label={`${requirement.title} 固定说明正文`} data-draft-field={`delivery-notes-${requirement.id}`} value={binding?.text ?? ''} disabled={readonly} maxLength={100000} onChange={event => patchBinding(requirement, { text: event.target.value })} /></label> : kind === 'cover' ? <><label>实际封面原件<select aria-label={`${requirement.title} 实际封面原件`} value={binding?.assetId ?? ''} disabled={readonly || !!assetError} onChange={event => patchBinding(requirement, { assetId: event.target.value })}><option value="">选择本项目实际图片</option>{binding?.assetId && !assets.some(asset => asset.id === binding.assetId) && <option value={binding.assetId}>原选项当前不可读取 · {binding.assetId}</option>}{assets.map(asset => <option key={asset.id} value={asset.id}>{asset.name || asset.id}</option>)}</select></label>{assetError && <p role="alert">{assetError}</p>}<label>封面归属的固定成片（可选）<select aria-label={`${requirement.title} 封面归属成片`} value={binding?.renderId ?? ''} disabled={readonly} onChange={event => patchBinding(requirement, { renderId: event.target.value || undefined })}><option value="">不声明来自所选成片</option>{video.map(render => <option key={render.id} value={render.id}>{render.id}</option>)}</select></label></> : <label>{kind === 'video' ? '实际成功成片' : kind === 'audio' ? '实际成功独立音频' : '字幕或源工程的固定输出来源'}<select aria-label={`${requirement.title} 固定输出来源`} value={sourceValue} disabled={readonly} onChange={event => { const [type, id] = event.target.value.split(':'); patchBinding(requirement, { renderId: type === 'video' ? id : undefined, audioRenderId: type === 'audio' ? id : undefined }); }}><option value="">选择真实成功的正式输出</option>{(kind === 'video' ? video.map(render => ({ type: 'video', render })) : kind === 'audio' ? audio.map(render => ({ type: 'audio', render })) : [...video.map(render => ({ type: 'video', render })), ...audio.map(render => ({ type: 'audio', render }))]).map(({ type, render }) => <option key={`${type}:${render.id}`} value={`${type}:${render.id}`}>{type === 'video' ? '成片' : '音频'} · {render.id}</option>)}</select></label>}
       {kind !== 'notes' && kind !== 'cover' && !(kind === 'source-project' || kind === 'subtitles' ? video.length + audio.length : options.length) && <p className="delivery-muted">尚无符合此项的实际成功正式输出。请先完成导出，再重新读取；这里不会生成示例文件或自动调用模型。</p>}
       <label>语言声明<input aria-label={`${requirement.title} 语言声明`} data-draft-field={`delivery-language-${requirement.id}`} value={binding?.language ?? ''} disabled={readonly} maxLength={80} placeholder="人工填写；无语言内容可填不适用" onChange={event => patchBinding(requirement, { language: event.target.value })} /></label>
-      {kind === 'source-project' && (binding?.renderId || binding?.audioRenderId) && <button type="button" disabled={!!busy} onClick={() => { setBusy('核验固定源工程原件'); setError(''); void api.request('GET', `/projects/${scope.projectId}/delivery/${binding.renderId ? 'source' : 'audio-source'}/${binding.renderId || binding.audioRenderId}?branchId=${scope.branchId}`).then(() => { if (mounted.current && props.namespaceCurrent()) setNotice('所选固定快照原件已核验；尚未固定交付，也没有代替人工批准。'); }).catch(reason => { if (mounted.current) setError((reason as Error).message); }).finally(() => { if (mounted.current) setBusy(''); }); }}>只核验所选源工程原件</button>}
+      {kind === 'source-project' && (binding?.renderId || binding?.audioRenderId) && <button type="button" disabled={!!busy} onClick={() => { setBusy('核验固定源工程原件'); setError(''); void api.request('GET', `/projects/${scope.projectId}/delivery/${binding.renderId ? 'source' : 'audio-source'}/${binding.renderId || binding.audioRenderId}?branchId=${scope.branchId}`).then(() => { if (mounted.current && props.namespaceCurrent()) setNotice('所选固定快照原件已核验；尚未固定交付，也没有代替人工批准。'); }).catch(reason => { if (mounted.current) setError(shownError(reason, '源工程原件暂时无法核验。')); }).finally(() => { if (mounted.current) setBusy(''); }); }}>只核验所选源工程原件</button>}
     </div>;
   }
 

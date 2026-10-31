@@ -22,6 +22,7 @@ import type { CanvasToolProgress } from '@/lib/orafo/canvas-assistant';
 import type { ProductionSummary } from '@/lib/orafo/production';
 import { nodeLabels, type ConversationEntry, type NodeKind } from '@/lib/studio';
 import './workspace-assistant.css';
+import { BRAND_NAME } from '@/lib/brand';
 
 const MODES = [
  { key: 'general', label: '全能创作', description: '构思、文字与画面，围绕当前节点一起创作', Icon: Sparkles },
@@ -333,7 +334,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
    {props.studio && props.messages.length === 0 && <p className="media-studio-lead">{props.studio === "image" ? "写下画面。质感、全景、多角度、打光和九宫格会写进这句要求。" : props.studio === "video" ? "写下这一段的场面。剪辑和高清会写进要求，出片仍从分镜继续。" : "写一句样句，说明这个声音怎么说话。"}</p>}
    {props.initial && !props.studio && <div className="workspace-start-welcome">
     <div className="workspace-start-orb" aria-hidden="true" />
-    <h2>让 ORAFO 辅助你的无限创意</h2>
+    <h2>让{BRAND_NAME}辅助你的无限创意</h2>
     <div className="workspace-start-suggestions">
      <button type="button" aria-haspopup="dialog" aria-expanded={skillOpen} disabled={props.busy} onClick={() => setSkillOpen(true)}><Workflow size={16} /><span>选择 Skill 开始创作</span></button>
      <button type="button" onClick={() => props.onStartScript?.('original')}><BookOpen size={16} /><span>从灵感开始剧本原创</span></button>

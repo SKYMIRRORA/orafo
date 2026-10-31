@@ -5,6 +5,7 @@ import { useAccountControls } from '@/lib/orafo/use-account-controls';
 import { AccountRedemptionClient } from '@/lib/orafo/account-redemption';
 import { useEditorDraft } from '@/lib/orafo/use-editor-draft';
 import { AccountControlsStatus } from './account-controls-status';
+import { BRAND_PLUGIN_LABEL } from '@/lib/brand';
 
 export function PersonalControlDialog({ panel, onClose, redemptionConfigured, owner = false }: { panel: AccountPanel | null; onClose: () => void; redemptionConfigured?: boolean; owner?: boolean }) {
  const {client,state,controls,scopeKey,captureCurrent: captureAccount}=useAccountControls();
@@ -26,7 +27,7 @@ export function PersonalControlDialog({ panel, onClose, redemptionConfigured, ow
   finally{if(busy.current===ticket)busy.current.value=false;}
  };
  const close=()=>{lifetime.current.epoch++;busy.current={key:viewKey,value:false};update({busy:false});onClose();};
- const title=panel==='order'?'积分消耗顺序':panel==='redeem'?'权益兑换':panel==='watermark'?'AI 水印设置':'ORAFO Plugin';
+ const title=panel==='order'?'积分消耗顺序':panel==='redeem'?'权益兑换':panel==='watermark'?'AI 水印设置':BRAND_PLUGIN_LABEL;
  return <Dialog open={panel!==null} onOpenChange={open=>{if(!open)close();}}><DialogContent className="personal-control-dialog">
   <DialogTitle>{title}</DialogTitle><DialogDescription className="sr-only">{title}</DialogDescription>
   {panel==='order'&&<><ol className="personal-control-list">{creditSpendOrder.map((item,index)=><li key={item.id}><strong>{index+1}. {item.title}</strong><p>{item.detail}</p></li>)}</ol><p>这个顺序由账本执行：先冻结最先到期的积分。这里不能改成先扣充值。</p></>}

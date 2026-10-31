@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { composeSkillPrompt, type Project, type Skill } from '../studio';
 import { api } from './http';
+import { shownError } from './shown-error';
 import { getSessionScope, sessionScopeMatches } from './session-scope';
 import type { NewProjectInput } from './store';
 import type { Session } from './types';
@@ -76,7 +77,7 @@ export async function manualSkillCreationState(session: Session, skillId: string
     try{value=(await read(session,verified,storage,slots,current)).value;}catch(cause){current();if(!(cause instanceof BrowserOperationSlotUnavailable))throw cause;value=fallback(session,verified,storage);}
     if (value && value.skillId !== skillId) return { state: 'blocked', ...checked, message: '另一项 Skill 的原创建仍待核对，记录已保留；请回原 Skill 查询，不会创建新工程。' };
     return { state: value ? 'pending' : 'ready', ...checked, ...(value ? { idea: value.idea } : {}) };
-  } catch (error) { return { state: 'blocked', message: error instanceof Error ? error.message : '原创建记录暂时无法读取，已保留，没有新建工程。' }; }
+  } catch (error) { return { state: 'blocked', message: shownError(error, '原创建记录暂时无法读取，已保留，没有新建工程。') }; }
 }
 export async function pendingManualSkillIdea(session: Session, skillId: string, verified: CacheScope | null): Promise<string | undefined> {
   return (await manualSkillCreationState(session, skillId, verified)).idea;

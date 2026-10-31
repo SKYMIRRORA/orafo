@@ -12,7 +12,7 @@ export type CanvasToolProgress = z.infer<typeof canvasToolProgressSchema>;
 export type CanvasAssistantInput = { project: Project; branchId?: string; nodeConversation?: NodeConversationBinding; stillCurrent?: () => boolean; cardId: string; instruction: string; mode: CreativeMode; task?: ScriptTask; signal: AbortSignal; resumeId?: string; onRunPrepared?: (runId: string) => void; onRunStarted?: (runId: string) => void; onRunRejected?: (runId: string) => void; onToolProgress?: (progress: CanvasToolProgress) => void; onActionProposals?: (actions: CanvasAgentAction[]) => void; onMediaObservations?: (observations: CanvasMediaObservation[]) => void };
 
 const INVALID_REPLY = "助手返回的内容无法核对，节点没有改动，可以重试。";
-const TEXT_UNAVAILABLE = "文字模型还没有配置，在 backend/.env.local 填好 ORAFO_TEXT_* 后重新运行 npm run dev。";
+const TEXT_UNAVAILABLE = "文字模型还没有配置，在 backend/.env.local 填好文本生成相关配置后重新运行 npm run dev。";
 const TARGET_UNAVAILABLE = "请先选择一个已保存的角色、场景、分镜或图文节点后再对话。";
 const CANCEL_FAILED = "取消没有发出，可以再试一次";
 const UNKNOWN_RESULT = "模型没有明确回应，结果未知。为避免重复计费没有自动重试，请在文字创作记录中查询原任务。";

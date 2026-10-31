@@ -2,6 +2,7 @@ import { api, OrafoApiError, type Http } from '../http';
 import { browserProtectedStorage, readProtected, writeProtected, ProtectedStorageError, type ProtectedStorage } from './protected-storage';
 import { cacheScopeKey, compareCacheRevision, requireCacheId, requireCacheRevision, type CacheScope } from './scope';
 import { getSessionScope, onSessionScope } from '../session-scope';
+import { shownError } from '../shown-error';
 
 export type InputDraftTarget = { kind: 'personal' | 'node'; projectId?: string; branchId?: string; targetObjectId?: string; threadId?: string };
 export type DraftSourceRef = { kind: string; id: string; revision?: string };
@@ -74,7 +75,7 @@ export class InputDraftClient {
       this.snapshot.storageReady = true;
     } catch (error) {
       this.corrupt = !(error instanceof ProtectedStorageError);
-      this.snapshot = { ...this.snapshot, storageReady: false, error: this.corrupt ? '本机草稿或原保存身份损坏，已保留原数据。请先核对，不要重新提交。' : (error as Error).message };
+      this.snapshot = { ...this.snapshot, storageReady: false, error: this.corrupt ? '本机草稿或原保存身份损坏，已保留原数据。请先核对，不要重新提交。' : shownError(error, '本机草稿存储暂时无法使用，已保留原数据。') };
     }
   }
   getSnapshot = () => this.snapshot;
@@ -105,7 +106,7 @@ export class InputDraftClient {
   private cancelTimer() { if (this.timer) clearTimeout(this.timer); this.timer = null; }
   private persist(): boolean {
     try { writeProtected(this.storage, this.key, JSON.stringify(this.local)); this.publish({ storageReady: true }); return true; }
-    catch (error) { this.publish({ storageReady: false, status: 'error', error: (error as Error).message }); return false; }
+    catch (error) { this.publish({ storageReady: false, status: 'error', error: shownError(error, '本机草稿暂时无法保存，请先核对浏览器存储。') }); return false; }
   }
   private query() {
     const query = new URLSearchParams({ authorityId: this.scope.authorityId, dataEpoch: this.scope.dataEpoch, ...this.target });
@@ -147,7 +148,7 @@ export class InputDraftClient {
   };
   private handleReadError(error: unknown) {
     if (isDenied(error)) { this.epoch++; this.cancelTimer(); this.publish({ text: '', status: 'restricted', conflict: null, draft: null, error: '当前草稿或数据服务的权限已变化，请重新核对。' }); }
-    else this.publish({ status: this.local.pending ? 'uncertain' : 'error', error: error instanceof Error ? error.message : '草稿暂时无法读取，已保留本机内容。' });
+    else this.publish({ status: this.local.pending ? 'uncertain' : 'error', error: shownError(error, '草稿暂时无法读取，已保留本机内容。') });
   }
   setText = (text: string, provenance?: DraftProvenance) => {
     if (this.disposed || !this.scopeAvailable() || this.corrupt || this.snapshot.status === 'restricted' || !this.initialized) return;
@@ -178,7 +179,7 @@ export class InputDraftClient {
     const epoch = this.epoch, editSeq = this.local.editSeq;
     let body: WriteBody;
     try { body = { authorityId: this.scope.authorityId, dataEpoch: this.scope.dataEpoch, requestId: requireCacheId(this.uuid()), expectedRevision: this.local.revision, deviceId: this.deviceId(), scope: this.target, text: this.local.text, classification: this.local.classification, sourceRefs: this.local.sourceRefs }; }
-    catch (error) { this.publish({ storageReady: false, status: 'error', error: (error as Error).message }); return false; }
+    catch (error) { this.publish({ storageReady: false, status: 'error', error: shownError(error, '草稿保存身份暂时无法准备，请先核对后再试。') }); return false; }
     this.local.pending = { body, editSeq };
     if (!this.persist()) { this.local.pending = null; return false; }
     this.saving = true; this.publish({ status: 'syncing', error: null });

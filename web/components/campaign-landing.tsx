@@ -17,6 +17,7 @@ import {
   type SceneId,
 } from "@/lib/orafo/campaign";
 import "./campaign-landing.css";
+import { BRAND_NAME } from '@/lib/brand';
 
 export default function CampaignLanding() {
   const request = useMemo(() => readCampaignRequest(location.pathname, location.search), []);
@@ -32,7 +33,7 @@ export default function CampaignLanding() {
 
   return <div className="campaign-landing">
     <header className="campaign-top">
-      <div className="campaign-brand"><span className="campaign-mark" aria-hidden="true" />ORAFO</div>
+      <div className="campaign-brand"><span className="campaign-mark" aria-hidden="true" />{BRAND_NAME}</div>
       <button type="button" className="campaign-cta campaign-cta-quiet" onClick={begin}>{copy.cta}</button>
     </header>
     {view === "visit" && <Visit copy={copy} trial={trial?.text ?? ""} onBegin={begin} onScene={setScene} onPrice={() => setView("price")} />}

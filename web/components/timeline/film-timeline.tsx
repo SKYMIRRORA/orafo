@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { captionEditCommand } from "@/lib/orafo/caption";
 import type { PlannedCommand } from "@/lib/orafo/diff";
+import { shownError } from "@/lib/orafo/shown-error";
 import { filmCheckNotice, filmExportAction, filmExportProblems, type FilmExportProblem } from "@/lib/orafo/film-export";
 import {
   deleteClipCommand,
@@ -42,7 +43,7 @@ function SyncedMedia({ clip, source, tick, playing, muted, onBlocked, onLimit, m
     const current=mixer.register(media,source.url,{onBlocked:message=>callbacks.current.onBlocked(message),onLimit:message=>callbacks.current.onLimit(message)});lease.current=current;
     return()=>{current.release();if(lease.current===current)lease.current=null;};
   },[mixer,source.url,source.mimeType]);
-  useEffect(()=>{try{lease.current?.sync(timelinePreviewFrame(clip,tick,playing,muted));}catch(error){lease.current?.fail((error as Error).message);}},[clip,source.url,source.mimeType,tick,playing,muted,mixer]);
+  useEffect(()=>{try{lease.current?.sync(timelinePreviewFrame(clip,tick,playing,muted));}catch(error){lease.current?.fail(shownError(error, '时间线预览暂时无法同步。'));}},[clip,source.url,source.mimeType,tick,playing,muted,mixer]);
   return source.mimeType.startsWith("video/") ? <video ref={element} src={source.url} playsInline preload="auto" aria-label="时间线画面" /> : <audio ref={element} src={source.url} preload="auto" />;
 }
 
@@ -129,7 +130,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
     if(control.intent){control.intent=false;mixer.pause();setStarting(false);setPlaying(false);return;}
     control.intent=true;setStarting(true);
     const anticipated=view?[...view.picture,...view.narration].flatMap(clip=>{const source=clip.takeId?view.sources?.[clip.takeId]:undefined;return source&&/^(audio|video)\//.test(source.mimeType)?[source.url]:[];}):[];
-    void mixer.start(anticipated).then(started=>{if(request!==control.request||!mixer.isCurrent())return;setStarting(false);control.intent=started;setPlaying(started);}).catch(error=>{if(request===control.request&&mixer.isCurrent())onPlaybackBlocked((error as Error).message);});
+    void mixer.start(anticipated).then(started=>{if(request!==control.request||!mixer.isCurrent())return;setStarting(false);control.intent=started;setPlaying(started);}).catch(error=>{if(request===control.request&&mixer.isCurrent())onPlaybackBlocked(shownError(error, '时间线预览暂时无法播放。'));});
   }
   const toggleRef=useRef(togglePlayback);toggleRef.current=togglePlayback;
   useLayoutEffect(()=>{

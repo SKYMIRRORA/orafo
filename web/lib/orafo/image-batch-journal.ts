@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { requireBrowserSlotLock, BrowserSlotLockUnavailable } from './browser-slot-lock';
 import { cacheScopeKey, cacheScopeNamespace, parseCacheScope, type CacheScope } from './cache/scope';
 import { getSessionScope } from './session-scope';
+import { shownError } from './shown-error';
 import { canonicalImageBatchJSON, imageBatchRequestDigest, validateImageBatchReceipt, validateImageBatchRequest, type ImageBatchReceipt, type ImageBatchRequest } from './runtime-image-batch';
 import { readBrowserOperationSlot, compareAndSetBrowserOperationSlot, BrowserOperationSlotUnavailable } from './browser-operation-slots';
 
@@ -144,7 +145,7 @@ export class ImageBatchJournal {
       const original = { request, requestDigest, preparedAt: new Date().toISOString() };
       await this.locked(binding, async () => { const slot = this.bound(binding); if (slot.pending || canonicalImageBatchJSON(slot.tracked) !== canonicalImageBatchJSON(previousTracking)) throw pendingError(); if (slot.tracked.length >= 200) throw new Error('本卡已保留200批记录，请先导出，再清理已核终态的本机跟踪；未完成与未知批次不会删除，本次未发送。'); await this.save(binding, { ...slot, pending: original }); });
       prepared = { binding, original };
-    } catch (cause) { throw new ImageBatchNotSentError(cause instanceof z.ZodError ? '整批普通图像正文或报价无法核对，没有发送请求。' : cause instanceof Error ? cause.message : '原批次无法持久保存，没有发送请求。'); }
+    } catch (cause) { throw new ImageBatchNotSentError(cause instanceof z.ZodError ? '整批普通图像正文或报价无法核对，没有发送请求。' : shownError(cause, '原批次无法持久保存，没有发送请求。')); }
     const { binding, original } = prepared;
     this.notify();
     await this.locked(binding, async () => { if (canonicalImageBatchJSON(this.bound(binding).pending) !== canonicalImageBatchJSON(original)) throw pendingError(); });

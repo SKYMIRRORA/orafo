@@ -24,6 +24,7 @@ import { useCacheScope } from '@/lib/orafo/cache/use-input-draft';
 import { cacheScopeKey } from '@/lib/orafo/cache/scope';
 import { indexedTitleMatches, matchesEpisodeState, type EpisodeListState } from "@/lib/orafo/creation-page-navigation";
 import "./novel-workspace.css";
+import { BRAND_NAME } from '@/lib/brand';
 
 type Stage = "source" | "canon" | "settings" | "episodes" | "handoff";
 type SourceCommit = { version: number; inputVersion: number | null; preview: NovelSource | null; saved: NovelSource; assertCurrent: NovelWriteGuard };
@@ -251,7 +252,7 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
       setCanonDraft(next); setCanonDirty(true); setReviewed(false); setError(""); setNotice("同名资料已在草稿中合并，原文依据保留。请保存资料修改后重新核对。");
     } catch (caught) { setError(message(caught)); }
   }
-  const importFile = (file: File) => perform(/\.docx$/i.test(file.name) ? "正在由当前 ORAFO 服务解析 Word" : /\.epub$/i.test(file.name) ? "正在由当前 ORAFO 服务解析 EPUB 文件" : "正在读取本地文件", async signal => {
+  const importFile = (file: File) => perform(/\.docx$/i.test(file.name) ? `正在由当前${BRAND_NAME}服务解析 Word` : /\.epub$/i.test(file.name) ? `正在由当前${BRAND_NAME}服务解析 EPUB 文件` : "正在读取本地文件", async signal => {
     const current = live.current.scope, owner = live.current.ownerScope, realm = liveImportRealm.current;
     const version = sourceEdits.current, originalPreview = currentDraft.current?.preview;
     if (/\.(docx|epub)$/i.test(file.name) && !realm) throw new Error('尚未核对当前数据服务，没有发送原著文件；旧预览保持不变。');
@@ -387,7 +388,7 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
       {stage === "source" && <>
         <SectionHeading title="先把原著完整留下" description="导入 UTF-8 文本、Word 纯段落或纯文字 EPUB，预览章节。人物资料和改编稿会使用这份提取原文作为依据。" />
         {!source && <div className="novel-empty"><BookOpen size={32} /><h3>从一本小说开始</h3><p>选择原著文件，或粘贴全文后预览章节。</p></div>}
-        <details className="novel-evidence"><summary>支持的格式、大小与原件保存说明</summary><p className="novel-muted">支持 TXT、Markdown、Fountain、DOCX 主正文纯段落与无 CSS 依赖的 EPUB 3 纯正文；文件不超过 8 MiB、正文不超过 100 万个 Unicode 字符。复杂 Word、加密/DRM、CSS依赖、脚本、媒体、表格及自动列表等 EPUB 会整本拒绝；PDF、DOC、DOCM 请先转为纯文本。</p><p className="novel-muted">选择 DOCX 或 EPUB 会把文件发送到当前 ORAFO 服务解析，不调用模型。仅保存提取文本和文件指纹；Word原文件不会入库，请自行保留。EPUB原文件同样不会入库，请自行保留。EPUB按完整spine顺序提取（含linear=no），导航/元数据不是小说正文，不渲染样式或执行脚本。文本文件和章节识别在本机处理，预览、保存与分析分别操作。</p></details>
+        <details className="novel-evidence"><summary>支持的格式、大小与原件保存说明</summary><p className="novel-muted">支持 TXT、Markdown、Fountain、DOCX 主正文纯段落与无 CSS 依赖的 EPUB 3 纯正文；文件不超过 8 MiB、正文不超过 100 万个 Unicode 字符。复杂 Word、加密/DRM、CSS依赖、脚本、媒体、表格及自动列表等 EPUB 会整本拒绝；PDF、DOC、DOCM 请先转为纯文本。</p><p className="novel-muted">选择 DOCX 或 EPUB 会把文件发送到当前{BRAND_NAME}服务解析，不调用模型。仅保存提取文本和文件指纹；Word原文件不会入库，请自行保留。EPUB原文件同样不会入库，请自行保留。EPUB按完整spine顺序提取（含linear=no），导航/元数据不是小说正文，不渲染样式或执行脚本。文本文件和章节识别在本机处理，预览、保存与分析分别操作。</p></details>
         <div className="novel-actions"><button type="button" disabled={!!busy} onClick={() => fileInput.current?.click()}><Upload size={15} />选择原著文件</button><button type="button" disabled={!!busy} onClick={() => setShowPaste(value => !value)}>粘贴原著</button><input ref={fileInput} className="novel-file-input" type="file" accept=".txt,.md,.markdown,.fountain,.docx,.epub,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip" aria-label="选择小说原著" onChange={event => { const file = event.target.files?.[0]; if (file) importFile(file); event.target.value = ""; }} />{source && <span>{preview ? "本机预览，尚未保存" : "当前工程中的原著"}</span>}</div>
         {(!source || showPaste) && <div style={{ marginTop: 24 }}><label className="novel-field">小说名称<input data-draft-field="novel-input-title" value={inputTitle} maxLength={200} onChange={event => editSourceInput(setInputTitle, event.target.value)} placeholder="填写原著名称" /></label><label className="novel-field">粘贴原著全文<textarea data-draft-field="novel-input-text" className="novel-source-input" value={inputText} onChange={event => editSourceInput(setInputText, event.target.value)} placeholder="按原文粘贴，章节标题会参与识别。" /></label><button type="button" className="novel-primary" disabled={!!busy || !inputText.trim() || !inputTitle.trim()} onClick={previewPastedSource}>预览章节</button></div>}
         {source && <>

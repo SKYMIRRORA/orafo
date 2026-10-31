@@ -16,7 +16,7 @@ export type ScriptReply = { reply: string; document: string | null; issues: stri
 export type ScriptReplyInput = { project: Project; branchId?: string; nodeConversation?: NodeConversationBinding; stillCurrent?: () => boolean; instruction: string; mode: CreativeMode; section: string; task?: ScriptTask; scriptSetter?: { schemaVersion: 2; briefRef: ScriptSetterBriefRef }; signal: AbortSignal; resumeId?: string; onRunPrepared?: (runId: string) => void; onRunStarted?: (runId: string) => void; onRunRejected?: (runId: string, error?: OrafoApiError) => void };
 
 const INVALID_REPLY = "助手返回的内容无法核对，剧本没有改动，可以重试。";
-const TEXT_UNAVAILABLE = "文字模型还没有配置，在 backend/.env.local 填好 ORAFO_TEXT_* 后重新运行 npm run dev。";
+const TEXT_UNAVAILABLE = "文字模型还没有配置，在 backend/.env.local 填好文本生成相关配置后重新运行 npm run dev。";
 const TOO_LONG = "剧本和对话内容超出本次处理范围，请缩短内容或分成独立项目后重试。";
 const CANCEL_FAILED = "取消没有发出，可以再试一次";
 const UNKNOWN_RESULT = "模型没有明确回应，结果未知。为避免重复计费没有自动重试，请在文字创作记录中查询原任务。";
