@@ -1,11 +1,11 @@
 "use client";
 import type { StudioShellMode, StudioShellModePersistKind } from '@/lib/orafo/studio-shell-mode';
-import { studioShellModePersistCopy } from '@/lib/orafo/studio-shell-mode';
+import { resolveHomeDualModeSurface, studioShellModePersistCopy } from '@/lib/orafo/studio-shell-mode';
 import './personal-center.css';
 
 const OPTIONS: { id: StudioShellMode; label: string }[] = [
-  { id: 'agent', label: 'Agent' },
-  { id: 'bot', label: 'Bot' },
+  { id: 'agent', label: resolveHomeDualModeSurface('agent').label },
+  { id: 'bot', label: resolveHomeDualModeSurface('bot').label },
 ];
 
 /** Agent|Bot shell switch — reuses Site-6 personal-mode-switch track (design-std §20). No tip copy when prefs ok. */

@@ -139,8 +139,7 @@ export function isStudioShellMode(value: string): value is StudioShellMode {
 }
 
 
-
-/** A18 WO-08: home dual-mode surface — tab label, selected mode, visible content kind, hash destination. */
+/** A18 WO-07/WO-08 align: home dual-mode surface — tab label, selected mode, visible content kind, hash destination. */
 export type HomeDualModeContent = 'agent-studio' | 'bot-entry';
 
 export type HomeDualModeSurface = {
@@ -152,7 +151,7 @@ export type HomeDualModeSurface = {
 
 /**
  * Resolve the one consistent surface for Agent|Bot on home.
- * Aligns with PA WO-07: agent → #home + agent-studio; bot → #home?mode=bot + bot-entry.
+ * PA WO-07 contract (feat-a WO-08 reuse): agent → #home + agent-studio; bot → #home?mode=bot + bot-entry.
  */
 export function resolveHomeDualModeSurface(mode: StudioShellMode): HomeDualModeSurface {
   const selected = parseStudioShellMode(mode) ?? 'agent';

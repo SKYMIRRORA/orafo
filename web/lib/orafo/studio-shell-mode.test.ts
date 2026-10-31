@@ -165,7 +165,7 @@ describe('studio-shell-mode prefs', () => {
   });
 });
 
-describe('A18 WO-08 home dual-mode consistency (PA WO-07 align)', () => {
+describe('A18 WO-07/WO-08 home dual-mode consistency (PA contract)', () => {
   it('agent surface: Agent label + agent-studio content + #home', () => {
     const surface = resolveHomeDualModeSurface('agent');
     expect(surface).toEqual({
@@ -220,5 +220,15 @@ describe('A18 WO-08 home dual-mode consistency (PA WO-07 align)', () => {
     expect(resolveHomeDualModeSurface('bot').destination).toBe(homeHashForMode('bot'));
     expect(shellModeFromHash(resolveHomeDualModeSurface('bot').destination)).toBe('bot');
     expect(shellModeFromHash(resolveHomeDualModeSurface('agent').destination)).toBeNull();
+  });
+
+  it('deep #bot / #bot-admin routes stay bot-mode entry (not broken by home dual-mode)', () => {
+    expect(resolveBotRoute('#bot')?.kind).toBe('list');
+    expect(resolveBotRoute('#bot-admin')?.kind).toBe('admin');
+    expect(resolveBotRoute('#bot-admin/bots/new')?.kind).toBe('admin-new');
+    expect(resolveBotRoute('#bot-admin/supervise')?.kind).toBe('admin-supervise');
+    // home dual-mode destination never aliases deep bot routes
+    expect(resolveHomeDualModeSurface('bot').destination).toBe('#home?mode=bot');
+    expect(resolveHomeDualModeSurface('agent').destination).toBe('#home');
   });
 });
