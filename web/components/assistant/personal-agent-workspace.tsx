@@ -42,6 +42,7 @@ import { personalNodeForkDataAttr, personalNodeForkHonestyNote, personalNodeHard
 import { deletionMarkerFullChainRefused, pendingDeletionMarkerHonesty } from '@/lib/orafo/personal-deletion-marker';
 import { compileWorkSheet } from '@/lib/orafo/work-details';
 import { syncImageMinimalTaskGraph } from '@/lib/orafo/minimal-task-graph';
+import { resolveCreationP1FHandoffForChain, type CreationP1FHandoff } from '@/lib/orafo/creation-p1f-readonly-handoff';
 import type { PersonalAgentRuntimeController } from '@/lib/orafo/use-personal-agent-runtime';
 import { MemberConversationScope, type MemberScopeState } from '@/lib/orafo/member-conversation-scope';
 import { nextCreationHandoffScope, pawFirstSendFailureMessage, type CreationHandoffScope } from '@/lib/orafo/home-studio-paw-handoff';
@@ -150,6 +151,7 @@ function WorkSheetNote({ text, chainId }: { text: string; chainId?: string }) {
   const sheet = compileWorkSheet(text);
   const quiet = sheet.kind === 'discuss' && sheet.locked.length === 0 && sheet.ask.length === 0;
   const [graphHonesty, setGraphHonesty] = useState<string | null>(null);
+  const [p1fHandoff, setP1fHandoff] = useState<CreationP1FHandoff | null>(null);
   // A20-N03: image work type only — persist minimal task graph with original IDs; never dispatch.
   useEffect(() => {
     if (!chainId) {
@@ -163,6 +165,14 @@ function WorkSheetNote({ text, chainId }: { text: string; chainId?: string }) {
     }
     setGraphHonesty(null);
   }, [chainId, text, sheet.kind]);
+  // A21-N04: read-only P1-F handoff — only when explicit association exists; never guess-match chainId; no decisions.
+  useEffect(() => {
+    if (!chainId) {
+      setP1fHandoff(null);
+      return;
+    }
+    setP1fHandoff(resolveCreationP1FHandoffForChain(chainId));
+  }, [chainId]);
   return <section className={`paw-sheet${quiet ? ' is-quiet' : ''}`} aria-label="这一轮的工作细节">
     <p className="paw-sheet-outcome">{sheet.outcome}</p>
     {sheet.locked.map((item) => <p key={`${item.label}-${item.value}`}><span>{item.label}</span>{item.value}</p>)}
@@ -171,6 +181,8 @@ function WorkSheetNote({ text, chainId }: { text: string; chainId?: string }) {
     <p className="paw-sheet-next">{sheet.next}</p>
     {!quiet && <ul>{sheet.checks.map((item) => <li key={item}>{item}</li>)}</ul>}
     {graphHonesty && <p className="paw-subtle" role="status">{graphHonesty}</p>}
+    {p1fHandoff?.kind === 'linked' && <p className="paw-subtle" data-p1f-handoff="linked"><a className="paw-project-link" href={p1fHandoff.href}><ExternalLink size={13} />在项目任务中查看（只读交接）</a>{p1fHandoff.resultRef ? <span> · resultRef={p1fHandoff.resultRef}</span> : null}</p>}
+    {p1fHandoff?.kind === 'not-wired' && <p className="paw-subtle" role="status" data-p1f-handoff="not-wired">{p1fHandoff.message}</p>}
   </section>;
 }
 
