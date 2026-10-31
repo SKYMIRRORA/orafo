@@ -8,6 +8,7 @@ import { AiPreviewFrame } from '@/components/ai-preview-mark';
 import { getSnapshot } from '@/lib/orafo/projects';
 import { activityState } from '@/lib/orafo/workspace-activity';
 import { shownError } from '@/lib/orafo/shown-error';
+import { honestMediaKindLabel } from '@/lib/orafo/media-kind-honesty';
 import { AssetUseEditor } from './asset-use-editor';
 import { libraryAssetSourceProject } from '@/lib/orafo/media-library';
 import { CreationVersionSaveEntry, type CreationVersionSaveOptions, type CreationVersionSaveState } from '@/lib/orafo/creation-version-save-entry';
@@ -28,7 +29,7 @@ type Media = { id: string; name: string; mimeType: string; projectId?: string };
 const format = (value: string) => Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '时间未记录';
 const states: Record<string, string> = { ...activityState, recorded: '已记录', pausing: '正在暂停', cancel_requested: '正在取消', prepared: '待发布', published: '已发布', revoked: '已撤回', expired: '已到期', completed: '已完成', started: '已开始', accepted: '已接收', dispatched: '已派发', unknown: '结果待核对' };
 const size = (bytes: number) => bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`;
-const mediaKind = (mime: string) => mime.startsWith('image/') ? '图片' : mime.startsWith('video/') ? '视频' : mime.startsWith('audio/') ? '音频' : '文件';
+const mediaKind = honestMediaKindLabel;
 const fileUrl = (id: string) => `/api/v1/assets/${encodeURIComponent(id)}/file`;
 const downloadBlob = (blob: Blob, name: string) => {
   const url = URL.createObjectURL(blob), anchor = document.createElement('a');
