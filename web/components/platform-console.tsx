@@ -7,6 +7,7 @@ import { ModelStatus } from "@/components/model-status";
 import { ConsoleObservations } from './console-observations';
 import { RunDiagnosticsPanel } from './run-diagnostics';
 import { type RunObservation } from '@/lib/orafo/console-observations';
+import { selectedRunQueueWaitValue, type ObservationsReadStatus } from '@/lib/orafo/platform-console-value-kind';
 import { getSessionScope } from '@/lib/orafo/session-scope';
 import { getRun } from "@/lib/orafo/runtime";
 import {
@@ -148,7 +149,7 @@ export default function PlatformConsole({ onOpenProject }: { onOpenProject: (pro
         {section === "monitor" && <Ledger runs={visible} selectedId={selected?.id ?? null} onSelect={setSelectedId} outcome={outcome} modality={modality} query={query} onOutcome={setOutcome} onModality={setModality} onQuery={setQuery} note={(data?.sampleCoverage ? consoleSampleCoverageLines(data.sampleCoverage) : [data?.projectNote, data?.runNote].filter(Boolean)).join("。")} loading={loading} empty={consoleSampleEmptyMessage(data?.sampleCoverage ?? null, snapshot === "error")} />}
         {section === "logs" && (loading ? <p className="platform-empty">正在读取日志</p> : <Logs book={book} onBook={setBook} audits={data?.audits ?? "unread"} runs={visible} depth={depth} selectedId={selected?.id ?? null} onSelect={setSelectedId} />)}
       </div>
-      {selected ? <Preview observation={data?.observations?.data.runs.find(item=>item.runId===selected.id)} run={selected} depth={depth} checking={checking === selected.id} onQuery={requery} onOpenProject={onOpenProject} /> : null}
+      {selected ? <Preview observationsStatus={!data ? "pending" : data.observations == null ? "read_fail" : "ok"} observation={data?.observations?.data.runs.find(item=>item.runId===selected.id)} run={selected} depth={depth} checking={checking === selected.id} onQuery={requery} onOpenProject={onOpenProject} /> : null}
     </div>
   </section>;
 }
@@ -240,7 +241,8 @@ function Logs({ book, onBook, audits, runs, depth, selectedId, onSelect }: {
   </div>;
 }
 
-function Preview({ observation, run, depth, checking, onQuery, onOpenProject }: {
+function Preview({ observationsStatus, observation, run, depth, checking, onQuery, onOpenProject }: {
+  observationsStatus: ObservationsReadStatus;
   observation?: RunObservation;
   run: ParameterExecution | null;
   depth: ConsoleDepth;
@@ -248,6 +250,7 @@ function Preview({ observation, run, depth, checking, onQuery, onOpenProject }: 
   onQuery: (run: ParameterExecution) => void;
   onOpenProject: (projectId: string) => void;
 }) {
+  const queueWait = selectedRunQueueWaitValue({ observationsStatus, observation });
   return <aside className="platform-preview" aria-label="参数执行预览">
     <p className="platform-kicker">预览</p>
     {run ? <>
@@ -256,7 +259,10 @@ function Preview({ observation, run, depth, checking, onQuery, onOpenProject }: 
         <button type="button" className="secondary-button" disabled={checking} onClick={() => onQuery(run)}>{checking ? "正在查询" : "查询原任务"}</button>
         <button type="button" className="primary-button" onClick={() => onOpenProject(run.projectId)}>打开项目</button>
       </div>
-      <dl>{previewLines(run, depth).map((line) => <div key={line.label}><dt>{line.label}</dt><dd>{line.value}</dd></div>)}</dl>
+      <dl>
+        {previewLines(run, depth).map((line) => <div key={line.label}><dt>{line.label}</dt><dd>{line.value}</dd></div>)}
+        <div key="queue-wait"><dt>首次队列等待</dt><dd data-value-kind={queueWait.kind}>{queueWait.display}</dd></div>
+      </dl>
       {depth === 'developer' && <RunDiagnosticsPanel key={run.id} run={run} />}
     </> : <p className="platform-empty">从监控或日志点开一次参数执行。</p>}
   </aside>;
