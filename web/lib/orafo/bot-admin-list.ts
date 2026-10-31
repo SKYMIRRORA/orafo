@@ -9,7 +9,7 @@
  * Decision: wiring = not-wired. Never GET a stand-in; never fake listed success / empty-as-listed.
  */
 
-/** live = GET /bots; not-wired retained for tests/helpers. */
+/** live = GET /bots (P0 API + P1-D shell); not-wired retained for tests/helpers. */
 export type BotAdminListWiring = 'not-wired' | 'live';
 
 /** Live against GET /bots (creator-private). Empty items is 200 empty≠fail≠401. */

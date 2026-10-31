@@ -9,7 +9,7 @@
  * Decision: wiring = not-wired. Never POST a stand-in; never fake success / bot id.
  */
 
-/** live = POST /bots; not-wired retained for tests/helpers. */
+/** live = POST /bots (P0 API + P1-D shell); not-wired retained for tests/helpers. */
 export type BotAdminCreateWiring = 'not-wired' | 'live';
 
 /** Live against POST /bots (real persist). Submit enabled only when live + name filled. */

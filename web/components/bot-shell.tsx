@@ -14,8 +14,8 @@ import {
   resolveBotLocalAssistantState,
 } from '@/lib/orafo/bot-local-assistant';
 import {
-  BOTS_UX_COPY,
   botsApi,
+  botsErrorCopy,
   classifyBotsError,
   type Bot,
 } from '@/lib/orafo/bots-api';
@@ -59,8 +59,7 @@ function useBotsList(enabled: boolean) {
       })
       .catch(err => {
         if (cancelled) return;
-        const kind = classifyBotsError(err);
-        setError(kind === 'unauthenticated' ? BOTS_UX_COPY.notLoggedIn.body : BOTS_UX_COPY.loadFailed);
+        setError(botsErrorCopy(classifyBotsError(err), 'list'));
         setLoading(false);
       });
     return () => {
@@ -71,7 +70,7 @@ function useBotsList(enabled: boolean) {
   return { items, loading, error, setItems };
 }
 
-/** P0: #bot-admin list/supervise — live GET /bots; empty≠fail≠401. */
+/** P1-D: #bot-admin list/supervise — live GET /bots; empty≠fail≠401≠403; create always reachable. */
 function BotAdminShell(props: {
   shellMode: StudioShellMode;
   onShellMode: (mode: StudioShellMode) => void;
@@ -91,6 +90,14 @@ function BotAdminShell(props: {
       <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind}>
         <header>
           <h1>助手管理</h1>
+          <div className="empty-state-actions" data-bot-admin-actions="">
+            <button type="button" className="primary-button" onClick={() => goHash('#bot-admin/bots/new')}>
+              新建助手
+            </button>
+            <button type="button" className="secondary-button" onClick={() => goHash('#bot')}>
+              返回列表
+            </button>
+          </div>
         </header>
         {listUi && (
           <div
@@ -101,14 +108,6 @@ function BotAdminShell(props: {
           >
             <h2>{listUi.title}</h2>
             <p>{listUi.copy}</p>
-            <div className="empty-state-actions">
-              <button type="button" className="primary-button" onClick={() => goHash('#bot-admin/bots/new')}>
-                新建助手
-              </button>
-              <button type="button" className="secondary-button" onClick={() => goHash('#bot')}>
-                返回列表
-              </button>
-            </div>
           </div>
         )}
         {!listUi && items.length > 0 && (
@@ -128,7 +127,7 @@ function BotAdminShell(props: {
   );
 }
 
-/** P0: create form — live POST /bots; no fake success. */
+/** P1-D: create form — live POST /bots; no fake success; return to admin (detail still not-open). */
 function BotAdminCreateForm(props: {
   shellMode: StudioShellMode;
   onShellMode: (mode: StudioShellMode) => void;
@@ -147,15 +146,13 @@ function BotAdminCreateForm(props: {
     setError(null);
     botsApi
       .create({ name, summary })
-      .then(bot => {
+      .then(() => {
         setLoading(false);
-        goHash(`#bot/${bot.id}`);
+        // Detail/get-by-id still not-open — land on admin list so create is visibly persisted.
+        goHash('#bot-admin');
       })
       .catch(err => {
-        const kind = classifyBotsError(err);
-        setError(
-          kind === 'unauthenticated' ? BOTS_UX_COPY.notLoggedIn.body : BOTS_UX_COPY.createFailed,
-        );
+        setError(botsErrorCopy(classifyBotsError(err), 'create'));
         setLoading(false);
       });
   };

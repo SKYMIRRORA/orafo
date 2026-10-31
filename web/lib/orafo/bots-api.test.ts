@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { botsApi, classifyBotsError, normalizeBot, BOTS_UX_COPY } from './bots-api';
+import { botsApi, botsErrorCopy, classifyBotsError, normalizeBot, BOTS_UX_COPY } from './bots-api';
 import { api, OrafoApiError } from './http';
 
 describe('bots-api', () => {
@@ -39,12 +39,18 @@ describe('bots-api', () => {
     expect(request).toHaveBeenLastCalledWith('POST', '/bots', { name: 'New' });
   });
 
-  it('classifyBotsError distinguishes 401 vs other; empty copy stays honest', () => {
+  it('classifyBotsError distinguishes 401 vs 403 vs soft fail; empty copy stays honest', () => {
     expect(classifyBotsError(new OrafoApiError(401, { code: 'authentication_required', message: 'x' }))).toBe(
       'unauthenticated',
     );
+    expect(classifyBotsError(new OrafoApiError(403, { code: 'forbidden', message: 'x' }))).toBe('forbidden');
     expect(classifyBotsError(new OrafoApiError(500, { code: 'unavailable', message: 'x' }))).toBe('load_failed');
     expect(BOTS_UX_COPY.emptyList).toMatch(/不是读取失败/);
     expect(BOTS_UX_COPY.createFailed).toMatch(/不会假装/);
+    expect(BOTS_UX_COPY.forbidden.body).toMatch(/不是未登录/);
+    expect(botsErrorCopy('unauthenticated', 'list')).toBe(BOTS_UX_COPY.notLoggedIn.body);
+    expect(botsErrorCopy('forbidden', 'create')).toBe(BOTS_UX_COPY.forbidden.body);
+    expect(botsErrorCopy('other', 'list')).toBe(BOTS_UX_COPY.loadFailed);
+    expect(botsErrorCopy('other', 'create')).toBe(BOTS_UX_COPY.createFailed);
   });
 });

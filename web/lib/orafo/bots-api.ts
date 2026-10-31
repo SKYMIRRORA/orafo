@@ -24,6 +24,10 @@ export const BOTS_UX_COPY = {
     title: '请先登录',
     body: '助手列表需要已登录的浏览器会话。未登录时不会假装已列出或已创建。',
   },
+  forbidden: {
+    title: '当前无权访问',
+    body: '当前会话无权访问助手接口（不是未登录）。不会假装已列出或已创建。',
+  },
   emptyList: '还没有助手。这不是读取失败，也不是权限不足。',
   loadFailed: '助手列表暂时读不出来。未改动本机已有记录。',
   createFailed: '创建助手失败，原内容未写入。不会假装已创建成功。',
@@ -54,6 +58,14 @@ export function classifyBotsError(error: unknown): BotsErrorKind {
     return error.status >= 500 ? 'load_failed' : 'other';
   }
   return 'other';
+}
+
+/** Map classified API failure to honest UX copy. 401 ≠ 403 ≠ soft load/create fail. */
+export function botsErrorCopy(kind: BotsErrorKind, surface: 'list' | 'create'): string {
+  if (kind === 'unauthenticated') return BOTS_UX_COPY.notLoggedIn.body;
+  if (kind === 'forbidden') return BOTS_UX_COPY.forbidden.body;
+  if (surface === 'create') return BOTS_UX_COPY.createFailed;
+  return BOTS_UX_COPY.loadFailed;
 }
 
 export const botsApi = {
