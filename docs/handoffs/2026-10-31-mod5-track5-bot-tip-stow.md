@@ -54,7 +54,7 @@ node ./node_modules/vitest/vitest.mjs run lib/orafo/bot-goal-task.test.ts lib/or
 | P0-C ds token | `dadbdda15` | Bot 壳 `--ds-*` + status chip（**本片已并入**） |
 | P1-E bot↔bot 线程 | code `0d836fad8` / docs tip `7d30e3514` | 收起摘要、演示管理员展开、mock、goalId |
 | P1-E-adj 空标题诚实 | code `35c61fd57` / tip `d6cf3fd2a` | create/decompose 拒空标题假成功 |
-| **Bot tip stow** | code `9c2c592a0` / tip *(本 docs commit)* | 常驻 tip → details；ds shell 并入 |
+| **Bot tip stow** | code `9c2c592a0` / tip aeb5123dd3bf20f729b9a06228d04ec67028b4e7 | 常驻 tip → details；ds shell 并入 |
 
 ## 禁区 / 未做
 
