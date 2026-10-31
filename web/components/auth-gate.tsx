@@ -6,6 +6,11 @@ import { devSessionAccess, onDevSession } from '@/lib/orafo/dev-auth';
 import { accountFormError, readInviteToken } from "@/lib/orafo/account-access";
 import { invitationInputProblem, invitationTokenFromInput as tokenFrom } from "@/lib/orafo/auth-form";
 import { shownError } from "@/lib/orafo/shown-error";
+import {
+  connectivityFailureMessage,
+  connectivityFailureTitle,
+  readBrowserNetworkSignal,
+} from "@/lib/orafo/online-not-api-health";
 import type { Session } from "@/lib/orafo/types";
 import "./auth-gate.css";
 import { captureSessionFocus, restoreSessionFocus } from "@/lib/orafo/auth-focus";
@@ -20,7 +25,7 @@ type Phase =
   | { kind: "loading" }
   | { kind: "setup" }
   | { kind: "login" }
-  | { kind: "offline"; message: string }
+  | { kind: "offline"; message: string; title: string }
   | { kind: "ready"; session: Session }
   | { kind: "expired"; session: Session };
 
@@ -427,7 +432,12 @@ export function AuthGate({ children }: { children: ReactNode }) {
     } catch (failure) {
       if(phaseRef.current.epoch!==epoch)return;
       if(failure instanceof OrafoApiError && failure.code==='auth_scope_changed')return;
-      setPhase({ kind: "offline", message: shownError(failure, "无法连接本机服务，请确认 API 已启动后重试") });
+      const network = readBrowserNetworkSignal();
+      setPhase({
+        kind: "offline",
+        title: connectivityFailureTitle(network),
+        message: shownError(failure, connectivityFailureMessage(network)),
+      });
     }
   }, []);
 
@@ -490,7 +500,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
             <div className="auth-card">
               <BrandMark compact />
               <header className="auth-head">
-                <h1>连不上本机服务</h1>
+                <h1>{phase.title}</h1>
                 <p>{phase.message}</p>
               </header>
               <button type="button" className="auth-submit" onClick={() => void resolve()}>重试</button>
