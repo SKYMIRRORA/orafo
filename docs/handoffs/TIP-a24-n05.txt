@@ -1,0 +1,24 @@
+A24-N05 TIP - 静态样稿保留示例属性
+
+OUTCOME: FIX tip (local)
+code tip SHA: f36a0ac8d74e1d7f6de6e3d93849ec0fd73edc02 (short f36a0ac8d)
+docs tip / HEAD: c16422be16a5fa0223f906cae5fe6abb451fbece (short c16422be1)
+base: b7f32854aba95dc638d15a2c12744187697cddda (A22-N05 HEAD; code 5b8451555)
+branch: mod5/a24-n05-static-sample-example-attrs
+WT: C:\Users\qianye\.codex\worktrees\mod5-a24-n05-20261031\orafo
+machine: DESKTOP-E66ZZ2F / 583d2104-269e-477d-9cd5-7954f6caa835
+
+vitest N05: 30/30 (static-sample-example-attrs-honesty + skill-content + markdown-integration)
+
+enforcement:
+- markStaticSampleDraft: stamp isExample:true + sample:true on static drafts
+- retainExampleAttributes: re-apply attrs after clone/render/copy
+- hasExampleAttributes / exampleAttributesStripped / assessExampleAttributeRetention
+- gatePresentAsLiveUserContent blocks sample presented as live user content
+- staticSampleExampleDataProps → data-example=true + data-sample-kind=static
+- staticSampleExampleLabel → 文字示意 · 示例样稿
+- skill-content getSkillGuide stamps; skill-detail SkillSample + showcase retain + DOM attrs
+
+PARK KEEP: stub chat / mock botbot messaging
+勿 push / no PR / no CloudAgent / no Kane ping
+A23 NOT started
