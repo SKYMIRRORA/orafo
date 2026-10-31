@@ -120,6 +120,15 @@ export function validateBotTask(task: Partial<BotTask> & { status?: string }): s
   return '';
 }
 
+export function validateBotGoal(goal: Partial<BotGoal> & { status?: string }): string {
+  if (!goal.id?.trim()) return '缺少目标编号';
+  if (!goal.title?.trim()) return '缺少目标标题';
+  if (!isBotTaskStatus(goal.status)) return '目标状态无效';
+  if (!Array.isArray(goal.successCriteria)) return '成功标准格式无效';
+  if (goal.status === 'blocked' && !goal.blockedReason?.trim()) return '受阻状态必须填写受阻原因';
+  return '';
+}
+
 export type CreateBotGoalInput = {
   id: string;
   title: string;
@@ -130,9 +139,10 @@ export type CreateBotGoalInput = {
 export function createBotGoal(input: CreateBotGoalInput): BotGoal {
   const now = input.now ?? new Date().toISOString();
   const title = input.title.trim();
+  if (!title) throw new Error('目标标题为空，无法创建');
   const criteria =
     input.successCriteria?.map(c => c.trim()).filter(Boolean) ??
-    (title ? [`完成：${title}`] : []);
+    [`完成：${title}`];
   return {
     id: input.id,
     title,
@@ -200,7 +210,8 @@ export function decomposeGoalToTasks(
 ): BotTask[] {
   const now = options?.now ?? new Date().toISOString();
   const prefix = options?.idPrefix ?? goal.id;
-  const title = goal.title.trim() || '未命名目标';
+  const title = goal.title.trim();
+  if (!title) throw new Error('目标标题为空，无法拆解');
   const pieces = [
     `澄清范围：${title}`,
     `执行：${title}`,
@@ -224,6 +235,7 @@ export function decomposeGoalToTasks(
 export function applyDecompose(board: BotBoard, goalId: string, now?: string): BotBoard {
   const goal = board.goals.find(g => g.id === goalId);
   if (!goal) throw new Error('目标不存在，无法拆解');
+  if (!goal.title.trim()) throw new Error('目标标题为空，无法拆解');
   if (goal.taskIds.length) throw new Error('该目标已有子任务，勿重复拆解');
   const tasks = decomposeGoalToTasks(goal, { now, idPrefix: goal.id });
   const plannedGoal: BotGoal = {

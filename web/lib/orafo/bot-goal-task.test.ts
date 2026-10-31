@@ -8,6 +8,7 @@ import {
   decomposeGoalToTasks,
   emptyBotBoard,
   transitionBotTask,
+  validateBotGoal,
   validateBotTask,
   validateBotTaskTransition,
 } from './bot-goal-task';
@@ -112,5 +113,42 @@ describe('decompose (local rule only)', () => {
     expect(next.goals[0].status).toBe('planned');
     expect(next.tasks).toHaveLength(tasks.length);
     expect(next.goals[0].taskIds).toEqual(next.tasks.map(t => t.id));
+  });
+});
+
+describe('empty-title honesty (no fake-success)', () => {
+  it('rejects createBotGoal with empty / whitespace title', () => {
+    expect(() => createBotGoal({ id: 'g-empty', title: '' })).toThrow(/标题为空/);
+    expect(() => createBotGoal({ id: 'g-ws', title: '   ' })).toThrow(/标题为空/);
+  });
+
+  it('validateBotGoal reports missing title', () => {
+    expect(
+      validateBotGoal({
+        id: 'g1',
+        title: '  ',
+        status: 'draft',
+        successCriteria: [],
+      }),
+    ).toMatch(/目标标题/);
+  });
+
+  it('refuses decompose on empty-title goal (no 未命名 soft-success)', () => {
+    const emptyTitleGoal = {
+      id: 'goal-empty',
+      title: '',
+      status: 'draft' as const,
+      successCriteria: [] as string[],
+      taskIds: [] as string[],
+      createdAt: '2026-10-31T10:00:00.000Z',
+      updatedAt: '2026-10-31T10:00:00.000Z',
+    };
+    expect(() => decomposeGoalToTasks(emptyTitleGoal)).toThrow(/标题为空/);
+    const board = {
+      botId: 'local-assistant',
+      goals: [emptyTitleGoal],
+      tasks: [],
+    };
+    expect(() => applyDecompose(board, emptyTitleGoal.id)).toThrow(/标题为空/);
   });
 });
