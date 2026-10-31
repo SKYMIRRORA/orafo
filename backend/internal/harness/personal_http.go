@@ -164,6 +164,120 @@ func (s *Service) personalRoutes(router chi.Router) {
 		}
 		writeJSON(w, 202, map[string]any{"turn": turn})
 	})
+	router.Delete("/personal/conversations/{conversationID}", func(w http.ResponseWriter, r *http.Request) {
+		scope, e := s.personalIdentity(r)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		var in struct {
+			ExpectedRevision int64 `json:"expectedRevision"`
+		}
+		if e = decodePersonalJSON(w, r, &in, []string{"expectedRevision"}); e != nil {
+			writeError(w, e)
+			return
+		}
+		id := chi.URLParam(r, "conversationID")
+		persona, e := s.Repo.personalConversationPersona(r.Context(), scope, id)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		if persona != "" {
+			if e = s.requireProfessionalDeveloperHTTP(r); e != nil {
+				writeError(w, e)
+				return
+			}
+		}
+		out, e := s.Repo.DeletePersonalConversation(r.Context(), scope, id, in.ExpectedRevision)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		writeJSON(w, 200, map[string]any{
+			"deletion": out,
+			"deletionMarker": map[string]any{
+				"processingState":  "pending",
+				"asyncCleanup":     "not_ready",
+				"exportRevoke":     "not_ready",
+				"outboxTombstone":  "not_ready",
+				"note":             "DeletionMarker pending at DELETE; async cleanup ProcessPersonalDeletionMarkerOnce; export revoke ProcessPersonalDeletionMarkerExportRevokeOnce; outbox tombstone ProcessPersonalDeletionMarkerOutboxTombstoneOnce; mixed-kind honesty InspectPersonalDeletionMarkerMixedKindOnce (partial/refused, stays pending); cron/full chain not claimed",
+			},
+		})
+	})
+	router.Put("/personal/conversations/{conversationID}/read-state", func(w http.ResponseWriter, r *http.Request) {
+		scope, e := s.personalIdentity(r)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		var in personalReadStatePut
+		if e = decodePersonalJSON(w, r, &in, []string{"expectedRevision", "deviceId", "anchorItemId", "lastReadSeq"}); e != nil {
+			writeError(w, e)
+			return
+		}
+		id := chi.URLParam(r, "conversationID")
+		if e = s.authorizeMemberConversationHTTP(r, scope, id); e != nil {
+			writeError(w, e)
+			return
+		}
+		out, e := s.Repo.PutPersonalConversationReadState(r.Context(), scope, id, in)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		writeJSON(w, 200, map[string]any{"readState": out})
+	})
+	router.Get("/personal/conversations/{conversationID}/read-state", func(w http.ResponseWriter, r *http.Request) {
+		scope, e := s.personalIdentity(r)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		deviceID := r.URL.Query().Get("deviceId")
+		if deviceID == "" {
+			writeError(w, personalError("PERSONAL_INPUT_INVALID", "请提供 deviceId"))
+			return
+		}
+		id := chi.URLParam(r, "conversationID")
+		if e = s.authorizeMemberConversationHTTP(r, scope, id); e != nil {
+			writeError(w, e)
+			return
+		}
+		state, tip, e := s.Repo.GetPersonalConversationReadState(r.Context(), scope, id, deviceID)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		writeJSON(w, 200, map[string]any{"readState": state, "tip": tip})
+	})
+	router.Post("/personal/conversations/{conversationID}/forks", func(w http.ResponseWriter, r *http.Request) {
+		scope, e := s.personalIdentity(r)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		var in personalForkPut
+		if e = decodePersonalJSON(w, r, &in, []string{"id", "requestId", "throughTurnId", "expectedSourceDigest"}); e != nil {
+			writeError(w, e)
+			return
+		}
+		sourceID := chi.URLParam(r, "conversationID")
+		if e = s.authorizeMemberConversationHTTP(r, scope, sourceID); e != nil {
+			writeError(w, e)
+			return
+		}
+		conversation, fork, created, e := s.Repo.ForkPersonalConversation(r.Context(), scope, sourceID, in)
+		if e != nil {
+			writeError(w, e)
+			return
+		}
+		status := 200
+		if created {
+			status = 201
+		}
+		writeJSON(w, status, map[string]any{"conversation": conversation, "fork": fork})
+	})
 	router.Post("/personal/conversations/{conversationID}/proposals/{proposalID}/confirm", func(w http.ResponseWriter, r *http.Request) { s.personalProposalInput(w, r, "confirm") })
 	router.Post("/personal/conversations/{conversationID}/proposals/{proposalID}/reject", func(w http.ResponseWriter, r *http.Request) { s.personalProposalInput(w, r, "reject") })
 }

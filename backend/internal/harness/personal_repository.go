@@ -36,24 +36,38 @@ func personalAuthority(ctx context.Context, q branchQuery, scope Scope, write bo
 	return nil
 }
 func scanPersonalConversation(row rowScanner) (v PersonalConversation, e error) {
-	e = row.Scan(&v.ID, &v.Title, &v.Revision, &v.CreatedAt, &v.UpdatedAt, &v.PersonaID)
+	var sourceID, throughTurn, digest string
+	var throughSeq int64
+	e = row.Scan(&v.ID, &v.Title, &v.Revision, &v.CreatedAt, &v.UpdatedAt, &v.PersonaID, &sourceID, &throughTurn, &throughSeq, &digest)
+	if e != nil {
+		return
+	}
+	if sourceID != "" {
+		v.SourceConversationID = sourceID
+		v.ForkThroughTurnID = throughTurn
+		v.ForkThroughSeq = throughSeq
+		v.ForkSourceDigest = digest
+	}
 	return
 }
 
-const personalConversationColumns = `id,title,revision,created_at,updated_at,persona_id`
-const personalConversationProjection = `id,CASE WHEN title='新对话' THEN COALESCE((SELECT left(t.text,30) FROM personal_agent_turns t WHERE t.conversation_id=personal_agent_conversations.id ORDER BY t.created_at,t.id LIMIT 1),title) ELSE title END,revision,created_at,updated_at,persona_id`
+const personalConversationColumns = `id,title,revision,created_at,updated_at,persona_id,COALESCE(source_conversation_id,''),COALESCE(fork_through_turn_id,''),COALESCE(fork_through_seq,0),COALESCE(fork_source_digest,'')`
+const personalConversationProjection = `id,CASE WHEN title='新对话' THEN COALESCE((SELECT left(t.text,30) FROM personal_agent_turns t WHERE t.conversation_id=personal_agent_conversations.id ORDER BY t.created_at,t.id LIMIT 1),title) ELSE title END,revision,created_at,updated_at,persona_id,COALESCE(source_conversation_id,''),COALESCE(fork_through_turn_id,''),COALESCE(fork_through_seq,0),COALESCE(fork_source_digest,'')`
 
 func (r *Repository) PersonalConversation(ctx context.Context, scope Scope, id string) (PersonalConversation, error) {
 	if e := personalAuthority(ctx, r.Pool, scope, false); e != nil {
 		return PersonalConversation{}, e
 	}
-	return scanPersonalConversation(r.Pool.QueryRow(ctx, `SELECT `+personalConversationProjection+` FROM personal_agent_conversations WHERE id=$1 AND workspace_id=$2 AND actor_id=$3`, id, scope.WorkspaceID, scope.ActorID))
+	return scanPersonalConversation(r.Pool.QueryRow(ctx, `SELECT `+personalConversationProjection+` FROM personal_agent_conversations WHERE id=$1 AND workspace_id=$2 AND actor_id=$3 AND deleted=false`, id, scope.WorkspaceID, scope.ActorID))
 }
+
+// PersonalConversations returns at most 100 newest rows without a cursor.
+// Prefer PersonalConversationsPage for product history lists (R-1021-16).
 func (r *Repository) PersonalConversations(ctx context.Context, scope Scope) ([]PersonalConversation, error) {
 	if e := personalAuthority(ctx, r.Pool, scope, false); e != nil {
 		return nil, e
 	}
-	rows, e := r.Pool.Query(ctx, `SELECT `+personalConversationProjection+` FROM personal_agent_conversations WHERE workspace_id=$1 AND actor_id=$2 AND persona_id='' ORDER BY updated_at DESC,id LIMIT 100`, scope.WorkspaceID, scope.ActorID)
+	rows, e := r.Pool.Query(ctx, `SELECT `+personalConversationProjection+` FROM personal_agent_conversations WHERE workspace_id=$1 AND actor_id=$2 AND persona_id='' AND deleted=false ORDER BY updated_at DESC,id LIMIT 100`, scope.WorkspaceID, scope.ActorID)
 	if e != nil {
 		return nil, e
 	}
@@ -113,7 +127,8 @@ func (r *Repository) CreatePersonalTurn(ctx context.Context, scope Scope, conver
 		return Run{}, false, e
 	}
 	var found, persona string
-	if e = tx.QueryRow(ctx, `SELECT id,persona_id FROM personal_agent_conversations WHERE id=$1 AND workspace_id=$2 AND actor_id=$3 FOR UPDATE`, conversation, scope.WorkspaceID, scope.ActorID).Scan(&found, &persona); e != nil {
+	var deleted bool
+	if e = tx.QueryRow(ctx, `SELECT id,persona_id,deleted FROM personal_agent_conversations WHERE id=$1 AND workspace_id=$2 AND actor_id=$3 FOR UPDATE`, conversation, scope.WorkspaceID, scope.ActorID).Scan(&found, &persona, &deleted); e != nil {
 		return Run{}, false, e
 	}
 	var original []byte
@@ -130,6 +145,9 @@ func (r *Repository) CreatePersonalTurn(ctx context.Context, scope Scope, conver
 	}
 	if !errors.Is(e, pgx.ErrNoRows) {
 		return Run{}, false, e
+	}
+	if deleted {
+		return Run{}, false, personalConversationDeletedErr()
 	}
 	var busy bool
 	if e = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM personal_agent_turns t JOIN runtime_runs r ON r.id=t.run_id WHERE t.conversation_id=$1 AND r.state NOT IN('succeeded','failed','cancelled'))`, conversation).Scan(&busy); e != nil {

@@ -63,12 +63,12 @@
 关联 R-1021-16、R-1023-04。
 
 - **已经完成：** 个人/节点/剧本存档、55 轮历史翻页、原任务恢复、服务器草稿保存、冲突保留两份及双标签账号隔离已在独立环境验过；3068 项前端通过，3 项条件跳过。
-- **未完成：** `64500fbe` 尚未被本轮冻结 master 包含；共享主工作台未部署这批服务器草稿成果。
-- **下一步：** 审阅 [草稿 PR 5](https://github.com/SKYMIRRORA/orafo/pull/5)，与主线已有 G1/G2 的历史和本机草稿实现合并语义，避免双写和退回旧截断。合入后安排主台回读与账号隔离验收。
-- **完成标准：** 空本地缓存仍可从服务器找回个人/节点/剧本草稿；冲突不覆盖本机输入；账号 A→B 后旧内容和晚到响应不能进入 B；原任务不新增派发。
-- **分支位置：** `C:/Users/qianye/.codex/worktrees/conversation-history-wave1/orafo`，`codex/conversation-history-wave1`。
+- **未完成 / 诚实状态（2026-10-30 复核）：** 个人游标分页、节点归档/搜索/草稿/导出等主线能力已在 master 侧落地（见 [产品接线状态](R-1021-16-product-wiring-status.md)）。B5 已说明 PR5 全量合并不安全、仅挑了 adversarial 晚结算测试；**不要再把「整支 wave1 未合入」写成唯一缺口**。
+- **下一步：** 个人同步删除（154）、read-state（155）、个人服务端 fork lineage（156 POST forks）已接（见接线状态）；剩余大项：DeletionMarker 异步清理（pending+诚实空错已有，见 Batch F/G）、节点删除/fork 产品（拒绝头已有，禁假硬删）、fork 历史前缀自动合并、个人删/fork UI 深化、硬滚动同步（Batch K when-present + Batch L tip-not-ahead relativeOffset restore 已有；无条件全量/连续 persist 仍残）、跨设备附件、20/40/4000 全量迁离。工程内嵌 `forkConversationThrough` ≠ 服务端 fork。
+- **完成标准：** 空本地缓存仍可从服务器找回个人/节点记录；冲突不覆盖本机输入；账号 A→B 后旧内容与晚到响应不能进入 B；删除后晚到回执不得复活正文。
+- **分支位置（历史）：** `codex/conversation-history-wave1`；现行以 master + [B5](B5-conversation-history-wave1-merge.md) + [接线状态](R-1021-16-product-wiring-status.md) 为准。
 
-后续功能仍缺全文检索、固定完成轮分支、会话归档/删除/导出、阅读位置与跨设备草稿/附件原件同步。服务器草稿首批完成不等于这些范围也已实现；删除水位与晚到回执不得复活已删除正文。
+仍缺大项：DeletionMarker mixed/cron 全链路/节点删除、fork 历史前缀自动合并/节点 fork、个人删/fork UI 深化、无条件全量硬滚动（K+L 薄切片已有）、DeletionMarker mixed-kind 诚实态、跨设备附件原件同步。节点侧归档/搜索/导出与个人游标分页、个人同步删除闸门、个人 read-state、个人服务端 fork lineage **不能再写成未实现**；删除水位与晚到回执不得复活已删除正文。
 
 ### 4 十项工具 长期人物 UGC口型
 
@@ -82,13 +82,32 @@
 
 ### 5 个人智能体主台完整验收
 
-关联 R-1020-35。
+关联 R-1020-35。2026-10-30/31 Batches A–N 审计交接：`2026-10-30-personal-agent-batch-{A,B,C,D}-*.md`、[Batch E ledger](2026-10-30-personal-agent-batch-E-ledger.md)、[Batch F soft-jump + DeletionMarker pending](2026-10-30-personal-agent-batch-F-soft-jump-deletion-marker.md)、[Batch G honesty + prefs](2026-10-30-personal-agent-batch-G-honesty-prefs.md)、[Batch H DeletionMarker async cleanup](2026-10-31-personal-agent-batch-H-deletion-marker-async.md)、[Batch I export revoke](2026-10-31-personal-agent-batch-I-export-revoke.md)、[Batch J outbox tombstone](2026-10-31-personal-agent-batch-J-outbox-tombstone.md)、[Batch K hard-scroll when-present](2026-10-31-personal-agent-batch-K-hard-scroll.md)、[Batch L relativeOffset restore](2026-10-31-personal-agent-batch-L-relative-offset-restore.md)、[Batch M mixed-kind honesty](2026-10-31-personal-agent-batch-M-mixed-kind-honesty.md)、[Batch N unconditional hard sync](2026-10-31-personal-agent-batch-N-unconditional-hard-sync.md)、[Batch O node sync tombstone 硬删薄片](2026-10-31-personal-agent-batch-O-node-hard-delete.md)、[Batch P continuous scroll-persist same-seq PUT](2026-10-31-personal-agent-batch-P-continuous-scroll-persist.md)、[Batch Q node sync-fork 薄片](2026-10-31-personal-agent-batch-Q-node-fork.md)、[Batch R CLEAR-by-inventory parked](2026-10-31-personal-agent-batch-R-parked-clear-inventory.md)、[Batch S dual-account desk checklist + push unlock](2026-10-31-personal-agent-batch-S-dual-account-desk.md)。**五档不假升：隔离证据 ≠ 主台验收。**
 
 - **已经完成：** 固定源码验收与主台临时记忆新增、更正、启停、重复启用拒绝、刷新回读；验收两条记忆最后均停用。
-- **未完成：** 自然语言记忆审阅、模型实际读取、关闭后的上下文编译、遗忘落库；原报价确认、图像任务及费用/刷新找回；主台跨用户隔离、旧任务恢复。两项冲突/读取提示只有本机修复草案。
-- **下一步：** 先核当前新主线和实际服务是否包含草案；零费用生命周期先验。沿用户决定，原负责人完成集成后再安排受控部署，当前新库验收与旧任务恢复分开。
-- **完成标准：** 原报价与批准绑定，unknown 沿原 child 查询；关闭/遗忘后没有继续消费失效记忆；草稿和晚到响应不串用户。旧商业额度已经耗尽，新增调用另报实际报价。
-- **来源：** 原目录 `docs/handoffs/R-1020-35-personal-agent-main.md`，主台预检及未验清单。
+- **隔离已验 / 隔离部分已验（2026-10-30/31 A–Q；均标 主台未验；Batch R = parked CLEAR-by-inventory；Batch S = dual-account checklist + local re-PASS / push unlocked）：**
+  - A 记忆闭环：`compilePersonal` 围栏+工具路径（正文非自动注入属设计）；NL 意图单元；harness PG 遗忘/撤回；历史 fallback+工具（见 Batch A）。
+  - B §5 切片：HTTP 审阅生命周期与跨账号隔离；Command GET/unknown；ForgetPurges；data PersonalAgent/Memory（见 Batch B）。**未本轮实测** 原报价/Meter/支付。
+  - C 个人会话删除确认 + fork UI（unit/mock）；阅读 tip 仍为软提示非硬滚动（见 Batch C）。
+  - D member vs personal 客户端边界（unit/mock）；member 下拒个人私写；settings/memory-intent 仅轻量 `:member:` 命名空间拒绝，未打 mem-*（见 Batch D）。
+  - F 软跳到上次读到 + `relativeOffset` PUT 路径；DeletionMarker **pending** 同事务写入（mig **159**）+ 会话内 soft refuse（unit/mock + harness PG）。**仍非**硬滚动自动同步；**仍非** DeletionMarker 异步清理/导出撤权/outbox 扫墓；节点删/fork 未做（见 Batch F）。
+  - G hard-scroll 诚实收口（「仅软跳提示…自动硬滚动未就绪」）；DeletionMarker async/export/outbox **空错/拒绝态**（code-only，保留 mig **159**）；node delete·fork **拒绝头**（禁假硬删）；**prefs GET/PUT** `/personal-agent/preferences` 字段 `personalMemoryEnabled`（mig **160**）+ 非禁区 `personal-memory-prefs.ts` 供 mem-2；workspace 勾选改走真实 API（见 Batch G）。
+  - H DeletionMarker **async cleanup 薄 worker**：`ProcessPersonalDeletionMarkerOnce` 仅处理空 `affected_refs`（pending→processing→done / `ran_empty`）；export revoke / outbox 仍 `not_ready`；**不宣称全链路**；硬滚动 auto sync 仍 residual（产品仍 soft-only）（见 Batch H）。
+  - I DeletionMarker **export revoke 薄 worker**：`ProcessPersonalDeletionMarkerExportRevokeOnce` 仅处理全为 `kind=export` 的非空 `affected_refs`（pending→processing→done / `ran_refs`，`backup_expiry_status=export_refs_revoked`）；outbox/mixed 仍 pending；**不宣称全链路**；硬滚动 auto sync 仍 residual（A）（见 Batch I）。
+  - J DeletionMarker **outbox tombstone 薄 worker**：`ProcessPersonalDeletionMarkerOutboxTombstoneOnce` 仅处理全为 `kind=outbox` 的非空 `affected_refs`（pending→processing→done / `ran_refs`，`backup_expiry_status=outbox_refs_tombstoned`）；export/mixed 仍 pending；**不宣称全链路**；硬滚动 auto sync 仍 residual（A）（见 Batch J）。**仍非**硬滚动 worker / mixed 扫墓 / cron 全链路 / 节点硬删产品。
+  - K hard-scroll **when-present** 薄切片：tip-ahead + DOM 已在 → one-shot rAF；软跳 CTA 保留；`data-sync` 诚实升级（见 Batch K）。
+  - L **relativeOffset restore**（tip NOT ahead）：persisted `anchorItemId` + fraction → when-present 恢复；tip-ahead 路径仍 `relativeOffset:0`；`data-sync` ∈ `relative-offset-restore` / `awaiting` / `applied`；re-PUT measured offset；**不宣称**无条件全量硬同步 / 连续 scroll-persist（见 Batch L）。
+  - M DeletionMarker **mixed-kind 诚实态**：`classifyAffectedRefs` / `honestyForAffectedRefs` + harness `InspectPersonalDeletionMarkerMixedKindOnce`；mixed → `partial`、unknown → `refused`、unreadable → `error`、empty → `empty`；**停留 pending**，不宣称 done / full-chain / cron（见 Batch M）。
+  - N **无条件 open-path hard sync**：`planUnconditionalHardSync`（tip-ahead OR relative-offset）+ when-present 应用；DOM 缺失 → awaiting；umbrella `data-unconditional-*`；软跳 CTA 保留；连续 scroll-persist = helper + debounce only（same-seq PUT 仍 residual）；**不宣称**跨设备/主台全量（见 Batch N）。
+  - O 节点会话**同步墓碑硬删薄片**：mig **161** `deleted/deletion_epoch/deleted_at` + harness `DeleteNodeConversation` + HTTP DELETE honesty（syncTombstone=applied；DeletionMarker/cron/full-chain=not_ready）；list/archive/GET/write gate；workspace `data-node-hard-delete=sync-tombstone`。**仍非** DeletionMarker cron/全链路；**仍非** continuous persist PUT 产品完成；节点 fork 仍拒绝；勿碰 mem-2 / conversation-history*（见 Batch O）。
+  - P **continuous scroll-persist same-seq PUT**：`shouldSkipSameSeqReadStatePut` allows same lastReadSeq relativeOffset/anchor update; honesty empty/skipped/applied/conflict/error; debounce 280ms + `data-continuous-scroll-persist=*`; **not claimed** DeletionMarker cron/full-chain / cross-device/desk GREEN (see Batch P).
+  - Q **node sync-fork 薄片**：mig **162** fork lineage + harness `ForkNodeConversation` + POST `/node-conversations/{id}/forks` honesty（syncFork=applied；DeletionMarker/cron/full-chain=not_ready）；client `data-node-fork=thin-prefix`；**不宣称** DeletionMarker cron/全链路 / 主台 dual-account GREEN（见 Batch Q）。
+  - R **CLEAR-by-inventory parked**（docs-only）：扫描后无可本地个人智能体诚实薄片；仅剩 DeletionMarker cron/full-chain **禁假升**、主台 dual-account/跨设备 **WAITING**（**无** agent-33 tip/steps）、mem-2 / conversation-history* 勿碰、payment/image/Meter 另轨、mig 159–162 勿 push。CLEAR K–Q tips：K `edfeb7772` / L `dfa15c925` / M `2506e5599` / N `4689858cc` / O `008159066` / P `e77a15c78` / Q `daf67b42b`（见 Batch R）。
+  - S **dual-account desk checklist + push unlock**（docs + local harness）：主台双账号验收清单（隔离/遗忘 H–J+M / history·read-state / hard-scroll K–N+P / node tombstone O / node fork Q / prefs G / delete·fork UI C / member D）；本地 go test harness+httpapi exit 0、vitest 131 PASS；live desk = **WAITING-33-live**（agent 33 持有浏览器）；admin 解锁 push mig 159–162 + K–Q；**不宣称** DeletionMarker cron/full-chain / dual-account GREEN（见 Batch S）。
+- **未完成（主台未验及大项；Batch S：push 已解锁；双账号 desk 进行中由 agent 33）：** 共享主台 / 双账号浏览器上的 NL 记忆审阅→POST、模型实际读取记忆正文、零费用遗忘后新 Run 无旧文；原报价确认、图像任务及费用/刷新找回（不冒充已恢复）；DeletionMarker **cron 全链路**（async cleanup 空 refs = Batch H；export revoke = Batch I；outbox tombstone = Batch J；mixed-kind 诚实态 = Batch M；仍非 cron / 完整删除链）、跨设备/主台全量硬滚动仍残（Batch N 无条件 open-path when-present 已有；Batch P same-seq PUT thin slice shipped; cross-device/desk hard sync still residual）、节点 fork 薄片已交付（Batch Q mig 162 + POST forks honesty；DeletionMarker cron/全链路仍残）；mem-* 记忆管理页改写（prefs API 已就绪，见 Batch G / mem-2 接线）。两项冲突/读取提示只有本机修复草案。
+- **下一步：** Batch S 已交 checklist + 本地 harness；**agent 33** 继续主台双账号浏览器验收；零费用生命周期与双账号隔离先验。合并列车见 push/PR。支付/图像商业恢复与旧任务另轨。沿用户决定，原负责人完成集成后再安排受控部署。
+- **完成标准：** 原报价与批准绑定，unknown 沿原 child 查询；关闭/遗忘后没有继续消费失效记忆；草稿和晚到响应不串用户。旧商业额度已经耗尽，新增调用另报实际报价。**不能把隔离 unit/PG PASS 写成主台已验。**
+- **来源：** 原目录 `docs/handoffs/R-1020-35-personal-agent-main.md`，主台预检及未验清单；A–P 审计 tip 见各 handoff；E ledger `4236f995b`；F `9b5f04a7a`；G `147ec20cf`；H `105950252`；I feat `96217c360`；J feat `6814b6a57`；K feat `3c9ad83e7`；L feat `5b9a51238`；M feat `70de144c7`；N feat 见 Batch N tip；O feat see Batch O tip; P feat see Batch P tip; Q feat see Batch Q tip; R = CLEAR-by-inventory parked docs tip; S = dual-account desk checklist + push unlock (confirm `git log -1`)。
 
 ### 6 产品团队原529任务与真实自主执行
 
@@ -236,7 +255,7 @@ R-1020-15 的旧远端画布恢复专项最后由用户确认关机；若继续�
 
 关联 R-1020-39。
 
-现行命名讨论已到「星绘创界」及两音英文名，Elvo 是代理提案，用户未选；旧 11 号 ET 光学图仅保留为历史候选，不能当当前唯一目标。下一步先按现行反馈评阅名字/字标/图标，再确定是否继续制作；SVG、小尺寸和正式应用适配未验，不能替换产品品牌，也不作名称/商标或相似风险排除保证。来源：[现行品牌交接](R-1020-39-brand-icon.md)，历史图与提示词保持。
+中文「梦绘星图」、英文 **somart** 已固定（2026-10-27 原话，2026-10-30 Kane 再确认）。Elvo / SkyEtch 等仅历史提案。2026-10-30 Kane **否决图标 16/18/19**，方向为**避免通用眼睛与相机符号**；新图标由父代理 GenerateImage 推进，本流不生图。13–15 与 29–34 仍可作非眼/非相机参考，均非定稿。SVG、小尺寸与正式应用未验，**不能替换产品品牌 UI**，不作商标/域名结论。来源：[现行品牌交接](R-1020-39-brand-icon.md) 2026-10-30 节。
 
 ### 27 通用创作平台与电影语言方案
 

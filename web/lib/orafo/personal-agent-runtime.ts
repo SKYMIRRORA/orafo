@@ -4,6 +4,8 @@ import { onSessionScope } from './session-scope';
 import { writeProtected } from './cache/protected-storage';
 import { HistorySearchError, normalizeHistorySearch, historySearchURL, verifyHistorySearchEcho } from './history-search';
 import { memberToolRegistered, loadRegisteredMemberTools } from './member-tools';
+import { conversationIsMemberBound, personalPrivateMutationRefused } from './personal-member-boundary';
+import { parseDeletionMarkerHonesty, pendingDeletionMarkerHonesty, type PersonalDeletionMarkerHonesty } from './personal-deletion-marker';
 
 export type PersonalConversation = { id: string; title: string; revision: number; createdAt: string; updatedAt: string; personaId?: string };
 export type PersonalRun = {
@@ -22,6 +24,21 @@ export type PersonalImageProposal = {
 };
 export type PersonalTurn = { id: string; text: string; run: PersonalRun; createdAt: string; historyOrder?: string; proposals: PersonalImageProposal[] };
 export type PersonalConversationDetail = { conversation: PersonalConversation; turns: PersonalTurn[]; olderCursor?: string | null; snapshotExpiresAt?: string };
+export type PersonalConversationReadState = {
+  conversationId: string; deviceId: string; anchorItemId: string; relativeOffset: number;
+  lastReadSeq: number; revision: number; updatedAt: string;
+};
+/** Cross-device tip only — not a hard scroll sync. */
+export type PersonalConversationReadStateTip = { lastReadSeq: number; deviceId: string; updatedAt: string };
+export type PersonalConversationDeletion = {
+  conversationId: string; deleted: boolean; deletionEpoch: number; revision: number; deletedAt: string;
+  deletionMarker?: PersonalDeletionMarkerHonesty;
+};
+export type PersonalConversationFork = {
+  requestId: string; conversationId: string; sourceConversationId: string;
+  forkThroughTurnId: string; forkThroughSeq: number; sourceDigest: string;
+};
+
 export type PersonalRuntimeScope = { projectId: string; branchId?: string; targetObjectId?: string };
 export type PersonalAgentScope = PersonalRuntimeScope;
 export type PersonalRuntimeMessage = { text: string; scope?: PersonalRuntimeScope; useMemories?: boolean };
@@ -41,10 +58,15 @@ export type PersonalRuntimeSnapshot = {
   conversationsError: string | null; olderTurnsError: string | null;
   conversationsCursorExpired: boolean; turnsCursorExpired: boolean;
   accessRevoked: boolean;
+  readState: PersonalConversationReadState | null;
+  readTip: PersonalConversationReadStateTip | null;
+  readStateError: string | null;
 };
+
 type MemoryStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 type RuntimeOptions = {
   personaId?: string;
+  deviceId?: string;
   storage?: MemoryStorage | null; id?: () => string; pollMs?: number;
   schedule?: (callback: () => void, delay: number) => ReturnType<typeof setTimeout>;
   unschedule?: (timer: ReturnType<typeof setTimeout>) => void;
@@ -54,6 +76,7 @@ const ROOT = '/runtime/personal/conversations';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ACTIVE = new Set(['queued', 'running', 'pausing', 'cancel_requested']);
 const ATTENTION = new Set(['waiting_external', 'interrupted']);
+const FORK_TERMINAL = new Set(['succeeded', 'failed', 'cancelled']);
 const unknownMessage = '这次请求是否已接收还需核对。已保留原编号，请查询原请求。';
 const changedAccount = '账户已切换，请在当前账户重新操作。';
 const staleProjection = '暂时连不上服务，当前显示上次读取的进度。恢复连接后会继续核对原运行。';
@@ -64,6 +87,9 @@ const revokedAccess = '当前登录或访问权限已失效。已保留原请求
 export function personalRunActive(run: PersonalRun) { return ACTIVE.has(run.state) || run.control === 'cancel' && !['succeeded', 'failed', 'cancelled', 'interrupted'].includes(run.state); }
 export function personalTurnActive(turn: PersonalTurn) {
   return personalRunActive(turn.run) || turn.proposals.some(proposal => proposal.deliveryState === 'producing' || !!proposal.childRun && personalRunActive(proposal.childRun));
+}
+export function personalTurnForkable(turn: PersonalTurn) {
+  return FORK_TERMINAL.has(turn.run.state) && typeof turn.historyOrder === 'string' && /^[1-9][0-9]*$/.test(turn.historyOrder);
 }
 export function personalImageQuote(proposal: PersonalImageProposal): GenerationQuote | null {
   const quote = proposal.quote;
@@ -119,6 +145,129 @@ function turn(value: unknown, personaId?: string): PersonalTurn {
     if (item.childRun) run(item.childRun);
   }
   return row as PersonalTurn;
+}
+
+function historyOrderSeq(value: unknown): number | null {
+  if (typeof value !== 'string' || !/^[1-9][0-9]*$/.test(value) || !Number.isSafeInteger(Number(value))) return null;
+  return Number(value);
+}
+
+/** Normalize relativeOffset for PUT; non-finite values become 0. Not a hard-scroll instruction. */
+export function normalizeReadRelativeOffset(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
+  return value;
+}
+
+/** Find the turn id whose historyOrder matches lastReadSeq (soft jump target). */
+export function turnIdForReadSeq(turns: { id: string; historyOrder?: string }[], lastReadSeq: number): string | null {
+  if (!Number.isSafeInteger(lastReadSeq) || lastReadSeq < 1) return null;
+  const want = String(lastReadSeq);
+  const match = turns.find(row => row.historyOrder === want);
+  return match?.id ?? null;
+}
+
+/** Batch P: in-memory cursor for read-state PUT de-dupe (includes offset for same-seq persist). */
+export type PersonalReadReportCursor = {
+  conversationId: string;
+  lastReadSeq: number;
+  revision: number;
+  deviceId: string;
+  anchorItemId: string;
+  relativeOffset: number;
+};
+
+/**
+ * Batch P same-seq PUT gate: allow offset/anchor updates when lastReadSeq is unchanged.
+ * Skips only true duplicates or when local cursor is already ahead of the requested seq.
+ */
+export function shouldSkipSameSeqReadStatePut(input: {
+  report: PersonalReadReportCursor | null | undefined;
+  conversationId: string;
+  lastReadSeq: number;
+  anchorItemId: string;
+  relativeOffset: number;
+}): 'put' | 'skip_duplicate' | 'skip_ahead' {
+  const report = input.report;
+  if (!report || report.conversationId !== input.conversationId || report.revision <= 0) return 'put';
+  if (report.lastReadSeq > input.lastReadSeq) return 'skip_ahead';
+  if (report.lastReadSeq < input.lastReadSeq) return 'put';
+  const sameAnchor = (report.anchorItemId || '') === input.anchorItemId;
+  const sameOffset = normalizeReadRelativeOffset(report.relativeOffset) === normalizeReadRelativeOffset(input.relativeOffset);
+  if (sameAnchor && sameOffset) return 'skip_duplicate';
+  return 'put';
+}
+
+/** Batch P honesty envelope for reportReadThrough (empty / applied / skipped / conflict / error). */
+export type ReportReadThroughResult =
+  | { status: 'empty'; reason: 'disposed' | 'no_conversation' | 'deleted' | 'no_device' | 'no_anchor' | 'no_seq' }
+  | { status: 'skipped'; reason: 'duplicate' | 'ahead' }
+  | { status: 'applied'; lastReadSeq: number; relativeOffset: number; revision: number; sameSeq: boolean }
+  | { status: 'conflict'; reason: 'remote_ahead' | 'stale_view' }
+  | { status: 'error'; message: string };
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+/** Client digest must match harness personal_fork_prefix_v1 (sha256 over ordered turn lines). */
+export async function computePersonalForkSourceDigest(sourceConversationId: string, throughTurnId: string, turns: PersonalTurn[]): Promise<{ digest: string; throughSeq: number }> {
+  if (!UUID.test(sourceConversationId) || !UUID.test(throughTurnId)) throw new PersonalRuntimeError('另开对话编号无法核对，请重新读取。');
+  const through = turns.find(row => row.id === throughTurnId);
+  if (!through) throw new PersonalRuntimeError('另开对话的原轮次不在当前已加载历史中，请先读取完整前缀。');
+  const throughSeq = historyOrderSeq(through.historyOrder);
+  if (throughSeq == null) throw new PersonalRuntimeError('另开对话需要可核对的历史顺序，请重新读取。');
+  if (!FORK_TERMINAL.has(through.run.state)) throw new PersonalRuntimeError('只能从已结束的一轮另开对话。');
+  const prefix = turns
+    .map(row => ({ row, seq: historyOrderSeq(row.historyOrder) }))
+    .filter((item): item is { row: PersonalTurn; seq: number } => item.seq != null && item.seq <= throughSeq)
+    .sort((a, b) => a.seq - b.seq || a.row.id.localeCompare(b.row.id));
+  if (!prefix.some(item => item.row.id === throughTurnId)) throw new PersonalRuntimeError('另开对话的边界轮次无法核对。');
+  const present = new Set(prefix.map(item => item.seq));
+  for (let seq = 1; seq <= throughSeq; seq++) {
+    if (!present.has(seq)) throw new PersonalRuntimeError('另开对话前需要先加载更早记录，以核对完整前缀。');
+  }
+  const parts = ['personal_fork_prefix_v1', sourceConversationId, String(throughSeq)];
+  for (const { row, seq } of prefix) {
+    parts.push(`${seq}|${row.id}|${row.run.id}|${row.run.state}|${await sha256Hex(row.text)}`);
+  }
+  return { digest: await sha256Hex(parts.join('\n')), throughSeq };
+}
+function deletionRow(value: unknown, expectedId: string): PersonalConversationDeletion {
+  const row = object(value);
+  const conversationId = id(row.conversationId);
+  if (conversationId !== expectedId) throw new PersonalRuntimeError('删除回执所属对话无法核对，请重新读取。');
+  if (row.deleted !== true || !Number.isSafeInteger(row.deletionEpoch) || (row.deletionEpoch as number) < 1 || !Number.isSafeInteger(row.revision) || (row.revision as number) < 1 || typeof row.deletedAt !== 'string') {
+    throw new PersonalRuntimeError('删除回执暂时无法识别，请重新读取。');
+  }
+  return { conversationId, deleted: true, deletionEpoch: row.deletionEpoch as number, revision: row.revision as number, deletedAt: row.deletedAt };
+}
+function forkReceipt(value: unknown, expectedConversationId: string, expectedRequestId: string, expectedThroughTurnId: string): PersonalConversationFork {
+  const row = object(value);
+  const conversationId = id(row.conversationId), requestId = id(row.requestId), through = id(row.forkThroughTurnId);
+  if (conversationId !== expectedConversationId || requestId !== expectedRequestId || through !== expectedThroughTurnId) throw new PersonalRuntimeError('另开对话回执无法核对，请查询原对话。');
+  if (typeof row.sourceConversationId !== 'string' || !UUID.test(row.sourceConversationId) || !Number.isSafeInteger(row.forkThroughSeq) || (row.forkThroughSeq as number) < 1 || typeof row.sourceDigest !== 'string' || !/^[a-f0-9]{64}$/.test(row.sourceDigest)) {
+    throw new PersonalRuntimeError('另开对话回执暂时无法识别，请重新读取。');
+  }
+  return { requestId, conversationId, sourceConversationId: row.sourceConversationId, forkThroughTurnId: through, forkThroughSeq: row.forkThroughSeq as number, sourceDigest: row.sourceDigest };
+}
+function readStateRow(value: unknown, expectedConversationId: string): PersonalConversationReadState {
+  const row = object(value);
+  const conversationId = id(row.conversationId);
+  if (conversationId !== expectedConversationId) throw new PersonalRuntimeError('阅读位置所属对话无法核对，请重新读取。');
+  if (typeof row.anchorItemId !== 'string' || (row.anchorItemId !== '' && !UUID.test(row.anchorItemId))) throw new PersonalRuntimeError('阅读锚点无法核对，请重新读取。');
+  if (typeof row.relativeOffset !== 'number' || !Number.isFinite(row.relativeOffset)) throw new PersonalRuntimeError('阅读偏移无法核对，请重新读取。');
+  if (!Number.isSafeInteger(row.lastReadSeq) || (row.lastReadSeq as number) < 0) throw new PersonalRuntimeError('阅读序号无法核对，请重新读取。');
+  if (!Number.isSafeInteger(row.revision) || (row.revision as number) < 1) throw new PersonalRuntimeError('阅读修订无法核对，请重新读取。');
+  if (typeof row.updatedAt !== 'string') throw new PersonalRuntimeError('阅读时间无法核对，请重新读取。');
+  return {
+    conversationId, deviceId: id(row.deviceId), anchorItemId: row.anchorItemId, relativeOffset: row.relativeOffset,
+    lastReadSeq: row.lastReadSeq as number, revision: row.revision as number, updatedAt: row.updatedAt,
+  };
+}
+function readTipRow(value: unknown): PersonalConversationReadStateTip {
+  const row = object(value);
+  if (!Number.isSafeInteger(row.lastReadSeq) || (row.lastReadSeq as number) < 0) throw new PersonalRuntimeError('跨设备阅读提示无法核对，请重新读取。');
+  if (typeof row.updatedAt !== 'string') throw new PersonalRuntimeError('跨设备阅读提示无法核对，请重新读取。');
+  return { lastReadSeq: row.lastReadSeq as number, deviceId: id(row.deviceId), updatedAt: row.updatedAt };
 }
 function detail(value: unknown, expectedId: string, personaId?: string): PersonalConversationDetail {
   const row = object(value), head = conversation(row.conversation);
@@ -191,6 +340,11 @@ function errorText(error: unknown, fallback: string): string {
     if (error.code === 'HISTORY_SEARCH_UNAVAILABLE') return '全文搜索暂不可用，请重试；已保留上次列表和当前对话。';
     if (error.status === 401) return '登录已过期，请恢复登录后重新读取。';
     if (error.code === 'PERSONAL_CONVERSATION_BUSY') return '这个对话还有一轮正在处理。可先查看进度，或新建对话。';
+    if (error.code === 'PERSONAL_CONVERSATION_REVISION_CONFLICT') return '对话版本已变化，请重新读取后再确认删除。';
+    if (error.code === 'PERSONAL_CONVERSATION_DELETED') return '这段对话已删除。';
+    if (error.code === 'PERSONAL_FORK_BOUNDARY_CONFLICT') return '只能从已结束的一轮另开对话；进行中的轮次不可作为边界。';
+    if (error.code === 'PERSONAL_FORK_DIGEST_CONFLICT') return '另开对话前缀核对失败，请先加载更早记录后重试。';
+    if (error.code === 'PERSONAL_FORK_TURN_NOT_FOUND') return '另开对话的原轮次不存在，请重新读取。';
     if (error.code === 'PERSONAL_QUOTE_CONFLICT') return '原图片报价未核实或已失效。请保留原内容，重新准备提案并审阅模型与积分。';
     if (cursorExpired(error)) return '这次历史分页已过期或失效。已保留读到的内容，请重新读取。';
     if (error.status === 409) return '内容或审批已经改变，请重新读取后审阅。';
@@ -201,7 +355,7 @@ function errorText(error: unknown, fallback: string): string {
 
 /** The browser stores pointers only. Runs, approvals, outcomes and history belong to the server. */
 export class PersonalAgentRuntimeClient {
-  private snapshot: PersonalRuntimeSnapshot = { conversationQuery: '', conversationResultQuery: '', conversations: [], currentConversationId: null, detail: null, loading: true, working: false, refreshing: false, error: null, unknownSubmission: null, unresolvedSubmissions: [], pendingRunIds: [], events: {}, nextConversationsCursor: null, olderTurnsCursor: null, loadingConversations: false, loadingMoreConversations: false, loadingOlderTurns: false, conversationsError: null, olderTurnsError: null, conversationsCursorExpired: false, turnsCursorExpired: false, accessRevoked: false };
+  private snapshot: PersonalRuntimeSnapshot = { conversationQuery: '', conversationResultQuery: '', conversations: [], currentConversationId: null, detail: null, loading: true, working: false, refreshing: false, error: null, unknownSubmission: null, unresolvedSubmissions: [], pendingRunIds: [], events: {}, nextConversationsCursor: null, olderTurnsCursor: null, loadingConversations: false, loadingMoreConversations: false, loadingOlderTurns: false, conversationsError: null, olderTurnsError: null, conversationsCursorExpired: false, turnsCursorExpired: false, accessRevoked: false, readState: null, readTip: null, readStateError: null };
   private readonly listeners = new Set<() => void>();
   private readonly key: string;
   private readonly storage: MemoryStorage | null;
@@ -225,6 +379,10 @@ export class PersonalAgentRuntimeClient {
   private readonly pendingSubmissions = new Map<string, PersonalPendingSubmission>();
   private readonly pendingControls = new Map<string, PendingControl>();
 
+  private readReport: PersonalReadReportCursor | null = null;
+  /** In-session soft refuse after DELETE; not the async DeletionMarker worker. */
+  private knownDeletions = new Map<string, PersonalConversationDeletion>();
+  private readSyncVersion = 0;
   constructor(namespace: string, private readonly http: Pick<Http, 'request'> = api, private readonly options: RuntimeOptions = {}) {
     if (options.personaId !== undefined && !/^[a-z][a-z0-9_]{0,79}$/.test(options.personaId)) throw new PersonalRuntimeError('成员身份无效。');
     if (options.personaId !== undefined) void loadRegisteredMemberTools();
@@ -397,14 +555,138 @@ export class PersonalAgentRuntimeClient {
     } catch (error) { if (!this.disposed && epoch === this.epoch && loadingVersion === this.loadingVersion && listVersion === this.listVersion && !this.revokeAccess(error)) this.publish({ error: errorText(error, '对话暂时没有读出来，请重新读取。') }); }
     finally { if (!this.disposed && epoch === this.epoch) this.publish({ ...(loadingVersion === this.loadingVersion ? { loading: false } : {}), ...(listVersion === this.listVersion ? { loadingConversations: false } : {}) }); }
   };
+
+  private readDeviceId(): string | null {
+    if (this.options.deviceId) {
+      try { return id(this.options.deviceId); } catch { return null; }
+    }
+    if (!this.storage) return null;
+    const key = 'orafo:personal-read-device:v1';
+    try {
+      const existing = this.storage.getItem(key);
+      if (typeof existing === 'string' && UUID.test(existing)) return existing;
+      // Stable device tip identity must not consume mutation/request id() sequence.
+      const next = crypto.randomUUID();
+      if (!UUID.test(next)) return null;
+      this.storage.setItem(key, next);
+      return this.storage.getItem(key) === next ? next : null;
+    } catch { return null; }
+  }
+
+  private async syncReadState(conversationId: string, epoch: number, view: number) {
+    const deviceId = this.readDeviceId();
+    if (!deviceId || this.disposed || this.accessDenied) return;
+    const syncVersion = ++this.readSyncVersion;
+    try {
+      const body = object(await this.http.request('GET', `${ROOT}/${conversationId}/read-state?deviceId=${encodeURIComponent(deviceId)}`));
+      this.current(epoch);
+      if (view !== this.view || syncVersion !== this.readSyncVersion || this.snapshot.currentConversationId !== conversationId) return;
+      const state = body.readState == null ? null : readStateRow(body.readState, conversationId);
+      const tip = body.tip == null ? null : readTipRow(body.tip);
+      if (state) this.readReport = { conversationId, lastReadSeq: state.lastReadSeq, revision: state.revision, deviceId, anchorItemId: state.anchorItemId, relativeOffset: normalizeReadRelativeOffset(state.relativeOffset) };
+      else this.readReport = { conversationId, lastReadSeq: -1, revision: 0, deviceId, anchorItemId: '', relativeOffset: 0 };
+      this.publish({ readState: state, readTip: tip, readStateError: null });
+    } catch (error) {
+      if (this.disposed || epoch !== this.epoch || view !== this.view || syncVersion !== this.readSyncVersion) return;
+      if (this.snapshot.currentConversationId !== conversationId) return;
+      const message = error instanceof PersonalRuntimeError || error instanceof OrafoApiError ? error.message : '阅读位置暂时无法核对，请重新读取。';
+      this.publish({ readStateError: message });
+    }
+  }
+
+  /**
+   * Advances this device tip / persists relativeOffset.
+   * Batch P: same lastReadSeq may PUT when relativeOffset or anchor changes (continuous scroll-persist).
+   * Tip UI is separate; this is not hard scroll sync / cross-device GREEN.
+   */
+  reportReadThrough = async (anchorTurnId?: string, relativeOffset: number = 0): Promise<ReportReadThroughResult> => {
+    if (this.disposed || this.accessDenied || this.mutation) return { status: 'empty', reason: 'disposed' };
+    const conversationId = this.snapshot.currentConversationId, detail = this.snapshot.detail;
+    if (!conversationId || !detail || detail.conversation.id !== conversationId) return { status: 'empty', reason: 'no_conversation' };
+    if (this.knownDeletions.has(conversationId)) {
+      this.publish({ readStateError: '这段对话已删除，阅读位置不再上报。' });
+      return { status: 'empty', reason: 'deleted' };
+    }
+    const deviceId = this.readDeviceId();
+    if (!deviceId) return { status: 'empty', reason: 'no_device' };
+    const turns = detail.turns;
+    const anchor = anchorTurnId ? turns.find(row => row.id === anchorTurnId) : turns.at(-1);
+    if (!anchor) return { status: 'empty', reason: 'no_anchor' };
+    const lastReadSeq = historyOrderSeq(anchor.historyOrder);
+    if (lastReadSeq == null) return { status: 'empty', reason: 'no_seq' };
+    const offset = normalizeReadRelativeOffset(relativeOffset);
+    const gate = shouldSkipSameSeqReadStatePut({
+      report: this.readReport,
+      conversationId,
+      lastReadSeq,
+      anchorItemId: anchor.id,
+      relativeOffset: offset,
+    });
+    if (gate === 'skip_duplicate') return { status: 'skipped', reason: 'duplicate' };
+    if (gate === 'skip_ahead') return { status: 'skipped', reason: 'ahead' };
+    const sameSeq = !!(this.readReport && this.readReport.conversationId === conversationId && this.readReport.lastReadSeq === lastReadSeq && this.readReport.revision > 0);
+    const epoch = this.epoch, view = this.view;
+    const putOnce = async (expectedRevision: number) => {
+      const body = object(await this.http.request('PUT', `${ROOT}/${conversationId}/read-state`, {
+        expectedRevision, deviceId, anchorItemId: anchor.id, lastReadSeq, relativeOffset: offset,
+      }));
+      return readStateRow(body.readState, conversationId);
+    };
+    try {
+      let expected = this.readReport?.conversationId === conversationId ? this.readReport.revision : 0;
+      // Fresh device with no row uses expectedRevision 0; after GET without state revision is 0.
+      if (this.readReport?.conversationId === conversationId && this.readReport.lastReadSeq < 0) expected = 0;
+      let state: PersonalConversationReadState;
+      try { state = await putOnce(expected); }
+      catch (error) {
+        if (!(error instanceof OrafoApiError) || error.code !== 'PERSONAL_READ_STATE_REVISION_CONFLICT') throw error;
+        const refreshed = object(await this.http.request('GET', `${ROOT}/${conversationId}/read-state?deviceId=${encodeURIComponent(deviceId)}`));
+        this.current(epoch); if (view !== this.view || this.snapshot.currentConversationId !== conversationId) return { status: 'conflict', reason: 'stale_view' };
+        const current = refreshed.readState == null ? null : readStateRow(refreshed.readState, conversationId);
+        const tip = refreshed.tip == null ? null : readTipRow(refreshed.tip);
+        if (current && current.lastReadSeq > lastReadSeq) {
+          // Remote tip is ahead — do not overwrite with an older seq (honest conflict boundary).
+          this.readReport = { conversationId, lastReadSeq: current.lastReadSeq, revision: current.revision, deviceId, anchorItemId: current.anchorItemId, relativeOffset: normalizeReadRelativeOffset(current.relativeOffset) };
+          this.publish({ readState: current, readTip: tip, readStateError: null });
+          return { status: 'conflict', reason: 'remote_ahead' };
+        }
+        if (current && current.lastReadSeq === lastReadSeq) {
+          const sameAnchor = current.anchorItemId === anchor.id;
+          const sameOffset = normalizeReadRelativeOffset(current.relativeOffset) === offset;
+          if (sameAnchor && sameOffset) {
+            this.readReport = { conversationId, lastReadSeq: current.lastReadSeq, revision: current.revision, deviceId, anchorItemId: current.anchorItemId, relativeOffset: normalizeReadRelativeOffset(current.relativeOffset) };
+            this.publish({ readState: current, readTip: tip, readStateError: null });
+            return { status: 'skipped', reason: 'duplicate' };
+          }
+          // Batch P: same-seq conflict with different offset/anchor — retry CAS PUT.
+          state = await putOnce(current.revision);
+          this.publish({ readTip: tip });
+        } else {
+          state = await putOnce(current?.revision ?? 0);
+          this.publish({ readTip: tip });
+        }
+      }
+      this.current(epoch); if (view !== this.view || this.snapshot.currentConversationId !== conversationId) return { status: 'conflict', reason: 'stale_view' };
+      this.readReport = { conversationId, lastReadSeq: state.lastReadSeq, revision: state.revision, deviceId, anchorItemId: state.anchorItemId, relativeOffset: normalizeReadRelativeOffset(state.relativeOffset) };
+      this.publish({ readState: state, readStateError: null });
+      return { status: 'applied', lastReadSeq: state.lastReadSeq, relativeOffset: normalizeReadRelativeOffset(state.relativeOffset), revision: state.revision, sameSeq };
+    } catch (error) {
+      if (this.disposed || epoch !== this.epoch || view !== this.view || this.snapshot.currentConversationId !== conversationId) return { status: 'conflict', reason: 'stale_view' };
+      const message = error instanceof PersonalRuntimeError || error instanceof OrafoApiError ? error.message : '阅读位置暂时无法保存。';
+      this.publish({ readStateError: message });
+      return { status: 'error', message };
+    }
+  };
+
   openConversation = async (conversationId: string) => {
     if (this.accessDenied || this.disposed) return;
     if (this.mutation) throw new PersonalRuntimeError('请求正在准备或提交，请等待原操作完成后切换对话。');
     id(conversationId);
+    if (this.knownDeletions.has(conversationId)) throw new PersonalRuntimeError('这段对话已删除。');
     const epoch = this.epoch, view = ++this.view, readVersion = ++this.readVersion, loadingVersion = ++this.loadingVersion;
     this.olderVersion++; this.readOlderCursors.clear(); this.coveredTurnIds.clear();
     this.stopTimer();
-    this.publish({ currentConversationId: conversationId, detail: null, loading: true, error: null, events: {}, pendingRunIds: this.controlRunIds(conversationId), unknownSubmission: this.pendingSubmissions.get(conversationId) ?? null, olderTurnsCursor: null, loadingOlderTurns: false, olderTurnsError: null, turnsCursorExpired: false }); this.savePointer();
+    this.publish({ currentConversationId: conversationId, detail: null, loading: true, error: null, events: {}, pendingRunIds: this.controlRunIds(conversationId), unknownSubmission: this.pendingSubmissions.get(conversationId) ?? null, olderTurnsCursor: null, loadingOlderTurns: false, olderTurnsError: null, turnsCursorExpired: false, readState: null, readTip: null, readStateError: null }); this.readReport = null; this.readSyncVersion++; this.savePointer();
     try {
       this.countControlRead(conversationId);
       let next = detail(await this.http.request('GET', `${ROOT}/${conversationId}`), conversationId, this.options.personaId);
@@ -415,6 +697,7 @@ export class PersonalAgentRuntimeClient {
       await this.readControlReceipts(next, epoch, view, readVersion, true);
       this.current(epoch); if (view !== this.view || readVersion !== this.readVersion) return;
       this.acceptDetail(next, 'replace', false, pageTurnIds);
+      void this.syncReadState(conversationId, epoch, view);
     } catch (error) {
       if (!this.disposed && epoch === this.epoch && view === this.view && !this.revokeAccess(error)) this.publish({ error: errorText(error, '这段对话暂时没有读出来，请重新读取。') });
     } finally { if (!this.disposed && epoch === this.epoch && view === this.view && loadingVersion === this.loadingVersion) { this.publish({ loading: false }); this.schedule(); } }
@@ -530,7 +813,7 @@ export class PersonalAgentRuntimeClient {
   private async createConversation(epoch: number): Promise<string> {
     const conversationId = this.nextId();
     this.options.beforeCreate?.(conversationId);
-    this.publish({ currentConversationId: conversationId, detail: null, events: {}, pendingRunIds: [], unknownSubmission: null, olderTurnsCursor: null, loadingOlderTurns: false, olderTurnsError: null, turnsCursorExpired: false }); this.view++; this.readVersion++; this.olderVersion++; this.readOlderCursors.clear(); this.coveredTurnIds.clear();
+    this.publish({ currentConversationId: conversationId, detail: null, events: {}, pendingRunIds: [], unknownSubmission: null, olderTurnsCursor: null, loadingOlderTurns: false, olderTurnsError: null, turnsCursorExpired: false, readState: null, readTip: null, readStateError: null }); this.readReport = null; this.readSyncVersion++; this.view++; this.readVersion++; this.olderVersion++; this.readOlderCursors.clear(); this.coveredTurnIds.clear();
     this.setPending({ kind: 'conversation', conversationId });
     try {
       const body = object(await this.http.request('POST', ROOT, { id: conversationId, ...(this.options.personaId ? { personaId: this.options.personaId } : {}) }, {}, { keepalive: true })); this.current(epoch);
@@ -550,6 +833,86 @@ export class PersonalAgentRuntimeClient {
     try { await this.createConversation(epoch); }
     catch (error) { if (!this.disposed && epoch === this.epoch) this.publish({ error: errorText(error, '新对话没有建立，请重新读取。') }); throw error; }
     finally { this.endMutation(epoch); }
+  };
+  deleteConversation = async (conversationId: string) => {
+    if (this.options.personaId) throw new PersonalRuntimeError(personalPrivateMutationRefused('delete'));
+    id(conversationId);
+    const head = this.snapshot.conversations.find(row => row.id === conversationId)
+      ?? (this.snapshot.detail?.conversation.id === conversationId ? this.snapshot.detail.conversation : undefined);
+    if (!head) throw new PersonalRuntimeError('要删除的对话不在当前列表中，请重新读取。');
+    // Member-bound threads stay outside the personal-private delete entry even if listed by id.
+    if (conversationIsMemberBound(head.personaId)) throw new PersonalRuntimeError(personalPrivateMutationRefused('delete'));
+    const epoch = this.beginMutation();
+    let openNext: string | null = null;
+    try {
+      const body = object(await this.http.request('DELETE', `${ROOT}/${conversationId}`, { expectedRevision: head.revision }));
+      this.current(epoch);
+      const tombstone = deletionRow(body.deletion, conversationId);
+      tombstone.deletionMarker = parseDeletionMarkerHonesty((body as { deletionMarker?: unknown }).deletionMarker) ?? pendingDeletionMarkerHonesty();
+      this.knownDeletions.set(conversationId, tombstone);
+      for (const [messageId, pending] of [...this.pendingControls.entries()]) {
+        if (pending.conversationId === conversationId) this.pendingControls.delete(messageId);
+      }
+      this.pendingSubmissions.delete(conversationId);
+      const conversations = this.snapshot.conversations.filter(row => row.id !== conversationId);
+      if (this.snapshot.currentConversationId === conversationId) {
+        this.view++; this.readVersion++; this.olderVersion++; this.readOlderCursors.clear(); this.coveredTurnIds.clear();
+        this.readReport = null; this.readSyncVersion++;
+        this.publish({
+          conversations, currentConversationId: null, detail: null, events: {}, pendingRunIds: [],
+          unknownSubmission: null, unresolvedSubmissions: [...this.pendingSubmissions.values()],
+          olderTurnsCursor: null, loadingOlderTurns: false, olderTurnsError: null, turnsCursorExpired: false,
+          readState: null, readTip: null, readStateError: null, error: null,
+        });
+        this.savePointer();
+        openNext = conversations[0]?.id ?? null;
+      } else {
+        this.publish({ conversations, unresolvedSubmissions: [...this.pendingSubmissions.values()], error: null });
+        this.savePointer();
+      }
+    } catch (error) {
+      if (!this.disposed && epoch === this.epoch && !this.revokeAccess(error)) this.publish({ error: errorText(error, '对话没有删除，请重新读取后再确认。') });
+      throw error instanceof PersonalRuntimeError ? error : new PersonalRuntimeError(errorText(error, '对话没有删除，请重新读取后再确认。'));
+    } finally { this.endMutation(epoch); }
+    if (openNext) await this.openConversation(openNext);
+  };
+  forkConversation = async (throughTurnId: string) => {
+    if (this.options.personaId) throw new PersonalRuntimeError(personalPrivateMutationRefused('fork'));
+    id(throughTurnId);
+    const epoch = this.beginMutation();
+    let forkedId: string | null = null;
+    try {
+      const sourceId = this.snapshot.currentConversationId;
+      if (!sourceId || !this.snapshot.detail || this.snapshot.detail.conversation.id !== sourceId) throw new PersonalRuntimeError('请先打开要另开的原对话。');
+      if (conversationIsMemberBound(this.snapshot.detail.conversation.personaId)) throw new PersonalRuntimeError(personalPrivateMutationRefused('fork'));
+      let guard = 0;
+      while (this.snapshot.olderTurnsCursor && !this.snapshot.turnsCursorExpired && guard++ < 64) {
+        const cursor = this.snapshot.olderTurnsCursor;
+        await this.loadOlderTurns();
+        this.current(epoch);
+        if (this.snapshot.currentConversationId !== sourceId) throw new PersonalRuntimeError('另开对话期间原对话已切换，请重新核对。');
+        if (this.snapshot.olderTurnsError) throw new PersonalRuntimeError(this.snapshot.olderTurnsError);
+        if (this.snapshot.olderTurnsCursor === cursor) throw new PersonalRuntimeError('更早记录没有前进，请重新读取后再另开对话。');
+      }
+      if (this.snapshot.olderTurnsCursor) throw new PersonalRuntimeError('另开对话前需要先加载更早记录，以核对完整前缀。');
+      const turns = this.snapshot.detail?.turns ?? [];
+      const { digest } = await computePersonalForkSourceDigest(sourceId, throughTurnId, turns);
+      const conversationId = this.nextId(), requestId = this.nextId();
+      const body = object(await this.http.request('POST', `${ROOT}/${sourceId}/forks`, {
+        id: conversationId, requestId, throughTurnId, expectedSourceDigest: digest,
+      }));
+      this.current(epoch);
+      const head = this.conversation(body.conversation);
+      if (head.id !== conversationId) throw new PersonalRuntimeError('另开对话编号无法核对，请查询原对话。');
+      forkReceipt(body.fork, conversationId, requestId, throughTurnId);
+      // Zero new Run: forked thread references the source prefix only.
+      this.acceptDetail({ conversation: head, turns: [] }, 'replace', true);
+      forkedId = conversationId;
+    } catch (error) {
+      if (!this.disposed && epoch === this.epoch && !this.revokeAccess(error)) this.publish({ error: errorText(error, '另开对话没有完成，请重新读取原对话。') });
+      throw error instanceof PersonalRuntimeError ? error : new PersonalRuntimeError(errorText(error, '另开对话没有完成，请重新读取原对话。'));
+    } finally { this.endMutation(epoch); }
+    if (forkedId) await this.openConversation(forkedId);
   };
   send = async (message: PersonalRuntimeMessage, prepare?: () => Promise<void>) => {
     const text = message.text.trim();

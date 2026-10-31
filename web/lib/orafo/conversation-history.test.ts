@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { duplicateProject, parseImportedProject, type Project } from "@/lib/studio";
 import { ids, snapshotFixture } from "./fixtures";
 import { snapshotToProject } from "./mapping";
-import { currentConversationId, listConversations, resumeConversation, sanitizeConversationMetadata, startConversation, touchConversation } from "./conversation-history";
+import { currentConversationId, forkConversationThrough, listConversations, resumeConversation, sanitizeConversationMetadata, reportSanitizeConversationMetadata, LEGACY_PROJECT_HISTORY_LIMITS, startConversation, touchConversation } from "./conversation-history";
 import { readScriptContent, scriptContent } from "./script-content";
 import { withWorkspaceSession, workspaceSession } from "./workspace-sessions";
 
@@ -124,6 +124,7 @@ describe("conversation history", () => {
   expect(resumeConversation(deleted, archivedId)).toBe(deleted);
   expect(startConversation(deleted, ids.shot1)).toBe(deleted);
   expect(touchConversation(deleted, ids.shot1)).toBe(deleted);
+  expect(forkConversationThrough(deleted, ids.shot1, 2)).toBe(deleted);
  });
 
  it("sanitizes untrusted metadata, duplicate IDs, timestamps and message lengths", () => {
@@ -163,4 +164,48 @@ describe("conversation history", () => {
   expect(large.conversationHistory?.map(topic => topic.id)).toEqual(["topic-4", "topic-3"]);
   expect(large.conversationHistory?.every(topic => topic.messages.length === 20)).toBe(true);
  });
+
+ it("forks through a completed agent turn without inventing server lineage", () => {
+  const project = touchConversation(makeProject(), ids.shot1, 200);
+  const before = structuredClone(project);
+  const oldId = currentConversationId(project, ids.shot1);
+  const originalMessages = workspaceSession(project, ids.shot1).messages;
+  expect(forkConversationThrough(project, ids.shot1, 1)).toBe(project); // ends on user
+  expect(forkConversationThrough(project, ids.shot1, 0)).toBe(project);
+  expect(forkConversationThrough(project, ids.shot1, 99)).toBe(project);
+  expect(forkConversationThrough(project, "missing", 2)).toBe(project);
+  const next = forkConversationThrough(project, ids.shot1, 2);
+  expect(project).toEqual(before);
+  expect(currentConversationId(next, ids.shot1)).not.toBe(oldId);
+  expect(workspaceSession(next, ids.shot1).messages).toEqual(originalMessages);
+  expect(workspaceSession(next, ids.shot1).messages).not.toBe(originalMessages);
+  expect(next.script.scriptStudio?.conversationHistory).toEqual([{ id: oldId, cardId: ids.shot1, title: "第一场的光线 请用侧光", messages: originalMessages, updatedAt: 200 }]);
+  expect(next.script.messages).toEqual(project.script.messages);
+  // longer thread: fork mid-way keeps only prefix through agent
+  let longer = withWorkspaceSession(next, ids.shot1, {
+   messages: [
+    { role: "user", text: "一" }, { role: "agent", text: "答一" },
+    { role: "user", text: "二" }, { role: "agent", text: "答二" },
+   ],
+   issues: [],
+  });
+  longer = touchConversation(longer, ids.shot1, 400);
+  const mid = forkConversationThrough(longer, ids.shot1, 2);
+  expect(workspaceSession(mid, ids.shot1).messages).toEqual([{ role: "user", text: "一" }, { role: "agent", text: "答一" }]);
+  expect(listConversations(mid).some(entry => entry.id === currentConversationId(longer, ids.shot1))).toBe(true);
+ });
+
+ it("reports when legacy projection drops whole topics", () => {
+  expect(LEGACY_PROJECT_HISTORY_LIMITS.topics).toBe(20);
+  expect(LEGACY_PROJECT_HISTORY_LIMITS.messagesPerTopic).toBe(40);
+  const entry = (index: number, text: string) => ({ id: `topic-${index}`, cardId: "card", title: "话题", updatedAt: index + 1, messages: [{ role: "user", text }] });
+  const counted = reportSanitizeConversationMetadata({ conversationHistory: Array.from({ length: 25 }, (_, index) => entry(index, "问题")) });
+  expect(counted.metadata.conversationHistory).toHaveLength(20);
+  expect(counted.droppedTopics).toBe(5);
+  expect(counted.truncated).toBe(true);
+  const fit = reportSanitizeConversationMetadata({ conversationHistory: Array.from({ length: 3 }, (_, index) => entry(index, "问题")) });
+  expect(fit.droppedTopics).toBe(0);
+  expect(fit.truncated).toBe(false);
+ });
+
 });

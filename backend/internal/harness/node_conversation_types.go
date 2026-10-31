@@ -62,7 +62,14 @@ type NodeConversation struct {
 	HeadOrder        string    `json:"headOrder"`
 	Archived         bool      `json:"archived"`
 	MetadataRevision string    `json:"metadataRevision"`
-	SourceAvailable  bool      `json:"sourceAvailable"`
+	Revision         int64     `json:"revision"`
+	Deleted              bool      `json:"deleted"`
+	SourceConversationID string    `json:"sourceConversationId,omitempty"`
+	ForkThroughTurnID    string    `json:"forkThroughTurnId,omitempty"`
+	ForkThroughSeq       int64     `json:"forkThroughSeq,omitempty"`
+	ForkSourceDigest     string    `json:"forkSourceDigest,omitempty"`
+	ForkRequestID        string    `json:"forkRequestId,omitempty"`
+	SourceAvailable      bool      `json:"sourceAvailable"`
 	ReadOnly         bool      `json:"readOnly"`
 	Coverage         string    `json:"coverage"`
 	CreatedAt        time.Time `json:"createdAt"`
