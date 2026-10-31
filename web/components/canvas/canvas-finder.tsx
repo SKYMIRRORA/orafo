@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ScrollText, MapPin, Search, Video, UserRound } from "./canvas-icons";
 import type { GraphNode } from "@/lib/studio";
 import "./canvas-finder.css";
+import { wrapModalTab } from "@/lib/orafo/modal-tab-trap";
 
 const KIND_ICON = { script: ScrollText, character: UserRound, scene: MapPin, shot: Video } as const;
 const KIND_LABEL = { script: "剧本", character: "人物", scene: "场地", shot: "镜头" } as const;
@@ -48,7 +49,16 @@ export function CanvasFinder({ open, nodes, onOpenChange, onFocus }: {
     onOpenChange(false);
     onFocus(node.id);
   };
-  return <div className="canvas-finder" role="dialog" aria-modal="true" aria-label="查找画布节点">
+  return <div
+    className="canvas-finder"
+    role="dialog"
+    aria-modal="true"
+    aria-label="查找画布节点"
+    onKeyDownCapture={event => {
+      // Capture so Tab wrap runs before the search input stopPropagation; Escape/open/close unchanged.
+      if (wrapModalTab(event.currentTarget, event, document.activeElement)) event.stopPropagation();
+    }}
+  >
     <div className="canvas-finder-field">
       <Search size={15} aria-hidden="true" />
       <input
