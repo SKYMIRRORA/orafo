@@ -49,6 +49,40 @@ export function extractMarkdownHeadings(text: string, idPrefix = 'markdown'): Ma
   });
 }
 
+/** TOC / outline bind result: only a unique real rendered id is accurately locatable. */
+export type OutlineAnchorBind =
+  | { ok: true; id: string }
+  | { ok: false; reason: 'missing' | 'ambiguous' };
+
+/**
+ * Bind a directory/outline item to its associated rendered heading id.
+ * Missing, cross-listed, or duplicate target ids are not accurately locatable
+ * (duplicate heading *text* alone is not a defect when ids stay unique).
+ */
+export function bindOutlineAnchorId(itemId: string, renderedHeadingIds: readonly string[]): OutlineAnchorBind {
+  if (!itemId) return { ok: false, reason: 'missing' };
+  let count = 0;
+  for (const id of renderedHeadingIds) {
+    if (id === itemId) count += 1;
+    if (count > 1) return { ok: false, reason: 'ambiguous' };
+  }
+  if (count === 0) return { ok: false, reason: 'missing' };
+  return { ok: true, id: itemId };
+}
+
+function escapeOutlineIdSelector(itemId: string): string {
+  if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') return CSS.escape(itemId);
+  return itemId.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
+/** DOM-side unique target under a reader root; missing or duplicate id → not locatable. */
+export function queryUniqueOutlineTarget(root: ParentNode, itemId: string): HTMLElement | undefined {
+  if (!itemId || typeof root.querySelectorAll !== 'function') return undefined;
+  const matches = root.querySelectorAll(`[id="${escapeOutlineIdSelector(itemId)}"]`);
+  if (matches.length !== 1) return undefined;
+  return matches[0] as HTMLElement;
+}
+
 /** Deliberately excludes relative application routes and non-web protocols. */
 export function safeMarkdownUrl(value: string | undefined): string | undefined {
   if (!value) return undefined;

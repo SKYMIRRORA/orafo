@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { MarkdownContent } from '../../components/markdown-content';
-import { extractMarkdownHeadings, resolveMarkdownAnchor, safeMarkdownUrl } from './markdown';
+import { bindOutlineAnchorId, extractMarkdownHeadings, queryUniqueOutlineTarget, resolveMarkdownAnchor, safeMarkdownUrl } from './markdown';
 
 const render = (text: string, options: { idPrefix?: string; linkMode?: 'safe' | 'inert' } = {}) => renderToStaticMarkup(createElement(MarkdownContent, { text, idPrefix: 'test-doc', ...options }));
 
@@ -151,5 +151,46 @@ describe('Markdown links and untrusted content', () => {
     expect(html).toContain('内部');
     expect(html).toContain('外部');
     expect(html).toContain('说明');
+  });
+});
+
+describe('Outline / TOC unique target bind', () => {
+  it('treats missing and duplicate rendered ids as not accurately locatable', () => {
+    const rendered = ['doc-heading-a', 'doc-heading-b', 'doc-heading-a'];
+    expect(bindOutlineAnchorId('doc-heading-b', rendered)).toEqual({ ok: true, id: 'doc-heading-b' });
+    expect(bindOutlineAnchorId('doc-heading-a', rendered)).toEqual({ ok: false, reason: 'ambiguous' });
+    expect(bindOutlineAnchorId('doc-heading-missing', rendered)).toEqual({ ok: false, reason: 'missing' });
+    expect(bindOutlineAnchorId('', rendered)).toEqual({ ok: false, reason: 'missing' });
+  });
+
+  it('binds each extracted outline id to exactly one rendered heading id after uniquify', () => {
+    const source = '# Same\n# Same\n# Other';
+    const headings = extractMarkdownHeadings(source, 'toc');
+    const rendered = headings.map(heading => heading.id);
+    expect(new Set(rendered).size).toBe(rendered.length);
+    for (const heading of headings) {
+      expect(bindOutlineAnchorId(heading.id, rendered)).toEqual({ ok: true, id: heading.id });
+    }
+    // Cross-bind / invented id is not locatable even when titles collide.
+    expect(bindOutlineAnchorId('toc-heading-same-99', rendered)).toEqual({ ok: false, reason: 'missing' });
+  });
+
+  it('DOM query refuses missing or duplicate ids under the reader root', () => {
+    const elements = [
+      { id: 'only-once' },
+      { id: 'dup' },
+      { id: 'dup' },
+    ];
+    const root = {
+      querySelectorAll(selector: string) {
+        const matched = /^\[id="(.*)"\]$/.exec(selector);
+        const id = matched?.[1] ?? '';
+        return elements.filter(element => element.id === id) as unknown as NodeListOf<Element>;
+      },
+    } as ParentNode;
+    expect(queryUniqueOutlineTarget(root, 'only-once')).toEqual({ id: 'only-once' });
+    expect(queryUniqueOutlineTarget(root, 'dup')).toBeUndefined();
+    expect(queryUniqueOutlineTarget(root, 'absent')).toBeUndefined();
+    expect(queryUniqueOutlineTarget(root, '')).toBeUndefined();
   });
 });

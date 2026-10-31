@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Check, Copy, FileText, List } from 'lucide-react';
 import { MarkdownContent } from './markdown-content';
-import { extractMarkdownHeadings } from '@/lib/orafo/markdown';
+import { extractMarkdownHeadings, queryUniqueOutlineTarget } from '@/lib/orafo/markdown';
 import './markdown-viewer.css';
 
 export type MarkdownViewerProps = {
@@ -66,8 +66,10 @@ function Reader({ text, title, outline, linkMode, copyLabel, className, idPrefix
   copyTimer.current = setTimeout(() => setCopyState('idle'), 3000);
  }
  function jump(id: string) {
-  const target = document.getElementById(id);
-  if (!target || !region.current?.contains(target)) return;
+  if (!region.current) return;
+  // Missing or duplicate rendered ids are not accurately locatable.
+  const target = queryUniqueOutlineTarget(region.current, id);
+  if (!target) return;
   target.scrollIntoView({ block: 'start', behavior: 'instant' });
   target.focus({ preventScroll: true });
   setActive(id);

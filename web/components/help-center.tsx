@@ -6,7 +6,7 @@ import { helpArticles, helpCategories } from '../lib/orafo/help-content';
 import { helpSearchExcerpt, resolveHelpUrl, searchHelp, suggestedHelpId } from '../lib/orafo/help-navigation';
 import { helpSearchOpenHint } from '../lib/orafo/help-shortcuts';
 import { helpActionHref, helpActions, type HelpActionId, type HelpNavigationResult } from '../lib/orafo/help-actions';
-import { extractMarkdownHeadings } from '../lib/orafo/markdown';
+import { extractMarkdownHeadings, queryUniqueOutlineTarget } from '../lib/orafo/markdown';
 import { helpTopics, type HelpOpenRequest } from '../lib/orafo/help-context';
 import HelpSupport, { type SupportMode } from './help-support';
 import apifox from '../../docs/help/apifox.json';
@@ -94,9 +94,11 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
     const direct = directEntry.current;
     if (direct) {
       if (selected !== direct.article) return;
-      const heading = headings.find(item => item.text === direct.heading);
-      const target = heading ? reader.current?.ownerDocument.getElementById(heading.id) : null;
-      if (target && reader.current?.contains(target)) {
+      const headingMatches = headings.filter(item => item.text === direct.heading);
+      // Duplicate title text alone is not a defect, but only a unique target id is accurately locatable.
+      const heading = headingMatches.length === 1 ? headingMatches[0] : undefined;
+      const target = heading && reader.current ? queryUniqueOutlineTarget(reader.current, heading.id) : undefined;
+      if (target) {
         target.scrollIntoView({ block: 'start' }); target.focus({ preventScroll: true }); setActiveHeading(heading!.id);
       } else { reader.current?.scrollTo(0, 0); title.current?.focus({ preventScroll: true }); }
       if (reader.current) positions.current[pageKey] = reader.current.scrollTop;
@@ -134,8 +136,10 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
   openActionRef.current = id => { void openAction(id); };
   const actionLinks = useMemo(() => Object.fromEntries((Object.keys(helpActions) as HelpActionId[]).map(id => [helpActionHref(id), { id, onClick: () => openActionRef.current(id) }])), []);
   const followHeading = (id: string) => {
-    const target = reader.current?.ownerDocument.getElementById(id);
-    if (!target || !reader.current?.contains(target)) return;
+    if (!reader.current) return;
+    // Missing or duplicate rendered ids are not accurately locatable.
+    const target = queryUniqueOutlineTarget(reader.current, id);
+    if (!target) return;
     directEntry.current = null;
     target.scrollIntoView({ block: 'start' });
     target.focus({ preventScroll: true });
@@ -147,10 +151,11 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
     positions.current[pageKey] = element.scrollTop;
     const edge = element.getBoundingClientRect().top + 100;
     const active = headings.filter(heading => {
-      const target = element.ownerDocument.getElementById(heading.id);
-      return target && element.contains(target) && target.getBoundingClientRect().top <= edge;
+      const target = queryUniqueOutlineTarget(element, heading.id);
+      return target && target.getBoundingClientRect().top <= edge;
     }).at(-1);
-    setActiveHeading(active?.id ?? headings[0]?.id ?? '');
+    const fallback = headings[0] && queryUniqueOutlineTarget(element, headings[0].id) ? headings[0].id : '';
+    setActiveHeading(active?.id ?? fallback);
   };
   const copyArticle = async () => {
     if (!article) return;
