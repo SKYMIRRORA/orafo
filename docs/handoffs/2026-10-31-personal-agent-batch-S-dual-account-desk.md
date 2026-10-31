@@ -146,3 +146,7 @@ Docs-only on this branch; feat none; **do not merge #18**. Leave untracked `back
 ## Rebase onto 3ac333837 (+rag-1) (2026-10-31 Asia/Singapore)
 
 - Rebased onto **gitea/master** `3ac333837` (rag1/track-a-retrieve landed). Conflicts: **none** (clean replay of 44 commits). S.1b inspect **EXPECTED** retained. **No merge** (#18 unmerged; no `origin/master` push). Pre-rebase tip: `25841c44d`.
+
+## Rebase onto b27572511 (+rag-2) (2026-10-31 Asia/Singapore)
+
+- Rebased onto **gitea/master** `b27572511` (+rag-2 / rag2 Track B UI merge). Conflicts: **none** (clean replay of 45 commits). S.1b inspect **EXPECTED** retained. **No merge** (#18 unmerged; no `origin/master` push). Pre-rebase tip: `06229eda7`.
