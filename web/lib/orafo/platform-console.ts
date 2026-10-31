@@ -10,6 +10,7 @@ import {
   type ConsoleSampleCoverage,
   type ConsoleSampleProjectRead,
 } from './platform-console-sample-coverage';
+import { formatPresentCount } from './missing-not-zero';
 
 export const CONSOLE_PROJECT_LIMIT = 24;
 export const CONSOLE_RUN_LIMIT = 200;
@@ -389,7 +390,7 @@ export function previewLines(run: ParameterExecution, depth: ConsoleDepth): Prev
     { label: "失败代码", value: run.reasonCode ?? "无" },
   );
   if (run.speechVoice || run.speechLanguage || run.speechLength !== undefined) {
-    lines.push({ label: "配音参数", value: `${run.speechVoice ?? "声线未记录"} · ${run.speechLanguage ?? "语种未记录"} · ${run.speechLength ?? 0} 字，台词不在这里展开` });
+    lines.push({ label: "配音参数", value: `${run.speechVoice ?? "声线未记录"} · ${run.speechLanguage ?? "语种未记录"} · ${formatPresentCount(run.speechLength, { unit: " 字", absentLabel: "字数未记录" })}，台词不在这里展开` });
   }
   return lines;
 }

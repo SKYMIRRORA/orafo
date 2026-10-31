@@ -29,6 +29,21 @@ function sample() {
 }
 
 describe("parameter execution preview", () => {
+  it("does not invent 0 字 when speechLength is absent (A26-N02)", () => {
+    const run = projectParameterRun({
+      id: "voice-only",
+      projectId: "project",
+      state: "succeeded",
+      modality: "audio",
+      speech: { voice: "studio-voice", language: "Chinese" },
+    }, "演示");
+    expect(run?.speechLength).toBeUndefined();
+    const developer = previewLines(run!, "developer").map((line) => line.value).join("|");
+    expect(developer).toContain("字数未记录");
+    expect(developer).not.toMatch(/· 0 字/);
+    expect(developer).toContain("studio-voice");
+  });
+
   it("keeps the frozen grade and drops creative text, addresses, and keys", () => {
     const run = sample();
     expect(run?.grade).toBe("图片 · 1536x864 · 1 张 · 1 张参考");
