@@ -1,4 +1,4 @@
-.agent-studio{--as-surface:var(--surface,#181818);--as-panel:var(--surface-2,#1f1f1f);--as-line:var(--line,#313131);--as-text:var(--text,#ededed);--as-muted:var(--text-3,#a2a2a2);--as-accent:var(--seal,#b5d5c8);width:100%;min-width:0;padding-bottom:32px;color:var(--as-text);font:400 16px/24px var(--font-document),sans-serif}
+.agent-studio{--as-surface:var(--surface,#181818);--as-panel:var(--surface-2,#1f1f1f);--as-line:var(--line,#313131);--as-text:var(--text,#ededed);--as-muted:var(--text-3,#a2a2a2);--as-accent:var(--ds-accent, var(--seal, #aaf5d9));width:100%;min-width:0;padding-bottom:32px;color:var(--as-text);font:400 16px/24px var(--font-document),sans-serif}
 .agent-studio *{box-sizing:border-box}
 .agent-studio button{font:inherit;cursor:pointer}
 .agent-studio [hidden]{display:none!important}

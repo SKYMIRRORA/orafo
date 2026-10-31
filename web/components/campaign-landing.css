@@ -5,7 +5,7 @@
 }
 .campaign-landing button,.campaign-landing input{font:inherit;color:inherit}
 .campaign-landing button{cursor:pointer}
-.campaign-landing :focus-visible{outline:2px solid #a9f3d5;outline-offset:3px}
+.campaign-landing :focus-visible{outline:2px solid var(--ds-accent, #aaf5d9);outline-offset:3px}
 .campaign-top{max-width:1120px;margin:0 auto;padding:18px 24px 0;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .campaign-brand{display:flex;align-items:center;gap:10px;letter-spacing:.12em;font-size:13px}
 .campaign-mark{width:22px;height:14px;border:3px solid #f1f4f3;transform:skewX(-18deg)}
@@ -28,7 +28,7 @@
 .campaign-poster{
   width:min(100%,320px);aspect-ratio:4/5;border-radius:18px;border:1px solid rgba(255,255,255,.16);
   display:flex;align-items:flex-end;padding:18px;
-  background:radial-gradient(circle at 50% 46%,rgba(169,243,213,.16),transparent 42%),#17191b;
+  background:radial-gradient(circle at 50% 46%,color-mix(in srgb, var(--ds-accent, #aaf5d9) 16%, transparent),transparent 42%),#17191b;
 }
 .campaign-poster strong{font-size:22px;font-weight:560}
 .campaign-strip{width:min(100%,520px);display:grid;gap:6px}

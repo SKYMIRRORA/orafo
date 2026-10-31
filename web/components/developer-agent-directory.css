@@ -10,12 +10,12 @@
 .sad-filter-panel nav{display:flex;flex-direction:column;gap:4px}
 .sad-filter-panel nav button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:8px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ds-text-3, var(--text-3,#919a96));font:inherit;font-size:13px;line-height:20px;text-align:left;cursor:pointer}
 .sad-filter-panel nav button:hover{background:#ffffff05;color:var(--ds-text, var(--text,#eceeed))}
-.sad-filter-panel nav button[aria-pressed=true]{border-color:#b5d5c825;background:#b5d5c80b;color:var(--ds-text, var(--text,#eceeed))}
+.sad-filter-panel nav button[aria-pressed=true]{border-color:#aaf5d925;background:#aaf5d90b;color:var(--ds-text, var(--text,#eceeed))}
 .sad-filter-panel nav small{color:var(--ds-text-4, var(--text-4,#737d78));font-size:11px}
 .sad-filter-panel>p{margin:24px 12px 0;color:var(--ds-text-4, var(--text-4,#737d78));font-size:12px;line-height:20px}
 .sad-toolbar{display:flex;align-items:center;gap:16px;min-width:0;margin-bottom:12px}
 .sad-search{display:flex;align-items:center;gap:8px;flex:1;min-width:0;max-width:440px;min-height:40px;padding:0 12px;border:1px solid var(--ds-line, var(--line,#303633));border-radius:8px;background:#ffffff03;color:var(--ds-text-3, var(--text-3,#919a96))}
-.sad-search:focus-within{border-color:#b5d5c86b}
+.sad-search:focus-within{border-color:#aaf5d96b}
 .sad-search>svg{flex:none}
 .sad-search input{width:100%;min-width:0;padding:8px 0;border:0;background:transparent;color:var(--ds-text, var(--text,#eceeed));font:inherit;font-size:13px;line-height:20px;outline:none}
 .sad-search input::placeholder{color:var(--ds-text-4, var(--text-4,#737d78))}
@@ -29,7 +29,7 @@
 .sad-grid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch;min-width:0}
 .sad-grid-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .sad-card{position:relative;min-width:0;border:1px solid var(--ds-line, var(--line,#303633));border-radius:12px;background:#1c201f;transition:border-color 180ms ease,background-color 180ms ease}
-.sad-card:hover,.sad-card:focus-within{border-color:#b5d5c84d;background:#202624}
+.sad-card:hover,.sad-card:focus-within{border-color:#aaf5d94d;background:#202624}
 .sad-card-open{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;min-width:0;min-height:132px;padding:16px;border:0;border-radius:12px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
 .sad-card-mark{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;font-size:13px;line-height:20px;font-weight:500}
 .sad-card-copy{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
