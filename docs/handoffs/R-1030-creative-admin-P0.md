@@ -127,13 +127,13 @@ worktree: <path>
 
 | Batch | tip（短） | 内容 |
 | --- | --- | --- |
-| docs | `1de854ce6` | P0 规格 + 本 handoff |
-| Batch1 | `ce49729a2` | council permissions on overview |
-| Batch2 | `554f66fcf` | 单一入口 + AdminTask 四态 + 历史 + needs_you（FE 域） |
-| Batch3 | `e7de9da3` | AdminTask 持久化：原 migration 153（已在 Batch5 重编号为 **158**）+ store + HTTP/OpenAPI + FE API（API 不可用时标注 local fallback） |
-| Batch4 | `10908715d` | 隔离临时 Postgres 上跑通 store/HTTP+CSRF；本 handoff 补 howToTry / residual |
-| Batch5 | `8a2cabd83` | 重编号 `158_admin_tasks.sql`（避开 main 153 starred）；Transition 明确标为 owner/demo，非真实 agent 闭环 |
-| Batch6 | `863cacbb0` | P0 空错诚实：gate 文案 + schema_missing→dependency_unavailable + 分类不把 401/403 当 local fallback + 边界测 |
+| docs | `f15cdd87a` | P0 规格 + 本 handoff |
+| Batch1 | `e924b3bbe` | council permissions on overview |
+| Batch2 | `3fdf9a822` | 单一入口 + AdminTask 四态 + 历史 + needs_you（FE 域） |
+| Batch3 | `0ea05034b` | AdminTask 持久化：原 migration 153（已在 Batch5 重编号为 **158**）+ store + HTTP/OpenAPI + FE API（API 不可用时标注 local fallback） |
+| Batch4 | `8ccd2b2a4` | 隔离临时 Postgres 上跑通 store/HTTP+CSRF；本 handoff 补 howToTry / residual |
+| Batch5 | `410715fa2` | 重编号 `158_admin_tasks.sql`（避开 main 153 starred）；Transition 明确标为 owner/demo，非真实 agent 闭环 |
+| Batch6 | `ec2c65824` | P0 空错诚实：gate 文案 + schema_missing→dependency_unavailable + 分类不把 401/403 当 local fallback + 边界测 |
 
 ### Numbering lock（勿另起数字）
 
@@ -199,8 +199,16 @@ worktree: <path>
 2. API / schema 不可用时仍用 **标注的** sessionStorage fallback（data-persist），跨设备/清会话会丢本地副本；401/403 **不会**走该 fallback。
 3. 共享/线上库 **未** 应用 migration **158**（本轨硬停：仅临时库）。
 4. 仍禁止：支付 / G-04·Decision 产品启用 / GPU / harness；勿动个人助手与 mod-3 归档路径。
-5. 已本地 rebase 到 origin/master `3f8fe8c4b`；现 ahead 9 / behind 0（本提交为 tip）；**默认不 push**。
+5. 已本地 rebase 到 **gitea/master = `688d62f6e`**（design-std merged）；现 tip `ff5250c28`，ahead 10 / behind 0 vs that base；**默认不 push**（仍等 rag-2 后再 merge/push）。
 6. FE 组件级 RTL 若仓库无既有 creative-admin 测试模式，本 Batch 以 vitest 分类/文案 + howToTry 测点为准；未新增浏览器 E2E。
+
+
+### Batch6+（本轮 mod-1 / empty-error）
+
+- 已 rebase 到 gitea/master `688d62f6e`；conflicts：无。
+- 再扫 §8 Residual + creative-admin / admin-task：**无证据**显示尚有未完成的 P0 空错诚实薄片（T1–T8 已覆盖；Residual 余项为 Transition 假闭环 / 共享 PG migrate / 禁区 / E2E-for-its-own-sake — 本轮不做）。
+- 相邻观察（**未**当本轮薄片）：chooseOption / demoTransition 的 catch 未走 classifyAdminTaskError / data-error-kind（create/load 已走）；属动作失败诚实，非 §8 已列 P0 gate 缺口；产品方向不明时不发明。
+- tip：`ff5250c28`；**勿 push**；仍等 **rag-2**。
 
 ### Blockers
 
