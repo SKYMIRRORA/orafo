@@ -159,7 +159,7 @@ func (r *Repository) nodeHistorySnapshot(ctx context.Context, tx pgx.Tx, scope S
 		return "", expires, head, err
 	}
 	if kind == "list" {
-		_, err = tx.Exec(ctx, `INSERT INTO node_conversation_snapshot_items(snapshot_id,ordinal,source_id,source_revision) SELECT $1,row_number() OVER(ORDER BY c.updated_at DESC,c.id)-1,c.id,c.revision FROM node_conversations c WHERE c.workspace_id=$2 AND c.actor_id=$3 AND c.project_id=$4 AND c.branch_id=$5 AND ($6='' OR c.target_object_id::text=$6) AND c.archived=$8 AND `+nodeHistorySearchPredicate, id, scope.WorkspaceID, scope.ActorID, scope.ProjectID, scope.BranchID, target, search, archived)
+		_, err = tx.Exec(ctx, `INSERT INTO node_conversation_snapshot_items(snapshot_id,ordinal,source_id,source_revision) SELECT $1,row_number() OVER(ORDER BY c.updated_at DESC,c.id)-1,c.id,c.revision FROM node_conversations c WHERE c.workspace_id=$2 AND c.actor_id=$3 AND c.project_id=$4 AND c.branch_id=$5 AND ($6='' OR c.target_object_id::text=$6) AND c.archived=$8 AND c.deleted=false AND `+nodeHistorySearchPredicate, id, scope.WorkspaceID, scope.ActorID, scope.ProjectID, scope.BranchID, target, search, archived)
 	}
 	return id, expires, head, err
 }
@@ -186,6 +186,9 @@ func (r *Repository) NodeConversationsArchivePage(ctx context.Context, scope Sco
 		}
 		if c.ProjectID != scope.ProjectID || c.BranchID != scope.BranchID {
 			return out, pgx.ErrNoRows
+		}
+		if c.Deleted {
+			continue
 		}
 		out.Conversations = append(out.Conversations, c)
 	}

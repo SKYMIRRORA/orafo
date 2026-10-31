@@ -3,6 +3,7 @@ import { Check, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { api, OrafoApiError, type Method } from '@/lib/orafo/http';
 import { archiveFacts, archiveHeadline, correctionLineage, filterArchiveMemories, reachLabel, memoryReach } from '@/lib/orafo/personal-archive';
 import { memoryWriteConflictMessage } from '@/lib/orafo/personal-memory-write-error';
+import { isMemberAgentNamespace, personalPrivateMutationRefused } from '@/lib/orafo/personal-member-boundary';
 import { usePersonalCommandJournal } from '@/lib/orafo/use-personal-command-journal';
 import { PersonalCommandNotSentError } from '@/lib/orafo/personal-command-journal';
 import { PersonalCommandRecovery } from './personal-command-recovery';
@@ -49,13 +50,16 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
  const [legacy, setLegacy] = useState<LegacyTask[] | null>(null);
  const [legacyError, setLegacyError] = useState('');
 
+ const memberScoped = isMemberAgentNamespace(namespace);
  const loadProfile = async (token: number, replaceDraft: boolean) => {
+  if (memberScoped) { setProfileLoading(false); setProfileError(personalPrivateMutationRefused('profile')); return false; }
   setProfileLoading(true);
   try { const out = await api.request<Profile>('GET', '/personal-agent/profile'); if (epoch.current !== token) return false; setProfile(out); if (replaceDraft) { setName(out.name); setInstructions(out.instructions); } setProfileError(''); return true; }
   catch { if (epoch.current === token) setProfileError('个人资料暂时无法读取，可以继续使用智能体对话。'); return false; }
   finally { if (epoch.current === token) setProfileLoading(false); }
  };
  const loadMemories = async (token: number) => {
+  if (memberScoped) { setMemoriesLoading(false); setMemoryReadError(personalPrivateMutationRefused('memory')); return false; }
   setMemoriesLoading(true);
   try { const out = await api.request<{ memories: Memory[] }>('GET', '/personal-agent/memories'); if (epoch.current !== token) return false; setMemories(out.memories); setMemoryReadError(''); return true; }
   catch { if (epoch.current === token) setMemoryReadError('个人记忆暂时无法读取，当前对话和任务仍可查看。'); return false; }
@@ -81,6 +85,7 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
  }, [namespace, authoring.scopeKey]);
 
  const writeProfile = async (command: Mutation) => {
+  if (memberScoped) { setProfileError(personalPrivateMutationRefused('profile')); return; }
   submittedProfileId.current = String(command.body.messageId);
   const token = epoch.current; setProfileSaving(true); setProfileError(''); setNotice('');
   try { const out = await authoring.journal.execute<Profile>(command); if (epoch.current !== token) return; setProfile(out); setName(out.name); setInstructions(out.instructions); setNotice('协作偏好已保存。'); }
@@ -100,6 +105,7 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
   if (submitted) setMemoryEditor(current => current === submitted ? emptyMemoryEditor(current.scope) : current);
  };
  const writeMemory = async (command: Mutation, editor?: MemoryEditor) => {
+  if (memberScoped) { setMemoryError(personalPrivateMutationRefused('memory')); return; }
   const messageId = String(command.body.messageId);
   submittedMemoryId.current = messageId;
   const forgotEditedTarget = command.method === 'DELETE' && editing && command.path === `/personal-agent/memories/${editing.id}`;

@@ -25,12 +25,16 @@ type PersonalAgentBindingV1 struct {
 }
 
 type PersonalConversation struct {
-	ID        string    `json:"id"`
-	Title     string    `json:"title"`
-	Revision  int64     `json:"revision"`
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
-	PersonaID string    `json:"personaId,omitempty"`
+	ID                   string    `json:"id"`
+	Title                string    `json:"title"`
+	Revision             int64     `json:"revision"`
+	CreatedAt            time.Time `json:"createdAt"`
+	UpdatedAt            time.Time `json:"updatedAt"`
+	PersonaID            string    `json:"personaId,omitempty"`
+	SourceConversationID string    `json:"sourceConversationId,omitempty"`
+	ForkThroughTurnID    string    `json:"forkThroughTurnId,omitempty"`
+	ForkThroughSeq       int64     `json:"forkThroughSeq,omitempty"`
+	ForkSourceDigest     string    `json:"forkSourceDigest,omitempty"`
 }
 type PersonalConversationPage struct {
 	PersonaID                  string                 `json:"personaId,omitempty"`

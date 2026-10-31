@@ -70,6 +70,18 @@ func registerPersonalSemanticOpenAPI(paths, schemas domain.Row) {
 	get := domain.DecodeRow(mem["get"])
 	get["parameters"] = []domain.Row{{"name": "projectId", "in": "query", "schema": UUIDSchema()}, {"name": "active", "in": "query", "schema": domain.Row{"type": "boolean"}}}
 	paths["/personal-agent/memories/{id}"] = domain.Row{"parameters": []domain.Row{{"name": "id", "in": "path", "required": true, "schema": UUIDSchema()}}, "patch": operation("Edit or disable memory with owner-scoped revision CAS; deleted memories cannot be reactivated", "PersonalMemory", "PatchPersonalMemory", false), "delete": operation("Forget a memory, erase its text and old JSON copy; retain only a tombstone and mutation digest", "PersonalMemory", "DeletePersonalMemory", false)}
+	schemas["PersonalAgentPreferences"] = obj(domain.Row{
+		"revision":              revision,
+		"personalMemoryEnabled": domain.Row{"type": "boolean"},
+	}, "revision", "personalMemoryEnabled")
+	schemas["PutPersonalAgentPreferences"] = obj(domain.Row{
+		"expectedRevision": revision,
+		"preferences":      obj(domain.Row{"personalMemoryEnabled": domain.Row{"type": "boolean"}}, "personalMemoryEnabled"),
+	}, "expectedRevision", "preferences")
+	paths["/personal-agent/preferences"] = domain.Row{
+		"get": operation("Read durable personal-memory master toggle; default personalMemoryEnabled=true revision=0 when unset", "PersonalAgentPreferences", "", false),
+		"put": operation("CAS-update personal-memory master toggle; independent of per-turn useMemories and profile/memory revisions", "PersonalAgentPreferences", "PutPersonalAgentPreferences", false),
+	}
 	paths["/personal-agent/commands/{messageId}"] = domain.Row{
 		"parameters": []domain.Row{{"name": "messageId", "in": "path", "required": true, "schema": UUIDSchema()}},
 		"get": domain.Row{"summary": "Read metadata proving an original private profile/memory operation was applied", "description": "Current browser cookie session and current workspace membership only. Original actor/workspace/message identity is preserved. The response contains no old or current profile/memory text; profile omits targetId and memory operations carry their original target. Read the current resource separately. This GET never replays POST or creates an operation; existing authentication session renewal remains unchanged.", "security": []domain.Row{{"sessionCookie": []string{}}},

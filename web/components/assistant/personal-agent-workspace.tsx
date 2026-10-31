@@ -2,8 +2,30 @@ import { tabListKeyDown } from '@/lib/orafo/tab-keyboard';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useDraftPosition } from '@/lib/orafo/use-draft-position';
 import { ConversationDraftStatus, type ConversationDraftStatusProps } from '@/components/canvas/conversation-draft-status';
-import { ArrowUp, Brain, Check, ChevronLeft, Expand, ExternalLink, FileCheck2, History, LoaderCircle, MessageSquare, Pause, Play, Plus, RefreshCw, Square, Workflow, X } from 'lucide-react';
-import { personalImageQuote, personalRunActive, personalRunLabels, personalTurnActive, type PersonalImageProposal, type PersonalRun, type PersonalRuntimeScope, type PersonalTurn } from '@/lib/orafo/personal-agent-runtime';
+import { ArrowUp, Brain, Check, ChevronLeft, Expand, ExternalLink, FileCheck2, GitFork, History, LoaderCircle, MessageSquare, Pause, Play, Plus, RefreshCw, Square, Trash2, Workflow, X } from 'lucide-react';
+import { personalImageQuote, personalRunActive, personalRunLabels, personalTurnActive, personalTurnForkable, turnIdForReadSeq, type PersonalImageProposal, type PersonalRun, type PersonalRuntimeScope, type PersonalTurn } from '@/lib/orafo/personal-agent-runtime';
+import {
+  CONTINUOUS_SCROLL_PERSIST_DEBOUNCE_MS,
+  continuousScrollPersistCopy,
+  continuousScrollPersistDataAttr,
+  continuousScrollPersistHonestyFromPlan,
+  continuousScrollPersistHonestyFromResult,
+  hardScrollDataSyncAttr,
+  hardScrollTipCopy,
+  measureTurnRelativeOffset,
+  planContinuousScrollPersist,
+  planHardScrollAutoSync,
+  planRelativeOffsetRestore,
+  planUnconditionalHardSync,
+  relativeOffsetRestoreCopy,
+  relativeOffsetRestoreDataSyncAttr,
+  scheduleUnconditionalHardSyncWhenPresent,
+  tipAheadOfLocal,
+  unconditionalHardSyncAttemptKey,
+  unconditionalHardSyncCopy,
+  unconditionalHardSyncDataSyncAttr,
+  type ContinuousScrollPersistHonesty,
+} from '@/lib/orafo/personal-hard-scroll';
 import { inspectionEventLabel } from '@/lib/orafo/sandbox-inspection';
 import {
   assemblePersonalTrajectoryChildren,
@@ -15,6 +37,9 @@ import {
   type TrajectoryRunEvent,
 } from '@/lib/orafo/node-trajectory-harness';
 import { turnMemoryNote } from '@/lib/orafo/personal-archive';
+import { fetchPersonalMemoryPrefs, personalMemoryPrefsLoadErrorMessage, personalMemoryPrefsSaveErrorMessage, personalMemoryPrefsSurface, putPersonalMemoryPrefs, type PersonalMemoryPrefs } from '@/lib/orafo/personal-memory-prefs';
+import { personalNodeForkDataAttr, personalNodeForkHonestyNote, personalNodeHardDeleteDataAttr, personalNodeHardDeleteHonestyNote } from '@/lib/orafo/personal-node-boundary';
+import { deletionMarkerFullChainRefused, pendingDeletionMarkerHonesty } from '@/lib/orafo/personal-deletion-marker';
 import { compileWorkSheet } from '@/lib/orafo/work-details';
 import type { PersonalAgentRuntimeController } from '@/lib/orafo/use-personal-agent-runtime';
 import { MemberConversationScope, type MemberScopeState } from '@/lib/orafo/member-conversation-scope';
@@ -196,7 +221,7 @@ function Turn({ turn, controller, projects, taskView, onOpenProject, member }: {
     attempts,
     events,
   });
-  return <article className={`paw-turn${taskView ? ' is-task' : ''}`} aria-label="智能体请求">
+  return <article data-turn-id={turn.id} className={`paw-turn${taskView ? ' is-task' : ''}`} aria-label="智能体请求">
     <div className="paw-turn-meta"><span>{projectTitle}{turn.run.personalAgent?.targetObjectId || turn.run.scope.objectIds?.length ? ' · 指定对象' : ''}</span><time dateTime={turn.createdAt}>{time(turn.createdAt)}</time></div>
     <div className="paw-user-message">{turn.text}</div>
     {!member && <WorkSheetNote text={turn.text} />}
@@ -215,6 +240,8 @@ function Turn({ turn, controller, projects, taskView, onOpenProject, member }: {
       {turn.proposals.map(proposal => <ImageProposal key={proposal.id} proposal={proposal} turn={turn} controller={controller} projectTitle={projects.find(project => project.id === proposal.projectId)?.title || '原项目'} onOpenProject={onOpenProject} />)}
       <button type="button" className="paw-details-toggle" aria-expanded={detailsOpen} onClick={() => { setDetailsOpen(open => !open); if (!detailsOpen) void controller.loadEvents(turn.run.id); }}>{detailsOpen ? '收起执行经过' : '查看执行经过'}</button>
       {detailsOpen && <div className="paw-execution"><p>来自原运行的执行记录</p>{trajectoryChildren.some(child => child.kind === 'event' || child.kind === 'tool' || child.kind === 'attempt') ? <ul className="paw-trajectory-children" aria-label="步骤与工具轨迹">{trajectoryChildren.map(child => <li key={child.key} data-child-kind={child.kind}><strong>{child.title}</strong><span>{child.summary}</span>{child.statusLabel && <em>{child.statusLabel}</em>}{child.error && <em className="is-error">{child.error}</em>}</li>)}</ul> : events.length ? <ol>{events.map(event => <li key={event.seq}><span>{inspectionEventLabel(event) ?? eventLabel(event.eventType)}{eventEvidence(event) && <small className="paw-evidence">{eventEvidence(event)}</small>}</span><time>{time(event.occurredAt ?? '')}</time></li>)}</ol> : <p className="paw-subtle">暂时没有更多记录，可重新读取。</p>}<button type="button" onClick={() => void controller.loadEvents(turn.run.id)}><RefreshCw size={12} />读取最新经过</button></div>}
+      {!member && personalTurnForkable(turn) && <div className="paw-run-actions"><button type="button" className="paw-fork" aria-label="从此处另开对话" disabled={controller.working || controller.loading} onClick={() => void controller.forkConversation(turn.id).catch(() => undefined)}><GitFork size={12} />从此处另开对话</button></div>}
+
     </div>
   </article>;
 }
@@ -226,6 +253,8 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
   const [tab, setTab] = useState<'chat' | 'tasks'>('chat');
   const [inspectionOpen, setInspectionOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(() => !compact && typeof window !== 'undefined' && window.innerWidth > 760);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [search, setSearch] = useState('');
   const [localInput, setLocalInput] = useState('');
   const input = draft ?? localInput;
@@ -269,11 +298,47 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
   const [preparing, setPreparing] = useState(false);
   const preparingRef = useRef(false);
   const [useMemories, setUseMemories] = useState(!member);
+  const [memoryPrefs, setMemoryPrefs] = useState<PersonalMemoryPrefs | null>(null);
+  const [memoryPrefsLoading, setMemoryPrefsLoading] = useState(!member);
+  const [memoryPrefsSaving, setMemoryPrefsSaving] = useState(false);
+  const [memoryPrefsError, setMemoryPrefsError] = useState('');
+  useEffect(() => {
+    if (member) { setMemoryPrefsLoading(false); setMemoryPrefs(null); setMemoryPrefsError(''); return; }
+    let cancelled = false;
+    setMemoryPrefsLoading(true);
+    void fetchPersonalMemoryPrefs()
+      .then(prefs => { if (cancelled) return; setMemoryPrefs(prefs); setUseMemories(prefs.personalMemoryEnabled); setMemoryPrefsError(''); })
+      .catch(error => { if (cancelled) return; setMemoryPrefs(null); setMemoryPrefsError(personalMemoryPrefsLoadErrorMessage(error)); })
+      .finally(() => { if (!cancelled) setMemoryPrefsLoading(false); });
+    return () => { cancelled = true; };
+  }, [member]);
+  const togglePersonalMemory = async (enabled: boolean) => {
+    if (member || memoryPrefsLoading || memoryPrefsSaving) return;
+    const expected = memoryPrefs?.revision ?? 0;
+    setMemoryPrefsSaving(true); setMemoryPrefsError('');
+    try {
+      const saved = await putPersonalMemoryPrefs(expected, enabled);
+      setMemoryPrefs(saved); setUseMemories(saved.personalMemoryEnabled);
+    } catch (error) {
+      setMemoryPrefsError(personalMemoryPrefsSaveErrorMessage(error));
+      // Do not flip local checkbox on failure — no fake green local-only.
+      if (memoryPrefs) setUseMemories(memoryPrefs.personalMemoryEnabled);
+    } finally { setMemoryPrefsSaving(false); }
+  };
+  const memoryPrefsKind = personalMemoryPrefsSurface({ loading: memoryPrefsLoading, saving: memoryPrefsSaving, prefs: memoryPrefs, loadError: memoryPrefsError, saveError: memoryPrefsError.includes('没有保存') || memoryPrefsError.includes('另一处') || memoryPrefsError.includes('不能修改') ? memoryPrefsError : undefined });
   const [localNotice, setLocalNotice] = useState('');
   const scroll = useRef<HTMLDivElement>(null);
   const viewedConversation = useRef<string | undefined>(undefined);
   const followLatest = useRef(true);
   const olderReadAnchor = useRef<{ conversationId: string; height: number; top: number; firstTurnId?: string; tab: 'chat' | 'tasks' } | null>(null);
+  const hardScrollAttempted = useRef<string | null>(null);
+  const [hardScrollStatus, setHardScrollStatus] = useState<'soft' | 'armed' | 'awaiting' | 'applied'>('soft');
+  const relativeOffsetRestoreAttempted = useRef<string | null>(null);
+  const [relativeOffsetRestoreStatus, setRelativeOffsetRestoreStatus] = useState<'soft' | 'armed' | 'awaiting' | 'applied'>('soft');
+  const unconditionalHardSyncAttempted = useRef<string | null>(null);
+  const [unconditionalHardSyncStatus, setUnconditionalHardSyncStatus] = useState<'soft' | 'armed' | 'awaiting' | 'applied'>('soft');
+  const continuousScrollPersistTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [continuousScrollPersistHonesty, setContinuousScrollPersistHonesty] = useState<ContinuousScrollPersistHonesty>('empty');
   const field = useRef<HTMLTextAreaElement>(null);
   const currentContext = useRef(context); currentContext.current = context;
   const turns = controller.detail?.turns ?? [];
@@ -304,19 +369,111 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
     if (!element) return;
     const conversationId = controller.detail?.conversation.id;
     if (conversationId && viewedConversation.current !== conversationId) {
-      viewedConversation.current = conversationId; followLatest.current = true;
+      viewedConversation.current = conversationId;
+      hardScrollAttempted.current = null;
+      setHardScrollStatus('soft');
+      relativeOffsetRestoreAttempted.current = null;
+      setRelativeOffsetRestoreStatus('soft');
+      unconditionalHardSyncAttempted.current = null;
+      setUnconditionalHardSyncStatus('soft');
+      setContinuousScrollPersistHonesty('empty');
+      // Batch N: unconditional open-path planner decides first paint (tip-ahead OR relative-offset).
+      const openPlan = planUnconditionalHardSync({
+        conversationId,
+        tipLastReadSeq: controller.readTip?.lastReadSeq,
+        localLastReadSeq: controller.readState?.lastReadSeq,
+        anchorItemId: controller.readState?.anchorItemId,
+        relativeOffset: controller.readState?.relativeOffset,
+        turns,
+      });
+      followLatest.current = !(openPlan.shouldAttempt || openPlan.reason === 'awaiting_element');
     }
     // Reopening a conversation and submitting a new request follows its latest
     // result. A reader who scrolls back keeps their own position during polling.
+    // Batch L restore path keeps followLatest false until applied/skipped.
     if (followLatest.current) element.scrollTo({ top: tab === 'tasks' ? 0 : element.scrollHeight });
-  }, [controller.detail?.conversation.id, turns.length, turns.at(-1)?.run.updatedAt, tab]);
+  }, [controller.detail?.conversation.id, turns.length, turns.at(-1)?.run.updatedAt, tab, controller.readTip?.lastReadSeq, controller.readState?.lastReadSeq, controller.readState?.anchorItemId, controller.readState?.relativeOffset]);
+
+  // Batch N: unconditional open-path hard sync (tip-ahead OR relative-offset) — when-present only; tip-ahead boundary honest.
+  useEffect(() => {
+    if (tab !== 'chat' || member || controller.loading || !controller.currentConversationId) return;
+    const plan = planUnconditionalHardSync({
+      conversationId: controller.currentConversationId,
+      tipLastReadSeq: controller.readTip?.lastReadSeq,
+      localLastReadSeq: controller.readState?.lastReadSeq,
+      anchorItemId: controller.readState?.anchorItemId,
+      relativeOffset: controller.readState?.relativeOffset,
+      turns,
+    });
+    if (plan.path === 'tip-ahead') {
+      setRelativeOffsetRestoreStatus('soft');
+    } else if (plan.path === 'relative-offset') {
+      setHardScrollStatus('soft');
+    } else {
+      setHardScrollStatus('soft');
+      setRelativeOffsetRestoreStatus('soft');
+    }
+    if (plan.reason === 'awaiting_element') {
+      setUnconditionalHardSyncStatus('awaiting');
+      if (plan.path === 'tip-ahead') setHardScrollStatus('awaiting');
+      if (plan.path === 'relative-offset') setRelativeOffsetRestoreStatus('awaiting');
+      followLatest.current = false;
+      return;
+    }
+    if (!plan.shouldAttempt || !plan.turnId) {
+      setUnconditionalHardSyncStatus('soft');
+      return;
+    }
+    const key = unconditionalHardSyncAttemptKey(plan);
+    if (unconditionalHardSyncAttempted.current === key) return;
+    setUnconditionalHardSyncStatus('armed');
+    if (plan.path === 'tip-ahead') {
+      hardScrollAttempted.current = key;
+      setHardScrollStatus('armed');
+    } else {
+      relativeOffsetRestoreAttempted.current = key;
+      setRelativeOffsetRestoreStatus('armed');
+    }
+    followLatest.current = false;
+    return scheduleUnconditionalHardSyncWhenPresent(() => scroll.current, plan, result => {
+      if (result === 'scrolled') {
+        unconditionalHardSyncAttempted.current = key;
+        setUnconditionalHardSyncStatus('applied');
+        followLatest.current = false;
+        if (plan.path === 'tip-ahead') {
+          hardScrollAttempted.current = key;
+          setHardScrollStatus('applied');
+        } else {
+          relativeOffsetRestoreAttempted.current = key;
+          setRelativeOffsetRestoreStatus('applied');
+          const measured = measureTurnRelativeOffset(scroll.current, plan.turnId);
+          void controller.reportReadThrough(plan.turnId!, measured);
+        }
+      } else if (result === 'element_missing') {
+        setUnconditionalHardSyncStatus('awaiting');
+        if (plan.path === 'tip-ahead') setHardScrollStatus('awaiting');
+        else setRelativeOffsetRestoreStatus('awaiting');
+      }
+    });
+  }, [tab, member, controller.loading, controller.currentConversationId, controller.readTip?.lastReadSeq, controller.readState?.lastReadSeq, controller.readState?.anchorItemId, controller.readState?.relativeOffset, controller.readTip?.deviceId, controller.reportReadThrough, turns.map(turn => turn.id).join(','), turns.map(turn => turn.historyOrder ?? '').join(',')]);
+
+  useEffect(() => () => {
+    if (continuousScrollPersistTimer.current) clearTimeout(continuousScrollPersistTimer.current);
+  }, []);
+
+  useEffect(() => {
+    if (tab !== 'chat' || !followLatest.current || controller.loading || !turns.length) return;
+    const tip = turns.at(-1);
+    if (!tip?.historyOrder) return;
+    void controller.reportReadThrough(tip.id);
+  }, [tab, controller.loading, controller.detail?.conversation.id, turns.at(-1)?.id, turns.at(-1)?.historyOrder, controller.reportReadThrough]);
   const send = async () => {
     const text = input.trim();
     if (!text || disabled || preparingRef.current) return;
     setLocalNotice('');
     if (scopeId && !projects.some(project => project.id === scopeId)) { setLocalNotice('原项目已不在当前列表，请重新选择本次范围。'); return; }
     const scope = chosenScope ? { ...chosenScope } : undefined;
-    if (onMemoryIntent?.(text, scope)) return;
+    if (!member && onMemoryIntent?.(text, scope)) return;
     followLatest.current = true;
     preparingRef.current = true; setPreparing(true);
     try { const acknowledge = onDraftSubmit?.(text); await controller.send({ text, scope, useMemories: !member && useMemories }, () => beforeSend?.(scope) ?? Promise.resolve()); if (acknowledge) acknowledge(); else setInput(value => value.trim() === text ? '' : value); }
@@ -328,10 +485,65 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
     try { await controller.newConversation(); setHistoryOpen(false); setTab('chat'); field.current?.focus(); }
     catch { /* The shared controller presents the verified failure. */ }
   };
+  const confirmDelete = async (conversationId: string) => {
+    if (member || deleting) return;
+    setDeleting(true); setLocalNotice('');
+    try {
+      await controller.deleteConversation(conversationId);
+      setPendingDeleteId(null);
+    } catch { /* controller surfaces verified failure */ }
+    finally { setDeleting(false); }
+  };
+  const tipAhead = tipAheadOfLocal(controller.readTip?.lastReadSeq, controller.readState?.lastReadSeq);
+  const hardScrollPlan = tipAhead && controller.currentConversationId
+    ? planHardScrollAutoSync({
+      conversationId: controller.currentConversationId,
+      tipLastReadSeq: controller.readTip?.lastReadSeq,
+      localLastReadSeq: controller.readState?.lastReadSeq,
+      turns,
+      relativeOffset: 0,
+    })
+    : null;
+  const relativeOffsetRestorePlan = !tipAhead && controller.currentConversationId
+    ? planRelativeOffsetRestore({
+      conversationId: controller.currentConversationId,
+      tipLastReadSeq: controller.readTip?.lastReadSeq,
+      localLastReadSeq: controller.readState?.lastReadSeq,
+      anchorItemId: controller.readState?.anchorItemId,
+      relativeOffset: controller.readState?.relativeOffset,
+      turns,
+    })
+    : null;
+  const unconditionalPlan = controller.currentConversationId
+    ? planUnconditionalHardSync({
+      conversationId: controller.currentConversationId,
+      tipLastReadSeq: controller.readTip?.lastReadSeq,
+      localLastReadSeq: controller.readState?.lastReadSeq,
+      anchorItemId: controller.readState?.anchorItemId,
+      relativeOffset: controller.readState?.relativeOffset,
+      turns,
+    })
+    : null;
+  const tipHardScrollStatus: 'soft' | 'armed' | 'awaiting' | 'applied' =
+    hardScrollStatus === 'applied' ? 'applied'
+      : hardScrollStatus === 'awaiting' || hardScrollPlan?.reason === 'no_turn' || unconditionalPlan?.path === 'tip-ahead' && unconditionalPlan.reason === 'awaiting_element' ? 'awaiting'
+        : tipAhead && hardScrollPlan?.shouldAttempt ? (hardScrollStatus === 'soft' ? 'armed' : hardScrollStatus)
+          : tipAhead ? 'armed'
+            : 'soft';
+  const tipRelativeOffsetRestoreStatus: 'soft' | 'armed' | 'awaiting' | 'applied' =
+    relativeOffsetRestoreStatus === 'applied' ? 'applied'
+      : relativeOffsetRestoreStatus === 'awaiting' || relativeOffsetRestorePlan?.reason === 'anchor_missing_in_turns' || unconditionalPlan?.path === 'relative-offset' && unconditionalPlan.reason === 'awaiting_element' ? 'awaiting'
+        : relativeOffsetRestorePlan?.shouldAttempt ? (relativeOffsetRestoreStatus === 'soft' ? 'armed' : relativeOffsetRestoreStatus)
+          : 'soft';
+  const tipUnconditionalHardSyncStatus: 'soft' | 'armed' | 'awaiting' | 'applied' =
+    unconditionalHardSyncStatus === 'applied' ? 'applied'
+      : unconditionalHardSyncStatus === 'awaiting' || unconditionalPlan?.reason === 'awaiting_element' ? 'awaiting'
+        : unconditionalPlan?.shouldAttempt ? (unconditionalHardSyncStatus === 'soft' ? 'armed' : unconditionalHardSyncStatus)
+          : 'soft';
   return <section ref={root} className={`personal-agent-workspace${compact ? ' is-compact' : ''}${historyOpen ? ' is-history-open' : ''}${member ? ' is-member-agent' : ''}`} data-view={tab} aria-label={member ? `${name}的对话工作区` : '小拍个人智能体工作区'} onKeyDown={event => event.stopPropagation()}>
     {positionError&&<p role="alert">{positionError}</p>}
     {!compact && !member && <div style={{ padding: '12px 16px 0' }}><ResourceTags tags={['自由讨论', '个人记忆', '图像提案']} /></div>}
-    <header className="paw-header">{member ? <div className="paw-member-heading"><MessageSquare size={16} aria-hidden="true" /><strong>{compact ? '对话预览' : currentTitle}</strong></div> : <div className="paw-identity"><XiaopaiAvatar size={32} state={active ? 'working' : unknown ? 'attention' : 'idle'} /><div><strong>{name}</strong><small>一起把想法做成作品</small></div></div>}<div className="paw-header-actions"><button type="button" aria-label={historyOpen ? '关闭对话记录' : '打开对话记录'} aria-expanded={historyOpen} onClick={() => setHistoryOpen(value => !value)}><History size={17} /></button><button type="button" aria-label={member ? '新建成员对话' : '新建个人对话'} title="新建对话" disabled={sendingUnavailable || controller.working || controller.loading || preparing} onClick={() => void newConversation()}><Plus size={18} /></button>{onSettings && !(compact && onExpand) && <button type="button" aria-label="个人资料与记忆" onClick={onSettings}><Brain size={17} /></button>}{compact && onExpand && <button type="button" aria-label={member ? "展开对话与历史" : "打开个人智能体工作区"} title={member ? "展开对话" : "打开完整工作区"} onClick={onExpand}><Expand size={17} /></button>}{onClose && <button type="button" aria-label="收起个人智能体" onClick={onClose}><X size={17} /></button>}</div></header>
+    <header className="paw-header">{member ? <div className="paw-member-heading"><MessageSquare size={16} aria-hidden="true" /><strong>{compact ? '对话预览' : currentTitle}</strong></div> : <div className="paw-identity"><XiaopaiAvatar size={32} state={active ? 'working' : unknown ? 'attention' : 'idle'} /><div><strong>{name}</strong><small>一起把想法做成作品</small></div></div>}<div className="paw-header-actions"><button type="button" aria-label={historyOpen ? '关闭对话记录' : '打开对话记录'} aria-expanded={historyOpen} onClick={() => setHistoryOpen(value => !value)}><History size={17} /></button><button type="button" aria-label={member ? '新建成员对话' : '新建个人对话'} title="新建对话" disabled={sendingUnavailable || controller.working || controller.loading || preparing} onClick={() => void newConversation()}><Plus size={18} /></button>{!member && onSettings && !(compact && onExpand) && <button type="button" aria-label="个人资料与记忆" onClick={onSettings}><Brain size={17} /></button>}{compact && onExpand && <button type="button" aria-label={member ? "展开对话与历史" : "打开个人智能体工作区"} title={member ? "展开对话" : "打开完整工作区"} onClick={onExpand}><Expand size={17} /></button>}{onClose && <button type="button" aria-label="收起个人智能体" onClick={onClose}><X size={17} /></button>}</div></header>
     <div className="paw-body">
       <aside className="paw-history" aria-label={member ? `${name}的对话记录` : '个人对话记录'}>
         <div className="paw-history-title"><strong>对话记录</strong><button type="button" className="paw-history-back" onClick={() => setHistoryOpen(false)}><ChevronLeft size={15} />返回</button></div>
@@ -344,8 +556,8 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
           {histories.length ? <div className="paw-history-list skill-capsules" role="list">{histories.map(row => {
             const pending = controller.unresolvedSubmissions.some(item => item.conversationId === row.id);
             const current = row.id === controller.currentConversationId;
-            return <div role="listitem" key={row.id} className={`paw-history-capsule skill-row${current ? ' is-current' : ''}`}>
-              <button type="button" className="skill-row-open" aria-current={current ? 'true' : undefined} disabled={controller.working || preparing} onClick={() => { setHistoryOpen(false); setLocalNotice(''); void controller.openConversation(row.id); }}>
+            return <div role="listitem" key={row.id} className={`paw-history-capsule skill-row${current ? ' is-current' : ''}${pendingDeleteId === row.id ? ' is-confirm-delete' : ''}`}>
+              <button type="button" className="skill-row-open" aria-current={current ? 'true' : undefined} disabled={controller.working || preparing || deleting} onClick={() => { setHistoryOpen(false); setLocalNotice(''); setPendingDeleteId(null); void controller.openConversation(row.id); }}>
                 <span className="skill-row-art" aria-hidden="true"><span>{member ? '成' : '个'}</span></span>
                 <span className="skill-row-copy">
                   <strong>{row.title || '未命名对话'}</strong>
@@ -353,14 +565,54 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
                   {(pending || current) && <span className="paw-history-tags">{current && <span>当前</span>}{pending && <span>待核对</span>}</span>}
                 </span>
               </button>
+              {!member && (pendingDeleteId === row.id ? (
+                <div className="paw-delete-confirm" role="group" aria-label="确认删除这段个人对话">
+                  <p data-delete-kind="personal-logical">确认删除这段个人对话？删除后不可从这里恢复。此为个人逻辑删除 + DeletionMarker pending，不是节点硬删除，也不宣称异步全链路完成。</p>
+                  <div className="paw-delete-confirm-actions">
+                    <button type="button" className="paw-danger" disabled={deleting || controller.working} onClick={() => void confirmDelete(row.id)}>{deleting ? '正在删除…' : '确认删除'}</button>
+                    <button type="button" disabled={deleting} onClick={() => setPendingDeleteId(null)}>取消</button>
+                  </div>
+                </div>
+              ) : (
+                <button type="button" className="paw-history-delete" aria-label="删除对话" title="删除对话" disabled={controller.working || preparing || deleting} onClick={event => { event.stopPropagation(); setPendingDeleteId(row.id); }}><Trash2 size={14} /><span className="paw-sr-only">删除对话</span></button>
+              ))}
             </div>;
           })}</div> : !controller.conversationsError && !controller.accessRevoked && <p className="paw-subtle">{controller.loading || controller.loadingConversations ? '正在读取…' : controller.conversationResultQuery ? '可读历史中没有找到匹配文字。' : '你的对话会保存在这里。'}</p>}
           {controller.nextConversationsCursor && !controller.conversationsCursorExpired && <button type="button" disabled={controller.loadingMoreConversations || controller.loadingConversations} onClick={() => void controller.loadMoreConversations()}><span>{controller.loadingMoreConversations ? '正在读取更多对话…' : '加载更多对话'}</span></button>}
         </nav>
       </aside>
       <main className="paw-main"><div className="paw-toolbar"><div className="paw-tabs" role="tablist" onKeyDown={tabListKeyDown} aria-label={member ? '成员对话记录与节点记录' : '个人对话记录与节点记录'}><button id={`${panelId}-chat`} type="button" role="tab" aria-controls={`${panelId}-panel`} aria-selected={tab === 'chat'} tabIndex={tab === 'chat' ? 0 : -1} onClick={() => setTab('chat')}><MessageSquare size={14} />对话</button><button id={`${panelId}-tasks`} type="button" role="tab" aria-controls={`${panelId}-panel`} aria-selected={tab === 'tasks'} tabIndex={tab === 'tasks' ? 0 : -1} onClick={() => setTab('tasks')}><Workflow size={14} />节点{active && <i />}</button></div><button type="button" className="paw-refresh" aria-label="检查项目素材" title="检查项目素材" onClick={() => { setTab('tasks'); setInspectionOpen(true); }}><FileCheck2 size={16} /></button><button className="paw-refresh" type="button" aria-label="重新读取原对话与运行" disabled={controller.refreshing || controller.loading} onClick={reread}><RefreshCw className={controller.refreshing ? 'paw-spin' : ''} size={14} /></button></div>
-        <div data-draft-scroll="personal-thread" data-draft-scroll-basis={controller.detail?.turns.map(turn=>turn.id).join(",")} ref={scroll} className="paw-thread" role="tabpanel" id={`${panelId}-panel`} aria-labelledby={tab === 'chat' ? `${panelId}-chat` : `${panelId}-tasks`} aria-label={tab === 'chat' ? member ? '成员对话记录' : '个人对话记录' : '节点记录'} onScroll={event => { const element = event.currentTarget; followLatest.current = tab === 'tasks' ? element.scrollTop < 200 : element.scrollHeight - element.scrollTop - element.clientHeight < 200; }}>
+        <div data-draft-scroll="personal-thread" data-draft-scroll-basis={controller.detail?.turns.map(turn=>turn.id).join(",")} ref={scroll} className="paw-thread" role="tabpanel" id={`${panelId}-panel`} aria-labelledby={tab === 'chat' ? `${panelId}-chat` : `${panelId}-tasks`} aria-label={tab === 'chat' ? member ? '成员对话记录' : '个人对话记录' : '节点记录'} onScroll={event => { const element = event.currentTarget; followLatest.current = tab === 'tasks' ? element.scrollTop < 200 : element.scrollHeight - element.scrollTop - element.clientHeight < 200; if (tab !== 'chat' || member || followLatest.current) { if (followLatest.current || tab !== 'chat' || member) setContinuousScrollPersistHonesty('empty'); return; } const visible = element.querySelector('[data-turn-id]') as HTMLElement | null; const visibleTurnId = visible?.getAttribute('data-turn-id'); const measured = measureTurnRelativeOffset(element, visibleTurnId); const persist = planContinuousScrollPersist({ conversationId: controller.currentConversationId, tipLastReadSeq: controller.readTip?.lastReadSeq, localLastReadSeq: controller.readState?.lastReadSeq, followLatest: followLatest.current, visibleTurnId, relativeOffset: measured }); setContinuousScrollPersistHonesty(continuousScrollPersistHonestyFromPlan(persist)); if (!persist.shouldPersist || !persist.turnId) return; if (continuousScrollPersistTimer.current) clearTimeout(continuousScrollPersistTimer.current); continuousScrollPersistTimer.current = setTimeout(() => { void controller.reportReadThrough(persist.turnId!, persist.relativeOffset).then(result => { setContinuousScrollPersistHonesty(continuousScrollPersistHonestyFromResult(result)); }); }, CONTINUOUS_SCROLL_PERSIST_DEBOUNCE_MS); }}>
           {!compact && !member && <h2 className="paw-conversation-title">{currentTitle}</h2>}
+          {controller.readTip && tipAheadOfLocal(controller.readTip.lastReadSeq, controller.readState?.lastReadSeq) && (
+            <div className="paw-read-tip" role="status" data-hard-scroll-status={tipHardScrollStatus} data-unconditional-hard-sync={tipUnconditionalHardSyncStatus} data-unconditional-path={unconditionalPlan?.path ?? undefined}>
+              <p className="paw-subtle" data-sync={hardScrollDataSyncAttr(tipHardScrollStatus)} data-unconditional-sync={unconditionalHardSyncDataSyncAttr(tipUnconditionalHardSyncStatus)}>{hardScrollTipCopy(tipHardScrollStatus, controller.readTip.lastReadSeq, !!(controller.readState && controller.readTip.deviceId !== controller.readState.deviceId))} {unconditionalHardSyncCopy(tipUnconditionalHardSyncStatus, { path: unconditionalPlan?.path ?? null, tipAhead: true, tipSeq: controller.readTip.lastReadSeq, relativeOffset: 0 })}</p>
+              <button
+                type="button"
+                className="paw-read-tip-jump"
+                disabled={controller.loading || !turns.length}
+                onClick={() => {
+                  const tipSeq = controller.readTip?.lastReadSeq;
+                  if (tipSeq == null) return;
+                  const turnId = turnIdForReadSeq(turns, tipSeq);
+                  const element = scroll.current;
+                  if (!turnId || !element) return;
+                  const target = element.querySelector(`[data-turn-id="${turnId}"]`) as HTMLElement | null;
+                  followLatest.current = false;
+                  if (target) target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                }}
+              >跳到该序号</button>
+            </div>
+          )}
+          {!tipAhead && relativeOffsetRestorePlan && (relativeOffsetRestorePlan.shouldAttempt || tipRelativeOffsetRestoreStatus === 'awaiting' || tipRelativeOffsetRestoreStatus === 'applied') && (
+            <div className="paw-read-tip" role="status" data-relative-offset-restore={tipRelativeOffsetRestoreStatus} data-unconditional-hard-sync={tipUnconditionalHardSyncStatus} data-unconditional-path={unconditionalPlan?.path ?? undefined}>
+              <p className="paw-subtle" data-sync={relativeOffsetRestoreDataSyncAttr(tipRelativeOffsetRestoreStatus)} data-unconditional-sync={unconditionalHardSyncDataSyncAttr(tipUnconditionalHardSyncStatus)}>{relativeOffsetRestoreCopy(tipRelativeOffsetRestoreStatus, relativeOffsetRestorePlan.relativeOffset)} {unconditionalHardSyncCopy(tipUnconditionalHardSyncStatus, { path: unconditionalPlan?.path ?? null, tipAhead: false, tipSeq: unconditionalPlan?.tipSeq ?? 0, relativeOffset: relativeOffsetRestorePlan.relativeOffset })}</p>
+            </div>
+          )}
+          {continuousScrollPersistHonesty !== 'empty' && continuousScrollPersistHonesty !== 'armed' && (
+            <p className="paw-subtle" role="status" data-continuous-scroll-persist-note={continuousScrollPersistDataAttr(continuousScrollPersistHonesty)}>{continuousScrollPersistCopy(continuousScrollPersistHonesty, controller.readState?.relativeOffset)}</p>
+          )}
+          {controller.readStateError && <p className="paw-subtle" role="status">{controller.readStateError}</p>}
           {controller.olderTurnsError && <div role="alert" className="paw-error"><p>{controller.olderTurnsError}</p><button type="button" disabled={controller.refreshing} onClick={() => void controller.refresh()}>重新读取历史范围</button></div>}
           {controller.olderTurnsCursor && !controller.turnsCursorExpired && <div className="paw-run-actions"><button type="button" disabled={controller.loadingOlderTurns || controller.loading} onClick={loadOlder}>{controller.loadingOlderTurns ? '正在读取更早记录…' : '查看更早记录'}</button></div>}
           {tab === 'tasks' && <SandboxInspection draftScope={['personal-task', controller.currentConversationId ?? 'new', chosenScope?.targetObjectId ?? 'project']} key={`${namespace}:${chosenScope?.projectId ?? ''}:${chosenScope?.branchId ?? ''}`} namespace={namespace} scope={chosenScope} projectTitle={projects.find(project => project.id === scopeId)?.title} open={inspectionOpen} onToggle={() => setInspectionOpen(value => !value)} beforePrepare={beforeSend} />}
@@ -369,11 +621,14 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
           {controller.loading && !turns.length ? <div className="paw-loading" role="status"><LoaderCircle className="paw-spin" size={18} />正在读取对话</div> : turns.length ? (tab === 'tasks' ? [...turns].reverse() : turns).map(row => <Turn key={row.id} turn={row} controller={controller} projects={projects} taskView={tab === 'tasks'} member={member} onOpenProject={onOpenProject} />) : <div className="paw-welcome">{!member && <XiaopaiAvatar size={56} state="idle" />}<h3>{member ? '想先解决什么？' : '从一个想法开始。'}</h3><p>{member ? '选择项目，说明这次要完成的事。成员会按已启用配置处理，每一步都可回看。' : '聊聊创作方向，或选一个项目一起推进。对话与执行进度会保存在这里。'}</p><div><button type="button" disabled={disabled} onClick={() => { setInput('帮我梳理一个创作想法，先和我讨论。'); field.current?.focus(); }}>一起理清想法</button><button type="button" disabled={disabled} onClick={() => { setInput('先看看当前项目，告诉我下一步可以做什么。'); field.current?.focus(); }}>看看下一步</button></div></div>}
         </div>
         <form className="paw-compose" onSubmit={event => { event.preventDefault(); void send(); }}>
-          <div className="paw-scope-row"><label><span>本次范围</span><select aria-label={member ? '成员智能体本次范围' : '个人智能体本次范围'} value={memberRangeUnresolved ? "__unresolved__" : scopeId} disabled={controller.working || preparing} onChange={event => { const projectId = event.target.value; chooseScope(projectId ? currentContext.current?.projectId === projectId ? { ...currentContext.current } : { projectId } : undefined); }}>{memberRangeUnresolved && <option value="__unresolved__" disabled>请选择本次范围</option>}<option value="">工作室 · 自由讨论</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title}{chosenScope?.projectId === project.id && chosenScope.targetObjectId ? ' · 已选对象' : ''}</option>)}</select></label>{!member && <label className="paw-memory-toggle"><input type="checkbox" checked={useMemories} disabled={controller.working || preparing} onChange={event => setUseMemories(event.target.checked)} /><span>使用个人记忆</span></label>}<button type="button" className="paw-task-chat-return" onClick={() => setTab('chat')}>回到对话记录</button></div>
+          <div className="paw-scope-row"><label><span>本次范围</span><select aria-label={member ? '成员智能体本次范围' : '个人智能体本次范围'} value={memberRangeUnresolved ? "__unresolved__" : scopeId} disabled={controller.working || preparing} onChange={event => { const projectId = event.target.value; chooseScope(projectId ? currentContext.current?.projectId === projectId ? { ...currentContext.current } : { projectId } : undefined); }}>{memberRangeUnresolved && <option value="__unresolved__" disabled>请选择本次范围</option>}<option value="">工作室 · 自由讨论</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title}{chosenScope?.projectId === project.id && chosenScope.targetObjectId ? ' · 已选对象' : ''}</option>)}</select></label>{!member && <label className="paw-memory-toggle" data-surface={memoryPrefsKind} data-prefs-path="/personal-agent/preferences"><input type="checkbox" aria-label="使用个人记忆" checked={useMemories} disabled={controller.working || preparing || memoryPrefsLoading || memoryPrefsSaving || !memoryPrefs} onChange={event => void togglePersonalMemory(event.target.checked)} /><span>使用个人记忆</span></label>}<button type="button" className="paw-task-chat-return" onClick={() => setTab('chat')}>回到对话记录</button></div>
           {member && memberRange.error && <p className="paw-compose-notice" role="status">{memberRange.error}</p>}
           {member && !memberRange.error && memberRangeUnresolved && <p className="paw-compose-notice" role="status">正在核对原对话的项目范围。</p>}
           {member && !memberRangeUnresolved && <MemberTargetPicker namespace={namespace} conversationId={controller.currentConversationId} scope={chosenScope} disabled={controller.working || preparing} onChange={chooseScope} onBlocked={setMemberTargetError} />}
-          {!member && <p className="paw-memory-note">{turnMemoryNote(useMemories)}</p>}
+          {!member && <p className="paw-memory-note" data-surface={memoryPrefsKind}>{memoryPrefsError ? memoryPrefsError : memoryPrefsLoading ? '正在读取个人记忆偏好…' : turnMemoryNote(useMemories)}</p>}
+          {!member && <p className="paw-sr-only" data-deletion-marker-honesty={pendingDeletionMarkerHonesty().processingState}>{deletionMarkerFullChainRefused()}</p>}
+          {!member && <p className="paw-sr-only" data-node-hard-delete={personalNodeHardDeleteDataAttr()}>{personalNodeHardDeleteHonestyNote()}</p>}
+          {!member && <p className="paw-sr-only" data-node-fork={personalNodeForkDataAttr()}>{personalNodeForkHonestyNote()}</p>}
           {context && (context.projectId !== chosenScope?.projectId || context.branchId !== chosenScope?.branchId || context.targetObjectId !== chosenScope?.targetObjectId) && <button className="paw-use-context" type="button" disabled={controller.working || preparing} onClick={() => chooseScope({ ...context })}>使用当前项目与选中对象</button>}
           <div className="paw-input-shell"><textarea data-draft-field="personal-input" ref={field} aria-label={member ? `给${name}的请求` : '给个人智能体的请求'} disabled={controller.loading || draftStatus?.server?.canEdit === false} placeholder={active ? '这轮正在处理，可以查看节点记录' : unknown ? '先核对上一条请求的接收结果' : '想一起完成什么？'} rows={2} maxLength={4000} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); void send(); } }} /><div className="paw-compose-bottom"><small>{preparing ? '正在保存并核对项目内容' : member ? '成员对话自动保留，制作提案由你确认' : !useMemories ? '本次不读取个人资料和记忆' : scopeId ? '使用已保存的项目内容' : '个人对话 · 自动保留'}</small><button type="submit" className="paw-send" aria-label={member ? `发送给${name}` : '发送给个人智能体'} disabled={disabled || !input.trim()}>{controller.working || preparing ? <LoaderCircle className="paw-spin" size={16} /> : <ArrowUp size={17} />}</button></div></div>
           {draftStatus && <ConversationDraftStatus {...draftStatus} />}

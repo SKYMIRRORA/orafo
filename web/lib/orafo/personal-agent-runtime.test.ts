@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OrafoApiError, type Http } from './http';
 import { LocalConversationDraftStore } from './local-conversation-draft';
-import { personalImageQuote, PersonalAgentRuntimeClient, type PersonalConversation, type PersonalConversationDetail, type PersonalImageProposal, type PersonalRun, type PersonalTurn } from './personal-agent-runtime';
+import { computePersonalForkSourceDigest, normalizeReadRelativeOffset, personalImageQuote, PersonalAgentRuntimeClient, shouldSkipSameSeqReadStatePut, turnIdForReadSeq, type PersonalConversation, type PersonalConversationDetail, type PersonalImageProposal, type PersonalRun, type PersonalTurn } from './personal-agent-runtime';
 
 const C = '11111111-1111-4111-8111-111111111111';
 const T = '22222222-2222-4222-8222-222222222222';
@@ -59,6 +59,7 @@ function deferred<T>() { let resolve!: (value: T) => void, reject!: (reason: unk
 function storage() { const data = new Map<string, string>(); return { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => { data.set(key, value); }, removeItem: (key: string) => { data.delete(key); }, data }; }
 function server(initial?: PersonalConversationDetail) {
   const conversations = new Map<string, PersonalConversationDetail>();
+  const readStates = new Map<string, { deviceId: string; anchorItemId: string; relativeOffset: number; lastReadSeq: number; revision: number; updatedAt: string }>();
   if (initial) conversations.set(initial.conversation.id, structuredClone(initial));
   const request = vi.fn(async (method: string, path: string, body?: unknown): Promise<unknown> => {
     const value = body as Record<string, unknown>;
@@ -70,18 +71,77 @@ function server(initial?: PersonalConversationDetail) {
       const next: PersonalTurn = { id: value.id as string, text: value.text as string, run: { ...run('queued'), id: value.runId as string, scope: { ...(value.projectId ? { projectId: value.projectId as string, branchId: value.branchId as string, objectIds: value.targetObjectId ? [value.targetObjectId as string] : [] } : {}) } }, createdAt: NOW, proposals: [] };
       detail.turns.push(next); return { turn: structuredClone(next) };
     }
+    const forks = new RegExp(`^${ROOT}/([^/]+)/forks$`).exec(path);
+    if (forks && method === 'POST') {
+      const sourceId = forks[1];
+      const source = conversations.get(sourceId);
+      if (!source) throw new OrafoApiError(404, { code: 'not_found', message: 'missing' });
+      const throughTurnId = String(value.throughTurnId);
+      const through = source.turns.find(row => row.id === throughTurnId);
+      if (!through) throw new OrafoApiError(404, { code: 'PERSONAL_FORK_TURN_NOT_FOUND', message: 'missing turn' });
+      if (!['succeeded', 'failed', 'cancelled'].includes(through.run.state)) throw new OrafoApiError(409, { code: 'PERSONAL_FORK_BOUNDARY_CONFLICT', message: 'active' });
+      const conversation = head(value.id as string);
+      conversations.set(conversation.id, { conversation, turns: [] });
+      return {
+        conversation,
+        fork: {
+          requestId: value.requestId,
+          conversationId: conversation.id,
+          sourceConversationId: sourceId,
+          forkThroughTurnId: throughTurnId,
+          forkThroughSeq: Number(through.historyOrder ?? 1),
+          sourceDigest: String(value.expectedSourceDigest),
+        },
+      };
+    }
     const view = new RegExp(`^${ROOT}/([^/]+)$`).exec(path);
+    if (view && method === 'DELETE') {
+      const found = conversations.get(view[1]);
+      if (!found) throw new OrafoApiError(404, { code: 'not_found', message: 'missing' });
+      const expected = Number(value.expectedRevision);
+      if (found.conversation.revision !== expected) throw new OrafoApiError(409, { code: 'PERSONAL_CONVERSATION_REVISION_CONFLICT', message: 'revision' });
+      conversations.delete(view[1]);
+      return { deletion: { conversationId: view[1], deleted: true, deletionEpoch: 1, revision: expected + 1, deletedAt: NOW } };
+    }
     if (view && method === 'GET') {
       const found = conversations.get(view[1]);
       if (!found) throw new OrafoApiError(404, { code: 'not_found', message: 'missing' });
       return structuredClone(found);
+    }
+    const readState = new RegExp(`^${ROOT}/([^/]+)/read-state`).exec(path.split('?')[0]);
+    if (readState) {
+      const conversationId = readState[1];
+      if (!conversations.has(conversationId)) throw new OrafoApiError(404, { code: 'not_found', message: 'missing' });
+      const url = new URL(path, 'http://local');
+      if (method === 'GET') {
+        const deviceId = url.searchParams.get('deviceId') ?? '';
+        const key = `${conversationId}:${deviceId}`;
+        const row = readStates.get(key);
+        const tip = [...readStates.entries()].filter(([k]) => k.startsWith(`${conversationId}:`)).map(([, v]) => v).sort((a, b) => b.lastReadSeq - a.lastReadSeq || b.updatedAt.localeCompare(a.updatedAt) || a.deviceId.localeCompare(b.deviceId))[0];
+        return {
+          readState: row ? { conversationId, deviceId: row.deviceId, anchorItemId: row.anchorItemId, relativeOffset: row.relativeOffset, lastReadSeq: row.lastReadSeq, revision: row.revision, updatedAt: row.updatedAt } : null,
+          tip: tip ? { lastReadSeq: tip.lastReadSeq, deviceId: tip.deviceId, updatedAt: tip.updatedAt } : null,
+        };
+      }
+      if (method === 'PUT') {
+        const value = body as Record<string, unknown>;
+        const deviceId = String(value.deviceId);
+        const key = `${conversationId}:${deviceId}`;
+        const existing = readStates.get(key);
+        const expected = Number(value.expectedRevision);
+        if (!existing && expected !== 0) throw new OrafoApiError(409, { code: 'PERSONAL_READ_STATE_REVISION_CONFLICT', message: '阅读位置修订已变化，请核对后再写入' });
+        if (existing && existing.revision !== expected) throw new OrafoApiError(409, { code: 'PERSONAL_READ_STATE_REVISION_CONFLICT', message: '阅读位置修订已变化，请核对后再写入' });
+        const next = { deviceId, anchorItemId: String(value.anchorItemId ?? ''), relativeOffset: Number(value.relativeOffset ?? 0), lastReadSeq: Number(value.lastReadSeq), revision: (existing?.revision ?? 0) + 1, updatedAt: NOW };
+        readStates.set(key, next);
+        return { readState: { conversationId, ...next } };
+      }
     }
     if (path.includes('/events')) return { events: [] };
     if (path.endsWith('/inputs') && method === 'GET') return { inputs: [] };
     if (method === 'POST') return { accepted: true };
     throw new Error('Unexpected read');
   });
-  return { conversations, request, http: { request } as Pick<Http, 'request'> };
+  return { conversations, readStates, request, http: { request } as Pick<Http, 'request'> };
 }
 function client(backend: ReturnType<typeof server>, options: ConstructorParameters<typeof PersonalAgentRuntimeClient>[2] = {}) {
   const values = [C, T, R, Q, CHILD]; let index = 0;
@@ -912,5 +972,279 @@ describe('server personal agent runtime', () => {
     expect(agent.getSnapshot().events[R].map(event => event.seq)).toEqual([1, 2]);
     expect(backend.request.mock.calls.some(([, path]) => path.endsWith('/events?after=2'))).toBe(true);
     await expect(agent.loadEvents(CHILD)).rejects.toThrow('不在当前对话'); agent.dispose();
+  });
+});
+
+
+describe('personal conversation read-state hooks', () => {
+  const DEVICE = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+
+  it('GETs read-state after open with stable deviceId and exposes tip without forcing scroll', async () => {
+    const other = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '3' }] });
+    backend.readStates.set(`${C}:${other}`, { deviceId: other, anchorItemId: T, relativeOffset: 0, lastReadSeq: 7, revision: 2, updatedAt: NOW });
+    const agent = client(backend, { deviceId: DEVICE });
+    await agent.initialize();
+    expect(agent.getSnapshot().readTip).toEqual({ lastReadSeq: 7, deviceId: other, updatedAt: NOW });
+    expect(agent.getSnapshot().readState).toBeNull();
+    const get = backend.request.mock.calls.find(([method, path]) => method === 'GET' && String(path).includes('/read-state'));
+    expect(get?.[1]).toBe(`${ROOT}/${C}/read-state?deviceId=${DEVICE}`);
+    agent.dispose();
+  });
+
+  it('PUTs device tip through latest historyOrder with CAS and skips duplicate advances', async () => {
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '4' }] });
+    const agent = client(backend, { deviceId: DEVICE });
+    await agent.initialize();
+    await agent.reportReadThrough(T);
+    expect(agent.getSnapshot().readState).toMatchObject({ conversationId: C, deviceId: DEVICE, anchorItemId: T, lastReadSeq: 4, revision: 1 });
+    const put = backend.request.mock.calls.find(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state'));
+    expect(put?.[2]).toEqual({ expectedRevision: 0, deviceId: DEVICE, anchorItemId: T, lastReadSeq: 4, relativeOffset: 0 });
+    const putsBefore = backend.request.mock.calls.filter(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state')).length;
+    await agent.reportReadThrough(T);
+    const putsAfter = backend.request.mock.calls.filter(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state')).length;
+    expect(putsAfter).toBe(putsBefore);
+    agent.dispose();
+  });
+
+  it('retries PUT once after PERSONAL_READ_STATE_REVISION_CONFLICT', async () => {
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '5' }] });
+    const agent = client(backend, { deviceId: DEVICE });
+    await agent.initialize();
+    const fallback = backend.request.getMockImplementation()!;
+    let puts = 0;
+    backend.request.mockImplementation((method, path, body) => {
+      if (method === 'PUT' && String(path).endsWith('/read-state')) {
+        puts += 1;
+        if (puts === 1) {
+          backend.readStates.set(`${C}:${DEVICE}`, { deviceId: DEVICE, anchorItemId: T, relativeOffset: 0, lastReadSeq: 2, revision: 9, updatedAt: NOW });
+          return Promise.reject(new OrafoApiError(409, { code: 'PERSONAL_READ_STATE_REVISION_CONFLICT', message: '阅读位置修订已变化，请核对后再写入' }));
+        }
+      }
+      return fallback(method, path, body);
+    });
+    await agent.reportReadThrough(T);
+    expect(puts).toBe(2);
+    expect(agent.getSnapshot().readState).toMatchObject({ lastReadSeq: 5, revision: 10, deviceId: DEVICE });
+    agent.dispose();
+  });
+
+  it('does not invent lastReadSeq when historyOrder is missing', async () => {
+    const backend = server({ conversation: head(), turns: [turn('succeeded')] });
+    const agent = client(backend, { deviceId: DEVICE });
+    await agent.initialize();
+    await agent.reportReadThrough(T);
+    expect(backend.request.mock.calls.some(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state'))).toBe(false);
+    agent.dispose();
+  });
+});
+
+
+
+describe('personal read-state same-seq continuous persist PUT (Batch P)', () => {
+  const DEVICE = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+
+  it('PUTs same lastReadSeq when relativeOffset changes', async () => {
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '4' }] });
+    const agent = client(backend, { deviceId: DEVICE });
+    await agent.initialize();
+    await agent.reportReadThrough(T, 0.1);
+    const putsBefore = backend.request.mock.calls.filter(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state')).length;
+    const result = await agent.reportReadThrough(T, 0.55);
+    const putsAfter = backend.request.mock.calls.filter(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state')).length;
+    expect(putsAfter).toBe(putsBefore + 1);
+    expect(result).toMatchObject({ status: 'applied', sameSeq: true, relativeOffset: 0.55, lastReadSeq: 4 });
+    expect(agent.getSnapshot().readState).toMatchObject({ lastReadSeq: 4, relativeOffset: 0.55 });
+    const lastPut = [...backend.request.mock.calls].reverse().find(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state'));
+    expect(lastPut?.[2]).toMatchObject({ lastReadSeq: 4, relativeOffset: 0.55, expectedRevision: 1 });
+    agent.dispose();
+  });
+
+  it('skips true duplicate same-seq same-offset PUT (honest skipped)', async () => {
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '4' }] });
+    const agent = client(backend, { deviceId: DEVICE });
+    await agent.initialize();
+    await agent.reportReadThrough(T, 0.25);
+    const putsBefore = backend.request.mock.calls.filter(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state')).length;
+    const result = await agent.reportReadThrough(T, 0.25);
+    const putsAfter = backend.request.mock.calls.filter(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state')).length;
+    expect(putsAfter).toBe(putsBefore);
+    expect(result).toEqual({ status: 'skipped', reason: 'duplicate' });
+    agent.dispose();
+  });
+
+  it('retries same-seq offset PUT after PERSONAL_READ_STATE_REVISION_CONFLICT', async () => {
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '5' }] });
+    const agent = client(backend, { deviceId: DEVICE });
+    await agent.initialize();
+    await agent.reportReadThrough(T, 0.1);
+    const fallback = backend.request.getMockImplementation()!;
+    let puts = 0;
+    backend.request.mockImplementation((method, path, body) => {
+      if (method === 'PUT' && String(path).endsWith('/read-state')) {
+        puts += 1;
+        if (puts === 1) {
+          backend.readStates.set(`${C}:${DEVICE}`, { deviceId: DEVICE, anchorItemId: T, relativeOffset: 0.1, lastReadSeq: 5, revision: 9, updatedAt: NOW });
+          return Promise.reject(new OrafoApiError(409, { code: 'PERSONAL_READ_STATE_REVISION_CONFLICT', message: 'revision conflict' }));
+        }
+      }
+      return fallback(method, path, body);
+    });
+    const result = await agent.reportReadThrough(T, 0.7);
+    expect(puts).toBe(2);
+    expect(result).toMatchObject({ status: 'applied', sameSeq: true, relativeOffset: 0.7, lastReadSeq: 5 });
+    expect(agent.getSnapshot().readState).toMatchObject({ lastReadSeq: 5, relativeOffset: 0.7, revision: 10 });
+    agent.dispose();
+  });
+
+  it('returns conflict remote_ahead without overwriting older seq', async () => {
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '3' }] });
+    const agent = client(backend, { deviceId: DEVICE });
+    await agent.initialize();
+    const fallback = backend.request.getMockImplementation()!;
+    let puts = 0;
+    backend.request.mockImplementation((method, path, body) => {
+      if (method === 'PUT' && String(path).endsWith('/read-state')) {
+        puts += 1;
+        if (puts === 1) {
+          backend.readStates.set(`${C}:${DEVICE}`, { deviceId: DEVICE, anchorItemId: T, relativeOffset: 0, lastReadSeq: 9, revision: 4, updatedAt: NOW });
+          return Promise.reject(new OrafoApiError(409, { code: 'PERSONAL_READ_STATE_REVISION_CONFLICT', message: 'revision conflict' }));
+        }
+      }
+      return fallback(method, path, body);
+    });
+    const result = await agent.reportReadThrough(T, 0.4);
+    expect(puts).toBe(1);
+    expect(result).toEqual({ status: 'conflict', reason: 'remote_ahead' });
+    expect(agent.getSnapshot().readState).toMatchObject({ lastReadSeq: 9, revision: 4 });
+    agent.dispose();
+  });
+
+  it('classifies shouldSkipSameSeqReadStatePut gate', () => {
+    const base = { conversationId: C, lastReadSeq: 4, revision: 2, deviceId: DEVICE, anchorItemId: T, relativeOffset: 0.2 };
+    expect(shouldSkipSameSeqReadStatePut({ report: base, conversationId: C, lastReadSeq: 4, anchorItemId: T, relativeOffset: 0.2 })).toBe('skip_duplicate');
+    expect(shouldSkipSameSeqReadStatePut({ report: base, conversationId: C, lastReadSeq: 4, anchorItemId: T, relativeOffset: 0.8 })).toBe('put');
+    expect(shouldSkipSameSeqReadStatePut({ report: base, conversationId: C, lastReadSeq: 3, anchorItemId: T, relativeOffset: 0.8 })).toBe('skip_ahead');
+    expect(shouldSkipSameSeqReadStatePut({ report: base, conversationId: C, lastReadSeq: 5, anchorItemId: T, relativeOffset: 0 })).toBe('put');
+    expect(shouldSkipSameSeqReadStatePut({ report: null, conversationId: C, lastReadSeq: 4, anchorItemId: T, relativeOffset: 0.2 })).toBe('put');
+  });
+});
+
+describe('personal read-state soft jump helpers + relativeOffset (Batch F)', () => {
+  it('normalizes relativeOffset and maps lastReadSeq to turn id without hard-scroll', () => {
+    expect(normalizeReadRelativeOffset(12.5)).toBe(12.5);
+    expect(normalizeReadRelativeOffset(Number.NaN)).toBe(0);
+    expect(normalizeReadRelativeOffset(Number.POSITIVE_INFINITY)).toBe(0);
+    expect(normalizeReadRelativeOffset('x')).toBe(0);
+    const turns = [
+      { id: '11111111-1111-4111-8111-111111111111', historyOrder: '1' },
+      { id: '22222222-2222-4222-8222-222222222222', historyOrder: '3' },
+    ];
+    expect(turnIdForReadSeq(turns, 3)).toBe('22222222-2222-4222-8222-222222222222');
+    expect(turnIdForReadSeq(turns, 2)).toBeNull();
+    expect(turnIdForReadSeq(turns, 0)).toBeNull();
+  });
+
+  it('PUTs caller-supplied relativeOffset (still not hard scroll sync)', async () => {
+    const DEVICE = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '4' }] });
+    const agent = client(backend, { deviceId: DEVICE });
+    await agent.initialize();
+    await agent.reportReadThrough(T, 42.5);
+    const put = backend.request.mock.calls.find(([method, path]) => method === 'PUT' && String(path).endsWith('/read-state'));
+    expect(put?.[2]).toEqual({ expectedRevision: 0, deviceId: DEVICE, anchorItemId: T, lastReadSeq: 4, relativeOffset: 42.5 });
+    agent.dispose();
+  });
+
+  it('soft-refuses open for an in-session deleted conversation', async () => {
+    const backend = server({ conversation: { ...head(), revision: 2 }, turns: [{ ...turn('succeeded'), historyOrder: '1' }] });
+    const agent = client(backend);
+    await agent.initialize();
+    await agent.deleteConversation(C);
+    await expect(agent.openConversation(C)).rejects.toThrow(/已删除/);
+    agent.dispose();
+  });
+});
+
+describe('personal conversation delete and fork (R16)', () => {
+  it('deletes with CAS expectedRevision, prunes list, and opens the next conversation', async () => {
+    const other = head(Q);
+    const backend = server({ conversation: { ...head(), revision: 2 }, turns: [{ ...turn('succeeded'), historyOrder: '1' }] });
+    backend.conversations.set(Q, { conversation: other, turns: [] });
+    const agent = client(backend);
+    await agent.initialize();
+    expect(agent.getSnapshot().currentConversationId).toBe(C);
+    await agent.deleteConversation(C);
+    expect(backend.request.mock.calls.some(([method, path, body]) => method === 'DELETE' && path === `${ROOT}/${C}` && (body as { expectedRevision: number }).expectedRevision === 2)).toBe(true);
+    expect(agent.getSnapshot().conversations.map(row => row.id)).toEqual([Q]);
+    expect(agent.getSnapshot().currentConversationId).toBe(Q);
+    expect(backend.conversations.has(C)).toBe(false);
+    agent.dispose();
+  });
+
+  it('rejects member-mode delete and fork without writing', async () => {
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '1' }] });
+    const agent = client(backend, { personaId: 'episode_writer' });
+    await agent.initialize();
+    const writesBefore = backend.request.mock.calls.filter(([method]) => method !== 'GET').length;
+    await expect(agent.deleteConversation(C)).rejects.toThrow(/成员对话/);
+    await expect(agent.forkConversation(T)).rejects.toThrow(/成员对话/);
+    expect(backend.request.mock.calls.filter(([method]) => method !== 'GET')).toHaveLength(writesBefore);
+    expect(backend.request.mock.calls.some(([, path]) => String(path).includes('/personal-agent/'))).toBe(false);
+    expect(backend.request.mock.calls.some(([method, path]) => method === 'DELETE' || String(path).endsWith('/forks'))).toBe(false);
+    agent.dispose();
+  });
+
+  it('forks from a completed turn with digest and opens the fork without posting a new Run', async () => {
+    const sourceTurns = [{ ...turn('succeeded'), historyOrder: '1' }];
+    const backend = server({ conversation: head(), turns: sourceTurns });
+    const forkId = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+    const requestId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+    const values = [forkId, requestId];
+    let index = 0;
+    const agent = new PersonalAgentRuntimeClient('workspace:user', backend.http, {
+      storage: storage(),
+      id: () => values[index++] ?? crypto.randomUUID(),
+    });
+    await agent.initialize();
+    if (agent.getSnapshot().currentConversationId !== C) await agent.openConversation(C);
+    const { digest } = await computePersonalForkSourceDigest(C, T, agent.getSnapshot().detail!.turns);
+    await agent.forkConversation(T);
+    const forkCall = backend.request.mock.calls.find(([method, path]) => method === 'POST' && path === `${ROOT}/${C}/forks`);
+    expect(forkCall?.[2]).toMatchObject({ id: forkId, requestId, throughTurnId: T, expectedSourceDigest: digest });
+    expect(backend.request.mock.calls.some(([method, path]) => method === 'POST' && String(path).endsWith('/messages'))).toBe(false);
+    expect(agent.getSnapshot().currentConversationId).toBe(forkId);
+    agent.dispose();
+  });
+
+  it('loads older prefix before forking when an older-turns cursor remains', async () => {
+    const backend = server({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '2' }] });
+    const fallback = backend.request.getMockImplementation()!;
+    backend.request.mockImplementation((method, path, body) => {
+      if (method === 'GET' && path === `${ROOT}/${C}`) return Promise.resolve({ conversation: head(), turns: [{ ...turn('succeeded'), historyOrder: '2' }], olderCursor: 'older-prefix' });
+      if (method === 'GET' && path === `${ROOT}/${C}?cursor=older-prefix`) {
+        return Promise.resolve({
+          conversation: head(),
+          turns: [{ id: Q, text: '更早一轮', run: { ...run('succeeded'), id: CHILD }, createdAt: NOW, historyOrder: '1', proposals: [] }],
+          olderCursor: null,
+        });
+      }
+      return fallback(method, path, body);
+    });
+    const forkId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+    const requestId = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
+    const values = [forkId, requestId];
+    let index = 0;
+    const agent = new PersonalAgentRuntimeClient('workspace:user', backend.http, {
+      storage: storage(),
+      id: () => values[index++] ?? crypto.randomUUID(),
+    });
+    await agent.initialize();
+    expect(agent.getSnapshot().olderTurnsCursor).toBe('older-prefix');
+    await agent.forkConversation(T);
+    expect(backend.request.mock.calls.some(([method, path]) => method === 'GET' && String(path).includes('cursor=older-prefix'))).toBe(true);
+    expect(backend.request.mock.calls.some(([method, path]) => method === 'POST' && String(path).endsWith('/forks'))).toBe(true);
+    expect(agent.getSnapshot().currentConversationId).toBe(forkId);
+    agent.dispose();
   });
 });
