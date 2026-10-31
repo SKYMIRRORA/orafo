@@ -1,0 +1,522 @@
+{
+  "meta": {
+    "tip": "f47058813099e93af1cf72e4f9256a0b04c82b5b",
+    "branch": "codex/personal-agent-audit-20261030",
+    "personalAgentWT": "C:\\\\Users\\\\qianye\\\\Documents\\\\ChatGPT\\\\orafo\\\\.local\\\\personal-agent-20261030",
+    "liveReverifyWT": "C:\\\\Users\\\\qianye\\\\Documents\\\\ChatGPT\\\\orafo\\\\.local\\\\live-reverify-5b28-20261030",
+    "api": "http://127.0.0.1:8790",
+    "migHeadExpected": "162_node_conversation_fork.sql",
+    "startedAt": "2026-10-31T06:27:52.318Z",
+    "zone": "Asia/Singapore",
+    "note": "Honest dual-account live reverify; NOT GREEN; DeletionMarker cron/full-chain out of scope",
+    "finishedAt": "2026-10-31T06:27:52.875Z",
+    "tipShort": "f47058813",
+    "productWorktree": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\.local\\personal-agent-20261030",
+    "productBranch": "codex/personal-agent-audit-20261030",
+    "notesWorktree": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\.local\\live-reverify-5b28-20261030",
+    "notesBranch": "fix/live-reverify-w06-e09-e16-5b28-20261030",
+    "alignedAt": "2026-10-31T14:30:00+08:00",
+    "wrapUp": "admin-urgent: no further route archaeology; honest BLOCKED kept (memCreate 400 invalid_argument payload; createConv 403 NO_PERMISSION; node fixture missing)"
+  },
+  "accounts": {
+    "A": {
+      "ok": true,
+      "status": 200,
+      "userId": "860522b8-ad09-45c1-8de5-97ecd082832f",
+      "workspaceId": "3d05db81-1859-4eaa-ba35-5c5788c8da65",
+      "name": "ORAFO 本地工作室",
+      "hasCookie": true,
+      "hasCsrf": true,
+      "bodyKeys": [
+        "role",
+        "developer",
+        "user",
+        "workspace",
+        "csrfToken"
+      ]
+    },
+    "B": {
+      "ok": true,
+      "status": 200,
+      "userId": "919edfcc-f973-4c48-a709-3d50d1092b8b",
+      "workspaceId": "b5f13c8e-89f8-44c0-8689-e87731f6a582",
+      "name": "R09普通用户验收_20261023",
+      "hasCookie": true,
+      "hasCsrf": true,
+      "bodyKeys": [
+        "role",
+        "developer",
+        "user",
+        "workspace",
+        "csrfToken"
+      ]
+    }
+  },
+  "items": [
+    {
+      "id": "0-preflight",
+      "status": "PASS",
+      "evidence": "dual-account-results.json#accounts",
+      "mig": "162 applied earlier",
+      "apiReady": true,
+      "A": "ORAFO 本地工作室",
+      "B": "R09普通用户验收_20261023",
+      "at": "2026-10-31T06:27:52.737Z",
+      "evidenceOneLine": "health 200 + login A/B 200 owner sessions"
+    },
+    {
+      "id": "1a-isolation-memory",
+      "status": "BLOCKED",
+      "evidence": "dual-account-results.json#raw.memCreateA|memListA|memListB",
+      "memCreateStatus": 400,
+      "aHasOwn": false,
+      "leakToB": false,
+      "aCount": 0,
+      "bCount": 0,
+      "at": "2026-10-31T06:27:52.763Z",
+      "evidenceOneLine": "POST /personal-agent/memories -> 400 invalid_argument (payload reject; path live); cannot prove isolation"
+    },
+    {
+      "id": "1a-isolation-cross-write",
+      "status": "BLOCKED",
+      "evidence": "dual-account-results.json#raw.crossDelB",
+      "crossDelStatus": null,
+      "at": "2026-10-31T06:27:52.763Z",
+      "evidenceOneLine": "blocked upstream: no memIdA after 400 create"
+    },
+    {
+      "id": "1b-prefs-cas-isolation",
+      "status": "PASS",
+      "evidence": "dual-account-results.json#raw.putOffA|prefsA1|prefsB1|staleCas",
+      "putOffStatus": 200,
+      "aEnabled": false,
+      "bEnabled": true,
+      "staleStatus": 409,
+      "at": "2026-10-31T06:27:52.782Z",
+      "evidenceOneLine": "PUT prefs A rev0->1 off; B still rev0 true; stale CAS A -> 409 revision_conflict"
+    },
+    {
+      "id": "1c-isolation-conversation-cross-get",
+      "status": "BLOCKED",
+      "evidence": "dual-account-results.json#raw.getConvB",
+      "createStatus": 403,
+      "getB": 404,
+      "at": "2026-10-31T06:27:52.807Z",
+      "evidenceOneLine": "POST /runtime/personal/conversations -> 403 NO_PERMISSION (path live, gate/permission)"
+    },
+    {
+      "id": "2a-forget-personal-delete",
+      "status": "BLOCKED",
+      "evidence": "dual-account-results.json#raw.delConv|getAfterDel|listAfterDel",
+      "delStatus": 404,
+      "getAfter": 404,
+      "zombie": false,
+      "honesty": null,
+      "note": "DeletionMarker cron/full-chain NOT claimed",
+      "at": "2026-10-31T06:27:52.837Z",
+      "evidenceOneLine": "no createConv (403); DELETE on phantom id -> 404; cannot exercise marker write"
+    },
+    {
+      "id": "2b-deletion-marker-inspect",
+      "status": "PARTIAL",
+      "evidence": "dual-account-results.json#raw.markerProbes",
+      "reason": "no live inspect route found on probed paths; H-J/M honesty remains isolation-tested; do NOT upgrade to done/cron",
+      "hit": null,
+      "at": "2026-10-31T06:27:52.843Z",
+      "evidenceOneLine": "marker paths probed -> 404 page not found / NOT_FOUND; inspect endpoint not mounted for live id; honesty partial"
+    },
+    {
+      "id": "3-history-read-state",
+      "status": "BLOCKED",
+      "evidence": "dual-account-results.json#raw.putRS|getRSA1|getRSB|putRSB",
+      "putStatus": 404,
+      "getA1": 404,
+      "getA2": 404,
+      "getB": 404,
+      "putB": 404,
+      "deviceIds": [
+        "desk-A-device-1",
+        "desk-A-device-2"
+      ],
+      "note": "soft-jump UI CTA not exercised in this API probe; see UI section",
+      "at": "2026-10-31T06:27:52.862Z",
+      "evidenceOneLine": "createConv2 403 NO_PERMISSION; PUT/GET read-state cascade 404"
+    },
+    {
+      "id": "5a-personal-fork",
+      "status": "BLOCKED",
+      "evidence": "dual-account-results.json#raw.forkA|forkB",
+      "forkA": 404,
+      "forkB": 404,
+      "honesty": null,
+      "note": "engineering forkConversationThrough != server fork; B cannot fork A private",
+      "at": "2026-10-31T06:27:52.870Z",
+      "evidenceOneLine": "no c2 conversation (403 create); fork A/B -> 404"
+    },
+    {
+      "id": "5b-node-fork",
+      "status": "WAITING",
+      "evidence": "dual-account-results.json#raw.nodeList|createNode",
+      "reason": "no node conversation fixture/project for live desk",
+      "createStatus": 400,
+      "at": "2026-10-31T06:27:52.875Z",
+      "evidenceOneLine": "GET node-conversations?limit=5 -> 400 PAGE_INVALID; POST createNode dummy project -> 400 REQUEST_INVALID; no fixture"
+    },
+    {
+      "id": "6-node-tombstone",
+      "status": "WAITING",
+      "evidence": "dual-account-results.json#raw.nodeList|createNode",
+      "reason": "no node conversation fixture/project for live desk",
+      "at": "2026-10-31T06:27:52.875Z",
+      "evidenceOneLine": "same as 5b: no node conversation fixture on desk"
+    },
+    {
+      "id": "4-scroll-K-N-P",
+      "status": "WAITING",
+      "evidence": "dual-account-results.json#items",
+      "reason": "Scroll when-present / relativeOffset / continuous PUT are client DOM honesty; API probe does not claim desk UI PASS. Vite currently from live-reverify WT not personal-agent tip UI. Follow-up UI probe if vite retargeted.",
+      "sub": {
+        "K": "WAITING",
+        "L": "WAITING",
+        "N": "WAITING",
+        "P": "WAITING"
+      },
+      "at": "2026-10-31T06:27:52.875Z",
+      "evidenceOneLine": "Vite UI still on live-reverify WT not personal-agent tip; scroll desk not exercised"
+    }
+  ],
+  "raw": {
+    "health": {
+      "status": 200,
+      "body": {
+        "billingPaymentMissing": [
+          "ORAFO_BILLING_CHECKOUT_URL",
+          "ORAFO_BILLING_WEBHOOK_SECRET(len>=32)"
+        ],
+        "billingPaymentReady": false,
+        "database": "postgresql",
+        "decisionAvailable": false,
+        "decisionMissing": [
+          "ORAFO_DECISION_ENABLED",
+          "ORAFO_DECISION_ENDPOINT",
+          "ORAFO_DECISION_API_KEY",
+          "ORAFO_DECISION_PRICE_VERSION",
+          "ORAFO_DECISION_INPUT_CREDITS_PER_MILLION"
+        ],
+        "decisionReason": "决策单独运行需明确启用、配置通道与版本化价格，并确认原报价；不会在既有智能体中额外派发。",
+        "objectStoreMissing": null,
+        "objectStoreOptional": true,
+        "objectStoreReady": false,
+        "opsSummary": "billingPaymentReady=false sandboxConfigured=false objectStoreReady=false objectStoreOptional=true billingMissing=ORAFO_BILLING_CHECKOUT_URL,ORAFO_BILLING_WEBHOOK_SECRET(len>=32) sandboxMissing=ORAFO_SANDBOX_URL+TOKEN,ORAFO_PYTHON_SANDBOX_URL+TOKEN",
+        "sandboxConfigured": false,
+        "sandboxMissing": [
+          "ORAFO_SANDBOX_URL+TOKEN",
+          "ORAFO_PYTHON_SANDBOX_URL+TOKEN"
+        ],
+        "status": "ready"
+      }
+    },
+    "loginA": {
+      "status": 200,
+      "body": {
+        "role": "owner",
+        "developer": false,
+        "user": {
+          "id": "860522b8-ad09-45c1-8de5-97ecd082832f",
+          "name": "ORAFO 本地工作室",
+          "role": "owner"
+        },
+        "workspace": {
+          "id": "3d05db81-1859-4eaa-ba35-5c5788c8da65",
+          "name": "ORAFO 本地工作室的工作室",
+          "role": "owner"
+        },
+        "csrfToken": "7mQZBcNTZAp4HAT87ditI6aGj77B0cMjPf40P8q23EI"
+      }
+    },
+    "loginB": {
+      "status": 200,
+      "body": {
+        "role": "owner",
+        "developer": false,
+        "user": {
+          "id": "919edfcc-f973-4c48-a709-3d50d1092b8b",
+          "name": "R09普通用户验收_20261023",
+          "role": "owner"
+        },
+        "workspace": {
+          "id": "b5f13c8e-89f8-44c0-8689-e87731f6a582",
+          "name": "R09普通用户验收_20261023的工作室",
+          "role": "owner"
+        },
+        "csrfToken": "3MqYrqhw06gc6MAXkdp5rkAdaKU6HWMICshV4XKXGns"
+      }
+    },
+    "prefsA0": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "revision": 0,
+        "personalMemoryEnabled": true
+      },
+      "text": "{\"revision\":0,\"personalMemoryEnabled\":true}\n"
+    },
+    "prefsB0": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "revision": 0,
+        "personalMemoryEnabled": true
+      },
+      "text": "{\"revision\":0,\"personalMemoryEnabled\":true}\n"
+    },
+    "memCreateA": {
+      "status": 400,
+      "ok": false,
+      "body": {
+        "code": "invalid_argument",
+        "message": "请求缺少必要字段",
+        "requestId": "DESKTOP-E66ZZ2F/acOvNq9h9N-000011",
+        "retryable": false
+      },
+      "text": "{\"code\":\"invalid_argument\",\"message\":\"请求缺少必要字段\",\"requestId\":\"DESKTOP-E66ZZ2F/acOvNq9h9N-000011\",\"retryable\":false}\n"
+    },
+    "memListA": {
+      "status": 200,
+      "count": null,
+      "sample": {
+        "memories": []
+      }
+    },
+    "memListB": {
+      "status": 200,
+      "count": null,
+      "sampleKeys": [
+        "memories"
+      ]
+    },
+    "putOffA": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "revision": 1,
+        "personalMemoryEnabled": false
+      },
+      "text": "{\"revision\":1,\"personalMemoryEnabled\":false}\n"
+    },
+    "prefsA1": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "revision": 1,
+        "personalMemoryEnabled": false
+      },
+      "text": "{\"revision\":1,\"personalMemoryEnabled\":false}\n"
+    },
+    "prefsB1": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "revision": 0,
+        "personalMemoryEnabled": true
+      },
+      "text": "{\"revision\":0,\"personalMemoryEnabled\":true}\n"
+    },
+    "staleCas": {
+      "status": 409,
+      "ok": false,
+      "body": {
+        "code": "revision_conflict",
+        "message": "个人记忆偏好已在另一处更新，请先读取当前版本并保留本次修改",
+        "requestId": "DESKTOP-E66ZZ2F/acOvNq9h9N-000017",
+        "retryable": false
+      },
+      "text": "{\"code\":\"revision_conflict\",\"message\":\"个人记忆偏好已在另一处更新，请先读取当前版本并保留本次修改\",\"requestId\":\"DESKTOP-E66ZZ2F/acOvNq9h9N-000017\",\"retryable\":false}\n"
+    },
+    "createConv": {
+      "status": 403,
+      "ok": false,
+      "body": {
+        "error": {
+          "code": "NO_PERMISSION",
+          "message": "NO_PERMISSION: 专业岗位运行仅向当前登录的开发者开放"
+        }
+      },
+      "text": "{\"error\":{\"code\":\"NO_PERMISSION\",\"message\":\"NO_PERMISSION: 专业岗位运行仅向当前登录的开发者开放\"}}\n"
+    },
+    "getConvA": {
+      "status": 404,
+      "keys": [
+        "error"
+      ]
+    },
+    "getConvB": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "no rows in result set"
+        }
+      }
+    },
+    "delConv": {
+      "status": 404,
+      "ok": false,
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "no rows in result set"
+        }
+      },
+      "text": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no rows in result set\"}}\n"
+    },
+    "getAfterDel": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "no rows in result set"
+        }
+      }
+    },
+    "listAfterDel": {
+      "status": 200,
+      "bodyKeys": [
+        "conversations",
+        "q",
+        "snapshotExpiresAt"
+      ]
+    },
+    "markerProbes": [
+      {
+        "path": "/api/v1/runtime/personal/conversations/4216f8f5-d615-4985-a072-2a3a67c604a2/deletion-marker",
+        "status": 404,
+        "body": {
+          "raw": "404 page not found\n"
+        }
+      },
+      {
+        "path": "/api/v1/runtime/personal/conversations/4216f8f5-d615-4985-a072-2a3a67c604a2/deletion-markers",
+        "status": 404,
+        "body": {
+          "raw": "404 page not found\n"
+        }
+      },
+      {
+        "path": "/api/v1/personal/conversations/4216f8f5-d615-4985-a072-2a3a67c604a2/deletion-marker",
+        "status": 404,
+        "body": {
+          "raw": "404 page not found\n"
+        }
+      }
+    ],
+    "createConv2": {
+      "status": 403,
+      "ok": false,
+      "body": {
+        "error": {
+          "code": "NO_PERMISSION",
+          "message": "NO_PERMISSION: 专业岗位运行仅向当前登录的开发者开放"
+        }
+      },
+      "text": "{\"error\":{\"code\":\"NO_PERMISSION\",\"message\":\"NO_PERMISSION: 专业岗位运行仅向当前登录的开发者开放\"}}\n"
+    },
+    "putRS": {
+      "status": 404,
+      "ok": false,
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "no rows in result set"
+        }
+      },
+      "text": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no rows in result set\"}}\n"
+    },
+    "getRSA1": {
+      "status": 404,
+      "ok": false,
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "no rows in result set"
+        }
+      },
+      "text": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no rows in result set\"}}\n"
+    },
+    "getRSA2": {
+      "status": 404,
+      "ok": false,
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "no rows in result set"
+        }
+      },
+      "text": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no rows in result set\"}}\n"
+    },
+    "getRSB": {
+      "status": 404,
+      "ok": false,
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "no rows in result set"
+        }
+      },
+      "text": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no rows in result set\"}}\n"
+    },
+    "putRSB": {
+      "status": 404,
+      "ok": false,
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "no rows in result set"
+        }
+      },
+      "text": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no rows in result set\"}}\n"
+    },
+    "forkA": {
+      "status": 404,
+      "ok": false,
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "no rows in result set"
+        }
+      },
+      "text": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no rows in result set\"}}\n"
+    },
+    "forkB": {
+      "status": 404,
+      "ok": false,
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "no rows in result set"
+        }
+      },
+      "text": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no rows in result set\"}}\n"
+    },
+    "nodeList": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "NODE_CONVERSATION_PAGE_INVALID",
+          "message": "NODE_CONVERSATION_PAGE_INVALID: 历史页参数无效，请核对工程、方案、节点与1到100的limit"
+        }
+      }
+    },
+    "createNode": {
+      "status": 400,
+      "ok": false,
+      "body": {
+        "error": {
+          "code": "NODE_CONVERSATION_REQUEST_INVALID",
+          "message": "NODE_CONVERSATION_REQUEST_INVALID: 对话请求须是完整单一对象，不能附带未知字段"
+        }
+      },
+      "text": "{\"error\":{\"code\":\"NODE_CONVERSATION_REQUEST_INVALID\",\"message\":\"NODE_CONVERSATION_REQUEST_INVALID: 对话请求须是完整单一对象，不能附带未知字段\"}}\n"
+    }
+  }
+}
