@@ -1,0 +1,657 @@
+{
+  "meta": {
+    "tip": "bfd96d669f99616f9faeea49ef95cab0307bb331",
+    "tipShort": "bfd96d669",
+    "batch": "S.1b-retest",
+    "contract": "private-only (omit personaId); DeletionMarker inspect-HTTP 404 EXPECTED; mig 159-162 applied",
+    "branch": "codex/personal-agent-audit-20261030",
+    "personalAgentWT": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\.local\\personal-agent-20261030",
+    "liveReverifyWT": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\.local\\live-reverify-5b28-20261030",
+    "notesBranch": "fix/live-reverify-w06-e09-e16-5b28-20261030",
+    "api": "http://127.0.0.1:8790",
+    "migHead": "162_node_conversation_fork.sql",
+    "mig159to162": "APPLIED",
+    "startedAt": "2026-10-31T06:47:16.625Z",
+    "zone": "Asia/Singapore",
+    "note": "Honest dual-account S.1b retest; NOT invent GREEN; DeletionMarker cron/full-chain out of scope; PR #18 no merge",
+    "finishedAt": "2026-10-31T06:47:17.623Z"
+  },
+  "accounts": {
+    "A": {
+      "ok": true,
+      "status": 200,
+      "userId": "860522b8-ad09-45c1-8de5-97ecd082832f",
+      "workspaceId": "3d05db81-1859-4eaa-ba35-5c5788c8da65",
+      "name": "ORAFO 本地工作室",
+      "hasCookie": true,
+      "hasCsrf": true,
+      "developer": false,
+      "role": "owner"
+    },
+    "B": {
+      "ok": true,
+      "status": 200,
+      "userId": "919edfcc-f973-4c48-a709-3d50d1092b8b",
+      "workspaceId": "b5f13c8e-89f8-44c0-8689-e87731f6a582",
+      "name": "R09普通用户验收_20261023",
+      "hasCookie": true,
+      "hasCsrf": true,
+      "developer": false,
+      "role": "owner"
+    }
+  },
+  "items": [
+    {
+      "id": "0-preflight",
+      "status": "PASS",
+      "evidence": "dual-account-results.json#accounts",
+      "evidenceOneLine": "health 200 + login A/B 200 owner sessions; mig 159-162 APPLIED; tip bfd96d669",
+      "mig": "159-162 APPLIED",
+      "apiReady": true,
+      "A": "ORAFO 本地工作室",
+      "B": "R09普通用户验收_20261023",
+      "at": "2026-10-31T06:47:17.104Z"
+    },
+    {
+      "id": "1a-isolation-memory",
+      "status": "PASS",
+      "evidence": "dual-account-results.json#raw.memCreateA|memListA|memListB",
+      "evidenceOneLine": "POST memories {id,messageId,text} -> 201 code=null; aHasOwn=true leakToB=false",
+      "memCreateStatus": 201,
+      "memCreateCode": null,
+      "aHasOwn": true,
+      "leakToB": false,
+      "aCount": 2,
+      "bCount": 0,
+      "at": "2026-10-31T06:47:17.165Z"
+    },
+    {
+      "id": "1a-isolation-cross-write",
+      "status": "PASS",
+      "evidence": "dual-account-results.json#raw.crossDelB",
+      "evidenceOneLine": "B DELETE A mem -> 404 code=not_found; leakToB=false",
+      "crossDelStatus": 404,
+      "crossDelCode": "not_found",
+      "at": "2026-10-31T06:47:17.181Z"
+    },
+    {
+      "id": "1b-prefs-cas-isolation",
+      "status": "PASS",
+      "evidence": "dual-account-results.json#raw.putOffA|prefsA1|prefsB1|staleCas",
+      "evidenceOneLine": "PUT prefs A rev4-> off status=200; B enabled=true; stale CAS -> 409",
+      "putOffStatus": 200,
+      "aEnabled": false,
+      "bEnabled": true,
+      "staleStatus": 409,
+      "at": "2026-10-31T06:47:17.237Z"
+    },
+    {
+      "id": "1c-isolation-conversation-cross-get",
+      "status": "PASS",
+      "evidence": "dual-account-results.json#raw.createConv|getConvB",
+      "evidenceOneLine": "POST personal/conversations {id,title} NO personaId -> 201 code=null; getB=404",
+      "createStatus": 201,
+      "createCode": null,
+      "getA": 200,
+      "getB": 404,
+      "at": "2026-10-31T06:47:17.312Z"
+    },
+    {
+      "id": "2a-forget-personal-delete",
+      "status": "PASS",
+      "evidence": "dual-account-results.json#raw.delConv|getAfterDel|listAfterDel",
+      "evidenceOneLine": "DELETE conv -> 200 code=null; getAfter=404; zombie=false; honesty=true",
+      "delStatus": 200,
+      "delCode": null,
+      "getAfter": 404,
+      "zombie": false,
+      "honesty": {
+        "conversationId": "82fbd7ad-4c0d-4e93-9d45-88cc64b1b354",
+        "deleted": true,
+        "deletedAt": "2026-10-31T14:47:17.323197+08:00",
+        "deletionEpoch": 1,
+        "revision": 2
+      },
+      "note": "DeletionMarker cron/full-chain NOT claimed",
+      "at": "2026-10-31T06:47:17.370Z"
+    },
+    {
+      "id": "2b-deletion-marker-inspect",
+      "status": "PARTIAL",
+      "evidence": "dual-account-results.json#raw.markerProbes",
+      "evidenceOneLine": "inspect-HTTP probes -> 404 EXPECTED (harness-only InspectPersonalDeletionMarkerMixedKindOnce; no HTTP mount)",
+      "reason": "EXPECTED 404: DeletionMarker inspect is harness-only; not a regression FAIL",
+      "expected": true,
+      "all404": true,
+      "hit": null,
+      "note": "Do NOT upgrade to GREEN/cron/full-chain",
+      "at": "2026-10-31T06:47:17.377Z"
+    },
+    {
+      "id": "3-history-read-state",
+      "status": "PASS",
+      "evidence": "dual-account-results.json#raw.putRS|getRSA1|getRSB|putRSB",
+      "evidenceOneLine": "createConv2 201; PUT read-state 200; getB=404 putB=404",
+      "createStatus": 201,
+      "createCode": null,
+      "putStatus": 200,
+      "getA1": 200,
+      "getA2": 200,
+      "getB": 404,
+      "putB": 404,
+      "deviceIds": [
+        "a4d069c1-8c2e-4938-89e8-ffe260402642",
+        "b7b66cae-3c3a-4492-ba75-fd6991046957"
+      ],
+      "note": "soft-jump UI CTA not exercised in this API probe",
+      "at": "2026-10-31T06:47:17.508Z"
+    },
+    {
+      "id": "5a-personal-fork",
+      "status": "PASS",
+      "evidence": "dual-account-results.json#raw.forkA|forkB",
+      "evidenceOneLine": "forkA 400 code=PERSONAL_FORK_TURN_NOT_FOUND; forkB 404 code=NOT_FOUND (private isolation)",
+      "forkA": 400,
+      "forkACode": "PERSONAL_FORK_TURN_NOT_FOUND",
+      "forkB": 404,
+      "forkBCode": "NOT_FOUND",
+      "honesty": null,
+      "note": "B cannot fork A private; empty-turn 400/409 acceptable honesty",
+      "at": "2026-10-31T06:47:17.531Z"
+    },
+    {
+      "id": "5b-node-fork",
+      "status": "PASS",
+      "evidence": "dual-account-results.json#raw.nodeForkA|nodeForkB|createNode",
+      "evidenceOneLine": "createNode 201; forkA 400 code=NODE_FORK_TURN_NOT_FOUND; forkB 404",
+      "createStatus": 201,
+      "listStatus": 200,
+      "a": 400,
+      "aCode": "NODE_FORK_TURN_NOT_FOUND",
+      "b": 404,
+      "bCode": "NOT_FOUND",
+      "honesty": null,
+      "note": "mig 162 applied; empty-turn 400/409 acceptable",
+      "at": "2026-10-31T06:47:17.605Z"
+    },
+    {
+      "id": "6-node-tombstone",
+      "status": "PASS",
+      "evidence": "dual-account-results.json#raw.nodeDel",
+      "evidenceOneLine": "DELETE node conv -> 200 code=null; honesty=true",
+      "delHttpStatus": 200,
+      "code": null,
+      "honesty": {
+        "asyncCleanup": "not_ready",
+        "cronDispatch": "not_ready",
+        "deletionMarker": "not_ready",
+        "exportRevoke": "not_ready",
+        "fullChain": "not_ready",
+        "note": "Batch O node sync tombstone only; DeletionMarker cron / async cleanup / export revoke / outbox / full-chain not claimed",
+        "outboxTombstone": "not_ready",
+        "syncTombstone": "applied"
+      },
+      "note": "mig 161 applied; DeletionMarker cron/full-chain remain not claimed",
+      "at": "2026-10-31T06:47:17.623Z"
+    },
+    {
+      "id": "4-scroll-K-N-P",
+      "status": "WAITING",
+      "evidence": "dual-account-results.json#items",
+      "evidenceOneLine": "Vite still on live-reverify WT not PA tip UI; scroll desk not exercised",
+      "reason": "Scroll when-present / relativeOffset / continuous PUT are client DOM honesty; leave WAITING unless Vite retargeted to tip >= 186214e9b / bfd96d669 UI",
+      "sub": {
+        "K": "WAITING",
+        "L": "WAITING",
+        "N": "WAITING",
+        "P": "WAITING"
+      },
+      "at": "2026-10-31T06:47:17.623Z"
+    }
+  ],
+  "raw": {
+    "health": {
+      "status": 200,
+      "body": {
+        "billingPaymentMissing": [
+          "ORAFO_BILLING_CHECKOUT_URL",
+          "ORAFO_BILLING_WEBHOOK_SECRET(len>=32)"
+        ],
+        "billingPaymentReady": false,
+        "database": "postgresql",
+        "decisionAvailable": false,
+        "decisionMissing": [
+          "ORAFO_DECISION_ENABLED",
+          "ORAFO_DECISION_ENDPOINT",
+          "ORAFO_DECISION_API_KEY",
+          "ORAFO_DECISION_PRICE_VERSION",
+          "ORAFO_DECISION_INPUT_CREDITS_PER_MILLION"
+        ],
+        "decisionReason": "决策单独运行需明确启用、配置通道与版本化价格，并确认原报价；不会在既有智能体中额外派发。",
+        "objectStoreMissing": null,
+        "objectStoreOptional": true,
+        "objectStoreReady": false,
+        "opsSummary": "billingPaymentReady=false sandboxConfigured=false objectStoreReady=false objectStoreOptional=true billingMissing=ORAFO_BILLING_CHECKOUT_URL,ORAFO_BILLING_WEBHOOK_SECRET(len>=32) sandboxMissing=ORAFO_SANDBOX_URL+TOKEN,ORAFO_PYTHON_SANDBOX_URL+TOKEN",
+        "sandboxConfigured": false,
+        "sandboxMissing": [
+          "ORAFO_SANDBOX_URL+TOKEN",
+          "ORAFO_PYTHON_SANDBOX_URL+TOKEN"
+        ],
+        "status": "ready"
+      }
+    },
+    "loginA": {
+      "status": 200,
+      "body": {
+        "role": "owner",
+        "developer": false,
+        "user": {
+          "id": "860522b8-ad09-45c1-8de5-97ecd082832f",
+          "name": "ORAFO 本地工作室",
+          "role": "owner"
+        },
+        "workspace": {
+          "id": "3d05db81-1859-4eaa-ba35-5c5788c8da65",
+          "name": "ORAFO 本地工作室的工作室",
+          "role": "owner"
+        }
+      }
+    },
+    "loginB": {
+      "status": 200,
+      "body": {
+        "role": "owner",
+        "developer": false,
+        "user": {
+          "id": "919edfcc-f973-4c48-a709-3d50d1092b8b",
+          "name": "R09普通用户验收_20261023",
+          "role": "owner"
+        },
+        "workspace": {
+          "id": "b5f13c8e-89f8-44c0-8689-e87731f6a582",
+          "name": "R09普通用户验收_20261023的工作室",
+          "role": "owner"
+        }
+      }
+    },
+    "memCreateA": {
+      "status": 201,
+      "ok": true,
+      "code": null,
+      "body": {
+        "id": "5266c3e3-dabd-4e8c-97ea-954e3461db98",
+        "messageId": "dbe4de2b-af00-4b5a-8330-b864ce0f8f21",
+        "text": "自然光与克制对白",
+        "revision": 1,
+        "status": "active",
+        "createdAt": "2026-10-31T06:47:17.109648Z",
+        "updatedAt": "2026-10-31T06:47:17.109648Z"
+      }
+    },
+    "memListA": {
+      "status": 200,
+      "count": 2,
+      "sample": {
+        "memories": [
+          {
+            "id": "a7533c06-22ec-4a63-823f-eb8ca045dc03",
+            "messageId": "7c4b7aa1-0c73-47d3-a766-c70f42ff4d1c",
+            "text": "自然光与克制对白",
+            "revision": 1,
+            "status": "active",
+            "createdAt": "2026-10-31T06:46:07.1026Z",
+            "updatedAt": "2026-10-31T06:46:07.1026Z"
+          },
+          {
+            "id": "5266c3e3-dabd-4e8c-97ea-954e3461db98",
+            "messageId": "dbe4de2b-af00-4b5a-8330-b864ce0f8f21",
+            "text": "自然光与克制对白",
+            "revision": 1,
+            "status": "active",
+            "createdAt": "2026-10-31T06:47:17.109648Z",
+            "updatedAt": "2026-10-31T06:47:17.109648Z"
+          }
+        ]
+      }
+    },
+    "memListB": {
+      "status": 200,
+      "count": 0,
+      "sampleKeys": [
+        "memories"
+      ]
+    },
+    "crossDelB": {
+      "status": 404,
+      "code": "not_found",
+      "body": {
+        "code": "not_found",
+        "message": "个人记忆不存在",
+        "requestId": "DESKTOP-E66ZZ2F/acOvNq9h9N-000082",
+        "retryable": false
+      }
+    },
+    "prefsA0": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "revision": 4,
+        "personalMemoryEnabled": true
+      },
+      "text": "{\"revision\":4,\"personalMemoryEnabled\":true}\n"
+    },
+    "prefsB0": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "revision": 0,
+        "personalMemoryEnabled": true
+      },
+      "text": "{\"revision\":0,\"personalMemoryEnabled\":true}\n"
+    },
+    "putOffA": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "revision": 5,
+        "personalMemoryEnabled": false
+      },
+      "text": "{\"revision\":5,\"personalMemoryEnabled\":false}\n"
+    },
+    "prefsA1": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "revision": 5,
+        "personalMemoryEnabled": false
+      },
+      "text": "{\"revision\":5,\"personalMemoryEnabled\":false}\n"
+    },
+    "prefsB1": {
+      "status": 200,
+      "ok": true,
+      "body": {
+        "revision": 0,
+        "personalMemoryEnabled": true
+      },
+      "text": "{\"revision\":0,\"personalMemoryEnabled\":true}\n"
+    },
+    "staleCas": {
+      "status": 409,
+      "ok": false,
+      "body": {
+        "code": "revision_conflict",
+        "message": "个人记忆偏好已在另一处更新，请先读取当前版本并保留本次修改",
+        "requestId": "DESKTOP-E66ZZ2F/acOvNq9h9N-000088",
+        "retryable": false
+      },
+      "text": "{\"code\":\"revision_conflict\",\"message\":\"个人记忆偏好已在另一处更新，请先读取当前版本并保留本次修改\",\"requestId\":\"DESKTOP-E66ZZ2F/acOvNq9h9N-000088\",\"retryable\":false}\n"
+    },
+    "createConv": {
+      "status": 201,
+      "ok": true,
+      "code": null,
+      "body": {
+        "conversation": {
+          "createdAt": "2026-10-31T14:47:17.251821+08:00",
+          "id": "82fbd7ad-4c0d-4e93-9d45-88cc64b1b354",
+          "revision": 1,
+          "title": "创作讨论",
+          "updatedAt": "2026-10-31T14:47:17.251821+08:00"
+        }
+      }
+    },
+    "getConvA": {
+      "status": 200,
+      "code": null
+    },
+    "getConvB": {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "no rows in result set"
+        }
+      }
+    },
+    "delConv": {
+      "status": 200,
+      "ok": true,
+      "code": null,
+      "body": {
+        "deletion": {
+          "conversationId": "82fbd7ad-4c0d-4e93-9d45-88cc64b1b354",
+          "deleted": true,
+          "deletedAt": "2026-10-31T14:47:17.323197+08:00",
+          "deletionEpoch": 1,
+          "revision": 2
+        },
+        "deletionMarker": {
+          "asyncCleanup": "not_ready",
+          "exportRevoke": "not_ready",
+          "note": "DeletionMarker pending at DELETE; async cleanup ProcessPersonalDeletionMarkerOnce; export revoke ProcessPersonalDeletionMarkerExportRevokeOnce; outbox tombstone ProcessPersonalDeletionMarkerOutboxTombstoneOnce; mixed-kind honesty InspectPersonalDeletionMarkerMixedKindOnce (partial/refused, stays pending); cron/full chain not claimed",
+          "outboxTombstone": "not_ready",
+          "processingState": "pending"
+        }
+      }
+    },
+    "getAfterDel": {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "no rows in result set"
+        }
+      }
+    },
+    "listAfterDel": {
+      "status": 200,
+      "bodyKeys": [
+        "conversations",
+        "q",
+        "snapshotExpiresAt"
+      ]
+    },
+    "markerProbes": [
+      {
+        "path": "/api/v1/runtime/personal/conversations/82fbd7ad-4c0d-4e93-9d45-88cc64b1b354/deletion-marker",
+        "status": 404,
+        "body": {
+          "raw": "404 page not found\n"
+        }
+      },
+      {
+        "path": "/api/v1/runtime/personal/conversations/82fbd7ad-4c0d-4e93-9d45-88cc64b1b354/deletion-markers",
+        "status": 404,
+        "body": {
+          "raw": "404 page not found\n"
+        }
+      },
+      {
+        "path": "/api/v1/personal/conversations/82fbd7ad-4c0d-4e93-9d45-88cc64b1b354/deletion-marker",
+        "status": 404,
+        "body": {
+          "raw": "404 page not found\n"
+        }
+      }
+    ],
+    "createConv2": {
+      "status": 201,
+      "ok": true,
+      "code": null,
+      "body": {
+        "conversation": {
+          "createdAt": "2026-10-31T14:47:17.394587+08:00",
+          "id": "ad7d29fd-8e7d-4524-8c88-f5f7a60339f2",
+          "revision": 1,
+          "title": "创作讨论-readstate",
+          "updatedAt": "2026-10-31T14:47:17.394587+08:00"
+        }
+      }
+    },
+    "putRS": {
+      "status": 200,
+      "code": null,
+      "body": {
+        "readState": {
+          "anchorItemId": "",
+          "conversationId": "ad7d29fd-8e7d-4524-8c88-f5f7a60339f2",
+          "deviceId": "a4d069c1-8c2e-4938-89e8-ffe260402642",
+          "lastReadSeq": 0,
+          "relativeOffset": 0.25,
+          "revision": 1,
+          "updatedAt": "2026-10-31T14:47:17.417805+08:00"
+        }
+      }
+    },
+    "getRSA1": {
+      "status": 200,
+      "code": null
+    },
+    "getRSA2": {
+      "status": 200,
+      "code": null
+    },
+    "getRSB": {
+      "status": 404,
+      "code": "NOT_FOUND"
+    },
+    "putRSB": {
+      "status": 404,
+      "code": "NOT_FOUND"
+    },
+    "forkA": {
+      "status": 400,
+      "code": "PERSONAL_FORK_TURN_NOT_FOUND",
+      "body": {
+        "error": {
+          "code": "PERSONAL_FORK_TURN_NOT_FOUND",
+          "message": "PERSONAL_FORK_TURN_NOT_FOUND: 指定的完成轮不在来源对话中"
+        }
+      }
+    },
+    "forkB": {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "no rows in result set"
+        }
+      }
+    },
+    "nodeListBad": {
+      "status": 400,
+      "code": "NODE_CONVERSATION_PAGE_INVALID",
+      "body": {
+        "error": {
+          "code": "NODE_CONVERSATION_PAGE_INVALID",
+          "message": "NODE_CONVERSATION_PAGE_INVALID: 历史页参数无效，请核对工程、方案、节点与1到100的limit"
+        }
+      }
+    },
+    "nodeList": {
+      "status": 200,
+      "code": null,
+      "body": {
+        "archived": false,
+        "conversations": [
+          {
+            "archived": false,
+            "branchId": "26b11b1b-d2bf-598a-be1d-6b1c849c7ddd",
+            "coverage": "complete",
+            "createdAt": "2026-10-29T16:32:27.319354+08:00",
+            "deleted": false,
+            "headOrder": "0",
+            "id": "cee468ad-6a99-4c13-a1b1-95bef8d9da3f",
+            "metadataRevision": "1",
+            "projectId": "af32f515-ebbf-5629-ae98-0ffb3a4a894e",
+            "readOnly": false,
+            "revision": 1,
+            "sourceAvailable": true,
+            "targetKind": "text",
+            "targetObjectId": "af32f515-ebbf-5629-ae98-f0000000000a",
+            "targetTitle": "故事",
+            "title": "",
+            "updatedAt": "2026-10-29T16:32:27.319354+08:00",
+            "workspaceId": "3d05db81-1859-4eaa-ba35-5c5788c8da65"
+          }
+        ],
+        "q": "",
+        "snapshotExpiresAt": "2026-10-31T15:02:17.540962+08:00"
+      }
+    },
+    "createNode": {
+      "status": 201,
+      "ok": true,
+      "code": null,
+      "body": {
+        "conversation": {
+          "archived": false,
+          "branchId": "26b11b1b-d2bf-598a-be1d-6b1c849c7ddd",
+          "coverage": "complete",
+          "createdAt": "2026-10-31T14:47:17.56327+08:00",
+          "deleted": false,
+          "headOrder": "0",
+          "id": "960d8059-5150-4eac-bc4d-92fa85ef279c",
+          "metadataRevision": "1",
+          "projectId": "af32f515-ebbf-5629-ae98-0ffb3a4a894e",
+          "readOnly": false,
+          "revision": 1,
+          "sourceAvailable": true,
+          "targetKind": "text",
+          "targetObjectId": "af32f515-ebbf-5629-ae98-f0000000000a",
+          "targetTitle": "故事",
+          "title": "",
+          "updatedAt": "2026-10-31T14:47:17.56327+08:00",
+          "workspaceId": "3d05db81-1859-4eaa-ba35-5c5788c8da65"
+        }
+      }
+    },
+    "nodeForkA": {
+      "status": 400,
+      "code": "NODE_FORK_TURN_NOT_FOUND",
+      "body": {
+        "error": {
+          "code": "NODE_FORK_TURN_NOT_FOUND",
+          "message": "NODE_FORK_TURN_NOT_FOUND: 指定的完成轮不在来源对话中"
+        }
+      }
+    },
+    "nodeForkB": {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "no rows in result set"
+        }
+      }
+    },
+    "nodeDel": {
+      "status": 200,
+      "code": null,
+      "body": {
+        "deletion": {
+          "conversationId": "960d8059-5150-4eac-bc4d-92fa85ef279c",
+          "deleted": true,
+          "deletedAt": "2026-10-31T14:47:17.614395+08:00",
+          "deletionEpoch": 1,
+          "revision": 2
+        },
+        "honesty": {
+          "asyncCleanup": "not_ready",
+          "cronDispatch": "not_ready",
+          "deletionMarker": "not_ready",
+          "exportRevoke": "not_ready",
+          "fullChain": "not_ready",
+          "note": "Batch O node sync tombstone only; DeletionMarker cron / async cleanup / export revoke / outbox / full-chain not claimed",
+          "outboxTombstone": "not_ready",
+          "syncTombstone": "applied"
+        }
+      }
+    }
+  }
+}
