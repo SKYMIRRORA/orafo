@@ -4,6 +4,7 @@ import {
   inspectStudioShellMode,
   parseStudioShellMode,
   readStudioShellMode,
+  isBotRouteId,
   resolveBotRoute,
   shellModeFromHash,
   splitHashRoute,
@@ -91,9 +92,24 @@ describe('studio-shell-mode prefs', () => {
     expect(resolveBotRoute('#bot')).toEqual({ kind: 'list', hash: '#bot' });
     expect(resolveBotRoute('#bot?x=1')).toEqual({ kind: 'list', hash: '#bot' });
     expect(resolveBotRoute('#bot/uuid')).toEqual({ kind: 'not-open', hash: '#bot/uuid' });
+    expect(resolveBotRoute('#bot/11111111-1111-4111-8111-111111111111')).toEqual({
+      kind: 'detail',
+      hash: '#bot/11111111-1111-4111-8111-111111111111',
+      botId: '11111111-1111-4111-8111-111111111111',
+    });
+    expect(resolveBotRoute('#bot/11111111-1111-4111-8111-111111111111/goal/g1')).toEqual({
+      kind: 'not-open',
+      hash: '#bot/11111111-1111-4111-8111-111111111111/goal/g1',
+    });
     expect(resolveBotRoute('#bot/uuid/goal/g1')).toEqual({ kind: 'not-open', hash: '#bot/uuid/goal/g1' });
     expect(resolveBotRoute('#home')).toBeNull();
     expect(resolveBotRoute('#projects')).toBeNull();
+  });
+
+  it('isBotRouteId accepts server UUID shape only', () => {
+    expect(isBotRouteId('11111111-1111-4111-8111-111111111111')).toBe(true);
+    expect(isBotRouteId('uuid')).toBe(false);
+    expect(isBotRouteId('local-assistant')).toBe(false);
   });
 
   it('resolves P1-D4 #bot/local-assistant PA cross route', () => {

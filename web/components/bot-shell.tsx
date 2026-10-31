@@ -21,6 +21,11 @@ import {
   type Bot,
   type BotsErrorKind,
 } from '@/lib/orafo/bots-api';
+import {
+  botDetailKindFromUnknownError,
+  botDetailStatusNote,
+  type BotDetailShellKind,
+} from '@/lib/orafo/bot-detail';
 import type { BotRoute, StudioShellMode, StudioShellModePersistKind } from '@/lib/orafo/studio-shell-mode';
 
 function goHash(hash: string) {
@@ -139,7 +144,7 @@ function BotAdminShell(props: {
   );
 }
 
-/** P1-D: create form — live POST /bots; no fake success; return to admin (detail still not-open). */
+/** P1-D: create form — live POST /bots; no fake success; return to admin list (detail is separate preview). */
 function BotAdminCreateForm(props: {
   shellMode: StudioShellMode;
   onShellMode: (mode: StudioShellMode) => void;
@@ -174,7 +179,7 @@ function BotAdminCreateForm(props: {
       .then(() => {
         // Keep latch until leave — success navigates away; do not clear for a second POST.
         setLoading(false);
-        // Detail/get-by-id still not-open — land on admin list so create is visibly persisted.
+        // Land on admin list so create is visibly persisted; detail preview is a separate #bot/:id route.
         goHash('#bot-admin');
       })
       .catch(err => {
@@ -342,6 +347,92 @@ function BotListShell(props: {
   );
 }
 
+/** Read-only #bot/:id preview via GET /bots/:id. No PATCH / messaging / goals invent. */
+function BotDetailShell(props: {
+  botId: string;
+  shellMode: StudioShellMode;
+  onShellMode: (mode: StudioShellMode) => void;
+  persistKind?: StudioShellModePersistKind | null;
+}) {
+  const [bot, setBot] = useState<Bot | null>(null);
+  const [kind, setKind] = useState<BotDetailShellKind>('loading');
+
+  useEffect(() => {
+    let cancelled = false;
+    setKind('loading');
+    setBot(null);
+    botsApi
+      .get(props.botId)
+      .then(out => {
+        if (cancelled) return;
+        setBot(out);
+        setKind('shell');
+      })
+      .catch(err => {
+        if (cancelled) return;
+        setBot(null);
+        setKind(botDetailKindFromUnknownError(err));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [props.botId]);
+
+  const title = bot?.name ?? '助手详情';
+  const statusKind = kind !== 'loading' && kind !== 'shell' ? kind : null;
+
+  return (
+    <section data-bot-route="detail" aria-label="助手详情" data-bot-detail-kind={kind}>
+      <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind}>
+        <header>
+          <h1>{title}</h1>
+          <div className="empty-state-actions">
+            <button type="button" className="secondary-button" onClick={() => goHash('#bot')}>
+              返回列表
+            </button>
+            <button type="button" className="secondary-button" onClick={() => goHash('#bot-admin')}>
+              助手管理
+            </button>
+          </div>
+        </header>
+        {kind === 'loading' && (
+          <p role="status" data-bot-detail-kind="loading">
+            正在读取助手…
+          </p>
+        )}
+        {statusKind && (
+          <div className="empty-state" role="status" data-bot-detail-kind={statusKind} data-empty-state={statusKind}>
+            <h2>
+              {statusKind === 'missing'
+                ? '未找到助手'
+                : statusKind === 'unauthorized'
+                  ? '请先登录'
+                  : statusKind === 'forbidden'
+                    ? '当前无权访问'
+                    : '读取失败'}
+            </h2>
+            <p>{botDetailStatusNote(statusKind)}</p>
+          </div>
+        )}
+        {kind === 'shell' && bot && (
+          <div data-bot-detail-preview="">
+            {bot.summary ? <p data-bot-detail-summary="">{bot.summary}</p> : null}
+            {bot.instructions ? (
+              <pre data-bot-detail-instructions="">{bot.instructions}</pre>
+            ) : (
+              <p data-bot-detail-instructions-empty="">暂无说明。这不是读取失败。</p>
+            )}
+            <p data-bot-detail-created="">创建于 {bot.createdAt}</p>
+            <p role="note" data-bot-detail-readonly="">
+              本页为只读预览。编辑（PATCH）、消息与目标面板尚未开通，不会假装已写入。
+            </p>
+          </div>
+        )}
+      </ShellChrome>
+    </section>
+  );
+}
+
 export function BotShell(props: {
   route: BotRoute;
   shellMode: StudioShellMode;
@@ -359,6 +450,17 @@ export function BotShell(props: {
 
   if (props.route.kind === 'local-assistant') {
     return <BotLocalAssistantShell shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind} />;
+  }
+
+  if (props.route.kind === 'detail') {
+    return (
+      <BotDetailShell
+        botId={props.route.botId}
+        shellMode={props.shellMode}
+        onShellMode={props.onShellMode}
+        persistKind={props.persistKind}
+      />
+    );
   }
 
   if (props.route.kind === 'not-open') {

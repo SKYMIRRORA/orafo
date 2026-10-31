@@ -376099,6 +376099,89 @@
         "summary": "Create a creator-private bot; server mints UUID; optional clientRequestId is idempotent per owner"
       }
     },
+    "/bots/{id}": {
+      "get": {
+        "description": "Session required. Returns the bot only when owned by the current user in this workspace. Missing, invalid, or not-owned id collapses to 404 (same creator-private visibility as list). No PATCH in v1. local-assistant is out-of-band and never returned here.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bot"
+                }
+              }
+            },
+            "description": "Owner-private bot",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current browser session required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Membership denial or read-only capability gate; not used for not-owned bot (that is 404)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bot missing, invalid id, or not owned by current user"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read one creator-private bot by id for preview; read-only"
+      },
+      "parameters": []
+    },
     "/cache/bootstrap": {
       "get": {
         "description": "Private, no-store. Actor/workspace come from the verified server principal. Current project/branch and original personal/node thread authority are checked. Reads never start a Run, confirm a quote, publish, adopt, or mark a platform message read. Cookie writes require CSRF. Original same-request replay is reconciled before a stale draft revision can create a second save.",

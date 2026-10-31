@@ -39,6 +39,36 @@ describe('bots-api', () => {
     expect(request).toHaveBeenLastCalledWith('POST', '/bots', { name: 'New' });
   });
 
+  it('get fetches /bots/:id and classify distinguishes 401≠403≠404≠load-error', async () => {
+    const request = vi.spyOn(api, 'request');
+    request.mockResolvedValueOnce({
+      id: '55555555-5555-4555-8555-555555555555',
+      name: 'Preview',
+      summary: 'read-only',
+      createdAt: '2026-10-31T12:03:00Z',
+    });
+    await expect(botsApi.get('55555555-5555-4555-8555-555555555555')).resolves.toMatchObject({
+      id: '55555555-5555-4555-8555-555555555555',
+      name: 'Preview',
+      summary: 'read-only',
+    });
+    expect(request).toHaveBeenCalledWith('GET', '/bots/55555555-5555-4555-8555-555555555555');
+
+    expect(classifyBotsError(new OrafoApiError(401, { code: 'authentication_required', message: 'x' }))).toBe(
+      'unauthenticated',
+    );
+    expect(classifyBotsError(new OrafoApiError(403, { code: 'forbidden', message: 'x' }))).toBe('forbidden');
+    expect(classifyBotsError(new OrafoApiError(404, { code: 'not_found', message: 'x' }))).toBe('missing');
+    expect(classifyBotsError(new OrafoApiError(500, { code: 'unavailable', message: 'x' }))).toBe('load_failed');
+    expect(botsErrorCopy('missing', 'detail')).toBe(BOTS_UX_COPY.detailMissing);
+    expect(botsErrorCopy('unauthenticated', 'detail')).toBe(BOTS_UX_COPY.detailUnauthorized);
+    expect(botsErrorCopy('forbidden', 'detail')).toBe(BOTS_UX_COPY.detailForbidden);
+    expect(botsErrorCopy('other', 'detail')).toBe(BOTS_UX_COPY.detailLoadFailed);
+    expect(BOTS_UX_COPY.detailMissing).toMatch(/不是未登录/);
+    expect(BOTS_UX_COPY.detailUnauthorized).toMatch(/不是未找到/);
+    expect(BOTS_UX_COPY.detailForbidden).toMatch(/不是未找到/);
+  });
+
   it('classifyBotsError distinguishes 401 vs 403 vs soft fail; empty copy stays honest', () => {
     expect(classifyBotsError(new OrafoApiError(401, { code: 'authentication_required', message: 'x' }))).toBe(
       'unauthenticated',

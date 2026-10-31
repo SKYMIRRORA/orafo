@@ -1,4 +1,4 @@
-/** P0 bots registry HTTP client — GET/POST /bots against real persist. */
+/** P0 bots registry HTTP client — GET/POST /bots + GET /bots/:id against real persist. */
 
 import { api, OrafoApiError } from './http';
 
@@ -31,9 +31,19 @@ export const BOTS_UX_COPY = {
   emptyList: '还没有助手。这不是读取失败，也不是权限不足。',
   loadFailed: '助手列表暂时读不出来。未改动本机已有记录。',
   createFailed: '创建助手失败，原内容未写入。不会假装已创建成功。',
+  detailMissing: '未找到该助手；可返回列表查看现有项。不是未登录、不是无权限、也不是读取失败。',
+  detailUnauthorized: '会话已失效，请先重新登录后打开该助手；不是未找到，也不是无权限。',
+  detailForbidden: '当前没有权限读取该助手；不是未找到，也不是未登录或网络故障。',
+  detailLoadFailed: '该助手暂时读不出来；不是未找到，也不是未登录或无权限。请稍后重试。',
 } as const;
 
-export type BotsErrorKind = 'unauthenticated' | 'forbidden' | 'create_failed' | 'load_failed' | 'other';
+export type BotsErrorKind =
+  | 'unauthenticated'
+  | 'forbidden'
+  | 'missing'
+  | 'create_failed'
+  | 'load_failed'
+  | 'other';
 
 function asString(value: unknown, fallback = ''): string {
   if (typeof value === 'string') return value;
@@ -55,13 +65,20 @@ export function classifyBotsError(error: unknown): BotsErrorKind {
   if (error instanceof OrafoApiError) {
     if (error.status === 401 || error.code === 'authentication_required') return 'unauthenticated';
     if (error.status === 403 || error.code === 'forbidden') return 'forbidden';
+    if (error.status === 404 || error.code === 'not_found') return 'missing';
     return error.status >= 500 ? 'load_failed' : 'other';
   }
   return 'other';
 }
 
-/** Map classified API failure to honest UX copy. 401 ≠ 403 ≠ soft load/create fail. */
-export function botsErrorCopy(kind: BotsErrorKind, surface: 'list' | 'create'): string {
+/** Map classified API failure to honest UX copy. 401 ≠ 403 ≠ 404 ≠ soft load/create fail. */
+export function botsErrorCopy(kind: BotsErrorKind, surface: 'list' | 'create' | 'detail'): string {
+  if (surface === 'detail') {
+    if (kind === 'unauthenticated') return BOTS_UX_COPY.detailUnauthorized;
+    if (kind === 'forbidden') return BOTS_UX_COPY.detailForbidden;
+    if (kind === 'missing') return BOTS_UX_COPY.detailMissing;
+    return BOTS_UX_COPY.detailLoadFailed;
+  }
   if (kind === 'unauthenticated') return BOTS_UX_COPY.notLoggedIn.body;
   if (kind === 'forbidden') return BOTS_UX_COPY.forbidden.body;
   if (surface === 'create') return BOTS_UX_COPY.createFailed;
@@ -72,6 +89,9 @@ export const botsApi = {
   list: async (): Promise<BotListResponse> => {
     const out = await api.request<BotListResponse>('GET', '/bots');
     return { items: (out.items ?? []).map(normalizeBot) };
+  },
+  get: async (id: string): Promise<Bot> => {
+    return normalizeBot(await api.request<Bot>('GET', `/bots/${encodeURIComponent(id)}`));
   },
   create: async (body: CreateBotBody): Promise<Bot> => {
     const payload: CreateBotBody = { name: body.name.trim() };

@@ -11,6 +11,7 @@ import (
 func (s *Server) registerBots(r chi.Router) {
 	r.Get("/bots", s.listBots)
 	r.Post("/bots", s.createBot)
+	r.Get("/bots/{id}", s.getBot)
 }
 
 func (s *Server) listBots(w http.ResponseWriter, r *http.Request) {
@@ -19,6 +20,20 @@ func (s *Server) listBots(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out, e := s.Store.ListBots(r.Context(), ss.Principal)
+	if e != nil {
+		fail(w, r, e)
+		return
+	}
+	w.Header().Set("Cache-Control", "private, no-store")
+	respond(w, http.StatusOK, out)
+}
+
+func (s *Server) getBot(w http.ResponseWriter, r *http.Request) {
+	ss, ok := requireSession(w, r)
+	if !ok {
+		return
+	}
+	out, e := s.Store.GetBot(r.Context(), ss.Principal, chi.URLParam(r, "id"))
 	if e != nil {
 		fail(w, r, e)
 		return
@@ -88,6 +103,23 @@ func registerBotsOpenAPI(paths, schemas domain.Row) {
 				"401":     domain.Row{"description": "Current browser session required", "content": content("Error")},
 				"403":     domain.Row{"description": "Reserved for future capability gates or read-only token; CSRF/membership denial", "content": content("Error")},
 				"409":     domain.Row{"description": "clientRequestId reused with a different body", "content": content("Error")},
+				"default": domain.Row{"description": "Structured error", "content": content("Error")},
+			},
+		},
+	}
+	paths["/bots/{id}"] = domain.Row{
+		"get": domain.Row{
+			"summary":     "Read one creator-private bot by id for preview; read-only",
+			"description": "Session required. Returns the bot only when owned by the current user in this workspace. Missing, invalid, or not-owned id collapses to 404 (same creator-private visibility as list). No PATCH in v1. local-assistant is out-of-band and never returned here.",
+			"security":    []domain.Row{{"sessionCookie": []string{}}},
+			"parameters": []domain.Row{
+				{"in": "path", "name": "id", "required": true, "schema": UUIDSchema()},
+			},
+			"responses": domain.Row{
+				"200":     domain.Row{"description": "Owner-private bot", "headers": domain.Row{"Cache-Control": domain.Row{"schema": domain.Row{"type": "string", "const": "private, no-store"}}}, "content": content("Bot")},
+				"401":     domain.Row{"description": "Current browser session required", "content": content("Error")},
+				"403":     domain.Row{"description": "Membership denial or read-only capability gate; not used for not-owned bot (that is 404)", "content": content("Error")},
+				"404":     domain.Row{"description": "Bot missing, invalid id, or not owned by current user", "content": content("Error")},
 				"default": domain.Row{"description": "Structured error", "content": content("Error")},
 			},
 		},

@@ -75,6 +75,11 @@ func assertBotMembership(ctx context.Context, q interface {
 	return err
 }
 
+func botNotFound() error {
+	// Creator-private: missing and not-owned collapse to the same 404 (list never shows foreign rows).
+	return domain.E("not_found", "助手不存在或无权访问")
+}
+
 // ListBots returns the current user's bots in this workspace (creator-private).
 // Empty registry returns items:[] with 200 at the HTTP layer.
 func (s *Store) ListBots(ctx context.Context, p Principal) (BotList, error) {
@@ -100,6 +105,31 @@ LIMIT $3`, p.WorkspaceID, p.UserID, botListLimit)
 		out.Items = append(out.Items, b)
 	}
 	return out, rows.Err()
+}
+
+// GetBot returns one creator-private bot by id for the current user.
+// Unowned / missing / invalid id → not_found (404). Membership denial → forbidden (403).
+func (s *Store) GetBot(ctx context.Context, p Principal, id string) (Bot, error) {
+	out := Bot{}
+	if !domain.ValidID(id) {
+		return out, botNotFound()
+	}
+	if err := assertBotMembership(ctx, s.Pool, p); err != nil {
+		return out, err
+	}
+	err := s.Pool.QueryRow(ctx, `
+SELECT id::text, name, COALESCE(summary, ''), COALESCE(instructions, ''), created_at
+FROM bots
+WHERE workspace_id=$1 AND owner_user_id=$2 AND id=$3`,
+		p.WorkspaceID, p.UserID, id,
+	).Scan(&out.ID, &out.Name, &out.Summary, &out.Instructions, &out.CreatedAt)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Bot{}, botNotFound()
+	}
+	if err != nil {
+		return Bot{}, err
+	}
+	return out, nil
 }
 
 // CreateBot persists a new bot owned by the current user. Server mints UUID.

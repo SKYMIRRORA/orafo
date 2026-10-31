@@ -9,7 +9,15 @@ export type BotRoute =
   | { kind: 'admin'; hash: '#bot-admin' }
   | { kind: 'admin-new'; hash: '#bot-admin/bots/new' }
   | { kind: 'local-assistant'; hash: '#bot/local-assistant' }
+  | { kind: 'detail'; hash: string; botId: string }
   | { kind: 'not-open'; hash: string };
+
+/** Server-minted bot UUID for #bot/:id preview (not local-assistant sentinel). */
+const BOT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isBotRouteId(value: string): boolean {
+  return BOT_ID_RE.test(value);
+}
 
 /** empty/missing ≠ fail: local prefs have no 401; fail = storage threw. */
 export type StudioShellModeReadStatus = 'ok' | 'missing' | 'fail';
@@ -95,7 +103,7 @@ export function homeHashForMode(mode: StudioShellMode): string {
   return mode === 'bot' ? '#home?mode=bot' : '#home';
 }
 
-/** Bot-mode routes. #bot list; #bot/local-assistant = P1-D4 PA cross; #bot-admin / #bot-admin/bots/new = P1-D shell; else honest not-open. */
+/** Bot-mode routes. #bot list; #bot/:uuid detail preview; #bot/local-assistant = P1-D4 PA cross; #bot-admin / #bot-admin/bots/new = P1-D shell; else honest not-open. */
 export function resolveBotRoute(hash: string): BotRoute | null {
   const { path } = splitHashRoute(hash);
   const clean = path.split('?')[0];
@@ -107,6 +115,10 @@ export function resolveBotRoute(hash: string): BotRoute | null {
     return { kind: 'not-open', hash: '#' + clean };
   }
   if (clean.startsWith('bot/')) {
+    const rest = clean.slice('bot/'.length);
+    if (rest && !rest.includes('/') && isBotRouteId(rest)) {
+      return { kind: 'detail', hash: '#' + clean, botId: rest };
+    }
     return { kind: 'not-open', hash: '#' + clean };
   }
   return null;
