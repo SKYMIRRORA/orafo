@@ -130,11 +130,15 @@ export function createMockBotBotThread(
   const messages =
     input.messages ??
     defaultMockMessages(owner, peer, now);
+  // Normalize empty/whitespace to null — honest unbound, not a silent half-bound id.
+  const rawGoal = input.goalId;
+  const goalId =
+    rawGoal == null || !String(rawGoal).trim() ? null : String(rawGoal).trim();
   return {
     id: `${owner}__${peer}`,
     ownerBotId: owner,
     peerBotId: peer,
-    goalId: input.goalId ?? null,
+    goalId,
     messages,
     updatedAt: now,
   };

@@ -116,3 +116,63 @@ describe('mock message rules', () => {
     ).toMatch(/正文为空/);
   });
 });
+
+describe('unbound goal + empty adjacency honesty', () => {
+  it('treats missing / empty / whitespace goalId as unbound', () => {
+    expect(isThreadGoalBound({ goalId: null })).toBe(false);
+    expect(isThreadGoalBound({ goalId: undefined })).toBe(false);
+    expect(isThreadGoalBound({ goalId: '' })).toBe(false);
+    expect(isThreadGoalBound({ goalId: '   ' })).toBe(false);
+    expect(isThreadGoalBound({ goalId: 'goal-1' })).toBe(true);
+  });
+
+  it('createMockBotBotThread normalizes empty/whitespace goalId to null', () => {
+    const empty = createMockBotBotThread({
+      ownerBotId: 'local-assistant',
+      goalId: '',
+      now: NOW,
+      messages: [],
+    });
+    expect(empty.goalId).toBeNull();
+    expect(isThreadGoalBound(empty)).toBe(false);
+    expect(summarizeBotBotThread(empty)).toContain('未绑定目标');
+
+    const ws = createMockBotBotThread({
+      ownerBotId: 'local-assistant',
+      goalId: '  ',
+      now: NOW,
+      messages: [],
+    });
+    expect(ws.goalId).toBeNull();
+    expect(isThreadGoalBound(ws)).toBe(false);
+  });
+
+  it('bind whitespace / empty clears to honest unbound (no half-bound)', () => {
+    const bound = bindThreadGoalId(
+      createMockBotBotThread({ ownerBotId: 'local-assistant', now: NOW, messages: [] }),
+      { goalId: 'goal-1', knownGoalIds: ['goal-1'], now: NOW },
+    );
+    expect(bound.goalId).toBe('goal-1');
+    const clearedWs = bindThreadGoalId(bound, { goalId: '   ', now: '2026-10-31T12:00:00.000Z' });
+    expect(clearedWs.goalId).toBeNull();
+    expect(isThreadGoalBound(clearedWs)).toBe(false);
+    const clearedEmpty = bindThreadGoalId(bound, { goalId: '', now: '2026-10-31T12:30:00.000Z' });
+    expect(clearedEmpty.goalId).toBeNull();
+  });
+
+  it('empty messages summarize without fake last-text success', () => {
+    const thread = createMockBotBotThread({
+      ownerBotId: 'local-assistant',
+      now: NOW,
+      messages: [],
+    });
+    const summary = summarizeBotBotThread(thread);
+    expect(summary).toContain('0 条');
+    expect(summary).toContain(BOT_BOT_THREAD_LABELS.summaryEmpty);
+    expect(summary).toContain('未绑定目标');
+  });
+
+  it('createMock rejects empty ownerBotId', () => {
+    expect(() => createMockBotBotThread({ ownerBotId: '  ', now: NOW })).toThrow(/ownerBotId/);
+  });
+});

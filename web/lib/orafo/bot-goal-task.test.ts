@@ -7,6 +7,7 @@ import {
   createBotGoal,
   decomposeGoalToTasks,
   emptyBotBoard,
+  transitionBotGoal,
   transitionBotTask,
   validateBotGoal,
   validateBotTask,
@@ -150,5 +151,64 @@ describe('empty-title honesty (no fake-success)', () => {
       tasks: [],
     };
     expect(() => applyDecompose(board, emptyTitleGoal.id)).toThrow(/标题为空/);
+  });
+});
+
+describe('illegal transitions (adjacency regression)', () => {
+  const baseTask = {
+    id: 't1',
+    title: '执行',
+    successCriteria: ['完成'],
+    parentGoalId: 'goal-1',
+    createdAt: '2026-10-31T10:00:00.000Z',
+    updatedAt: '2026-10-31T10:00:00.000Z',
+  } as const;
+
+  it('rejects skip-ahead and terminal illegal edges with CN honesty copy', () => {
+    const cases = [
+      { from: 'draft', to: 'running' },
+      { from: 'draft', to: 'review' },
+      { from: 'planned', to: 'blocked' },
+      { from: 'planned', to: 'done' },
+      { from: 'running', to: 'done' },
+      { from: 'blocked', to: 'done' },
+      { from: 'blocked', to: 'review' },
+      { from: 'done', to: 'draft' },
+      { from: 'done', to: 'cancelled' },
+      { from: 'failed', to: 'running' },
+      { from: 'cancelled', to: 'running' },
+    ] as const;
+    for (const { from, to } of cases) {
+      const task = { ...baseTask, status: from };
+      const msg = validateBotTaskTransition(task, to);
+      expect(msg).toMatch(/不能从/);
+      expect(msg).toContain(BOT_TASK_STATUS_LABELS[from]);
+      expect(msg).toContain(BOT_TASK_STATUS_LABELS[to]);
+      expect(() => transitionBotTask(task, { status: to })).toThrow(/不能从/);
+    }
+  });
+
+  it('rejects whitespace-only blockedReason (no silent blocked)', () => {
+    const task = { ...baseTask, status: 'running' as const };
+    expect(validateBotTaskTransition(task, 'blocked', { blockedReason: '   ' })).toMatch(/受阻原因/);
+    expect(() =>
+      transitionBotTask(task, { status: 'blocked', blockedReason: '   ' }),
+    ).toThrow(/受阻原因/);
+  });
+
+  it('transitionBotGoal throws on illegal edge (UI catch → setError contract)', () => {
+    const g = goal();
+    expect(() => transitionBotGoal(g, { status: 'done' })).toThrow(/不能从/);
+    // draft cannot go blocked; must fail honestly (not silent)
+    expect(() =>
+      transitionBotGoal(g, { status: 'blocked', blockedReason: 'x' }),
+    ).toThrow(/不能从/);
+  });
+
+  it('done has no allowed outs; failed/cancelled only reopen to draft', () => {
+    expect(canTransitionBotTask('done', 'failed')).toBe(false);
+    expect(canTransitionBotTask('failed', 'draft')).toBe(true);
+    expect(canTransitionBotTask('cancelled', 'draft')).toBe(true);
+    expect(canTransitionBotTask('failed', 'planned')).toBe(false);
   });
 });
