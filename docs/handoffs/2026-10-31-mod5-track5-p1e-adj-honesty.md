@@ -43,7 +43,7 @@ node ./node_modules/vitest/vitest.mjs run lib/orafo/bot-goal-task.test.ts lib/or
 | P0-C BotDesk + 状态机 | code `312bf7560` / docs `7e26b99ab` | `#bot/:id`、Goal→Task、blocked 原因、规则拆解 |
 | P0-C ds token | `dadbdda15` | Bot 壳 `--ds-*` + status chip（sibling，未强并） |
 | P1-E bot↔bot 线程 | code `0d836fad8`/`9dd344b3c` / docs tip `7d30e3514` | 收起摘要、演示管理员展开、mock、goalId |
-| **P1-E-adj 空标题诚实** | 35c61fd57 | create/decompose 拒空标题假成功 |
+| **P1-E-adj 空标题诚实** | code `35c61fd57` / tip `31172cc21` | create/decompose 拒空标题假成功 |
 
 ## 禁区 / 未做
 
@@ -54,5 +54,6 @@ node ./node_modules/vitest/vitest.mjs run lib/orafo/bot-goal-task.test.ts lib/or
 
 ## Tip SHAs
 
-- **code tip**：35c61fd5781972b2f8dc1bcf21137fab47959400
-- **docs tip**：a2758932001c9c8653a3fe282c4b4087c408655a
+- **tip HEAD**：`31172cc21f2e4efa6b9857cb615601d48b234c9c`
+- **code tip**：`35c61fd5781972b2f8dc1bcf21137fab47959400`
+- **docs handoff body**：`a2758932001c9c8653a3fe282c4b4087c408655a`

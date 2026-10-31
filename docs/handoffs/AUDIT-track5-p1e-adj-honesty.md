@@ -19,4 +19,4 @@
 | P0-C | `312bf7560` / `7e26b99ab` |
 | P0-C ds | `dadbdda15` |
 | P1-E | `0d836fad8` / `7d30e3514` |
-| P1-E-adj | 35c61fd57 |
+| P1-E-adj | code `35c61fd57` / tip `31172cc21` |
