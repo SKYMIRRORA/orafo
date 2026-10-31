@@ -6,7 +6,7 @@
 .skill-redesign .skill-detail-topline{position:absolute;top:24px;left:0}.skill-redesign .skill-detail-topline .skill-back{width:32px;min-height:34px}
 .skill-redesign .skill-back,.skill-redesign .skill-text-action,.skill-redesign .skill-utility{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;margin:0;padding:0;border:0;border-radius:0;background:none;color:#999;font-size:13px;line-height:20px;white-space:nowrap}
 .skill-redesign .skill-back:hover,.skill-redesign .skill-text-action:hover,.skill-redesign .skill-utility:hover{color:#eee;background:none}
-.skill-redesign .skill-head-actions{display:flex;align-self:flex-start;flex-shrink:0;align-items:flex-start;gap:8px}.skill-redesign .skill-detail-utilities{display:flex;align-items:center;gap:8px}.skill-redesign .skill-utility{width:44px;height:44px;border:1px solid #363636;border-radius:8px}
+.skill-redesign .skill-head-actions{display:flex;align-self:flex-start;flex-shrink:0;align-items:flex-start;gap:8px}.skill-redesign .skill-detail-utilities{display:flex;align-items:center;gap:8px}.skill-redesign .skill-utility{width:44px;height:44px;border:1px solid var(--ds-libtv-divider, #363636);border-radius:8px}
 .skill-redesign .skill-utility[aria-pressed=true]{color:var(--seal)}
 .skill-redesign .skill-detail-layout{display:block}
 .skill-redesign .skill-head{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:32px;min-width:0}
@@ -36,7 +36,7 @@
 .skill-redesign .skill-concept-marker{position:absolute;top:2px;left:0;color:#818181;font-size:13px;line-height:26px}
 .skill-redesign .skill-concept h4{color:#dedede;font-size:18px;font-weight:500;line-height:28px}
 .skill-redesign .skill-concept p{margin-top:8px;color:#b1b1b1;font-size:16px;line-height:28px;overflow-wrap:anywhere}
-.skill-redesign .skill-sample-coda{grid-column:1/-1;margin:22px 0 0;padding-top:16px;border-top:1px solid #343434;color:#858585;font-size:13px;line-height:24px;white-space:pre-wrap;overflow-wrap:anywhere}
+.skill-redesign .skill-sample-coda{grid-column:1/-1;margin:22px 0 0;padding-top:16px;border-top:1px solid var(--ds-surface-3, #343434);color:#858585;font-size:13px;line-height:24px;white-space:pre-wrap;overflow-wrap:anywhere}
 .skill-redesign .skill-concepts>.skill-sample-coda{margin-top:0}
 .skill-redesign .skill-sample-passages{display:grid;gap:20px;max-width:760px;color:#b8b8b8;font-size:16px;line-height:28px}
 .skill-redesign .skill-sample-passages p{overflow-wrap:anywhere}
@@ -44,7 +44,7 @@
 .skill-redesign [data-presentation=sequence] .skill-sample-passages>section{display:grid;grid-template-columns:140px minmax(0,1fr);gap:24px}
 .skill-redesign [data-presentation=columns] .skill-sample-passages{max-width:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 32px}
 .skill-redesign [data-presentation=columns] .skill-sample-passages section>p{margin-top:10px}
-.skill-redesign [data-presentation=columns] .skill-sample-passages>p{grid-column:1/-1;padding-top:16px;border-top:1px solid #343434;color:#858585;font-size:13px;line-height:24px}
+.skill-redesign [data-presentation=columns] .skill-sample-passages>p{grid-column:1/-1;padding-top:16px;border-top:1px solid var(--ds-surface-3, #343434);color:#858585;font-size:13px;line-height:24px}
 .skill-redesign .skill-storyboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;margin:0;padding:0;border-top:1px solid #383838;border-left:1px solid #383838}
 .skill-redesign .skill-storyboard li{min-width:0;padding:16px 18px;border-right:1px solid #383838;border-bottom:1px solid #383838}
 .skill-redesign .skill-storyboard li>span{color:#828282;font-size:13px;line-height:20px}

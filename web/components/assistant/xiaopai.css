@@ -132,7 +132,7 @@
 .xiaopai-layout-previews { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
 .xiaopai-layout-preview { margin: 0; min-width: 0; }
 .xiaopai-layout-preview figcaption { color: #bccac1; font-size: 11px; margin-bottom: 5px; }
-.xiaopai-layout-preview-frame { position: relative; overflow: hidden; width: 100%; border: 1px solid #425348; border-radius: 5px; background: #141414; }
+.xiaopai-layout-preview-frame { position: relative; overflow: hidden; width: 100%; border: 1px solid #425348; border-radius: 5px; background: var(--ds-bg, #141414); }
 .xiaopai-layout-preview-board { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: top left; font-size: 14px; color: var(--text); }
 .xiaopai-layout-preview-base { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .xiaopai-layout-preview-layer { position: absolute; box-sizing: border-box; overflow: hidden; white-space: pre-wrap; padding: 8px; border: 1px solid transparent; margin: 0; }

@@ -183,3 +183,32 @@
 - **§17.2 spacing/radius/font verdict**: core 4px space grid, type scale xs–2xl, radii sm–full, control/touch heights **already in** `design-tokens.css`. Gaps stay **candidate/local**: globals 10px/6px radius, type 13/20px, LibTV ~17px menu, canvas space-5 naming (24 vs ds-5=20), canvas dialog radius 20px, shadows. No new token values invented.
 - **§17.3 leftover-hex top offenders** (list only): `globals.css`, `skill-detail.css`, `feature-progress.css`, `project-archive-import.css`, `creative-tools.css`, `markdown-viewer.css`, `assistant/xiaopai.css`, plus residual `#343434` in `transfer-center.css` / `personal-center.css`
 - **CLEAR**: Site-5 docs wrap on this WT tip; no push.
+
+## Site-6 / exact-map leftover hex (§17.3)
+
+- **Date**: 2026-10-30 Asia/Singapore
+- **Base tip**: Site-5 `d0abbaa4c996f06fb77a9a65b91b0d817c1c4ac5` (`d0abbaa4c`)
+- **Scope**: Exact-map §17.3 leftover LibTV/shell greys to existing `--ds-*` only. Independent WT. No push. No CloudAgent. No PR. No canvas CSS. No payment/G-04/Decision/GPU. Shadows stay candidate. No inventing tokens.
+- **Token maps used** (all pre-existing in `design-tokens.css`):
+  - `#343434` → `--ds-surface-3` (fallback exact; closest vs LibTV `#363636`/`#2e2e2e` is surface-3, not invent)
+  - `#363636` → `--ds-libtv-divider`
+  - `#1a1a1a` → `--ds-bg-elev`
+  - `#141414` → `--ds-bg`
+  - `#292929` → **no exact** `--ds-*` (near `--ds-surface-2` `#2e2e2e`) — skip / still listed
+- **Remapped files**:
+  - `web/app/globals.css` (skill chrome `#363636`, graph/node `#1a1a1a`, poster `#141414`)
+  - `web/components/transfer-center.css` (`#343434` upload progress track)
+  - `web/components/personal-center.css` (`#343434` mode-switch track)
+  - `web/components/skill-detail.css` (`#363636` / `#343434` CSS wraps only; **no** feat-c / JS / component logic)
+  - `web/components/feature-progress.css` (trivial exact `#343434`)
+  - `web/components/creative-tools.css` (trivial exact `#363636`)
+  - `web/components/assistant/xiaopai.css` (trivial exact `#141414`)
+- **Skipped (still listed in §17.3)**:
+  - `web/components/markdown-viewer.css` — `#292929` not exact
+  - `web/components/project-archive-import.css` — `#292929` not exact
+  - skill-detail near-miss greys (`#303030` `#383838` `#333` `#2c2c2c` `#2d2d2d` `#202020` `#191919` …)
+  - creative-tools near `#333`
+  - canvas CSS; payment / G-04 / Decision / GPU
+- **Pattern**: `var(--ds-*, #hex)`; no double wraps; no `--canvas-*` introduced into shell files
+- **Docs**: `docs/design/design-system.md` §17.3 status table + §18 Site-6 note; this handoff
+- **CLEAR**: Site-6 exact-map remaps + docs on this WT tip; no push.

@@ -329,21 +329,26 @@ Status only. **Do not invent** new token values. Shadows remain candidate (see �
 
 **Verdict:** Spacing grid + core type scale + control heights are **in tokens**. Remaining gaps are **shell/canvas local mismatches** (10px/6px radius, 13/17/20px type, canvas space-5 naming, dialog 20px) and **shadows** — document only; default remains docs-only (no token file edit this tip).
 
-### 17.3 邻壳漏网 hex（list only — do NOT hard-migrate）
+### 17.3 Leftover hex (Site-5 list → Site-6 exact-map status)
 
-Non-canvas scan for leftover LibTV/shell palette hardcodes (`#141414` `#212121` `#2e2e2e` `#363636` and close greys `#1a1a1a` `#292929` `#343434`) that Site-1..4 skipped. **List only.** Excludes `design-tokens.css` fallbacks, canvas CSS, payment/G-04/Decision/GPU.
+Non-canvas scan for leftover LibTV/shell palette hardcodes (`#141414` `#212121` `#2e2e2e` `#363636` and close greys `#1a1a1a` `#292929` `#343434`) that Site-1..4 skipped. Excludes `design-tokens.css` fallbacks, canvas CSS, payment/G-04/Decision/GPU.
 
-| File | Hits (approx) | Notes |
+**Site-6 (2026-10-30 Asia/Singapore):** exact-map only to existing `--ds-*` with `var(--ds-*, #hex)` (or existing-shell fallback pattern). No invented tokens. No `--ds-shadow-*`. No canvas CSS. `#343434` → `--ds-surface-3` (token fallback exact `#343434`; verified vs LibTV `#363636`/`#2e2e2e` — not those). `#363636` → `--ds-libtv-divider`. `#1a1a1a` → `--ds-bg-elev`. `#141414` → `--ds-bg`. `#292929` has **no** exact `--ds-*` hex (near `--ds-surface-2` `#2e2e2e`) — **left listed**.
+
+| File | Status | Map / leftover |
 | --- | --- | --- |
-| `web/app/globals.css` | `#363636` (skill chrome), `#1a1a1a` (graph/poster), `#141414` (poster frame) | Shell skill/doc + graph leftovers; not a Site-1..4 remap target |
-| `web/components/skill-detail.css` | `#363636`, `#343434` | Deferred Site-4 shell; top offender among deferred batch |
-| `web/components/feature-progress.css` | `#343434` (tabs/modules/records) | Progress surface; not prior site batch |
-| `web/components/project-archive-import.css` | `#292929` (file/button bg) | Near raised; list only |
-| `web/components/creative-tools.css` | `#363636` (support-tools border) | Creative-tools shell |
-| `web/components/markdown-viewer.css` | `#292929` (inline code bg) | Viewer chrome |
-| `web/components/assistant/xiaopai.css` | `#141414` (preview frame bg) | Assistant product; outside Site-1..4 shells |
-| `web/components/transfer-center.css` | `#343434` (upload progress track) | Site-3 remapped accents; progress track still hard grey |
-| `web/components/personal-center.css` | `#343434` (mode-switch track) | Site-3 remapped; mode chrome still hard grey |
+| `web/app/globals.css` | **Mapped (Site-6)** | `#363636` → `--ds-libtv-divider`; `#1a1a1a` → `--ds-bg-elev`; `#141414` → `--ds-bg` |
+| `web/components/transfer-center.css` | **Mapped (Site-6)** | `#343434` progress track → `--ds-surface-3` |
+| `web/components/personal-center.css` | **Mapped (Site-6)** | `#343434` mode-switch track → `--ds-surface-3` |
+| `web/components/skill-detail.css` | **Mapped (Site-6) CSS only** | `#363636` → `--ds-libtv-divider`; `#343434` → `--ds-surface-3`. Near-miss locals (`#303030` `#383838` `#333` `#2c2c2c` `#2d2d2d` `#202020` `#191919` etc.) **not** exact — left as hex. **No** feat-c / JS / component logic change |
+| `web/components/feature-progress.css` | **Mapped (Site-6)** trivial exact | `#343434` tabs/modules/records → `--ds-surface-3` |
+| `web/components/creative-tools.css` | **Mapped (Site-6)** trivial exact | `#363636` support-tools border → `--ds-libtv-divider`; near `#333` left |
+| `web/components/assistant/xiaopai.css` | **Mapped (Site-6)** trivial exact | `#141414` preview frame → `--ds-bg` |
+| `web/components/markdown-viewer.css` | **Still listed** | `#292929` inline code bg — no exact `--ds-*` |
+| `web/components/project-archive-import.css` | **Still listed** | `#292929` file/button bg — no exact `--ds-*` |
 
-Deferred Site-4 files with **0** of these palette hex on scan: `ui-surface-polish.css`, `creative-team-center.css`, `creation-resource-hub.css`, `asset-library.css` (may still use bare globals — future remap batch, not this list). `director-console.css` **missing** in this WT path.
+Deferred Site-4 files with **0** of these palette hex on scan: `ui-surface-polish.css`, `creative-team-center.css`, `creation-resource-hub.css`, `asset-library.css` (may still use bare globals - future remap batch, not this list). `director-console.css` **missing** in this WT path.
 
+## 18. Site-6 exact-map leftover hex
+
+Date: 2026-10-30 Asia/Singapore. Admin exact-map pass on §17.3 leftovers. No new `--ds-*` hues. No `--ds-shadow-*`. No canvas remaps (separate batch). No payment / G-04 / Decision / GPU. No inventing `#343434` as a new token (uses existing `--ds-surface-3`). Details: [R-1030 handoff](../handoffs/R-1030-frontend-design-standard.md).
