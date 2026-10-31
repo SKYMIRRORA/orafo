@@ -1,4 +1,5 @@
 import { api } from './http';
+import { formatQueueWaitMillisDisplay } from './platform-console-number-format';
 import { getSessionScope } from './session-scope';
 import { cacheScopeKey, readCacheScope, type CacheScope } from './cache/scope';
 
@@ -57,9 +58,9 @@ export function assetVerificationText(value: AssetVerificationObservation): stri
 export function queueObservationText(run: RunObservation): string {
   const ms = run.queueWaitMillis;
   if (ms === null || !Number.isSafeInteger(ms) || ms < 0) return '首次排队等待未知：没有可核对的首次运行事件';
-  const seconds = (ms / 1000).toFixed(1);
-  if (run.queueKind === 'first_running_event') return `首次运行事件前等待 ${seconds} 秒`;
-  if (run.queueKind === 'still_queued') return `采样时仍排队，已等待 ${seconds} 秒`;
+  const amount = formatQueueWaitMillisDisplay(ms);
+  if (run.queueKind === 'first_running_event') return `首次运行事件前等待 ${amount}`;
+  if (run.queueKind === 'still_queued') return `采样时仍排队，已等待 ${amount}`;
   return '首次排队等待未知';
 }
 
