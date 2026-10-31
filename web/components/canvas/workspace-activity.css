@@ -47,6 +47,7 @@
 .workspace-activity-receipt { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 16px; color: #aaa; font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; }
 .workspace-activity-detail { margin: 0 0 16px; color: #ccc; white-space: pre-wrap; overflow-wrap: anywhere; }
 .workspace-activity-source { margin: 20px 0 0; color: #888; font-size: 12px; overflow-wrap: anywhere; }
+.workspace-activity-actor { margin: 8px 0 0; color: #9a9a9a; font-size: 12px; overflow-wrap: anywhere; }
 .creation-process-coverage { display: flex; flex-wrap: wrap; gap: 12px 24px; max-width: 1120px; margin: -8px 0 24px; padding: 0 0 20px; border-bottom: 1px solid #ffffff12; color: #c0c0c0; font-size: 13px; line-height: 1.8; }
 .creation-process-coverage small { flex-basis: 100%; color: #888; font-size: 12px; }
 .creation-process-more,

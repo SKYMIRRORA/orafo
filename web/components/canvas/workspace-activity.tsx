@@ -19,6 +19,7 @@ import {
   type CreationComparison, type CreationShare, type CreationShareMode, type CreationVersion,
   type CreationVersionDetail, type PrepareCreationShare, type ProcessPage, type ProcessStep,
 } from '@/lib/orafo/creation-process';
+import { attributionForHistoricalActivity, historicalActorLabel } from '@/lib/orafo/historical-actor-attribution';
 import type { Snapshot } from '@/lib/orafo/types';
 import './workspace-activity.css';
 
@@ -38,9 +39,11 @@ const downloadBlob = (blob: Blob, name: string) => {
 // Scope changes discard dialogs and every pending asynchronous continuation.
 export function WorkspaceActivity(props: Props) { return <ActivityScope key={`${props.projectId}:${props.branchId}`} {...props} />; }
 
-export function CreationProcessList({ items, objects = [], assets = [], onFocus, onPreview, onOpenRun }: {
+export function CreationProcessList({ items, objects = [], assets = [], onFocus, onPreview, onOpenRun, currentViewerId }: {
   items: ProcessStep[]; objects?: { id: string; title: string; located?: boolean }[]; assets?: Media[];
   onFocus?: (id: string) => void; onPreview?: (asset: Media) => void; onOpenRun?: (runId: string) => void | Promise<void>;
+  /** A22-N04: session viewer — never used as historical actor fallback when actorId is missing. */
+  currentViewerId?: string;
 }) {
   const names = new Map(objects.map(object => [object.id, object])), media = new Map(assets.map(asset => [asset.id, asset]));
   return <div className="workspace-activity-list">{items.map(entry => <article className={`workspace-activity-item is-${entry.kind}`} key={entry.id}>
@@ -49,6 +52,7 @@ export function CreationProcessList({ items, objects = [], assets = [], onFocus,
       <div className="workspace-activity-content"><div className="workspace-activity-receipt"><span>{({ command: '项目修改', run: '创作任务', event: '执行步骤', attempt: '实际调用' })[entry.kind]}</span>{entry.operation && <span>工具 / 操作：{entry.operation}</span>}{entry.step !== undefined && <span>任务第 {entry.step} 步</span>}{entry.sequence !== undefined && <span>回执序号 {entry.sequence}</span>}</div>
         {entry.detail && <p className="workspace-activity-detail">{entry.detail}</p>}<div className="workspace-activity-targets">{entry.objectIds.map(id => { const object = names.get(id); return onFocus && object?.located ? <button key={id} type="button" onClick={() => onFocus(id)}><Focus size={12} />{object.title}</button> : <span key={id}>{object?.title || `原对象 ${id.slice(0, 8)}`}</span>; })}</div>
         <div className="workspace-activity-artifacts">{entry.artifactIds.map(id => { const asset = media.get(id); return asset && onPreview ? <button key={id} type="button" onClick={() => onPreview(asset)}>{asset.mimeType.startsWith('image/') ? <ImageIcon size={20} /> : asset.mimeType.startsWith('video/') ? <Video size={20} /> : <Music2 size={20} />}<span>{asset.name || '原结果素材'}</span></button> : <span key={id}>结果素材 {id.slice(0, 8)}</span>; })}</div>
+        <p className="workspace-activity-actor" data-attribution-kind={attributionForHistoricalActivity(entry, currentViewerId).kind}>{historicalActorLabel(attributionForHistoricalActivity(entry, currentViewerId))}</p>
         <p className="workspace-activity-source">原回执 {entry.sourceId}{entry.runId ? ` · 原任务 ${entry.runId}` : ''}</p>
         {entry.runId && onOpenRun && <button type="button" data-trace-run={entry.runId} onClick={() => { void Promise.resolve(onOpenRun(entry.runId!)).catch(() => undefined); }}>查看原任务去向</button>}
       </div></details></article>)}</div>;
@@ -57,7 +61,7 @@ export function CreationProcessList({ items, objects = [], assets = [], onFocus,
 export function CreationSharePreview({ share }: { share: CreationShare }) {
   const preview = publicCreationPreview(share.manifest);
   return <div className="creation-share-preview"><div className="creation-share-preview-heading"><ShieldCheck size={19} /><div><h3>这次将公开的内容</h3><p>已冻结的只读版本，不跟随项目后续编辑变化。</p></div></div><h4>{preview.title}</h4><p>{preview.mode === 'process' ? `过程与结果 · ${preview.steps.length} 条公开步骤` : '仅结果 · 不公开创作步骤'} · {preview.media.length} 份所选素材</p>
-    {!!preview.steps.length && <ol className="creation-share-public-steps">{preview.steps.map(step => <li key={step.id}><span>{step.title}</span><small>{states[step.state] || step.state} · {format(step.time)}</small>{step.operation && <small>操作：{step.operation}</small>}</li>)}</ol>}
+    {!!preview.steps.length && <ol className="creation-share-public-steps">{preview.steps.map(step => <li key={step.id}><span>{step.title}</span><small>{states[step.state] || step.state} · {format(step.time)}</small>{step.operation && <small>操作：{step.operation}</small>}<small data-attribution-kind={attributionForHistoricalActivity(step).kind}>{historicalActorLabel(attributionForHistoricalActivity(step))}</small></li>)}</ol>}
     <ul className="creation-share-media-list">{preview.media.map(media => <li key={media.id}><span>{media.name || '未命名素材'}</span><small>{mediaKind(media.mimeType)} · {size(media.size)}</small></li>)}</ul>{!preview.media.length && <p className="workspace-activity-note">本次没有选择媒体文件。</p>}
     <p className="workspace-activity-note">提示词、模型内部思考、原始请求、私有会话正文与凭据不进入这份公开预览。</p>{preview.omissions.length > 0 && <div className="workspace-activity-omissions"><strong>此分享保留的边界</strong><ul>{preview.omissions.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
   </div>;

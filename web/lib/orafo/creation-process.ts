@@ -5,6 +5,8 @@ export type ProcessStep = {
   id: string; kind: 'command' | 'run' | 'event' | 'attempt'; sourceId: string;
   runId?: string; sequence?: number; time: string; title: string; state: string;
   objectIds: string[]; artifactIds: string[]; operation?: string; step?: number; detail?: string;
+  /** A22-N04: original-receipt actor when proven. Omit/empty => unknown; never borrow viewer. */
+  actorId?: string;
 };
 export type ProcessCoverage = {
   asOf: string; projectRevision: number; commandCount: number; runCount: number;
@@ -49,7 +51,10 @@ const bad = () => new Error('创作记录响应无效，请刷新核对。');
 const part = (id: string) => { if (!id || id.length > 128) throw new Error('创作记录范围无效。'); return encodeURIComponent(id); };
 const base = (projectId: string) => `/projects/${part(projectId)}`;
 function isStep(value: unknown): value is ProcessStep {
-  return record(value) && text(value.id) && !!value.id && ['command', 'run', 'event', 'attempt'].includes(String(value.kind)) && text(value.sourceId) && text(value.time) && text(value.title) && text(value.state) && strings(value.objectIds) && strings(value.artifactIds);
+  if (!(record(value) && text(value.id) && !!value.id && ['command', 'run', 'event', 'attempt'].includes(String(value.kind)) && text(value.sourceId) && text(value.time) && text(value.title) && text(value.state) && strings(value.objectIds) && strings(value.artifactIds))) return false;
+  // A22-N04: optional actorId from original receipt only; absence stays valid (unknown, not viewer).
+  if (value.actorId !== undefined && !text(value.actorId)) return false;
+  return true;
 }
 function isCoverage(value: unknown): value is ProcessCoverage {
   return record(value) && text(value.asOf) && count(value.projectRevision) && value.privateScope === 'current-author' && typeof value.complete === 'boolean' && strings(value.omissions) && ['commandCount', 'runCount', 'eventCount', 'attemptCount'].every(key => count(value[key])) && record(value.runSequences);

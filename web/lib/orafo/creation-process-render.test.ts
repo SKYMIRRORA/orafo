@@ -20,6 +20,27 @@ describe('read only creation record views', () => {
     const resultOnly = renderToStaticMarkup(createElement(CreationSharePreview, { share: { ...share, mode: 'result', manifest: { ...share.manifest, mode: 'result' } } }));
     expect(resultOnly).toContain('仅结果'); expect(resultOnly).not.toContain('candidate.inspect');
   });
+
+  it("A22-N04: missing actorId shows unknown attribution and never borrows currentViewerId", () => {
+    const html = renderToStaticMarkup(createElement(CreationProcessList, {
+      items: [step],
+      currentViewerId: "viewer-should-not-appear",
+    }));
+    expect(html).toContain('data-attribution-kind="unknown"');
+    expect(html).toContain("行为主体未知");
+    expect(html).not.toContain("viewer-should-not-appear");
+  });
+  it("A22-N04: proven actorId is shown and stays stable when viewer changes", () => {
+    const proven: ProcessStep = { ...step, actorId: "actor-original-9f2a" };
+    const a = renderToStaticMarkup(createElement(CreationProcessList, { items: [proven], currentViewerId: "viewer-alice" }));
+    const b = renderToStaticMarkup(createElement(CreationProcessList, { items: [proven], currentViewerId: "viewer-bob" }));
+    expect(a).toContain('data-attribution-kind="proven"');
+    expect(a).toContain("actor-original-9f2a");
+    expect(a).not.toContain("viewer-alice");
+    expect(b).not.toContain("viewer-bob");
+    expect(a.replace(/viewer-[a-z]+/g, "")).toBe(b.replace(/viewer-[a-z]+/g, ""));
+  });
+
   it('initial render does not save, copy, publish, or replay a project', () => {
     const save = vi.fn(), focus = vi.fn(), open = vi.fn();
     const html = renderToStaticMarkup(createElement(WorkspaceActivity, { projectId: 'project', branchId: 'branch', onSave: save, onFocus: focus, onOpenProject: open }));
