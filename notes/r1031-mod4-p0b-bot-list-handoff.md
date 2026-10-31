@@ -37,3 +37,6 @@ PA P0-A tip `35dbc9193` also touches home/mode routing; this WT base is `3f8fe8c
 
 ## Forbidden untouched
 payment / G-04 / Decision / GPU / harness / novel-script / knowledge / asset deep / archive / mod-5 board / full bot-admin / bot↔bot
+
+## Mild polish (post design-std spot-check)
+Local tip after P1-F: selected/disabled/sec20.5 tokens. See notes/r1031-mod4-p0b-mild-ds-polish.md. No push.

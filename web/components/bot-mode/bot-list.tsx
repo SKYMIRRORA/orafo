@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Bot, CircleAlert, Plus, RefreshCw } from "lucide-react";
 import {
   botGoalsEmptyNote,
@@ -16,6 +16,8 @@ export type BotListProps = {
   onOpenBot: (id: string) => void;
   onCreateGoal?: () => void;
   onOpenAdmin?: () => void;
+  /** Optional current/selected bot id for list row visual state. */
+  selectedBotId?: string;
 };
 
 export function BotList(props: BotListProps) {
@@ -100,7 +102,12 @@ export function BotList(props: BotListProps) {
             <ul className="bot-list-cards">
               {bots.map((bot) => (
                 <li key={bot.id}>
-                  <button type="button" className="bot-list-card" onClick={() => props.onOpenBot(bot.id)}>
+                  <button
+                    type="button"
+                    className={bot.id === props.selectedBotId ? "bot-list-card is-selected" : "bot-list-card"}
+                    aria-current={bot.id === props.selectedBotId ? "true" : undefined}
+                    onClick={() => props.onOpenBot(bot.id)}
+                  >
                     <strong>{bot.name}</strong>
                     <span>{bot.roleBrief}</span>
                     <em>{bot.inProgressCount > 0 ? `${bot.inProgressCount} 项进行中` : "暂无进行中目标"}</em>
