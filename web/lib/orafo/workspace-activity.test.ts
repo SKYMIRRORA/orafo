@@ -28,3 +28,13 @@ describe('actual project activity', () => {
   expect(collectWorkspaceActivity({ ...snapshotFixture(), history: Array.from({ length: 65 }, (_, i) => ({ commandId: String(i), type: 'entity.update', createdAt: '' })) }, [])).toHaveLength(50);
  });
 });
+
+it('A22-N05: missing createdAt stays undefined (not 0 / Date.now stand-in)', () => {
+  const result = collectWorkspaceActivity({
+    ...snapshotFixture(),
+    history: [{ commandId: 'c-missing', type: 'entity.update', createdAt: '' }],
+  }, []);
+  expect(result).toHaveLength(1);
+  expect(result[0].time).toBeUndefined();
+  expect(result[0].updated).toBeUndefined();
+});

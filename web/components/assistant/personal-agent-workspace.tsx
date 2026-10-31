@@ -37,6 +37,7 @@ import {
   type TrajectoryRunEvent,
 } from '@/lib/orafo/node-trajectory-harness';
 import { turnMemoryNote } from '@/lib/orafo/personal-archive';
+import { formatEventOccurrenceTime, EVENT_TIME_VS_READ_REFRESH_ATTR, resolveEventDisplayTime } from '@/lib/orafo/event-time-vs-read-refresh-honesty';
 import { fetchPersonalMemoryPrefs, personalMemoryPrefsLoadErrorMessage, personalMemoryPrefsSaveErrorMessage, personalMemoryPrefsSurface, putPersonalMemoryPrefs, type PersonalMemoryPrefs } from '@/lib/orafo/personal-memory-prefs';
 import { personalNodeForkDataAttr, personalNodeForkHonestyNote, personalNodeHardDeleteDataAttr, personalNodeHardDeleteHonestyNote } from '@/lib/orafo/personal-node-boundary';
 import { deletionMarkerFullChainRefused, pendingDeletionMarkerHonesty } from '@/lib/orafo/personal-deletion-marker';
@@ -87,9 +88,8 @@ function proposalStatus(proposal: PersonalImageProposal) {
   return waiting[child?.state ?? ''] ?? deliveryLabels[proposal.deliveryState] ?? '请重新核对提案';
 }
 function time(value?: string) {
-  if (!value) return '未记录时间';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  // A22-N05: never fill missing occurredAt from Date.now / refresh clock.
+  return formatEventOccurrenceTime(value ?? '');
 }
 function eventLabel(type: string) {
   const known: Record<string, string> = {
@@ -276,7 +276,7 @@ function Turn({ turn, controller, projects, taskView, onOpenProject, member }: {
       {controller.pendingRunIds.includes(turn.run.id) && <p className="paw-subtle" role="status">正在核对原操作回执，执行状态以服务端为准。</p>}
       {turn.proposals.map(proposal => <ImageProposal key={proposal.id} proposal={proposal} turn={turn} controller={controller} projectTitle={projects.find(project => project.id === proposal.projectId)?.title || '原项目'} onOpenProject={onOpenProject} />)}
       <button type="button" className="paw-details-toggle" aria-expanded={detailsOpen} onClick={() => { setDetailsOpen(open => !open); if (!detailsOpen) void controller.loadEvents(turn.run.id); }}>{detailsOpen ? '收起执行经过' : '查看执行经过'}</button>
-      {detailsOpen && <div className="paw-execution"><p>来自原运行的执行记录</p>{trajectoryChildren.some(child => child.kind === 'event' || child.kind === 'tool' || child.kind === 'attempt') ? <ul className="paw-trajectory-children" aria-label="步骤与工具轨迹">{trajectoryChildren.map(child => <li key={child.key} data-child-kind={child.kind}><strong>{child.title}</strong><span>{child.summary}</span>{child.statusLabel && <em>{child.statusLabel}</em>}{child.error && <em className="is-error">{child.error}</em>}</li>)}</ul> : events.length ? <ol>{events.map(event => <li key={event.seq}><span>{inspectionEventLabel(event) ?? eventLabel(event.eventType)}{eventEvidence(event) && <small className="paw-evidence">{eventEvidence(event)}</small>}</span><time>{time(event.occurredAt ?? '')}</time></li>)}</ol> : <p className="paw-subtle">暂时没有更多记录，可重新读取。</p>}<button type="button" onClick={() => void controller.loadEvents(turn.run.id)}><RefreshCw size={12} />读取最新经过</button></div>}
+      {detailsOpen && <div className="paw-execution"><p>来自原运行的执行记录</p>{trajectoryChildren.some(child => child.kind === 'event' || child.kind === 'tool' || child.kind === 'attempt') ? <ul className="paw-trajectory-children" aria-label="步骤与工具轨迹">{trajectoryChildren.map(child => <li key={child.key} data-child-kind={child.kind}><strong>{child.title}</strong><span>{child.summary}</span>{child.statusLabel && <em>{child.statusLabel}</em>}{child.error && <em className="is-error">{child.error}</em>}</li>)}</ul> : events.length ? <ol>{events.map(event => <li key={event.seq}><span>{inspectionEventLabel(event) ?? eventLabel(event.eventType)}{eventEvidence(event) && <small className="paw-evidence">{eventEvidence(event)}</small>}</span><time {...{ [EVENT_TIME_VS_READ_REFRESH_ATTR]: resolveEventDisplayTime({ occurredAt: event.occurredAt ?? '', displayFieldName: 'occurredAt' }).dataState }}>{time(event.occurredAt ?? '')}</time></li>)}</ol> : <p className="paw-subtle">暂时没有更多记录，可重新读取。</p>}<button type="button" onClick={() => void controller.loadEvents(turn.run.id)}><RefreshCw size={12} />读取最新经过</button></div>}
       {!member && personalTurnForkable(turn) && <div className="paw-run-actions"><button type="button" className="paw-fork" aria-label="从此处另开对话" disabled={controller.working || controller.loading} onClick={() => void controller.forkConversation(turn.id).catch(() => undefined)}><GitFork size={12} />从此处另开对话</button></div>}
 
     </div>

@@ -21,12 +21,18 @@ import {
   type CreationVersionDetail, type PrepareCreationShare, type ProcessPage, type ProcessStep,
 } from '@/lib/orafo/creation-process';
 import { attributionForHistoricalActivity, historicalActorLabel } from '@/lib/orafo/historical-actor-attribution';
+import {
+  EVENT_TIME_VS_READ_REFRESH_ATTR,
+  formatEventOccurrenceTime,
+  formatReadWatermarkTime,
+  resolveEventDisplayTime,
+} from '@/lib/orafo/event-time-vs-read-refresh-honesty';
 import type { Snapshot } from '@/lib/orafo/types';
 import './workspace-activity.css';
 
 type Props = { projectId: string; branchId: string; onFocus: (id: string) => void; onSave?: (options?: CreationVersionSaveOptions) => Promise<Snapshot>; saveBlockedReason?: string; onOpenProject?: (id: string) => void; onOpenRun?: (runId: string) => void | Promise<void> };
 type Media = { id: string; name: string; mimeType: string; projectId?: string };
-const format = (value: string) => Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '时间未记录';
+const format = (value: string | number | null | undefined) => formatEventOccurrenceTime(value);
 const states: Record<string, string> = { ...activityState, recorded: '已记录', pausing: '正在暂停', cancel_requested: '正在取消', prepared: '待发布', published: '已发布', revoked: '已撤回', expired: '已到期', completed: '已完成', started: '已开始', accepted: '已接收', dispatched: '已派发', unknown: '结果待核对' };
 const size = (bytes: number) => bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`;
 const mediaKind = honestMediaKindLabel;
@@ -49,7 +55,7 @@ export function CreationProcessList({ items, objects = [], assets = [], onFocus,
   const names = new Map(objects.map(object => [object.id, object])), media = new Map(assets.map(asset => [asset.id, asset]));
   return <div className="workspace-activity-list">{items.map(entry => <article className={`workspace-activity-item is-${entry.kind}`} key={entry.id}>
     <div className="workspace-activity-line-icon">{entry.kind === 'command' ? <Check size={13} /> : <History size={13} />}</div><details>
-      <summary><span className="workspace-activity-title">{entry.title}</span><span className={`workspace-activity-state is-${entry.state}`}>{states[entry.state] || entry.state}</span><time>{format(entry.time)}</time><ChevronDown size={13} /></summary>
+      <summary><span className="workspace-activity-title">{entry.title}</span><span className={`workspace-activity-state is-${entry.state}`}>{states[entry.state] || entry.state}</span><time {...{ [EVENT_TIME_VS_READ_REFRESH_ATTR]: resolveEventDisplayTime({ eventTime: entry.time, displayFieldName: 'time' }).dataState }}>{format(entry.time)}</time><ChevronDown size={13} /></summary>
       <div className="workspace-activity-content"><div className="workspace-activity-receipt"><span>{({ command: '项目修改', run: '创作任务', event: '执行步骤', attempt: '实际调用' })[entry.kind]}</span>{entry.operation && <span>工具 / 操作：{entry.operation}</span>}{entry.step !== undefined && <span>任务第 {entry.step} 步</span>}{entry.sequence !== undefined && <span>回执序号 {entry.sequence}</span>}</div>
         {entry.detail && <p className="workspace-activity-detail">{entry.detail}</p>}<div className="workspace-activity-targets">{entry.objectIds.map(id => { const object = names.get(id); return onFocus && object?.located ? <button key={id} type="button" onClick={() => onFocus(id)}><Focus size={12} />{object.title}</button> : <span key={id}>{object?.title || `原对象 ${id.slice(0, 8)}`}</span>; })}</div>
         <div className="workspace-activity-artifacts">{entry.artifactIds.map(id => { const asset = media.get(id); return asset && onPreview ? <button key={id} type="button" onClick={() => onPreview(asset)}>{asset.mimeType.startsWith('image/') ? <ImageIcon size={20} /> : asset.mimeType.startsWith('video/') ? <Video size={20} /> : <Music2 size={20} />}<span>{asset.name || '原结果素材'}</span></button> : <span key={id}>结果素材 {id.slice(0, 8)}</span>; })}</div>
@@ -158,7 +164,7 @@ function ActivityScope({ projectId, branchId, onFocus, onSave, saveBlockedReason
     <nav className="workspace-activity-filters" aria-label="创作记录视图">{([{ id: 'process', title: '创作过程' }, { id: 'versions', title: '保存版本' }, { id: 'shares', title: '分享' }] as const).map(item => <button type="button" key={item.id} aria-pressed={tab === item.id} onClick={() => { setTab(item.id); setNotice(''); }}>{item.title}{item.id === 'versions' && <span>{versions.length}</span>}</button>)}</nav>
     {error && <p className="workspace-activity-error" role="alert">{error}</p>}{notice && <p className="workspace-activity-notice" role="status">{notice}</p>}
     {tab === 'process' && <><p className="workspace-activity-coverage">当前作者可见的原始回执，按服务端顺序逐页读取。展开只用于回看，不执行工具。</p>
-      {coverage && <div className="creation-process-coverage"><span>项目版本 {coverage.projectRevision}</span><span>{coverage.commandCount} 次修改</span><span>{coverage.runCount} 个任务</span><span>{coverage.eventCount} 条步骤</span><span>{coverage.attemptCount} 次调用</span><small>读取截至 {format(coverage.asOf)}</small></div>}
+      {coverage && <div className="creation-process-coverage"><span>项目版本 {coverage.projectRevision}</span><span>{coverage.commandCount} 次修改</span><span>{coverage.runCount} 个任务</span><span>{coverage.eventCount} 条步骤</span><span>{coverage.attemptCount} 次调用</span><small data-read-watermark="asOf">{formatReadWatermarkTime(coverage.asOf)}</small></div>}
       {coverage && (!coverage.complete || coverage.omissions.length > 0) && <div className="workspace-activity-omissions"><strong>当前记录范围</strong><ul>{coverage.omissions.map((item, index) => <li key={index}>{item}</li>)}</ul>{!coverage.complete && <p>记录覆盖尚不完整，不能据此认定全部步骤均已记录。</p>}</div>}
       {page?.items.length ? <CreationProcessList items={page.items} objects={objects} assets={assets} onFocus={onFocus} onPreview={setPreview} onOpenRun={onOpenRun} /> : <Empty busy={loading} title="这里还没有创作步骤" body="保存编辑、上传素材或进行创作后，可在这里找到真实记录。" />}
       {page?.nextCursor && <button className="creation-process-more" type="button" disabled={moreBusy || loading} onClick={() => void more()}>{moreBusy && <LoaderCircle size={16} className="is-spinning" />}读取更多步骤</button>}{page && <p className="workspace-activity-note">已读取 {page.items.length} 条{page.nextCursor ? '，仍有更多记录' : '，已读到本次范围末尾'}。</p>}</>}

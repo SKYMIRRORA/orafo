@@ -1,3 +1,4 @@
+import { parseEventOccurrenceTime } from './event-time-vs-read-refresh-honesty';
 import type { Snapshot } from './types';
 import type { RunRow } from './runtime';
 
@@ -5,7 +6,7 @@ type Change = { resourceType?: string; resourceId?: string; before?: Record<stri
 export type HistoryRow = { commandId: string; branchId?: string; type: string; createdAt: string; undoneBy?: string; changes?: Change[] };
 export type ActivitySnapshot = Snapshot & { history?: HistoryRow[] };
 export type WorkspaceActivityEntry = {
- id: string; kind: 'edit' | 'run'; title: string; time: number; updated: number;
+ id: string; kind: 'edit' | 'run'; title: string; time: number | undefined; updated: number | undefined;
  state: string; targets: { id: string; title: string; located: boolean }[];
  artifacts: { assetId: string; name: string; media: 'image' | 'audio' | 'video' | 'text' | 'file'; url: string }[];
  count: number; runId?: string;
@@ -23,7 +24,7 @@ const TITLES: Record<string, string> = {
  'assetMetadata.organize': '整理素材', 'project.rename': '重命名项目', 'brief.update': '更新创作要求',
 };
 const MODALITIES: Record<string, string> = { text: '文字创作', image: '图片生成', video: '视频生成', speech: '声音生成', audio: '声音生成' };
-const date = (value: string) => { const parsed = Date.parse(value); return Number.isFinite(parsed) ? parsed : 0; };
+const date = (value: string) => parseEventOccurrenceTime(value);
 const str = (value: unknown) => typeof value === 'string' ? value : '';
 
 /** A read projection of authoritative receipts. It never infers success from chat. */
@@ -64,7 +65,7 @@ export function collectWorkspaceActivity(snapshot: ActivitySnapshot, runs: RunRo
   const ids = [...new Set(run.scope.objectIds ?? [])];
   return { id: `run:${run.id}`, runId: run.id, kind: 'run' as const, title: MODALITIES[run.modality] || '创作任务', time: date(run.createdAt), updated: date(run.updatedAt), state: run.state, targets: ids.map(target), artifacts, count: Math.max(1, artifacts.length, ids.length) };
  });
- return [...edits, ...tasks].sort((a, b) => b.time - a.time || a.id.localeCompare(b.id));
+ return [...edits, ...tasks].sort((a, b) => (b.time ?? Number.NEGATIVE_INFINITY) - (a.time ?? Number.NEGATIVE_INFINITY) || a.id.localeCompare(b.id));
 }
 
 export const activityState: Record<string, string> = {
