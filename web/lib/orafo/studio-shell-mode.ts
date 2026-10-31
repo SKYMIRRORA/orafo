@@ -127,3 +127,48 @@ export function resolveBotRoute(hash: string): BotRoute | null {
 export function isStudioShellMode(value: string): value is StudioShellMode {
   return (MODES as readonly string[]).includes(value);
 }
+
+
+
+/** A18 WO-08: home dual-mode surface — tab label, selected mode, visible content kind, hash destination. */
+export type HomeDualModeContent = 'agent-studio' | 'bot-entry';
+
+export type HomeDualModeSurface = {
+  label: 'Agent' | 'Bot';
+  selected: StudioShellMode;
+  content: HomeDualModeContent;
+  destination: string;
+};
+
+/**
+ * Resolve the one consistent surface for Agent|Bot on home.
+ * Aligns with PA WO-07: agent → #home + agent-studio; bot → #home?mode=bot + bot-entry.
+ */
+export function resolveHomeDualModeSurface(mode: StudioShellMode): HomeDualModeSurface {
+  const selected = parseStudioShellMode(mode) ?? 'agent';
+  if (selected === 'bot') {
+    return {
+      label: 'Bot',
+      selected: 'bot',
+      content: 'bot-entry',
+      destination: homeHashForMode('bot'),
+    };
+  }
+  return {
+    label: 'Agent',
+    selected: 'agent',
+    content: 'agent-studio',
+    destination: homeHashForMode('agent'),
+  };
+}
+
+/** True iff label/selected/content/destination agree with PA WO-07 contract for the mode. */
+export function homeDualModeIsConsistent(surface: HomeDualModeSurface): boolean {
+  const expected = resolveHomeDualModeSurface(surface.selected);
+  return (
+    surface.label === expected.label &&
+    surface.selected === expected.selected &&
+    surface.content === expected.content &&
+    surface.destination === expected.destination
+  );
+}

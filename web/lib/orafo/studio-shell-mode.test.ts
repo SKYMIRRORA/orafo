@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  homeDualModeIsConsistent,
   homeHashForMode,
   inspectStudioShellMode,
   parseStudioShellMode,
   readStudioShellMode,
   isBotRouteId,
   resolveBotRoute,
+  resolveHomeDualModeSurface,
   shellModeFromHash,
   splitHashRoute,
   STUDIO_SHELL_MODE_KEY,
@@ -134,5 +136,63 @@ describe('studio-shell-mode prefs', () => {
     expect(resolveBotRoute('#bot-admin/bots/new?draft=1')).toEqual({ kind: 'admin-new', hash: '#bot-admin/bots/new' });
     expect(resolveBotRoute('#bot-admin/other')).toEqual({ kind: 'not-open', hash: '#bot-admin/other' });
     expect(resolveBotRoute('#bot-admin/bots')).toEqual({ kind: 'not-open', hash: '#bot-admin/bots' });
+  });
+});
+
+describe('A18 WO-08 home dual-mode consistency (PA WO-07 align)', () => {
+  it('agent surface: Agent label + agent-studio content + #home', () => {
+    const surface = resolveHomeDualModeSurface('agent');
+    expect(surface).toEqual({
+      label: 'Agent',
+      selected: 'agent',
+      content: 'agent-studio',
+      destination: '#home',
+    });
+    expect(homeDualModeIsConsistent(surface)).toBe(true);
+  });
+
+  it('bot surface: Bot label + bot-entry content + #home?mode=bot', () => {
+    const surface = resolveHomeDualModeSurface('bot');
+    expect(surface).toEqual({
+      label: 'Bot',
+      selected: 'bot',
+      content: 'bot-entry',
+      destination: '#home?mode=bot',
+    });
+    expect(homeDualModeIsConsistent(surface)).toBe(true);
+  });
+
+  it('rejects mismatched tab/content/destination combinations', () => {
+    expect(homeDualModeIsConsistent({
+      label: 'Agent',
+      selected: 'bot',
+      content: 'bot-entry',
+      destination: '#home?mode=bot',
+    })).toBe(false);
+    expect(homeDualModeIsConsistent({
+      label: 'Bot',
+      selected: 'bot',
+      content: 'agent-studio',
+      destination: '#home?mode=bot',
+    })).toBe(false);
+    expect(homeDualModeIsConsistent({
+      label: 'Bot',
+      selected: 'bot',
+      content: 'bot-entry',
+      destination: '#home',
+    })).toBe(false);
+    expect(homeDualModeIsConsistent({
+      label: 'Agent',
+      selected: 'agent',
+      content: 'agent-studio',
+      destination: '#home?mode=bot',
+    })).toBe(false);
+  });
+
+  it('homeHashForMode destinations match resolveHomeDualModeSurface', () => {
+    expect(resolveHomeDualModeSurface('agent').destination).toBe(homeHashForMode('agent'));
+    expect(resolveHomeDualModeSurface('bot').destination).toBe(homeHashForMode('bot'));
+    expect(shellModeFromHash(resolveHomeDualModeSurface('bot').destination)).toBe('bot');
+    expect(shellModeFromHash(resolveHomeDualModeSurface('agent').destination)).toBeNull();
   });
 });
