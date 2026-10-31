@@ -87,7 +87,7 @@
 /* Wave A: 对话记录 capsules + 节点记录 dual chrome */
 .workspace-history-list.skill-capsules{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .workspace-history-capsule.skill-row{position:relative;display:block;min-height:72px;padding:10px 10px 10px 78px;border:1px solid var(--canvas-line,#ffffff14);border-radius:14px;background:linear-gradient(160deg,#1c2224,#161a1b);transition:border-color .18s ease,background-color .18s ease,transform .18s ease}
-.workspace-history-capsule.skill-row:hover{border-color:#a9f3d54a;background:#202726;transform:translateY(-1px)}
+.workspace-history-capsule.skill-row:hover{border-color:#aaf5d94a;background:#202726;transform:translateY(-1px)}
 .workspace-history-capsule.skill-row.is-current{border-color:#94a99e66;background:#242b29}
 .workspace-history-capsule .skill-row-open{display:flex;width:100%;min-width:0;flex-direction:column;align-items:flex-start;gap:4px;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .workspace-history-capsule .skill-row-open:disabled{opacity:.5;cursor:wait}
@@ -99,8 +99,8 @@
 .workspace-history-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
 .workspace-history-tags>span{padding:1px 6px;border-radius:999px;background:#ffffff10;color:#c8d6cf;font-size:11px;line-height:16px}
 .workspace-history-capsule .skill-row-actions{position:absolute;top:10px;right:8px;display:flex;align-items:center;gap:2px}
-.workspace-history-capsule .skill-try,.workspace-history-archive-action.skill-try{height:28px;min-height:28px;padding:0 10px;border:0;border-radius:999px;background:#a9f3d51a;color:#cfe9db;font:inherit;font-size:12px;cursor:pointer}
-.workspace-history-capsule .skill-try:hover:not(:disabled){background:var(--seal,#a9f3d5);color:var(--seal-ink,#102018)}
+.workspace-history-capsule .skill-try,.workspace-history-archive-action.skill-try{height:28px;min-height:28px;padding:0 10px;border:0;border-radius:999px;background:#aaf5d91a;color:#cfe9db;font:inherit;font-size:12px;cursor:pointer}
+.workspace-history-capsule .skill-try:hover:not(:disabled){background:var(--ds-accent, var(--seal, #aaf5d9));color:var(--ds-accent-ink, var(--seal-ink, #143028))}
 .workspace-history-capsule .workspace-history-item{min-height:0;padding:0;border-radius:0;background:transparent}
 .workspace-history-capsule .workspace-history-item[aria-current=true]{background:transparent}
 .workspace-history-list>div[role=listitem].workspace-history-capsule{display:block;align-items:stretch;gap:0}
