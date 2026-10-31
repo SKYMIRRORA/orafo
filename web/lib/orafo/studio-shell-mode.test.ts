@@ -1,0 +1,79 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  homeHashForMode,
+  parseStudioShellMode,
+  readStudioShellMode,
+  resolveBotRoute,
+  shellModeFromHash,
+  splitHashRoute,
+  STUDIO_SHELL_MODE_KEY,
+  writeStudioShellMode,
+} from './studio-shell-mode';
+
+function memoryStorage() {
+  const values = new Map<string, string>();
+  return {
+    getItem: vi.fn((key: string) => values.get(key) ?? null),
+    setItem: vi.fn((key: string, value: string) => { values.set(key, value); }),
+    values,
+  };
+}
+
+describe('studio-shell-mode prefs', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
+
+  it('parses only agent|bot', () => {
+    expect(parseStudioShellMode('agent')).toBe('agent');
+    expect(parseStudioShellMode('bot')).toBe('bot');
+    expect(parseStudioShellMode('Agent')).toBeNull();
+    expect(parseStudioShellMode('')).toBeNull();
+    expect(parseStudioShellMode(null)).toBeNull();
+  });
+
+  it('reads and writes localStorage prefs; defaults to agent', () => {
+    const storage = memoryStorage();
+    expect(readStudioShellMode(storage)).toBe('agent');
+    expect(writeStudioShellMode('bot', storage)).toBe(true);
+    expect(storage.setItem).toHaveBeenCalledWith(STUDIO_SHELL_MODE_KEY, 'bot');
+    expect(readStudioShellMode(storage)).toBe('bot');
+    expect(writeStudioShellMode('agent', storage)).toBe(true);
+    expect(readStudioShellMode(storage)).toBe('agent');
+  });
+
+  it('survives missing or throwing storage', () => {
+    expect(readStudioShellMode(null)).toBe('agent');
+    expect(writeStudioShellMode('bot', null)).toBe(false);
+    const broken = {
+      getItem: () => { throw new Error('blocked'); },
+      setItem: () => { throw new Error('quota'); },
+    };
+    expect(readStudioShellMode(broken)).toBe('agent');
+    expect(writeStudioShellMode('bot', broken)).toBe(false);
+  });
+
+  it('reads mode from #home?mode= query', () => {
+    expect(shellModeFromHash('#home?mode=bot')).toBe('bot');
+    expect(shellModeFromHash('#home?mode=agent')).toBe('agent');
+    expect(shellModeFromHash('#home')).toBeNull();
+    expect(shellModeFromHash('#projects?mode=bot')).toBeNull();
+    expect(shellModeFromHash('#home?mode=other')).toBeNull();
+    expect(homeHashForMode('bot')).toBe('#home?mode=bot');
+    expect(homeHashForMode('agent')).toBe('#home');
+  });
+
+  it('splits hash path and query', () => {
+    expect(splitHashRoute('#home?mode=bot')).toEqual({ path: 'home', query: 'mode=bot' });
+    expect(splitHashRoute('bot/abc')).toEqual({ path: 'bot/abc', query: '' });
+  });
+
+  it('resolves #bot list vs not-open deep links', () => {
+    expect(resolveBotRoute('#bot')).toEqual({ kind: 'list', hash: '#bot' });
+    expect(resolveBotRoute('#bot?x=1')).toEqual({ kind: 'list', hash: '#bot' });
+    expect(resolveBotRoute('#bot/uuid')).toEqual({ kind: 'not-open', hash: '#bot/uuid' });
+    expect(resolveBotRoute('#bot/uuid/goal/g1')).toEqual({ kind: 'not-open', hash: '#bot/uuid/goal/g1' });
+    expect(resolveBotRoute('#bot-admin')).toEqual({ kind: 'not-open', hash: '#bot-admin' });
+    expect(resolveBotRoute('#bot-admin/bots/new')).toEqual({ kind: 'not-open', hash: '#bot-admin/bots/new' });
+    expect(resolveBotRoute('#home')).toBeNull();
+    expect(resolveBotRoute('#projects')).toBeNull();
+  });
+});

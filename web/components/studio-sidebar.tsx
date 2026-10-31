@@ -16,7 +16,7 @@ const NAV = [
  { id: 'explore', name: '创意示例', icon: Compass },
 ] as const;
 
-type StudioView = 'assets' | 'asset-management' | 'account' | 'storage' | 'home' | 'projects' | 'explore' | 'editor' | 'tools' | 'skills' | 'skill' | 'developer' | 'features' | 'knowledge' | 'director' | 'messages' | 'creative-admin';
+type StudioView = 'assets' | 'asset-management' | 'account' | 'storage' | 'home' | 'projects' | 'explore' | 'editor' | 'tools' | 'skills' | 'skill' | 'developer' | 'features' | 'knowledge' | 'director' | 'messages' | 'creative-admin' | 'bot';
 
 function readSidebarPreference() {
  if (typeof document === 'undefined') return true;
