@@ -1,6 +1,6 @@
 # Canvas acceptance ledger - Batch57 (o6)
 
-AS_OF: 2026-10-31 ~14:25 Asia/Singapore - Batch57 docs-only ledger tip `302bd322a` / annotate `PENDING_ANNOTATE` (new file; **not** Batch56 amend). Base HEAD was `fd5cb500e` (Batch56 sha-fill) / prior tip `910589dcf` · annotate `6716435ba`. Local only - prefer no push (o6 does **not** execute merge/push). **CRITICAL: merge/push AUTHORIZED** (Kane via orafo管理员; carried). **mig 159–162 可推** (docs-record only; o6 does **not** push mig or edit mig files).
+AS_OF: 2026-10-31 ~14:25 Asia/Singapore - Batch57 docs-only ledger tip `302bd322a` / annotate `2af75ee0d` (new file; **not** Batch56 amend). Base HEAD was `fd5cb500e` (Batch56 sha-fill) / prior tip `910589dcf` · annotate `6716435ba`. Local only - prefer no push (o6 does **not** execute merge/push). **CRITICAL: merge/push AUTHORIZED** (Kane via orafo管理员; carried). **mig 159–162 可推** (docs-record only; o6 does **not** push mig or edit mig files).
 
 Scope: verify listed Batch57 tip SHAs on disk; classify **OUT→WAITING** / honest PASS. **CRITICAL honesty (Batch57):** **design-std** PR https://github.com/SKYMIRRORA/orafo/pull/16 tip `656836e37` **已 push 未 merge** — CI Source quality **all failing** (7/7 check-runs `failure` in ~2s; suspected Actions infra; `mergeable_state=unstable`); Kane card optional 「修 Actions」or「跳过红 CI 强制合」**进行中** — do **NOT** invent merge SHA; do **NOT** fake GREEN. **rag-1** Draft PR https://github.com/SKYMIRRORA/orafo/pull/17 tip `20c550494` (mig 157) waiting design-std. **rag-2** tip `e86b97895` READY cherry-pick waiting rag-1. **mod-1** tip `8a2cabd83` AdminTask158 waiting rag-2. **o11** tip `5c317dd1a` brand waiting AdminTask158. Merge order when others merge: **design-std → rag-1 → rag-2 → AdminTask158 → brand shell**. **dual-account 进行中 (PA+33)** — not GREEN. **o10** 空档扫 / 等合入冒烟; **mod-2** film/drama Batch1 (status notes only). **personal-agent O/P/Q carried + Batch R PARKED:** O `e1941f6d1`/`008159066` (mig 161); P `21ee7e784`/`e77a15c78` (no mig 162); Q `eee0f76a8`/`daf67b42b` (mig 162 已落 sibling; main ≤153); **R parked `877492bc3`**. **o8** batch69 `d047cbd01` (batch70 reassigned); **o9** B56 `b409b2a9c` (Batch57 reassigned); **33/mod-5/mem-2 parked**. **No product UI / mig edits.** Prefer skip vitest. No fake GREEN. o6 does **not** merge/push siblings.
 
@@ -11,7 +11,7 @@ Hard avoid: poster/workbench export ownership (mod-5); layer-animation* product 
 | SHA | Role |
 | --- | --- |
 | `302bd322a` | Batch57 ledger tip |
-| `PENDING_ANNOTATE` | Batch57 annotate (tip `302bd322a` + Page 6v) |
+| `2af75ee0d` | Batch57 annotate (tip `302bd322a` + Page 6v) |
 | `fd5cb500e` | Batch56 sha-fill (base HEAD) |
 | `910589dcf` / `6716435ba` | Batch56 ledger + annotate |
 | `ba7cfbfd5` / `46b24bc5d` / `135438388` | Batch55 ledger + annotate + sha-fill |
