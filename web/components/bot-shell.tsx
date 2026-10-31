@@ -607,9 +607,12 @@ function BotDetailShell(props: {
               )}
             </form>
             <p data-bot-detail-created="">创建于 {bot.createdAt}</p>
-            <p role="note" data-bot-detail-open-fields="">
-              仅可编辑已开放字段（名称/简介/说明）。消息与目标面板尚未开通，不会假装已写入。
-            </p>
+            <details data-bot-detail-scope="">
+              <summary>编辑范围</summary>
+              <p role="note" data-bot-detail-open-fields="">
+                仅可编辑已开放字段（名称/简介/说明）。消息与目标面板尚未开通，不会假装已写入。
+              </p>
+            </details>
           </div>
         )}
       </ShellChrome>
