@@ -16,6 +16,7 @@ import {readAuthoring,downloadWatermarkedCopy} from '@/lib/orafo/account-authori
 import {getSessionScope} from '@/lib/orafo/session-scope';
 import {WorkspaceLoading, WorkspacePager} from "./workspace-list-controls";
 import {listPage} from "@/lib/orafo/workspace-list";
+import { assetLibraryFilterChips, assetLibraryFilterIsActive, assetLibraryPanelFilterCount, emptyAssetLibraryFilterConditions } from '@/lib/orafo/asset-library-filter-honesty';
 import "./asset-library.css";
 
 const mediaTypes = [
@@ -92,9 +93,30 @@ export default function AssetLibrary({ onOpenProject, onProjects, onStorage, onM
   useEffect(()=>setPage(1),[scope,projectId,media,kind,adoption,query,order]);
   const uploadProjects=catalog.projects.filter(project=>!project.status||project.status==='active');
   const selected = catalog.items.find(item => item.key === selectedKey);
-  const filtered = !!query.trim() || media !== "all" || kind !== "all" || adoption !== "all" || projectId !== "all" || order !== "newest";
-  const extraFilters = Number(projectId !== "all") + Number(kind !== "all") + Number(adoption !== "all") + Number(order !== "newest");
-  function clearFilters() { setQuery(""); setMedia("all"); setKind("all"); setAdoption("all"); setProjectId("all"); setOrder("newest"); }
+  const filterConditions = { projectId, media, kind, adoption, query, order };
+  const filtered = assetLibraryFilterIsActive(filterConditions);
+  const extraFilters = assetLibraryPanelFilterCount(filterConditions);
+  const activeFilterChips = assetLibraryFilterChips(filterConditions, {
+    projectName: catalog.projects.find(project => project.id === projectId)?.name,
+    kindNames,
+  });
+  function clearFilters() {
+    const cleared = emptyAssetLibraryFilterConditions();
+    setQuery(cleared.query);
+    setMedia(cleared.media as typeof media);
+    setKind(cleared.kind as typeof kind);
+    setAdoption(cleared.adoption as typeof adoption);
+    setProjectId(cleared.projectId);
+    setOrder(cleared.order as typeof order);
+  }
+  function clearFilterChip(key: (typeof activeFilterChips)[number]["key"]) {
+    if (key === "query") setQuery("");
+    else if (key === "media") setMedia("all");
+    else if (key === "project") setProjectId("all");
+    else if (key === "kind") setKind("all");
+    else if (key === "adoption") setAdoption("all");
+    else if (key === "order") setOrder("newest");
+  }
   function openUpload(file: File | null = null) { if (!writable) return; setDroppedFile(file); setUploadOpen(true); }
   return <section className={`asset-library${dragging ? " is-dragging" : ""}`} aria-label="工作室资产" onDragEnter={event => { if (event.dataTransfer.types.includes("Files") && writable) { event.preventDefault(); dragDepth.current++; setDragging(true); } }} onDragOver={event => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); }} onDragLeave={() => { dragDepth.current = Math.max(0, dragDepth.current - 1); if (!dragDepth.current) setDragging(false); }} onDrop={event => { event.preventDefault(); dragDepth.current = 0; setDragging(false); if (event.dataTransfer.files.length > 1) toast.message("请逐个上传，每个文件都可以选择所属项目"); if (event.dataTransfer.files[0]) openUpload(event.dataTransfer.files[0]); }}>
     <header className="asset-page-heading"><div><h1>资产</h1><span className="asset-total">{phase === "loading" ? "读取中" : catalog.items.length}</span></div><button type="button" className="primary-button" disabled={!writable || phase !== "ready" || !uploadProjects.length} onClick={() => openUpload()}><Upload size={15} />上传资产</button></header>
@@ -105,7 +127,7 @@ export default function AssetLibrary({ onOpenProject, onProjects, onStorage, onM
         <div className="asset-toolbar-actions">{(onStorage || onManage) && <div className="asset-toolbar-links">{onStorage && <button type="button" className="asset-filter-toggle" onClick={onStorage}>存储空间</button>}{onManage && <button type="button" className="asset-filter-toggle" onClick={onManage}>整理与回收</button>}</div>}<div className="asset-search"><Search size={16} /><input aria-label="搜索资产" value={query} onChange={event => setQuery(event.target.value)} placeholder="搜索资产" /><button type="button" aria-label="清除资产搜索" disabled={!query} onClick={() => setQuery("")}><X size={14} /></button></div><button type="button" className="asset-filter-toggle" title="筛选与排序" aria-label={extraFilters ? `筛选与排序，已设置 ${extraFilters} 项` : "筛选与排序"} aria-expanded={filtersOpen} aria-controls="asset-filter-panel" onClick={() => setFiltersOpen(value => !value)}><SlidersHorizontal size={17} />{extraFilters > 0 && <span>{extraFilters}</span>}</button></div>
       </div>
       {filtersOpen && <div className="asset-filter-panel" id="asset-filter-panel"><div className="asset-filter-selects"><label><span className="sr-only">所属项目筛选</span><select value={projectId} onChange={event => setProjectId(event.target.value)}><option value="all">全部项目</option>{catalog.projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label><label><span className="sr-only">资产用途</span><select value={kind} onChange={event => setKind(event.target.value as typeof kind)}><option value="all">全部用途</option>{Object.entries(kindNames).map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></label><label><span className="sr-only">资产采用状态</span><select value={adoption} onChange={event => setAdoption(event.target.value as typeof adoption)}><option value="all">全部状态</option><option value="adopted">已采用</option><option value="unadopted">未采用</option></select></label><label><span className="sr-only">资产排序</span><select value={order} onChange={event => setOrder(event.target.value as typeof order)}><option value="newest">最新在前</option><option value="oldest">最早在前</option><option value="name">名称排序</option></select></label></div><div className="asset-view-options"><div className="asset-layout-toggle" role="group" aria-label="资产显示方式"><button type="button" aria-label="网格视图" aria-pressed={layout === "grid"} onClick={() => setLayout("grid")}><LayoutGrid size={16} /></button><button type="button" aria-label="列表视图" aria-pressed={layout === "list"} onClick={() => setLayout("list")}><List size={17} /></button></div><button type="button" className="asset-icon-button" aria-label="刷新资产" disabled={refreshing} onClick={() => setVersion(value => value + 1)}><RefreshCw size={16} className={refreshing ? "asset-spinning" : ""} /></button></div></div>}
-      {filtered && <div className="asset-active-filters" aria-label="已生效的资产筛选">{projectId !== "all" && <button type="button" onClick={() => setProjectId("all")} aria-label="清除项目筛选"><span>{catalog.projects.find(project => project.id === projectId)?.name || "指定项目"}</span><X size={12} /></button>}{kind !== "all" && <button type="button" onClick={() => setKind("all")}>{kindNames[kind]}<X size={12} /></button>}{adoption !== "all" && <button type="button" onClick={() => setAdoption("all")}>{adoption === "adopted" ? "已采用" : "未采用"}<X size={12} /></button>}{order !== "newest" && <button type="button" onClick={() => setOrder("newest")}>{order === "name" ? "名称排序" : "最早在前"}<X size={12} /></button>}<button type="button" className="asset-clear" onClick={clearFilters}>清除筛选</button></div>}
+      {filtered && <div className="asset-active-filters" aria-label="已生效的资产筛选">{activeFilterChips.map(chip => <button type="button" key={chip.key} onClick={() => clearFilterChip(chip.key)} aria-label={`清除${chip.label}筛选`}><span>{chip.label}</span><X size={12} /></button>)}<button type="button" className="asset-clear" onClick={clearFilters}>清除筛选</button></div>}
         {phase === "error" && <div className="asset-read-error" role="alert"><span>资产读取失败，请检查服务连接后重试。{catalog.items.length > 0 && "下方保留上次读取的内容。"}</span><button type="button" onClick={() => setVersion(value => value + 1)}>重新读取</button></div>}
         {catalog.recycleUnavailable && <div className="asset-read-error" role="status"><span>当前服务尚未接入回收站。此处保留可读原件与历史，回收站分类尚未核对。</span></div>}
         {catalog.failures.length > 0 && <div className="asset-read-error" role="status"><span>{catalog.failures.length} 个项目未能读取，当前列表不完整：{catalog.failures.map(project => project.name).join("、")}</span><button type="button" disabled={refreshing} onClick={() => setVersion(value => value + 1)}>重试</button></div>}
