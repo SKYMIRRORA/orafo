@@ -23,6 +23,8 @@
 
 Status legend: **PASS** = this Batch S verified locally (isolation harness/unit). **WAITING-33-live** = desk dual-account owned by agent 33. **BLOCKED** = env/DB/tool missing for local re-run. **FAIL** = local command failed. Never upgrade WAITING-33-live → PASS without 33 return.
 
+**Admin S.1b defaults:** checklist conversation rows are **private-only** (omit `personaId`). Member+`personaId` is an optional side track, not the main dual-account table. DeletionMarker HTTP inspect does not exist — **404 = EXPECTED** (harness-only). Desk mig 159–162 = **APPLIED** on `127.0.0.1:55432/orafo` (see S.1b); not BLOCKED-mig.
+
 | # | Thin slice | Batches | Expected honesty / API outcomes | Local (Batch S) | Desk dual-account |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Account isolation (cross-account refuse) | A–B | Other account cannot read/write personal threads; HTTP 403/404 boundary | PASS (prior A–B + httpapi suite green this batch) | WAITING-33-live |
@@ -117,12 +119,19 @@ POST /api/v1/runtime/node-conversations
 GET  /api/v1/runtime/node-conversations?projectId=<uuid>&branchId=<uuid>
 ```
 
-### Still needs Kane/admin
+### Kane/admin decisions (S.1b resolved)
 
-- Checklist: private-only vs member `personaId` (Developer-gated) for desk conversation rows.
-- Whether HTTP DeletionMarker inspect should ever exist (today harness-only by design).
-- Desk DB mig 159–162 applied before O/Q delete/fork desk claims.
+1. Checklist default **private-only** (omit `personaId`); member+personaId = optional side track, not main dual-account table.
+2. **No** public HTTP DeletionMarker inspect; harness-only; HTTP 404 = **EXPECTED**.
+3. Desk DB mig **159–162**: **APPLIED** on desk/runtime `127.0.0.1:55432/orafo` (`schema_migrations` full filenames; verified 2026-10-31 Asia/Singapore). Not **BLOCKED-mig**. Evidence in [Batch S.1 desk blockers](2026-10-31-personal-agent-batch-S1-desk-blockers.md).
 
-### S.1 commits
+### Admin tip text (exact)
 
-Docs-only on this branch; feat none; **do not merge #18**. Tip after push = `git log -1`.
+```
+Batch S.1b admin: dual-account checklist default private-only (omit personaId; member+personaId = optional side track). DeletionMarker inspect stays harness-only — HTTP 404 EXPECTED (no public inspect). Desk DB 127.0.0.1:55432/orafo schema_migrations: 159–162 ALL APPLIED (159_personal_conversation_deletion_marker.sql, 160_personal_agent_preferences.sql, 161_node_conversation_deletion.sql, 162_node_conversation_fork.sql; applied 2026-10-31 14:19:46 Asia/Singapore). Not BLOCKED-mig. PR #18 unmerged. Tip = git log -1 after this docs commit.
+```
+
+### S.1 / S.1b commits
+
+Docs-only on this branch; feat none; **do not merge #18**. Leave untracked `backend/migrations/153_account_starred_skill_ids.sql` alone. Tip after push = `git log -1`.
+
