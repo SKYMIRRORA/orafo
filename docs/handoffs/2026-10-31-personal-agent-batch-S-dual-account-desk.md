@@ -86,3 +86,43 @@ Batch S: dual-account **desk checklist** + local harness re-PASS (go harness/htt
 - No payment/G-04/Decision/GPU/image/Meter
 - No inventing dual-account GREEN
 - Honest PASS / WAITING-33-live only
+
+## Batch S.1 — agent-33 desk blocker findings (2026-10-31 Asia/Singapore)
+
+Investigation tip: `f47058813`. Full write-up: [Batch S.1 desk blockers](2026-10-31-personal-agent-batch-S1-desk-blockers.md). **No invent GREEN.** PR still **#18**.
+
+| Blocker | 33 | Root cause (file:symbol) | Correct call | Thin fix? |
+| --- | --- | --- | --- | --- |
+| memories POST 400 `invalid_argument` | BLOCKED | `personalDecode` requires `id,messageId,text`; `CreatePersonalMemory` + `personalAgentID`/`personalAgentText` (`personal_agent_memory.go` / `data/personal_agent_memory.go`) | `POST /api/v1/personal-agent/memories` + CSRF + `{"id":"<uuid>","messageId":"<uuid>","text":"…≤500"}` | Docs only — client contract |
+| personal conv create 403 `NO_PERMISSION` | BLOCKED | Sole `NO_PERMISSION` = `SetDramaDeveloperAuthorize` (`cmd/api/runtime.go`); create invokes only if `personaId!=""` (`personal_http.go` POST `/personal/conversations`). Private owner/editor write uses `AUTH_REVOKED` otherwise | `POST /api/v1/runtime/personal/conversations` body `{"id":"<uuid>","title":"…"}` **omit personaId**; cookie + `X-CSRF-Token` | None — not a private-create regression |
+| deletion-marker inspect 404 | PARTIAL | `InspectPersonalDeletionMarkerMixedKindOnce` harness-only (`personal_deletion.go`); **no HTTP route** | Do not HTTP-inspect; use DELETE honesty note + `go test` harness inspect/process | None — 404 expected |
+| node list/create 400 | WAITING | Create requires `id,projectId,branchId,targetObjectId`; list requires `?projectId=&branchId=` (`node_conversation_http.go`) | Four-UUID create body; list query both IDs from real project | Docs only — fixture contract |
+
+### Correct path / body cheat-sheet for 33 retry
+
+```text
+POST /api/v1/personal-agent/memories
+  Cookie + X-CSRF-Token
+  {"id":"<uuid>","messageId":"<uuid>","text":"自然光与克制对白"}  → 201
+
+POST /api/v1/runtime/personal/conversations
+  Cookie + X-CSRF-Token
+  {"id":"<uuid>","title":"创作讨论"}   # NO personaId for private
+  → 201/200; if 403 read error.code (NO_PERMISSION ⇒ personaId/Developer; AUTH_REVOKED ⇒ role)
+
+DeletionMarker inspect HTTP: DOES NOT EXIST on this tip (harness-only).
+
+POST /api/v1/runtime/node-conversations
+  {"id":"<uuid>","projectId":"<uuid>","branchId":"<uuid>","targetObjectId":"<uuid>"}
+GET  /api/v1/runtime/node-conversations?projectId=<uuid>&branchId=<uuid>
+```
+
+### Still needs Kane/admin
+
+- Checklist: private-only vs member `personaId` (Developer-gated) for desk conversation rows.
+- Whether HTTP DeletionMarker inspect should ever exist (today harness-only by design).
+- Desk DB mig 159–162 applied before O/Q delete/fork desk claims.
+
+### S.1 commits
+
+Docs-only on this branch; feat none; **do not merge #18**. Tip after push = `git log -1`.
