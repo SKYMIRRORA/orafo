@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createHttp, OrafoApiError } from "./http";
-import { cancelFilmExport, downloadFilmExport, downloadFixedFilmSubtitles, filmRenderSchema, getFilmExportStatus, prepareFilmExport, readFilmExportFile, readFixedFilmSubtitles, startFilmExport } from "./film-export";
+import { cancelFilmExport, downloadFilmExport, downloadFilmSubtitles, downloadFixedFilmSubtitles, filmRenderSchema, getFilmExportStatus, prepareFilmExport, readFilmExportFile, readFixedFilmSubtitles, startFilmExport } from "./film-export";
 import { readDownloadHandoffs } from "./transfers";
 
 const ids = Array.from({ length: 6 }, (_, i) => `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`);
@@ -161,5 +161,74 @@ describe("server compiled film delivery", () => {
     const prepared = await prepareFilmExport(options, http);
     await expect(getFilmExportStatus(prepared, http)).rejects.toMatchObject({ code: "render_receipt_mismatch" });
     expect(calls.some(call => call.path.includes("/assets/"))).toBe(false);
+  });
+});
+
+
+describe("current-branch subtitle download handoff journal (A21-N03 residual)", () => {
+  it("journals byte-backed handed_to_browser after a verified current SRT handoff", async () => {
+    const srt = [
+      "1",
+      "00:00:00,000 --> 00:00:01,000",
+      "hello",
+      "",
+      "2",
+      "00:00:01,000 --> 00:00:02,000",
+      "world",
+      "",
+    ].join("\n");
+    const exportUrl = `/api/v1/projects/${projectId}/export?format=srt&branchId=${branchId}`;
+    const { http } = transport((method, path) => {
+      if (method === "POST" && path === `/api/v1/projects/${projectId}/exports`) {
+        return json({ url: exportUrl });
+      }
+      if (method === "GET" && path.startsWith(`/api/v1/projects/${projectId}/export?`)) {
+        return new Response(srt, { status: 200, headers: { "Content-Type": "text/plain;charset=utf-8" } });
+      }
+      return json({ error: "unexpected" }, 500);
+    });
+    const values = new Map<string, string>();
+    const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
+    const click = vi.fn();
+    vi.stubGlobal("window", { localStorage: storage, dispatchEvent: vi.fn() });
+    vi.stubGlobal("document", { createElement: () => ({ href: "", download: "", click }) });
+    vi.useFakeTimers();
+    try {
+      await expect(downloadFilmSubtitles({ projectId, branchId, captionCount: 2, workspaceId, userId: actorId }, () => true, http)).resolves.toBe(true);
+      expect(click).toHaveBeenCalledOnce();
+      const scope = { workspaceId, userId: actorId };
+      const rows = readDownloadHandoffs(scope, storage);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ projectId, name: "字幕.srt", source: "subtitle", state: "handed_to_browser" });
+      expect(rows[0].size).toBeGreaterThan(0);
+      expect(readDownloadHandoffs({ ...scope, userId: ids[5] }, storage)).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("does not journal when cue count mismatches (no handoff)", async () => {
+    const srt = ["1", "00:00:00,000 --> 00:00:01,000", "only-one", ""].join("\n");
+    const exportUrl = `/api/v1/projects/${projectId}/export?format=srt&branchId=${branchId}`;
+    const { http } = transport((method, path) => {
+      if (method === "POST" && path === `/api/v1/projects/${projectId}/exports`) return json({ url: exportUrl });
+      if (method === "GET" && path.startsWith(`/api/v1/projects/${projectId}/export?`)) {
+        return new Response(srt, { status: 200, headers: { "Content-Type": "text/plain;charset=utf-8" } });
+      }
+      return json({ error: "unexpected" }, 500);
+    });
+    const values = new Map<string, string>();
+    const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
+    const click = vi.fn();
+    vi.stubGlobal("window", { localStorage: storage, dispatchEvent: vi.fn() });
+    vi.stubGlobal("document", { createElement: () => ({ href: "", download: "", click }) });
+    try {
+      await expect(downloadFilmSubtitles({ projectId, branchId, captionCount: 2, workspaceId, userId: actorId }, () => true, http)).resolves.toBe(false);
+      expect(click).not.toHaveBeenCalled();
+      expect(readDownloadHandoffs({ workspaceId, userId: actorId }, storage)).toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

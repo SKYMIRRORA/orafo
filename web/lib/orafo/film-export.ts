@@ -260,24 +260,27 @@ export function srtCueCount(body: string) {
   return body.split(/\r?\n/).filter((line) => CUE_TIME.test(line)).length;
 }
 
-export async function downloadFilmSubtitles(input: { projectId: string; branchId: string; captionCount: number }, isCurrent: () => boolean = () => true) {
+export async function downloadFilmSubtitles(input: { projectId: string; branchId: string; captionCount: number; workspaceId: string; userId: string }, isCurrent: () => boolean = () => true, http: Http = api) {
   if (!isCurrent()) return false;
   const request = filmSubtitleExportRequest(input.projectId, input.branchId);
-  const created = await api.request<{ url?: string }>(request.method, request.path, request.body);
+  const created = await http.request<{ url?: string }>(request.method, request.path, request.body);
   if (!isCurrent()) return false;
   const url = created.url ?? "";
   const marker = `/api/v1/projects/${input.projectId}/export?`;
   if (!url.startsWith(marker)) return false;
   if (new URLSearchParams(url.slice(url.indexOf("?") + 1)).get("format") !== "srt") return false;
-  const blob = await api.requestBlob("GET", url.slice("/api/v1".length));
+  const blob = await http.requestBlob("GET", url.slice("/api/v1".length));
   const text = await blob.text();
   if (!isCurrent()) return false;
   if (srtCueCount(text) !== input.captionCount) return false;
-  const objectUrl = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  const delivery = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const objectUrl = URL.createObjectURL(delivery);
   const link = document.createElement("a");
   link.href = objectUrl;
   link.download = "字幕.srt";
   link.click();
   setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  // A21-N03 residual: already-wired current-SRT handoff must journal byte-backed transfer (sibling Fixed path already did).
+  recordDownloadHandoff({ workspaceId: input.workspaceId, userId: input.userId }, { projectId: input.projectId, name: "字幕.srt", size: delivery.size, source: "subtitle" });
   return true;
 }
