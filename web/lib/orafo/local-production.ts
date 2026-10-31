@@ -6,6 +6,7 @@ import { requireBrowserSlotLock, BrowserSlotLockUnavailable } from '@/lib/orafo/
 import { browserOperationSlots, BrowserOperationSlotUnavailable, type BrowserOperationSlots } from '@/lib/orafo/browser-operation-slots';
 import { isTextNode } from '@/lib/orafo/node-studio';
 import { snapshotToProject } from '@/lib/orafo/mapping';
+import { assessLocalProductionAcceptance } from '@/lib/orafo/artifact-objective-check-honesty';
 import type { Snapshot } from '@/lib/orafo/types';
 
 export type LocalProject = { projectId: string; branchId: string };
@@ -225,7 +226,17 @@ export class LocalProductionClient {
   async accept(view: LocalInspection, taskId: string): Promise<LocalOperationResult> {
     requireBrowserSlotLock(); const binding = this.bind(); if (await this.pending()) throw pendingError();
     const reviewed = view.tasks.find(row => row.task.id === taskId), plan = parsePlan(view.plan, binding.scope, this.deps.project, view.plan.id);
-    if (!reviewed || reviewed.error || !reviewed.artifact?.contractPassed || reviewed.task.state !== 'delivered' || reviewed.task.spec.recipe === 'text.prepare' && (!reviewed.text || !plainLocalContent(reviewed.task.frozen.content)) || reviewed.task.spec.recipe === 'asset.inspect' && !reviewed.image) throw new Error('请先完整读取当前候选，再明确签收这一项。');
+    const payloadPresent = reviewed?.task.spec.recipe === 'text.prepare'
+      ? !!(reviewed.text && plainLocalContent(reviewed.task.frozen.content))
+      : !!reviewed?.image;
+    const objective = assessLocalProductionAcceptance({
+      recipe: reviewed?.task.spec.recipe ?? '',
+      contractPassed: reviewed?.artifact?.contractPassed,
+      checks: reviewed?.artifact?.checks,
+      refs: reviewed?.artifact?.refs,
+      payloadPresent,
+    });
+    if (!reviewed || reviewed.error || reviewed.task.state !== 'delivered' || !objective.allowAcceptance) throw new Error(objective.message || '请先完整读取当前候选，再明确签收这一项。');
     const pin: LocalTaskPin = { planId: plan.id, taskId, generation: reviewed.task.generation, runId: reviewed.task.runId }, fresh = await this.get(binding, plan.id), task = acceptedTask(fresh, pin);
     if (fresh.revision !== plan.revision || task.revision !== reviewed.task.revision || task.state !== 'delivered' || !equal(taskArtifacts(fresh, task), taskArtifacts(plan, reviewed.task))) throw new Error('原计划、代次或产物已变化，请重新读取并核对；没有提交签收。');
     const messageId = crypto.randomUUID(), request: AcceptBody = { messageId, kind: 'accept', taskIds: [taskId], expectedPlanRevision: fresh.revision, expectedTaskRevisions: { [taskId]: task.revision }, text: '已查看这项固定结果；仅签收候选，不写入正式文稿或采用素材。' };

@@ -7,6 +7,7 @@ import { getSessionScope, onSessionScope } from '@/lib/orafo/session-scope';
 import { shownError } from '@/lib/orafo/shown-error';
 import { useExecutionFormDraft } from '@/lib/orafo/use-execution-form-draft';
 import { LOCAL_PRODUCTION_NOTICE, LocalProductionClient, localSources, localTextSources, type LocalInspection, type LocalOperationResult, type LocalPending, type LocalProject, type LocalTaskPin, type LocalTaskView } from '@/lib/orafo/local-production';
+import { assessLocalProductionAcceptance, artifactObjectiveCheckDataProps } from '@/lib/orafo/artifact-objective-check-honesty';
 import type { Snapshot } from '@/lib/orafo/types';
 import './local-production-workbench.css';
 
@@ -84,13 +85,21 @@ export function LocalProductionWorkbench(props: Props) {
     </details>
     {form.value.planId && <div className="pc-local-read"><code>原计划 {form.value.planId}</code><button type="button" disabled={busy} onClick={() => void perform(async () => { await read(form.value.planId); setNotice('已读取原任务与真实结果，没有启动新任务。'); })}>读取原任务与结果</button></div>}
     {inspection && <section className="pc-local-results" aria-label="本地工具实际结果"><h4>原计划：{executionState(inspection.plan.state)}</h4><p className="pc-muted">版本 {inspection.plan.revision} · 原运行 {inspection.plan.runId}</p>{inspection.tasks.map(view => {
-      const name = taskName(view), canAccept = props.canWrite && !busy && !pending && view.task.state === 'delivered' && view.artifact?.contractPassed && !view.error && (view.task.spec.recipe === 'text.prepare' ? !!view.text : !!view.image);
+      const name = taskName(view);
+      const objective = assessLocalProductionAcceptance({
+        recipe: view.task.spec.recipe,
+        contractPassed: view.artifact?.contractPassed,
+        checks: view.artifact?.checks,
+        refs: view.artifact?.refs,
+        payloadPresent: view.task.spec.recipe === 'text.prepare' ? view.text !== undefined && view.text !== null : !!view.image,
+      });
+      const canAccept = props.canWrite && !busy && !pending && view.task.state === 'delivered' && objective.allowAcceptance && !view.error;
       return <article className="pc-local-result" key={`${view.task.id}:${view.task.generation}:${view.task.runId}`} aria-label={`${name}原任务结果`}>
         <header className="pc-section-heading"><h4>{name}</h4><span>{view.task.state === 'accepted' ? '已签收' : executionState(view.task.state)}</span></header><p className="pc-muted">第 {view.task.generation} 代 · 原任务 {view.task.id} · 原运行 {view.task.runId}</p>
         {view.task.reason && <p className="pc-muted">{view.task.reason}</p>}
         <details><summary>实际固定来源：{view.task.frozen.title || '原内容'} v{view.task.frozen.objectRevision}</summary><pre>{view.task.frozen.content}</pre></details>
         {view.artifact && <><p className="pc-muted">{view.artifact.contractPassed ? '原产物合同通过' : '原产物合同未通过'} · {view.artifact.id}</p><details><summary>原工具检查报告</summary><pre>{JSON.stringify({ report: view.artifact.report, checks: view.artifact.checks, refs: view.artifact.refs }, null, 2)}</pre></details></>}
-        {view.error && <p className="pc-error" role="alert">{view.error}</p>}
+        {objective.outcome !== 'pass' && objective.message && <p className="pc-muted" role="status" {...artifactObjectiveCheckDataProps(objective.outcome)}>{objective.message}</p>}{view.error && <p className="pc-error" role="alert">{view.error}</p>}
         {view.text !== undefined && <details open><summary>实际文稿候选全文</summary><pre>{view.text}</pre></details>}{view.image && <ImagePreview image={view.image} />}
         {view.task.state === 'delivered' && <><label className="pc-local-check"><input type="checkbox" aria-label={`${name}签收确认`} checked={!!reviewed[view.task.id]} disabled={!canAccept} onChange={event => setReviewed(previous => ({ ...previous, [view.task.id]: event.target.checked }))} /><span>我已查看这一项的固定来源和完整结果。</span></label><button type="button" className="pc-primary" disabled={!canAccept || !reviewed[view.task.id]} onClick={() => void perform(async () => { if (!reviewed[view.task.id]) return; setReviewed({}); await result(await client.accept(inspection, view.task.id)); })}>签收这一项候选</button></>}
       </article>;
