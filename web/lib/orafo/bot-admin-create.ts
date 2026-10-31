@@ -33,6 +33,20 @@ export function botAdminCreateStatusCopy(
   return '';
 }
 
+/** Sync gate for create POST: blocks empty name, not-wired, loading, and in-flight latch (double-submit). */
+export function botAdminCreateShouldPost(input: {
+  wiring?: BotAdminCreateWiring;
+  name: string;
+  loading?: boolean;
+  inFlight?: boolean;
+}): boolean {
+  const wiring = input.wiring ?? BOT_ADMIN_CREATE_WIRING;
+  if (wiring !== 'live') return false;
+  if (input.loading || input.inFlight) return false;
+  if (!input.name.trim()) return false;
+  return true;
+}
+
 /** Resolve create-form UI phase. Distinguishes empty / not-wired / loading / error; no fake success. */
 export function resolveBotAdminCreateState(input: {
   wiring?: BotAdminCreateWiring;

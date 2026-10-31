@@ -4,6 +4,7 @@ import {
   BOT_ADMIN_CREATE_WIRING,
   botAdminCreateStatusCopy,
   botAdminCreateSubmitEnabled,
+  botAdminCreateShouldPost,
   resolveBotAdminCreateState,
 } from './bot-admin-create';
 
@@ -42,5 +43,15 @@ describe('bot-admin-create wiring', () => {
     });
     expect(resolveBotAdminCreateState({ wiring: 'live', name: '甲' }).canSubmit).toBe(true);
     expect(botAdminCreateSubmitEnabled('live')).toBe(true);
+  });
+
+  it('botAdminCreateShouldPost blocks empty/not-wired/loading/inFlight; allows live filled', () => {
+    expect(botAdminCreateShouldPost({ wiring: 'not-wired', name: '甲' })).toBe(false);
+    expect(botAdminCreateShouldPost({ wiring: 'live', name: '' })).toBe(false);
+    expect(botAdminCreateShouldPost({ wiring: 'live', name: '   ' })).toBe(false);
+    expect(botAdminCreateShouldPost({ wiring: 'live', name: '甲', loading: true })).toBe(false);
+    expect(botAdminCreateShouldPost({ wiring: 'live', name: '甲', inFlight: true })).toBe(false);
+    expect(botAdminCreateShouldPost({ wiring: 'live', name: '甲', loading: true, inFlight: true })).toBe(false);
+    expect(botAdminCreateShouldPost({ wiring: 'live', name: '甲' })).toBe(true);
   });
 });

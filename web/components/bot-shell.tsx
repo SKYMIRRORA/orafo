@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { StudioShellModeSwitch } from '@/components/studio-shell-mode-switch';
 import {
   BOT_ADMIN_CREATE_WIRING,
+  botAdminCreateShouldPost,
   resolveBotAdminCreateState,
 } from '@/lib/orafo/bot-admin-create';
 import {
@@ -148,21 +149,36 @@ function BotAdminCreateForm(props: {
   const [summary, setSummary] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const inFlight = useRef(false);
   const createUi = resolveBotAdminCreateState({ wiring: BOT_ADMIN_CREATE_WIRING, name, loading, error });
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!createUi.canSubmit || BOT_ADMIN_CREATE_WIRING !== 'live') return;
+    // Sync latch + shouldPost: React disabled= lags one paint; without this, rapid clicks duplicate POST.
+    if (
+      !botAdminCreateShouldPost({
+        wiring: BOT_ADMIN_CREATE_WIRING,
+        name,
+        loading,
+        inFlight: inFlight.current,
+      })
+    ) {
+      return;
+    }
+    inFlight.current = true;
     setLoading(true);
     setError(null);
+    const clientRequestId = crypto.randomUUID();
     botsApi
-      .create({ name, summary })
+      .create({ name, summary, clientRequestId })
       .then(() => {
+        // Keep latch until leave — success navigates away; do not clear for a second POST.
         setLoading(false);
         // Detail/get-by-id still not-open — land on admin list so create is visibly persisted.
         goHash('#bot-admin');
       })
       .catch(err => {
+        inFlight.current = false;
         setError(botsErrorCopy(classifyBotsError(err), 'create'));
         setLoading(false);
       });

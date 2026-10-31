@@ -53,4 +53,21 @@ describe('bots-api', () => {
     expect(botsErrorCopy('other', 'list')).toBe(BOTS_UX_COPY.loadFailed);
     expect(botsErrorCopy('other', 'create')).toBe(BOTS_UX_COPY.createFailed);
   });
+
+  it('create forwards trimmed clientRequestId for idempotent replay', async () => {
+    const request = vi.spyOn(api, 'request');
+    request.mockResolvedValueOnce({
+      id: '33333333-3333-4333-8333-333333333333',
+      name: 'Idem',
+      createdAt: '2026-10-31T12:02:00Z',
+    });
+    await botsApi.create({
+      name: 'Idem',
+      clientRequestId: ' 44444444-4444-4444-8444-444444444444 ',
+    });
+    expect(request).toHaveBeenCalledWith('POST', '/bots', {
+      name: 'Idem',
+      clientRequestId: '44444444-4444-4444-8444-444444444444',
+    });
+  });
 });
