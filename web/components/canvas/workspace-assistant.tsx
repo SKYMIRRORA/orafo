@@ -20,6 +20,7 @@ import { insertDictationText } from '@/lib/orafo/dictation';
 import type { CreativeMode, ScriptTask } from '@/lib/orafo/script-assistant';
 import type { CanvasToolProgress } from '@/lib/orafo/canvas-assistant';
 import type { ProductionSummary } from '@/lib/orafo/production';
+import { honestProductionProgressTally, productionProgressBadgeCount, productionProgressHasActivity, productionProgressTitle } from '@/lib/orafo/production-progress-honesty';
 import { nodeLabels, type ConversationEntry, type NodeKind } from '@/lib/studio';
 import './workspace-assistant.css';
 import { BRAND_NAME } from '@/lib/brand';
@@ -183,7 +184,10 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
  useEffect(() => { setAudioModelId(undefined); }, [props.studio]);
  const currentMode = MODES.find(item => item.key === props.mode) ?? MODES[0];
  const modeDescription = props.mode === 'screenwriter' && props.task === 'adaptation' ? '把已有故事改编成可拍的剧本，人物和结局先保住' : props.mode === 'screenwriter' && props.task === 'original' ? '从一句话写成原创剧本，先写背景、人物和大纲' : currentMode.description;
- const totalTasks = props.summary.running + props.summary.failed + props.summary.waiting;
+ const progressTally = honestProductionProgressTally(props.summary);
+ const progressActive = productionProgressHasActivity(progressTally);
+ const progressBadge = productionProgressBadgeCount(progressTally);
+ const progressTitle = productionProgressTitle(progressTally);
  const historyBlocked = !!(props.history?.loading || props.history?.importing || props.history?.readOnlyReason) || !!props.history?.draft?.server && !props.history.draft.server.canSubmit;
  const ready = !!props.instruction.trim() && !props.busy && !historyBlocked;
  const cited = citedMentions(props.instruction, props.mentions ?? []);
@@ -317,7 +321,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
     <button type="button" aria-label="新建对话" title="新建对话" disabled={props.busy || props.history?.loading || props.history?.importing || (!props.messages.length && !props.proposal && !props.history?.readOnlyReason)} onClick={props.onReset}><MessageCirclePlus size={16} /></button>
     <ConversationHistory entries={props.conversations} activeId={props.activeConversationId} scriptId={props.scriptId} blockedCardIds={props.blockedConversationCards} onSelect={props.onConversation} history={props.history} />
     <DirectorSettings projectId={props.projectId} branchId={props.branchId} projectTitle={props.projectTitle || '当前项目'} onOpenAutomation={props.onOpenAutomation} />
-    <button type="button" aria-label="查看制作进度" title="制作进度" onClick={props.onProgress}><ListTodo size={15} />{totalTasks > 0 && <b>{totalTasks}</b>}</button>
+    <button type="button" aria-label="查看制作进度" title={progressTitle} onClick={props.onProgress}><ListTodo size={15} />{progressBadge != null && <b>{progressBadge}</b>}</button>
     {!props.initial && <button type="button" aria-label="编辑当前描述" title="编辑描述" onClick={props.onEdit}><FileText size={15} /></button>}
     {props.onOpenWorkflow && <button type="button" aria-label="打开工作流" title="工作流" onClick={props.onOpenWorkflow}><PanelsTopLeft size={15} /></button>}
     {props.onChatForm && <button type="button" className="workspace-chat-form" aria-pressed={!!props.chatFloating} aria-label={props.chatFloating ? '切换为侧栏' : '切换为浮窗'} title={props.chatFloating ? '切换为侧栏' : '切换为浮窗'} onClick={props.onChatForm}><Square size={15} /></button>}
@@ -369,7 +373,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
   </div>
 
   {props.activity}
-  {totalTasks > 0 && <details className="workspace-production">
+  {progressActive && <details className="workspace-production">
    <summary><span className="workspace-production-title">{props.summary.running > 0 ? <LoaderCircle size={13} className="animate-spin" /> : props.summary.failed > 0 ? <CircleAlert size={13} /> : <ImageIcon size={13} />}制作进度</span><span className="workspace-production-counts">{props.summary.running > 0 && <span>{props.summary.running} 进行中</span>}{props.summary.failed > 0 && <span className="has-issue">{props.summary.failed} 待处理</span>}{props.summary.waiting > 0 && <span className="is-waiting">{props.summary.waiting} 新候选</span>}<ChevronDown size={12} /></span></summary>
    <div className="workspace-production-items">{props.summary.items.map((item, index) => {
     const task = item as typeof item & { title?: string };
