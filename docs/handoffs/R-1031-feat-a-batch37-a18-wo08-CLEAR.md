@@ -3,7 +3,7 @@
 **Branch:** `feat-a/honesty-empty-error-20261030`
 **Track:** **A18 WO-08** — homepage dual-mode selector; tabs / selected / content / destination consistent
 **Start tip:** `2f250ef13d7ecb2b0e6bdacd67f58ed545a9cb97` (`2f250ef13`)
-**Result tip:** `206471ea38bcca5df2d5b47dd4aacf2ff7eb1fbb` (`206471ea3`)
+**Result tip (feat slice):** `413cdb3ea8ac706c67c10477a6573664f28f405e` (`413cdb3ea`)
 **PA tip (WO-07 contract source):** `abafe73d014b6791bb6601c2188866f935d40fd6` (`abafe73d0`) + PA WT `personal-agent-bot-mode-p0a`
 **Contract cite:** `docs/handoffs/2026-10-31-personal-agent-p0a-bot-mode-switch.md` + PA `web/lib/orafo/studio-shell-mode.ts` (P0-A / P1-D5)
 **Inventory:** docs/handoffs/R-1031-feat-a-batch37-a18-wo08-INVENTORY.md
@@ -52,3 +52,10 @@ cd web; npx vitest run lib/orafo/studio-shell-mode.test.ts
 
 ## Blockers
 None for WO-08 consistency slice. Residual: live Bot list needs PA bots-api merge (out of scope; honesty pending is intentional).
+
+<details>
+<summary>tip SHA</summary>
+
+413cdb3ea8ac706c67c10477a6573664f28f405e
+
+</details>
