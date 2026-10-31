@@ -1,0 +1,24 @@
+A22-N05 TIP - 事件时间不被读取/刷新时间代填
+
+OUTCOME: FIX tip (local)
+code tip SHA: 5b8451555a0770526acc6bc96a65ba6778695157 (short 5b8451555)
+docs tip / HEAD: TBD
+base: 7c091d3a97350317e981133f0c488d71ab0b1b3c (A22-N02 HEAD; code 3b7fd7781)
+branch: mod5/a22-n05-event-time-vs-read-refresh
+WT: C:\Users\qianye\.codex\worktrees\mod5-a22-n05-20261031\orafo
+machine: DESKTOP-E66ZZ2F / 583d2104-269e-477d-9cd5-7954f6caa835
+
+vitest N05: 25/25 (event-time-vs-read-refresh-honesty + workspace-activity)
+
+enforcement:
+- parseEventOccurrenceTime: blank/invalid/<=0 → undefined (never 0 / Date.now)
+- formatEventOccurrenceTime missing → 时间未记录
+- formatReadWatermarkTime(asOf) → 读取截至 … (not event clock)
+- resolveEventDisplayTime / gateEventTimeClaim block read_as_event_time
+- workspace-activity date() no longer returns 0; time/updated may be undefined
+- UI data-event-time-vs-read-refresh + data-read-watermark=asOf
+- personal-agent event <time> uses occurredAt axis only
+
+PARK KEEP: stub chat / mock botbot messaging
+勿 push / no PR / no CloudAgent / no Kane ping
+A24-N05 / A23 NOT started
