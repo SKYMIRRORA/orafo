@@ -1,0 +1,1299 @@
+{
+  "meta": {
+    "tip": "bfd96d669f99616f9faeea49ef95cab0307bb331",
+    "tipShort": "bfd96d669",
+    "batch": "S.1c-scroll-K-L-N-P",
+    "productWT": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\.local\\personal-agent-20261030",
+    "notesWT": "C:\\Users\\qianye\\Documents\\ChatGPT\\orafo\\.local\\live-reverify-5b28-20261030",
+    "notesBranch": "fix/live-reverify-w06-e09-e16-5b28-20261030",
+    "api": "http://127.0.0.1:8790",
+    "vite": "http://127.0.0.1:5175",
+    "viteTarget": "PA tip web/ via .local/live-verify-scroll-20261031/vite.live.config.mts",
+    "zone": "Asia/Singapore",
+    "startedAt": "2026-10-31T07:08:24.768Z",
+    "honesty": "Not cross-device hard sync GREEN; DeletionMarker cron/full-chain not claimed; private-only",
+    "finishedAt": "2026-10-31T07:08:50.684Z",
+    "sub": {
+      "K": "PASS",
+      "L": "PASS",
+      "N": "PASS",
+      "P": "PASS"
+    },
+    "rollup": "PASS"
+  },
+  "accounts": {
+    "A": {
+      "ok": true,
+      "status": 200,
+      "hasCookie": true,
+      "hasCsrf": true
+    },
+    "B": {
+      "ok": true,
+      "status": 200,
+      "hasCookie": true,
+      "hasCsrf": true
+    }
+  },
+  "seed": {
+    "conversationId": "928e1a7a-db58-45ec-8bd8-a2e97c21fa94",
+    "title": "scroll-KLNP-1793430505283",
+    "turnCount": 4,
+    "turns": [
+      {
+        "id": "78371322-5d61-4074-8707-93e990459b91",
+        "historyOrder": "1"
+      },
+      {
+        "id": "348a6e0a-da2f-4e03-bafe-ef57e233216a",
+        "historyOrder": "2"
+      },
+      {
+        "id": "9990b244-6218-4729-930e-261f92c977c5",
+        "historyOrder": "3"
+      },
+      {
+        "id": "f23138d7-41ab-4047-8f93-9d192cd3a8ab",
+        "historyOrder": "4"
+      }
+    ],
+    "posted": [
+      {
+        "i": 0,
+        "status": 202,
+        "code": null
+      },
+      {
+        "i": 1,
+        "status": 202,
+        "code": null
+      },
+      {
+        "i": 2,
+        "status": 202,
+        "code": null
+      },
+      {
+        "i": 3,
+        "status": 202,
+        "code": null
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "K-hard-scroll-tip-ahead",
+      "status": "PASS",
+      "evidenceOneLine": "data-sync hit=hard-scroll-applied; turnsInDom=4",
+      "detail": {
+        "status": "PASS",
+        "hit": "hard-scroll-applied",
+        "syncs": [
+          "hard-scroll-applied",
+          "hard-scroll-when-present",
+          "hard-scroll-when-present",
+          "relative-offset-restore",
+          "relative-offset-applied",
+          "relative-offset-applied"
+        ],
+        "paths": [
+          "tip-ahead",
+          "tip-ahead",
+          "tip-ahead",
+          "tip-ahead",
+          "tip-ahead",
+          "tip-ahead",
+          "relative-offset",
+          "relative-offset",
+          "relative-offset",
+          "relative-offset",
+          "relative-offset",
+          "relative-offset"
+        ]
+      },
+      "at": "2026-10-31T07:08:34.512Z"
+    },
+    {
+      "id": "L-relative-offset-restore",
+      "status": "PASS",
+      "evidenceOneLine": "data-sync hit=relative-offset-restore; restores=armed,armed",
+      "detail": {
+        "status": "PASS",
+        "hit": "relative-offset-restore",
+        "syncs": [
+          "relative-offset-restore"
+        ],
+        "restores": [
+          "armed",
+          "armed"
+        ]
+      },
+      "at": "2026-10-31T07:08:41.047Z"
+    },
+    {
+      "id": "N-unconditional-open-path",
+      "status": "PASS",
+      "evidenceOneLine": "K.path=tip-ahead/sync=unconditional-hard-sync-applied; L.path=relative-offset/sync=unconditional-hard-sync",
+      "fromK": {
+        "status": "PASS",
+        "path": "tip-ahead",
+        "sync": "unconditional-hard-sync-applied",
+        "samples": [
+          {
+            "hard": "applied",
+            "path": "tip-ahead"
+          },
+          {
+            "sync": "unconditional-hard-sync-applied",
+            "hard": "applied",
+            "path": "tip-ahead"
+          },
+          {
+            "hard": "armed",
+            "path": "tip-ahead"
+          },
+          {
+            "sync": "unconditional-hard-sync",
+            "hard": "armed",
+            "path": "tip-ahead"
+          },
+          {
+            "hard": "armed",
+            "path": "tip-ahead"
+          },
+          {
+            "sync": "unconditional-hard-sync",
+            "hard": "armed",
+            "path": "tip-ahead"
+          },
+          {
+            "hard": "armed",
+            "path": "relative-offset"
+          },
+          {
+            "sync": "unconditional-hard-sync",
+            "hard": "armed",
+            "path": "relative-offset"
+          }
+        ]
+      },
+      "fromL": {
+        "status": "PASS",
+        "path": "relative-offset",
+        "sync": "unconditional-hard-sync",
+        "samples": [
+          {
+            "hard": "armed",
+            "path": "relative-offset"
+          },
+          {
+            "sync": "unconditional-hard-sync",
+            "hard": "armed",
+            "path": "relative-offset"
+          }
+        ]
+      },
+      "at": "2026-10-31T07:08:41.047Z"
+    },
+    {
+      "id": "P-continuous-same-seq-put",
+      "status": "PASS",
+      "evidenceOneLine": "dom=continuous-scroll-persist-skipped; api putP1=200 putP2=200",
+      "dom": {
+        "status": "PASS",
+        "hit": "continuous-scroll-persist-skipped",
+        "vals": [
+          "continuous-scroll-persist-skipped"
+        ]
+      },
+      "api": {
+        "getBefore": {
+          "status": 200,
+          "state": {
+            "anchorItemId": "f23138d7-41ab-4047-8f93-9d192cd3a8ab",
+            "conversationId": "928e1a7a-db58-45ec-8bd8-a2e97c21fa94",
+            "deviceId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+            "lastReadSeq": 4,
+            "relativeOffset": 0,
+            "revision": 1,
+            "updatedAt": "2026-10-31T15:08:31.530331+08:00"
+          }
+        },
+        "putP1": {
+          "status": 200,
+          "state": {
+            "anchorItemId": "78371322-5d61-4074-8707-93e990459b91",
+            "conversationId": "928e1a7a-db58-45ec-8bd8-a2e97c21fa94",
+            "deviceId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+            "lastReadSeq": 4,
+            "relativeOffset": 0.55,
+            "revision": 2,
+            "updatedAt": "2026-10-31T15:08:50.665276+08:00"
+          },
+          "code": null
+        },
+        "putP2": {
+          "status": 200,
+          "state": {
+            "anchorItemId": "78371322-5d61-4074-8707-93e990459b91",
+            "conversationId": "928e1a7a-db58-45ec-8bd8-a2e97c21fa94",
+            "deviceId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+            "lastReadSeq": 4,
+            "relativeOffset": 0.55,
+            "revision": 3,
+            "updatedAt": "2026-10-31T15:08:50.673327+08:00"
+          },
+          "code": null
+        }
+      },
+      "at": "2026-10-31T07:08:50.684Z"
+    },
+    {
+      "id": "4-scroll-K-N-P",
+      "status": "PASS",
+      "evidenceOneLine": "K=PASS L=PASS N=PASS P=PASS; isolation B get=404/404",
+      "sub": {
+        "K": "PASS",
+        "L": "PASS",
+        "N": "PASS",
+        "P": "PASS"
+      },
+      "isolationOk": true,
+      "at": "2026-10-31T07:08:50.684Z"
+    }
+  ],
+  "raw": {
+    "health": {
+      "status": 200,
+      "body": {
+        "billingPaymentMissing": [
+          "ORAFO_BILLING_CHECKOUT_URL",
+          "ORAFO_BILLING_WEBHOOK_SECRET(len>=32)"
+        ],
+        "billingPaymentReady": false,
+        "database": "postgresql",
+        "decisionAvailable": false,
+        "decisionMissing": [
+          "ORAFO_DECISION_ENABLED",
+          "ORAFO_DECISION_ENDPOINT",
+          "ORAFO_DECISION_API_KEY",
+          "ORAFO_DECISION_PRICE_VERSION",
+          "ORAFO_DECISION_INPUT_CREDITS_PER_MILLION"
+        ],
+        "decisionReason": "决策单独运行需明确启用、配置通道与版本化价格，并确认原报价；不会在既有智能体中额外派发。",
+        "objectStoreMissing": null,
+        "objectStoreOptional": true,
+        "objectStoreReady": false,
+        "opsSummary": "billingPaymentReady=false sandboxConfigured=false objectStoreReady=false objectStoreOptional=true billingMissing=ORAFO_BILLING_CHECKOUT_URL,ORAFO_BILLING_WEBHOOK_SECRET(len>=32) sandboxMissing=ORAFO_SANDBOX_URL+TOKEN,ORAFO_PYTHON_SANDBOX_URL+TOKEN",
+        "sandboxConfigured": false,
+        "sandboxMissing": [
+          "ORAFO_SANDBOX_URL+TOKEN",
+          "ORAFO_PYTHON_SANDBOX_URL+TOKEN"
+        ],
+        "status": "ready"
+      }
+    },
+    "vite": {
+      "status": 200
+    },
+    "isolation": {
+      "crossGet": 404,
+      "crossRS": 404,
+      "crossGetCode": "NOT_FOUND",
+      "crossRSCode": "NOT_FOUND"
+    },
+    "putTipB": {
+      "status": 200,
+      "body": {
+        "readState": {
+          "anchorItemId": "f23138d7-41ab-4047-8f93-9d192cd3a8ab",
+          "conversationId": "928e1a7a-db58-45ec-8bd8-a2e97c21fa94",
+          "deviceId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2",
+          "lastReadSeq": 4,
+          "relativeOffset": 0,
+          "revision": 1,
+          "updatedAt": "2026-10-31T15:08:26.608527+08:00"
+        }
+      },
+      "code": null
+    },
+    "getRA_before_K": {
+      "status": 200,
+      "body": {
+        "readState": null,
+        "tip": {
+          "deviceId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2",
+          "lastReadSeq": 4,
+          "updatedAt": "2026-10-31T15:08:26.608527+08:00"
+        }
+      }
+    },
+    "kUi": {
+      "samples": [
+        {
+          "rows": [
+            {
+              "text": "上次读到序号 4 — 已滚到该轮（页内元素；非全量硬同步） 打开时无条件 when-present 硬同步已应用（tip-ahead 路径（序号 4））— 非跨设备/主台全量硬同步完成跳到该序号",
+              "attrs": {
+                "class": "paw-read-tip",
+                "role": "status",
+                "data-hard-scroll-status": "applied",
+                "data-unconditional-hard-sync": "applied",
+                "data-unconditional-path": "tip-ahead",
+                "data-draft-scroll": "personal-thread",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录"
+              }
+            },
+            {
+              "text": "上次读到序号 4 — 已滚到该轮（页内元素；非全量硬同步） 打开时无条件 when-present 硬同步已应用（tip-ahead 路径（序号 4））— 非跨设备/主台全量硬同步完成",
+              "attrs": {
+                "class": "paw-subtle",
+                "data-sync": "hard-scroll-applied",
+                "data-unconditional-sync": "unconditional-hard-sync-applied",
+                "role": "status",
+                "data-hard-scroll-status": "applied",
+                "data-unconditional-hard-sync": "applied",
+                "data-unconditional-path": "tip-ahead"
+              }
+            }
+          ],
+          "turnIds": [
+            "x",
+            "x",
+            "x",
+            "x"
+          ],
+          "hasThread": true,
+          "workspacePresent": true,
+          "watchT": 1793430510711
+        },
+        {
+          "rows": [],
+          "turnIds": [],
+          "hasThread": true,
+          "workspacePresent": true,
+          "watchT": 1793430511456
+        },
+        {
+          "rows": [],
+          "turnIds": [
+            "x",
+            "x",
+            "x",
+            "x"
+          ],
+          "hasThread": true,
+          "workspacePresent": true,
+          "watchT": 1793430511541
+        },
+        {
+          "rows": [
+            {
+              "text": "上次读到序号 4 — 目标在页内时自动滚到该轮；否则请点跳到（非全量硬同步） 打开时无条件 when-present 硬同步已武装（tip-ahead 路径（序号 4））— 目标在页内才滚；不宣称跨设备/主台同步跳到该序号",
+              "attrs": {
+                "class": "paw-read-tip",
+                "role": "status",
+                "data-hard-scroll-status": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "tip-ahead",
+                "data-draft-scroll": "personal-thread",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+              }
+            },
+            {
+              "text": "上次读到序号 4 — 目标在页内时自动滚到该轮；否则请点跳到（非全量硬同步） 打开时无条件 when-present 硬同步已武装（tip-ahead 路径（序号 4））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-subtle",
+                "data-sync": "hard-scroll-when-present",
+                "data-unconditional-sync": "unconditional-hard-sync",
+                "role": "status",
+                "data-hard-scroll-status": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "tip-ahead"
+              }
+            }
+          ],
+          "turnIds": [
+            "x",
+            "x",
+            "x",
+            "x"
+          ],
+          "hasThread": true,
+          "workspacePresent": true,
+          "watchT": 1793430511561
+        },
+        {
+          "rows": [
+            {
+              "text": "上次读到序号 4 — 目标在页内时自动滚到该轮；否则请点跳到（非全量硬同步） 打开时无条件 when-present 硬同步已武装（tip-ahead 路径（序号 4））— 目标在页内才滚；不宣称跨设备/主台同步跳到该序号",
+              "attrs": {
+                "class": "paw-read-tip",
+                "role": "status",
+                "data-hard-scroll-status": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "tip-ahead",
+                "data-draft-scroll": "personal-thread",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+              }
+            },
+            {
+              "text": "上次读到序号 4 — 目标在页内时自动滚到该轮；否则请点跳到（非全量硬同步） 打开时无条件 when-present 硬同步已武装（tip-ahead 路径（序号 4））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-subtle",
+                "data-sync": "hard-scroll-when-present",
+                "data-unconditional-sync": "unconditional-hard-sync",
+                "role": "status",
+                "data-hard-scroll-status": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "tip-ahead"
+              }
+            }
+          ],
+          "turnIds": [
+            "x",
+            "x",
+            "x",
+            "x"
+          ],
+          "hasThread": true,
+          "workspacePresent": true,
+          "watchT": 1793430511575
+        },
+        {
+          "rows": [
+            {
+              "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-read-tip",
+                "role": "status",
+                "data-relative-offset-restore": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "relative-offset",
+                "data-draft-scroll": "personal-thread",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+              }
+            },
+            {
+              "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-subtle",
+                "data-sync": "relative-offset-restore",
+                "data-unconditional-sync": "unconditional-hard-sync",
+                "role": "status",
+                "data-relative-offset-restore": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "relative-offset"
+              }
+            }
+          ],
+          "turnIds": [
+            "x",
+            "x",
+            "x",
+            "x"
+          ],
+          "hasThread": true,
+          "workspacePresent": true,
+          "watchT": 1793430511590
+        },
+        {
+          "rows": [
+            {
+              "text": "已按上次阅读偏移 0 恢复滚动位置 — 非无条件全量硬同步，DeletionMarker 全链路未宣称。 打开时无条件 when-present 硬同步已应用（relativeOffset 路径（0））— 非跨设备/主台全量硬同步完成",
+              "attrs": {
+                "class": "paw-read-tip",
+                "role": "status",
+                "data-relative-offset-restore": "applied",
+                "data-unconditional-hard-sync": "applied",
+                "data-unconditional-path": "relative-offset",
+                "data-draft-scroll": "personal-thread",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+              }
+            },
+            {
+              "text": "已按上次阅读偏移 0 恢复滚动位置 — 非无条件全量硬同步，DeletionMarker 全链路未宣称。 打开时无条件 when-present 硬同步已应用（relativeOffset 路径（0））— 非跨设备/主台全量硬同步完成",
+              "attrs": {
+                "class": "paw-subtle",
+                "data-sync": "relative-offset-applied",
+                "data-unconditional-sync": "unconditional-hard-sync-applied",
+                "role": "status",
+                "data-relative-offset-restore": "applied",
+                "data-unconditional-hard-sync": "applied",
+                "data-unconditional-path": "relative-offset"
+              }
+            }
+          ],
+          "turnIds": [
+            "x",
+            "x",
+            "x",
+            "x"
+          ],
+          "hasThread": true,
+          "workspacePresent": true,
+          "watchT": 1793430511601
+        },
+        {
+          "rows": [
+            {
+              "tag": "DIV",
+              "className": "paw-read-tip",
+              "text": "已按上次阅读偏移 0 恢复滚动位置 — 非无条件全量硬同步，DeletionMarker 全链路未宣称。 打开时无条件 when-present 硬同步已应用（relativeOffset 路径（0））— 非跨设备/主台全量硬同步完成",
+              "attrs": {
+                "class": "paw-read-tip",
+                "role": "status",
+                "data-relative-offset-restore": "applied",
+                "data-unconditional-hard-sync": "applied",
+                "data-unconditional-path": "relative-offset",
+                "data-draft-scroll": "personal-thread",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+              }
+            },
+            {
+              "tag": "P",
+              "className": "paw-subtle",
+              "text": "已按上次阅读偏移 0 恢复滚动位置 — 非无条件全量硬同步，DeletionMarker 全链路未宣称。 打开时无条件 when-present 硬同步已应用（relativeOffset 路径（0））— 非跨设备/主台全量硬同步完成",
+              "attrs": {
+                "class": "paw-subtle",
+                "data-sync": "relative-offset-applied",
+                "data-unconditional-sync": "unconditional-hard-sync-applied",
+                "role": "status",
+                "data-relative-offset-restore": "applied",
+                "data-unconditional-hard-sync": "applied",
+                "data-unconditional-path": "relative-offset"
+              }
+            }
+          ],
+          "turnIds": [
+            "78371322-5d61-4074-8707-93e990459b91",
+            "348a6e0a-da2f-4e03-bafe-ef57e233216a",
+            "9990b244-6218-4729-930e-261f92c977c5",
+            "f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+          ],
+          "hasThread": true,
+          "threadScroll": {
+            "top": 814,
+            "height": 1265,
+            "client": 451
+          },
+          "workspacePresent": true,
+          "bodyTextSample": "ORAFO\n新建创作\n首页\n项目\n素材库\n创作\n新建空白画布\n3D导演台\n创作资源\n探索\n创作知识库\n灵感广场\n创作者社区\n消息\n帮助\nORAFO 本地工作室的工作室\n创作空间\n导入工程\n积分（未开通支付）\n会员中心\n2,380,731\n··\n⌣\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n继续上次\n\n原创短剧《谁先走》\n\n待选\n\n继续创作\n新开一句\n或者新开一句\n全能创作\n添加参考\n电影写实\n16:9\n张数 1\n开始创作\n其他未完成\n[验收] 画布十五工具主台 1020\n待选\n未命名项目\n待选\n未命名项目\n待选\n最近项目\n所有项目\n未命名项目\n图像创作 · 昨天编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n发现更多起点\n创作路径 · 工具 · 灵感 ·"
+        }
+      ],
+      "watch": [
+        {
+          "t": 1793430510711,
+          "rows": [
+            {
+              "text": "上次读到序号 4 — 已滚到该轮（页内元素；非全量硬同步） 打开时无条件 when-present 硬同步已应用（tip-ahead 路径（序号 4））— 非跨设备/主台全量硬同步完成跳到该序号",
+              "attrs": {
+                "class": "paw-read-tip",
+                "role": "status",
+                "data-hard-scroll-status": "applied",
+                "data-unconditional-hard-sync": "applied",
+                "data-unconditional-path": "tip-ahead",
+                "data-draft-scroll": "personal-thread",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录"
+              }
+            },
+            {
+              "text": "上次读到序号 4 — 已滚到该轮（页内元素；非全量硬同步） 打开时无条件 when-present 硬同步已应用（tip-ahead 路径（序号 4））— 非跨设备/主台全量硬同步完成",
+              "attrs": {
+                "class": "paw-subtle",
+                "data-sync": "hard-scroll-applied",
+                "data-unconditional-sync": "unconditional-hard-sync-applied",
+                "role": "status",
+                "data-hard-scroll-status": "applied",
+                "data-unconditional-hard-sync": "applied",
+                "data-unconditional-path": "tip-ahead"
+              }
+            }
+          ],
+          "turnCount": 4
+        },
+        {
+          "t": 1793430511456,
+          "rows": [],
+          "turnCount": 0
+        },
+        {
+          "t": 1793430511541,
+          "rows": [],
+          "turnCount": 4
+        },
+        {
+          "t": 1793430511561,
+          "rows": [
+            {
+              "text": "上次读到序号 4 — 目标在页内时自动滚到该轮；否则请点跳到（非全量硬同步） 打开时无条件 when-present 硬同步已武装（tip-ahead 路径（序号 4））— 目标在页内才滚；不宣称跨设备/主台同步跳到该序号",
+              "attrs": {
+                "class": "paw-read-tip",
+                "role": "status",
+                "data-hard-scroll-status": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "tip-ahead",
+                "data-draft-scroll": "personal-thread",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+              }
+            },
+            {
+              "text": "上次读到序号 4 — 目标在页内时自动滚到该轮；否则请点跳到（非全量硬同步） 打开时无条件 when-present 硬同步已武装（tip-ahead 路径（序号 4））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-subtle",
+                "data-sync": "hard-scroll-when-present",
+                "data-unconditional-sync": "unconditional-hard-sync",
+                "role": "status",
+                "data-hard-scroll-status": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "tip-ahead"
+              }
+            }
+          ],
+          "turnCount": 4
+        },
+        {
+          "t": 1793430511575,
+          "rows": [
+            {
+              "text": "上次读到序号 4 — 目标在页内时自动滚到该轮；否则请点跳到（非全量硬同步） 打开时无条件 when-present 硬同步已武装（tip-ahead 路径（序号 4））— 目标在页内才滚；不宣称跨设备/主台同步跳到该序号",
+              "attrs": {
+                "class": "paw-read-tip",
+                "role": "status",
+                "data-hard-scroll-status": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "tip-ahead",
+                "data-draft-scroll": "personal-thread",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+              }
+            },
+            {
+              "text": "上次读到序号 4 — 目标在页内时自动滚到该轮；否则请点跳到（非全量硬同步） 打开时无条件 when-present 硬同步已武装（tip-ahead 路径（序号 4））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-subtle",
+                "data-sync": "hard-scroll-when-present",
+                "data-unconditional-sync": "unconditional-hard-sync",
+                "role": "status",
+                "data-hard-scroll-status": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "tip-ahead"
+              }
+            }
+          ],
+          "turnCount": 4
+        },
+        {
+          "t": 1793430511590,
+          "rows": [
+            {
+              "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-read-tip",
+                "role": "status",
+                "data-relative-offset-restore": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "relative-offset",
+                "data-draft-scroll": "personal-thread",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+              }
+            },
+            {
+              "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-subtle",
+                "data-sync": "relative-offset-restore",
+                "data-unconditional-sync": "unconditional-hard-sync",
+                "role": "status",
+                "data-relative-offset-restore": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "relative-offset"
+              }
+            }
+          ],
+          "turnCount": 4
+        },
+        {
+          "t": 1793430511601,
+          "rows": [
+            {
+              "text": "已按上次阅读偏移 0 恢复滚动位置 — 非无条件全量硬同步，DeletionMarker 全链路未宣称。 打开时无条件 when-present 硬同步已应用（relativeOffset 路径（0））— 非跨设备/主台全量硬同步完成",
+              "attrs": {
+                "class": "paw-read-tip",
+                "role": "status",
+                "data-relative-offset-restore": "applied",
+                "data-unconditional-hard-sync": "applied",
+                "data-unconditional-path": "relative-offset",
+                "data-draft-scroll": "personal-thread",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+              }
+            },
+            {
+              "text": "已按上次阅读偏移 0 恢复滚动位置 — 非无条件全量硬同步，DeletionMarker 全链路未宣称。 打开时无条件 when-present 硬同步已应用（relativeOffset 路径（0））— 非跨设备/主台全量硬同步完成",
+              "attrs": {
+                "class": "paw-subtle",
+                "data-sync": "relative-offset-applied",
+                "data-unconditional-sync": "unconditional-hard-sync-applied",
+                "role": "status",
+                "data-relative-offset-restore": "applied",
+                "data-unconditional-hard-sync": "applied",
+                "data-unconditional-path": "relative-offset"
+              }
+            }
+          ],
+          "turnCount": 4
+        }
+      ],
+      "last": {
+        "rows": [
+          {
+            "tag": "DIV",
+            "className": "paw-read-tip",
+            "text": "已按上次阅读偏移 0 恢复滚动位置 — 非无条件全量硬同步，DeletionMarker 全链路未宣称。 打开时无条件 when-present 硬同步已应用（relativeOffset 路径（0））— 非跨设备/主台全量硬同步完成",
+            "attrs": {
+              "class": "paw-read-tip",
+              "role": "status",
+              "data-relative-offset-restore": "applied",
+              "data-unconditional-hard-sync": "applied",
+              "data-unconditional-path": "relative-offset",
+              "data-draft-scroll": "personal-thread",
+              "id": "_r_1q_-panel",
+              "aria-labelledby": "_r_1q_-chat",
+              "aria-label": "个人对话记录",
+              "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+            }
+          },
+          {
+            "tag": "P",
+            "className": "paw-subtle",
+            "text": "已按上次阅读偏移 0 恢复滚动位置 — 非无条件全量硬同步，DeletionMarker 全链路未宣称。 打开时无条件 when-present 硬同步已应用（relativeOffset 路径（0））— 非跨设备/主台全量硬同步完成",
+            "attrs": {
+              "class": "paw-subtle",
+              "data-sync": "relative-offset-applied",
+              "data-unconditional-sync": "unconditional-hard-sync-applied",
+              "role": "status",
+              "data-relative-offset-restore": "applied",
+              "data-unconditional-hard-sync": "applied",
+              "data-unconditional-path": "relative-offset"
+            }
+          }
+        ],
+        "turnIds": [
+          "78371322-5d61-4074-8707-93e990459b91",
+          "348a6e0a-da2f-4e03-bafe-ef57e233216a",
+          "9990b244-6218-4729-930e-261f92c977c5",
+          "f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+        ],
+        "hasThread": true,
+        "threadScroll": {
+          "top": 814,
+          "height": 1265,
+          "client": 451
+        },
+        "workspacePresent": true,
+        "bodyTextSample": "ORAFO\n新建创作\n首页\n项目\n素材库\n创作\n新建空白画布\n3D导演台\n创作资源\n探索\n创作知识库\n灵感广场\n创作者社区\n消息\n帮助\nORAFO 本地工作室的工作室\n创作空间\n导入工程\n积分（未开通支付）\n会员中心\n2,380,731\n··\n⌣\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n继续上次\n\n原创短剧《谁先走》\n\n待选\n\n继续创作\n新开一句\n或者新开一句\n全能创作\n添加参考\n电影写实\n16:9\n张数 1\n开始创作\n其他未完成\n[验收] 画布十五工具主台 1020\n待选\n未命名项目\n待选\n未命名项目\n待选\n最近项目\n所有项目\n未命名项目\n图像创作 · 昨天编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n发现更多起点\n创作路径 · 工具 · 灵感 ·"
+      }
+    },
+    "putLocalL": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "PERSONAL_READ_STATE_REVISION_CONFLICT",
+          "message": "PERSONAL_READ_STATE_REVISION_CONFLICT: 阅读位置修订已变化，请核对后再写入"
+        }
+      },
+      "code": "PERSONAL_READ_STATE_REVISION_CONFLICT"
+    },
+    "putTipB2": {
+      "status": 200,
+      "code": null
+    },
+    "lUi": {
+      "last": {
+        "rows": [
+          {
+            "tag": "DIV",
+            "className": "paw-read-tip",
+            "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+            "attrs": {
+              "class": "paw-read-tip",
+              "role": "status",
+              "data-relative-offset-restore": "armed",
+              "data-unconditional-hard-sync": "armed",
+              "data-unconditional-path": "relative-offset",
+              "data-draft-scroll": "personal-thread",
+              "id": "_r_1q_-panel",
+              "aria-labelledby": "_r_1q_-chat",
+              "aria-label": "个人对话记录",
+              "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+            }
+          },
+          {
+            "tag": "P",
+            "className": "paw-subtle",
+            "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+            "attrs": {
+              "class": "paw-subtle",
+              "data-sync": "relative-offset-restore",
+              "data-unconditional-sync": "unconditional-hard-sync",
+              "role": "status",
+              "data-relative-offset-restore": "armed",
+              "data-unconditional-hard-sync": "armed",
+              "data-unconditional-path": "relative-offset"
+            }
+          }
+        ],
+        "turnIds": [
+          "78371322-5d61-4074-8707-93e990459b91",
+          "348a6e0a-da2f-4e03-bafe-ef57e233216a",
+          "9990b244-6218-4729-930e-261f92c977c5",
+          "f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+        ],
+        "hasThread": true,
+        "threadScroll": {
+          "top": 814,
+          "height": 1265,
+          "client": 451
+        },
+        "workspacePresent": true,
+        "bodyTextSample": "ORAFO\n新建创作\n首页\n项目\n素材库\n创作\n新建空白画布\n3D导演台\n创作资源\n探索\n创作知识库\n灵感广场\n创作者社区\n消息\n帮助\nORAFO 本地工作室的工作室\n创作空间\n导入工程\n积分（未开通支付）\n会员中心\n2,380,731\n··\n⌣\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n继续上次\n\n原创短剧《谁先走》\n\n待选\n\n继续创作\n新开一句\n或者新开一句\n全能创作\n添加参考\n电影写实\n16:9\n张数 1\n开始创作\n其他未完成\n[验收] 画布十五工具主台 1020\n待选\n未命名项目\n待选\n未命名项目\n待选\n最近项目\n所有项目\n未命名项目\n图像创作 · 昨天编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n发现更多起点\n创作路径 · 工具 · 灵感 ·"
+      },
+      "samples": [
+        {
+          "rows": [
+            {
+              "tag": "DIV",
+              "className": "paw-read-tip",
+              "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-read-tip",
+                "role": "status",
+                "data-relative-offset-restore": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "relative-offset",
+                "data-draft-scroll": "personal-thread",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+              }
+            },
+            {
+              "tag": "P",
+              "className": "paw-subtle",
+              "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-subtle",
+                "data-sync": "relative-offset-restore",
+                "data-unconditional-sync": "unconditional-hard-sync",
+                "role": "status",
+                "data-relative-offset-restore": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "relative-offset"
+              }
+            }
+          ],
+          "turnIds": [
+            "78371322-5d61-4074-8707-93e990459b91",
+            "348a6e0a-da2f-4e03-bafe-ef57e233216a",
+            "9990b244-6218-4729-930e-261f92c977c5",
+            "f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+          ],
+          "hasThread": true,
+          "threadScroll": {
+            "top": 814,
+            "height": 1265,
+            "client": 451
+          },
+          "workspacePresent": true,
+          "bodyTextSample": "ORAFO\n新建创作\n首页\n项目\n素材库\n创作\n新建空白画布\n3D导演台\n创作资源\n探索\n创作知识库\n灵感广场\n创作者社区\n消息\n帮助\nORAFO 本地工作室的工作室\n创作空间\n导入工程\n积分（未开通支付）\n会员中心\n2,380,731\n··\n⌣\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n继续上次\n\n原创短剧《谁先走》\n\n待选\n\n继续创作\n新开一句\n或者新开一句\n全能创作\n添加参考\n电影写实\n16:9\n张数 1\n开始创作\n其他未完成\n[验收] 画布十五工具主台 1020\n待选\n未命名项目\n待选\n未命名项目\n待选\n最近项目\n所有项目\n未命名项目\n图像创作 · 昨天编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n发现更多起点\n创作路径 · 工具 · 灵感 ·"
+        }
+      ]
+    },
+    "pApi": {
+      "getBefore": {
+        "status": 200,
+        "state": {
+          "anchorItemId": "f23138d7-41ab-4047-8f93-9d192cd3a8ab",
+          "conversationId": "928e1a7a-db58-45ec-8bd8-a2e97c21fa94",
+          "deviceId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+          "lastReadSeq": 4,
+          "relativeOffset": 0,
+          "revision": 1,
+          "updatedAt": "2026-10-31T15:08:31.530331+08:00"
+        }
+      },
+      "putP1": {
+        "status": 200,
+        "state": {
+          "anchorItemId": "78371322-5d61-4074-8707-93e990459b91",
+          "conversationId": "928e1a7a-db58-45ec-8bd8-a2e97c21fa94",
+          "deviceId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+          "lastReadSeq": 4,
+          "relativeOffset": 0.55,
+          "revision": 2,
+          "updatedAt": "2026-10-31T15:08:50.665276+08:00"
+        },
+        "code": null
+      },
+      "putP2": {
+        "status": 200,
+        "state": {
+          "anchorItemId": "78371322-5d61-4074-8707-93e990459b91",
+          "conversationId": "928e1a7a-db58-45ec-8bd8-a2e97c21fa94",
+          "deviceId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+          "lastReadSeq": 4,
+          "relativeOffset": 0.55,
+          "revision": 3,
+          "updatedAt": "2026-10-31T15:08:50.673327+08:00"
+        },
+        "code": null
+      }
+    },
+    "pUi": {
+      "samples": [
+        {
+          "rows": [
+            {
+              "tag": "DIV",
+              "className": "paw-read-tip",
+              "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-read-tip",
+                "role": "status",
+                "data-relative-offset-restore": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "relative-offset",
+                "data-draft-scroll": "personal-thread",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+              }
+            },
+            {
+              "tag": "P",
+              "className": "paw-subtle",
+              "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-subtle",
+                "data-sync": "relative-offset-restore",
+                "data-unconditional-sync": "unconditional-hard-sync",
+                "role": "status",
+                "data-relative-offset-restore": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "relative-offset"
+              }
+            },
+            {
+              "tag": "P",
+              "className": "paw-subtle",
+              "text": "跳过重复/已超前的同 seq 保存——诚实边界，非失败。",
+              "attrs": {
+                "class": "paw-subtle",
+                "role": "status",
+                "data-continuous-scroll-persist-note": "continuous-scroll-persist-skipped",
+                "data-draft-scroll": "personal-thread",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+              }
+            }
+          ],
+          "turnIds": [
+            "78371322-5d61-4074-8707-93e990459b91",
+            "348a6e0a-da2f-4e03-bafe-ef57e233216a",
+            "9990b244-6218-4729-930e-261f92c977c5",
+            "f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+          ],
+          "hasThread": true,
+          "threadScroll": {
+            "top": 40,
+            "height": 1293,
+            "client": 451
+          },
+          "workspacePresent": true,
+          "bodyTextSample": "ORAFO\n新建创作\n首页\n项目\n素材库\n创作\n新建空白画布\n3D导演台\n创作资源\n探索\n创作知识库\n灵感广场\n创作者社区\n消息\n帮助\nORAFO 本地工作室的工作室\n创作空间\n导入工程\n积分（未开通支付）\n会员中心\n2,380,731\n··\n⌣\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n继续上次\n\n原创短剧《谁先走》\n\n待选\n\n继续创作\n新开一句\n或者新开一句\n全能创作\n添加参考\n电影写实\n16:9\n张数 1\n开始创作\n其他未完成\n[验收] 画布十五工具主台 1020\n待选\n未命名项目\n待选\n未命名项目\n待选\n最近项目\n所有项目\n未命名项目\n图像创作 · 昨天编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n发现更多起点\n创作路径 · 工具 · 灵感 ·"
+        },
+        {
+          "rows": [
+            {
+              "tag": "DIV",
+              "className": "paw-read-tip",
+              "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-read-tip",
+                "role": "status",
+                "data-relative-offset-restore": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "relative-offset",
+                "data-draft-scroll": "personal-thread",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+              }
+            },
+            {
+              "tag": "P",
+              "className": "paw-subtle",
+              "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-subtle",
+                "data-sync": "relative-offset-restore",
+                "data-unconditional-sync": "unconditional-hard-sync",
+                "role": "status",
+                "data-relative-offset-restore": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "relative-offset"
+              }
+            }
+          ],
+          "turnIds": [
+            "78371322-5d61-4074-8707-93e990459b91",
+            "348a6e0a-da2f-4e03-bafe-ef57e233216a",
+            "9990b244-6218-4729-930e-261f92c977c5",
+            "f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+          ],
+          "hasThread": true,
+          "threadScroll": {
+            "top": 92,
+            "height": 1265,
+            "client": 451
+          },
+          "workspacePresent": true,
+          "bodyTextSample": "ORAFO\n新建创作\n首页\n项目\n素材库\n创作\n新建空白画布\n3D导演台\n创作资源\n探索\n创作知识库\n灵感广场\n创作者社区\n消息\n帮助\nORAFO 本地工作室的工作室\n创作空间\n导入工程\n积分（未开通支付）\n会员中心\n2,380,731\n··\n⌣\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n继续上次\n\n原创短剧《谁先走》\n\n待选\n\n继续创作\n新开一句\n或者新开一句\n全能创作\n添加参考\n电影写实\n16:9\n张数 1\n开始创作\n其他未完成\n[验收] 画布十五工具主台 1020\n待选\n未命名项目\n待选\n未命名项目\n待选\n最近项目\n所有项目\n未命名项目\n图像创作 · 昨天编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n发现更多起点\n创作路径 · 工具 · 灵感 ·"
+        },
+        {
+          "rows": [
+            {
+              "tag": "DIV",
+              "className": "paw-read-tip",
+              "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-read-tip",
+                "role": "status",
+                "data-relative-offset-restore": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "relative-offset",
+                "data-draft-scroll": "personal-thread",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+              }
+            },
+            {
+              "tag": "P",
+              "className": "paw-subtle",
+              "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-subtle",
+                "data-sync": "relative-offset-restore",
+                "data-unconditional-sync": "unconditional-hard-sync",
+                "role": "status",
+                "data-relative-offset-restore": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "relative-offset"
+              }
+            }
+          ],
+          "turnIds": [
+            "78371322-5d61-4074-8707-93e990459b91",
+            "348a6e0a-da2f-4e03-bafe-ef57e233216a",
+            "9990b244-6218-4729-930e-261f92c977c5",
+            "f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+          ],
+          "hasThread": true,
+          "threadScroll": {
+            "top": 200,
+            "height": 1265,
+            "client": 451
+          },
+          "workspacePresent": true,
+          "bodyTextSample": "ORAFO\n新建创作\n首页\n项目\n素材库\n创作\n新建空白画布\n3D导演台\n创作资源\n探索\n创作知识库\n灵感广场\n创作者社区\n消息\n帮助\nORAFO 本地工作室的工作室\n创作空间\n导入工程\n积分（未开通支付）\n会员中心\n2,380,731\n··\n⌣\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n继续上次\n\n原创短剧《谁先走》\n\n待选\n\n继续创作\n新开一句\n或者新开一句\n全能创作\n添加参考\n电影写实\n16:9\n张数 1\n开始创作\n其他未完成\n[验收] 画布十五工具主台 1020\n待选\n未命名项目\n待选\n未命名项目\n待选\n最近项目\n所有项目\n未命名项目\n图像创作 · 昨天编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n发现更多起点\n创作路径 · 工具 · 灵感 ·"
+        },
+        {
+          "rows": [
+            {
+              "tag": "DIV",
+              "className": "paw-read-tip",
+              "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-read-tip",
+                "role": "status",
+                "data-relative-offset-restore": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "relative-offset",
+                "data-draft-scroll": "personal-thread",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+              }
+            },
+            {
+              "tag": "P",
+              "className": "paw-subtle",
+              "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-subtle",
+                "data-sync": "relative-offset-restore",
+                "data-unconditional-sync": "unconditional-hard-sync",
+                "role": "status",
+                "data-relative-offset-restore": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "relative-offset"
+              }
+            }
+          ],
+          "turnIds": [
+            "78371322-5d61-4074-8707-93e990459b91",
+            "348a6e0a-da2f-4e03-bafe-ef57e233216a",
+            "9990b244-6218-4729-930e-261f92c977c5",
+            "f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+          ],
+          "hasThread": true,
+          "threadScroll": {
+            "top": 280,
+            "height": 1265,
+            "client": 451
+          },
+          "workspacePresent": true,
+          "bodyTextSample": "ORAFO\n新建创作\n首页\n项目\n素材库\n创作\n新建空白画布\n3D导演台\n创作资源\n探索\n创作知识库\n灵感广场\n创作者社区\n消息\n帮助\nORAFO 本地工作室的工作室\n创作空间\n导入工程\n积分（未开通支付）\n会员中心\n2,380,731\n··\n⌣\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n继续上次\n\n原创短剧《谁先走》\n\n待选\n\n继续创作\n新开一句\n或者新开一句\n全能创作\n添加参考\n电影写实\n16:9\n张数 1\n开始创作\n其他未完成\n[验收] 画布十五工具主台 1020\n待选\n未命名项目\n待选\n未命名项目\n待选\n最近项目\n所有项目\n未命名项目\n图像创作 · 昨天编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n发现更多起点\n创作路径 · 工具 · 灵感 ·"
+        },
+        {
+          "rows": [
+            {
+              "tag": "DIV",
+              "className": "paw-read-tip",
+              "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-read-tip",
+                "role": "status",
+                "data-relative-offset-restore": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "relative-offset",
+                "data-draft-scroll": "personal-thread",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+              }
+            },
+            {
+              "tag": "P",
+              "className": "paw-subtle",
+              "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-subtle",
+                "data-sync": "relative-offset-restore",
+                "data-unconditional-sync": "unconditional-hard-sync",
+                "role": "status",
+                "data-relative-offset-restore": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "relative-offset"
+              }
+            }
+          ],
+          "turnIds": [
+            "78371322-5d61-4074-8707-93e990459b91",
+            "348a6e0a-da2f-4e03-bafe-ef57e233216a",
+            "9990b244-6218-4729-930e-261f92c977c5",
+            "f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+          ],
+          "hasThread": true,
+          "threadScroll": {
+            "top": 360,
+            "height": 1265,
+            "client": 451
+          },
+          "workspacePresent": true,
+          "bodyTextSample": "ORAFO\n新建创作\n首页\n项目\n素材库\n创作\n新建空白画布\n3D导演台\n创作资源\n探索\n创作知识库\n灵感广场\n创作者社区\n消息\n帮助\nORAFO 本地工作室的工作室\n创作空间\n导入工程\n积分（未开通支付）\n会员中心\n2,380,731\n··\n⌣\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n继续上次\n\n原创短剧《谁先走》\n\n待选\n\n继续创作\n新开一句\n或者新开一句\n全能创作\n添加参考\n电影写实\n16:9\n张数 1\n开始创作\n其他未完成\n[验收] 画布十五工具主台 1020\n待选\n未命名项目\n待选\n未命名项目\n待选\n最近项目\n所有项目\n未命名项目\n图像创作 · 昨天编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n发现更多起点\n创作路径 · 工具 · 灵感 ·"
+        },
+        {
+          "rows": [
+            {
+              "tag": "DIV",
+              "className": "paw-read-tip",
+              "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-read-tip",
+                "role": "status",
+                "data-relative-offset-restore": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "relative-offset",
+                "data-draft-scroll": "personal-thread",
+                "id": "_r_1q_-panel",
+                "aria-labelledby": "_r_1q_-chat",
+                "aria-label": "个人对话记录",
+                "data-draft-scroll-basis": "78371322-5d61-4074-8707-93e990459b91,348a6e0a-da2f-4e03-bafe-ef57e233216a,9990b244-6218-4729-930e-261f92c977c5,f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+              }
+            },
+            {
+              "tag": "P",
+              "className": "paw-subtle",
+              "text": "tip 未超前：将按已保存 relativeOffset 0 在页内锚点恢复 — 非无条件全量硬同步。 打开时无条件 when-present 硬同步已武装（relativeOffset 路径（0））— 目标在页内才滚；不宣称跨设备/主台同步",
+              "attrs": {
+                "class": "paw-subtle",
+                "data-sync": "relative-offset-restore",
+                "data-unconditional-sync": "unconditional-hard-sync",
+                "role": "status",
+                "data-relative-offset-restore": "armed",
+                "data-unconditional-hard-sync": "armed",
+                "data-unconditional-path": "relative-offset"
+              }
+            }
+          ],
+          "turnIds": [
+            "78371322-5d61-4074-8707-93e990459b91",
+            "348a6e0a-da2f-4e03-bafe-ef57e233216a",
+            "9990b244-6218-4729-930e-261f92c977c5",
+            "f23138d7-41ab-4047-8f93-9d192cd3a8ab"
+          ],
+          "hasThread": true,
+          "threadScroll": {
+            "top": 440,
+            "height": 1265,
+            "client": 451
+          },
+          "workspacePresent": true,
+          "bodyTextSample": "ORAFO\n新建创作\n首页\n项目\n素材库\n创作\n新建空白画布\n3D导演台\n创作资源\n探索\n创作知识库\n灵感广场\n创作者社区\n消息\n帮助\nORAFO 本地工作室的工作室\n创作空间\n导入工程\n积分（未开通支付）\n会员中心\n2,380,731\n··\n⌣\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n草稿已保存在本机 · 同一浏览器重新打开可继续\n\n继续上次\n\n原创短剧《谁先走》\n\n待选\n\n继续创作\n新开一句\n或者新开一句\n全能创作\n添加参考\n电影写实\n16:9\n张数 1\n开始创作\n其他未完成\n[验收] 画布十五工具主台 1020\n待选\n未命名项目\n待选\n未命名项目\n待选\n最近项目\n所有项目\n未命名项目\n图像创作 · 昨天编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n未命名项目\n图像创作 · 3 天前编辑\n发现更多起点\n创作路径 · 工具 · 灵感 ·"
+        }
+      ]
+    }
+  }
+}
