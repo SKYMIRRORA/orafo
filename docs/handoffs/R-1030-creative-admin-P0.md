@@ -133,7 +133,7 @@ worktree: <path>
 | Batch3 | `e7de9da3` | AdminTask 持久化：原 migration 153（已在 Batch5 重编号为 **158**）+ store + HTTP/OpenAPI + FE API（API 不可用时标注 local fallback） |
 | Batch4 | `10908715d` | 隔离临时 Postgres 上跑通 store/HTTP+CSRF；本 handoff 补 howToTry / residual |
 | Batch5 | `8a2cabd83` | 重编号 `158_admin_tasks.sql`（避开 main 153 starred）；Transition 明确标为 owner/demo，非真实 agent 闭环 |
-| Batch6 | 02e5a4478 | P0 空错诚实：gate 文案 + schema_missing→dependency_unavailable + 分类不把 401/403 当 local fallback + 边界测 |
+| Batch6 | `863cacbb0` | P0 空错诚实：gate 文案 + schema_missing→dependency_unavailable + 分类不把 401/403 当 local fallback + 边界测 |
 
 ### Numbering lock（勿另起数字）
 
