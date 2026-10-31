@@ -5,6 +5,10 @@ import {
   BOT_ADMIN_CREATE_WIRING,
   resolveBotAdminCreateState,
 } from '@/lib/orafo/bot-admin-create';
+import {
+  BOT_ADMIN_LIST_WIRING,
+  resolveBotAdminListState,
+} from '@/lib/orafo/bot-admin-list';
 import type { BotRoute, StudioShellMode } from '@/lib/orafo/studio-shell-mode';
 
 function goHash(hash: string) {
@@ -25,29 +29,38 @@ function ShellChrome(props: {
   );
 }
 
-/** P1-D: #bot-admin empty shell — empty ≠ fail ≠ 401/403. No permanent tip. */
+/** P1-D3: #bot-admin list/supervise — honest not-wired when list API absent. No permanent tip. */
 function BotAdminShell(props: {
   shellMode: StudioShellMode;
   onShellMode: (mode: StudioShellMode) => void;
 }) {
+  const listUi = resolveBotAdminListState({ wiring: BOT_ADMIN_LIST_WIRING });
+
   return (
-    <section data-bot-route="admin" aria-label="助手管理">
+    <section data-bot-route="admin" aria-label="助手管理" data-list-wiring={BOT_ADMIN_LIST_WIRING}>
       <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode}>
         <header>
           <h1>助手管理</h1>
         </header>
-        <div className="empty-state" role="status" data-empty-state="empty">
-          <h2>暂无助手</h2>
-          <p>管理队列为空。这不是读取失败，也不是权限不足。</p>
-          <div className="empty-state-actions">
-            <button type="button" className="primary-button" onClick={() => goHash('#bot-admin/bots/new')}>
-              新建助手
-            </button>
-            <button type="button" className="secondary-button" onClick={() => goHash('#bot')}>
-              返回列表
-            </button>
+        {listUi && (
+          <div
+            className="empty-state"
+            role={listUi.role}
+            data-empty-state={listUi.state}
+            data-list-state={listUi.state}
+          >
+            <h2>{listUi.title}</h2>
+            <p>{listUi.copy}</p>
+            <div className="empty-state-actions">
+              <button type="button" className="primary-button" onClick={() => goHash('#bot-admin/bots/new')}>
+                新建助手
+              </button>
+              <button type="button" className="secondary-button" onClick={() => goHash('#bot')}>
+                返回列表
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </ShellChrome>
     </section>
   );
