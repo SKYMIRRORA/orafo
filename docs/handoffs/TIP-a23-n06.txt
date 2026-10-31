@@ -1,0 +1,23 @@
+A23-N06 TIP - 复制成功须等写入回执
+
+OUTCOME: FIX tip (local)
+code tip SHA: (pending commit)
+docs tip / HEAD: (pending)
+base: 4918b72b3b077dedcba7f1b3c2ce6c4f7078bad9 (A23-N04 HEAD; code a5ab51445)
+branch: mod5/a23-n06-copy-success-write-ack
+WT: C:\Users\qianye\.codex\worktrees\mod5-a23-n06-20261031\orafo
+machine: DESKTOP-E66ZZ2F / 583d2104-269e-477d-9cd5-7954f6caa835
+
+vitest N06: 14/14 (copy-success-write-ack-honesty)
+
+enforcement:
+- resolveCopyWriteAckState: pending|acked|failed
+- gateCopySuccess.allow ONLY when acked
+- pending ≠ success; failed ≠ silent success
+- early claimSuccess → early_success_blocked
+- workbench copySelection: await/then clipboard write ack before toast.success
+- no API / reject → COPY_UNAVAILABLE_NOTE / COPY_FAILED_NOTE
+
+PARK KEEP: stub chat / mock botbot messaging
+勿 push / no PR / no CloudAgent / no Kane ping
+STOP after A23-N06; A28 has no mod-5 tickets → idle

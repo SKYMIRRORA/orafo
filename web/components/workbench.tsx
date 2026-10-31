@@ -125,6 +125,7 @@ import { getComposerModels, getComposerModelsServerSnapshot, subscribeComposerMo
 import { cancelRun, createSpeechRun, getRun, generationBlocker, getUsage, imageCandidateReadiness, imageEditBlocked, IMAGE_PROVIDER_IDS, imagePrompt, imageSize, speechBlocked, TERMINAL_STATES, type Capability, type ImageCapabilityId, type ImageProviderId, type UsageTotals, IMAGE_GENERATE_BLOCKED } from '@/lib/orafo/runtime';
 import { useProductionVersion } from '@/lib/orafo/use-production';
 import { precheckProductionCapabilities, requiredImageProductionCapabilities } from '@/lib/orafo/production-capability-precheck-honesty';
+import { COPY_FAILED_NOTE, COPY_UNAVAILABLE_NOTE, gateCopySuccess } from '@/lib/orafo/copy-success-write-ack-honesty';
 import { downloadFilmSubtitles } from '@/lib/orafo/film-export';
 import { posterExportFile, posterExportPages, requestPosterExport } from '@/lib/orafo/poster-export';
 import { agentNames, alignMove, alignSelection, arrangePipeline, boxFromPoints, canLinkNodes, canvasNodeIds, captureNodeClipboard, collectGraph, displayTitle, distributeSelection, duplicateNodes, edgePath, emptyImageIds, facingAnchors, fillMissingPositions, findNode, formatDuration, graphEdges, layoutCharacter, layoutScene, linkRefusal, movedFar, neighborShot, nextCardPosition, nextShotPosition, NODE_CLIPBOARD_MARKER, NODE_SIZE, nodeAnchor, nodeLabels, nodesInBox, normalizeProject, parseImportedProject, pasteNodeClipboard, placeNodes, relatedEdges, removeNodes, reorderShots, shotNodeSize, linkSequence, unlinkSequence, toggleNodeLink, updateNode, visualStyles, type Asset, type AlignEdge, type GraphNode, type GuideLine, type NodeClipboard, type Point, type PosterLayout, type Project, type ProjectReference, type Shot } from '@/lib/studio';
@@ -1739,16 +1740,29 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   clipboardOnSystemRef.current = false;
   setClipboardReady(true);
   const copied = captured;
-  void navigator.clipboard?.writeText(NODE_CLIPBOARD_MARKER).then(() => {
-   if (nodeClipboardRef.current === copied) clipboardOnSystemRef.current = true;
-  }, () => {
-   if (nodeClipboardRef.current === copied) clipboardOnSystemRef.current = false;
-  });
+  const successMsg = captured.items.length > 1 ? `已复制 ${captured.items.length} 个节点` : '已复制节点';
+  // A23-N06: success toast waits for clipboard write ack — never fire-and-forget.
+  const write = navigator.clipboard?.writeText(NODE_CLIPBOARD_MARKER);
   traceCanvas('node.copy', captured.items[0].sourceId, step => {
    step.decide({ count: captured.items.length });
    step.accept({ count: captured.items.length });
   });
-  toast.success(captured.items.length > 1 ? `已复制 ${captured.items.length} 个节点` : '已复制节点');
+  if (!write) {
+   clipboardOnSystemRef.current = false;
+   if (!gateCopySuccess({ hasWriteApi: false, claimSuccess: true }).allow) {
+    toast.error(COPY_UNAVAILABLE_NOTE);
+   }
+   return;
+  }
+  void write.then(() => {
+   if (nodeClipboardRef.current === copied) clipboardOnSystemRef.current = true;
+   if (gateCopySuccess({ writeState: 'acked' }).allow) toast.success(successMsg);
+  }, () => {
+   if (nodeClipboardRef.current === copied) clipboardOnSystemRef.current = false;
+   if (!gateCopySuccess({ writeState: 'failed', claimSuccess: true }).allow) {
+    toast.error(COPY_FAILED_NOTE);
+   }
+  });
  }
  function pasteClipboard() {
   const now = Date.now();
