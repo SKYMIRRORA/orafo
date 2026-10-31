@@ -100,4 +100,35 @@ describe('bots-api', () => {
       clientRequestId: '44444444-4444-4444-8444-444444444444',
     });
   });
+
+  it('patch sends PATCH /bots/:id with open fields only', async () => {
+    const request = vi.fn().mockResolvedValue({
+      id: '55555555-5555-4555-8555-555555555555',
+      name: 'After',
+      summary: '',
+      instructions: 'new',
+      createdAt: '2026-10-31T00:00:00Z',
+    });
+    vi.spyOn(api, 'request').mockImplementation(request as typeof api.request);
+    const out = await botsApi.patch('55555555-5555-4555-8555-555555555555', {
+      name: ' After ',
+      summary: '  ',
+      instructions: ' new ',
+    });
+    expect(request).toHaveBeenCalledWith('PATCH', '/bots/55555555-5555-4555-8555-555555555555', {
+      name: 'After',
+      summary: '',
+      instructions: 'new',
+    });
+    expect(out.name).toBe('After');
+    expect(out.instructions).toBe('new');
+  });
+
+  it('botsErrorCopy patch surface distinguishes 401≠403≠404≠validation≠load', () => {
+    expect(botsErrorCopy('unauthenticated', 'patch')).toContain('登录');
+    expect(botsErrorCopy('forbidden', 'patch')).toContain('无权');
+    expect(botsErrorCopy('missing', 'patch')).toContain('不存在');
+    expect(botsErrorCopy('other', 'patch')).toContain('无效');
+    expect(botsErrorCopy('load_failed', 'patch')).toContain('保存失败');
+  });
 });

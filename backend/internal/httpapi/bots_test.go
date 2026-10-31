@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"net/http"
+	"strings"
 	"testing"
 
 	"orafo/internal/domain"
@@ -73,7 +74,7 @@ func TestBotsGetByIDAuthOwnershipAndMissing(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	other, e := store.Setup(context.Background(), "bots-get-other", "bots-get-other-password")
+	other, e := store.Register(context.Background(), "bots-get-other", "bots-get-other-password")
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -101,7 +102,7 @@ func TestBotsGetByIDAuthOwnershipAndMissing(t *testing.T) {
 	asRow(t, request(api, "GET", base+"/not-a-uuid", nil, ownerCookie, ""), 404)
 }
 
-func TestBotsOpenAPIDocumentsListCreate(t *testing.T) {
+func TestBotsOpenAPIDocumentsListCreateAndPatch(t *testing.T) {
 	contract := OpenAPI()
 	paths := domain.DecodeRow(contract["paths"])
 	bots := domain.DecodeRow(paths["/bots"])
@@ -112,8 +113,11 @@ func TestBotsOpenAPIDocumentsListCreate(t *testing.T) {
 	if byID["get"] == nil {
 		t.Fatal("GET /bots/{id} missing")
 	}
-	if byID["patch"] != nil || byID["put"] != nil || byID["delete"] != nil {
-		t.Fatal("PATCH/PUT/DELETE must stay deferred", byID)
+	if byID["patch"] == nil {
+		t.Fatal("PATCH /bots/{id} missing")
+	}
+	if byID["put"] != nil || byID["delete"] != nil {
+		t.Fatal("PUT/DELETE must stay deferred", byID)
 	}
 	getOp := domain.DecodeRow(byID["get"])
 	params, _ := getOp["parameters"].([]any)
@@ -123,11 +127,18 @@ func TestBotsOpenAPIDocumentsListCreate(t *testing.T) {
 	responses := domain.DecodeRow(getOp["responses"])
 	for _, code := range []string{"200", "401", "403", "404"} {
 		if responses[code] == nil {
-			t.Fatal("missing response", code)
+			t.Fatal("missing get response", code)
+		}
+	}
+	patchOp := domain.DecodeRow(byID["patch"])
+	patchResponses := domain.DecodeRow(patchOp["responses"])
+	for _, code := range []string{"200", "400", "401", "403", "404"} {
+		if patchResponses[code] == nil {
+			t.Fatal("missing patch response", code)
 		}
 	}
 	schemas := domain.DecodeRow(domain.DecodeRow(contract["components"])["schemas"])
-	for _, name := range []string{"Bot", "BotList", "CreateBot"} {
+	for _, name := range []string{"Bot", "BotList", "CreateBot", "PatchBot"} {
 		if domain.DecodeRow(schemas[name])["additionalProperties"] != false {
 			t.Fatal("strict schema missing", name)
 		}
@@ -136,5 +147,54 @@ func TestBotsOpenAPIDocumentsListCreate(t *testing.T) {
 	req := create["required"].([]any)
 	if len(req) != 1 || req[0] != "name" {
 		t.Fatal("CreateBot required must be name only", req)
+	}
+}
+
+func TestBotsPatchByIDAuthOwnershipValidationAndPartial(t *testing.T) {
+	api, store := testAPI(t)
+	owner, e := store.Setup(context.Background(), "bots-patch-owner", "bots-patch-owner-password")
+	if e != nil {
+		t.Fatal(e)
+	}
+	other, e := store.Register(context.Background(), "bots-patch-other", "bots-patch-other-password")
+	if e != nil {
+		t.Fatal(e)
+	}
+	ownerCookie := &http.Cookie{Name: "orafo_session", Value: owner.Token}
+	otherCookie := &http.Cookie{Name: "orafo_session", Value: other.Token}
+	base := "/api/v1/bots"
+
+	created := asRow(t, request(api, "POST", base, domain.Row{"name": "Patch Bot", "summary": "before", "instructions": "keep-me"}, ownerCookie, owner.CSRFToken), 201)
+	id := domain.String(created, "id")
+	path := base + "/" + id
+
+	asRow(t, request(api, "PATCH", path, domain.Row{"name": "X"}, nil, ""), 401)
+	asRow(t, request(api, "PATCH", path, domain.Row{"name": "No CSRF"}, ownerCookie, ""), 403)
+
+	asRow(t, request(api, "PATCH", path, domain.Row{}, ownerCookie, owner.CSRFToken), 400)
+	asRow(t, request(api, "PATCH", path, domain.Row{"name": ""}, ownerCookie, owner.CSRFToken), 400)
+	asRow(t, request(api, "PATCH", path, domain.Row{"name": strings.Repeat("n", 41)}, ownerCookie, owner.CSRFToken), 400)
+	asRow(t, request(api, "PATCH", path, domain.Row{"summary": strings.Repeat("s", 501)}, ownerCookie, owner.CSRFToken), 400)
+	asRow(t, request(api, "PATCH", path, domain.Row{"instructions": strings.Repeat("i", 2001)}, ownerCookie, owner.CSRFToken), 400)
+
+	// Foreign owner collapses to 404 (not 403), matching GET.
+	asRow(t, request(api, "PATCH", path, domain.Row{"name": "Hijack"}, otherCookie, other.CSRFToken), 404)
+	asRow(t, request(api, "PATCH", base+"/"+domain.ID(), domain.Row{"name": "Ghost"}, ownerCookie, owner.CSRFToken), 404)
+	asRow(t, request(api, "PATCH", base+"/not-a-uuid", domain.Row{"name": "Bad"}, ownerCookie, owner.CSRFToken), 404)
+
+	partial := asRow(t, request(api, "PATCH", path, domain.Row{"name": "After Name"}, ownerCookie, owner.CSRFToken), 200)
+	if partial["name"] != "After Name" || partial["summary"] != "before" || partial["instructions"] != "keep-me" {
+		t.Fatal("partial name must leave summary/instructions", partial)
+	}
+	cleared := asRow(t, request(api, "PATCH", path, domain.Row{"summary": "", "instructions": "new-ins"}, ownerCookie, owner.CSRFToken), 200)
+	if domain.String(cleared, "summary") != "" || cleared["instructions"] != "new-ins" || cleared["name"] != "After Name" {
+		t.Fatal("clear summary + set instructions", cleared)
+	}
+	if request(api, "GET", path, nil, ownerCookie, "").Header().Get("Cache-Control") != "private, no-store" {
+		t.Fatal("get cache-control after patch")
+	}
+	got := asRow(t, request(api, "GET", path, nil, ownerCookie, ""), 200)
+	if got["name"] != "After Name" || domain.String(got, "summary") != "" || got["instructions"] != "new-ins" {
+		t.Fatal("GET must reflect PATCH", got)
 	}
 }

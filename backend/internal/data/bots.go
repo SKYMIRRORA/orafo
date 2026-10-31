@@ -194,3 +194,110 @@ RETURNING id::text, name, COALESCE(summary, ''), COALESCE(instructions, ''), cre
 	}
 	return out, tx.Commit(ctx)
 }
+
+// PatchBotInput is the PATCH /bots/{id} body. All fields optional; at least one required.
+// Omitted fields are left unchanged. Present empty summary/instructions clear those columns.
+type PatchBotInput struct {
+	Name         *string `json:"name,omitempty"`
+	Summary      *string `json:"summary,omitempty"`
+	Instructions *string `json:"instructions,omitempty"`
+}
+
+func normalizeBotPatch(in PatchBotInput) (PatchBotInput, error) {
+	out := PatchBotInput{}
+	if in.Name == nil && in.Summary == nil && in.Instructions == nil {
+		return out, domain.E("invalid_argument", "请求体缺少可更新字段")
+	}
+	if in.Name != nil {
+		name := strings.TrimSpace(*in.Name)
+		if name == "" || utf8.RuneCountInString(name) > botNameMax {
+			return out, domain.E("invalid_argument", "助手名称无效")
+		}
+		out.Name = &name
+	}
+	if in.Summary != nil {
+		summary := strings.TrimSpace(*in.Summary)
+		if utf8.RuneCountInString(summary) > botSummaryMax {
+			return out, domain.E("invalid_argument", "助手简介过长")
+		}
+		out.Summary = &summary
+	}
+	if in.Instructions != nil {
+		instructions := strings.TrimSpace(*in.Instructions)
+		if utf8.RuneCountInString(instructions) > botInstructionsMax {
+			return out, domain.E("invalid_argument", "助手说明过长")
+		}
+		out.Instructions = &instructions
+	}
+	return out, nil
+}
+
+// UpdateBot partially updates open fields (name/summary/instructions) on an owned bot.
+// Missing / unowned / invalid id → not_found (404). Membership denial → forbidden (403).
+// Read-only token → forbidden. Empty patch body → invalid_argument.
+func (s *Store) UpdateBot(ctx context.Context, p Principal, id string, in PatchBotInput) (Bot, error) {
+	out := Bot{}
+	if p.TokenScope == "read" {
+		return out, domain.E("forbidden", "只读身份不能修改助手")
+	}
+	if !domain.ValidID(id) {
+		return out, botNotFound()
+	}
+	norm, err := normalizeBotPatch(in)
+	if err != nil {
+		return out, err
+	}
+	tx, err := s.Pool.Begin(ctx)
+	if err != nil {
+		return out, err
+	}
+	defer tx.Rollback(ctx)
+	if err = assertBotMembership(ctx, tx, p); err != nil {
+		return out, err
+	}
+	var cur Bot
+	err = tx.QueryRow(ctx, `
+SELECT id::text, name, COALESCE(summary, ''), COALESCE(instructions, ''), created_at
+FROM bots
+WHERE workspace_id=$1 AND owner_user_id=$2 AND id=$3
+FOR UPDATE`,
+		p.WorkspaceID, p.UserID, id,
+	).Scan(&cur.ID, &cur.Name, &cur.Summary, &cur.Instructions, &cur.CreatedAt)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Bot{}, botNotFound()
+	}
+	if err != nil {
+		return Bot{}, err
+	}
+	name := cur.Name
+	if norm.Name != nil {
+		name = *norm.Name
+	}
+	summary := cur.Summary
+	if norm.Summary != nil {
+		summary = *norm.Summary
+	}
+	instructions := cur.Instructions
+	if norm.Instructions != nil {
+		instructions = *norm.Instructions
+	}
+	var summaryVal any
+	if summary != "" {
+		summaryVal = summary
+	}
+	var instructionsVal any
+	if instructions != "" {
+		instructionsVal = instructions
+	}
+	err = tx.QueryRow(ctx, `
+UPDATE bots
+SET name=$4, summary=$5, instructions=$6
+WHERE workspace_id=$1 AND owner_user_id=$2 AND id=$3
+RETURNING id::text, name, COALESCE(summary, ''), COALESCE(instructions, ''), created_at`,
+		p.WorkspaceID, p.UserID, id, name, summaryVal, instructionsVal,
+	).Scan(&out.ID, &out.Name, &out.Summary, &out.Instructions, &out.CreatedAt)
+	if err != nil {
+		return Bot{}, err
+	}
+	return out, tx.Commit(ctx)
+}

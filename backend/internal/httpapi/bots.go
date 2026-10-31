@@ -12,6 +12,7 @@ func (s *Server) registerBots(r chi.Router) {
 	r.Get("/bots", s.listBots)
 	r.Post("/bots", s.createBot)
 	r.Get("/bots/{id}", s.getBot)
+	r.Patch("/bots/{id}", s.patchBot)
 }
 
 func (s *Server) listBots(w http.ResponseWriter, r *http.Request) {
@@ -60,6 +61,24 @@ func (s *Server) createBot(w http.ResponseWriter, r *http.Request) {
 	respond(w, http.StatusCreated, out)
 }
 
+func (s *Server) patchBot(w http.ResponseWriter, r *http.Request) {
+	ss, ok := requireSession(w, r)
+	if !ok {
+		return
+	}
+	var in data.PatchBotInput
+	if !knowledgeDecode(w, r, &in) {
+		return
+	}
+	out, e := s.Store.UpdateBot(r.Context(), ss.Principal, chi.URLParam(r, "id"), in)
+	if e != nil {
+		fail(w, r, e)
+		return
+	}
+	w.Header().Set("Cache-Control", "private, no-store")
+	respond(w, http.StatusOK, out)
+}
+
 func registerBotsOpenAPI(paths, schemas domain.Row) {
 	stamp := domain.Row{"type": "string", "format": "date-time", "maxLength": 40}
 	schemas["Bot"] = obj(domain.Row{
@@ -78,6 +97,11 @@ func registerBotsOpenAPI(paths, schemas domain.Row) {
 		"instructions":    domain.Row{"type": "string", "maxLength": 2000},
 		"clientRequestId": UUIDSchema(),
 	}, "name")
+	schemas["PatchBot"] = obj(domain.Row{
+		"name":         domain.Row{"type": "string", "minLength": 1, "maxLength": 40},
+		"summary":      domain.Row{"type": "string", "maxLength": 500},
+		"instructions": domain.Row{"type": "string", "maxLength": 2000},
+	})
 	content := func(name string) domain.Row {
 		return domain.Row{"application/json": domain.Row{"schema": ref(name)}}
 	}
@@ -109,8 +133,8 @@ func registerBotsOpenAPI(paths, schemas domain.Row) {
 	}
 	paths["/bots/{id}"] = domain.Row{
 		"get": domain.Row{
-			"summary":     "Read one creator-private bot by id for preview; read-only",
-			"description": "Session required. Returns the bot only when owned by the current user in this workspace. Missing, invalid, or not-owned id collapses to 404 (same creator-private visibility as list). No PATCH in v1. local-assistant is out-of-band and never returned here.",
+			"summary":     "Read one creator-private bot by id for preview",
+			"description": "Session required. Returns the bot only when owned by the current user in this workspace. Missing, invalid, or not-owned id collapses to 404 (same creator-private visibility as list). local-assistant is out-of-band and never returned here.",
 			"security":    []domain.Row{{"sessionCookie": []string{}}},
 			"parameters": []domain.Row{
 				{"in": "path", "name": "id", "required": true, "schema": UUIDSchema()},
@@ -119,6 +143,23 @@ func registerBotsOpenAPI(paths, schemas domain.Row) {
 				"200":     domain.Row{"description": "Owner-private bot", "headers": domain.Row{"Cache-Control": domain.Row{"schema": domain.Row{"type": "string", "const": "private, no-store"}}}, "content": content("Bot")},
 				"401":     domain.Row{"description": "Current browser session required", "content": content("Error")},
 				"403":     domain.Row{"description": "Membership denial or read-only capability gate; not used for not-owned bot (that is 404)", "content": content("Error")},
+				"404":     domain.Row{"description": "Bot missing, invalid id, or not owned by current user", "content": content("Error")},
+				"default": domain.Row{"description": "Structured error", "content": content("Error")},
+			},
+		},
+		"patch": domain.Row{
+			"summary":     "Partial update of open bot fields (name/summary/instructions) for the owner",
+			"description": "Session + CSRF required. Creator-private ownership matches GET. At least one of name, summary, instructions required. Omitted fields unchanged; present empty summary/instructions clear those columns. No invent fields (no slug/avatar/model/visibility/messaging/goals). Missing/unowned/invalid id → 404.",
+			"security":    []domain.Row{{"sessionCookie": []string{}}},
+			"parameters": []domain.Row{
+				{"in": "path", "name": "id", "required": true, "schema": UUIDSchema()},
+			},
+			"requestBody": domain.Row{"required": true, "content": content("PatchBot")},
+			"responses": domain.Row{
+				"200":     domain.Row{"description": "Updated owner-private bot", "headers": domain.Row{"Cache-Control": domain.Row{"schema": domain.Row{"type": "string", "const": "private, no-store"}}}, "content": content("Bot")},
+				"400":     domain.Row{"description": "Invalid body or empty patch", "content": content("Error")},
+				"401":     domain.Row{"description": "Current browser session required", "content": content("Error")},
+				"403":     domain.Row{"description": "Membership denial, CSRF denial, or read-only token; not used for not-owned bot (that is 404)", "content": content("Error")},
 				"404":     domain.Row{"description": "Bot missing, invalid id, or not owned by current user", "content": content("Error")},
 				"default": domain.Row{"description": "Structured error", "content": content("Error")},
 			},

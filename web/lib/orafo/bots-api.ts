@@ -1,4 +1,4 @@
-/** P0 bots registry HTTP client — GET/POST /bots + GET /bots/:id against real persist. */
+/** P0 bots registry HTTP client — GET/POST /bots + GET/PATCH /bots/:id against real persist. */
 
 import { api, OrafoApiError } from './http';
 
@@ -19,6 +19,13 @@ export type CreateBotBody = {
   clientRequestId?: string;
 };
 
+/** Partial update of already-open fields only. At least one key required. */
+export type PatchBotBody = {
+  name?: string;
+  summary?: string;
+  instructions?: string;
+};
+
 export const BOTS_UX_COPY = {
   notLoggedIn: {
     title: '请先登录',
@@ -31,10 +38,15 @@ export const BOTS_UX_COPY = {
   emptyList: '还没有助手。这不是读取失败，也不是权限不足。',
   loadFailed: '助手列表暂时读不出来。未改动本机已有记录。',
   createFailed: '创建助手失败，原内容未写入。不会假装已创建成功。',
+  patchFailed: '保存失败，请检查名称/简介/说明后重试。',
   detailMissing: '未找到该助手；可返回列表查看现有项。不是未登录、不是无权限、也不是读取失败。',
   detailUnauthorized: '会话已失效，请先重新登录后打开该助手；不是未找到，也不是无权限。',
   detailForbidden: '当前没有权限读取该助手；不是未找到，也不是未登录或网络故障。',
   detailLoadFailed: '该助手暂时读不出来；不是未找到，也不是未登录或无权限。请稍后重试。',
+  detailPatchUnauthorized: '请先登录后再编辑助手；未登录不会静默写入。',
+  detailPatchForbidden: '当前无权修改此助手；不会伪装成已保存。',
+  detailPatchMissing: '助手不存在或无权访问；不会假装写入成功。',
+  detailPatchValidation: '名称、简介或说明无效；未写入。',
 } as const;
 
 export type BotsErrorKind =
@@ -42,6 +54,7 @@ export type BotsErrorKind =
   | 'forbidden'
   | 'missing'
   | 'create_failed'
+  | 'patch_failed'
   | 'load_failed'
   | 'other';
 
@@ -72,7 +85,14 @@ export function classifyBotsError(error: unknown): BotsErrorKind {
 }
 
 /** Map classified API failure to honest UX copy. 401 ≠ 403 ≠ 404 ≠ soft load/create fail. */
-export function botsErrorCopy(kind: BotsErrorKind, surface: 'list' | 'create' | 'detail'): string {
+export function botsErrorCopy(kind: BotsErrorKind, surface: 'list' | 'create' | 'detail' | 'patch'): string {
+  if (surface === 'patch') {
+    if (kind === 'unauthenticated') return BOTS_UX_COPY.detailPatchUnauthorized;
+    if (kind === 'forbidden') return BOTS_UX_COPY.detailPatchForbidden;
+    if (kind === 'missing') return BOTS_UX_COPY.detailPatchMissing;
+    if (kind === 'other') return BOTS_UX_COPY.detailPatchValidation;
+    return BOTS_UX_COPY.patchFailed;
+  }
   if (surface === 'detail') {
     if (kind === 'unauthenticated') return BOTS_UX_COPY.detailUnauthorized;
     if (kind === 'forbidden') return BOTS_UX_COPY.detailForbidden;
@@ -101,5 +121,12 @@ export const botsApi = {
     if (instructions) payload.instructions = instructions;
     if (body.clientRequestId?.trim()) payload.clientRequestId = body.clientRequestId.trim();
     return normalizeBot(await api.request<Bot>('POST', '/bots', payload));
+  },
+  patch: async (id: string, body: PatchBotBody): Promise<Bot> => {
+    const payload: PatchBotBody = {};
+    if (body.name !== undefined) payload.name = body.name.trim();
+    if (body.summary !== undefined) payload.summary = body.summary.trim();
+    if (body.instructions !== undefined) payload.instructions = body.instructions.trim();
+    return normalizeBot(await api.request<Bot>('PATCH', `/bots/${encodeURIComponent(id)}`, payload));
   },
 };

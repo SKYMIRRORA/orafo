@@ -133978,6 +133978,26 @@
         ],
         "type": "object"
       },
+      "PatchBot": {
+        "additionalProperties": false,
+        "properties": {
+          "instructions": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
       "PatchKnowledgeMeme": {
         "additionalProperties": false,
         "description": "Revision CAS patch for curated knowledge memes. Soft archive = status archived (preserve row; clear permission; drop retrieve index). Hard DELETE is not implemented.",
@@ -376101,7 +376121,7 @@
     },
     "/bots/{id}": {
       "get": {
-        "description": "Session required. Returns the bot only when owned by the current user in this workspace. Missing, invalid, or not-owned id collapses to 404 (same creator-private visibility as list). No PATCH in v1. local-assistant is out-of-band and never returned here.",
+        "description": "Session required. Returns the bot only when owned by the current user in this workspace. Missing, invalid, or not-owned id collapses to 404 (same creator-private visibility as list). local-assistant is out-of-band and never returned here.",
         "parameters": [
           {
             "in": "path",
@@ -376178,9 +376198,109 @@
             "sessionCookie": []
           }
         ],
-        "summary": "Read one creator-private bot by id for preview; read-only"
+        "summary": "Read one creator-private bot by id for preview"
       },
-      "parameters": []
+      "parameters": [],
+      "patch": {
+        "description": "Session + CSRF required. Creator-private ownership matches GET. At least one of name, summary, instructions required. Omitted fields unchanged; present empty summary/instructions clear those columns. No invent fields (no slug/avatar/model/visibility/messaging/goals). Missing/unowned/invalid id → 404.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchBot"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bot"
+                }
+              }
+            },
+            "description": "Updated owner-private bot",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid body or empty patch"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current browser session required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Membership denial, CSRF denial, or read-only token; not used for not-owned bot (that is 404)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bot missing, invalid id, or not owned by current user"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Partial update of open bot fields (name/summary/instructions) for the owner"
+      }
     },
     "/cache/bootstrap": {
       "get": {

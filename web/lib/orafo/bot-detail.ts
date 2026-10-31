@@ -1,6 +1,6 @@
 /**
- * #bot/:id detail preview honesty — read-only GET /bots/:id.
- * No PATCH / messaging / goals invent. 401 ≠ 403 ≠ missing ≠ load-error ≠ shell.
+ * #bot/:id detail honesty — GET /bots/:id + thin PATCH of open fields.
+ * No messaging / goals invent. 401 ≠ 403 ≠ missing ≠ load-error ≠ shell.
  */
 
 import { botsErrorCopy, classifyBotsError, type BotsErrorKind } from './bots-api';

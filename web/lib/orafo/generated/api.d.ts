@@ -4726,8 +4726,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Read one creator-private bot by id for preview; read-only
-         * @description Session required. Returns the bot only when owned by the current user in this workspace. Missing, invalid, or not-owned id collapses to 404 (same creator-private visibility as list). No PATCH in v1. local-assistant is out-of-band and never returned here.
+         * Read one creator-private bot by id for preview
+         * @description Session required. Returns the bot only when owned by the current user in this workspace. Missing, invalid, or not-owned id collapses to 404 (same creator-private visibility as list). local-assistant is out-of-band and never returned here.
          */
         get: {
             parameters: {
@@ -4793,7 +4793,82 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Partial update of open bot fields (name/summary/instructions) for the owner
+         * @description Session + CSRF required. Creator-private ownership matches GET. At least one of name, summary, instructions required. Omitted fields unchanged; present empty summary/instructions clear those columns. No invent fields (no slug/avatar/model/visibility/messaging/goals). Missing/unowned/invalid id → 404.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PatchBot"];
+                };
+            };
+            responses: {
+                /** @description Updated owner-private bot */
+                200: {
+                    headers: {
+                        "Cache-Control"?: "private, no-store";
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Bot"];
+                    };
+                };
+                /** @description Invalid body or empty patch */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current browser session required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Membership denial, CSRF denial, or read-only token; not used for not-owned bot (that is 404) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Bot missing, invalid id, or not owned by current user */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/cache/bootstrap": {
@@ -101195,6 +101270,11 @@ export interface components {
                 /** @enum {string} */
                 role: "owner" | "editor" | "reviewer" | "viewer";
             };
+        };
+        PatchBot: {
+            instructions?: string;
+            name?: string;
+            summary?: string;
         };
         /** @description Revision CAS patch for curated knowledge memes. Soft archive = status archived (preserve row; clear permission; drop retrieve index). Hard DELETE is not implemented. */
         PatchKnowledgeMeme: {

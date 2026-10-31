@@ -347,7 +347,7 @@ function BotListShell(props: {
   );
 }
 
-/** Read-only #bot/:id preview via GET /bots/:id. No PATCH / messaging / goals invent. */
+/** #bot/:id detail via GET + thin PATCH of open fields (name/summary/instructions). No messaging/goals invent. */
 function BotDetailShell(props: {
   botId: string;
   shellMode: StudioShellMode;
@@ -356,16 +356,27 @@ function BotDetailShell(props: {
 }) {
   const [bot, setBot] = useState<Bot | null>(null);
   const [kind, setKind] = useState<BotDetailShellKind>('loading');
+  const [name, setName] = useState('');
+  const [summary, setSummary] = useState('');
+  const [instructions, setInstructions] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveKind, setSaveKind] = useState<BotsErrorKind | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     setKind('loading');
     setBot(null);
+    setSaveError(null);
+    setSaveKind(null);
     botsApi
       .get(props.botId)
       .then(out => {
         if (cancelled) return;
         setBot(out);
+        setName(out.name);
+        setSummary(out.summary ?? '');
+        setInstructions(out.instructions ?? '');
         setKind('shell');
       })
       .catch(err => {
@@ -377,6 +388,31 @@ function BotDetailShell(props: {
       cancelled = true;
     };
   }, [props.botId]);
+
+  async function onSave(event: FormEvent) {
+    event.preventDefault();
+    if (!bot || saving) return;
+    setSaving(true);
+    setSaveError(null);
+    setSaveKind(null);
+    try {
+      const updated = await botsApi.patch(bot.id, {
+        name,
+        summary,
+        instructions,
+      });
+      setBot(updated);
+      setName(updated.name);
+      setSummary(updated.summary ?? '');
+      setInstructions(updated.instructions ?? '');
+    } catch (err) {
+      const errKind = classifyBotsError(err);
+      setSaveKind(errKind);
+      setSaveError(botsErrorCopy(errKind, 'patch'));
+    } finally {
+      setSaving(false);
+    }
+  }
 
   const title = bot?.name ?? '助手详情';
   const statusKind = kind !== 'loading' && kind !== 'shell' ? kind : null;
@@ -416,15 +452,54 @@ function BotDetailShell(props: {
         )}
         {kind === 'shell' && bot && (
           <div data-bot-detail-preview="">
-            {bot.summary ? <p data-bot-detail-summary="">{bot.summary}</p> : null}
-            {bot.instructions ? (
-              <pre data-bot-detail-instructions="">{bot.instructions}</pre>
-            ) : (
-              <p data-bot-detail-instructions-empty="">暂无说明。这不是读取失败。</p>
-            )}
+            <form data-bot-detail-edit="" onSubmit={onSave}>
+              <label>
+                名称
+                <input
+                  data-bot-detail-name-input=""
+                  value={name}
+                  maxLength={40}
+                  required
+                  onChange={e => setName(e.target.value)}
+                  disabled={saving}
+                />
+              </label>
+              <label>
+                简介
+                <textarea
+                  data-bot-detail-summary-input=""
+                  value={summary}
+                  maxLength={500}
+                  rows={3}
+                  onChange={e => setSummary(e.target.value)}
+                  disabled={saving}
+                />
+              </label>
+              <label>
+                说明
+                <textarea
+                  data-bot-detail-instructions-input=""
+                  value={instructions}
+                  maxLength={2000}
+                  rows={6}
+                  onChange={e => setInstructions(e.target.value)}
+                  disabled={saving}
+                />
+              </label>
+              <div className="empty-state-actions">
+                <button type="submit" className="primary-button" disabled={saving} data-bot-detail-save="">
+                  {saving ? '保存中…' : '保存'}
+                </button>
+              </div>
+              {saveError && (
+                <p role="alert" data-bot-detail-save-error="" data-bot-detail-save-error-kind={saveKind ?? 'other'}>
+                  {saveError}
+                </p>
+              )}
+            </form>
             <p data-bot-detail-created="">创建于 {bot.createdAt}</p>
-            <p role="note" data-bot-detail-readonly="">
-              本页为只读预览。编辑（PATCH）、消息与目标面板尚未开通，不会假装已写入。
+            <p role="note" data-bot-detail-open-fields="">
+              仅可编辑已开放字段（名称/简介/说明）。消息与目标面板尚未开通，不会假装已写入。
             </p>
           </div>
         )}
