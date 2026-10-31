@@ -8,11 +8,17 @@ import { shownError } from '@/lib/orafo/shown-error';
 import { useExecutionFormDraft } from '@/lib/orafo/use-execution-form-draft';
 import { LOCAL_PRODUCTION_NOTICE, LocalProductionClient, localSources, localTextSources, type LocalInspection, type LocalOperationResult, type LocalPending, type LocalProject, type LocalTaskPin, type LocalTaskView } from '@/lib/orafo/local-production';
 import { assessLocalProductionAcceptance, artifactObjectiveCheckDataProps } from '@/lib/orafo/artifact-objective-check-honesty';
+import {
+  gateAcceptanceWithEvidenceConsistency,
+  productionReceiptEvidenceSourceDataProps,
+  productionReceiptFromLocalArtifact,
+  type P1FReviewEvidenceSource,
+} from '@/lib/orafo/production-receipt-evidence-source-honesty';
 import type { Snapshot } from '@/lib/orafo/types';
 import './local-production-workbench.css';
 
 export type LocalProductionSelection = { id: string; task: LocalTaskPin };
-type Props = { verified: CacheScope; project: LocalProject; snapshot?: Snapshot; canWrite: boolean; visible: boolean; selection?: LocalProductionSelection; onClose: () => void; beforeStart?: () => Promise<void>; onChanged: () => Promise<void> };
+type Props = { verified: CacheScope; project: LocalProject; snapshot?: Snapshot; canWrite: boolean; visible: boolean; selection?: LocalProductionSelection; onClose: () => void; beforeStart?: () => Promise<void>; onChanged: () => Promise<void>; /** Optional P1-F review evidence — when set, receipt↔evidence consistency gates accept (A21-N05). */ reviewEvidence?: P1FReviewEvidenceSource | null };
 type Draft = { noteId: string; takeId: string; planId: string };
 const empty = (): Draft => ({ noteId: '', takeId: '', planId: '' });
 const parseDraft = (value: unknown): Draft | null => { if (!value || typeof value !== 'object') return null; const row = value as Draft; return ['noteId', 'takeId', 'planId'].every(key => typeof row[key as keyof Draft] === 'string' && row[key as keyof Draft].length < 100) ? { noteId: row.noteId, takeId: row.takeId, planId: row.planId } : null; };
@@ -93,15 +99,29 @@ export function LocalProductionWorkbench(props: Props) {
         refs: view.artifact?.refs,
         payloadPresent: view.task.spec.recipe === 'text.prepare' ? view.text !== undefined && view.text !== null : !!view.image,
       });
-      const canAccept = props.canWrite && !busy && !pending && view.task.state === 'delivered' && objective.allowAcceptance && !view.error;
+      const receipt = props.reviewEvidence
+        ? productionReceiptFromLocalArtifact({
+            runId: view.task.runId,
+            taskId: view.task.id,
+            planId: view.task.planId,
+            artifactId: view.artifact?.id,
+            refs: view.artifact?.refs,
+          })
+        : undefined;
+      const gated = gateAcceptanceWithEvidenceConsistency({
+        objectiveAllowAcceptance: objective.allowAcceptance,
+        receipt,
+        evidence: props.reviewEvidence,
+      });
+      const canAccept = props.canWrite && !busy && !pending && view.task.state === 'delivered' && gated.allowAcceptance && !view.error;
       return <article className="pc-local-result" key={`${view.task.id}:${view.task.generation}:${view.task.runId}`} aria-label={`${name}原任务结果`}>
         <header className="pc-section-heading"><h4>{name}</h4><span>{view.task.state === 'accepted' ? '已签收' : executionState(view.task.state)}</span></header><p className="pc-muted">第 {view.task.generation} 代 · 原任务 {view.task.id} · 原运行 {view.task.runId}</p>
         {view.task.reason && <p className="pc-muted">{view.task.reason}</p>}
         <details><summary>实际固定来源：{view.task.frozen.title || '原内容'} v{view.task.frozen.objectRevision}</summary><pre>{view.task.frozen.content}</pre></details>
         {view.artifact && <><p className="pc-muted">{view.artifact.contractPassed ? '原产物合同通过' : '原产物合同未通过'} · {view.artifact.id}</p><details><summary>原工具检查报告</summary><pre>{JSON.stringify({ report: view.artifact.report, checks: view.artifact.checks, refs: view.artifact.refs }, null, 2)}</pre></details></>}
-        {objective.outcome !== 'pass' && objective.message && <p className="pc-muted" role="status" {...artifactObjectiveCheckDataProps(objective.outcome)}>{objective.message}</p>}{view.error && <p className="pc-error" role="alert">{view.error}</p>}
+        {objective.outcome !== 'pass' && objective.message && <p className="pc-muted" role="status" {...artifactObjectiveCheckDataProps(objective.outcome)}>{objective.message}</p>}{gated.consistency.applicable && gated.consistency.outcome !== 'consistent' && gated.consistency.message && <p className="pc-muted" role="status" {...productionReceiptEvidenceSourceDataProps(gated.consistency.outcome)}>{gated.consistency.message}</p>}{view.error && <p className="pc-error" role="alert">{view.error}</p>}
         {view.text !== undefined && <details open><summary>实际文稿候选全文</summary><pre>{view.text}</pre></details>}{view.image && <ImagePreview image={view.image} />}
-        {view.task.state === 'delivered' && <><label className="pc-local-check"><input type="checkbox" aria-label={`${name}签收确认`} checked={!!reviewed[view.task.id]} disabled={!canAccept} onChange={event => setReviewed(previous => ({ ...previous, [view.task.id]: event.target.checked }))} /><span>我已查看这一项的固定来源和完整结果。</span></label><button type="button" className="pc-primary" disabled={!canAccept || !reviewed[view.task.id]} onClick={() => void perform(async () => { if (!reviewed[view.task.id]) return; setReviewed({}); await result(await client.accept(inspection, view.task.id)); })}>签收这一项候选</button></>}
+        {view.task.state === 'delivered' && <><label className="pc-local-check"><input type="checkbox" aria-label={`${name}签收确认`} checked={!!reviewed[view.task.id]} disabled={!canAccept} onChange={event => setReviewed(previous => ({ ...previous, [view.task.id]: event.target.checked }))} /><span>我已查看这一项的固定来源和完整结果。</span></label><button type="button" className="pc-primary" disabled={!canAccept || !reviewed[view.task.id]} onClick={() => void perform(async () => { if (!reviewed[view.task.id]) return; setReviewed({}); await result(await client.accept(inspection, view.task.id, props.reviewEvidence)); })}>签收这一项候选</button></>}
       </article>;
     })}<p className="pc-muted">签收仅登记本任务候选。正式文稿、素材采用和项目交付仍沿原入口由人确认。</p></section>}
   </section>;

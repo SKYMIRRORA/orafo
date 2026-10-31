@@ -7,6 +7,11 @@ import { browserOperationSlots, BrowserOperationSlotUnavailable, type BrowserOpe
 import { isTextNode } from '@/lib/orafo/node-studio';
 import { snapshotToProject } from '@/lib/orafo/mapping';
 import { assessLocalProductionAcceptance } from '@/lib/orafo/artifact-objective-check-honesty';
+import {
+  gateAcceptanceWithEvidenceConsistency,
+  productionReceiptFromLocalArtifact,
+  type P1FReviewEvidenceSource,
+} from '@/lib/orafo/production-receipt-evidence-source-honesty';
 import type { Snapshot } from '@/lib/orafo/types';
 
 export type LocalProject = { projectId: string; branchId: string };
@@ -223,7 +228,7 @@ export class LocalProductionClient {
     }
     this.current(binding); return { plan, tasks };
   }
-  async accept(view: LocalInspection, taskId: string): Promise<LocalOperationResult> {
+  async accept(view: LocalInspection, taskId: string, evidenceSource?: P1FReviewEvidenceSource | null): Promise<LocalOperationResult> {
     requireBrowserSlotLock(); const binding = this.bind(); if (await this.pending()) throw pendingError();
     const reviewed = view.tasks.find(row => row.task.id === taskId), plan = parsePlan(view.plan, binding.scope, this.deps.project, view.plan.id);
     const payloadPresent = reviewed?.task.spec.recipe === 'text.prepare'
@@ -236,7 +241,22 @@ export class LocalProductionClient {
       refs: reviewed?.artifact?.refs,
       payloadPresent,
     });
-    if (!reviewed || reviewed.error || reviewed.task.state !== 'delivered' || !objective.allowAcceptance) throw new Error(objective.message || '请先完整读取当前候选，再明确签收这一项。');
+    // A21-N05: when P1-F evidence is supplied, receipt↔evidence must be consistent; omit both → objective-only.
+    const receipt = evidenceSource
+      ? productionReceiptFromLocalArtifact({
+          runId: reviewed?.task.runId ?? '',
+          taskId: reviewed?.task.id,
+          planId: reviewed?.task.planId,
+          artifactId: reviewed?.artifact?.id,
+          refs: reviewed?.artifact?.refs,
+        })
+      : undefined;
+    const gated = gateAcceptanceWithEvidenceConsistency({
+      objectiveAllowAcceptance: objective.allowAcceptance,
+      receipt,
+      evidence: evidenceSource,
+    });
+    if (!reviewed || reviewed.error || reviewed.task.state !== 'delivered' || !gated.allowAcceptance) throw new Error((gated.consistency.applicable && gated.consistency.message) || objective.message || '请先完整读取当前候选，再明确签收这一项。');
     const pin: LocalTaskPin = { planId: plan.id, taskId, generation: reviewed.task.generation, runId: reviewed.task.runId }, fresh = await this.get(binding, plan.id), task = acceptedTask(fresh, pin);
     if (fresh.revision !== plan.revision || task.revision !== reviewed.task.revision || task.state !== 'delivered' || !equal(taskArtifacts(fresh, task), taskArtifacts(plan, reviewed.task))) throw new Error('原计划、代次或产物已变化，请重新读取并核对；没有提交签收。');
     const messageId = crypto.randomUUID(), request: AcceptBody = { messageId, kind: 'accept', taskIds: [taskId], expectedPlanRevision: fresh.revision, expectedTaskRevisions: { [taskId]: task.revision }, text: '已查看这项固定结果；仅签收候选，不写入正式文稿或采用素材。' };

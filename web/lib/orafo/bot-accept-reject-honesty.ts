@@ -5,6 +5,11 @@
  * Status change (approve→done; reject→blocked|failed|planned) left stubbed until product-clear.
  */
 import type { BotTask, BotTaskStatus } from "./bot-agent-crosslink";
+import {
+  checkProductionReceiptEvidenceSourceConsistency,
+  reviewEvidenceFromBotTask,
+  type ProductionOriginalReceipt,
+} from "./production-receipt-evidence-source-honesty";
 
 /** Flip only when a real accept/reject HTTP (or equivalent) exists. */
 export const BOT_ACCEPT_REJECT_API_AVAILABLE = false;
@@ -92,6 +97,8 @@ export type BotAcceptRejectAttemptInput = {
   now?: string;
   /** Test hook: exercise wired empty/error/success path without flipping the module flag. */
   forceApiAvailable?: boolean;
+  /** Optional production original receipt — when set on approve, A21-N05 consistency is required. */
+  productionReceipt?: ProductionOriginalReceipt | null;
 };
 
 export type BotAcceptRejectResult =
@@ -120,6 +127,22 @@ export function attemptBotAcceptReject(
     };
   }
 
+  // A21-N05: approve with an explicit production receipt must match P1-F evidence source.
+  if (action === "approve" && input?.productionReceipt != null) {
+    const evidence = reviewEvidenceFromBotTask(task);
+    const consistency = checkProductionReceiptEvidenceSourceConsistency(
+      input.productionReceipt,
+      evidence,
+    );
+    if (!consistency.allowAcceptance) {
+      return {
+        kind: "error",
+        action,
+        task,
+        message: consistency.message || "生产原回执与审核证据来源不一致；不静默验收。",
+      };
+    }
+  }
   const simulate = input?.simulate ?? "success";
   if (simulate === "empty") {
     return {
