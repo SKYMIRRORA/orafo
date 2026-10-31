@@ -90,8 +90,8 @@ export async function loadBotList(): Promise<BotListLoadResult> {
 }
 
 /**
- * Detail bot fetch: cache hit, else one list round-trip, else demo mock.
- * Does not invent task board / accept-reject API.
+ * Detail bot fetch: live GET /bots/:id (PA read-only). Demo mock only when opted in.
+ * Does not invent task board / accept-reject API. 401 !== 403 !== 404 !== load-error.
  */
 export async function loadBotForDetail(id: string): Promise<
   | { status: "ok"; bot: BotListItem }
@@ -100,17 +100,25 @@ export async function loadBotForDetail(id: string): Promise<
   | { status: "forbidden" }
   | { status: "load-error"; error?: unknown }
 > {
-  const cached = getCachedBot(id);
-  if (cached) return { status: "ok", bot: cached };
   if (demoFallback) {
     const mock = getMockBot(id);
     return mock ? { status: "ok", bot: mock } : { status: "missing" };
   }
-  const list = await loadBotList();
-  if (list.status !== "ok") return list;
-  const bot = list.bots.find((row) => row.id === id);
-  return bot ? { status: "ok", bot } : { status: "missing" };
+  try {
+    const bot = botListItemFromApi(await botsApi.get(id));
+    const without = lastOkBots.filter((row) => row.id !== bot.id);
+    lastOkBots = [...without, bot];
+    return { status: "ok", bot };
+  } catch (error) {
+    if (error instanceof OrafoApiError && error.status === 401) return { status: "unauthorized" };
+    if (error instanceof OrafoApiError && error.status === 403) return { status: "forbidden" };
+    if (error instanceof OrafoApiError && (error.status === 404 || error.code === "not_found")) {
+      return { status: "missing" };
+    }
+    return { status: "load-error", error };
+  }
 }
+
 
 export function botListErrorResult(error: unknown): BotListLoadResult {
   if (error instanceof OrafoApiError && error.status === 401) return { status: "unauthorized" };
