@@ -8,6 +8,7 @@ export type BotRoute =
   | { kind: 'list'; hash: '#bot' }
   | { kind: 'admin'; hash: '#bot-admin' }
   | { kind: 'admin-new'; hash: '#bot-admin/bots/new' }
+  | { kind: 'local-assistant'; hash: '#bot/local-assistant' }
   | { kind: 'not-open'; hash: string };
 
 const MODES: readonly StudioShellMode[] = ['agent', 'bot'];
@@ -63,11 +64,12 @@ export function homeHashForMode(mode: StudioShellMode): string {
   return mode === 'bot' ? '#home?mode=bot' : '#home';
 }
 
-/** Bot-mode routes. #bot list; #bot-admin / #bot-admin/bots/new = P1-D shell; else honest not-open. */
+/** Bot-mode routes. #bot list; #bot/local-assistant = P1-D4 PA cross; #bot-admin / #bot-admin/bots/new = P1-D shell; else honest not-open. */
 export function resolveBotRoute(hash: string): BotRoute | null {
   const { path } = splitHashRoute(hash);
   const clean = path.split('?')[0];
   if (clean === 'bot') return { kind: 'list', hash: '#bot' };
+  if (clean === 'bot/local-assistant') return { kind: 'local-assistant', hash: '#bot/local-assistant' };
   if (clean === 'bot-admin') return { kind: 'admin', hash: '#bot-admin' };
   if (clean === 'bot-admin/bots/new') return { kind: 'admin-new', hash: '#bot-admin/bots/new' };
   if (clean.startsWith('bot-admin/')) {

@@ -75,6 +75,21 @@ describe('studio-shell-mode prefs', () => {
     expect(resolveBotRoute('#projects')).toBeNull();
   });
 
+  it('resolves P1-D4 #bot/local-assistant PA cross route', () => {
+    expect(resolveBotRoute('#bot/local-assistant')).toEqual({
+      kind: 'local-assistant',
+      hash: '#bot/local-assistant',
+    });
+    expect(resolveBotRoute('#bot/local-assistant?x=1')).toEqual({
+      kind: 'local-assistant',
+      hash: '#bot/local-assistant',
+    });
+    expect(resolveBotRoute('#bot/local-assistant/extra')).toEqual({
+      kind: 'not-open',
+      hash: '#bot/local-assistant/extra',
+    });
+  });
+
   it('resolves P1-D #bot-admin shell and create form routes', () => {
     expect(resolveBotRoute('#bot-admin')).toEqual({ kind: 'admin', hash: '#bot-admin' });
     expect(resolveBotRoute('#bot-admin?tab=1')).toEqual({ kind: 'admin', hash: '#bot-admin' });

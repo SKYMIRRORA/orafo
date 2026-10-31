@@ -9,6 +9,10 @@ import {
   BOT_ADMIN_LIST_WIRING,
   resolveBotAdminListState,
 } from '@/lib/orafo/bot-admin-list';
+import {
+  BOT_LOCAL_ASSISTANT_WIRING,
+  resolveBotLocalAssistantState,
+} from '@/lib/orafo/bot-local-assistant';
 import type { BotRoute, StudioShellMode } from '@/lib/orafo/studio-shell-mode';
 
 function goHash(hash: string) {
@@ -130,6 +134,45 @@ function BotAdminCreateForm(props: {
   );
 }
 
+
+/** P1-D4: #bot/local-assistant — honest not-wired when PA hash entry absent. No permanent tip. */
+function BotLocalAssistantShell(props: {
+  shellMode: StudioShellMode;
+  onShellMode: (mode: StudioShellMode) => void;
+}) {
+  const ui = resolveBotLocalAssistantState({ wiring: BOT_LOCAL_ASSISTANT_WIRING });
+
+  return (
+    <section
+      data-bot-route="local-assistant"
+      aria-label="本机助手"
+      data-local-assistant-wiring={BOT_LOCAL_ASSISTANT_WIRING}
+    >
+      <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode}>
+        <header>
+          <h1>本机助手</h1>
+        </header>
+        {ui && (
+          <div
+            className="empty-state"
+            role={ui.role}
+            data-empty-state={ui.state}
+            data-local-assistant-state={ui.state}
+          >
+            <h2>{ui.title}</h2>
+            <p>{ui.copy}</p>
+            <div className="empty-state-actions">
+              <button type="button" className="secondary-button" onClick={() => goHash('#bot')}>
+                返回列表
+              </button>
+            </div>
+          </div>
+        )}
+      </ShellChrome>
+    </section>
+  );
+}
+
 export function BotShell(props: {
   route: BotRoute;
   shellMode: StudioShellMode;
@@ -142,6 +185,10 @@ export function BotShell(props: {
 
   if (props.route.kind === 'admin-new') {
     return <BotAdminCreateForm shellMode={props.shellMode} onShellMode={props.onShellMode} />;
+  }
+
+  if (props.route.kind === 'local-assistant') {
+    return <BotLocalAssistantShell shellMode={props.shellMode} onShellMode={props.onShellMode} />;
   }
 
   if (props.route.kind === 'not-open') {
@@ -167,6 +214,9 @@ export function BotShell(props: {
           <h1>助手</h1>
           <p>列表即将接入</p>
           <div className="empty-state-actions">
+            <button type="button" className="primary-button" onClick={() => goHash('#bot/local-assistant')}>
+              本机助手
+            </button>
             <button type="button" className="secondary-button" onClick={() => goHash('#bot-admin')}>
               助手管理
             </button>
