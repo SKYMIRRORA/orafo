@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dial
 import { MarkdownContent } from './markdown-content';
 import { helpArticles, helpCategories } from '../lib/orafo/help-content';
 import { helpSearchExcerpt, resolveHelpUrl, searchHelp, suggestedHelpId } from '../lib/orafo/help-navigation';
+import { helpSearchOpenHint } from '../lib/orafo/help-shortcuts';
 import { helpActionHref, helpActions, type HelpActionId, type HelpNavigationResult } from '../lib/orafo/help-actions';
 import { extractMarkdownHeadings } from '../lib/orafo/markdown';
 import { helpTopics, type HelpOpenRequest } from '../lib/orafo/help-context';
@@ -213,6 +214,8 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
     return () => document.removeEventListener('keydown', shortcut);
   }, [open, support?.id]);
 
+  const searchOpenHint = helpSearchOpenHint(typeof navigator !== 'undefined' ? navigator.platform : '', !!support);
+
   const tree = (instance: string) => <>
     <button type="button" className="help-tree-home" aria-label="帮助首页" aria-current={!article ? 'page' : undefined} onClick={() => { menuChoice.current = true; openDocument(null); }}><Home size={16}/>帮助中心</button>
     {helpCategories.map((category, index) => <section className="help-tree-section" key={category}>
@@ -230,7 +233,7 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
       <header className="help-docs-header">
         <button type="button" ref={menuTrigger} className="help-icon-button help-menu-trigger" aria-label="打开文档目录" onClick={() => { menuChoice.current = false; setMenuOpen(true); }}><Menu size={21}/></button>
         <button type="button" className="help-brand" aria-label="返回帮助首页" onClick={() => openDocument(null)}><BookOpen size={25}/><strong>{BRAND_NAME}</strong><span className="help-brand-divider"/><span>帮助文档</span></button>
-        <button type="button" ref={searchTrigger} className="help-search-trigger" aria-label="搜索帮助" onClick={() => setSearchOpen(true)}><Search size={17}/><span>搜索文档、功能或问题</span><kbd>Ctrl K</kbd></button>
+        <button type="button" ref={searchTrigger} className="help-search-trigger" aria-label="搜索帮助" onClick={() => setSearchOpen(true)}><Search size={17}/><span>搜索文档、功能或问题</span>{searchOpenHint ? <kbd>{searchOpenHint}</kbd> : null}</button>
         <button type="button" className="help-return" aria-label="关闭帮助" onClick={() => changeOpen(false)}><ArrowLeft size={16}/><span>返回创作</span></button>
       </header>
       {navigationNotice && <div ref={navigationAlert} tabIndex={-1} className={`help-action-notice${navigationNotice.failed ? ' is-error' : ''}`} role={navigationNotice.failed ? 'alert' : 'status'}><span>{navigationNotice.text}</span>{navigationNotice.failed && navigationNotice.project && <button type="button" onClick={() => { void openAction('nav.projects'); }}>选择已有工程</button>}</div>}
