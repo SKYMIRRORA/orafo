@@ -3,6 +3,16 @@ import type { Project } from "@/lib/studio";
 import { currentSession } from "./auth";
 import { api, OrafoApiError } from "./http";
 import { getCapabilities, getRun, TERMINAL_STATES, type RunRow } from "./runtime";
+import {
+  fetchPreparationRunsPage,
+  mergePreparationDiscovery,
+  preparationJobsListCopy,
+  type PreparationDiscoveredRun,
+  type PreparationDiscoveryView,
+} from "./script-preparation-discover";
+
+export type { PreparationDiscoveredRun, PreparationDiscoveryView } from "./script-preparation-discover";
+export { preparationJobsListCopy, preparationJobsListKind } from "./script-preparation-discover";
 import { plainText, readScriptContent } from "./script-content";
 import { pinScriptSource, preparationHash, preparationId, ScriptPreparationError, sourcePinCurrent, verifyBeatCoverage, type ScriptSourcePin } from "./script-source";
 import type { EntityRow, Session, Snapshot } from "./types";
@@ -215,11 +225,41 @@ function decodeNote(entity: EntityRow, snap: Snapshot): PreparationNote | null {
     return { draft: parsed.data, revision: entity.revision, placed: snap.boardItems.some((item) => item.entityId === entity.id) };
   } catch { return null; }
 }
-export async function loadPreparationRecords(projectId: string, branchId: string): Promise<{ notes: PreparationNote[]; jobs: PreparationJob[]; entities: Inventory }> {
+export async function loadPreparationRecords(projectId: string, branchId: string): Promise<{
+  notes: PreparationNote[];
+  jobs: PreparationJob[];
+  entities: Inventory;
+  discovered: PreparationDiscoveredRun[];
+  discovery: PreparationDiscoveryView;
+}> {
   try {
     const account = await session();
     const snap = await snapshot(projectId, branchId);
-    return { notes: snap.entities.flatMap((entity) => { const note = decodeNote(entity, snap); return note ? [note] : []; }), jobs: jobs(account, projectId).filter((job) => job.branchId === branchId), entities: snap.entities.map(({ id, type, title, revision }) => ({ id, type, title, revision })) };
+    const localJobs = jobs(account, projectId).filter((job) => job.branchId === branchId);
+    const page = await fetchPreparationRunsPage(projectId, branchId);
+    const merged = mergePreparationDiscovery({
+      localJobs,
+      serverRuns: page.runs,
+      projectId,
+      branchId,
+      truncated: page.truncated,
+      loadState: page.loadState,
+    });
+    return {
+      notes: snap.entities.flatMap((entity) => { const note = decodeNote(entity, snap); return note ? [note] : []; }),
+      jobs: merged.jobs,
+      entities: snap.entities.map(({ id, type, title, revision }) => ({ id, type, title, revision })),
+      discovered: merged.discovered,
+      discovery: merged.discovery,
+    };
+  } catch (error) { throw safe(error); }
+}
+
+/** GET original RunID only. Refresh/select recover must never POST or redispatch. */
+export async function readOriginalPreparationRun(runId: string): Promise<RunRow> {
+  try {
+    if (!uuid.safeParse(runId).success) fail("原任务编号无法核对，没有发送查询。");
+    return await getRun(runId);
   } catch (error) { throw safe(error); }
 }
 export async function resumePreparationJob(project: Project, branchId: string, job: PreparationJob, signal: AbortSignal): Promise<PreparationDraft> {

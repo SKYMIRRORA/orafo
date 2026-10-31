@@ -5,7 +5,7 @@ import { ArrowRight, Check, FileText, LoaderCircle, LocateFixed, RefreshCw, Shie
 import type { Project } from "@/lib/studio";
 import { FunctionHelp, useHelpPreservedOperation } from "@/components/function-help";
 import { extractScriptSection, type SourceSection } from "@/lib/orafo/script-source";
-import { applyPreparationSubject, auditPreparation, AUDIT_LABELS, cancelPreparationJob, loadPreparationRecords, markPreparationShotsApplied, preparationCurrent, preparationReviewable, proposePreparation, resumePreparationJob, saveReviewedPreparation, verifiedPreparationShotChanges, ScriptPreparationError, type PreparationDraft, type PreparationJob, type PreparationNote } from "@/lib/orafo/script-preparation";
+import { applyPreparationSubject, auditPreparation, AUDIT_LABELS, cancelPreparationJob, loadPreparationRecords, markPreparationShotsApplied, preparationCurrent, preparationReviewable, proposePreparation, readOriginalPreparationRun, resumePreparationJob, saveReviewedPreparation, verifiedPreparationShotChanges, ScriptPreparationError, type PreparationDiscoveredRun, type PreparationDiscoveryView, type PreparationDraft, type PreparationJob, type PreparationNote } from "@/lib/orafo/script-preparation";
 import "./script-preparation.css";
 
 export type ScriptPreparationProps = {
@@ -24,6 +24,8 @@ export function ScriptPreparation(props: ScriptPreparationProps) {
   const [draft, setDraft] = useState<PreparationDraft | null>(null);
   const [notes, setNotes] = useState<PreparationNote[]>([]);
   const [jobs, setJobs] = useState<PreparationJob[]>([]);
+  const [discovered, setDiscovered] = useState<PreparationDiscoveredRun[]>([]);
+  const [discovery, setDiscovery] = useState<PreparationDiscoveryView | null>(null);
   const [entities, setEntities] = useState<Awaited<ReturnType<typeof loadPreparationRecords>>["entities"]>([]);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -57,8 +59,8 @@ export function ScriptPreparation(props: ScriptPreparationProps) {
   useEffect(() => {
     let active = true;
     const identity = JSON.stringify([props.project.id, props.branchId]);
-    if (initializedScope.current !== identity) { if (initializedScope.current) task.current?.abort(); initializedScope.current = identity; loadedScope.current = null; setDraft(null); setReviewed(false); setNotes([]); setJobs([]); }
-    if (loadedScope.current !== identity) void loadPreparationRecords(props.project.id, props.branchId).then((result) => { if (active) { loadedScope.current = identity; setNotes(result.notes); setJobs(result.jobs); setEntities(result.entities); } }).catch(() => { if (active) setError("准备记录暂时取不到，可以重新读取。"); });
+    if (initializedScope.current !== identity) { if (initializedScope.current) task.current?.abort(); initializedScope.current = identity; loadedScope.current = null; setDraft(null); setReviewed(false); setNotes([]); setJobs([]); setDiscovered([]); setDiscovery(null); }
+    if (loadedScope.current !== identity) void loadPreparationRecords(props.project.id, props.branchId).then((result) => { if (active) { loadedScope.current = identity; setNotes(result.notes); setJobs(result.jobs); setDiscovered(result.discovered); setDiscovery(result.discovery); setEntities(result.entities); if (result.discovery.kind === "auth-denied" || result.discovery.kind === "load-error" || result.discovery.kind === "truncated") setNotice(result.discovery.message); } }).catch(() => { if (active) setError("准备记录暂时取不到，可以重新读取。"); });
     return () => { active = false; };
   }, [props.project.id, props.branchId]);
 
@@ -130,6 +132,11 @@ export function ScriptPreparation(props: ScriptPreparationProps) {
     if (signal.aborted) return;
     await isCurrent(result); setDraft(result); setReviewed(false); setNotice("已读取原运行结果，没有重新调用模型。");
   });
+  const verifyDiscovered = (row: PreparationDiscoveredRun) => perform("正在查询原文字任务", async () => {
+    const original = await readOriginalPreparationRun(row.runId);
+    if (original.id !== row.runId) throw new ScriptPreparationError("原任务编号无法核对，没有采用结果。");
+    setNotice(`已回读原 RunID ${original.id.slice(0, 8)}… · 状态 ${original.state}。本地索引缺项不判定丢失；没有重新调用模型或自动重派。`);
+  });
   const canReview = !!draft && !stale && preparationReviewable(draft);
   const unknown = draft?.audit?.checks.filter((check) => check.status === "not_assessable").length ?? 0;
 
@@ -155,6 +162,6 @@ export function ScriptPreparation(props: ScriptPreparationProps) {
       {(draft.proposal.poses.length > 0 || draft.proposal.voices.length > 0) && <details className="prep-suggestions"><summary>站位与声音方向建议（尚未形成资产）</summary>{draft.proposal.poses.map((pose, index) => <p key={`pose-${index}`}>站位 · {pose.description}</p>)}{draft.proposal.voices.map((voice, index) => <p key={`voice-${index}`}>声音 · {voice.description}</p>)}</details>}
       {props.onApplyShots && <div className="prep-shot-apply"><button type="button" className="prep-primary" disabled={!!busy || stale || !draft.reviewedAt || draft.proposal.subjects.some((subject) => !draft.materials[subject.key])} onClick={applyShots}><ArrowRight size={14} />{draft.shotsApplied ? "再次核对并写入已有分镜" : "采用到这些已有分镜"}</button><span>只写描述及明确关联；不新增镜头，不改时长，不进入时间线。{(() => { const missing = draft.proposal.subjects.filter((subject) => !draft.materials[subject.key]).map((subject) => subject.title); return missing.length ? `尚未处理：${missing.join("、")}。可创建、引用或标记「这项不用」。` : ""; })()}</span></div>}
     </div>}
-    {jobs.length > 0 && <details className="prep-jobs"><summary>原文字任务 · {jobs.length} 条</summary><p>刷新后只查询原运行；不会再次提交付费请求。待采用方案需按当前原文核对。</p>{jobs.map((job) => <div key={job.runId}><span>{job.kind === "plan" ? "制作提案" : "独立复核"} · {job.source.title}</span><code>{job.runId.slice(0, 8)}</code><button type="button" disabled={!!busy} onClick={() => restore(job)}>查询原任务</button>{(!job.state || job.state === "pending" || job.state === "unknown") && <button type="button" disabled={!!busy} onClick={() => perform("正在取消原任务", async () => { const accepted = await cancelPreparationJob(job); setNotice(accepted ? "原任务的取消请求已送达，仍可查询最终状态；远端结果可能未知。" : "原任务已经结束，没有重复发送取消。"); })}>取消原任务</button>}</div>)}</details>}
+    {(jobs.length > 0 || discovered.length > 0 || (discovery && discovery.kind !== "ready" && discovery.kind !== "empty" && discovery.message)) && <details className="prep-jobs" open={discovered.length > 0 || (discovery?.truncated ?? false) || discovery?.kind === "auth-denied" || discovery?.kind === "load-error"}><summary>原文字任务 · {jobs.length + discovered.length} 条</summary><p>刷新后只查询原运行；不会再次提交付费请求。待采用方案需按当前原文核对。</p>{discovery && discovery.kind !== "ready" && <p className={discovery.kind === "auth-denied" || discovery.kind === "load-error" ? "prep-alert is-error" : "prep-alert"} role="status">{discovery.message}</p>}{discovery?.localMissNotLost && discovery.kind === "ready" && <p className="prep-alert" role="status">{discovery.message}</p>}{jobs.map((job) => <div key={job.runId}><span>{job.kind === "plan" ? "制作提案" : "独立复核"} · {job.source.title}</span><code>{job.runId.slice(0, 8)}</code><button type="button" disabled={!!busy} onClick={() => restore(job)}>查询原任务</button>{(!job.state || job.state === "pending" || job.state === "unknown") && <button type="button" disabled={!!busy} onClick={() => perform("正在取消原任务", async () => { const accepted = await cancelPreparationJob(job); setNotice(accepted ? "原任务的取消请求已送达，仍可查询最终状态；远端结果可能未知。" : "原任务已经结束，没有重复发送取消。"); })}>取消原任务</button></div>)}{discovered.map((row) => <div key={row.runId}><span>{row.kind === "plan" ? "制作提案" : "独立复核"} · {row.title}<em>（跨浏览器发现 · 本地索引缺项）</em></span><code>{row.runId.slice(0, 8)}</code><button type="button" disabled={!!busy} onClick={() => verifyDiscovered(row)}>查询原任务</button></div>)}</details>}
   </section>;
 }

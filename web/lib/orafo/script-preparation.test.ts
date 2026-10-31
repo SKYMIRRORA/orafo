@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Project } from "@/lib/studio";
 import { api, OrafoApiError } from "./http";
 import { pinScriptSource, preparationHash, preparationId, type ScriptSourcePin } from "./script-source";
-import { applyPreparationSubject, AUDIT_CATEGORIES, auditPreparation, cancelPreparationJob, loadPreparationRecords, parsePreparationAudit, parsePreparationProposal, preparationCurrent, preparationReviewable, preparationShotChanges, proposePreparation, resumePreparationJob, saveReviewedPreparation, verifiedPreparationShotChanges, type PreparationDraft, type PreparationProposal } from "./script-preparation";
+import { applyPreparationSubject, AUDIT_CATEGORIES, auditPreparation, cancelPreparationJob, loadPreparationRecords, parsePreparationAudit, parsePreparationProposal, preparationCurrent, preparationReviewable, preparationShotChanges, proposePreparation, readOriginalPreparationRun, resumePreparationJob, saveReviewedPreparation, verifiedPreparationShotChanges, type PreparationDraft, type PreparationProposal } from "./script-preparation";
 import { snapshotFixture, ids } from "./fixtures";
 import { snapshotToProject } from "./mapping";
 import type { Snapshot } from "./types";
@@ -40,6 +40,7 @@ beforeEach(async () => {
     if (path === "/auth/session") return account;
     if (path.startsWith(`/projects/${project.id}?`)) return structuredClone(snap);
     if (path === "/runtime/capabilities") return { capabilities: [{ id: "text.generate", available: true }] };
+    if (method === "GET" && path.startsWith("/runtime/runs?")) return { runs: [] };
     if (path === "/runtime/runs") {
       const sent = body as { id: string; goal: string };
       return run(sent.id, sent.goal.includes("[[script-preparation-audit:") ? JSON.stringify(auditBody()) : JSON.stringify(proposal()));
@@ -205,3 +206,54 @@ describe("real ordinary runs and resumable preparation records", () => {
     await expect(saveReviewedPreparation(project, ids.branch, draft)).rejects.toThrow("章节原文已经变化");
   });
 });
+
+describe("A20-N05 cross-browser discover via loadPreparationRecords", () => {
+  it("finds unfinished server RunID when local recent-12 is empty without POST", async () => {
+    const remoteId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    request.mockImplementation(async (method: string, path: string, body?: unknown) => {
+      if (path === "/auth/session") return account;
+      if (path.startsWith(`/projects/${project.id}?`)) return structuredClone(snap);
+      if (method === "GET" && path.startsWith("/runtime/runs?")) {
+        return {
+          runs: [{
+            id: remoteId,
+            state: "running",
+            planRevision: 1,
+            modality: "text",
+            goal: "[[script-preparation:v1]]\n" + JSON.stringify({ source: { title: "来信" } }),
+            scope: { projectId: project.id, branchId: ids.branch, objectIds: [project.script.id] },
+            createdAt: "2026-10-30T00:00:00Z",
+            updatedAt: "2026-10-30T00:00:00Z",
+          }],
+        };
+      }
+      if (method === "GET" && path === `/runtime/runs/${remoteId}`) {
+        return {
+          id: remoteId,
+          state: "running",
+          planRevision: 1,
+          modality: "text",
+          goal: "[[script-preparation:v1]]",
+          scope: { projectId: project.id, branchId: ids.branch, objectIds: [project.script.id] },
+          createdAt: "2026-10-30T00:00:00Z",
+          updatedAt: "2026-10-30T00:00:00Z",
+        };
+      }
+      throw new Error(`unexpected ${method} ${path}`);
+    });
+    const postsBefore = request.mock.calls.filter(([method]) => method === "POST").length;
+    const loaded = await loadPreparationRecords(project.id, ids.branch);
+    expect(loaded.jobs).toHaveLength(0);
+    expect(loaded.discovered).toHaveLength(1);
+    expect(loaded.discovered[0].runId).toBe(remoteId);
+    expect(loaded.discovered[0].localIndexMiss).toBe(true);
+    expect(loaded.discovery.localMissNotLost).toBe(true);
+    expect(loaded.discovery.kind).toBe("ready");
+    expect(loaded.discovery.message).toMatch(/不判定任务丢失/);
+    const original = await readOriginalPreparationRun(remoteId);
+    expect(original.id).toBe(remoteId);
+    expect(request.mock.calls.filter(([method]) => method === "POST")).toHaveLength(postsBefore);
+    expect(request.mock.calls.some(([method, path]) => method === "POST" && path === "/runtime/runs")).toBe(false);
+  });
+});
+
