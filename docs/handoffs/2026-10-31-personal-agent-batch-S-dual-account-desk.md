@@ -135,3 +135,10 @@ Batch S.1b admin: dual-account checklist default private-only (omit personaId; m
 
 Docs-only on this branch; feat none; **do not merge #18**. Leave untracked `backend/migrations/153_account_starred_skill_ids.sql` alone. Tip after push = `git log -1`.
 
+
+## Rebase onto gitea/master (2026-10-31 Asia/Singapore)
+
+- Rebased codex/personal-agent-audit-20261030 onto **gitea/master** `688d62f6e` (design/libtv-frontend-standard `--ds-*` merge). Conflicts: **none** (clean replay of 43 commits).
+- S.1b inspect EXPECTED retained (DeletionMarker HTTP 404 = EXPECTED / harness-only).
+- **No merge yet** (PR #18 unmerged; did not push `origin/master`).
+- Pre-rebase tip: `bfd96d669`; post-rebase tip = `git log -1` after this note commit.
