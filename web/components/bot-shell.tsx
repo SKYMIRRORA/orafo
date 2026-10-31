@@ -11,11 +11,15 @@ import {
   resolveBotAdminListState,
 } from '@/lib/orafo/bot-admin-list';
 import {
+  BOT_SUPERVISE_DECISION_WIRING,
   BOT_SUPERVISE_DETAIL_UNKNOWN_FIELD,
   BOT_SUPERVISE_LIST_WIRING,
   normalizeSuperviseDetailFields,
+  resolveBotSuperviseDecisionControls,
   resolveBotSuperviseDetailState,
   resolveBotSuperviseListState,
+  shouldSendSuperviseDecision,
+  superviseDetailEnterImpliesDecision,
 } from '@/lib/orafo/bot-supervise';
 import {
   BOT_LOCAL_ASSISTANT_WIRING,
@@ -561,25 +565,58 @@ function BotSuperviseListShell(props: {
   );
 }
 
-/** WO-01 / P1-F: #bot-admin/supervise/:id — acceptance detail read-only. Opening ≠ decide (WO-02). */
+/** WO-01+WO-02 / P1-F: #bot-admin/supervise/:id — detail + explicit Accept/Reject. Opening ≠ decide. */
 function BotSuperviseDetailShell(props: {
   superviseId: string;
   shellMode: StudioShellMode;
   onShellMode: (mode: StudioShellMode) => void;
   persistKind?: StudioShellModePersistKind | null;
 }) {
+  // Mount path: enter detail never implies a decision (WO-02 AC1).
+  void superviseDetailEnterImpliesDecision();
+
   const detailUi = resolveBotSuperviseDetailState({
     wiring: BOT_SUPERVISE_LIST_WIRING,
     selectedId: props.superviseId,
   });
   const fields = normalizeSuperviseDetailFields(null, props.superviseId);
+  const decisionUi = resolveBotSuperviseDecisionControls({
+    wiring: BOT_SUPERVISE_DECISION_WIRING,
+    listWiring: BOT_SUPERVISE_LIST_WIRING,
+  });
+
+  const onAccept = () => {
+    // Honesty gate: production not-wired → never send; no fake success.
+    if (
+      !shouldSendSuperviseDecision({
+        wiring: BOT_SUPERVISE_DECISION_WIRING,
+        explicitAction: 'accept',
+      })
+    ) {
+      return;
+    }
+    // live path reserved — no invent API in WO-02 stub.
+  };
+
+  const onReject = () => {
+    if (
+      !shouldSendSuperviseDecision({
+        wiring: BOT_SUPERVISE_DECISION_WIRING,
+        explicitAction: 'reject',
+      })
+    ) {
+      return;
+    }
+  };
 
   return (
     <section
       data-bot-route="admin-supervise-detail"
       aria-label="验收详情"
       data-supervise-detail-wiring={BOT_SUPERVISE_LIST_WIRING}
+      data-supervise-decision-wiring={BOT_SUPERVISE_DECISION_WIRING}
       data-supervise-id={props.superviseId}
+      data-supervise-enter-implies-decision="false"
     >
       <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind}>
         <header>
@@ -602,7 +639,7 @@ function BotSuperviseDetailShell(props: {
           <h2>{detailUi.title}</h2>
           <p>{detailUi.copy}</p>
           <p role="note" data-supervise-no-decision="">
-            打开详情、刷新、切换对象均不会发送 accept/reject（WO-02 另票）。
+            打开详情、刷新、切换对象均不会发送 accept/reject。只有显式点击下方按钮才会尝试决定。
           </p>
         </div>
         {detailUi.showFields && (
@@ -633,6 +670,44 @@ function BotSuperviseDetailShell(props: {
           <p role="note" data-supervise-fields-hidden="">
             字段区未展示（{BOT_SUPERVISE_DETAIL_UNKNOWN_FIELD}）。不会用 Bot 注册表 GET 冒充监督详情。
           </p>
+        )}
+        {decisionUi.showActions && (
+          <div
+            className="empty-state"
+            role={decisionUi.role}
+            data-supervise-decision-state={decisionUi.state}
+            data-supervise-decision-may-show-success={decisionUi.mayShowPersistedSuccess ? 'true' : 'false'}
+          >
+            <h2>{decisionUi.statusTitle}</h2>
+            <p>{decisionUi.statusCopy}</p>
+            <div className="empty-state-actions" data-supervise-decision-actions="">
+              <button
+                type="button"
+                className="primary-button"
+                data-supervise-action="accept"
+                disabled={!decisionUi.acceptEnabled}
+                aria-disabled={!decisionUi.acceptEnabled}
+                onClick={onAccept}
+              >
+                {decisionUi.acceptLabel}
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                data-supervise-action="reject"
+                disabled={!decisionUi.rejectEnabled}
+                aria-disabled={!decisionUi.rejectEnabled}
+                onClick={onReject}
+              >
+                {decisionUi.rejectLabel}
+              </button>
+            </div>
+            {!decisionUi.mayShowPersistedSuccess && (
+              <p role="note" data-supervise-no-fake-accepted="">
+                当前不会显示「已验收」成功态（未接线、错误或尚未合同确认回执时均如此）。
+              </p>
+            )}
+          </div>
         )}
       </ShellChrome>
     </section>

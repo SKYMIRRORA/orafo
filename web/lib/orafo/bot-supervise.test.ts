@@ -1,14 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BOT_SUPERVISE_DECISION_ACCEPTED_COPY,
+  BOT_SUPERVISE_DECISION_ALREADY_COPY,
+  BOT_SUPERVISE_DECISION_NOT_WIRED_COPY,
+  BOT_SUPERVISE_DECISION_WIRING,
   BOT_SUPERVISE_DETAIL_NOT_WIRED_COPY,
   BOT_SUPERVISE_DETAIL_UNKNOWN_FIELD,
   BOT_SUPERVISE_LIST_NOT_WIRED_COPY,
   BOT_SUPERVISE_LIST_WIRING,
   BOT_SUPERVISE_LIST_ZERO_COPY,
   normalizeSuperviseDetailFields,
+  resolveBotSuperviseDecisionControls,
   resolveBotSuperviseDetailState,
   resolveBotSuperviseListState,
+  resolvePersistedDecisionSuccess,
   shouldApplySuperviseDetailRead,
+  shouldSendSuperviseDecision,
+  superviseDetailEnterImpliesDecision,
 } from './bot-supervise';
 
 describe('bot-supervise WO-01 / P1-F honesty', () => {
@@ -112,5 +120,177 @@ describe('bot-supervise WO-01 / P1-F honesty', () => {
         settledId: 'b',
       }),
     ).toBe(true);
+  });
+});
+
+
+describe('bot-supervise WO-02 / P1-F explicit accept-reject honesty', () => {
+  it('production decision wiring stays not-wired; enter detail ≠ decide', () => {
+    expect(BOT_SUPERVISE_DECISION_WIRING).toBe('not-wired');
+    expect(superviseDetailEnterImpliesDecision()).toBe(false);
+    expect(
+      shouldSendSuperviseDecision({
+        wiring: BOT_SUPERVISE_DECISION_WIRING,
+        explicitAction: null,
+      }),
+    ).toBe(false);
+    expect(
+      shouldSendSuperviseDecision({
+        wiring: 'not-wired',
+        explicitAction: 'accept',
+      }),
+    ).toBe(false);
+    expect(
+      shouldSendSuperviseDecision({
+        wiring: 'not-wired',
+        explicitAction: 'reject',
+      }),
+    ).toBe(false);
+  });
+
+  it('accept/reject only send when live + explicit action; already-decided blocks', () => {
+    expect(
+      shouldSendSuperviseDecision({
+        wiring: 'live',
+        explicitAction: 'accept',
+      }),
+    ).toBe(true);
+    expect(
+      shouldSendSuperviseDecision({
+        wiring: 'live',
+        explicitAction: 'reject',
+      }),
+    ).toBe(true);
+    expect(
+      shouldSendSuperviseDecision({
+        wiring: 'live',
+        explicitAction: null,
+      }),
+    ).toBe(false);
+    expect(
+      shouldSendSuperviseDecision({
+        wiring: 'live',
+        explicitAction: 'accept',
+        alreadyDecided: true,
+      }),
+    ).toBe(false);
+  });
+
+  it('not-wired: buttons visible but disabled; no fake 已验收 success', () => {
+    const ui = resolveBotSuperviseDecisionControls({
+      wiring: 'not-wired',
+      listWiring: 'not-wired',
+    });
+    expect(ui.state).toBe('not-wired');
+    expect(ui.showActions).toBe(true);
+    expect(ui.acceptEnabled).toBe(false);
+    expect(ui.rejectEnabled).toBe(false);
+    expect(ui.mayShowPersistedSuccess).toBe(false);
+    expect(ui.statusCopy).toBe(BOT_SUPERVISE_DECISION_NOT_WIRED_COPY);
+    expect(ui.statusCopy).toMatch(/尚未接线/);
+    expect(ui.statusCopy).toMatch(/不会假装/);
+    expect(ui.statusTitle).not.toBe('已验收');
+    expect(ui.acceptLabel).toMatch(/未接线/);
+    expect(ui.rejectLabel).toMatch(/未接线/);
+  });
+
+  it('list not-wired forces decision not-wired even if decision wiring overridden', () => {
+    const ui = resolveBotSuperviseDecisionControls({
+      wiring: 'live',
+      listWiring: 'not-wired',
+    });
+    expect(ui.state).toBe('not-wired');
+    expect(ui.acceptEnabled).toBe(false);
+    expect(ui.mayShowPersistedSuccess).toBe(false);
+  });
+
+  it('distinguishes not-wired vs already-decided vs live accepted', () => {
+    const notWired = resolveBotSuperviseDecisionControls({ wiring: 'not-wired' });
+    const already = resolveBotSuperviseDecisionControls({
+      wiring: 'live',
+      listWiring: 'live',
+      alreadyDecided: true,
+    });
+    const accepted = resolveBotSuperviseDecisionControls({
+      wiring: 'live',
+      listWiring: 'live',
+      persistedSuccess: 'accepted',
+    });
+    expect(notWired.state).toBe('not-wired');
+    expect(already.state).toBe('already-decided');
+    expect(already.statusCopy).toBe(BOT_SUPERVISE_DECISION_ALREADY_COPY);
+    expect(accepted.state).toBe('accepted');
+    expect(accepted.mayShowPersistedSuccess).toBe(true);
+    expect(accepted.statusTitle).toBe('已验收');
+    expect(accepted.statusCopy).toBe(BOT_SUPERVISE_DECISION_ACCEPTED_COPY);
+    expect(notWired.mayShowPersistedSuccess).toBe(false);
+    expect(already.mayShowPersistedSuccess).toBe(false);
+  });
+
+  it('no false persisted success: request-accepted-only / not-wired / id mismatch', () => {
+    expect(
+      resolvePersistedDecisionSuccess({
+        wiring: 'not-wired',
+        contractConfirmed: true,
+        targetId: 'obj-1',
+        receiptId: 'obj-1',
+        action: 'accept',
+        reReadStatus: 'accepted',
+      }),
+    ).toBeNull();
+    expect(
+      resolvePersistedDecisionSuccess({
+        wiring: 'live',
+        requestAcceptedOnly: true,
+        contractConfirmed: false,
+        targetId: 'obj-1',
+        receiptId: 'obj-1',
+        action: 'accept',
+        reReadStatus: 'accepted',
+      }),
+    ).toBeNull();
+    expect(
+      resolvePersistedDecisionSuccess({
+        wiring: 'live',
+        contractConfirmed: true,
+        targetId: 'obj-1',
+        receiptId: 'obj-OTHER',
+        action: 'accept',
+        reReadStatus: 'accepted',
+      }),
+    ).toBeNull();
+    expect(
+      resolvePersistedDecisionSuccess({
+        wiring: 'live',
+        contractConfirmed: true,
+        targetId: 'obj-1',
+        receiptId: 'obj-1',
+        action: 'accept',
+        reReadStatus: 'accepted',
+      }),
+    ).toBe('accepted');
+    expect(
+      resolvePersistedDecisionSuccess({
+        wiring: 'live',
+        contractConfirmed: true,
+        targetId: 'obj-1',
+        receiptId: 'obj-1',
+        action: 'reject',
+        reReadStatus: 'rejected',
+      }),
+    ).toBe('rejected');
+  });
+
+  it('live error paths never claim 已验收', () => {
+    for (const errorKind of ['unauthorized', 'network', 'service'] as const) {
+      const ui = resolveBotSuperviseDecisionControls({
+        wiring: 'live',
+        listWiring: 'live',
+        errorKind,
+      });
+      expect(ui.mayShowPersistedSuccess).toBe(false);
+      expect(ui.statusTitle).not.toBe('已验收');
+      expect(ui.statusCopy).not.toMatch(/^已验收$/);
+    }
   });
 });
