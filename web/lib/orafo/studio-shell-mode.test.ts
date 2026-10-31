@@ -129,6 +129,32 @@ describe('studio-shell-mode prefs', () => {
     });
   });
 
+  it('resolves WO-01 / P1-F #bot-admin/supervise list + detail routes', () => {
+    expect(resolveBotRoute('#bot-admin/supervise')).toEqual({
+      kind: 'admin-supervise',
+      hash: '#bot-admin/supervise',
+    });
+    expect(resolveBotRoute('#bot-admin/supervise?tab=1')).toEqual({
+      kind: 'admin-supervise',
+      hash: '#bot-admin/supervise',
+    });
+    expect(resolveBotRoute('#bot-admin/supervise/obj-1')).toEqual({
+      kind: 'admin-supervise-detail',
+      hash: '#bot-admin/supervise/obj-1',
+      superviseId: 'obj-1',
+    });
+    expect(resolveBotRoute('#bot-admin/supervise/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/extra')).toEqual({
+      kind: 'not-open',
+      hash: '#bot-admin/supervise/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/extra',
+    });
+    // supervise id is NOT bot registry id by default; route still parses, id remains superviseId
+    expect(resolveBotRoute('#bot-admin/supervise/11111111-1111-4111-8111-111111111111')).toEqual({
+      kind: 'admin-supervise-detail',
+      hash: '#bot-admin/supervise/11111111-1111-4111-8111-111111111111',
+      superviseId: '11111111-1111-4111-8111-111111111111',
+    });
+  });
+
   it('resolves P1-D #bot-admin shell and create form routes', () => {
     expect(resolveBotRoute('#bot-admin')).toEqual({ kind: 'admin', hash: '#bot-admin' });
     expect(resolveBotRoute('#bot-admin?tab=1')).toEqual({ kind: 'admin', hash: '#bot-admin' });

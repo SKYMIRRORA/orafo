@@ -11,6 +11,13 @@ import {
   resolveBotAdminListState,
 } from '@/lib/orafo/bot-admin-list';
 import {
+  BOT_SUPERVISE_DETAIL_UNKNOWN_FIELD,
+  BOT_SUPERVISE_LIST_WIRING,
+  normalizeSuperviseDetailFields,
+  resolveBotSuperviseDetailState,
+  resolveBotSuperviseListState,
+} from '@/lib/orafo/bot-supervise';
+import {
   BOT_LOCAL_ASSISTANT_WIRING,
   resolveBotLocalAssistantState,
 } from '@/lib/orafo/bot-local-assistant';
@@ -109,6 +116,9 @@ function BotAdminShell(props: {
           <div className="empty-state-actions" data-bot-admin-actions="">
             <button type="button" className="primary-button" onClick={() => goHash('#bot-admin/bots/new')}>
               新建助手
+            </button>
+            <button type="button" className="secondary-button" onClick={() => goHash('#bot-admin/supervise')}>
+              待验收监督
             </button>
             <button type="button" className="secondary-button" onClick={() => goHash('#bot')}>
               返回列表
@@ -508,6 +518,127 @@ function BotDetailShell(props: {
   );
 }
 
+
+/** WO-01 / P1-F: #bot-admin/supervise — pending-acceptance list honesty. No Decision / accept-reject. */
+function BotSuperviseListShell(props: {
+  shellMode: StudioShellMode;
+  onShellMode: (mode: StudioShellMode) => void;
+  persistKind?: StudioShellModePersistKind | null;
+}) {
+  const listUi = resolveBotSuperviseListState({ wiring: BOT_SUPERVISE_LIST_WIRING });
+
+  return (
+    <section
+      data-bot-route="admin-supervise"
+      aria-label="待验收监督"
+      data-supervise-list-wiring={BOT_SUPERVISE_LIST_WIRING}
+    >
+      <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind}>
+        <header>
+          <h1>待验收监督</h1>
+          <div className="empty-state-actions">
+            <button type="button" className="secondary-button" onClick={() => goHash('#bot-admin')}>
+              返回管理
+            </button>
+          </div>
+        </header>
+        {listUi && (
+          <div
+            className="empty-state"
+            role={listUi.role}
+            data-empty-state={listUi.state}
+            data-supervise-list-state={listUi.state}
+          >
+            <h2>{listUi.title}</h2>
+            <p>{listUi.copy}</p>
+            <p role="note" data-supervise-no-decision="">
+              打开本页不会发送 accept/reject。Bot ID 默认不是监督对象 ID。
+            </p>
+          </div>
+        )}
+      </ShellChrome>
+    </section>
+  );
+}
+
+/** WO-01 / P1-F: #bot-admin/supervise/:id — acceptance detail read-only. Opening ≠ decide (WO-02). */
+function BotSuperviseDetailShell(props: {
+  superviseId: string;
+  shellMode: StudioShellMode;
+  onShellMode: (mode: StudioShellMode) => void;
+  persistKind?: StudioShellModePersistKind | null;
+}) {
+  const detailUi = resolveBotSuperviseDetailState({
+    wiring: BOT_SUPERVISE_LIST_WIRING,
+    selectedId: props.superviseId,
+  });
+  const fields = normalizeSuperviseDetailFields(null, props.superviseId);
+
+  return (
+    <section
+      data-bot-route="admin-supervise-detail"
+      aria-label="验收详情"
+      data-supervise-detail-wiring={BOT_SUPERVISE_LIST_WIRING}
+      data-supervise-id={props.superviseId}
+    >
+      <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind}>
+        <header>
+          <h1>验收详情</h1>
+          <div className="empty-state-actions">
+            <button type="button" className="secondary-button" onClick={() => goHash('#bot-admin/supervise')}>
+              返回待验收
+            </button>
+            <button type="button" className="secondary-button" onClick={() => goHash('#bot-admin')}>
+              返回管理
+            </button>
+          </div>
+        </header>
+        <div
+          className="empty-state"
+          role={detailUi.role}
+          data-empty-state={detailUi.state}
+          data-supervise-detail-state={detailUi.state}
+        >
+          <h2>{detailUi.title}</h2>
+          <p>{detailUi.copy}</p>
+          <p role="note" data-supervise-no-decision="">
+            打开详情、刷新、切换对象均不会发送 accept/reject（WO-02 另票）。
+          </p>
+        </div>
+        {detailUi.showFields && (
+          <dl data-supervise-detail-fields="">
+            <div>
+              <dt>监督对象 ID</dt>
+              <dd data-field="objectId">{fields.objectId}</dd>
+            </div>
+            <div>
+              <dt>任务状态</dt>
+              <dd data-field="taskStatus">{fields.taskStatus}</dd>
+            </div>
+            <div>
+              <dt>任务完成</dt>
+              <dd data-field="taskComplete">{fields.taskComplete}</dd>
+            </div>
+            <div>
+              <dt>验收状态</dt>
+              <dd data-field="acceptanceStatus">{fields.acceptanceStatus}</dd>
+            </div>
+            <div>
+              <dt>证据引用</dt>
+              <dd data-field="evidenceRef">{fields.evidenceRef}</dd>
+            </div>
+          </dl>
+        )}
+        {!detailUi.showFields && (
+          <p role="note" data-supervise-fields-hidden="">
+            字段区未展示（{BOT_SUPERVISE_DETAIL_UNKNOWN_FIELD}）。不会用 Bot 注册表 GET 冒充监督详情。
+          </p>
+        )}
+      </ShellChrome>
+    </section>
+  );
+}
+
 export function BotShell(props: {
   route: BotRoute;
   shellMode: StudioShellMode;
@@ -521,6 +652,27 @@ export function BotShell(props: {
 
   if (props.route.kind === 'admin-new') {
     return <BotAdminCreateForm shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind} />;
+  }
+
+  if (props.route.kind === 'admin-supervise') {
+    return (
+      <BotSuperviseListShell
+        shellMode={props.shellMode}
+        onShellMode={props.onShellMode}
+        persistKind={props.persistKind}
+      />
+    );
+  }
+
+  if (props.route.kind === 'admin-supervise-detail') {
+    return (
+      <BotSuperviseDetailShell
+        superviseId={props.route.superviseId}
+        shellMode={props.shellMode}
+        onShellMode={props.onShellMode}
+        persistKind={props.persistKind}
+      />
+    );
   }
 
   if (props.route.kind === 'local-assistant') {

@@ -8,6 +8,8 @@ export type BotRoute =
   | { kind: 'list'; hash: '#bot' }
   | { kind: 'admin'; hash: '#bot-admin' }
   | { kind: 'admin-new'; hash: '#bot-admin/bots/new' }
+  | { kind: 'admin-supervise'; hash: '#bot-admin/supervise' }
+  | { kind: 'admin-supervise-detail'; hash: string; superviseId: string }
   | { kind: 'local-assistant'; hash: '#bot/local-assistant' }
   | { kind: 'detail'; hash: string; botId: string }
   | { kind: 'not-open'; hash: string };
@@ -103,7 +105,7 @@ export function homeHashForMode(mode: StudioShellMode): string {
   return mode === 'bot' ? '#home?mode=bot' : '#home';
 }
 
-/** Bot-mode routes. #bot list; #bot/:uuid detail preview; #bot/local-assistant = P1-D4 PA cross; #bot-admin / #bot-admin/bots/new = P1-D shell; else honest not-open. */
+/** Bot-mode routes. #bot list; #bot/:uuid detail preview; #bot/local-assistant = P1-D4 PA cross; #bot-admin / create; #bot-admin/supervise(/:id) = WO-01 P1-F supervise; else honest not-open. */
 export function resolveBotRoute(hash: string): BotRoute | null {
   const { path } = splitHashRoute(hash);
   const clean = path.split('?')[0];
@@ -111,6 +113,14 @@ export function resolveBotRoute(hash: string): BotRoute | null {
   if (clean === 'bot/local-assistant') return { kind: 'local-assistant', hash: '#bot/local-assistant' };
   if (clean === 'bot-admin') return { kind: 'admin', hash: '#bot-admin' };
   if (clean === 'bot-admin/bots/new') return { kind: 'admin-new', hash: '#bot-admin/bots/new' };
+  if (clean === 'bot-admin/supervise') return { kind: 'admin-supervise', hash: '#bot-admin/supervise' };
+  if (clean.startsWith('bot-admin/supervise/')) {
+    const rest = clean.slice('bot-admin/supervise/'.length);
+    if (rest && !rest.includes('/')) {
+      return { kind: 'admin-supervise-detail', hash: '#' + clean, superviseId: rest };
+    }
+    return { kind: 'not-open', hash: '#' + clean };
+  }
   if (clean.startsWith('bot-admin/')) {
     return { kind: 'not-open', hash: '#' + clean };
   }
