@@ -32,13 +32,13 @@
 - Forbidden zones unchanged
 
 ## Tests
-``
+```
 npx vitest run lib/orafo/same-name-read-select.test.ts
 → Test Files 1 passed · Tests 10 passed
 
 npx vitest run lib/orafo/sole-select-default.test.ts lib/orafo/same-name-read-select.test.ts
 → Test Files 2 passed · Tests 16 passed
-``
+```
 
 ## Commits (local tip)
 - 977a8faa7a153169e6961898b7e48e300134eaa1 feat(orafo): A24-N06 same-name read-only select disambiguation (helper + wire)
