@@ -64,4 +64,4 @@ node ./node_modules/vitest/vitest.mjs run \
 
 - **code tip**: `f36a0ac8d74e1d7f6de6e3d93849ec0fd73edc02`
 - **base**: `b7f32854aba95dc638d15a2c12744187697cddda` (A22-N05 HEAD; code `5b8451555`)
-- **docs tip / HEAD**: `c16422be16a5fa0223f906cae5fe6abb451fbece` (short `c16422be1`)
+- **docs tip / HEAD**: `c6baf8dfd041c870b56a673a708ce62295ffefd1` (short `c6baf8dfd`)
