@@ -1,0 +1,24 @@
+A23-N04 TIP - 截取正文不称全文
+
+OUTCOME: FIX tip (local)
+code tip SHA: a5ab514455bf30c353cdd525e0a4857afd4ee433 (short a5ab51445)
+docs tip / HEAD: DOCS_TIP_SHA_PLACEHOLDER (short DOCS_SHORT)
+base: 9676430ceb0e649b35b6afec07ab096120010462 (A24-N05 HEAD; code f36a0ac8d)
+branch: mod5/a23-n04-excerpt-not-full-text
+WT: C:\Users\qianye\.codex\worktrees\mod5-a23-n04-20261031\orafo
+machine: DESKTOP-E66ZZ2F / 583d2104-269e-477d-9cd5-7954f6caa835
+
+vitest N04: 12/12 (excerpt-full-text-claim-honesty)
+
+enforcement:
+- isExcerpt: truncated === true ONLY (never short-text inference)
+- labelClaimsFullText: 全文 / 完整内容 / 完整正文 / full text / complete body
+- assessExcerptBodyClaim / gateFullTextClaim block full_text_claim_on_excerpt
+- excerptBodyPreviewNote(): 截取正文注记，不含「全文」
+- excerptBodyDataProps → data-excerpt-body=excerpt
+- asset-library: legacy「下载原件可查看全文」→ honesty note
+- workspace-assets: rail + detail compact honesty note
+
+PARK KEEP: stub chat / mock botbot messaging
+勿 push / no PR / no CloudAgent / no Kane ping
+A23-N06 NOT started
