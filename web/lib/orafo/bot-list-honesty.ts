@@ -1,6 +1,6 @@
-﻿import { OrafoApiError } from "./http";
+import { OrafoApiError } from "./http";
 
-/** Bot list surface honesty kinds — distinct empty vs fail vs auth. */
+/** Bot list surface honesty kinds — distinct empty vs fail vs auth — list. */
 export type BotListKind = "empty" | "load-error" | "unauthorized" | "forbidden" | "ok";
 
 export type BotListLoadResult =
@@ -57,15 +57,59 @@ export function botGoalsEmptyNote(): string {
   return "暂无进行中的目标或待审项；不是读取失败。";
 }
 
+/**
+ * Detail shell kinds after loadBotForDetail.
+ * missing ≠ unauthorized ≠ forbidden ≠ load-error ≠ shell (loading while fetch in flight).
+ */
+export type BotDetailShellKind =
+  | "loading"
+  | "shell"
+  | "missing"
+  | "unauthorized"
+  | "forbidden"
+  | "load-error";
 
-/** Detail shell lookup kinds — missing ≠ list auth/fail; no async detail load yet. */
-export type BotDetailShellKind = "shell" | "missing";
+/** Statuses returned by loadBotForDetail (ok maps to shell in UI attr). */
+export type BotDetailLoadStatus =
+  | "ok"
+  | "missing"
+  | "unauthorized"
+  | "forbidden"
+  | "load-error";
 
-export function botDetailShellKind(bot: BotListItem | undefined | null): BotDetailShellKind {
+/** Map loadBotForDetail status → data-bot-detail-kind. */
+export function botDetailKindFromLoadStatus(
+  status: BotDetailLoadStatus | "loading",
+): BotDetailShellKind {
+  if (status === "ok") return "shell";
+  return status;
+}
+
+/**
+ * Presence-only helper: known bot row → shell, else missing.
+ * Does not encode auth/load — use botDetailKindFromLoadStatus for that.
+ */
+export function botDetailShellKind(bot: BotListItem | undefined | null): "shell" | "missing" {
   return bot ? "shell" : "missing";
 }
 
 /** Honest missing-bot copy — not 401/403/empty-list/load-error. */
 export function botDetailMissingNote(): string {
   return "未找到该 Bot；可返回列表查看现有项。不是未登录、不是无权限、也不是列表加载失败。";
+}
+
+/** Detail fail/missing status copy — 401 ≠ 403 ≠ missing ≠ load-error. */
+export function botDetailStatusNote(
+  kind: Exclude<BotDetailShellKind, "shell" | "loading">,
+): string {
+  if (kind === "unauthorized") {
+    return "会话已失效，请先重新登录后打开该 Bot；不是未找到，也不是无权限。";
+  }
+  if (kind === "forbidden") {
+    return "当前没有权限读取该 Bot；不是未找到，也不是未登录或网络故障。";
+  }
+  if (kind === "load-error") {
+    return "该 Bot 暂时读不出来；不是未找到，也不是未登录或无权限。请稍后重试。";
+  }
+  return botDetailMissingNote();
 }

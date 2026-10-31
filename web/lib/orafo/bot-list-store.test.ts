@@ -105,6 +105,19 @@ describe("bot-list-store API adapter", () => {
     await expect(loadBotForDetail("no-such")).resolves.toEqual({ status: "missing" });
   });
 
+  it("loadBotForDetail honesty: 401 ≠ 403 ≠ load-error ≠ missing", async () => {
+    const request = vi.spyOn(api, "request");
+    request.mockRejectedValueOnce(new OrafoApiError(401, { code: "authentication_required", message: "x" }));
+    await expect(loadBotForDetail("any")).resolves.toEqual({ status: "unauthorized" });
+    request.mockRejectedValueOnce(new OrafoApiError(403, { code: "forbidden", message: "x" }));
+    await expect(loadBotForDetail("any")).resolves.toEqual({ status: "forbidden" });
+    request.mockRejectedValueOnce(new Error("network"));
+    const failed = await loadBotForDetail("any");
+    expect(failed.status).toBe("load-error");
+    request.mockResolvedValueOnce({ items: [] });
+    await expect(loadBotForDetail("gone")).resolves.toEqual({ status: "missing" });
+  });
+
   it("botListErrorResult closed set", () => {
     expect(botListErrorResult(new OrafoApiError(401, { code: "authentication_required", message: "x" })).status).toBe(
       "unauthorized",

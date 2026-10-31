@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { OrafoApiError } from "./http";
 import { botListErrorResult } from "./bot-list-store";
 import {
+  botDetailKindFromLoadStatus,
   botDetailMissingNote,
   botDetailShellKind,
+  botDetailStatusNote,
   botGoalsEmptyNote,
   botListEmptyNote,
   botListFailureMessage,
@@ -84,7 +86,7 @@ describe("bot list honesty kinds", () => {
     expect(botGoalsEmptyNote()).toContain("不是读取失败");
   });
 
-  it("detail missing ≠ shell and stays distinct from list auth kinds", () => {
+  it("detail missing ≠ shell; presence helper is not auth", () => {
     expect(botDetailShellKind(undefined)).toBe("missing");
     expect(botDetailShellKind(null)).toBe("missing");
     expect(
@@ -95,9 +97,46 @@ describe("bot list honesty kinds", () => {
     expect(missingNote).toContain("不是未登录");
     expect(missingNote).toContain("不是无权限");
     expect(missingNote).toContain("也不是列表加载失败");
-    // Attr namespaces stay separate: detail uses shell/missing, not unauthorized/forbidden/empty
+    // Presence-only helper stays shell|missing (auth comes from load status mapper)
     expect(botDetailShellKind(undefined)).not.toBe("unauthorized" as never);
     expect(botDetailShellKind(undefined)).not.toBe("forbidden" as never);
     expect(botDetailShellKind(undefined)).not.toBe("empty" as never);
+  });
+
+  it("detail load kinds: missing ≠ unauthorized ≠ forbidden ≠ load-error ≠ shell", () => {
+    expect(botDetailKindFromLoadStatus("ok")).toBe("shell");
+    expect(botDetailKindFromLoadStatus("missing")).toBe("missing");
+    expect(botDetailKindFromLoadStatus("unauthorized")).toBe("unauthorized");
+    expect(botDetailKindFromLoadStatus("forbidden")).toBe("forbidden");
+    expect(botDetailKindFromLoadStatus("load-error")).toBe("load-error");
+    expect(botDetailKindFromLoadStatus("loading")).toBe("loading");
+    const kinds = [
+      botDetailKindFromLoadStatus("missing"),
+      botDetailKindFromLoadStatus("unauthorized"),
+      botDetailKindFromLoadStatus("forbidden"),
+      botDetailKindFromLoadStatus("load-error"),
+      botDetailKindFromLoadStatus("ok"),
+    ] as const;
+    expect(kinds).toEqual(["missing", "unauthorized", "forbidden", "load-error", "shell"]);
+    expect(new Set(kinds).size).toBe(5);
+    expect(botDetailKindFromLoadStatus("unauthorized")).not.toBe(
+      botDetailKindFromLoadStatus("forbidden"),
+    );
+    expect(botDetailKindFromLoadStatus("missing")).not.toBe(
+      botDetailKindFromLoadStatus("unauthorized"),
+    );
+  });
+
+  it("detail status copy never claims the wrong kind", () => {
+    expect(botDetailStatusNote("unauthorized")).toContain("重新登录");
+    expect(botDetailStatusNote("unauthorized")).toContain("不是未找到");
+    expect(botDetailStatusNote("unauthorized")).toContain("也不是无权限");
+    expect(botDetailStatusNote("forbidden")).toContain("没有权限");
+    expect(botDetailStatusNote("forbidden")).toContain("不是未找到");
+    expect(botDetailStatusNote("forbidden")).toContain("不是未登录");
+    expect(botDetailStatusNote("load-error")).toContain("暂时读不出来");
+    expect(botDetailStatusNote("load-error")).toContain("不是未找到");
+    expect(botDetailStatusNote("missing")).toContain("未找到");
+    expect(botDetailStatusNote("missing")).toBe(botDetailMissingNote());
   });
 });

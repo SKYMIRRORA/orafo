@@ -2,7 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ExternalLink, Sparkles } from "lucide-react";
 import { loadBotForDetail } from "@/lib/orafo/bot-list-store";
 import type { BotListItem } from "@/lib/orafo/bot-list-honesty";
-import { botDetailMissingNote, botDetailShellKind } from "@/lib/orafo/bot-list-honesty";
+import {
+  botDetailKindFromLoadStatus,
+  botDetailStatusNote,
+  type BotDetailShellKind,
+} from "@/lib/orafo/bot-list-honesty";
 import {
   buildAgentDeepLink,
   demoBotTaskForShell,
@@ -105,7 +109,7 @@ function AcceptRejectActions(props: {
 
 export function BotDetailShell(props: { botId: string; onBack: () => void }) {
   const [bot, setBot] = useState<BotListItem | null>(null);
-  const [detailPhase, setDetailPhase] = useState<"loading" | "ready">("loading");
+  const [detailKind, setDetailKind] = useState<BotDetailShellKind>("loading");
   const title = bot?.name ?? "Bot 详情";
   const [task, setTask] = useState<BotTask | null>(null);
   const [blockedSample, setBlockedSample] = useState<BotTask | null>(null);
@@ -118,7 +122,7 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
   useEffect(() => {
     let cancel = false;
     mockApplied.current = false;
-    setDetailPhase("loading");
+    setDetailKind("loading");
     setBot(null);
     setTask(null);
     setBlockedSample(null);
@@ -132,19 +136,20 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
         setBot(result.bot);
         setTask(demoBotTaskForShell(props.botId));
         setBlockedSample(demoBlockedBotTask(props.botId));
+        setDetailKind("shell");
       } else {
-        // missing / auth / load-error → detail shell stays missing (not inventing auth kinds here)
+        // missing ≠ unauthorized ≠ forbidden ≠ load-error (same closed set as list)
         setBot(null);
         setTask(null);
         setBlockedSample(null);
+        setDetailKind(botDetailKindFromLoadStatus(result.status));
       }
-      setDetailPhase("ready");
     }).catch(() => {
       if (!cancel) {
         setBot(null);
         setTask(null);
         setBlockedSample(null);
-        setDetailPhase("ready");
+        setDetailKind("load-error");
       }
     });
     return () => { cancel = true; };
@@ -201,14 +206,16 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
   };
 
   return (
-    <div className="bot-detail" data-bot-detail-kind={botDetailShellKind(bot)}>
+    <div className="bot-detail" data-bot-detail-kind={detailKind}>
       <button type="button" className="bot-detail-back" onClick={props.onBack}>
         <ArrowLeft size={14} aria-hidden="true" />返回 Bot 列表
       </button>
       <h1>{title}</h1>
       {bot?.roleBrief && <p>{bot.roleBrief}</p>}
-      {detailPhase === "loading" && <p role="status">正在读取 Bot…</p>}
-      {detailPhase === "ready" && !bot && <p role="status">{botDetailMissingNote()}</p>}
+      {detailKind === "loading" && <p role="status">正在读取 Bot…</p>}
+      {detailKind !== "loading" && detailKind !== "shell" && (
+        <p role="status" data-bot-detail-kind={detailKind}>{botDetailStatusNote(detailKind)}</p>
+      )}
       <details className="bot-detail-scope">
         <summary>本页范围</summary>
         <p>
