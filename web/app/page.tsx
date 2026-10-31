@@ -79,6 +79,7 @@ import {
 } from '@/lib/orafo/home-mode-list-isolation';
 import { projectNeedsLoad } from '@/lib/orafo/project-open';
 import { shownError } from '@/lib/orafo/shown-error';
+import { homeStudioCreateFailureMessage, isRealProjectId } from '@/lib/orafo/home-studio-paw-handoff';
 import { FILM_PLAN_REJECT } from '@/lib/orafo/film';
 import type { CreationStart } from '@/lib/orafo/creation-brief';
 import { fillFilmPlan, filmPlanJobs, isActiveFilmPlanJob, markFilmPlanApplied, recoverFilmPlan, retryFilmPlanAfterConfirmedFailure, repairInvalidFilmPlan, rebuildFilmPlanAfterPreDispatchFailure } from '@/lib/orafo/film-run';
@@ -385,6 +386,7 @@ function HomeContent(){
   const pending=creating.blank?undefined:toast.loading('正在创建项目…');
   try{
    const p=await(options?.create?options.create():store.create(creating));
+   if(!isRealProjectId(p.id)){toast.error(homeStudioCreateFailureMessage(new Error('missing server project id')));return undefined;}
    if(attached){
     let prepared:File|null=null;
     try{prepared=await prepareReferenceImage(await fileFromDataUrl(attached,reference?.image===attached?reference.name:'参考图'))}
@@ -423,7 +425,7 @@ function HomeContent(){
    }catch{toast(FILM_PLAN_REJECT)}
    return current;
   }
-  catch(error){toast.error(shownError(error,'创建失败，可以再试一次'));return undefined}
+  catch(error){toast.error(homeStudioCreateFailureMessage(error));return undefined}
   finally{if(pending!==undefined)toast.dismiss(pending)}
  },[openCreated,reference,session]);
  const importProject=async(imported:Project)=>{const store=storeRef.current;if(!store)return;try{openCreated(await store.importProject(imported),'已导入项目')}catch(error){toast.error(shownError(error,'导入失败，可以再试一次'))}};

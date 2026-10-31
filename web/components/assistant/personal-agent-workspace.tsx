@@ -43,6 +43,7 @@ import { deletionMarkerFullChainRefused, pendingDeletionMarkerHonesty } from '@/
 import { compileWorkSheet } from '@/lib/orafo/work-details';
 import type { PersonalAgentRuntimeController } from '@/lib/orafo/use-personal-agent-runtime';
 import { MemberConversationScope, type MemberScopeState } from '@/lib/orafo/member-conversation-scope';
+import { nextCreationHandoffScope, pawFirstSendFailureMessage, type CreationHandoffScope } from '@/lib/orafo/home-studio-paw-handoff';
 import MemberTargetPicker from './member-target-picker';
 import { XiaopaiAvatar } from './xiaopai-avatar';
 import { SandboxInspection } from './sandbox-inspection';
@@ -265,6 +266,14 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
     if (onDraftChange) onDraftChange(next); else setLocalInput(next);
   };
   const [chosenScope, setChosenScope] = useState<PersonalRuntimeScope | undefined>(() => context ? { ...context } : undefined);
+  const studioContextRef = useRef<CreationHandoffScope | undefined>(context ? { ...context } : undefined);
+  useEffect(() => {
+    if (member) { studioContextRef.current = context ? { ...context } : undefined; return; }
+    const prior = studioContextRef.current;
+    const next = context ? { ...context } : undefined;
+    studioContextRef.current = next;
+    setChosenScope(previous => nextCreationHandoffScope({ previousChosen: previous, priorStudio: prior, nextStudio: next }) as PersonalRuntimeScope | undefined);
+  }, [member, context?.projectId, context?.branchId, context?.targetObjectId]);
   const memberScope = useRef<MemberConversationScope | null>(null);
   if (!memberScope.current && member) memberScope.current = new MemberConversationScope(member.personaId);
   const [memberRange, setMemberRange] = useState<MemberScopeState>({ conversationId: null, ready: !member });
@@ -477,7 +486,7 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
     followLatest.current = true;
     preparingRef.current = true; setPreparing(true);
     try { const acknowledge = onDraftSubmit?.(text); await controller.send({ text, scope, useMemories: !member && useMemories }, () => beforeSend?.(scope) ?? Promise.resolve()); if (acknowledge) acknowledge(); else setInput(value => value.trim() === text ? '' : value); }
-    catch { setLocalNotice('请求内容已保留。请查看上方状态，再决定下一步。'); }
+    catch (error) { setLocalNotice(pawFirstSendFailureMessage(error)); }
     finally { preparingRef.current = false; setPreparing(false); }
   };
   const newConversation = async () => {
