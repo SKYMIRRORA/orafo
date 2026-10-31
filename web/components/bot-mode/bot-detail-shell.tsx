@@ -14,6 +14,12 @@ import {
   demoBlockedBotTask,
   type AgentWritebackKind,
 } from "@/lib/orafo/bot-task-status-honesty";
+import {
+  attemptBotAcceptReject,
+  botAcceptRejectControls,
+  type BotAcceptRejectAction,
+  type BotAcceptRejectKind,
+} from "@/lib/orafo/bot-accept-reject-honesty";
 import "./bot-list.css";
 
 function navigateHash(hash: string) {
@@ -26,17 +32,17 @@ function TaskStatusBlock(props: { task: BotTask }) {
   return (
     <div className="bot-detail-task-status" data-status-kind={display.kind}>
       <span>
-        状态：{display.label}
-        <span className="bot-detail-task-status-code">（{display.kind}）</span>
+        ???{display.label}
+        <span className="bot-detail-task-status-code">?{display.kind}?</span>
       </span>
       {display.kind === "blocked" && display.blockedReason && (
         <span className="bot-detail-task-blocked-reason" role="status">
-          受阻原因：{display.blockedReason}
+          ?????{display.blockedReason}
         </span>
       )}
       {display.kind === "blocked" && display.blockedReasonMissing && (
         <span className="bot-detail-task-blocked-reason is-missing" role="status">
-          受阻原因未填写（blocked 需要 blockedReason）
+          ????????blocked ?? blockedReason?
         </span>
       )}
       {display.resultRef && (
@@ -46,9 +52,57 @@ function TaskStatusBlock(props: { task: BotTask }) {
   );
 }
 
+function AcceptRejectActions(props: {
+  task: BotTask;
+  acceptRejectKind: BotAcceptRejectKind | null;
+  acceptRejectMessage: string | null;
+  onAction: (action: BotAcceptRejectAction) => void;
+}) {
+  const ar = botAcceptRejectControls(props.task);
+  if (!ar.visible) return null;
+  const shownKind = props.acceptRejectKind ?? ar.kind;
+  const shownMessage = props.acceptRejectMessage ?? ar.notWiredMessage;
+  return (
+    <div
+      className="bot-detail-accept-reject"
+      data-accept-reject-kind={shownKind ?? undefined}
+    >
+      <div className="bot-detail-task-actions">
+        <button
+          type="button"
+          className="bot-detail-accept-cta"
+          disabled={ar.approveDisabled}
+          title={ar.approveDisabled ? ar.notWiredMessage : undefined}
+          onClick={() => props.onAction("approve")}
+        >
+          ??
+        </button>
+        <button
+          type="button"
+          className="bot-detail-reject-cta is-secondary"
+          disabled={ar.rejectDisabled}
+          title={ar.rejectDisabled ? ar.notWiredMessage : undefined}
+          onClick={() => props.onAction("reject")}
+        >
+          ??
+        </button>
+      </div>
+      {shownMessage && (
+        <p
+          className="bot-detail-accept-reject-feedback"
+          data-accept-reject-kind={shownKind ?? undefined}
+          role="status"
+        >
+          {shownMessage}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function BotDetailShell(props: { botId: string; onBack: () => void }) {
   const bot = getMockBot(props.botId);
-  const title = bot?.name ?? "Bot 详情";
+  const title = bot?.name ?? "Bot ??";
   const [task, setTask] = useState<BotTask | null>(() =>
     bot ? demoBotTaskForShell(props.botId) : null,
   );
@@ -57,6 +111,8 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
   );
   const [writebackKind, setWritebackKind] = useState<AgentWritebackKind | null>(null);
   const [writebackMessage, setWritebackMessage] = useState<string | null>(null);
+  const [acceptRejectKind, setAcceptRejectKind] = useState<BotAcceptRejectKind | null>(null);
+  const [acceptRejectMessage, setAcceptRejectMessage] = useState<string | null>(null);
   const mockApplied = useRef(false);
 
   useEffect(() => {
@@ -64,9 +120,11 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
     setTask(bot ? demoBotTaskForShell(props.botId) : null);
     setWritebackKind(null);
     setWritebackMessage(null);
+    setAcceptRejectKind(null);
+    setAcceptRejectMessage(null);
   }, [bot, props.botId]);
 
-  // Query-param mock path: #bot/:id?taskId=…&mockAgentComplete=1
+  // Query-param mock path: #bot/:id?taskId=?&mockAgentComplete=1
   useEffect(() => {
     if (!task || mockApplied.current) return;
     const hash = typeof location !== "undefined" ? location.hash : "";
@@ -105,19 +163,30 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
     });
   };
 
+  const runAcceptReject = (action: BotAcceptRejectAction) => {
+    setTask((current) => {
+      if (!current) return current;
+      const result = attemptBotAcceptReject(current, action);
+      setAcceptRejectKind(result.kind);
+      setAcceptRejectMessage(result.message);
+      // not-wired / empty / error never look like success; only success may advance status
+      return result.kind === "success" ? result.task : current;
+    });
+  };
+
   return (
     <div className="bot-detail" data-bot-detail-kind={bot ? "shell" : "missing"}>
       <button type="button" className="bot-detail-back" onClick={props.onBack}>
-        <ArrowLeft size={14} aria-hidden="true" />返回 Bot 列表
+        <ArrowLeft size={14} aria-hidden="true" />?? Bot ??
       </button>
       <h1>{title}</h1>
       {bot?.roleBrief && <p>{bot.roleBrief}</p>}
-      {!bot && <p role="status">未找到该 Bot；可返回列表查看现有项。</p>}
+      {!bot && <p role="status">???? Bot????????????</p>}
       <details className="bot-detail-scope">
-        <summary>本页范围</summary>
+        <summary>????</summary>
         <p>
-          会话与任务板由后续切片提供。本页为可点入的占位壳；状态展示与本地回写 stub（成功/空/失败）可在下方核对。无真实回写
-          API，不假装后端成功。
+          ?????????????????????????????????? stub???/?/???????????????
+          API?????????????????? / ??????????????? not-wired???????
         </p>
       </details>
 
@@ -127,7 +196,7 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
           aria-labelledby="bot-detail-task-title"
           data-task-status={task.status}
         >
-          <h2 id="bot-detail-task-title">任务</h2>
+          <h2 id="bot-detail-task-title">??</h2>
           <div className="bot-detail-task-row">
             <div>
               <strong>{task.title}</strong>
@@ -136,7 +205,7 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
             <div className="bot-detail-task-actions">
               {task.openInAgent && (
                 <button type="button" className="bot-detail-agent-cta" onClick={openInAgent}>
-                  <ExternalLink size={14} aria-hidden="true" />在 Agent 中打开
+                  <ExternalLink size={14} aria-hidden="true" />? Agent ???
                 </button>
               )}
               <button
@@ -144,21 +213,21 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
                 className="bot-detail-mock-writeback"
                 onClick={() => runWriteback("success")}
               >
-                <Sparkles size={14} aria-hidden="true" />模拟创作完成回写
+                <Sparkles size={14} aria-hidden="true" />????????
               </button>
               <button
                 type="button"
                 className="bot-detail-mock-writeback is-secondary"
                 onClick={() => runWriteback("empty")}
               >
-                模拟空结果回写
+                ???????
               </button>
               <button
                 type="button"
                 className="bot-detail-mock-writeback is-secondary"
                 onClick={() => runWriteback("error")}
               >
-                模拟回写失败
+                ??????
               </button>
             </div>
           </div>
@@ -171,6 +240,12 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
               {writebackMessage}
             </p>
           )}
+          <AcceptRejectActions
+            task={task}
+            acceptRejectKind={acceptRejectKind}
+            acceptRejectMessage={acceptRejectMessage}
+            onAction={runAcceptReject}
+          />
         </section>
       )}
 
@@ -180,7 +255,7 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
           aria-labelledby="bot-detail-blocked-title"
           data-task-status={blockedSample.status}
         >
-          <h2 id="bot-detail-blocked-title">受阻示例</h2>
+          <h2 id="bot-detail-blocked-title">????</h2>
           <div className="bot-detail-task-row">
             <div>
               <strong>{blockedSample.title}</strong>

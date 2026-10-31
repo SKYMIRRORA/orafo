@@ -67,4 +67,18 @@
 .bot-detail-writeback-feedback[data-writeback-kind=empty]{border:1px solid #e7cf9d33;background:#e7cf9d0a;color:var(--ds-warning,#e7cf9d)}
 .bot-detail-writeback-feedback[data-writeback-kind=error]{border:1px solid #f0a0a033;background:#f0a0a00a;color:var(--ds-danger,#f0a0a0)}
 .bot-detail-task-blocked-sample{margin-top:12px}
-.bot-detail-agent-cta:disabled,.bot-detail-mock-writeback:disabled,.bot-detail-back:disabled{opacity:.5;cursor:not-allowed}
+.bot-detail-agent-cta:disabled,.bot-detail-mock-writeback:disabled,.bot-detail-back:disabled,.bot-detail-accept-cta:disabled,.bot-detail-reject-cta:disabled{opacity:.5;cursor:not-allowed}
+.bot-detail-accept-reject{margin-top:12px}
+.bot-detail-accept-cta,.bot-detail-reject-cta{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:8px 12px;border-radius:var(--ds-radius-md,8px);font:inherit;cursor:pointer}
+.bot-detail-accept-cta{border:1px solid #aaf5d926;background:#aaf5d910;color:var(--ds-accent,#aaf5d9)}
+.bot-detail-reject-cta{border:1px solid var(--ds-line,#ffffff14);background:var(--ds-surface,#212121);color:var(--ds-text-2,#c8c8c8)}
+.bot-detail-accept-cta:focus-visible,.bot-detail-reject-cta:focus-visible{outline:2px solid var(--ds-accent,#aaf5d9);outline-offset:3px}
+.bot-detail-reject-cta.is-secondary{opacity:.9;font-size:12px}
+.bot-detail-accept-cta:disabled,.bot-detail-reject-cta:disabled{opacity:.5;cursor:not-allowed}
+.bot-detail-accept-reject-feedback{margin:10px 0 0;padding:10px 12px;border-radius:var(--ds-radius-md,8px);font-size:12px;line-height:18px}
+.bot-detail-accept-reject[data-accept-reject-kind=not-wired] .bot-detail-accept-reject-feedback,
+.bot-detail-accept-reject-feedback[data-accept-reject-kind=not-wired]{border:1px solid #e7cf9d33;background:#e7cf9d0a;color:var(--ds-warning,#e7cf9d)}
+.bot-detail-accept-reject-feedback[data-accept-reject-kind=success]{border:1px solid #aaf5d933;background:#aaf5d910;color:var(--ds-accent,#aaf5d9)}
+.bot-detail-accept-reject-feedback[data-accept-reject-kind=empty]{border:1px solid #e7cf9d33;background:#e7cf9d0a;color:var(--ds-warning,#e7cf9d)}
+.bot-detail-accept-reject-feedback[data-accept-reject-kind=error]{border:1px solid #f0a0a033;background:#f0a0a00a;color:var(--ds-danger,#f0a0a0)}
+
