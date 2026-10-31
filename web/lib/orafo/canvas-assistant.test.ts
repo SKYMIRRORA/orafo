@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Project } from "@/lib/studio";
 import { api, OrafoApiError } from "./http";
 import { canvasAssistantFingerprint, canvasToolProgressFromRun, parseCanvasReply, requestCanvasReply, type CanvasAssistantInput, type CanvasAssistantReply, type CanvasToolProgress } from "./canvas-assistant";
+import { LOCAL_STOP_WAITING_MESSAGE, REMOTE_CANCEL_MESSAGE } from "./local-stop-vs-remote-cancel";
 import type { RunRow } from "./runtime";
 import { readScriptContent, scriptContent } from "./script-content";
 import { withWorkspaceSession, workspaceContext, workspaceContextHash, workspaceSession } from "./workspace-sessions";
@@ -284,18 +285,17 @@ describe("requestCanvasReply", () => {
     expect(request.mock.calls).toEqual([["GET", `/runtime/runs/${resumedId}`], ["GET", `/runtime/runs/${resumedId}`]]);
   });
 
-  it("cancels only the verified saved run when its recovery is stopped", async () => {
+  it("local stop during recovery keeps original run identity and does not POST cancel", async () => {
     vi.useFakeTimers();
     request.mockResolvedValueOnce(row({ id: resumedId, state: "running", planRevision: 7, result: null })).mockResolvedValueOnce({ receipt: "accepted" });
     const controller = new AbortController();
     const pending = requestCanvasReply(input({ resumeId: resumedId, signal: controller.signal }));
-    const rejected = expect(pending).rejects.toMatchObject({ name: "AbortError" });
+    const rejected = expect(pending).rejects.toMatchObject({ name: "AbortError", message: LOCAL_STOP_WAITING_MESSAGE });
     await vi.advanceTimersByTimeAsync(0);
     controller.abort();
     await rejected;
     expect(request.mock.calls).toEqual([
       ["GET", `/runtime/runs/${resumedId}`],
-      ["POST", `/runtime/runs/${resumedId}/inputs`, { messageId: expect.any(String), kind: "cancel", expectedPlanRevision: 7 }],
     ]);
   });
 
@@ -479,7 +479,7 @@ describe("requestCanvasReply", () => {
     expect(request).not.toHaveBeenCalled();
   });
 
-  it("cancels exactly the accepted run and its current plan revision", async () => {
+  it("local stop-waiting does not POST cancel and uses stop-waiting copy", async () => {
     vi.useFakeTimers();
     request.mockImplementation((async (method: string, path: string, body?: unknown) => {
       if (path === "/runtime/capabilities") return { capabilities: [{ id: "text.generate", available: true }] };
@@ -489,16 +489,16 @@ describe("requestCanvasReply", () => {
     }) as typeof api.request);
     const controller = new AbortController();
     const pending = requestCanvasReply(input({ signal: controller.signal }));
-    const rejected = expect(pending).rejects.toMatchObject({ name: "AbortError" });
+    const rejected = expect(pending).rejects.toMatchObject({ name: "AbortError", message: LOCAL_STOP_WAITING_MESSAGE });
     await vi.advanceTimersByTimeAsync(0);
     controller.abort();
     await rejected;
-    expect(request.mock.calls.find(([, path]) => path.endsWith("/inputs"))).toEqual(["POST", `/runtime/runs/${acceptedId}/inputs`, { messageId: expect.any(String), kind: "cancel", expectedPlanRevision: 3 }]);
+    expect(request.mock.calls.some(([, path]) => String(path).endsWith("/inputs"))).toBe(false);
     expect(postCalls()).toHaveLength(1);
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("waits for a late POST admission before sending cancellation", async () => {
+  it("keeps a late POST admission identity after local stop-waiting without cancel POST", async () => {
     let accept!: (run: RunRow) => void;
     const created = new Promise<RunRow>((resolve) => { accept = resolve; });
     request.mockImplementation((async (method: string, path: string, body?: unknown) => {
@@ -509,45 +509,32 @@ describe("requestCanvasReply", () => {
     }) as typeof api.request);
     const controller = new AbortController();
     const pending = requestCanvasReply(input({ signal: controller.signal }));
-    const rejected = expect(pending).rejects.toMatchObject({ name: "AbortError" });
+    const rejected = expect(pending).rejects.toMatchObject({ name: "AbortError", message: LOCAL_STOP_WAITING_MESSAGE });
     await vi.waitFor(() => expect(postCalls()).toHaveLength(1));
     controller.abort();
-    expect(request.mock.calls.some(([, path]) => path.endsWith("/inputs"))).toBe(false);
+    expect(request.mock.calls.some(([, path]) => String(path).endsWith("/inputs"))).toBe(false);
     accept(row({ state: "queued", planRevision: 1, result: null }));
     await rejected;
-    expect(request.mock.calls.find(([, path]) => path.endsWith("/inputs"))?.[2]).toMatchObject({ kind: "cancel", expectedPlanRevision: 1 });
+    expect(request.mock.calls.some(([, path]) => String(path).endsWith("/inputs"))).toBe(false);
   });
 
-  it("reports cancellation failure with the safe fixed message", async () => {
-    vi.useFakeTimers();
-    request.mockImplementation((async (method: string, path: string, body?: unknown) => {
-      if (path === "/runtime/capabilities") return { capabilities: [{ id: "text.generate", available: true }] };
-      if (path.endsWith("/inputs")) throw new Error("http://private-provider.example/token=secret");
-      if (method === "POST") acceptedId = (body as { id: string }).id;
-      return row({ state: "running", result: null });
-    }) as typeof api.request);
+  it("pre-aborted signal never dispatches and uses stop-waiting copy", async () => {
     const controller = new AbortController();
-    const pending = requestCanvasReply(input({ signal: controller.signal }));
-    const rejected = expect(pending).rejects.toThrow("取消没有发出，可以再试一次");
-    await vi.advanceTimersByTimeAsync(0);
     controller.abort();
-    await rejected;
+    await expect(requestCanvasReply(input({ signal: controller.signal }))).rejects.toMatchObject({
+      name: "AbortError",
+      message: LOCAL_STOP_WAITING_MESSAGE,
+    });
+    expect(request).not.toHaveBeenCalled();
   });
 
-  it("handles a terminal cancellation race without falsely reporting failure", async () => {
-    vi.useFakeTimers();
-    request.mockImplementation((async (method: string, path: string, body?: unknown) => {
-      if (path === "/runtime/capabilities") return { capabilities: [{ id: "text.generate", available: true }] };
-      if (path.endsWith("/inputs")) throw new OrafoApiError(409, { code: "RUN_TERMINAL", message: "terminal" });
-      if (method === "POST") acceptedId = (body as { id: string }).id;
-      return row({ state: "running", result: null });
-    }) as typeof api.request);
-    const controller = new AbortController();
-    const pending = requestCanvasReply(input({ signal: controller.signal }));
-    const rejected = expect(pending).rejects.toMatchObject({ name: "AbortError" });
-    await vi.advanceTimersByTimeAsync(0);
-    controller.abort();
-    await rejected;
+  it("surfaces remote cancelled run with remote-cancel copy, not stop-waiting", async () => {
+    request.mockResolvedValueOnce({ capabilities: [{ id: "text.generate", available: true }] }).mockImplementationOnce(admit({ state: "cancelled", result: null }));
+    await expect(requestCanvasReply(input())).rejects.toMatchObject({
+      name: "AbortError",
+      message: REMOTE_CANCEL_MESSAGE,
+    });
+    expect(request.mock.calls.some(([, path]) => String(path).endsWith("/inputs"))).toBe(false);
   });
 
   it("never retries an unknown result or exposes provider details", async () => {

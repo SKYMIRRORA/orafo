@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Project, Shot, StoryCard } from "@/lib/studio";
 import { api, OrafoApiError } from "./http";
+import { localStopWaitingError, remoteCancelError } from "./local-stop-vs-remote-cancel";
 import { getCapabilities, getRun, TERMINAL_STATES, type RunRow } from "./runtime";
 import { noteHook } from "./agent-hooks";
 import type { CreativeMode, ScriptTask } from "./script-assistant";
@@ -14,7 +15,6 @@ export type CanvasAssistantInput = { project: Project; branchId?: string; nodeCo
 const INVALID_REPLY = "助手返回的内容无法核对，节点没有改动，可以重试。";
 const TEXT_UNAVAILABLE = "文字模型还没有配置，在 backend/.env.local 填好文本生成相关配置后重新运行 npm run dev。";
 const TARGET_UNAVAILABLE = "请先选择一个已保存的角色、场景、分镜或图文节点后再对话。";
-const CANCEL_FAILED = "取消没有发出，可以再试一次";
 const UNKNOWN_RESULT = "模型没有明确回应，结果未知。为避免重复计费没有自动重试，请在文字创作记录中查询原任务。";
 const RESUME_MISMATCH = "这条文字创作记录与当前节点不一致，已保留原稿。";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -121,7 +121,8 @@ function validateCreation(input: CanvasAssistantInput): void {
   if (input.branchId !== undefined && !UUID.test(input.branchId)) throw new CanvasAssistantError("项目分支还没准备好，请保存后再试。");
 }
 
-function abortError(): DOMException { return new DOMException("创作已取消", "AbortError"); }
+/** Local wait abort only — never claim remote cancel. */
+function abortError(): DOMException { return localStopWaitingError(); }
 
 function abortable<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
   if (signal.aborted) return Promise.reject(abortError());
@@ -197,21 +198,19 @@ export async function requestCanvasReply(input: CanvasAssistantInput): Promise<C
     if (observations.length) notify(input.onMediaObservations, observations);
   };
   let current: RunRow | undefined;
-  let dispatched = false;
-  try {
+    try {
     if (resuming) {
       current = await abortable(getRun(id), signal);
       checkCurrent();
       validateScope(current);
-      dispatched = true;
     } else {
       const capabilities = await abortable(getCapabilities(), signal);
       checkCurrent();
       if (!capabilities.some((capability) => capability.id === "text.generate" && capability.available)) throw new CanvasAssistantError(TEXT_UNAVAILABLE);
       if (signal.aborted) throw abortError();
-      dispatched = true;
-      // Await creation before cancelling; a late admission must not leave a paid
-      // text run alive after the caller has cancelled its conversation.
+      // Await creation admission even if the UI later stops waiting; a late
+      // admission keeps its original identity for GET recovery. Local stop-waiting
+      // does not POST cancel (A23-N05).
       await input.onRunPrepared?.(id);
       try {
         if (!resuming) noteHook("PreToolUse", "画布助手 Run", "工具");
@@ -245,7 +244,7 @@ export async function requestCanvasReply(input: CanvasAssistantInput): Promise<C
       notifyObserved(current);
     }
     if (signal.aborted) throw abortError();
-    if (current.state === "cancelled") throw abortError();
+    if (current.state === "cancelled") throw remoteCancelError();
     if (current.state !== "succeeded") {
       noteHook("PostToolUseFailure", "画布助手 Run", "工具");
       const code = /^([A-Z_0-9]+)(?::|$)/.exec(current.reason ?? "")?.[1] ?? "";
@@ -256,16 +255,9 @@ export async function requestCanvasReply(input: CanvasAssistantInput): Promise<C
     return requestsEdit(instruction) ? reply : { ...reply, proposal: null };
   } catch (error) {
     if (input.stillCurrent && !input.stillCurrent()) throw abortError();
-    if (signal.aborted) {
-      if (dispatched && (!current || !TERMINAL_STATES.includes(current.state))) {
-        try {
-          await api.request("POST", `/runtime/runs/${encodeURIComponent(id)}/inputs`, { messageId: crypto.randomUUID(), kind: "cancel", expectedPlanRevision: current?.planRevision ?? 1 });
-        } catch (cancelError) {
-          if (!(cancelError instanceof OrafoApiError) || cancelError.code !== "RUN_TERMINAL") throw new CanvasAssistantError(CANCEL_FAILED);
-        }
-      }
-      throw abortError();
-    }
+    // Local stop-waiting ≠ remote cancel: do not POST cancel on abort.
+    // Explicit cancel remains cancelRun / UI cancel paths.
+    if (signal.aborted) throw abortError();
     if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw failure(error);
   }
