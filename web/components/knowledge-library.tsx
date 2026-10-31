@@ -10,6 +10,7 @@ import type { CreationStart } from '@/lib/orafo/creation-brief';
 import { buildDramaCreativeBrief, evergreenDramaMechanisms, type DramaMemeSelection } from '@/lib/orafo/drama-creative';
 import { effectiveMemeStatus, filterKnowledgeMemes, formatKnowledgeTime, isCertainKnowledgeRejection, knowledge, knowledgeContentMatches, knowledgeMemeSelection, knowledgeMemeModelSelection, knowledgeSingleLineList, knowledgeSourceStatus, mergeKnowledgeCatalog, parseKnowledgeSingleLineList, memeStatusNames, safeKnowledgeSourceUrl, validateKnowledgeInput, KnowledgePermissionClient, knowledgePermissionState, knowledgePermissionOperationsForCard, type KnowledgePermissionOperation, type KnowledgeLibrary as LibraryData, type KnowledgeMeme, type MemeFilter, type MemeImport } from '@/lib/orafo/knowledge';
 import { knowledgeRetrieve, knowledgeRetrieveSurface, knowledgeRetrieveDeniedNote, knowledgeRetrieveIndexFailedNote, knowledgeRetrieveMatchStrategyNote, knowledgeLibraryListSurface, knowledgeRetrieveCopy, knowledgeManageCopy, knowledgeUploadFailureMessage, knowledgeDeleteFailureMessage, knowledgeSoftArchiveSurface, knowledgeUnimplementedManageNote, type KnowledgeRetrieveHit, type KnowledgeRetrieveResponse } from '@/lib/orafo/knowledge-retrieve';
+import { knowledgeImportRequiredMark } from '@/lib/orafo/knowledge-import-required-honesty';
 import './knowledge-library.css';
 import './canvas/drama-project-knowledge.css';
 
@@ -327,6 +328,7 @@ function MemeImportForm({ meme, namespace, restored, onPendingChange, onClose, o
  const [fields, setFields] = useState(() => ({ title: initial?.title ?? '', summary: initial?.summary ?? '', source: initial?.sources.map(item => item.url).join('\n') ?? '', mechanism: initial?.mechanism ?? '', characters: knowledgeSingleLineList(initial?.characters ?? []), uses: initial?.uses.join('\n') ?? '', pitfalls: initial?.pitfalls.join('\n') ?? '', tags: knowledgeSingleLineList(initial?.tags ?? []), observedAt: dateLocal(new Date(initial?.observedAt ?? Date.now())), expiresAt: dateLocal(new Date(initial?.expiresAt ?? Date.now() + 7 * 86400_000)) }));
  const [frozen, setFrozen] = useState<{ content: MemeImport; status: 'candidate' | 'verified' } | null>(() => restored ? { content: restored, status: 'candidate' } : null);
  const [checked, setChecked] = useState(false);
+ const importSaveIntent = frozen?.status ?? (meme && checked ? 'verified' : 'candidate');
  const [busy, setBusy] = useState(false);
  const [message, setMessage] = useState(restored ? '已恢复上次未确认的导入。内容与编号保持原样，请先核对保存记录。' : '');
  const lock = useRef(false);
@@ -366,14 +368,14 @@ function MemeImportForm({ meme, namespace, restored, onPendingChange, onClose, o
   <p>{meme ? '先打开出处核对内容与时间，把热点整理成能演出来的情节。保存拆解会退回待核验；勾选核对后可保存并核验。' : '先收录为待核验。出处、剧情机制、用法和避坑会一起保存。'}有效期最长为最近一次真实发现后的 7 天。</p>
   {meme && <div className="knowledge-editor-links">{meme.sources.map((source, index) => { const url = safeKnowledgeSourceUrl(source.url); return url ? <a key={index} href={url} target="_blank" rel="noopener noreferrer">{source.title || '查看出处'}<ExternalLink size={12} /></a> : null; })}</div>}
   <fieldset disabled={!!frozen || busy}>
-   <label>梗的名称<input required maxLength={120} value={fields.title} onChange={event => set('title', event.target.value)} /></label>
-   <label>出处链接 · 每行一个，最多 8 个<textarea required maxLength={16500} value={fields.source} onChange={event => set('source', event.target.value)} placeholder="https://" /></label>
-   <label>内容简述<textarea required maxLength={2000} value={fields.summary} onChange={event => set('summary', event.target.value)} /></label>
-   <div className="knowledge-import-grid"><label>{meme ? '首次发现时间' : '发现时间'}<input required readOnly={!!meme} type="datetime-local" value={fields.observedAt} onChange={event => set('observedAt', event.target.value)} /></label><label>有效至<input required type="datetime-local" value={fields.expiresAt} onChange={event => set('expiresAt', event.target.value)} /></label></div>
-   <label>剧情机制 · 最多 1000 字<textarea required maxLength={1000} value={fields.mechanism} onChange={event => set('mechanism', event.target.value)} placeholder="它通过什么信息差、人物欲望或反转让人想看下去？" /></label>
+   <label>梗的名称<input required={knowledgeImportRequiredMark('title', importSaveIntent)} maxLength={120} value={fields.title} onChange={event => set('title', event.target.value)} /></label>
+   <label>出处链接 · 每行一个，最多 8 个<textarea required={knowledgeImportRequiredMark('source', importSaveIntent)} maxLength={16500} value={fields.source} onChange={event => set('source', event.target.value)} placeholder="https://" /></label>
+   <label>内容简述<textarea required={knowledgeImportRequiredMark('summary', importSaveIntent)} maxLength={2000} value={fields.summary} onChange={event => set('summary', event.target.value)} /></label>
+   <div className="knowledge-import-grid"><label>{meme ? '首次发现时间' : '发现时间'}<input required={knowledgeImportRequiredMark('observedAt', importSaveIntent)} readOnly={!!meme} type="datetime-local" value={fields.observedAt} onChange={event => set('observedAt', event.target.value)} /></label><label>有效至<input required={knowledgeImportRequiredMark('expiresAt', importSaveIntent)} type="datetime-local" value={fields.expiresAt} onChange={event => set('expiresAt', event.target.value)} /></label></div>
+   <label>剧情机制 · 最多 1000 字<textarea required={knowledgeImportRequiredMark('mechanism', importSaveIntent)} maxLength={1000} value={fields.mechanism} onChange={event => set('mechanism', event.target.value)} placeholder="它通过什么信息差、人物欲望或反转让人想看下去？" /></label>
    <div className="knowledge-import-grid"><label>适用人物<input maxLength={2000} value={fields.characters} onChange={event => set('characters', event.target.value)} placeholder="用逗号或换行分隔" /></label><label>标签<input maxLength={1000} value={fields.tags} onChange={event => set('tags', event.target.value)} placeholder="如 职场、反差、家庭" /></label></div>
-   <label>短剧用法 · 每行一项，最多 16 项<textarea required maxLength={8100} value={fields.uses} onChange={event => set('uses', event.target.value)} placeholder="每行一个可演出来的情节，每项不超过 500 字" /></label>
-   <label>使用避坑 · 每行一项，最多 16 项<textarea required maxLength={8100} value={fields.pitfalls} onChange={event => set('pitfalls', event.target.value)} placeholder="出处、人物伤害、过时表达或套用风险，每项不超过 500 字" /></label>
+   <label>短剧用法 · 每行一项，最多 16 项<textarea required={knowledgeImportRequiredMark('uses', importSaveIntent)} maxLength={8100} value={fields.uses} onChange={event => set('uses', event.target.value)} placeholder="每行一个可演出来的情节，每项不超过 500 字" /></label>
+   <label>使用避坑 · 每行一项，最多 16 项<textarea required={knowledgeImportRequiredMark('pitfalls', importSaveIntent)} maxLength={8100} value={fields.pitfalls} onChange={event => set('pitfalls', event.target.value)} placeholder="出处、人物伤害、过时表达或套用风险，每项不超过 500 字" /></label>
    {meme && <label className="knowledge-review-check"><input type="checkbox" checked={checked} onChange={event => setChecked(event.target.checked)} />我已核对全部出处、发布时间和上述拆解</label>}
   </fieldset>
   <p role="status" className={message ? 'knowledge-manage-status' : undefined} data-failed={message ? 'true' : undefined}>{message}</p>
