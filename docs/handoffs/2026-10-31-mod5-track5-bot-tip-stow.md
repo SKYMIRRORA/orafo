@@ -64,6 +64,7 @@ node ./node_modules/vitest/vitest.mjs run lib/orafo/bot-goal-task.test.ts lib/or
 
 ## Tip SHAs
 
+- **tip HEAD**：`76d1194fa87709a76b90850dbcf956da04e5118c`
 - **code tip**：`9c2c592a01e3b7a68eb98800e0a8377d88e7e213`
 - **base stack**：docs `d6cf3fd2a80b0be08329c4e81c16db0377292343` / code `35c61fd5781972b2f8dc1bcf21137fab47959400`
 - **ds merged**：`dadbdda15becb409ed9c4f75a1b7a454262e93f3` → yes（shell CSS + handoff docs）
