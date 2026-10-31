@@ -21,4 +21,4 @@
 | P1-E | `0d836fad8` / `7d30e3514` |
 | P1-E-adj | `35c61fd57` / `d6cf3fd2a` |
 | tip-stow | `9c2c592a0` / `cca6edc24` |
-| bot-desk-err | code `626c8abc4` / tip *(pending)* |
+| bot-desk-err | code `626c8abc4` / tip `8589acb9a` |
