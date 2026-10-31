@@ -18,6 +18,14 @@ import {
   type BotTask,
   type BotTaskStatus,
 } from '@/lib/orafo/bot-goal-task';
+import {
+  BOT_BOT_THREAD_LABELS,
+  bindThreadGoalId,
+  createMockBotBotThread,
+  isThreadGoalBound,
+  summarizeBotBotThread,
+  type BotBotThread,
+} from '@/lib/orafo/bot-bot-thread';
 
 function newId(prefix: string) {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) return `${prefix}-${crypto.randomUUID()}`;
@@ -67,6 +75,11 @@ export function BotDesk(props: {
   botId?: string | null;
   onClose?: () => void;
   onOpenDemoBot?: () => void;
+  /**
+   * Optional initial value for the local “demo admin expand” toggle.
+   * Not real admin auth — honesty copy is shown in the UI.
+   */
+  demoAdminExpand?: boolean;
 }) {
   const botId = (props.botId ?? '').trim();
   const [board, setBoard] = useState<BotBoard>(() => emptyBotBoard(botId || 'unset'));
@@ -78,15 +91,20 @@ export function BotDesk(props: {
   const [error, setError] = useState('');
   const [blockedTarget, setBlockedTarget] = useState<{ kind: 'goal' | 'task'; id: string } | null>(null);
   const [blockedReason, setBlockedReason] = useState('');
+  /** Local demo toggle only — not real admin auth. Default collapsed for end users. */
+  const [demoAdminExpand, setDemoAdminExpand] = useState(Boolean(props.demoAdminExpand));
+  const [botBotThread, setBotBotThread] = useState<BotBotThread | null>(null);
 
   useEffect(() => {
     if (!botId) return;
     setBoard(emptyBotBoard(botId));
     setMessages(stubBotChat(botId));
+    setBotBotThread(createMockBotBotThread({ ownerBotId: botId }));
     setError('');
     setBlockedTarget(null);
     setBlockedReason('');
-  }, [botId]);
+    setDemoAdminExpand(Boolean(props.demoAdminExpand));
+  }, [botId, props.demoAdminExpand]);
 
   const sendChat = useCallback(() => {
     const text = draft.trim();
@@ -367,10 +385,113 @@ export function BotDesk(props: {
               })
             )}
 
-            <details className="bot-desk-botbot" data-bot-bot-placeholder>
-              <summary>Bot ↔ Bot（P1 占位，已收起）</summary>
-              <p>本批不接真实 bot↔bot 消息。此处仅保留收起摘要占位，避免假接通。</p>
-            </details>
+            <section
+              className="bot-desk-botbot"
+              data-bot-bot-thread
+              data-expanded={demoAdminExpand ? 'admin-demo' : 'collapsed'}
+              aria-label={BOT_BOT_THREAD_LABELS.sectionTitle}
+            >
+              <div className="bot-desk-botbot-head">
+                <h3 className="bot-desk-botbot-title">{BOT_BOT_THREAD_LABELS.sectionTitle}</h3>
+                <span className="bot-desk-botbot-badge" data-mock-badge>
+                  {BOT_BOT_THREAD_LABELS.mockBadge}
+                </span>
+              </div>
+              <p className="bot-desk-botbot-summary" data-thread-summary>
+                {botBotThread
+                  ? summarizeBotBotThread(botBotThread)
+                  : BOT_BOT_THREAD_LABELS.summaryEmpty}
+              </p>
+              <p className="bot-desk-botbot-hint">{BOT_BOT_THREAD_LABELS.collapsedHint}</p>
+              <label className="bot-desk-botbot-toggle">
+                <input
+                  type="checkbox"
+                  checked={demoAdminExpand}
+                  onChange={e => setDemoAdminExpand(e.target.checked)}
+                  data-demo-admin-expand
+                />
+                <span>{BOT_BOT_THREAD_LABELS.adminExpandDemo}</span>
+              </label>
+              <p className="bot-desk-botbot-honesty" data-admin-honesty>
+                {BOT_BOT_THREAD_LABELS.adminExpandHonesty}
+              </p>
+              {demoAdminExpand && botBotThread ? (
+                <div className="bot-desk-botbot-detail" data-thread-detail>
+                  <div className="bot-desk-botbot-meta">
+                    <span>
+                      对端 <code>{botBotThread.peerBotId}</code>
+                    </span>
+                    <span data-goal-bind-state={isThreadGoalBound(botBotThread) ? 'bound' : 'unbound'}>
+                      {isThreadGoalBound(botBotThread)
+                        ? `${BOT_BOT_THREAD_LABELS.boundGoalPrefix} ${botBotThread.goalId}`
+                        : BOT_BOT_THREAD_LABELS.unboundGoal}
+                    </span>
+                  </div>
+                  <div className="bot-desk-botbot-bind">
+                    <label>
+                      绑定 goalId（可选）
+                      <select
+                        aria-label="绑定目标"
+                        data-goal-bind-select
+                        value={botBotThread.goalId ?? ''}
+                        onChange={e => {
+                          const value = e.target.value;
+                          try {
+                            setBotBotThread(prev =>
+                              prev
+                                ? bindThreadGoalId(prev, {
+                                    goalId: value || null,
+                                    knownGoalIds: board.goals.map(g => g.id),
+                                  })
+                                : prev,
+                            );
+                            setError('');
+                          } catch (err) {
+                            setError(err instanceof Error ? err.message : '绑定失败');
+                          }
+                        }}
+                      >
+                        <option value="">（未绑定）</option>
+                        {board.goals.map(g => (
+                          <option key={g.id} value={g.id}>
+                            {g.title}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {!board.goals.length ? (
+                      <p className="bot-desk-botbot-hint" data-goal-bind-empty>
+                        任务板尚无目标，绑定列表为空（诚实空态，非失败）。
+                      </p>
+                    ) : null}
+                  </div>
+                  <ul className="bot-desk-botbot-messages" data-thread-messages>
+                    {botBotThread.messages.length ? (
+                      botBotThread.messages.map(m => (
+                        <li
+                          key={m.id}
+                          className="bot-desk-botbot-msg"
+                          data-from={m.fromBotId}
+                          data-to={m.toBotId}
+                        >
+                          <div className="bot-desk-botbot-msg-meta">
+                            <code>{m.fromBotId}</code>
+                            <span>→</span>
+                            <code>{m.toBotId}</code>
+                            <time dateTime={m.at}>{m.at}</time>
+                          </div>
+                          <p>{m.text}</p>
+                        </li>
+                      ))
+                    ) : (
+                      <li className="bot-desk-botbot-hint" data-empty-messages>
+                        {BOT_BOT_THREAD_LABELS.emptyMessages}
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              ) : null}
+            </section>
           </div>
         </div>
       </div>

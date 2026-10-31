@@ -197,15 +197,106 @@
 }
 .bot-desk-botbot {
   border-top: 1px dashed color-mix(in srgb, currentColor 14%, transparent);
-  padding-top: 0.35rem;
+  padding-top: 0.55rem;
+  display: grid;
+  gap: 0.35rem;
 }
-.bot-desk-botbot summary {
-  cursor: pointer;
+.bot-desk-botbot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.bot-desk-botbot-title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.bot-desk-botbot-badge {
+  font-size: 0.72rem;
+  padding: 0.12rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  opacity: 0.85;
+}
+.bot-desk-botbot-summary {
+  margin: 0;
   font-size: 0.82rem;
-  opacity: 0.8;
+  line-height: 1.4;
+  opacity: 0.9;
 }
-.bot-desk-botbot p {
-  margin: 0.4rem 0 0;
+.bot-desk-botbot-hint,
+.bot-desk-botbot-honesty {
+  margin: 0;
+  font-size: 0.78rem;
+  opacity: 0.7;
+}
+.bot-desk-botbot-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   font-size: 0.8rem;
+  cursor: pointer;
+}
+.bot-desk-botbot-detail {
+  margin-top: 0.25rem;
+  padding: 0.55rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  display: grid;
+  gap: 0.55rem;
+}
+.bot-desk-botbot-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
+.bot-desk-botbot-bind label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+}
+.bot-desk-botbot-bind select {
+  font: inherit;
+  padding: 0.35rem 0.45rem;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  background: transparent;
+  color: inherit;
+}
+.bot-desk-botbot-messages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+  max-height: 220px;
+  overflow: auto;
+}
+.bot-desk-botbot-msg {
+  padding: 0.45rem 0.55rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  display: grid;
+  gap: 0.25rem;
+}
+.bot-desk-botbot-msg p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+.bot-desk-botbot-msg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.45rem;
+  align-items: center;
+  font-size: 0.72rem;
   opacity: 0.75;
+}
+.bot-desk-botbot-msg-meta time {
+  margin-left: auto;
 }
