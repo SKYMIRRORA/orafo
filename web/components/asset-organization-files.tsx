@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { FolderInput, Trash2 } from 'lucide-react';
 import type { MetadataValues } from '@/lib/orafo/asset-management';
 import type { StorageFile } from '@/lib/orafo/storage-space';
+import { selectAllControlState, selectAllIsChecked, selectAllIsIndeterminate } from '@/lib/orafo/select-all-honesty';
 
 export type OrganizationFile = StorageFile & { metadata?: MetadataValues & { assetId: string; revision: number } };
 const pageSize = 50;
@@ -33,13 +34,15 @@ export function AssetOrganizationFiles({ files, selected, disabled, writable, on
  const pages = Math.max(1, Math.ceil(matching.length / pageSize));
  const currentPage = Math.min(page, pages - 1);
  const visible = matching.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
- const pageIds = new Set(visible.map(file => file.id));
- const pageSelected = visible.filter(file => selectedSet.has(file.id)).length;
+ const pageIds = visible.map(file => file.id);
+ const pageIdSet = new Set(pageIds);
+ const pageSelected = pageIds.filter(id => selectedSet.has(id)).length;
  const hiddenSelected = selected.length - matching.filter(file => selectedSet.has(file.id)).length;
- const allPageSelected = visible.length > 0 && pageSelected === visible.length;
+ const selectAllState = selectAllControlState(pageIds, selectedSet);
+ const allPageSelected = selectAllIsChecked(selectAllState);
  const canSelectPage = selected.length + visible.length - pageSelected <= batchLimit;
  const checkbox = useRef<HTMLInputElement>(null);
- useEffect(() => { if (checkbox.current) checkbox.current.indeterminate = pageSelected > 0 && !allPageSelected; }, [pageSelected, allPageSelected]);
+ useEffect(() => { if (checkbox.current) checkbox.current.indeterminate = selectAllIsIndeterminate(selectAllState); }, [selectAllState]);
  const changeQuery = (value: string) => { setQuery(value); setPage(0); };
  return <div className="asset-organization-browser">
   <div className="asset-organization-filters">
@@ -49,7 +52,7 @@ export function AssetOrganizationFiles({ files, selected, disabled, writable, on
   </div>
   <p id="asset-organization-selection" className="asset-organization-selection" role="status">匹配 {matching.length} / {files.length} 份原件，已选择 {selected.length} 份{hiddenSelected > 0 ? `（其中 ${hiddenSelected} 份不在当前搜索结果中）` : ''}。每批最多 {batchLimit} 份；搜索、排序和翻页保留选择，全选仅包含本页。</p>
   {matching.length ? <div className="asset-management-files">
-   <div className="asset-management-list-heading"><label><input ref={checkbox} type="checkbox" aria-label="选择本页原件" aria-describedby="asset-organization-selection" disabled={disabled || !writable || (!allPageSelected && !canSelectPage)} checked={allPageSelected} onChange={event => onSelected(event.target.checked ? [...selected, ...visible.filter(file => !selectedSet.has(file.id)).map(file => file.id)] : selected.filter(id => !pageIds.has(id)))} />显示名称 / 原文件名</label><span>操作</span></div>
+   <div className="asset-management-list-heading"><label><input ref={checkbox} type="checkbox" aria-label="选择本页原件" aria-describedby="asset-organization-selection" disabled={disabled || !writable || (!allPageSelected && !canSelectPage)} checked={allPageSelected} onChange={event => onSelected(event.target.checked ? [...selected, ...visible.filter(file => !selectedSet.has(file.id)).map(file => file.id)] : selected.filter(id => !pageIdSet.has(id)))} />显示名称 / 原文件名</label><span>操作</span></div>
    {visible.map(file => <div className="asset-management-row" key={file.id}>
     <label><input type="checkbox" aria-label={`选择 ${file.name}`} aria-describedby="asset-organization-selection" disabled={disabled || !writable || (!selectedSet.has(file.id) && selected.length >= batchLimit)} checked={selectedSet.has(file.id)} onChange={event => onSelected(event.target.checked ? [...selected, file.id] : selected.filter(id => id !== file.id))} /><span><strong>{file.metadata?.displayName || file.name}</strong><small>{file.name}</small>{!!file.metadata?.tags?.length && <em>{file.metadata.tags.join(' · ')}</em>}{file.metadata?.purpose && <small>{file.metadata.purpose}</small>}</span></label>
     <div><button type="button" onClick={() => onDetail(file)}>详情</button>{writable && <><button type="button" disabled={disabled} onClick={() => onReuse(file)} aria-label={`复用 ${file.name}`}><FolderInput size={15} /><span>复用</span></button><button type="button" disabled={disabled} onClick={() => onTrash(file)} aria-label={`移入回收站 ${file.name}`}><Trash2 size={15} /></button></>}</div>
