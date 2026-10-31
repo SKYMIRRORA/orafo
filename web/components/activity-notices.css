@@ -29,9 +29,9 @@
 .activity-run-copy{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
 .activity-run-copy>strong{font-size:14px;line-height:20px;font-weight:500;overflow-wrap:anywhere}
 .activity-run-state{color:#aab8b0;font-size:12px;line-height:20px;overflow-wrap:anywhere}
-.activity-run-state[data-outcome=succeeded],.activity-run-icon[data-outcome=succeeded]{color:var(--ds-success, #a9d8bc)}
+.activity-run-state[data-outcome=succeeded],.activity-run-icon[data-outcome=succeeded]{color:var(--ds-success, #aaf5d9)}
 .activity-run-state[data-outcome=unknown],.activity-run-icon[data-outcome=unknown]{color:#d7bc89}
-.activity-run-state[data-outcome=failed],.activity-run-icon[data-outcome=failed]{color:var(--ds-danger, #d99e99)}
+.activity-run-state[data-outcome=failed],.activity-run-icon[data-outcome=failed]{color:var(--ds-danger, #f0b6a8)}
 .activity-run-copy>small{color:#84948a;font-size:12px;line-height:20px;overflow-wrap:anywhere}
 .activity-run-meta{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;max-width:104px;color:#7f9185;font-size:12px;line-height:16px;text-align:right}
 .activity-run-meta>svg{flex:none}

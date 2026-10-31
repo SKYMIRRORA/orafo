@@ -1,5 +1,5 @@
 button.function-help{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;min-height:32px;padding:5px 10px;border:1px solid var(--border,#45494a);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;line-height:20px;white-space:nowrap;cursor:pointer}
 .function-help:hover{background:color-mix(in srgb,currentColor 7%,transparent)}
-.function-help:focus-visible{outline:2px solid var(--ds-accent, var(--ring, #a4efd9));outline-offset:3px}
+.function-help:focus-visible{outline:2px solid var(--ds-accent, var(--ring, #aaf5d9));outline-offset:3px}
 .function-help.is-compact{width:32px;padding:5px}
 @media(max-width:540px){.function-help{min-height:36px}}

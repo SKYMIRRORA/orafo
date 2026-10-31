@@ -11,7 +11,7 @@
 .campaign-mark{width:22px;height:14px;border:3px solid #f1f4f3;transform:skewX(-18deg)}
 .campaign-cta{
   display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;
-  border:0;border-radius:999px;background:var(--ds-accent, #a9f3d5);color:var(--ds-accent-ink, #112a20);font-weight:650;
+  border:0;border-radius:999px;background:var(--ds-accent, #aaf5d9);color:var(--ds-accent-ink, #143028);font-weight:650;
 }
 .campaign-cta:disabled{background:var(--ds-surface-2, #2a2e30);color:var(--ds-text-3, #9aa5a1);cursor:not-allowed}
 .campaign-cta-quiet{min-height:40px}

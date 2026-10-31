@@ -46,7 +46,7 @@
 .sad-empty h2{margin:0;color:var(--ds-text, var(--text,#eceeed));font-size:18px;font-weight:500;line-height:28px}
 .sad-empty p{margin:0;font-size:13px;line-height:22px}
 .sad-empty button{min-height:40px;margin-top:4px;padding:8px 16px;border:1px solid var(--ds-line, var(--line,#303633));border-radius:8px;background:transparent;color:var(--ds-text, var(--text,#eceeed));font:inherit;font-size:13px;cursor:pointer}
-.system-agent-directory :is(button,input,select):focus-visible{outline:2px solid var(--ds-accent, var(--seal,#b5d5c8));outline-offset:3px}
+.system-agent-directory :is(button,input,select):focus-visible{outline:2px solid var(--ds-accent, var(--seal, #aaf5d9));outline-offset:3px}
 .system-agent-directory [hidden]{display:none!important}
 @media(max-width:1379px){.sad-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:959px){.sad-directory-layout{grid-template-columns:minmax(0,1fr);gap:0}.sad-filter-panel{display:none}.sad-mobile-type{display:flex;align-items:center;gap:8px;min-width:0;color:var(--ds-text-3, var(--text-3,#919a96));font-size:12px}.sad-mobile-type select{max-width:180px;min-width:0;min-height:44px;padding:8px 24px 8px 8px;border:1px solid var(--ds-line, var(--line,#303633));border-radius:8px;background:var(--ds-surface, var(--surface,#1c201f));color:var(--ds-text, var(--text,#eceeed));font:inherit}.sad-filter-row>p{display:none}}

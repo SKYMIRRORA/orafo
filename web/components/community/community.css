@@ -4,7 +4,7 @@
   --community-line:var(--ds-line, #ffffff12);
   --community-text:var(--ds-text, #edf1ef);
   --community-muted:var(--ds-text-3, #98a49e);
-  --community-mint:var(--ds-accent, #a9f3d5);display:flex;min-height:100dvh;background:var(--community-bg);color:var(--community-text);font-size:14px;line-height:1.6;font-family:inherit}
+  --community-mint:var(--ds-accent, #aaf5d9);display:flex;min-height:100dvh;background:var(--community-bg);color:var(--community-text);font-size:14px;line-height:1.6;font-family:inherit}
 .community-shell *,.community-dialog *,.community-home-recommendations *{box-sizing:border-box}
 .community-shell button,.community-dialog button,.community-home-recommendations button{font:inherit;cursor:pointer;min-height:44px;padding:9px 13px;border:1px solid transparent;border-radius:9px;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-align:inherit;transition:background .15s,color .15s,border-color .15s}
 .community-shell button:hover,.community-dialog button:hover,.community-home-recommendations button:hover{background:#ffffff07}

@@ -559,11 +559,11 @@
 .knowledge-detail-empty-honesty{
   margin: var(--ds-space-2, 8px) 0;
   font-size: var(--ds-font-size-sm, 12px);
-  line-height: var(--ds-line-height-sm, 1.7);
+  line-height: var(--ds-line-height-loose, 1.75);
   color: var(--ds-text-4, var(--text-4));
 }
 .knowledge-soft-archive-note[data-soft-archive-mode="placeholder"]{
-  color: var(--ds-warning, #d6b277);
+  color: var(--ds-warning, #e7cf9d);
 }
 .knowledge-retrieve-status[data-empty-distinction="no_hit"]{
   /* keep Batch5 no-hit tone; attribute for tests/E2E honesty */
@@ -576,13 +576,13 @@
   color: var(--ds-text-4, var(--text-4));
 }
 .knowledge-library-editorial .knowledge-soft-archive-note[data-soft-archive-mode="placeholder"]{
-  color: var(--ds-warning, #d6b277);
+  color: var(--ds-warning, #e7cf9d);
 }
 
 .knowledge-upload-unimplemented-note{
   margin: var(--ds-space-2, 8px) 0 var(--ds-space-3, 12px);
   font-size: var(--ds-font-size-sm, 12px);
-  line-height: var(--ds-line-height-sm, 1.7);
+  line-height: var(--ds-line-height-loose, 1.75);
   color: var(--ds-text-4, var(--text-4));
 }
 .knowledge-library-editorial .knowledge-upload-unimplemented-note{
