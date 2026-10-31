@@ -1,8 +1,8 @@
 A23-N06 TIP - 复制成功须等写入回执
 
 OUTCOME: FIX tip (local)
-code tip SHA: (pending commit)
-docs tip / HEAD: (pending)
+code tip SHA: 2de0c80b8f324b6e782cf1a5447354583a5e80ab (short 2de0c80b8)
+docs tip / HEAD: ccd44ddccfc83c92cb23b2c5bdbc560703cef404 (short ccd44ddcc); HEAD ccd44ddccfc83c92cb23b2c5bdbc560703cef404
 base: 4918b72b3b077dedcba7f1b3c2ce6c4f7078bad9 (A23-N04 HEAD; code a5ab51445)
 branch: mod5/a23-n06-copy-success-write-ack
 WT: C:\Users\qianye\.codex\worktrees\mod5-a23-n06-20261031\orafo
@@ -15,7 +15,7 @@ enforcement:
 - gateCopySuccess.allow ONLY when acked
 - pending ≠ success; failed ≠ silent success
 - early claimSuccess → early_success_blocked
-- workbench copySelection: await/then clipboard write ack before toast.success
+- workbench copySelection: clipboard write ack before toast.success
 - no API / reject → COPY_UNAVAILABLE_NOTE / COPY_FAILED_NOTE
 
 PARK KEEP: stub chat / mock botbot messaging

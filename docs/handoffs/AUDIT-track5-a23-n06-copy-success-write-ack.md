@@ -21,4 +21,4 @@
 
 ## Tip SHA
 
-_(filled after commit)_
+`2de0c80b8f324b6e782cf1a5447354583a5e80ab` (short `2de0c80b8`); docs `ccd44ddccfc83c92cb23b2c5bdbc560703cef404` (short `ccd44ddcc`)

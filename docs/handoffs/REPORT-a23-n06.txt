@@ -1,9 +1,9 @@
 A23-N06 REPORT
 
 OUTCOME: FIX tip (local)
-code tip: (pending)
-docs tip: (pending)
-HEAD: (pending)
+code tip: 2de0c80b8f324b6e782cf1a5447354583a5e80ab (2de0c80b8)
+docs tip: ccd44ddccfc83c92cb23b2c5bdbc560703cef404 (ccd44ddcc)
+HEAD: ccd44ddccfc83c92cb23b2c5bdbc560703cef404
 base: 4918b72b3b077dedcba7f1b3c2ce6c4f7078bad9 (A23-N04; code a5ab51445)
 WT: mod5-a23-n06-20261031 / branch mod5/a23-n06-copy-success-write-ack
 vitest: 14/14 copy-success-write-ack-honesty
