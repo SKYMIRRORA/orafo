@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ExternalLink, Sparkles } from "lucide-react";
-import { getMockBot } from "@/lib/orafo/bot-list-store";
+import { loadBotForDetail } from "@/lib/orafo/bot-list-store";
+import type { BotListItem } from "@/lib/orafo/bot-list-honesty";
 import { botDetailMissingNote, botDetailShellKind } from "@/lib/orafo/bot-list-honesty";
 import {
   buildAgentDeepLink,
@@ -103,14 +104,11 @@ function AcceptRejectActions(props: {
 }
 
 export function BotDetailShell(props: { botId: string; onBack: () => void }) {
-  const bot = getMockBot(props.botId);
+  const [bot, setBot] = useState<BotListItem | null>(null);
+  const [detailPhase, setDetailPhase] = useState<"loading" | "ready">("loading");
   const title = bot?.name ?? "Bot 详情";
-  const [task, setTask] = useState<BotTask | null>(() =>
-    bot ? demoBotTaskForShell(props.botId) : null,
-  );
-  const [blockedSample] = useState<BotTask | null>(() =>
-    bot ? demoBlockedBotTask(props.botId) : null,
-  );
+  const [task, setTask] = useState<BotTask | null>(null);
+  const [blockedSample, setBlockedSample] = useState<BotTask | null>(null);
   const [writebackKind, setWritebackKind] = useState<AgentWritebackKind | null>(null);
   const [writebackMessage, setWritebackMessage] = useState<string | null>(null);
   const [acceptRejectKind, setAcceptRejectKind] = useState<BotAcceptRejectKind | null>(null);
@@ -118,13 +116,39 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
   const mockApplied = useRef(false);
 
   useEffect(() => {
+    let cancel = false;
     mockApplied.current = false;
-    setTask(bot ? demoBotTaskForShell(props.botId) : null);
+    setDetailPhase("loading");
+    setBot(null);
+    setTask(null);
+    setBlockedSample(null);
     setWritebackKind(null);
     setWritebackMessage(null);
     setAcceptRejectKind(null);
     setAcceptRejectMessage(null);
-  }, [bot, props.botId]);
+    void loadBotForDetail(props.botId).then((result) => {
+      if (cancel) return;
+      if (result.status === "ok") {
+        setBot(result.bot);
+        setTask(demoBotTaskForShell(props.botId));
+        setBlockedSample(demoBlockedBotTask(props.botId));
+      } else {
+        // missing / auth / load-error → detail shell stays missing (not inventing auth kinds here)
+        setBot(null);
+        setTask(null);
+        setBlockedSample(null);
+      }
+      setDetailPhase("ready");
+    }).catch(() => {
+      if (!cancel) {
+        setBot(null);
+        setTask(null);
+        setBlockedSample(null);
+        setDetailPhase("ready");
+      }
+    });
+    return () => { cancel = true; };
+  }, [props.botId]);
 
   // Query-param mock path: #bot/:id?taskId=…&mockAgentComplete=1
   useEffect(() => {
@@ -183,7 +207,8 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
       </button>
       <h1>{title}</h1>
       {bot?.roleBrief && <p>{bot.roleBrief}</p>}
-      {!bot && <p role="status">{botDetailMissingNote()}</p>}
+      {detailPhase === "loading" && <p role="status">正在读取 Bot…</p>}
+      {detailPhase === "ready" && !bot && <p role="status">{botDetailMissingNote()}</p>}
       <details className="bot-detail-scope">
         <summary>本页范围</summary>
         <p>
