@@ -56,7 +56,7 @@ node ./node_modules/vitest/vitest.mjs run lib/orafo/bot-goal-task.test.ts lib/or
 | P1-E bot↔bot 线程 | code `0d836fad8` / docs tip `7d30e3514` | 收起摘要、演示管理员展开、mock、goalId |
 | P1-E-adj 空标题诚实 | code `35c61fd57` / tip `d6cf3fd2a` | create/decompose 拒空标题假成功 |
 | Bot tip stow | code `9c2c592a0` / tip `cca6edc24` | 常驻 tip → details；ds shell 并入 |
-| **Bot desk err/流转邻接** | code `626c8abc4` / tip `8589acb9a` | 非法流转+未绑 goal 回归；mock goalId 归一 |
+| **Bot desk err/流转邻接** | code `626c8abc4` / tip `868536da3` | 非法流转+未绑 goal 回归；mock goalId 归一 |
 
 ## 禁区 / 未做
 
@@ -67,6 +67,6 @@ node ./node_modules/vitest/vitest.mjs run lib/orafo/bot-goal-task.test.ts lib/or
 
 ## Tip SHAs
 
-- **tip HEAD**：`8589acb9af0921149a0e524d41341654c976d6c7`
+- **tip HEAD**：`868536da3c582e63f42bac648e7ac5393d42cbe6`
 - **code tip**：`626c8abc401ed4e77560cec368ede80bf8d51b45`
 - **base**：tip `cca6edc24` / code `9c2c592a0`
