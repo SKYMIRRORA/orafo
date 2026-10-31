@@ -7,8 +7,8 @@
 **No push. No PR.** Local tip only.
 
 ## Tip (feat commit — filled after commit)
-- short: _pending_
-- full: _pending_
+- short: 249aa0e8e
+- full: `249aa0e8e3223d925fe8e072d5713398871488fe`
 
 ## Outcome
 **CLEAR** — pure helper + `acceptDetail` wire + Vitest for A₁→B→A₂ / B→A₂ late-reply drop; matching current still applies; epoch/agent/request/id mismatches rejected honestly.
@@ -40,3 +40,4 @@ None for A22-N06 thin slice. Optional follow-up (not blocking CLEAR): restore `w
 ## Commit subjects (expected)
 1. `feat(feat-a): A22-N06 active chat late-reply isolation (batch-41)`
 2. `docs(feat-a): stamp batch-41 A22-N06 CLEAR tip SHA`
+
