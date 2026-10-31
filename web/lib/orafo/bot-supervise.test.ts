@@ -6,6 +6,9 @@ import {
   BOT_SUPERVISE_DECISION_WIRING,
   BOT_SUPERVISE_DETAIL_NOT_WIRED_COPY,
   BOT_SUPERVISE_DETAIL_UNKNOWN_FIELD,
+  BOT_SUPERVISE_ENQUEUE_NOT_WIRED_COPY,
+  BOT_SUPERVISE_ENQUEUE_NOT_WIRED_TITLE,
+  BOT_SUPERVISE_ENQUEUE_WIRING,
   BOT_SUPERVISE_LIST_NOT_WIRED_COPY,
   BOT_SUPERVISE_LIST_WIRING,
   BOT_SUPERVISE_LIST_ZERO_COPY,
@@ -20,6 +23,7 @@ import {
   normalizeSuperviseDetailFields,
   resolveBotSuperviseDecisionControls,
   resolveBotSuperviseDetailState,
+  resolveBotSuperviseEnqueueControls,
   resolveBotSuperviseListState,
   resolvePersistedDecisionSuccess,
   resolveRecoveredOutcomeSuccess,
@@ -29,6 +33,7 @@ import {
   shouldQuerySuperviseOutcomeByIdentity,
   shouldReplaySuperviseDecisionAsRecovery,
   shouldSendSuperviseDecision,
+  shouldSendSuperviseEnqueue,
   superviseDetailEnterImpliesDecision,
 } from './bot-supervise';
 
@@ -560,5 +565,53 @@ describe('bot-supervise WO-03 / P1-F lost-response original-operation query', ()
         contractConfirmed: true,
       }),
     ).toBe('rejected');
+  });
+});
+
+
+describe('bot-supervise enqueue/create entry honesty (pending 从哪来)', () => {
+  it('production enqueue wiring is not-wired (no public create API)', () => {
+    expect(BOT_SUPERVISE_ENQUEUE_WIRING).toBe('not-wired');
+    expect(BOT_SUPERVISE_ENQUEUE_NOT_WIRED_TITLE).toMatch(/尚未接线/);
+    expect(BOT_SUPERVISE_ENQUEUE_NOT_WIRED_COPY).toMatch(/暂无入队合同/);
+    expect(BOT_SUPERVISE_ENQUEUE_NOT_WIRED_COPY).toMatch(/不会假装已入队/);
+    expect(BOT_SUPERVISE_ENQUEUE_NOT_WIRED_COPY).not.toMatch(/^已入队$/);
+  });
+
+  it('not-wired: entry visible but disabled; no fake persisted success', () => {
+    const ui = resolveBotSuperviseEnqueueControls();
+    expect(ui.state).toBe('not-wired');
+    expect(ui.showEntry).toBe(true);
+    expect(ui.entryEnabled).toBe(false);
+    expect(ui.entryLabel).toMatch(/未接线/);
+    expect(ui.mayShowPersistedSuccess).toBe(false);
+    expect(ui.statusCopy).toBe(BOT_SUPERVISE_ENQUEUE_NOT_WIRED_COPY);
+  });
+
+  it('shouldSendSuperviseEnqueue: not-wired / no explicit / inFlight never POST', () => {
+    expect(shouldSendSuperviseEnqueue({ wiring: 'not-wired', explicitEnqueue: true })).toBe(false);
+    expect(shouldSendSuperviseEnqueue({ wiring: 'live', explicitEnqueue: false })).toBe(false);
+    expect(shouldSendSuperviseEnqueue({ wiring: 'live', explicitEnqueue: true, inFlight: true })).toBe(false);
+    expect(shouldSendSuperviseEnqueue({ wiring: 'live', explicitEnqueue: true })).toBe(true);
+  });
+
+  it('live idle enables entry; unauthorized disables; never invents success under not-wired override', () => {
+    const idle = resolveBotSuperviseEnqueueControls({ wiring: 'live' });
+    expect(idle.state).toBe('idle');
+    expect(idle.entryEnabled).toBe(true);
+    expect(idle.mayShowPersistedSuccess).toBe(false);
+
+    const unauth = resolveBotSuperviseEnqueueControls({
+      wiring: 'live',
+      errorKind: 'unauthorized',
+    });
+    expect(unauth.state).toBe('unauthorized');
+    expect(unauth.entryEnabled).toBe(false);
+    expect(unauth.mayShowPersistedSuccess).toBe(false);
+
+    const submitting = resolveBotSuperviseEnqueueControls({ wiring: 'live', submitting: true });
+    expect(submitting.state).toBe('submitting');
+    expect(submitting.entryEnabled).toBe(false);
+    expect(submitting.mayShowPersistedSuccess).toBe(false);
   });
 });

@@ -113,3 +113,12 @@ describe('bot-acceptances-api', () => {
     });
   });
 });
+
+
+describe('bot-acceptances-api create/enqueue inventory', () => {
+  it('client exposes list/get/accept/reject only — no create/enqueue method', () => {
+    expect(Object.keys(botAcceptancesApi).sort()).toEqual(['accept', 'get', 'listPending', 'reject']);
+    expect('create' in botAcceptancesApi).toBe(false);
+    expect('enqueue' in botAcceptancesApi).toBe(false);
+  });
+});

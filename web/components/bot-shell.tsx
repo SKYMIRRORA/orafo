@@ -16,6 +16,7 @@ import {
   BOT_SUPERVISE_OUTCOME_IDENTITY_COPY,
   BOT_SUPERVISE_DECISION_WIRING,
   BOT_SUPERVISE_DETAIL_UNKNOWN_FIELD,
+  BOT_SUPERVISE_ENQUEUE_WIRING,
   BOT_SUPERVISE_LIST_WIRING,
   BOT_SUPERVISE_OUTCOME_QUERY_WIRING,
   buildSuperviseOperationIdentity,
@@ -23,6 +24,7 @@ import {
   normalizeSuperviseDetailFields,
   resolveBotSuperviseDecisionControls,
   resolveBotSuperviseDetailState,
+  resolveBotSuperviseEnqueueControls,
   resolveBotSuperviseListState,
   resolvePersistedDecisionSuccess,
   resolveRecoveredOutcomeSuccess,
@@ -32,6 +34,7 @@ import {
   shouldQuerySuperviseOutcomeByIdentity,
   shouldReplaySuperviseDecisionAsRecovery,
   shouldSendSuperviseDecision,
+  shouldSendSuperviseEnqueue,
   superviseDetailEnterImpliesDecision,
   type BotSuperviseDecisionAction,
   type BotSuperviseErrorKind,
@@ -629,12 +632,15 @@ function BotSuperviseListShell(props: {
     loading,
     errorKind,
   });
+  // Honest enqueue entry: production wiring is not-wired (no public create API).
+  const enqueueUi = resolveBotSuperviseEnqueueControls({ wiring: BOT_SUPERVISE_ENQUEUE_WIRING });
 
   return (
     <section
       data-bot-route="admin-supervise"
       aria-label="待验收监督"
       data-supervise-list-wiring={BOT_SUPERVISE_LIST_WIRING}
+      data-supervise-enqueue-wiring={BOT_SUPERVISE_ENQUEUE_WIRING}
     >
       <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind}>
         <header>
@@ -645,6 +651,37 @@ function BotSuperviseListShell(props: {
             </button>
           </div>
         </header>
+        {enqueueUi.showEntry && (
+          <div
+            className="empty-state"
+            role={enqueueUi.role}
+            data-supervise-enqueue=""
+            data-supervise-enqueue-state={enqueueUi.state}
+          >
+            <h2>{enqueueUi.statusTitle}</h2>
+            <p>{enqueueUi.statusCopy}</p>
+            <div className="empty-state-actions">
+              <button
+                type="button"
+                className="secondary-button"
+                disabled={!enqueueUi.entryEnabled}
+                aria-disabled={!enqueueUi.entryEnabled}
+                data-supervise-enqueue-action=""
+                onClick={() => {
+                  // Not-wired: never POST. Live path reserved until public create contract exists.
+                  if (!shouldSendSuperviseEnqueue({ wiring: BOT_SUPERVISE_ENQUEUE_WIRING, explicitEnqueue: true })) {
+                    return;
+                  }
+                }}
+              >
+                {enqueueUi.entryLabel}
+              </button>
+            </div>
+            <p role="note" data-supervise-enqueue-provenance="">
+              pending 从哪来：公开创建／入队合同未接线；仅内部／测试 Insert 可写入 pending。不是 Decision/G-04。
+            </p>
+          </div>
+        )}
         {listUi && (
           <div
             className="empty-state"

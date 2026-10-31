@@ -1005,3 +1005,128 @@ export function resolveSuperviseOutcomeQueryControls(input: {
     identity,
   };
 }
+
+/**
+ * Enqueue / create entry for pending acceptances (「pending 从哪来」).
+ *
+ * Desk inventory (Bot WT tip cab268cae / live API cbd352245, 2026-10-31 Asia/Singapore):
+ * - Mig 164: "No public create in v1 (producers/tests insert)".
+ * - OpenAPI `/bot-acceptances` = GET only; no POST create/enqueue.
+ * - HTTP: GET list, GET/:id, POST /:id/accept|reject only.
+ * - `InsertBotAcceptance` exists as **internal/test seed** only — not an HTTP contract.
+ * Decision: wiring = not-wired. Honest entry UI on supervise shell; never fake POST success;
+ * never invent Decision/G-04; never treat bots create as acceptance enqueue.
+ * Admin previously shipped list+decide; STUB entry is correct until a public create contract.
+ */
+
+/** not-wired until a public POST /bot-acceptances (or named enqueue) exists. */
+export type BotSuperviseEnqueueWiring = 'not-wired' | 'live';
+
+/** Production stays not-wired: no public create/enqueue OpenAPI path. */
+export const BOT_SUPERVISE_ENQUEUE_WIRING: BotSuperviseEnqueueWiring = 'not-wired';
+
+export type BotSuperviseEnqueueUiState = 'not-wired' | 'idle' | 'submitting' | 'unauthorized' | 'error';
+
+export type BotSuperviseEnqueueControls = {
+  state: BotSuperviseEnqueueUiState;
+  /** Entry control rendered when true (visible honesty even when disabled). */
+  showEntry: boolean;
+  entryEnabled: boolean;
+  entryLabel: string;
+  statusTitle: string;
+  statusCopy: string;
+  role: 'status' | 'alert';
+  /** Never true while not-wired — bans fake 「已入队」. */
+  mayShowPersistedSuccess: boolean;
+};
+
+export const BOT_SUPERVISE_ENQUEUE_NOT_WIRED_COPY =
+  '暂无入队合同：公开创建／入队接口尚未接线（mig 164 / OpenAPI 仅 list+decide；pending 目前仅内部／测试 Insert）。不会假装已入队或已创建。';
+
+export const BOT_SUPERVISE_ENQUEUE_NOT_WIRED_TITLE = '验收入队尚未接线';
+
+/**
+ * Gate: only live wiring + explicit user enqueue action may POST.
+ * Navigate / open supervise / fill draft never enqueue.
+ */
+export function shouldSendSuperviseEnqueue(input: {
+  wiring?: BotSuperviseEnqueueWiring;
+  explicitEnqueue?: boolean;
+  inFlight?: boolean;
+}): boolean {
+  const wiring = input.wiring ?? BOT_SUPERVISE_ENQUEUE_WIRING;
+  if (wiring !== 'live') return false;
+  if (input.inFlight) return false;
+  return Boolean(input.explicitEnqueue);
+}
+
+/**
+ * Resolve enqueue entry controls for supervise shell.
+ * not-wired: visible disabled entry + 「暂无入队合同」; no fake persist.
+ */
+export function resolveBotSuperviseEnqueueControls(input?: {
+  wiring?: BotSuperviseEnqueueWiring;
+  submitting?: boolean;
+  errorKind?: BotSuperviseErrorKind | null;
+  errorCopy?: string | null;
+}): BotSuperviseEnqueueControls {
+  const wiring = input?.wiring ?? BOT_SUPERVISE_ENQUEUE_WIRING;
+  if (wiring === 'not-wired') {
+    return {
+      state: 'not-wired',
+      showEntry: true,
+      entryEnabled: false,
+      entryLabel: '入队（未接线）',
+      statusTitle: BOT_SUPERVISE_ENQUEUE_NOT_WIRED_TITLE,
+      statusCopy: BOT_SUPERVISE_ENQUEUE_NOT_WIRED_COPY,
+      role: 'status',
+      mayShowPersistedSuccess: false,
+    };
+  }
+  if (input?.submitting) {
+    return {
+      state: 'submitting',
+      showEntry: true,
+      entryEnabled: false,
+      entryLabel: '入队',
+      statusTitle: '正在入队…',
+      statusCopy: '已发出显式入队请求，等待真实回执。确认前不会显示「已入队」。',
+      role: 'status',
+      mayShowPersistedSuccess: false,
+    };
+  }
+  if (input?.errorKind === 'unauthorized') {
+    return {
+      state: 'unauthorized',
+      showEntry: true,
+      entryEnabled: false,
+      entryLabel: '入队',
+      statusTitle: '无权入队',
+      statusCopy: input.errorCopy ?? '当前会话无权入队（或未登录）。401≠403；不会假装已入队。',
+      role: 'alert',
+      mayShowPersistedSuccess: false,
+    };
+  }
+  if (input?.errorKind) {
+    return {
+      state: 'error',
+      showEntry: true,
+      entryEnabled: true,
+      entryLabel: '入队',
+      statusTitle: '入队失败',
+      statusCopy: input.errorCopy ?? '入队请求未得到确认。不会显示「已入队」。',
+      role: 'alert',
+      mayShowPersistedSuccess: false,
+    };
+  }
+  return {
+    state: 'idle',
+    showEntry: true,
+    entryEnabled: true,
+    entryLabel: '入队',
+    statusTitle: '可入队',
+    statusCopy: '仅显式点击入队才会发送创建请求。打开监督页不会入队。',
+    role: 'status',
+    mayShowPersistedSuccess: false,
+  };
+}
