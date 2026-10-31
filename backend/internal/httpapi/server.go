@@ -207,6 +207,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			})
 			s.registerPersonalAgent(r)
 			s.registerBots(r)
+	s.registerBotAcceptances(r)
 			s.registerNovelSourcePreview(r)
 			s.registerVideoEnhancements(r)
 			s.registerUgcLipsync(r)

@@ -3,20 +3,20 @@
  * WO-02 / P1-F: explicit Accept/Reject + persistent re-read honesty (appended below).
  * WO-03 / P1-F: lost-response recovery by original operation identity (appended below).
  *
- * Desk evidence (Bot WT tip atop WO-02, 2026-10-31 Asia/Singapore):
- * - Bots registry EXISTS: GET/POST /bots, GET/PATCH /bots/:id (creator-private registry only).
- * - No pending-acceptance / supervise-object list or detail endpoint, OpenAPI path, or store.
- * - No bot-acceptances decide / receipt-query API (GET /api/v1/bot-acceptances NOT invented this run).
+ * Desk evidence (Bot WT tip after live bot-acceptances API, 2026-10-31 Asia/Singapore):
+ * - Bots registry EXISTS: GET/POST /bots, GET/PATCH /bots/:id (creator-private).
+ * - Live bot-acceptances EXISTS: GET /bot-acceptances?status=pending, GET /:id,
+ *   POST /:id/accept, POST /:id/reject (optional reason). Creator-private; empty≠error; 401≠403.
  * - Bot id MUST NOT be treated as supervise/acceptance object id by default (A19 WO-01 AC3).
- * Decision: list + decision + outcome-query wiring = not-wired (honest STUB). Never invent
+ * Decision: list + decision + outcome-query wiring = live (honest consume). Never invent
  * Decision/G-04/payment, never GET /bots as a stand-in for 待验收, never fake zero-records
  * or fake 「已验收」, never auto-replay write as lost-response recovery.
  */
 
-/** live reserved for when WO-12 + real supervise API exist; production stays not-wired. */
+/** live against GET /bot-acceptances?status=pending (+ detail GET). */
 export type BotSuperviseListWiring = 'not-wired' | 'live';
 
-export const BOT_SUPERVISE_LIST_WIRING: BotSuperviseListWiring = 'not-wired';
+export const BOT_SUPERVISE_LIST_WIRING: BotSuperviseListWiring = 'live';
 
 /**
  * List UI phases. Only success zero-records may show 「暂无待验收」.
@@ -284,9 +284,9 @@ export function normalizeSuperviseDetailFields(
 /**
  * WO-02 / P1-F: explicit accept/reject + persistent re-read honesty.
  *
- * Extends WO-01 supervise module. Production decision wiring stays not-wired until a real
- * bot-acceptance decide API exists. Admin CLEAR: do NOT invent live GET /api/v1/bot-acceptances
- * in this slice (that knife is AFTER WO-03 stub; live API still deferred).
+ * Extends WO-01 supervise module. Production decision wiring is live against
+ * POST /bot-acceptances/:id/accept|reject (creator-private). Shells must still gate on
+ * explicit Accept/Reject; enter-detail never decides; no Decision/G-04 invent.
  *
  * Rules:
  * - Entering detail / switching object / viewing evidence NEVER sends a decision.
@@ -296,10 +296,10 @@ export function normalizeSuperviseDetailFields(
  * - Banned: invent Decision/G-04/payment, bot↔bot, fake success toast.
  */
 
-/** live reserved for when decide + re-read API exist; production stays not-wired. */
+/** live against POST /bot-acceptances/:id/accept|reject + GET re-read. */
 export type BotSuperviseDecisionWiring = 'not-wired' | 'live';
 
-export const BOT_SUPERVISE_DECISION_WIRING: BotSuperviseDecisionWiring = 'not-wired';
+export const BOT_SUPERVISE_DECISION_WIRING: BotSuperviseDecisionWiring = 'live';
 
 export type BotSuperviseDecisionAction = 'accept' | 'reject';
 
@@ -604,9 +604,8 @@ export function resolvePersistedDecisionSuccess(input: {
  * (acceptance id + intended action) — never by guessing from UI alone, never by
  * inventing a new operation id, never by auto-replaying the write.
  *
- * Production outcome-query wiring stays not-wired until a real receipt-query contract
- * exists (WO-12 / live bot-acceptances). Admin CLEAR: do NOT invent live
- * GET /api/v1/bot-acceptances in this slice.
+ * Production outcome-query wiring is live against GET /bot-acceptances/:id
+ * (original-operation receipt re-read). Recovery stays READ-only; never auto-replay writes.
  *
  * Rules:
  * - Preserve identity before / at send time; refresh must still find that identity.
@@ -618,10 +617,10 @@ export function resolvePersistedDecisionSuccess(input: {
  * - Banned: invent Decision/G-04/payment, bot↔bot, fake confirmed accepted/rejected.
  */
 
-/** live reserved for when receipt-query API exists; production stays not-wired. */
+/** live against GET /bot-acceptances/:id by preserved original operation identity. */
 export type BotSuperviseOutcomeQueryWiring = 'not-wired' | 'live';
 
-export const BOT_SUPERVISE_OUTCOME_QUERY_WIRING: BotSuperviseOutcomeQueryWiring = 'not-wired';
+export const BOT_SUPERVISE_OUTCOME_QUERY_WIRING: BotSuperviseOutcomeQueryWiring = 'live';
 
 /**
  * Original operation identity for decide recovery (A17-09 / WO-03).

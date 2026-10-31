@@ -33,8 +33,8 @@ import {
 } from './bot-supervise';
 
 describe('bot-supervise WO-01 / P1-F honesty', () => {
-  it('production wiring stays not-wired until real supervise API exists', () => {
-    expect(BOT_SUPERVISE_LIST_WIRING).toBe('not-wired');
+  it('production list wiring is live against bot-acceptances API', () => {
+    expect(BOT_SUPERVISE_LIST_WIRING).toBe('live');
     expect(BOT_SUPERVISE_LIST_NOT_WIRED_COPY).toMatch(/尚未接线/);
     expect(BOT_SUPERVISE_LIST_NOT_WIRED_COPY).not.toMatch(/^暂无待验收$/);
     expect(BOT_SUPERVISE_LIST_ZERO_COPY).toMatch(/不是读取失败/);
@@ -138,8 +138,8 @@ describe('bot-supervise WO-01 / P1-F honesty', () => {
 
 
 describe('bot-supervise WO-02 / P1-F explicit accept-reject honesty', () => {
-  it('production decision wiring stays not-wired; enter detail ≠ decide', () => {
-    expect(BOT_SUPERVISE_DECISION_WIRING).toBe('not-wired');
+  it('production decision wiring is live; enter detail ≠ decide', () => {
+    expect(BOT_SUPERVISE_DECISION_WIRING).toBe('live');
     expect(superviseDetailEnterImpliesDecision()).toBe(false);
     expect(
       shouldSendSuperviseDecision({
@@ -310,8 +310,8 @@ describe('bot-supervise WO-02 / P1-F explicit accept-reject honesty', () => {
 
 
 describe('bot-supervise WO-03 / P1-F lost-response original-operation query', () => {
-  it('production outcome-query wiring stays not-wired; replay-as-recovery always false', () => {
-    expect(BOT_SUPERVISE_OUTCOME_QUERY_WIRING).toBe('not-wired');
+  it('production outcome-query wiring is live; replay-as-recovery always false', () => {
+    expect(BOT_SUPERVISE_OUTCOME_QUERY_WIRING).toBe('live');
     expect(shouldReplaySuperviseDecisionAsRecovery()).toBe(false);
     expect(
       shouldReplaySuperviseDecisionAsRecovery({

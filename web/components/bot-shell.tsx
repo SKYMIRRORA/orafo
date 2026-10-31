@@ -11,19 +11,31 @@ import {
   resolveBotAdminListState,
 } from '@/lib/orafo/bot-admin-list';
 import {
+  BOT_SUPERVISE_DECISION_CONFLICT_COPY,
+  BOT_SUPERVISE_DECISION_IDENTITY_COPY,
+  BOT_SUPERVISE_OUTCOME_IDENTITY_COPY,
   BOT_SUPERVISE_DECISION_WIRING,
   BOT_SUPERVISE_DETAIL_UNKNOWN_FIELD,
   BOT_SUPERVISE_LIST_WIRING,
   BOT_SUPERVISE_OUTCOME_QUERY_WIRING,
+  buildSuperviseOperationIdentity,
+  isSuperviseOutcomeUnconfirmed,
   normalizeSuperviseDetailFields,
   resolveBotSuperviseDecisionControls,
   resolveBotSuperviseDetailState,
   resolveBotSuperviseListState,
+  resolvePersistedDecisionSuccess,
+  resolveRecoveredOutcomeSuccess,
   resolveSuperviseOutcomeQueryControls,
+  shouldApplyRecoveredSuperviseOutcome,
+  shouldApplySuperviseDetailRead,
   shouldQuerySuperviseOutcomeByIdentity,
   shouldReplaySuperviseDecisionAsRecovery,
   shouldSendSuperviseDecision,
   superviseDetailEnterImpliesDecision,
+  type BotSuperviseDecisionAction,
+  type BotSuperviseErrorKind,
+  type BotSuperviseOperationIdentity,
 } from '@/lib/orafo/bot-supervise';
 import {
   BOT_LOCAL_ASSISTANT_WIRING,
@@ -36,6 +48,13 @@ import {
   type Bot,
   type BotsErrorKind,
 } from '@/lib/orafo/bots-api';
+import {
+  acceptanceToSuperviseDetailFields,
+  botAcceptancesApi,
+  botAcceptancesToSuperviseErrorKind,
+  classifyBotAcceptancesError,
+  type BotAcceptance,
+} from '@/lib/orafo/bot-acceptances-api';
 import {
   botDetailKindFromUnknownError,
   botDetailStatusNote,
@@ -98,6 +117,38 @@ function useBotsList(enabled: boolean) {
   }, [enabled]);
 
   return { items, loading, error, errorKind, setItems };
+}
+
+
+function usePendingAcceptancesList(enabled: boolean) {
+  const [items, setItems] = useState<BotAcceptance[]>([]);
+  const [loading, setLoading] = useState(enabled);
+  const [errorKind, setErrorKind] = useState<BotSuperviseErrorKind | null>(null);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    setLoading(true);
+    setErrorKind(null);
+    botAcceptancesApi
+      .listPending()
+      .then(out => {
+        if (cancelled) return;
+        setItems(out.items);
+        setLoading(false);
+      })
+      .catch(err => {
+        if (cancelled) return;
+        setErrorKind(botAcceptancesToSuperviseErrorKind(classifyBotAcceptancesError(err)));
+        setItems([]);
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled]);
+
+  return { items, loading, errorKind };
 }
 
 /** P1-D: #bot-admin list/supervise — live GET /bots; empty≠fail≠401≠403; create always reachable. */
@@ -527,13 +578,20 @@ function BotDetailShell(props: {
 }
 
 
-/** WO-01 / P1-F: #bot-admin/supervise — pending-acceptance list honesty. No Decision / accept-reject. */
+/** WO-01 / P1-F: #bot-admin/supervise — live pending-acceptance list. Empty≠error; open≠decide. */
 function BotSuperviseListShell(props: {
   shellMode: StudioShellMode;
   onShellMode: (mode: StudioShellMode) => void;
   persistKind?: StudioShellModePersistKind | null;
 }) {
-  const listUi = resolveBotSuperviseListState({ wiring: BOT_SUPERVISE_LIST_WIRING });
+  const live = BOT_SUPERVISE_LIST_WIRING === 'live';
+  const { items, loading, errorKind } = usePendingAcceptancesList(live);
+  const listUi = resolveBotSuperviseListState({
+    wiring: BOT_SUPERVISE_LIST_WIRING,
+    count: items.length,
+    loading,
+    errorKind,
+  });
 
   return (
     <section
@@ -564,12 +622,29 @@ function BotSuperviseListShell(props: {
             </p>
           </div>
         )}
+        {!listUi && items.length > 0 && (
+          <ul data-supervise-pending-rows="">
+            {items.map(row => (
+              <li key={row.id}>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  data-supervise-object-id={row.id}
+                  onClick={() => goHash(`#bot-admin/supervise/${encodeURIComponent(row.id)}`)}
+                >
+                  {row.title || row.id}
+                </button>
+                {row.summary ? <p>{row.summary}</p> : null}
+              </li>
+            ))}
+          </ul>
+        )}
       </ShellChrome>
     </section>
   );
 }
 
-/** WO-01+WO-02+WO-03 / P1-F: detail + Accept/Reject + lost-response original-op query. Opening ≠ decide. */
+/** WO-01+WO-02+WO-03 / P1-F: live detail + Accept/Reject + lost-response original-op GET. Opening ≠ decide. */
 function BotSuperviseDetailShell(props: {
   superviseId: string;
   shellMode: StudioShellMode;
@@ -579,45 +654,236 @@ function BotSuperviseDetailShell(props: {
   // Mount path: enter detail never implies a decision (WO-02 AC1).
   void superviseDetailEnterImpliesDecision();
 
+  const live = BOT_SUPERVISE_LIST_WIRING === 'live';
+  const generationRef = useRef(0);
+  const [loading, setLoading] = useState(live);
+  const [errorKind, setErrorKind] = useState<BotSuperviseErrorKind | null>(null);
+  const [row, setRow] = useState<BotAcceptance | null>(null);
+  const [payloadId, setPayloadId] = useState<string | null>(null);
+
+  const [submitting, setSubmitting] = useState(false);
+  const [decisionErrorKind, setDecisionErrorKind] = useState<BotSuperviseErrorKind | null>(null);
+  const [decisionErrorCopy, setDecisionErrorCopy] = useState<string | null>(null);
+  const [persistedSuccess, setPersistedSuccess] = useState<'accepted' | 'rejected' | null>(null);
+
+  const [operationIdentity, setOperationIdentity] = useState<BotSuperviseOperationIdentity | null>(null);
+  const [decideAttempted, setDecideAttempted] = useState(false);
+  const [responseLostOrUnknown, setResponseLostOrUnknown] = useState(false);
+  const [querying, setQuerying] = useState(false);
+  const [queryErrorKind, setQueryErrorKind] = useState<BotSuperviseErrorKind | null>(null);
+  const [queryErrorCopy, setQueryErrorCopy] = useState<string | null>(null);
+  const [notFoundYet, setNotFoundYet] = useState(false);
+  const [stillProcessing, setStillProcessing] = useState(false);
+  const [recoveredSuccess, setRecoveredSuccess] = useState<'accepted' | 'rejected' | null>(null);
+
+  useEffect(() => {
+    if (!live) return;
+    const selectedId = props.superviseId;
+    generationRef.current += 1;
+    const generation = generationRef.current;
+    setLoading(true);
+    setErrorKind(null);
+    setRow(null);
+    setPayloadId(null);
+    setSubmitting(false);
+    setDecisionErrorKind(null);
+    setDecisionErrorCopy(null);
+    setPersistedSuccess(null);
+    setOperationIdentity(null);
+    setDecideAttempted(false);
+    setResponseLostOrUnknown(false);
+    setQuerying(false);
+    setQueryErrorKind(null);
+    setQueryErrorCopy(null);
+    setNotFoundYet(false);
+    setStillProcessing(false);
+    setRecoveredSuccess(null);
+
+    botAcceptancesApi
+      .get(selectedId)
+      .then(out => {
+        if (
+          !shouldApplySuperviseDetailRead({
+            generation,
+            selectedId,
+            settledGeneration: generationRef.current,
+            settledId: selectedId,
+          })
+        ) {
+          return;
+        }
+        setRow(out);
+        setPayloadId(out.id);
+        setLoading(false);
+        if (out.status === 'accepted') setPersistedSuccess('accepted');
+        else if (out.status === 'rejected') setPersistedSuccess('rejected');
+      })
+      .catch(err => {
+        if (
+          !shouldApplySuperviseDetailRead({
+            generation,
+            selectedId,
+            settledGeneration: generationRef.current,
+            settledId: selectedId,
+          })
+        ) {
+          return;
+        }
+        setErrorKind(botAcceptancesToSuperviseErrorKind(classifyBotAcceptancesError(err)));
+        setRow(null);
+        setPayloadId(null);
+        setLoading(false);
+      });
+  }, [live, props.superviseId]);
+
   const detailUi = resolveBotSuperviseDetailState({
     wiring: BOT_SUPERVISE_LIST_WIRING,
     selectedId: props.superviseId,
+    loading,
+    errorKind,
+    hasPayload: Boolean(row),
+    payloadId,
   });
-  const fields = normalizeSuperviseDetailFields(null, props.superviseId);
+  const fields = normalizeSuperviseDetailFields(
+    row ? acceptanceToSuperviseDetailFields(row) : null,
+    props.superviseId,
+  );
+  const alreadyDecided =
+    Boolean(persistedSuccess) ||
+    row?.status === 'accepted' ||
+    row?.status === 'rejected';
   const decisionUi = resolveBotSuperviseDecisionControls({
     wiring: BOT_SUPERVISE_DECISION_WIRING,
     listWiring: BOT_SUPERVISE_LIST_WIRING,
+    submitting,
+    alreadyDecided: alreadyDecided && !persistedSuccess ? true : false,
+    decidedAs:
+      row?.status === 'accepted' ? 'accepted' : row?.status === 'rejected' ? 'rejected' : null,
+    errorKind: decisionErrorKind,
+    errorCopy: decisionErrorCopy,
+    persistedSuccess,
   });
-  // WO-03: stub path — no preserved in-flight identity yet (decide never sends under not-wired).
+  const outcomeUnconfirmed = isSuperviseOutcomeUnconfirmed({
+    decideAttempted,
+    responseLostOrUnknown,
+    confirmedOutcome: persistedSuccess ?? recoveredSuccess,
+  });
   const outcomeUi = resolveSuperviseOutcomeQueryControls({
     wiring: BOT_SUPERVISE_OUTCOME_QUERY_WIRING,
     decisionWiring: BOT_SUPERVISE_DECISION_WIRING,
     listWiring: BOT_SUPERVISE_LIST_WIRING,
-    identity: null,
+    identity: operationIdentity,
+    outcomeUnconfirmed,
+    querying,
+    queryErrorKind,
+    queryErrorCopy,
+    notFoundYet,
+    stillProcessing,
+    recoveredSuccess,
   });
 
-  const onAccept = () => {
-    // Honesty gate: production not-wired → never send; no fake success.
+  const applyDecisionReceipt = (action: BotSuperviseDecisionAction, receipt: BotAcceptance) => {
+    if (receipt.id !== props.superviseId) {
+      setDecisionErrorKind('other');
+      setDecisionErrorCopy(BOT_SUPERVISE_DECISION_IDENTITY_COPY);
+      setResponseLostOrUnknown(false);
+      return;
+    }
+    setRow(receipt);
+    setPayloadId(receipt.id);
+    const success = resolvePersistedDecisionSuccess({
+      wiring: BOT_SUPERVISE_DECISION_WIRING,
+      contractConfirmed: true,
+      targetId: props.superviseId,
+      receiptId: receipt.id,
+      action,
+      reReadStatus:
+        receipt.status === 'accepted'
+          ? 'accepted'
+          : receipt.status === 'rejected'
+            ? 'rejected'
+            : receipt.status === 'pending'
+              ? 'pending'
+              : null,
+    });
+    if (success) {
+      setPersistedSuccess(success);
+      setDecisionErrorKind(null);
+      setDecisionErrorCopy(null);
+      setResponseLostOrUnknown(false);
+      setRecoveredSuccess(null);
+    } else if (receipt.status === 'pending') {
+      setStillProcessing(true);
+      setResponseLostOrUnknown(true);
+    } else {
+      setDecisionErrorKind('other');
+      setDecisionErrorCopy(BOT_SUPERVISE_DECISION_IDENTITY_COPY);
+    }
+  };
+
+  const runDecide = (action: BotSuperviseDecisionAction) => {
     if (
       !shouldSendSuperviseDecision({
         wiring: BOT_SUPERVISE_DECISION_WIRING,
-        explicitAction: 'accept',
+        explicitAction: action,
+        alreadyDecided: Boolean(persistedSuccess) || alreadyDecided,
       })
     ) {
       return;
     }
-    // live path reserved — no invent API in WO-02/WO-03 stub.
+    const identity = buildSuperviseOperationIdentity({
+      acceptanceId: props.superviseId,
+      intendedAction: action,
+    });
+    if (!identity) return;
+    setOperationIdentity(identity);
+    setDecideAttempted(true);
+    setSubmitting(true);
+    setDecisionErrorKind(null);
+    setDecisionErrorCopy(null);
+    setResponseLostOrUnknown(false);
+    setNotFoundYet(false);
+    setStillProcessing(false);
+    setQueryErrorKind(null);
+    setQueryErrorCopy(null);
+
+    const req =
+      action === 'accept'
+        ? botAcceptancesApi.accept(props.superviseId)
+        : botAcceptancesApi.reject(props.superviseId);
+
+    req
+      .then(receipt => {
+        setSubmitting(false);
+        applyDecisionReceipt(action, receipt);
+      })
+      .catch(err => {
+        setSubmitting(false);
+        const kind = classifyBotAcceptancesError(err);
+        if (kind === 'network') {
+          setResponseLostOrUnknown(true);
+          setDecisionErrorKind('network');
+          setDecisionErrorCopy(null);
+          return;
+        }
+        if (kind === 'conflict') {
+          setDecisionErrorKind('other');
+          setDecisionErrorCopy(BOT_SUPERVISE_DECISION_CONFLICT_COPY);
+          setResponseLostOrUnknown(false);
+          return;
+        }
+        setDecisionErrorKind(botAcceptancesToSuperviseErrorKind(kind));
+        setDecisionErrorCopy(null);
+        setResponseLostOrUnknown(false);
+      });
+  };
+
+  const onAccept = () => {
+    runDecide('accept');
   };
 
   const onReject = () => {
-    if (
-      !shouldSendSuperviseDecision({
-        wiring: BOT_SUPERVISE_DECISION_WIRING,
-        explicitAction: 'reject',
-      })
-    ) {
-      return;
-    }
+    runDecide('reject');
   };
 
   const onQueryOriginalOperation = () => {
@@ -628,13 +894,75 @@ function BotSuperviseDetailShell(props: {
     if (
       !shouldQuerySuperviseOutcomeByIdentity({
         wiring: BOT_SUPERVISE_OUTCOME_QUERY_WIRING,
-        identity: outcomeUi.identity,
+        identity: operationIdentity,
         explicitQuery: true,
       })
     ) {
       return;
     }
-    // live receipt-query reserved — no invent API in WO-03 stub.
+    const identity = operationIdentity;
+    if (!identity) return;
+    setQuerying(true);
+    setQueryErrorKind(null);
+    setQueryErrorCopy(null);
+    setNotFoundYet(false);
+    setStillProcessing(false);
+
+    botAcceptancesApi
+      .get(identity.acceptanceId)
+      .then(receipt => {
+        setQuerying(false);
+        if (
+          !shouldApplyRecoveredSuperviseOutcome({
+            identity,
+            currentSelectedId: props.superviseId,
+            receiptId: receipt.id,
+          })
+        ) {
+          setQueryErrorKind('other');
+          setQueryErrorCopy(BOT_SUPERVISE_OUTCOME_IDENTITY_COPY);
+          return;
+        }
+        const recovered = resolveRecoveredOutcomeSuccess({
+          wiring: BOT_SUPERVISE_OUTCOME_QUERY_WIRING,
+          identity,
+          currentSelectedId: props.superviseId,
+          receiptId: receipt.id,
+          receiptStatus:
+            receipt.status === 'accepted' || receipt.status === 'rejected' || receipt.status === 'pending'
+              ? receipt.status
+              : null,
+          contractConfirmed: true,
+        });
+        setRow(receipt);
+        setPayloadId(receipt.id);
+        if (recovered) {
+          setRecoveredSuccess(recovered);
+          setPersistedSuccess(recovered);
+          setResponseLostOrUnknown(false);
+          setStillProcessing(false);
+          setNotFoundYet(false);
+          return;
+        }
+        if (receipt.status === 'pending') {
+          setStillProcessing(true);
+          setRecoveredSuccess(null);
+          return;
+        }
+        setQueryErrorKind('other');
+        setQueryErrorCopy(BOT_SUPERVISE_OUTCOME_IDENTITY_COPY);
+      })
+      .catch(err => {
+        setQuerying(false);
+        const kind = classifyBotAcceptancesError(err);
+        if (kind === 'missing') {
+          setNotFoundYet(true);
+          setQueryErrorKind(null);
+          return;
+        }
+        setQueryErrorKind(botAcceptancesToSuperviseErrorKind(kind));
+        setQueryErrorCopy(null);
+      });
   };
 
   return (
