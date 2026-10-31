@@ -170,6 +170,7 @@ func (s *Server) registerCouncil(r chi.Router) {
 		w.Header().Set("Cache-Control", "private, no-store")
 		respond(w, 200, out)
 	})
+	s.registerAdminTasks(r)
 }
 
 func (s *Server) decorateCouncilReport(report *data.CouncilReport, cfg data.CouncilConfig) {

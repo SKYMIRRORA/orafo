@@ -83,7 +83,19 @@ export function validateCouncilRepairNotes(notes: readonly string[]) {
   if (notes.reduce((sum, note) => sum + [...note].length, 0) > 6000) return '修订要求合计写 6000 字以内';
   return '';
 }
-export type CouncilOverview = { config: CouncilConfig; roster: CouncilMember[]; productTeam?: CouncilMember[]; signals: CouncilSignal[]; reports: CouncilReport[]; health: CouncilHealth; tools?: CouncilObservationTool[]; sources?: CouncilExternalSource[]; observationLimits?: CouncilObservationLimits; capabilities: { schedulerSupported: boolean; aiSupported: boolean; externalMonitoring: boolean; automaticFixes: boolean; pollSeconds: number; observationToolsSupported?: boolean } };
+export type CouncilPermissions = { role: string; tokenScope: string; canObserve: boolean; canRun: boolean; canAct: boolean; canConfigure: boolean };
+export type CouncilOverview = { config: CouncilConfig; roster: CouncilMember[]; productTeam?: CouncilMember[]; signals: CouncilSignal[]; reports: CouncilReport[]; health: CouncilHealth; tools?: CouncilObservationTool[]; sources?: CouncilExternalSource[]; observationLimits?: CouncilObservationLimits; capabilities: { schedulerSupported: boolean; aiSupported: boolean; externalMonitoring: boolean; automaticFixes: boolean; pollSeconds: number; observationToolsSupported?: boolean }; permissions?: CouncilPermissions };
+
+/** Labels for the server permissions object; missing flags stay off without inventing access. */
+export function councilPermissionLabels(permissions: CouncilPermissions): string[] {
+  const labels: string[] = [];
+  if (permissions.canObserve) labels.push('可观察');
+  if (permissions.canRun) labels.push('可运行');
+  if (permissions.canAct) labels.push('可记录行动');
+  if (permissions.canConfigure) labels.push('可配置');
+  if (!labels.length) labels.push('无写入权限');
+  return labels;
+}
 
 export type CouncilRepairIntent = Readonly<{ reportId: string; requestId: string; expectedRevision: number; reviewNotes: readonly string[]; reviewRunId?: string }>;
 

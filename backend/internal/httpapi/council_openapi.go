@@ -31,7 +31,8 @@ func registerCouncilOpenAPI(paths, schemas domain.Row) {
 	schemas["CouncilDevelopmentAction"] = obj(domain.Row{"reportId": UUIDSchema(), "actionId": UUIDSchema(), "executionId": UUIDSchema()}, "reportId", "actionId", "executionId")
 	schemas["CouncilReport"] = obj(domain.Row{"id": UUIDSchema(), "day": domain.Row{"type": "string", "format": "date"}, "state": StringSchema(), "engine": domain.Row{"type": "string", "enum": []string{"rules", "ai"}}, "createdAt": stamp, "updatedAt": stamp, "summary": StringSchema(), "config": ref("CouncilConfig"), "health": ref("CouncilHealth"), "signals": array("CouncilSignal"), "findings": array("CouncilFinding"), "discussion": array("CouncilDiscussion"), "actions": array("CouncilAction"), "gaps": stringsArray, "dissent": stringsArray, "revision": revision, "projectId": StringSchema(), "branchId": StringSchema(), "development": array("CouncilEvidence"), "developmentCaptured": boolSchema()}, "id", "day", "state", "engine", "createdAt", "updatedAt", "summary", "config", "health", "signals", "findings", "discussion", "actions", "gaps", "revision", "projectId", "branchId", "developmentCaptured")
 	schemas["CouncilCapabilities"] = obj(domain.Row{"schedulerSupported": boolSchema(), "aiSupported": boolSchema(), "externalMonitoring": boolSchema(), "automaticFixes": boolSchema(), "pollSeconds": domain.Row{"type": "integer", "const": 30}}, "schedulerSupported", "aiSupported", "externalMonitoring", "automaticFixes", "pollSeconds")
-	schemas["CouncilOverview"] = obj(domain.Row{"config": ref("CouncilConfig"), "roster": array("CouncilAgent"), "signals": array("CouncilSignal"), "reports": array("CouncilReport"), "health": ref("CouncilHealth"), "capabilities": ref("CouncilCapabilities")}, "config", "roster", "signals", "reports", "health", "capabilities")
+	schemas["CouncilPermissions"] = obj(domain.Row{"role": domain.Row{"type": "string", "const": "owner"}, "tokenScope": domain.Row{"type": "string", "enum": []string{"", "read", "write"}, "description": "Empty for browser sessions; read blocks council writes the same way as councilAccess."}, "canObserve": boolSchema(), "canRun": boolSchema(), "canAct": boolSchema(), "canConfigure": boolSchema()}, "role", "tokenScope", "canObserve", "canRun", "canAct", "canConfigure")
+	schemas["CouncilOverview"] = obj(domain.Row{"config": ref("CouncilConfig"), "roster": array("CouncilAgent"), "signals": array("CouncilSignal"), "reports": array("CouncilReport"), "health": ref("CouncilHealth"), "capabilities": ref("CouncilCapabilities"), "permissions": ref("CouncilPermissions")}, "config", "roster", "signals", "reports", "health", "capabilities", "permissions")
 	operation := func(summary, input, output string) domain.Row {
 		content := func(name string) domain.Row { return domain.Row{"application/json": domain.Row{"schema": ref(name)}} }
 		out := domain.Row{"summary": summary, "description": "Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.", "security": []domain.Row{{"sessionCookie": []string{}}}, "responses": domain.Row{"200": domain.Row{"description": "Workspace-owner-private journal with actual scoped execution receipts. Frozen source and patch plans are omitted; no automatic merge or deployment.", "content": content(output)}, "default": domain.Row{"description": "Structured error", "content": content("Error")}}}
@@ -40,7 +41,7 @@ func registerCouncilOpenAPI(paths, schemas domain.Row) {
 		}
 		return out
 	}
-	paths["/council"] = domain.Row{"get": operation("Owner reads saved council profile, roster, signals, private reports, actual execution receipts and live database health", "", "CouncilOverview")}
+	paths["/council"] = domain.Row{"get": operation("Owner reads saved council profile, roster, signals, private reports, actual execution receipts, live database health and explicit observe/run/act/configure permissions", "", "CouncilOverview")}
 	paths["/council/config"] = domain.Row{"patch": operation("Owner explicitly saves scheduling, roster, metered budget and isolated development opt-in with revision CAS; old reports keep original permissions", "CouncilConfigInput", "CouncilConfig")}
 	create := operation("Owner records a dated source as fact, observation or inference; URL is not fetched", "CouncilSignalInput", "CouncilSignal")
 	response := create["responses"].(domain.Row)
@@ -67,5 +68,38 @@ func registerCouncilOpenAPI(paths, schemas domain.Row) {
 	props["carryoverCaptured"] = boolSchema()
 	props["developmentAction"] = ref("CouncilDevelopmentAction")
 	paths["/council/reports/{id}/repair"] = domain.Row{"parameters": []domain.Row{id}, "post": operation("Owner explicitly authorizes at most two separately metered synthesis repairs after all required original roster Runs succeeded and strict synthesis failed. Original Config and member text are immutable; unknown outcomes only read the same repair Run.", "CouncilRepairInput", "CouncilReport")}
+
+	// Creative Admin (创作管理员) P0 — thin AdminTask journal under council access.
+	stampAdmin := domain.Row{"type": "string", "format": "date-time"}
+	statusEnum := domain.Row{"type": "string", "enum": []string{"running", "needs_you", "done", "blocked"}}
+	eventTypeEnum := domain.Row{"type": "string", "enum": []string{"dispatch", "expand_lock", "accept", "reassign", "ask_you", "blocked", "done"}}
+	schemas["AdminTaskEvent"] = obj(domain.Row{"id": StringSchema(), "type": eventTypeEnum, "summary": text(2000), "at": stampAdmin}, "id", "type", "summary", "at")
+	schemas["AdminBrief"] = obj(domain.Row{"id": StringSchema(), "goal": text(500), "scopePaths": stringsArray, "outOfScope": stringsArray, "successChecks": stringsArray, "avoidAgents": stringsArray, "gitRules": text(2000), "reportTemplate": text(2000), "decisionChannel": text(200), "planLine": text(500)}, "id", "goal", "planLine")
+	schemas["AdminTask"] = obj(domain.Row{"id": UUIDSchema(), "goal": text(500), "status": statusEnum, "summary": text(2000), "createdAt": stampAdmin, "updatedAt": stampAdmin, "reason": text(2000), "nextStep": text(2000), "howToTry": text(2000), "decisionOptions": domain.Row{"type": "array", "minItems": 2, "maxItems": 4, "items": text(200)}, "selectedOption": text(200), "briefId": StringSchema(), "projectId": UUIDSchema(), "events": array("AdminTaskEvent"), "brief": ref("AdminBrief")}, "id", "goal", "status", "summary", "createdAt", "updatedAt", "projectId", "events")
+	schemas["AdminTaskCreateInput"] = obj(domain.Row{"id": UUIDSchema(), "goal": text(500), "projectId": UUIDSchema()}, "id", "goal", "projectId")
+	schemas["AdminTaskContinueInput"] = obj(domain.Row{"option": text(200)}, "option")
+	schemas["AdminTaskTransitionInput"] = obj(domain.Row{"status": statusEnum, "summary": text(2000), "reason": text(2000), "nextStep": text(2000), "howToTry": text(2000), "decisionOptions": domain.Row{"type": "array", "minItems": 2, "maxItems": 4, "items": text(200)}, "eventSummary": text(2000)}, "status", "summary")
+	schemas["AdminTaskList"] = obj(domain.Row{"tasks": array("AdminTask")}, "tasks")
+	adminOp := func(summary, input, output string, created bool) domain.Row {
+		content := func(name string) domain.Row { return domain.Row{"application/json": domain.Row{"schema": ref(name)}} }
+		code := "200"
+		if created {
+			code = "201"
+		}
+		out := domain.Row{"summary": summary, "description": "Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Same access boundary as council. Bearer access keys are denied. Does not enable payment, G-04/Decision product, GPU, or harness.", "security": []domain.Row{{"sessionCookie": []string{}}}, "responses": domain.Row{code: domain.Row{"description": "Owner-private AdminTask journal; user-visible copy must stay goal language.", "content": content(output)}, "default": domain.Row{"description": "Structured error", "content": content("Error")}}}
+		if input != "" {
+			out["requestBody"] = domain.Row{"required": true, "content": content(input)}
+		}
+		return out
+	}
+	adminID := domain.Row{"name": "id", "in": "path", "required": true, "schema": UUIDSchema()}
+	projectQ := domain.Row{"name": "projectId", "in": "query", "required": true, "schema": UUIDSchema()}
+	listGet := adminOp("Owner lists AdminTasks for a project", "", "AdminTaskList", false)
+	listGet["parameters"] = []domain.Row{projectQ}
+	paths["/council/admin-tasks"] = domain.Row{"get": listGet, "post": adminOp("Owner creates an AdminTask from a one-line goal", "AdminTaskCreateInput", "AdminTask", true)}
+	paths["/council/admin-tasks/{id}"] = domain.Row{"parameters": []domain.Row{adminID}, "get": adminOp("Owner reads one AdminTask with action history", "", "AdminTask", false)}
+	paths["/council/admin-tasks/{id}/continue"] = domain.Row{"parameters": []domain.Row{adminID}, "post": adminOp("Owner continues a needs_you or blocked AdminTask with a plain-language option", "AdminTaskContinueInput", "AdminTask", false)}
+	paths["/council/admin-tasks/{id}/transition"] = domain.Row{"parameters": []domain.Row{adminID}, "post": adminOp("Owner applies a status transition (needs_you / done / blocked) with plain-language fields", "AdminTaskTransitionInput", "AdminTask", false)}
 	registerCouncilObservationOpenAPI(schemas)
 }
+

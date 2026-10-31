@@ -13,6 +13,20 @@ func councilInput(cfg CouncilConfig) CouncilConfigInput {
 	return CouncilConfigInput{Enabled: cfg.Enabled, AIEnabled: cfg.AIEnabled, DailyHour: cfg.DailyHour, Timezone: cfg.Timezone, MaxModelCalls: cfg.MaxModelCalls, MaxOutputTokens: cfg.MaxOutputTokens, ExpectedRevision: cfg.Revision}
 }
 
+func TestCouncilPermissionsForOwnerAndReadToken(t *testing.T) {
+	owner := Principal{UserID: domain.ID(), WorkspaceID: domain.ID(), Role: "owner"}
+	got := CouncilPermissionsFor(owner)
+	if !got.CanObserve || !got.CanRun || !got.CanAct || !got.CanConfigure || got.Role != "owner" || got.TokenScope != "" {
+		t.Fatal(got)
+	}
+	readonly := owner
+	readonly.TokenScope = "read"
+	got = CouncilPermissionsFor(readonly)
+	if !got.CanObserve || got.CanRun || got.CanAct || got.CanConfigure || got.TokenScope != "read" {
+		t.Fatal(got)
+	}
+}
+
 func TestCouncilValidationAndLocalDay(t *testing.T) {
 	cfg := DefaultCouncilConfig()
 	if cfg.Enabled || cfg.AIEnabled || len(CouncilRoster()) != 7 {
@@ -76,10 +90,17 @@ func TestCouncilPGOwnerIsolationSignalIdempotencyAndDailyReport(t *testing.T) {
 	if e != nil || initial.Config.Enabled || initial.Config.AIEnabled || initial.Health.Projects != 1 {
 		t.Fatal(initial, e)
 	}
+	if !initial.Permissions.CanObserve || !initial.Permissions.CanRun || !initial.Permissions.CanAct || !initial.Permissions.CanConfigure || initial.Permissions.Role != "owner" {
+		t.Fatal("owner overview missing writable permissions", initial.Permissions)
+	}
 	readonly := p
 	readonly.TokenScope = "read"
 	if _, e = s.UpdateCouncilConfig(ctx, readonly, councilInput(initial.Config), now); errorCode(e) != "forbidden" {
 		t.Fatal(e)
+	}
+	readView, e := s.CouncilOverview(ctx, readonly)
+	if e != nil || !readView.Permissions.CanObserve || readView.Permissions.CanRun || readView.Permissions.CanAct || readView.Permissions.CanConfigure || readView.Permissions.TokenScope != "read" {
+		t.Fatal("read-token overview must expose observe-only permissions", readView.Permissions, e)
 	}
 	signal := CouncilSignalInput{ID: domain.ID(), Kind: "requirement", Title: "潜在需求", Body: "用户希望更容易恢复任务", EvidenceType: "inference", SourceLabel: "用户提供记录，尚未核实", ObservedAt: now.Format(time.RFC3339Nano)}
 	one, e := s.CreateCouncilSignal(ctx, p, signal, now)
