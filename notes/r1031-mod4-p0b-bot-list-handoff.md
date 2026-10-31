@@ -1,4 +1,4 @@
-﻿# R-1031 Track4 mod-4 P0-B: #bot list handoff
+# R-1031 Track4 mod-4 P0-B: #bot list handoff
 
 ## Tip scope
 Minimal Bot mode list (P0-B). No session/task board (mod-5). No admin console. No push.
@@ -40,3 +40,6 @@ payment / G-04 / Decision / GPU / harness / novel-script / knowledge / asset dee
 
 ## Mild polish (post design-std spot-check)
 Local tip after P1-F: selected/disabled/sec20.5 tokens. See notes/r1031-mod4-p0b-mild-ds-polish.md. No push.
+
+## Tip stash (post mild polish)
+See notes/r1031-mod4-bot-tip-stash.md — teaching chrome → details/thin; honesty kinds kept; CLEAR-by-inventory parked. No push.

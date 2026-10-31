@@ -66,12 +66,15 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
       </button>
       <h1>{title}</h1>
       {bot?.roleBrief && <p>{bot.roleBrief}</p>}
-      <p>会话与任务板由后续切片提供（mod-5）。本页仅为可点入的诚实占位壳；P1-F 仅示范 Agent 交叉深链与本地回写。</p>
       {!bot && <p role="status">未找到该 Bot；可返回列表查看现有项。</p>}
+      <details className="bot-detail-scope">
+        <summary>本页范围</summary>
+        <p>会话与任务板由后续切片提供。本页为可点入的占位壳；Agent 交叉深链与本地回写可在下方任务区核对。</p>
+      </details>
 
       {bot && task && (
         <section className="bot-detail-task" aria-labelledby="bot-detail-task-title" data-task-status={task.status}>
-          <h2 id="bot-detail-task-title">示范任务</h2>
+          <h2 id="bot-detail-task-title">任务</h2>
           <div className="bot-detail-task-row">
             <div>
               <strong>{task.title}</strong>
