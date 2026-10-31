@@ -255,6 +255,7 @@ func OpenAPI() domain.Row {
 	registerNovelSourcePreviewOpenAPI(paths, schemas)
 	registerKnowledgeMemesOpenAPI(paths, schemas)
 	registerKnowledgeModelInputOpenAPI(paths, schemas)
+	registerKnowledgeRetrieveOpenAPI(paths, schemas)
 	registerPlatformMessagesOpenAPI(paths, schemas)
 	registerSupportFeedbackOpenAPI(paths, schemas)
 	registerStorageSpaceOpenAPI(paths, schemas)

@@ -138,6 +138,17 @@ func (s *Server) registerKnowledgeMemes(r chi.Router) {
 		w.Header().Set("Cache-Control", "private, no-store")
 		respond(w, 200, out)
 	})
+	r.Delete("/knowledge/memes/{id}", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "private, no-store")
+		// Soft archive is PATCH status=archived. Hard delete is not implemented - never fake a purge.
+		_ = chi.URLParam(r, "id")
+		fail(w, r, domain.E("not_implemented", "hard delete of knowledge memes is not implemented; soft-archive via PATCH status=archived"))
+	})
+	r.Post("/knowledge/upload", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "private, no-store")
+		// No dedicated knowledge file/document upload/storage path. Do not fake-complete.
+		fail(w, r, domain.E("not_implemented", "dedicated knowledge document upload is not implemented; do not fake-complete storage - import curated candidates via POST /knowledge/memes/import"))
+	})
 	r.Post("/knowledge/memes/automation", func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
 			Enabled bool `json:"enabled"`

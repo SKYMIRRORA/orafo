@@ -212,6 +212,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			s.registerLayerAnimations(r)
 			s.registerKnowledgeMemes(r)
 			s.registerKnowledgeModelInput(r)
+			s.registerKnowledgeRetrieve(r)
 			s.registerPlatformMessages(r)
 			s.registerSupportFeedback(r)
 			s.registerCacheDrafts(r)
@@ -538,9 +539,9 @@ func fail(w http.ResponseWriter, r *http.Request, e error) {
 	case "unauthenticated", "auth_scope_changed":
 		status = 401
 		w.Header().Set("Cache-Control", "private, no-store")
-	case "forbidden", "csrf_failed", "actor_mismatch", "scope_mismatch":
+	case "forbidden", "csrf_failed", "actor_mismatch", "scope_mismatch", "knowledge_permission_unavailable":
 		status = 403
-	case "not_found", "asset_missing":
+	case "not_found", "asset_missing", "not_implemented":
 		status = 404
 	case "redeem_unconfigured":
 		status = http.StatusServiceUnavailable
