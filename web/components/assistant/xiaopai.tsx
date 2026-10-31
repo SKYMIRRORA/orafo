@@ -282,7 +282,7 @@ export function XiaopaiProvider({ children }: { children: ReactNode }) {
  };
  const runStep = async (step: XiaopaiStep): Promise<XiaopaiReceipt> => {
   const h = bindings.current.host?.current; if (!h) throw new Error('页面还没准备好。');
-  if (step.action === 'navigate') { h.navigate(step.view);await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));if(step.view==='settings'?!document.querySelector('[role="dialog"]'):getContext().page!==step.view)throw new Error('页面尚未打开');return { message: `已打开${({ home: '首页', projects: '项目', skills: '技能库', settings: '模型设置' })[step.view]}`,target:document.querySelector<HTMLElement>(step.view==='settings'?'[role="dialog"]':'.topbar') }; }
+  if (step.action === 'navigate') { h.navigate(step.view);await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));if(step.view==='settings'?!document.querySelector('[role="dialog"]'):getContext().page!==step.view)throw new Error('页面尚未打开');return { message: `已打开${({ home: '首页', projects: '项目', skills: '创作资源', settings: '模型设置' })[step.view]}`,target:document.querySelector<HTMLElement>(step.view==='settings'?'[role="dialog"]':'.topbar') }; }
   if (step.action === 'open_project') {
    if(!h.projects.some(project=>project.id===step.projectId))throw new Error('项目已经不在当前列表。');
    h.openProject(step.projectId);await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
@@ -411,7 +411,7 @@ export function XiaopaiProvider({ children }: { children: ReactNode }) {
  if (pending?.proposal.kind === 'poster_layout' && pending.original.posterEditor?.layoutSource && posterEditor?.current) {
   try { layoutPreview = posterEditor.current.previewLayout(pending.proposal, pending.original.posterEditor.layoutSource); } catch { /* The scope effect removes stale proposals after this render. */ }
  }
- const title = context.project ? findNode(context.project, context.selectedId ?? '')?.title ?? context.project.title : ({ home: '首页', projects: '项目列表', skills: '技能库', explore: '灵感广场', skill: '技能详情', editor: '工作台' })[context.page];
+ const title = context.project ? findNode(context.project, context.selectedId ?? '')?.title ?? context.project.title : ({ home: '首页', projects: '项目列表', skills: '创作资源', explore: '创意示例', skill: '技能详情', editor: '工作台' })[context.page];
  const shortcuts = context.posterEditor ? [
   { text: '调整当前页的排版，让层次更清楚', label: '整理一下排版', detail: '让文字、配色和留白更舒服', icon: Palette, tone: 'mint' },
   ...(context.posterEditor.selection ? [{ text: '把选中的文字改得更简洁', label: '润色选中文字', detail: '少一点啰嗦，多一点表达', icon: Type, tone: 'lilac' }] : []),
@@ -420,7 +420,7 @@ export function XiaopaiProvider({ children }: { children: ReactNode }) {
   { text: '定位当前卡', label: '定位当前卡', detail: '找到正在处理的那张卡片', icon: LocateFixed, tone: 'lilac' },
   { text: '制作进度', label: '制作进度', detail: '看看正在制作和待采用的结果', icon: History, tone: 'peach' },
  ] : [
-  { text: '打开项目', label: '打开项目', detail: '找到作品，接着上次的灵感', icon: FolderOpen, tone: 'mint' },
+  { text: '打开项目', label: '打开项目', detail: '找到作品，接着上次继续', icon: FolderOpen, tone: 'mint' },
   { text: '打开技能', label: '打开技能', detail: '选个拿手技能，轻松开个头', icon: WandSparkles, tone: 'lilac' },
   { text: '模型设置', label: '模型设置', detail: '看看可用的模型与能力', icon: SlidersHorizontal, tone: 'peach' },
  ];
@@ -429,7 +429,7 @@ export function XiaopaiProvider({ children }: { children: ReactNode }) {
   if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); setExpanded(false); launcher.current?.focus(); }
  }}>
   {positionError&&<p role="alert">{positionError}</p>}
-  <header className="xiaopai-head"><span className="xiaopai-identity"><span className="xiaopai-head-avatar"><XiaopaiAvatar size={32} state={state} /></span><span className="xiaopai-identity-copy"><strong><b className="xiaopai-name" title={personalName}>{personalName}</b><span>你的创作小搭子</span></strong><small>陪你把灵感往前推一步</small></span></span><div><button type="button" className="xiaopai-personal-button" aria-label="个人智能体" title="个人记忆与任务记录" onClick={() => setPersonalOpen(true)}><Brain size={16} /></button><ConversationHistory entries={posterHistory.snapshot.conversations.filter(row => row.targetObjectId === posterTargetId).map(row => ({ id: row.id, cardId: row.targetObjectId, title: row.title || row.targetTitle, messages: [] }))} activeId={posterHistory.snapshot.detail?.conversation.id ?? ''} scriptId={context.project?.script.id ?? ''} blockedCardIds={busy ? [posterTargetId] : []} onSelect={id => posterHistory.client.open(id, posterTargetId)} history={posterHistoryControls} /><button type="button" aria-label="收起小拍" title="收起小拍" onClick={() => { setExpanded(false); launcher.current?.focus(); }}><ChevronDown size={18} /></button></div></header>
+  <header className="xiaopai-head"><span className="xiaopai-identity"><span className="xiaopai-head-avatar"><XiaopaiAvatar size={32} state={state} /></span><span className="xiaopai-identity-copy"><strong><b className="xiaopai-name" title={personalName}>{personalName}</b><span>你的创作小搭子</span></strong><small>陪你把想法往前推一步</small></span></span><div><button type="button" className="xiaopai-personal-button" aria-label="个人智能体" title="个人记忆与任务记录" onClick={() => setPersonalOpen(true)}><Brain size={16} /></button><ConversationHistory entries={posterHistory.snapshot.conversations.filter(row => row.targetObjectId === posterTargetId).map(row => ({ id: row.id, cardId: row.targetObjectId, title: row.title || row.targetTitle, messages: [] }))} activeId={posterHistory.snapshot.detail?.conversation.id ?? ''} scriptId={context.project?.script.id ?? ''} blockedCardIds={busy ? [posterTargetId] : []} onSelect={id => posterHistory.client.open(id, posterTargetId)} history={posterHistoryControls} /><button type="button" aria-label="收起小拍" title="收起小拍" onClick={() => { setExpanded(false); launcher.current?.focus(); }}><ChevronDown size={18} /></button></div></header>
   <div className="xiaopai-context"><button type="button" className="xiaopai-scope" disabled={!context.project || Boolean(context.posterEditor)} onClick={() => context.selectedId && void send('定位当前卡')}><LocateFixed size={12} /><span>{context.project ? `${context.project.title} / ${title}${context.posterEditor ? ` / 当前尺寸 · ${context.posterEditor.layoutSource?.ratio ?? '自定义'}` : ''}` : title}</span></button><span className="xiaopai-context-label">{context.posterEditor ? '图文助手' : context.project ? '项目助手' : '页面助手'}</span></div>
   <div className="xiaopai-log" data-draft-scroll="page-assistant-log" ref={log}><ConversationRecordControls history={posterHistoryControls} />
    {context.posterEditor && <div className="xiaopai-editor-note"><strong>当前图文 · {context.posterEditor.layoutSource?.ratio ?? '当前尺寸'}</strong>{context.posterEditor.selection ? <p>{context.posterEditor.selection.text || '空文字层'}</p> : <p>可以调整这一页的排版与样式。改写文字时，先选中文字层。</p>}<small>文字和色块可调整位置、尺寸与样式，也可换背景。先审阅，放入草稿后再点顶部“应用”保存。</small></div>}
