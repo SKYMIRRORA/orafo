@@ -71,9 +71,16 @@ describe('studio-shell-mode prefs', () => {
     expect(resolveBotRoute('#bot?x=1')).toEqual({ kind: 'list', hash: '#bot' });
     expect(resolveBotRoute('#bot/uuid')).toEqual({ kind: 'not-open', hash: '#bot/uuid' });
     expect(resolveBotRoute('#bot/uuid/goal/g1')).toEqual({ kind: 'not-open', hash: '#bot/uuid/goal/g1' });
-    expect(resolveBotRoute('#bot-admin')).toEqual({ kind: 'not-open', hash: '#bot-admin' });
-    expect(resolveBotRoute('#bot-admin/bots/new')).toEqual({ kind: 'not-open', hash: '#bot-admin/bots/new' });
     expect(resolveBotRoute('#home')).toBeNull();
     expect(resolveBotRoute('#projects')).toBeNull();
+  });
+
+  it('resolves P1-D #bot-admin shell and create form routes', () => {
+    expect(resolveBotRoute('#bot-admin')).toEqual({ kind: 'admin', hash: '#bot-admin' });
+    expect(resolveBotRoute('#bot-admin?tab=1')).toEqual({ kind: 'admin', hash: '#bot-admin' });
+    expect(resolveBotRoute('#bot-admin/bots/new')).toEqual({ kind: 'admin-new', hash: '#bot-admin/bots/new' });
+    expect(resolveBotRoute('#bot-admin/bots/new?draft=1')).toEqual({ kind: 'admin-new', hash: '#bot-admin/bots/new' });
+    expect(resolveBotRoute('#bot-admin/other')).toEqual({ kind: 'not-open', hash: '#bot-admin/other' });
+    expect(resolveBotRoute('#bot-admin/bots')).toEqual({ kind: 'not-open', hash: '#bot-admin/bots' });
   });
 });

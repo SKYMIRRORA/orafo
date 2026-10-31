@@ -1,4 +1,4 @@
-/** Studio shell mode: Agent (creation) vs Bot (personal assistant). P0-A. */
+/** Studio shell mode: Agent (creation) vs Bot (personal assistant). P0-A + P1-D. */
 
 export type StudioShellMode = 'agent' | 'bot';
 
@@ -6,6 +6,8 @@ export const STUDIO_SHELL_MODE_KEY = 'orafo:studio-shell-mode:v1';
 
 export type BotRoute =
   | { kind: 'list'; hash: '#bot' }
+  | { kind: 'admin'; hash: '#bot-admin' }
+  | { kind: 'admin-new'; hash: '#bot-admin/bots/new' }
   | { kind: 'not-open'; hash: string };
 
 const MODES: readonly StudioShellMode[] = ['agent', 'bot'];
@@ -61,15 +63,18 @@ export function homeHashForMode(mode: StudioShellMode): string {
   return mode === 'bot' ? '#home?mode=bot' : '#home';
 }
 
-/** Bot-mode routes. #bot is the P0-A shell; deeper bot routes are honest not-open. */
+/** Bot-mode routes. #bot list; #bot-admin / #bot-admin/bots/new = P1-D shell; else honest not-open. */
 export function resolveBotRoute(hash: string): BotRoute | null {
   const { path } = splitHashRoute(hash);
-  if (path === 'bot') return { kind: 'list', hash: '#bot' };
-  if (path === 'bot-admin' || path.startsWith('bot-admin/')) {
-    return { kind: 'not-open', hash: '#' + path.split('?')[0] };
+  const clean = path.split('?')[0];
+  if (clean === 'bot') return { kind: 'list', hash: '#bot' };
+  if (clean === 'bot-admin') return { kind: 'admin', hash: '#bot-admin' };
+  if (clean === 'bot-admin/bots/new') return { kind: 'admin-new', hash: '#bot-admin/bots/new' };
+  if (clean.startsWith('bot-admin/')) {
+    return { kind: 'not-open', hash: '#' + clean };
   }
-  if (path.startsWith('bot/')) {
-    return { kind: 'not-open', hash: '#' + path.split('?')[0] };
+  if (clean.startsWith('bot/')) {
+    return { kind: 'not-open', hash: '#' + clean };
   }
   return null;
 }
