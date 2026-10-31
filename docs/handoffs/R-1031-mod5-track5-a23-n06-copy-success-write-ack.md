@@ -6,6 +6,5 @@
 - base: 4918b72b3 (A23-N04)
 - vitest: 14/14 copy-success-write-ack-honesty
 - 勿 push
-
 - code tip: `2de0c80b8f324b6e782cf1a5447354583a5e80ab`
-- docs tip / HEAD: `ccd44ddccfc83c92cb23b2c5bdbc560703cef404`
+- docs tip / HEAD: `912ca244e33c05f6e93a9ea33b13e6ce0525f37c`
