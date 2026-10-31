@@ -3,6 +3,13 @@ import { readExecutionSummary, readTargetSnapshot, recordedString } from "./gene
 import type { Capability, Usage } from "./runtime";
 import { readConsoleObservations, type ConsoleObservationPacket } from './console-observations';
 import { getSessionScope } from './session-scope';
+import {
+  buildConsoleSampleCoverage,
+  consoleSampleCoverageLines,
+  mergeConsoleSampleRuns,
+  type ConsoleSampleCoverage,
+  type ConsoleSampleProjectRead,
+} from './platform-console-sample-coverage';
 
 export const CONSOLE_PROJECT_LIMIT = 24;
 export const CONSOLE_RUN_LIMIT = 200;
@@ -137,6 +144,7 @@ export type ConsoleSnapshot = {
   audits: AuditEntry[] | "forbidden" | "unread";
   projectNote: string | null;
   runNote: string | null;
+  sampleCoverage: ConsoleSampleCoverage | null;
   mockEnvironment: boolean;
 };
 
@@ -551,8 +559,8 @@ export async function loadPlatformConsole(): Promise<ConsoleSnapshot> {
     () => ({ capabilities: null as Capability[] | null, durableExecution: null as boolean | null }),
   );
   const usage = api.request<Usage>("GET", "/runtime/usage").then((body) => body, () => null);
-  const projects = api.request<{ projects?: ProjectHead[] }>("GET", `/projects/page?${new URLSearchParams({ status: "active", sort: "updated", limit: String(CONSOLE_PROJECT_LIMIT) })}`).then(
-    (body) => body.projects ?? [],
+  const projects = api.request<{ projects?: ProjectHead[]; hasMore?: boolean; nextCursor?: string | null }>("GET", `/projects/page?${new URLSearchParams({ status: "active", sort: "updated", limit: String(CONSOLE_PROJECT_LIMIT) })}`).then(
+    (body) => ({ projects: body.projects ?? [], hasMore: Boolean(body.hasMore) || Boolean(body.nextCursor), nextCursor: typeof body.nextCursor === "string" ? body.nextCursor : null }),
     () => null,
   );
   const [live, ready, caps, used, heads, release] = await Promise.all([healthLive, healthReady, platform, usage, projects, readRelease()]);
@@ -560,28 +568,53 @@ export async function loadPlatformConsole(): Promise<ConsoleSnapshot> {
   let runs: ParameterExecution[] = [];
   let runNote: string | null = null;
   let projectNote: string | null = null;
-  if (!heads) runNote = "参数执行暂时没有读出来，可以再刷新一次";
-  else {
-    if (heads.length >= CONSOLE_PROJECT_LIMIT) projectNote = `只读取了最近 ${CONSOLE_PROJECT_LIMIT} 个项目`;
-    const settled = await Promise.all(heads.map(async (head) => {
+  let sampleCoverage: ConsoleSampleCoverage | null = null;
+  const checkedAt = new Date().toISOString();
+  if (!heads) {
+    runNote = "参数执行暂时没有读出来，可以再刷新一次";
+    sampleCoverage = buildConsoleSampleCoverage({
+      projectsListed: 0,
+      projectReads: [],
+      projectPageHasMore: false,
+      projectNextCursor: null,
+      runsKept: 0,
+      checkedAt,
+    });
+  } else {
+    const projectList = heads.projects;
+    const settled: ConsoleSampleProjectRead[] = await Promise.all(projectList.map(async (head) => {
       const id = typeof head.id === "string" ? head.id : "";
       const branchId = typeof head.branchId === "string" ? head.branchId : "";
       const name = typeof head.name === "string" ? head.name : "";
-      if (!id || !branchId) return { ok: false as const, runs: [] as ParameterExecution[] };
+      if (!id || !branchId) return { projectId: id || "unknown", ok: false, runs: [] as ParameterExecution[] };
       try {
-        const body = await api.request<{ runs?: unknown[] }>("GET", `/runtime/runs?${new URLSearchParams({ projectId: id, branchId })}`);
-        return { ok: true as const, runs: (body.runs ?? []).flatMap((item) => { const run = projectParameterRun(item, name); return run ? [run] : []; }) };
+        const body = await api.request<{ runs?: unknown[]; nextCursor?: string }>("GET", `/runtime/runs?${new URLSearchParams({ projectId: id, branchId })}`);
+        const pageRuns = (body.runs ?? []).flatMap((item) => { const run = projectParameterRun(item, name); return run ? [run] : []; });
+        return { projectId: id, ok: true, runs: pageRuns, hasMoreRuns: typeof body.nextCursor === "string" && Boolean(body.nextCursor) };
       } catch {
-        return { ok: false as const, runs: [] as ParameterExecution[] };
+        return { projectId: id, ok: false, runs: [] as ParameterExecution[] };
       }
     }));
     assertOriginalScope();
-    if (settled.some((item) => !item.ok)) runNote = "有的项目暂时没有读出运行";
-    runs = settled.flatMap((item) => item.runs).sort((a, b) => Date.parse(b.updatedAt || "0") - Date.parse(a.updatedAt || "0"));
+    runs = mergeConsoleSampleRuns([], settled.flatMap((item) => item.runs))
+      .sort((a, b) => Date.parse(b.updatedAt || "0") - Date.parse(a.updatedAt || "0"));
+    let runsTruncatedByCap = false;
     if (runs.length > CONSOLE_RUN_LIMIT) {
       runs = runs.slice(0, CONSOLE_RUN_LIMIT);
-      runNote = runNote ? `${runNote}。列表只保留最近 ${CONSOLE_RUN_LIMIT} 条` : `列表只保留最近 ${CONSOLE_RUN_LIMIT} 条`;
+      runsTruncatedByCap = true;
     }
+    sampleCoverage = buildConsoleSampleCoverage({
+      projectsListed: projectList.length,
+      projectReads: settled,
+      projectPageHasMore: heads.hasMore,
+      projectNextCursor: heads.nextCursor,
+      runsKept: runs.length,
+      runsTruncatedByCap,
+      checkedAt,
+    });
+    const lines = consoleSampleCoverageLines(sampleCoverage);
+    projectNote = lines.slice(0, 2).join("。");
+    runNote = lines.slice(2).join("。");
   }
   let audits: ConsoleSnapshot["audits"] = "unread";
   assertOriginalScope();
@@ -605,6 +638,7 @@ export async function loadPlatformConsole(): Promise<ConsoleSnapshot> {
     audits,
     projectNote,
     runNote,
+    sampleCoverage,
     mockEnvironment: !!caps.capabilities?.some((item) => /mock/i.test(item.model ?? "")),
   };
 }

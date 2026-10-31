@@ -25,6 +25,7 @@ import {
   type ParameterExecution,
   type Probe,
 } from "@/lib/orafo/platform-console";
+import { consoleSampleCoverageLines, consoleSampleEmptyMessage, consoleSampleOpsCaveat } from "@/lib/orafo/platform-console-sample-coverage";
 import { webRelease } from "@/lib/orafo/release";
 import "./platform-console.css";
 import { externalCapabilityUnavailableNote } from '@/lib/orafo/external-capability-gates';
@@ -144,7 +145,7 @@ export default function PlatformConsole({ onOpenProject }: { onOpenProject: (pro
     <div className={selected ? "platform-body is-split" : "platform-body"}>
       <div className="platform-main" id={`${tabId}-panel`} role="tabpanel" aria-labelledby={`${tabId}-${section}`}>
         {section === "ops" && snapshot !== "error" && <Ops data={data} admission={admission} release={release} metrics={metrics} onUnknown={() => { setOutcome("unknown"); setSection("monitor"); }} />}
-        {section === "monitor" && <Ledger runs={visible} selectedId={selected?.id ?? null} onSelect={setSelectedId} outcome={outcome} modality={modality} query={query} onOutcome={setOutcome} onModality={setModality} onQuery={setQuery} note={[data?.projectNote, data?.runNote].filter(Boolean).join("。")} loading={loading} empty={snapshot === "error" ? "参数执行暂时没有读出来，可以再刷新一次" : "这一组里还没有参数执行"} />}
+        {section === "monitor" && <Ledger runs={visible} selectedId={selected?.id ?? null} onSelect={setSelectedId} outcome={outcome} modality={modality} query={query} onOutcome={setOutcome} onModality={setModality} onQuery={setQuery} note={(data?.sampleCoverage ? consoleSampleCoverageLines(data.sampleCoverage) : [data?.projectNote, data?.runNote].filter(Boolean)).join("。")} loading={loading} empty={consoleSampleEmptyMessage(data?.sampleCoverage ?? null, snapshot === "error")} />}
         {section === "logs" && (loading ? <p className="platform-empty">正在读取日志</p> : <Logs book={book} onBook={setBook} audits={data?.audits ?? "unread"} runs={visible} depth={depth} selectedId={selected?.id ?? null} onSelect={setSelectedId} />)}
       </div>
       {selected ? <Preview observation={data?.observations?.data.runs.find(item=>item.runId===selected.id)} run={selected} depth={depth} checking={checking === selected.id} onQuery={requery} onOpenProject={onOpenProject} /> : null}
