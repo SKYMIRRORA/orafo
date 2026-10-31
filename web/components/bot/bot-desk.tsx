@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import './bot-desk.css';
 
@@ -26,6 +26,7 @@ import {
   summarizeBotBotThread,
   type BotBotThread,
 } from '@/lib/orafo/bot-bot-thread';
+import { resolveBotDeskBoardState } from '@/lib/orafo/bot-desk-board-state';
 
 function newId(prefix: string) {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) return `${prefix}-${crypto.randomUUID()}`;
@@ -206,7 +207,7 @@ export function BotDesk(props: {
 
   if (!botId) {
     return (
-      <section className="bot-desk" aria-label="Bot 模式" data-bot-desk="missing-id">
+      <section className="bot-desk" aria-label="Bot 模式" data-bot-desk="missing-id" data-board-state="missing-id">
         <header className="bot-desk-header">
           <div>
             <h1>Bot 工作台</h1>
@@ -232,7 +233,13 @@ export function BotDesk(props: {
   }
 
   return (
-    <section className="bot-desk" aria-label="Bot 模式" data-bot-desk="ready" data-bot-id={botId}>
+    <section
+      className="bot-desk"
+      aria-label="Bot 模式"
+      data-bot-desk="ready"
+      data-bot-id={botId}
+      data-board-state={resolveBotDeskBoardState({ botId, goalCount: board.goals.length, error })}
+    >
       <header className="bot-desk-header">
         <div>
           <h1>Bot 工作台</h1>
@@ -252,7 +259,7 @@ export function BotDesk(props: {
       </header>
 
       {error ? (
-        <p className="bot-desk-error" role="alert" data-bot-error>
+        <p className="bot-desk-error" role="alert" data-bot-error data-board-error-kind="local">
           {error}
         </p>
       ) : null}
@@ -321,7 +328,7 @@ export function BotDesk(props: {
             </div>
 
             {!board.goals.length ? (
-              <div className="bot-desk-empty" role="status" data-empty-state="empty-board">
+              <div className="bot-desk-empty" role="status" data-empty-state="empty-board" data-board-state="empty">
                 <h2>任务板为空</h2>
                 <p>还没有目标。空板不是成功态——请先添加目标，再规则拆解子任务。</p>
               </div>

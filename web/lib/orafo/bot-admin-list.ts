@@ -1,13 +1,16 @@
 /**
- * P1-D3: #bot-admin list/supervise wiring — honest stub until a real bots list API exists.
+ * P1-D3 / Track5: #bot + #bot-admin list honesty against live GET /bots.
  *
- * Desk evidence (WT tip ae5aeb399, 2026-10-31 Asia/Singapore):
- * - No backend/internal/httpapi route or OpenAPI path for /bots* list.
- * - No ListBot / listBots / supervise handler; no backend file named *bot*.
- * - Existing /personal-agent (GET/PUT), /profile, /memories, /preferences, /commands/*
- *   is single-user personal-agent state — not multi-bot admin list for #bot-admin.
- * Decision: wiring = not-wired. Never GET a stand-in; never fake listed success / empty-as-listed.
+ * empty ≠ loading ≠ error; 401 (unauthenticated) ≠ 403 (forbidden).
+ * Empty items[] is success empty — never infinite loading or fail banner.
+ * Reuses bots-api classify + UX copy; no invent messaging / openInAgent.
  */
+
+import {
+  BOTS_UX_COPY,
+  botsErrorCopy,
+  type BotsErrorKind,
+} from './bots-api';
 
 /** live = GET /bots (P0 API + P1-D shell); not-wired retained for tests/helpers. */
 export type BotAdminListWiring = 'not-wired' | 'live';
@@ -15,7 +18,14 @@ export type BotAdminListWiring = 'not-wired' | 'live';
 /** Live against GET /bots (creator-private). Empty items is 200 empty≠fail≠401. */
 export const BOT_ADMIN_LIST_WIRING: BotAdminListWiring = 'live';
 
-export type BotAdminListUiState = 'empty' | 'not-wired' | 'loading' | 'error';
+/** Closed UI set for data-list-state / data-bots-kind hooks. */
+export type BotAdminListUiState =
+  | 'empty'
+  | 'not-wired'
+  | 'loading'
+  | 'error'
+  | 'unauthenticated'
+  | 'forbidden';
 
 export const BOT_ADMIN_LIST_NOT_WIRED_COPY =
   '列表接口尚未接线。这不是空队列，也不是读取失败。';
@@ -37,16 +47,43 @@ export type BotAdminListResolved = {
   role: 'status' | 'alert';
 };
 
+function listFailResolved(kind: BotsErrorKind, copyOverride?: string | null): BotAdminListResolved {
+  if (kind === 'unauthenticated') {
+    return {
+      state: 'unauthenticated',
+      title: BOTS_UX_COPY.notLoggedIn.title,
+      copy: copyOverride?.trim() ? copyOverride : botsErrorCopy('unauthenticated', 'list'),
+      role: 'alert',
+    };
+  }
+  if (kind === 'forbidden') {
+    return {
+      state: 'forbidden',
+      title: BOTS_UX_COPY.forbidden.title,
+      copy: copyOverride?.trim() ? copyOverride : botsErrorCopy('forbidden', 'list'),
+      role: 'alert',
+    };
+  }
+  return {
+    state: 'error',
+    title: '助手列表暂时读不出来',
+    copy: copyOverride?.trim() ? copyOverride : botsErrorCopy(kind === 'create_failed' ? 'other' : kind, 'list'),
+    role: 'alert',
+  };
+}
+
 /**
- * Resolve admin list/supervise UI phase.
- * Distinguishes empty / not-wired / loading / error; no fake listed success.
- * When hypothetically live with count > 0, returns null (caller renders rows).
+ * Resolve admin/list UI phase for BotShell surfaces that feed desk/detail.
+ * Distinguishes empty / not-wired / loading / error / unauthenticated / forbidden.
+ * When live with count > 0 and no fail, returns null (caller renders rows).
  */
 export function resolveBotAdminListState(input: {
   wiring?: BotAdminListWiring;
   count?: number;
   loading?: boolean;
   error?: string | null;
+  /** Prefer classified kind so 401 ≠ 403 land on distinct data-* states. */
+  errorKind?: BotsErrorKind | null;
 }): BotAdminListResolved | null {
   const wiring = input.wiring ?? BOT_ADMIN_LIST_WIRING;
   if (wiring === 'not-wired') {
@@ -65,13 +102,9 @@ export function resolveBotAdminListState(input: {
       role: 'status',
     };
   }
-  if (input.error) {
-    return {
-      state: 'error',
-      title: '助手列表暂时读不出来',
-      copy: input.error,
-      role: 'alert',
-    };
+  if (input.errorKind || input.error) {
+    const kind: BotsErrorKind = input.errorKind ?? 'other';
+    return listFailResolved(kind, input.error);
   }
   const count = input.count ?? 0;
   if (count > 0) return null;

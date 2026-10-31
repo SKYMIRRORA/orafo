@@ -18,6 +18,7 @@ import {
   botsErrorCopy,
   classifyBotsError,
   type Bot,
+  type BotsErrorKind,
 } from '@/lib/orafo/bots-api';
 import type { BotRoute, StudioShellMode, StudioShellModePersistKind } from '@/lib/orafo/studio-shell-mode';
 
@@ -44,22 +45,30 @@ function useBotsList(enabled: boolean) {
   const [items, setItems] = useState<Bot[]>([]);
   const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState<string | null>(null);
+  const [errorKind, setErrorKind] = useState<BotsErrorKind | null>(null);
 
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
     setLoading(true);
     setError(null);
+    setErrorKind(null);
     botsApi
       .list()
       .then(out => {
         if (cancelled) return;
         setItems(out.items);
+        setError(null);
+        setErrorKind(null);
         setLoading(false);
       })
       .catch(err => {
         if (cancelled) return;
-        setError(botsErrorCopy(classifyBotsError(err), 'list'));
+        // Clear rows on fail so empty success is never co-shown with 401/403/error.
+        setItems([]);
+        const kind = classifyBotsError(err);
+        setErrorKind(kind);
+        setError(botsErrorCopy(kind, 'list'));
         setLoading(false);
       });
     return () => {
@@ -67,7 +76,7 @@ function useBotsList(enabled: boolean) {
     };
   }, [enabled]);
 
-  return { items, loading, error, setItems };
+  return { items, loading, error, errorKind, setItems };
 }
 
 /** P1-D: #bot-admin list/supervise — live GET /bots; empty≠fail≠401≠403; create always reachable. */
@@ -77,12 +86,13 @@ function BotAdminShell(props: {
   persistKind?: StudioShellModePersistKind | null;
 }) {
   const live = BOT_ADMIN_LIST_WIRING === 'live';
-  const { items, loading, error } = useBotsList(live);
+  const { items, loading, error, errorKind } = useBotsList(live);
   const listUi = resolveBotAdminListState({
     wiring: BOT_ADMIN_LIST_WIRING,
     count: items.length,
     loading,
     error,
+    errorKind,
   });
 
   return (
@@ -105,6 +115,7 @@ function BotAdminShell(props: {
             role={listUi.role}
             data-empty-state={listUi.state}
             data-list-state={listUi.state}
+            data-bots-kind={listUi.state}
           >
             <h2>{listUi.title}</h2>
             <p>{listUi.copy}</p>
@@ -253,12 +264,13 @@ function BotListShell(props: {
   persistKind?: StudioShellModePersistKind | null;
 }) {
   const live = BOT_ADMIN_LIST_WIRING === 'live';
-  const { items, loading, error } = useBotsList(live);
+  const { items, loading, error, errorKind } = useBotsList(live);
   const listUi = resolveBotAdminListState({
     wiring: BOT_ADMIN_LIST_WIRING,
     count: items.length,
     loading,
     error,
+    errorKind,
   });
 
   return (
@@ -273,6 +285,7 @@ function BotListShell(props: {
             role={listUi.role}
             data-empty-state={listUi.state}
             data-list-state={listUi.state}
+            data-bots-kind={listUi.state}
           >
             <h2>{listUi.title}</h2>
             <p>{listUi.copy}</p>
