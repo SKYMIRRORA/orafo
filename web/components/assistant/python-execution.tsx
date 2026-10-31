@@ -8,6 +8,7 @@ import { getSnapshot } from '@/lib/orafo/projects';
 import { inspectionAssets, type InspectionScope } from '@/lib/orafo/sandbox-inspection';
 import type { AssetRow } from '@/lib/orafo/types';
 import { assertPythonRequest, getPythonDetail, latchPythonDetail, listPythonRuns, observePythonDetails, PYTHON_OUTPUTS, PYTHON_SAMPLE, pythonCodeBytes, pythonEnvironmentPending, pythonJournal, pythonPayloadDenied, pythonResultsReadable, pythonRunActive, pythonSHA256, pythonStatus, readPythonControl, readPythonResults, recoverPythonRequest, submitPythonControl, submitPythonExecution, type PythonControl, type PythonDetail, type PythonJournalData, type PythonOutput, type PythonResult, type PythonRun } from '@/lib/orafo/python-execution';
+import { firstReadShowTrueEmpty } from '@/lib/orafo/first-read-pending';
 import './python-execution.css';
 
 type Props = { namespace: string | null; scope?: InspectionScope; draftScope?: readonly string[]; assets: AssetRow[]; beforePrepare?: () => Promise<void> };
@@ -51,7 +52,7 @@ export function PythonExecution({ namespace, scope, assets, beforePrepare, draft
   const setOpen=(v:boolean|((old:boolean)=>boolean))=>form.set('open',v), setCode=(v:string)=>form.set('code',v), setSelected=(v:string[]|((old:string[])=>string[]))=>form.set('assetIds',v), setOutputs=(v:PythonOutput[]|((old:PythonOutput[])=>PythonOutput[]))=>form.set('outputs',v);
   const [reviewed,setReviewed]=useState(false);
   const [codeHash, setCodeHash] = useState(''), [runs, setRuns] = useState<PythonRun[]>([]), [details, setDetails] = useState<Record<string, PythonDetail>>({}), [results, setResults] = useState<Record<string, PythonResult>>({}), [saved, setSaved] = useState<PythonJournalData>(emptyJournal);
-  const [loading, setLoading] = useState(false), [working, setWorking] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [expanded, setExpanded] = useState<string | null>(null), [reading, setReading] = useState<string | null>(null), [shown, setShown] = useState(5);
+  const [loading, setLoading] = useState(false), [working, setWorking] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [expanded, setExpanded] = useState<string | null>(null), [reading, setReading] = useState<string | null>(null), [shown, setShown] = useState(5), [settled, setSettled] = useState(false);
   const mounted = useRef(true), busy = useRef(false), refreshVersion = useRef(0), selection = useRef<string | null>(null), readVersions = useRef(new Map<string, number>()), revoked = useRef(new Set<string>());
   const knownDetails = useRef(details); knownDetails.current = details;
   const knownResults = useRef(results); knownResults.current = results;
@@ -98,7 +99,7 @@ export function PythonExecution({ namespace, scope, assets, beforePrepare, draft
       setDetails(previous => { const next = { ...previous }; for (const [id, detail] of Object.entries(environmentUpdates)) if (!revoked.current.has(id) || detail.inspection.errorCode === 'SANDBOX_SOURCE_REVOKED') next[id] = detail; return next; });
       setResults(previous => { const next = { ...previous }; for (const id of revoked.current) delete next[id]; return next; });
     } catch (cause) { if (pythonPayloadDenied(cause)) hideDenied([...knownRuns.current.map(run => run.id), ...(selection.current ? [selection.current] : [])]); if (mounted.current && version === refreshVersion.current) setError(errorMessage(cause)); }
-    finally { if (mounted.current && version === refreshVersion.current) setLoading(false); }
+    finally { if (mounted.current && version === refreshVersion.current) { setLoading(false); setSettled(true); } }
   }, [journal, scope?.projectId, scope?.branchId, observe, hideDenied]);
   useEffect(() => { if (journal) { try { setSaved(journal.read()); } catch (cause) { setError(errorMessage(cause)); } void refresh(); } }, [journal, refresh]);
   const watching = !!saved.pending || saved.controls.length > 0 || runs.some(run => pythonRunActive(run) || pythonEnvironmentPending(run, details[run.id])) || Object.keys(results).length > 0;
@@ -174,7 +175,7 @@ export function PythonExecution({ namespace, scope, assets, beforePrepare, draft
           {withdrawn ? <p className="pe-muted">来源或读取权限已变化，旧结果、日志和下载已隐藏；仍可核对原任务。</p> : <><details className="pe-submitted-code"><summary>查看已提交的代码与输出</summary>{stored ? <SubmittedCode run={run} intent={stored} /> : <p className="pe-muted">这台浏览器没有保存本次源码，服务端仅公开原源码摘要。原任务结果仍可读取。</p>}<p className="pe-muted">声明结果：{run.sandboxInspection.python.outputs.map(output => outputName(output.slot)).join('、')}</p></details>{expanded === run.id && result && <PythonExecutionResult result={result} />}</>}
           {run.state === 'failed' && <p className="pe-muted">原脚本未完成，没有发布输出文件。请保留原任务记录核对；不会自动重试。</p>}
         </article>;
-      })}</div>{runs.length > shown && <button type="button" onClick={() => setShown(value => value + 5)}>读取更早的脚本任务</button>}{!runs.length && !loading && <p className="pe-muted">脚本执行与原结果会保存在这里，刷新后只读取原任务。</p>}
+      })}</div>{runs.length > shown && <button type="button" onClick={() => setShown(value => value + 5)}>读取更早的脚本任务</button>}{firstReadShowTrueEmpty({settled,count:runs.length,loading,error}) && <p className="pe-muted">脚本执行与原结果会保存在这里，刷新后只读取原任务。</p>}
     </>}
   </div>;
 }

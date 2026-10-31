@@ -5,6 +5,7 @@ import { getSnapshot } from '@/lib/orafo/projects';
 import type { AssetRow } from '@/lib/orafo/types';
 import type { PersonalRuntimeScope } from '@/lib/orafo/personal-agent-runtime';
 import { cancelInspection, getInspectionDetail, getInspectionReport, getInspectionRun, inspectionActive, inspectionAssets, inspectionError, inspectionFailure, inspectionJournal, inspectionNeedsEnvironmentCheck, inspectionResultAvailable, inspectionResultsReadable, inspectionStatus, latchInspectionDetail, listInspections, mergeInspectionDetails, observeInspectionDetails, readInspectionControl, resumeInspection, submitInspection, type InspectionControl, type InspectionDetail, type InspectionJournal, type InspectionReport, type InspectionRun, type InspectionScope } from '@/lib/orafo/sandbox-inspection';
+import { firstReadShowTrueEmpty } from '@/lib/orafo/first-read-pending';
 import './sandbox-inspection.css';
 import { PythonExecution } from './python-execution';
 import { ExecutionWorkbench } from './execution-workbench';
@@ -20,6 +21,8 @@ export function SandboxInspection({ namespace, scope, projectTitle, open, onTogg
   const [runs, setRuns] = useState<InspectionRun[]>([]);
   const [loading, setLoading] = useState(false);
   const [working, setWorking] = useState(false);
+  const [runsSettled, setRunsSettled] = useState(false);
+  const [assetsSettled, setAssetsSettled] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [pending, setPending] = useState<InspectionJournal>({ controls: [] });
@@ -79,19 +82,19 @@ export function SandboxInspection({ namespace, scope, projectTitle, open, onTogg
       setReports(current => { const next = { ...current }; for (const [id, detail] of Object.entries(environmentUpdates)) if (!inspectionResultsReadable(detail)) delete next[id]; for (const id of revokedRuns.current) delete next[id]; return next; });
       setError(message);
     } catch (cause) { if (mounted.current && version === readVersion.current) setError(inspectionError(cause)); }
-    finally { if (mounted.current && version === readVersion.current) setLoading(false); }
+    finally { if (mounted.current && version === readVersion.current) { setLoading(false); setRunsSettled(true); } }
   }, [resolved, journal]);
 
   useEffect(() => {
     if (!scope?.projectId || !namespace) return;
     let current = true;
-    setLoading(true);
+    setLoading(true); setAssetsSettled(false);
     void getSnapshot(scope.projectId).then(snapshot => {
       if (!current) return;
       const target = { projectId: scope.projectId, branchId: scope.branchId ?? snapshot.project.branchId };
       const available = inspectionAssets(snapshot, target);
       setResolved(target); setAssets(available); setError('');
-    }).catch(cause => { if (current) setError(inspectionError(cause)); }).finally(() => { if (current) setLoading(false); });
+    }).catch(cause => { if (current) setError(inspectionError(cause)); }).finally(() => { if (current) { setLoading(false); setAssetsSettled(true); } });
     return () => { current = false; };
   }, [scope?.projectId, scope?.branchId, namespace]);
   useEffect(() => { if (journal) { setPending(journal.read()); void refresh(); } }, [journal, refresh]);
@@ -174,7 +177,7 @@ export function SandboxInspection({ namespace, scope, projectTitle, open, onTogg
     <p className="si-muted">已提交的检查需在对应任务中单独停止。</p>
     <p className="si-muted">有限技术测量与视频首帧，不能代表全片理解或创作质量通过。</p>
     {!scope?.projectId ? <p className="si-muted">在下方“本次范围”选一个项目，再选择需要检查的素材。</p> : <>
-      {open && <div className="si-selection"><p>检查{projectTitle ? `「${projectTitle}」的` : '当前项目的'}文件信息，并保存检查报告与接触表。</p>{assets.length ? <div className="si-assets" role="group" aria-label="选择待检查素材">{assets.map(asset => <label key={asset.id}><input type="checkbox" aria-label={`检查素材 ${asset.name || asset.id}`} checked={selected.includes(asset.id)} disabled={working || !!pending.submission || !selected.includes(asset.id) && selected.length >= 16} onChange={event => setSelected(ids => event.target.checked ? [...ids, asset.id] : ids.filter(id => id !== asset.id))} /><span>{asset.name || '未命名素材'}<small>{asset.mimeType?.startsWith('image/') ? '图片' : asset.mimeType?.startsWith('video/') ? '视频' : '音频'}</small></span>{selected.includes(asset.id) && <Check size={13} />}</label>)}</div> : <p className="si-muted">{loading ? '正在读取素材…' : '当前项目还没有可检查的图片、视频或音频。'}</p>}<div className="si-selection-bottom"><small>已选 {selected.length} / 16 项</small><button type="button" className="si-primary" disabled={!resolved || !selected.length || working || !!pending.submission} onClick={() => void start()}>{working ? <LoaderCircle size={14} className="si-spin" /> : <FileCheck2 size={14} />}开始检查</button></div></div>}
+      {open && <div className="si-selection"><p>检查{projectTitle ? `「${projectTitle}」的` : '当前项目的'}文件信息，并保存检查报告与接触表。</p>{assets.length ? <div className="si-assets" role="group" aria-label="选择待检查素材">{assets.map(asset => <label key={asset.id}><input type="checkbox" aria-label={`检查素材 ${asset.name || asset.id}`} checked={selected.includes(asset.id)} disabled={working || !!pending.submission || !selected.includes(asset.id) && selected.length >= 16} onChange={event => setSelected(ids => event.target.checked ? [...ids, asset.id] : ids.filter(id => id !== asset.id))} /><span>{asset.name || '未命名素材'}<small>{asset.mimeType?.startsWith('image/') ? '图片' : asset.mimeType?.startsWith('video/') ? '视频' : '音频'}</small></span>{selected.includes(asset.id) && <Check size={13} />}</label>)}</div> : loading ? <p className="si-muted">正在读取素材…</p> : firstReadShowTrueEmpty({settled: assetsSettled, count: assets.length, loading, error}) && <p className="si-muted">当前项目还没有可检查的图片、视频或音频。</p>}<div className="si-selection-bottom"><small>已选 {selected.length} / 16 项</small><button type="button" className="si-primary" disabled={!resolved || !selected.length || working || !!pending.submission} onClick={() => void start()}>{working ? <LoaderCircle size={14} className="si-spin" /> : <FileCheck2 size={14} />}开始检查</button></div></div>}
       {pending.submission && <p className="si-notice" role="status">原检查请求还需核对。<button type="button" disabled={loading} onClick={() => void refresh()}>读取原任务</button></p>}
       {notice && <p className="si-notice" role="status">{notice}</p>}
       {error && <p className="si-error" role="alert">{error}</p>}
@@ -198,7 +201,7 @@ export function SandboxInspection({ namespace, scope, projectTitle, open, onTogg
             <div>{result.resources.filter(resource => !audioOnly || resource.slot === 'report').map(resource => <a key={resource.slot} href={resource.url} download={resource.slot === 'report' ? '素材检查报告.json' : '素材接触表.png'}><Download size={13} />{resource.slot === 'report' ? audioOnly ? '音频技术报告' : '检查报告' : '接触表'}</a>)}</div>
           </div>}
         </article>;
-      })}{!runs.length && !loading && <p className="si-muted">完成的检查会保存在这里，刷新后可以继续查看。</p>}{runs.length > shown && <button type="button" className="si-more" onClick={() => setShown(value => value + 10)}>读取更早的检查</button>}</div>
+      })}{firstReadShowTrueEmpty({settled:runsSettled,count:runs.length,loading,error}) && <p className="si-muted">完成的检查会保存在这里，刷新后可以继续查看。</p>}{runs.length > shown && <button type="button" className="si-more" onClick={() => setShown(value => value + 10)}>读取更早的检查</button>}</div>
     </>}
     <PythonExecution draftScope={draftScope} key={`${namespace}:${resolved?.projectId}:${resolved?.branchId}`} namespace={namespace} scope={resolved ?? undefined} assets={assets} beforePrepare={() => beforePrepare?.(scope) ?? Promise.resolve()} />
     <ExecutionWorkbench draftScope={draftScope} key={`extended:${namespace}:${resolved?.projectId}:${resolved?.branchId}`} namespace={namespace} scope={resolved ?? undefined} assets={assets} beforePrepare={() => beforePrepare?.(scope) ?? Promise.resolve()} />
