@@ -1,13 +1,13 @@
 /* Studio shell + topbar (extracted from globals) */
 /* Shell — 280px sidebar / 56px rail, 48px chrome, 32/28 controls */
-.app-shell{min-height:100dvh;background:var(--bg)}
-.app-main{min-width:0;flex:1;background:var(--bg);display:flex;flex-direction:column}
+.app-shell{min-height:100dvh;background:var(--ds-bg, var(--bg))}
+.app-main{min-width:0;flex:1;background:var(--ds-bg, var(--bg));display:flex;flex-direction:column}
 .app-shell [data-slot=sidebar-gap],
 .app-shell [data-slot=sidebar-container]{
   transition-duration:.3s;
   transition-timing-function:cubic-bezier(.4,0,.2,1);
 }
-.studio-sidebar{background:var(--bg)!important;border-right:1px solid var(--line)!important;overflow:hidden}
+.studio-sidebar{background:var(--ds-bg, var(--bg))!important;border-right:1px solid var(--ds-line, var(--line))!important;overflow:hidden}
 .studio-sidebar [data-slot=sidebar-inner]{background:transparent;overflow:hidden}
 .studio-sidebar-shell{
   display:flex;
@@ -61,7 +61,7 @@
   gap:8px;
   height:24px;
   padding:0;
-  color:var(--text);
+  color:var(--ds-text, var(--text));
   cursor:pointer;
 }
 .brand-mark,.rail-mark{
@@ -71,8 +71,8 @@
   display:grid;
   place-items:center;
   border-radius:4px;
-  background:var(--seal);
-  color:var(--seal-ink);
+  background:var(--ds-accent, var(--seal));
+  color:var(--ds-accent-ink, var(--seal-ink));
   font-family:inherit;
   font-size:13px;
   font-weight:600;
@@ -254,10 +254,10 @@
   .is-developer .topbar-tools{flex:1 0 100%;order:1;min-width:0}
 }
 .top-actions{display:flex;gap:8px;align-items:center;margin-left:auto}
-.top-actions>button{width:32px;height:32px;font-size:13px;color:var(--text-3);border-radius:8px}
-.top-actions>button:hover{color:var(--text);background:rgba(255,255,255,.06)}
-.top-actions .primary-button{width:auto;color:var(--primary-foreground)}
-.top-actions .primary-button:hover{color:var(--primary-foreground);background:var(--primary);filter:brightness(1.08)}
+.top-actions>button{width:32px;height:32px;font-size:13px;color:var(--ds-text-3, var(--text-3));border-radius:8px}
+.top-actions>button:hover{color:var(--ds-text, var(--text));background:rgba(255,255,255,.06)}
+.top-actions .primary-button{width:auto;color:var(--ds-accent-ink, var(--primary-foreground))}
+.top-actions .primary-button:hover{color:var(--ds-accent-ink, var(--primary-foreground));background:var(--ds-accent, var(--primary));filter:brightness(1.08)}
 .demo-badge,.notification-dot,.breadcrumbs{display:none}
 .topbar-projects .topbar-tools>[data-slot=tabs]{min-width:0}
 .topbar-projects .top-actions{flex:none}
@@ -327,11 +327,11 @@
 .sidebar-toggle:focus-visible,
 .top-actions>button:focus-visible,
 .brand-home:focus-visible{
-  outline:2px solid color-mix(in oklab,var(--seal) 65%,transparent);
+  outline:2px solid color-mix(in oklab,var(--ds-accent, var(--seal)) 65%,transparent);
   outline-offset:2px;
 }
 .side-nav button.active{
-  color:var(--seal);
-  background:color-mix(in oklab,var(--seal) 10%,transparent);
+  color:var(--ds-accent, var(--seal));
+  background:color-mix(in oklab,var(--ds-accent, var(--seal)) 10%,transparent);
 }
 .top-actions>button:disabled{opacity:.4}
