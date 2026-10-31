@@ -44,6 +44,6 @@ node ./node_modules/vitest/vitest.mjs run lib/orafo/bot-bot-thread.test.ts
 
 ## Tip SHAs
 
-- **tip HEAD**：`0d836fad8b13da21309402198e3201094eff0f3b`（ds-token CSS fix + handoff note）
+- **tip HEAD**：`48d7874c81e837be79466d1b8c42f20e259da8bd`
+- **code tip**：`0d836fad8b13da21309402198e3201094eff0f3b`（feat + `--ds-*` thread CSS）
 - **code feat**：`9dd344b3c168aebb632934f9f954d1598340705a`
-- **docs handoff**：`6ba139157734d812bb815636cbb4afa13fded935`
