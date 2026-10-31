@@ -2,7 +2,7 @@
 import './studio-sidebar-support.css';
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Code2, BookOpen, Box, ClipboardList, Compass, FolderOpen, HelpCircle, Images, LayoutDashboard, LayoutTemplate, Mail, PanelLeft, Plus, Settings2, Sparkles, ListChecks, Users } from 'lucide-react';
+import { Code2, BookOpen, Box, Bot, ClipboardList, Compass, FolderOpen, HelpCircle, Images, LayoutDashboard, LayoutTemplate, Mail, PanelLeft, Plus, Settings2, Sparkles, ListChecks, Users } from 'lucide-react';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarProvider, useSidebar } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { BRAND_NAME, BRAND_MARK_LETTER } from '@/lib/brand';
@@ -16,7 +16,7 @@ const NAV = [
  { id: 'explore', name: '创意示例', icon: Compass },
 ] as const;
 
-type StudioView = 'assets' | 'asset-management' | 'account' | 'storage' | 'home' | 'projects' | 'explore' | 'editor' | 'tools' | 'skills' | 'skill' | 'developer' | 'features' | 'knowledge' | 'director' | 'messages' | 'creative-admin';
+type StudioView = 'assets' | 'asset-management' | 'account' | 'storage' | 'home' | 'projects' | 'explore' | 'editor' | 'tools' | 'skills' | 'skill' | 'developer' | 'features' | 'knowledge' | 'director' | 'messages' | 'creative-admin' | 'bot';
 
 function readSidebarPreference() {
  if (typeof document === 'undefined') return true;
@@ -152,6 +152,7 @@ function StudioSidebarBody(props: {
      <RailButton label="素材库" active={props.assetView} onClick={props.onAssets} tip={tip} tipDetail="工作室级素材与资产，与画布内「项目素材」不同"><Images size={glyph}/>{wide && <span>素材库</span>}</RailButton>
      {wide && <span className="side-section-label">创作</span>}
      <RailButton label="新建空白画布" onClick={props.onCanvas} tip={tip} tipDetail="创建一个新的空白项目；已有项目从项目列表打开；与侧栏素材库、项目内素材分列"><LayoutTemplate size={glyph}/>{wide && <span>新建空白画布</span>}</RailButton>
+     <RailButton label="助手 Bot" active={props.view === 'bot'} onClick={() => props.onNavigate('bot')} tip={tip} tipDetail="个人助手：对话 + 任务板状态机（本地 P0-C）"><Bot size={glyph}/></RailButton>
      <RailButton label="创作管理员" active={props.view === 'creative-admin'} onClick={() => props.onNavigate('creative-admin')} tip={tip} tipDetail="用一句话说目标，看四态进度与行动历史；不替代个人助手"><ClipboardList size={glyph}/>{wide && <span>创作管理员</span>}</RailButton>
      <RailButton label="3D导演台" active={props.view === 'director'} onClick={() => props.onNavigate('director')} tip={tip} tipDetail="素模站位与机位预览，支持几何 OBJ 与全景背景副本"><Box size={glyph}/>{wide && <span>3D导演台</span>}</RailButton>
      <RailButton label="创作资源" active={props.view === 'tools' || props.view === 'skills' || props.view === 'skill'} onClick={() => props.onNavigate('skills')} tip={tip} tipDetail="技能/专用工具/插件连接合集；创作团队在开发者中心，不在此执行"><Sparkles size={glyph}/>{wide && <span>创作资源</span>}</RailButton>

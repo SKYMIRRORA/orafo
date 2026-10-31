@@ -1,0 +1,379 @@
+"use client";
+
+import './bot-desk.css';
+
+import { useCallback, useEffect, useState } from 'react';
+import {
+  BOT_TASK_STATUS_LABELS,
+  allowedBotTaskTransitions,
+  applyDecompose,
+  createBotGoal,
+  emptyBotBoard,
+  stubBotChat,
+  transitionBotGoal,
+  transitionBotTask,
+  type BotBoard,
+  type BotChatMessage,
+  type BotGoal,
+  type BotTask,
+  type BotTaskStatus,
+} from '@/lib/orafo/bot-goal-task';
+
+function newId(prefix: string) {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) return `${prefix}-${crypto.randomUUID()}`;
+  return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function StatusBadge({ status }: { status: BotTaskStatus }) {
+  return (
+    <span className={`bot-desk-status is-${status}`} data-status={status}>
+      {BOT_TASK_STATUS_LABELS[status]}
+    </span>
+  );
+}
+
+function TransitionButtons(props: {
+  status: BotTaskStatus;
+  onTransit: (next: BotTaskStatus, blockedReason?: string) => void;
+  pendingBlocked: boolean;
+  onAskBlocked: () => void;
+}) {
+  const nexts = allowedBotTaskTransitions(props.status);
+  if (!nexts.length) return null;
+  return (
+    <div className="bot-desk-actions" data-transitions={props.status}>
+      {nexts.map(next => (
+        <button
+          key={next}
+          type="button"
+          data-transit-to={next}
+          disabled={props.pendingBlocked && next === 'blocked'}
+          onClick={() => {
+            if (next === 'blocked') {
+              props.onAskBlocked();
+              return;
+            }
+            props.onTransit(next);
+          }}
+        >
+          → {BOT_TASK_STATUS_LABELS[next]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function BotDesk(props: {
+  botId?: string | null;
+  onClose?: () => void;
+  onOpenDemoBot?: () => void;
+}) {
+  const botId = (props.botId ?? '').trim();
+  const [board, setBoard] = useState<BotBoard>(() => emptyBotBoard(botId || 'unset'));
+  const [messages, setMessages] = useState<BotChatMessage[]>(() =>
+    botId ? stubBotChat(botId) : [],
+  );
+  const [draft, setDraft] = useState('');
+  const [goalTitle, setGoalTitle] = useState('');
+  const [error, setError] = useState('');
+  const [blockedTarget, setBlockedTarget] = useState<{ kind: 'goal' | 'task'; id: string } | null>(null);
+  const [blockedReason, setBlockedReason] = useState('');
+
+  useEffect(() => {
+    if (!botId) return;
+    setBoard(emptyBotBoard(botId));
+    setMessages(stubBotChat(botId));
+    setError('');
+    setBlockedTarget(null);
+    setBlockedReason('');
+  }, [botId]);
+
+  const sendChat = useCallback(() => {
+    const text = draft.trim();
+    if (!text || !botId) return;
+    const at = new Date().toISOString();
+    setMessages(prev => [
+      ...prev,
+      { id: newId('u'), role: 'user', text, at },
+      {
+        id: newId('b'),
+        role: 'bot',
+        text: '已收到（本地占位回复）。请在右侧新建目标或点「规则拆解」。',
+        at,
+      },
+    ]);
+    setDraft('');
+  }, [botId, draft]);
+
+  const addGoal = useCallback(() => {
+    const title = goalTitle.trim();
+    if (!title) {
+      setError('请先填写目标，空目标不会创建');
+      return;
+    }
+    const g = createBotGoal({ id: newId('goal'), title });
+    setBoard(prev => ({ ...prev, goals: [g, ...prev.goals] }));
+    setGoalTitle('');
+    setError('');
+  }, [goalTitle]);
+
+  const decompose = useCallback((goalId: string) => {
+    try {
+      setBoard(prev => applyDecompose(prev, goalId));
+      setError('');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '拆解失败');
+    }
+  }, []);
+
+  const applyBlocked = useCallback(() => {
+    if (!blockedTarget) return;
+    const reason = blockedReason.trim();
+    if (!reason) {
+      setError('受阻状态必须填写受阻原因');
+      return;
+    }
+    try {
+      setBoard(prev => {
+        if (blockedTarget.kind === 'goal') {
+          return {
+            ...prev,
+            goals: prev.goals.map(g =>
+              g.id === blockedTarget.id
+                ? transitionBotGoal(g, { status: 'blocked', blockedReason: reason })
+                : g,
+            ),
+          };
+        }
+        return {
+          ...prev,
+          tasks: prev.tasks.map(t =>
+            t.id === blockedTarget.id
+              ? transitionBotTask(t, { status: 'blocked', blockedReason: reason })
+              : t,
+          ),
+        };
+      });
+      setBlockedTarget(null);
+      setBlockedReason('');
+      setError('');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '状态切换失败');
+    }
+  }, [blockedReason, blockedTarget]);
+
+  const transitGoal = useCallback((goal: BotGoal, next: BotTaskStatus) => {
+    try {
+      setBoard(prev => ({
+        ...prev,
+        goals: prev.goals.map(g => (g.id === goal.id ? transitionBotGoal(g, { status: next }) : g)),
+      }));
+      setError('');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '状态切换失败');
+    }
+  }, []);
+
+  const transitTask = useCallback((task: BotTask, next: BotTaskStatus) => {
+    try {
+      setBoard(prev => ({
+        ...prev,
+        tasks: prev.tasks.map(t => (t.id === task.id ? transitionBotTask(t, { status: next }) : t)),
+      }));
+      setError('');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '状态切换失败');
+    }
+  }, []);
+
+  if (!botId) {
+    return (
+      <section className="bot-desk" aria-label="Bot 模式" data-bot-desk="missing-id">
+        <header className="bot-desk-header">
+          <div>
+            <h1>Bot 工作台</h1>
+            <p className="bot-desk-sub">需要 `#bot/:id` 才能打开对话与任务板。</p>
+          </div>
+          {props.onClose ? (
+            <button type="button" className="secondary-button" onClick={props.onClose}>
+              关闭
+            </button>
+          ) : null}
+        </header>
+        <div className="bot-desk-gate" role="status" data-empty-state="missing-bot-id">
+          <h2>未指定 Bot</h2>
+          <p>当前链接没有 Bot id，不会假装已连接助手。可打开本地演示 Bot 进行状态机点验。</p>
+          {props.onOpenDemoBot ? (
+            <button type="button" className="primary-button" onClick={props.onOpenDemoBot}>
+              打开演示 Bot（local-assistant）
+            </button>
+          ) : null}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="bot-desk" aria-label="Bot 模式" data-bot-desk="ready" data-bot-id={botId}>
+      <header className="bot-desk-header">
+        <div>
+          <h1>Bot 工作台</h1>
+          <p className="bot-desk-sub">
+            本地助手 <code>{botId}</code> · 左对话 / 右任务板 · 状态可点 · 拆解为规则占位（非模型）
+          </p>
+        </div>
+        {props.onClose ? (
+          <button type="button" className="secondary-button" onClick={props.onClose}>
+            关闭
+          </button>
+        ) : null}
+      </header>
+
+      {error ? (
+        <p className="bot-desk-error" role="alert" data-bot-error>
+          {error}
+        </p>
+      ) : null}
+
+      {blockedTarget ? (
+        <div className="bot-desk-new" data-blocked-reason-form>
+          <input
+            className="bot-desk-reason-input"
+            value={blockedReason}
+            onChange={e => setBlockedReason(e.target.value)}
+            placeholder="填写受阻原因（必填）"
+            aria-label="受阻原因"
+          />
+          <button type="button" onClick={applyBlocked}>
+            确认受阻
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setBlockedTarget(null);
+              setBlockedReason('');
+            }}
+          >
+            取消
+          </button>
+        </div>
+      ) : null}
+
+      <div className="bot-desk-split">
+        <div className="bot-desk-pane" data-pane="chat">
+          <h2 className="bot-desk-pane-title">与 Bot 对话（本地占位）</h2>
+          <div className="bot-desk-chat">
+            {messages.map(m => (
+              <div key={m.id} className={`bot-desk-msg is-${m.role}`} data-role={m.role}>
+                {m.text}
+              </div>
+            ))}
+          </div>
+          <div className="bot-desk-compose">
+            <textarea
+              value={draft}
+              onChange={e => setDraft(e.target.value)}
+              placeholder="输入消息…"
+              aria-label="发送给 Bot"
+              rows={2}
+            />
+            <button type="button" onClick={sendChat}>
+              发送
+            </button>
+          </div>
+        </div>
+
+        <div className="bot-desk-pane" data-pane="tasks">
+          <h2 className="bot-desk-pane-title">任务板 Goal → Task</h2>
+          <div className="bot-desk-board">
+            <div className="bot-desk-new">
+              <input
+                value={goalTitle}
+                onChange={e => setGoalTitle(e.target.value)}
+                placeholder="新建目标…"
+                aria-label="新建目标"
+              />
+              <button type="button" onClick={addGoal} data-action="add-goal">
+                添加目标
+              </button>
+            </div>
+
+            {!board.goals.length ? (
+              <div className="bot-desk-empty" role="status" data-empty-state="empty-board">
+                <h2>任务板为空</h2>
+                <p>还没有目标。空板不是成功态——请先添加目标，再规则拆解子任务。</p>
+              </div>
+            ) : (
+              board.goals.map(goal => {
+                const childTasks = board.tasks.filter(t => t.parentGoalId === goal.id);
+                return (
+                  <article key={goal.id} className="bot-desk-goal" data-goal-id={goal.id} data-status={goal.status}>
+                    <div className="bot-desk-goal-head">
+                      <strong>{goal.title}</strong>
+                      <StatusBadge status={goal.status} />
+                    </div>
+                    <p className="bot-desk-criteria">
+                      成功标准：{goal.successCriteria.length ? goal.successCriteria.join('；') : '（无）'}
+                    </p>
+                    {goal.status === 'blocked' ? (
+                      <p className="bot-desk-reason" data-blocked-reason>
+                        受阻原因：{goal.blockedReason?.trim() || '（缺失——不视为成功）'}
+                      </p>
+                    ) : null}
+                    <TransitionButtons
+                      status={goal.status}
+                      pendingBlocked={blockedTarget?.id === goal.id}
+                      onAskBlocked={() => setBlockedTarget({ kind: 'goal', id: goal.id })}
+                      onTransit={next => transitGoal(goal, next)}
+                    />
+                    <div className="bot-desk-actions">
+                      <button
+                        type="button"
+                        data-action="decompose"
+                        disabled={childTasks.length > 0}
+                        onClick={() => decompose(goal.id)}
+                      >
+                        规则拆解（2–3 子任务）
+                      </button>
+                    </div>
+                    {childTasks.length ? (
+                      <ul className="bot-desk-tasks">
+                        {childTasks.map(task => (
+                          <li key={task.id} className="bot-desk-task" data-task-id={task.id} data-status={task.status}>
+                            <div className="bot-desk-goal-head">
+                              <span>{task.title}</span>
+                              <StatusBadge status={task.status} />
+                            </div>
+                            <p className="bot-desk-criteria">
+                              成功标准：{task.successCriteria.join('；') || '（无）'}
+                            </p>
+                            {task.status === 'blocked' ? (
+                              <p className="bot-desk-reason" data-blocked-reason>
+                                受阻原因：{task.blockedReason?.trim() || '（缺失——不视为成功）'}
+                              </p>
+                            ) : null}
+                            <TransitionButtons
+                              status={task.status}
+                              pendingBlocked={blockedTarget?.id === task.id}
+                              onAskBlocked={() => setBlockedTarget({ kind: 'task', id: task.id })}
+                              onTransit={next => transitTask(task, next)}
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </article>
+                );
+              })
+            )}
+
+            <details className="bot-desk-botbot" data-bot-bot-placeholder>
+              <summary>Bot ↔ Bot（P1 占位，已收起）</summary>
+              <p>本批不接真实 bot↔bot 消息。此处仅保留收起摘要占位，避免假接通。</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
