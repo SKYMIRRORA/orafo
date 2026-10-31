@@ -55,4 +55,4 @@ node ./node_modules/vitest/vitest.mjs run lib/orafo/bot-goal-task.test.ts lib/or
 ## Tip SHAs
 
 - **code tip**：35c61fd5781972b2f8dc1bcf21137fab47959400
-- **docs tip**：（docs commit 后回填）
+- **docs tip**：a2758932001c9c8653a3fe282c4b4087c408655a
