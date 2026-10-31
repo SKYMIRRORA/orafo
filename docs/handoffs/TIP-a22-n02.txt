@@ -1,0 +1,24 @@
+A22-N02 TIP — P1-F 审阅状态 ≠ 生产执行完成
+
+OUTCOME: FIX tip (local)
+code tip SHA: 3b7fd7781da802fa805057551439ea0b73c71424 (short 3b7fd7781)
+docs tip / HEAD: cf729807e02040c56facbc497293c4977198b68b (short cf729807e)
+base: fe623dde730f4518901bd87ba56c6bfa66ffd05f (A21-N05 docs; code 0012ba753)
+branch: mod5/a22-n02-review-vs-production
+WT: C:\Users\qianye\.codex\worktrees\mod5-a22-n02-20261031\orafo
+machine: DESKTOP-E66ZZ2F / 583d2104-269e-477d-9cd5-7954f6caa835
+
+vitest N02: 27/27 (review-vs-production-status-honesty)
+vitest related: 58/58 (+ bot-task-status-honesty + production-receipt-evidence-source-honesty)
+
+enforcement:
+- reviewStateFromBotTaskStatus('review') → review_pending ONLY
+- productionCompleteFromStatus always false on BotTask status display
+- assessReviewVsProductionAxes / gateProductionCompleteClaim block review_as_production_done
+- UI data-review-state / data-production-complete-from-status / data-review-vs-production
+- workbench honesty message when claim conflates review with production_done
+- openInAgent never production proof
+
+PARK KEEP: stub chat / mock botbot messaging
+勿 push / no PR / no CloudAgent / no Kane ping
+A22-N05 / A23 NOT started
