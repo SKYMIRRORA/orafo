@@ -4,7 +4,7 @@
 **Track:** **A26-N04** only (not A27 / A28 / A29)
 **Parent tip:** `a38dea9fdd0aa8cfa2003f307efd0969a3a4b3be` (`a38dea9fd`) — batch-48 A26-N02 CLEAR tip
 **Feature tip:** ``74203284160f85d8134b2e240a04b11b103c8b4a` (`742032841`) — A26-N04 helper + wire`
-**CLEAR tip:** ``CLEAR_TIP_PENDING``
+**CLEAR tip:** ``a12f929163bc95952188068e44415691b124632a` (`a12f92916`) — batch-49 A26-N04 CLEAR stamp`
 **Machine:** `583d2104-269e-477d-9cd5-7954f6caa835` · WT `C:\Users\qianye\Documents\ChatGPT\orafo-feat-a-wt`
 **Asia/Singapore:** 2026-10-31 ~23:50+08
 **No push. No PR.**
