@@ -106,6 +106,12 @@ export function applyAgentCreativeWriteback(
   };
 }
 
+/** Local mock resultRef for detail-shell writeback demos — always non-empty when taskId present. */
+export function localMockResultRef(taskId: string): string {
+  const id = taskId.trim();
+  return id ? `local:mock-result:${id}` : "local:mock-result:unknown";
+}
+
 /** Demo task for `#bot/:id` shell — openInAgent set so CTA is wired. */
 export function demoBotTaskForShell(botId: string, now = "2026-10-31T10:00:00.000Z"): BotTask {
   const id = `${botId}-task-demo-1`;

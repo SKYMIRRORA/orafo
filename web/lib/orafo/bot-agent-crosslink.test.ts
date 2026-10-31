@@ -3,6 +3,7 @@ import {
   applyAgentCreativeWriteback,
   buildAgentDeepLink,
   demoBotTaskForShell,
+  localMockResultRef,
   hashPathOnly,
   parseHashQuery,
   taskIdFromHash,
@@ -91,5 +92,22 @@ describe("demoBotTaskForShell", () => {
     expect(task.status).toBe("running");
     expect(task.openInAgent).toBe(`#projects?taskId=${encodeURIComponent(task.id)}`);
     expect(buildAgentDeepLink(task)).toBe(task.openInAgent);
+  });
+});
+
+describe("localMockResultRef", () => {
+  it("builds non-empty mock resultRef from task id (writeback success path)", () => {
+    expect(localMockResultRef("task-1")).toBe("local:mock-result:task-1");
+    expect(localMockResultRef("  ")).toBe("local:mock-result:unknown");
+  });
+
+  it("documents openInAgent pass-through: missing taskId stays missing (no pretend wire)", () => {
+    expect(taskIdFromHash(buildAgentDeepLink(baseTask({ openInAgent: "#projects?taskId=x" })))).toBe(
+      "x",
+    );
+    expect(taskIdFromHash(buildAgentDeepLink(baseTask({ openInAgent: "   " })))).toBe("task-1");
+    // Custom openInAgent without taskId is passed through as-is — CTA gate requires openInAgent set;
+    // callers must not claim a task-scoped Agent open when taskIdFromHash is null.
+    expect(taskIdFromHash(buildAgentDeepLink(baseTask({ openInAgent: "#projects" })))).toBeNull();
   });
 });

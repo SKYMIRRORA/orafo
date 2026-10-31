@@ -5,6 +5,7 @@ import { botDetailMissingNote, botDetailShellKind } from "@/lib/orafo/bot-list-h
 import {
   buildAgentDeepLink,
   demoBotTaskForShell,
+  localMockResultRef,
   taskIdFromHash,
   wantsMockAgentComplete,
   type BotTask,
@@ -134,7 +135,7 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
     if (fromHash && fromHash !== task.id) return;
     mockApplied.current = true;
     const result = attemptAgentCreativeWriteback(task, {
-      resultRef: task.resultRef ?? local:mock-result:,
+      resultRef: task.resultRef ?? localMockResultRef(task.id),
     });
     setWritebackKind(result.kind);
     setWritebackMessage(result.message);
@@ -155,7 +156,7 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
         simulate,
         resultRef:
           simulate === "success"
-            ? current.resultRef ?? local:mock-result:
+            ? current.resultRef ?? localMockResultRef(current.id)
             : current.resultRef,
       });
       setWritebackKind(result.kind);
