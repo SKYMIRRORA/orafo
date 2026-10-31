@@ -7,6 +7,11 @@ import {
   type BotTask,
   type BotTaskStatus,
 } from "./bot-agent-crosslink";
+import {
+  assessReviewVsProductionAxes,
+  reviewStateFromBotTaskStatus,
+  type ReviewDecisionState,
+} from "./review-vs-production-status-honesty";
 
 /** Same literals as mod-5 BOT_TASK_STATUSES — do not invent a parallel enum. */
 export const BOT_TASK_STATUSES = [
@@ -55,6 +60,10 @@ export type BotTaskStatusDisplay = {
   /** status=blocked but blockedReason missing/blank. */
   blockedReasonMissing: boolean;
   resultRef?: string;
+  /** A22-N02: P1-F review axis — status=review → review_pending ≠ production_done. */
+  reviewState: ReviewDecisionState;
+  /** A22-N02: BotTask status alone never proves production execution complete. */
+  productionCompleteFromStatus: false;
 };
 
 export function botTaskStatusDisplay(
@@ -63,6 +72,9 @@ export function botTaskStatusDisplay(
   const kind = botTaskStatusKind(task.status);
   const label = botTaskStatusLabel(kind);
   const resultRef = task.resultRef?.trim() || undefined;
+  const reviewState = reviewStateFromBotTaskStatus(kind);
+  // A22-N02: BotTask status (incl. review/done) never implies production execution complete.
+  const productionCompleteFromStatus = false as const;
   if (kind === "blocked") {
     const blockedReason = task.blockedReason?.trim() || undefined;
     return {
@@ -71,6 +83,8 @@ export function botTaskStatusDisplay(
       blockedReason,
       blockedReasonMissing: !blockedReason,
       resultRef,
+      reviewState,
+      productionCompleteFromStatus,
     };
   }
   return {
@@ -78,7 +92,23 @@ export function botTaskStatusDisplay(
     label,
     blockedReasonMissing: false,
     resultRef,
+    reviewState,
+    productionCompleteFromStatus,
   };
+}
+
+/**
+ * A22-N02 helper — creation-side consumers must not treat BotTask review as production done.
+ * Optional localProductionTaskState supplies the production axis when known.
+ */
+export function botTaskReviewVsProductionAxes(
+  task: Pick<BotTask, "status">,
+  localProductionTaskState?: string | null,
+) {
+  return assessReviewVsProductionAxes({
+    botTaskStatus: task.status,
+    localProductionTaskState,
+  });
 }
 
 /** True when blockedReason is required and present (status is blocked). */

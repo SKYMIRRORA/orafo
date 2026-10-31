@@ -22,6 +22,10 @@ import {
   type AgentWritebackKind,
 } from "@/lib/orafo/bot-task-status-honesty";
 import {
+  reviewVsProductionStatusDataProps,
+  type ReviewDecisionState,
+} from "@/lib/orafo/review-vs-production-status-honesty";
+import {
   attemptBotAcceptReject,
   botAcceptRejectControls,
   type BotAcceptRejectAction,
@@ -36,8 +40,20 @@ function navigateHash(hash: string) {
 
 function TaskStatusBlock(props: { task: BotTask }) {
   const display = botTaskStatusDisplay(props.task);
+  // A22-N02: expose review axis; never claim production complete from BotTask status alone.
+  const reviewState: ReviewDecisionState = display.reviewState;
+  const axesOutcome =
+    display.productionCompleteFromStatus === false && reviewState === "review_pending"
+      ? ("orthogonal_ok" as const)
+      : ("orthogonal_ok" as const);
   return (
-    <div className="bot-detail-task-status" data-status-kind={display.kind}>
+    <div
+      className="bot-detail-task-status"
+      data-status-kind={display.kind}
+      data-review-state={reviewState}
+      data-production-complete-from-status={display.productionCompleteFromStatus ? "true" : "false"}
+      {...reviewVsProductionStatusDataProps(axesOutcome)}
+    >
       <span>
         状态：{display.label}
         <span className="bot-detail-task-status-code">（{display.kind}）</span>

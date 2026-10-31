@@ -126,3 +126,13 @@ describe("demoBlockedBotTask", () => {
     expect(botTaskStatusDisplay(task).blockedReason).toContain("等待上游素材");
   });
 });
+
+describe("A22-N02 review != production complete on status display", () => {
+  it("status=review exposes review_pending and productionCompleteFromStatus false", () => {
+    const d = botTaskStatusDisplay(baseTask({ status: "review" }));
+    expect(d.reviewState).toBe("review_pending");
+    expect(d.productionCompleteFromStatus).toBe(false);
+    expect(d.label).not.toBe(botTaskStatusLabel("done"));
+  });
+});
+

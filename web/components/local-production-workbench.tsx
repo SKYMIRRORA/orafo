@@ -14,6 +14,10 @@ import {
   productionReceiptFromLocalArtifact,
   type P1FReviewEvidenceSource,
 } from '@/lib/orafo/production-receipt-evidence-source-honesty';
+import {
+  assessReviewVsProductionAxes,
+  reviewVsProductionStatusDataProps,
+} from '@/lib/orafo/review-vs-production-status-honesty';
 import type { Snapshot } from '@/lib/orafo/types';
 import './local-production-workbench.css';
 
@@ -114,12 +118,22 @@ export function LocalProductionWorkbench(props: Props) {
         evidence: props.reviewEvidence,
       });
       const canAccept = props.canWrite && !busy && !pending && view.task.state === 'delivered' && gated.allowAcceptance && !view.error;
+      // A22-N02: expose orthogonal axes — status=review never implies production_done.
+      const axes = assessReviewVsProductionAxes({
+        botTaskStatus: props.reviewEvidence?.status,
+        localProductionTaskState: view.task.state,
+        claimProductionComplete: Boolean(
+          props.reviewEvidence?.status === 'review' &&
+            view.task.state !== 'delivered' &&
+            view.task.state !== 'accepted',
+        ),
+      });
       return <article className="pc-local-result" key={`${view.task.id}:${view.task.generation}:${view.task.runId}`} aria-label={`${name}原任务结果`}>
         <header className="pc-section-heading"><h4>{name}</h4><span>{view.task.state === 'accepted' ? '已签收' : executionState(view.task.state)}</span></header><p className="pc-muted">第 {view.task.generation} 代 · 原任务 {view.task.id} · 原运行 {view.task.runId}</p>
         {view.task.reason && <p className="pc-muted">{view.task.reason}</p>}
         <details><summary>实际固定来源：{view.task.frozen.title || '原内容'} v{view.task.frozen.objectRevision}</summary><pre>{view.task.frozen.content}</pre></details>
         {view.artifact && <><p className="pc-muted">{view.artifact.contractPassed ? '原产物合同通过' : '原产物合同未通过'} · {view.artifact.id}</p><details><summary>原工具检查报告</summary><pre>{JSON.stringify({ report: view.artifact.report, checks: view.artifact.checks, refs: view.artifact.refs }, null, 2)}</pre></details></>}
-        {objective.outcome !== 'pass' && objective.message && <p className="pc-muted" role="status" {...artifactObjectiveCheckDataProps(objective.outcome)}>{objective.message}</p>}{gated.consistency.applicable && gated.consistency.outcome !== 'consistent' && gated.consistency.message && <p className="pc-muted" role="status" {...productionReceiptEvidenceSourceDataProps(gated.consistency.outcome)}>{gated.consistency.message}</p>}{view.error && <p className="pc-error" role="alert">{view.error}</p>}
+        {objective.outcome !== 'pass' && objective.message && <p className="pc-muted" role="status" {...artifactObjectiveCheckDataProps(objective.outcome)}>{objective.message}</p>}{gated.consistency.applicable && gated.consistency.outcome !== 'consistent' && gated.consistency.message && <p className="pc-muted" role="status" {...productionReceiptEvidenceSourceDataProps(gated.consistency.outcome)}>{gated.consistency.message}</p>}{axes.outcome === 'review_as_production_done' && axes.message && <p className="pc-muted" role="status" {...reviewVsProductionStatusDataProps(axes.outcome)}>{axes.message}</p>}{view.error && <p className="pc-error" role="alert">{view.error}</p>}
         {view.text !== undefined && <details open><summary>实际文稿候选全文</summary><pre>{view.text}</pre></details>}{view.image && <ImagePreview image={view.image} />}
         {view.task.state === 'delivered' && <><label className="pc-local-check"><input type="checkbox" aria-label={`${name}签收确认`} checked={!!reviewed[view.task.id]} disabled={!canAccept} onChange={event => setReviewed(previous => ({ ...previous, [view.task.id]: event.target.checked }))} /><span>我已查看这一项的固定来源和完整结果。</span></label><button type="button" className="pc-primary" disabled={!canAccept || !reviewed[view.task.id]} onClick={() => void perform(async () => { if (!reviewed[view.task.id]) return; setReviewed({}); await result(await client.accept(inspection, view.task.id, props.reviewEvidence)); })}>签收这一项候选</button></>}
       </article>;
