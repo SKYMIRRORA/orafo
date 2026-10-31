@@ -150,3 +150,7 @@ Docs-only on this branch; feat none; **do not merge #18**. Leave untracked `back
 ## Rebase onto b27572511 (+rag-2) (2026-10-31 Asia/Singapore)
 
 - Rebased onto **gitea/master** `b27572511` (+rag-2 / rag2 Track B UI merge). Conflicts: **none** (clean replay of 45 commits). S.1b inspect **EXPECTED** retained. **No merge** (#18 unmerged; no `origin/master` push). Pre-rebase tip: `06229eda7`.
+
+## Rebase onto a14a73254 (+mod-1) (2026-10-31 Asia/Singapore)
+
+- Rebased onto **gitea/master** `a14a73254` (+mod-1 / AdminTask158 creative-admin merge). Conflicts: **none** (clean replay of 46 commits). S.1b / 2b inspect **EXPECTED** retained. **No merge** (#18 unmerged; no `origin/master` push). Pre-rebase tip: `c1f8d25c4`. Note: o11 may advance master again.
