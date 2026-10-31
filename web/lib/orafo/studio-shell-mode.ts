@@ -1,4 +1,4 @@
-/** Studio shell mode: Agent (creation) vs Bot (personal assistant). P0-A + P1-D. */
+/** Studio shell mode: Agent (creation) vs Bot (personal assistant). P0-A + P1-D + P1-D5. */
 
 export type StudioShellMode = 'agent' | 'bot';
 
@@ -11,19 +11,43 @@ export type BotRoute =
   | { kind: 'local-assistant'; hash: '#bot/local-assistant' }
   | { kind: 'not-open'; hash: string };
 
+/** empty/missing ≠ fail: local prefs have no 401; fail = storage threw. */
+export type StudioShellModeReadStatus = 'ok' | 'missing' | 'fail';
+
+export type StudioShellModeRead = {
+  mode: StudioShellMode;
+  status: StudioShellModeReadStatus;
+};
+
+/** Write-path honesty; callers must not pretend prefs survived when false. */
+export type StudioShellModePersistKind = 'write-fail' | 'read-fail';
+
 const MODES: readonly StudioShellMode[] = ['agent', 'bot'];
 
 export function parseStudioShellMode(value: unknown): StudioShellMode | null {
   return value === 'agent' || value === 'bot' ? value : null;
 }
 
-export function readStudioShellMode(storage: Pick<Storage, 'getItem'> | null | undefined = globalThis.localStorage): StudioShellMode {
+/** Distinguish ok / missing(empty|invalid) / fail. Fail must not look like unset. */
+export function inspectStudioShellMode(
+  storage: Pick<Storage, 'getItem'> | null | undefined = globalThis.localStorage,
+): StudioShellModeRead {
   try {
-    const raw = storage?.getItem(STUDIO_SHELL_MODE_KEY);
-    return parseStudioShellMode(raw) ?? 'agent';
+    if (!storage) return { mode: 'agent', status: 'fail' };
+    const raw = storage.getItem(STUDIO_SHELL_MODE_KEY);
+    if (raw == null || raw === '') return { mode: 'agent', status: 'missing' };
+    const parsed = parseStudioShellMode(raw);
+    if (!parsed) return { mode: 'agent', status: 'missing' };
+    return { mode: parsed, status: 'ok' };
   } catch {
-    return 'agent';
+    return { mode: 'agent', status: 'fail' };
   }
+}
+
+export function readStudioShellMode(
+  storage: Pick<Storage, 'getItem'> | null | undefined = globalThis.localStorage,
+): StudioShellMode {
+  return inspectStudioShellMode(storage).mode;
 }
 
 export function writeStudioShellMode(
@@ -38,6 +62,13 @@ export function writeStudioShellMode(
   } catch {
     return false;
   }
+}
+
+export function studioShellModePersistCopy(kind: StudioShellModePersistKind): string {
+  if (kind === 'read-fail') {
+    return '模式偏好暂时读不出来，已按 Agent 显示。这不是未设置。';
+  }
+  return '模式偏好暂时存不进去，刷新后可能回到上次模式。这不是切换失败。';
 }
 
 /** Strip leading # and split path + query from a location.hash-like string. */

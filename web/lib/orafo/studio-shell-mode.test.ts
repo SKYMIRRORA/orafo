@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   homeHashForMode,
+  inspectStudioShellMode,
   parseStudioShellMode,
   readStudioShellMode,
   resolveBotRoute,
   shellModeFromHash,
   splitHashRoute,
   STUDIO_SHELL_MODE_KEY,
+  studioShellModePersistCopy,
   writeStudioShellMode,
 } from './studio-shell-mode';
 
@@ -49,6 +51,25 @@ describe('studio-shell-mode prefs', () => {
     };
     expect(readStudioShellMode(broken)).toBe('agent');
     expect(writeStudioShellMode('bot', broken)).toBe(false);
+  });
+
+  it('inspect distinguishes missing vs fail vs ok (empty≠fail; no 401 on local prefs)', () => {
+    const storage = memoryStorage();
+    expect(inspectStudioShellMode(storage)).toEqual({ mode: 'agent', status: 'missing' });
+    expect(inspectStudioShellMode(null)).toEqual({ mode: 'agent', status: 'fail' });
+    writeStudioShellMode('bot', storage);
+    expect(inspectStudioShellMode(storage)).toEqual({ mode: 'bot', status: 'ok' });
+    storage.values.set(STUDIO_SHELL_MODE_KEY, 'nope');
+    expect(inspectStudioShellMode(storage)).toEqual({ mode: 'agent', status: 'missing' });
+    const broken = { getItem: () => { throw new Error('blocked'); } };
+    expect(inspectStudioShellMode(broken)).toEqual({ mode: 'agent', status: 'fail' });
+  });
+
+  it('persist copy separates read-fail from write-fail', () => {
+    expect(studioShellModePersistCopy('read-fail')).toContain('读不出来');
+    expect(studioShellModePersistCopy('read-fail')).toContain('不是未设置');
+    expect(studioShellModePersistCopy('write-fail')).toContain('存不进去');
+    expect(studioShellModePersistCopy('write-fail')).toContain('不是切换失败');
   });
 
   it('reads mode from #home?mode= query', () => {

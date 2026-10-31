@@ -43,3 +43,7 @@
 .personal-mode-switch > button[aria-pressed=true]{background:color-mix(in oklab,var(--seal) 18%,var(--ds-surface-3,#343434));color:var(--seal);box-shadow:0 1px 0 color-mix(in oklab,var(--seal) 32%,transparent)}
 .personal-mode-switch > button:focus-visible{outline:2px solid #77ccd6;outline-offset:2px}
 .personal-mode-switch > button:disabled{opacity:.55;cursor:default}
+
+/* P1-D5: mode prefs fail-only honesty note — reuse existing type colors; no new ModeSwitch tokens */
+.personal-mode-switch-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.personal-mode-persist-note{margin:0;font-size:12px;line-height:1.5;color:#bdb8ac;max-width:36rem}

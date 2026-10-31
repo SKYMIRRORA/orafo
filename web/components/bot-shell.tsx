@@ -13,7 +13,7 @@ import {
   BOT_LOCAL_ASSISTANT_WIRING,
   resolveBotLocalAssistantState,
 } from '@/lib/orafo/bot-local-assistant';
-import type { BotRoute, StudioShellMode } from '@/lib/orafo/studio-shell-mode';
+import type { BotRoute, StudioShellMode, StudioShellModePersistKind } from '@/lib/orafo/studio-shell-mode';
 
 function goHash(hash: string) {
   history.pushState(null, '', hash);
@@ -23,11 +23,12 @@ function goHash(hash: string) {
 function ShellChrome(props: {
   shellMode: StudioShellMode;
   onShellMode: (mode: StudioShellMode) => void;
+  persistKind?: StudioShellModePersistKind | null;
   children: ReactNode;
 }) {
   return (
     <>
-      <StudioShellModeSwitch mode={props.shellMode} onChange={props.onShellMode} />
+      <StudioShellModeSwitch mode={props.shellMode} onChange={props.onShellMode} persistKind={props.persistKind} />
       {props.children}
     </>
   );
@@ -37,12 +38,13 @@ function ShellChrome(props: {
 function BotAdminShell(props: {
   shellMode: StudioShellMode;
   onShellMode: (mode: StudioShellMode) => void;
+  persistKind?: StudioShellModePersistKind | null;
 }) {
   const listUi = resolveBotAdminListState({ wiring: BOT_ADMIN_LIST_WIRING });
 
   return (
     <section data-bot-route="admin" aria-label="助手管理" data-list-wiring={BOT_ADMIN_LIST_WIRING}>
-      <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode}>
+      <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind}>
         <header>
           <h1>助手管理</h1>
         </header>
@@ -74,6 +76,7 @@ function BotAdminShell(props: {
 function BotAdminCreateForm(props: {
   shellMode: StudioShellMode;
   onShellMode: (mode: StudioShellMode) => void;
+  persistKind?: StudioShellModePersistKind | null;
 }) {
   const [name, setName] = useState('');
   const [summary, setSummary] = useState('');
@@ -86,7 +89,7 @@ function BotAdminCreateForm(props: {
 
   return (
     <section data-bot-route="admin-new" aria-label="新建助手">
-      <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode}>
+      <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind}>
         <header>
           <h1>新建助手</h1>
         </header>
@@ -139,6 +142,7 @@ function BotAdminCreateForm(props: {
 function BotLocalAssistantShell(props: {
   shellMode: StudioShellMode;
   onShellMode: (mode: StudioShellMode) => void;
+  persistKind?: StudioShellModePersistKind | null;
 }) {
   const ui = resolveBotLocalAssistantState({ wiring: BOT_LOCAL_ASSISTANT_WIRING });
 
@@ -148,7 +152,7 @@ function BotLocalAssistantShell(props: {
       aria-label="本机助手"
       data-local-assistant-wiring={BOT_LOCAL_ASSISTANT_WIRING}
     >
-      <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode}>
+      <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind}>
         <header>
           <h1>本机助手</h1>
         </header>
@@ -177,24 +181,25 @@ export function BotShell(props: {
   route: BotRoute;
   shellMode: StudioShellMode;
   onShellMode: (mode: StudioShellMode) => void;
+  persistKind?: StudioShellModePersistKind | null;
   onOpenBotHome?: () => void;
 }) {
   if (props.route.kind === 'admin') {
-    return <BotAdminShell shellMode={props.shellMode} onShellMode={props.onShellMode} />;
+    return <BotAdminShell shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind} />;
   }
 
   if (props.route.kind === 'admin-new') {
-    return <BotAdminCreateForm shellMode={props.shellMode} onShellMode={props.onShellMode} />;
+    return <BotAdminCreateForm shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind} />;
   }
 
   if (props.route.kind === 'local-assistant') {
-    return <BotLocalAssistantShell shellMode={props.shellMode} onShellMode={props.onShellMode} />;
+    return <BotLocalAssistantShell shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind} />;
   }
 
   if (props.route.kind === 'not-open') {
     return (
       <section data-bot-route="not-open" aria-label="尚未开放">
-        <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode}>
+        <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind}>
           <div role="status">
             <h1>尚未开放</h1>
             <p>{props.route.hash}</p>
@@ -209,7 +214,7 @@ export function BotShell(props: {
 
   return (
     <section data-bot-route="list" aria-label="助手">
-      <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode}>
+      <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind}>
         <div role="status" data-empty-state="pending-list">
           <h1>助手</h1>
           <p>列表即将接入</p>
@@ -231,11 +236,12 @@ export function BotShell(props: {
 export function BotHomeEntry(props: {
   shellMode: StudioShellMode;
   onShellMode: (mode: StudioShellMode) => void;
+  persistKind?: StudioShellModePersistKind | null;
   onEnterBot: () => void;
 }) {
   return (
     <div data-bot-home-entry="">
-      <StudioShellModeSwitch mode={props.shellMode} onChange={props.onShellMode} />
+      <StudioShellModeSwitch mode={props.shellMode} onChange={props.onShellMode} persistKind={props.persistKind} />
       <section aria-label="助手入口">
         <h1>助手</h1>
         <button type="button" className="primary-button" onClick={props.onEnterBot}>进入助手</button>
