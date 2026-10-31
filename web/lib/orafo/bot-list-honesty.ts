@@ -56,3 +56,16 @@ export function botListEmptyNote(): string {
 export function botGoalsEmptyNote(): string {
   return "暂无进行中的目标或待审项；不是读取失败。";
 }
+
+
+/** Detail shell lookup kinds — missing ≠ list auth/fail; no async detail load yet. */
+export type BotDetailShellKind = "shell" | "missing";
+
+export function botDetailShellKind(bot: BotListItem | undefined | null): BotDetailShellKind {
+  return bot ? "shell" : "missing";
+}
+
+/** Honest missing-bot copy — not 401/403/empty-list/load-error. */
+export function botDetailMissingNote(): string {
+  return "未找到该 Bot；可返回列表查看现有项。不是未登录、不是无权限、也不是列表加载失败。";
+}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ExternalLink, Sparkles } from "lucide-react";
 import { getMockBot } from "@/lib/orafo/bot-list-store";
+import { botDetailMissingNote, botDetailShellKind } from "@/lib/orafo/bot-list-honesty";
 import {
   buildAgentDeepLink,
   demoBotTaskForShell,
@@ -32,17 +33,17 @@ function TaskStatusBlock(props: { task: BotTask }) {
   return (
     <div className="bot-detail-task-status" data-status-kind={display.kind}>
       <span>
-        ???{display.label}
-        <span className="bot-detail-task-status-code">?{display.kind}?</span>
+        状态：{display.label}
+        <span className="bot-detail-task-status-code">（{display.kind}）</span>
       </span>
       {display.kind === "blocked" && display.blockedReason && (
         <span className="bot-detail-task-blocked-reason" role="status">
-          ?????{display.blockedReason}
+          受阻原因：{display.blockedReason}
         </span>
       )}
       {display.kind === "blocked" && display.blockedReasonMissing && (
         <span className="bot-detail-task-blocked-reason is-missing" role="status">
-          ????????blocked ?? blockedReason?
+          受阻原因未填写（blocked 需要 blockedReason）
         </span>
       )}
       {display.resultRef && (
@@ -75,7 +76,7 @@ function AcceptRejectActions(props: {
           title={ar.approveDisabled ? ar.notWiredMessage : undefined}
           onClick={() => props.onAction("approve")}
         >
-          ??
+          通过
         </button>
         <button
           type="button"
@@ -84,7 +85,7 @@ function AcceptRejectActions(props: {
           title={ar.rejectDisabled ? ar.notWiredMessage : undefined}
           onClick={() => props.onAction("reject")}
         >
-          ??
+          驳回
         </button>
       </div>
       {shownMessage && (
@@ -102,7 +103,7 @@ function AcceptRejectActions(props: {
 
 export function BotDetailShell(props: { botId: string; onBack: () => void }) {
   const bot = getMockBot(props.botId);
-  const title = bot?.name ?? "Bot ??";
+  const title = bot?.name ?? "Bot 详情";
   const [task, setTask] = useState<BotTask | null>(() =>
     bot ? demoBotTaskForShell(props.botId) : null,
   );
@@ -124,7 +125,7 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
     setAcceptRejectMessage(null);
   }, [bot, props.botId]);
 
-  // Query-param mock path: #bot/:id?taskId=?&mockAgentComplete=1
+  // Query-param mock path: #bot/:id?taskId=…&mockAgentComplete=1
   useEffect(() => {
     if (!task || mockApplied.current) return;
     const hash = typeof location !== "undefined" ? location.hash : "";
@@ -133,7 +134,7 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
     if (fromHash && fromHash !== task.id) return;
     mockApplied.current = true;
     const result = attemptAgentCreativeWriteback(task, {
-      resultRef: task.resultRef ?? `local:mock-result:${task.id}`,
+      resultRef: task.resultRef ?? local:mock-result:,
     });
     setWritebackKind(result.kind);
     setWritebackMessage(result.message);
@@ -154,7 +155,7 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
         simulate,
         resultRef:
           simulate === "success"
-            ? current.resultRef ?? `local:mock-result:${current.id}`
+            ? current.resultRef ?? local:mock-result:
             : current.resultRef,
       });
       setWritebackKind(result.kind);
@@ -175,18 +176,18 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
   };
 
   return (
-    <div className="bot-detail" data-bot-detail-kind={bot ? "shell" : "missing"}>
+    <div className="bot-detail" data-bot-detail-kind={botDetailShellKind(bot)}>
       <button type="button" className="bot-detail-back" onClick={props.onBack}>
-        <ArrowLeft size={14} aria-hidden="true" />?? Bot ??
+        <ArrowLeft size={14} aria-hidden="true" />返回 Bot 列表
       </button>
       <h1>{title}</h1>
       {bot?.roleBrief && <p>{bot.roleBrief}</p>}
-      {!bot && <p role="status">???? Bot????????????</p>}
+      {!bot && <p role="status">{botDetailMissingNote()}</p>}
       <details className="bot-detail-scope">
-        <summary>????</summary>
+        <summary>本页范围</summary>
         <p>
-          ?????????????????????????????????? stub???/?/???????????????
-          API?????????????????? / ??????????????? not-wired???????
+          会话与任务板由后续切片提供。本页为可点入的占位壳；状态展示与本地回写 stub（成功/空/失败）可在下方核对。无真实回写
+          API，不假装后端成功。验收「通过 / 驳回」在无 API 时为 not-wired（按钮禁用），不发明驳回目标状态。
         </p>
       </details>
 
@@ -196,7 +197,7 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
           aria-labelledby="bot-detail-task-title"
           data-task-status={task.status}
         >
-          <h2 id="bot-detail-task-title">??</h2>
+          <h2 id="bot-detail-task-title">任务</h2>
           <div className="bot-detail-task-row">
             <div>
               <strong>{task.title}</strong>
@@ -205,7 +206,7 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
             <div className="bot-detail-task-actions">
               {task.openInAgent && (
                 <button type="button" className="bot-detail-agent-cta" onClick={openInAgent}>
-                  <ExternalLink size={14} aria-hidden="true" />? Agent ???
+                  <ExternalLink size={14} aria-hidden="true" />在 Agent 中打开
                 </button>
               )}
               <button
@@ -213,21 +214,21 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
                 className="bot-detail-mock-writeback"
                 onClick={() => runWriteback("success")}
               >
-                <Sparkles size={14} aria-hidden="true" />????????
+                <Sparkles size={14} aria-hidden="true" />模拟创作完成回写
               </button>
               <button
                 type="button"
                 className="bot-detail-mock-writeback is-secondary"
                 onClick={() => runWriteback("empty")}
               >
-                ???????
+                模拟空结果回写
               </button>
               <button
                 type="button"
                 className="bot-detail-mock-writeback is-secondary"
                 onClick={() => runWriteback("error")}
               >
-                ??????
+                模拟回写失败
               </button>
             </div>
           </div>
@@ -255,7 +256,7 @@ export function BotDetailShell(props: { botId: string; onBack: () => void }) {
           aria-labelledby="bot-detail-blocked-title"
           data-task-status={blockedSample.status}
         >
-          <h2 id="bot-detail-blocked-title">????</h2>
+          <h2 id="bot-detail-blocked-title">受阻示例</h2>
           <div className="bot-detail-task-row">
             <div>
               <strong>{blockedSample.title}</strong>
