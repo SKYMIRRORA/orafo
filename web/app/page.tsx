@@ -15,7 +15,7 @@ import { AlertTriangle, Aperture, Archive, ArchiveRestore, AudioLines, Bell, Cla
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { StudioShell, StudioSidebar } from '@/components/studio-sidebar';
 import { CreativeAdmin } from '@/components/creative-admin';
-import { BotDesk } from '@/components/bot/bot-desk';
+import { BotDetailShell } from '@/components/bot-mode/bot-detail-shell';
 import { CommunityRecommendations } from '@/components/community/community-app';
 import { StudioTopbar } from '@/components/studio-topbar';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -705,7 +705,7 @@ function HomeContent(){
 {view==='bot'&&(!botRoute||botRoute.kind==='list')&&<BotShell route={botRoute??{kind:'list',hash:'#bot'}} shellMode={shellMode} onShellMode={applyShellMode} persistKind={modePersistKind} onOpenBotHome={()=>{history.pushState(null,'','#bot');window.dispatchEvent(new HashChangeEvent('hashchange'))}}/>}
  {view==='bot'&&botRoute&&(botRoute.kind==='local-assistant'||botRoute.kind==='not-open'||botRoute.kind==='admin'||botRoute.kind==='admin-new')&&<BotShell route={botRoute} shellMode={shellMode} onShellMode={applyShellMode} persistKind={modePersistKind} onOpenBotHome={()=>{history.pushState(null,'','#bot');window.dispatchEvent(new HashChangeEvent('hashchange'))}}/>}
  {view==='bot-admin'&&(botRoute&&(botRoute.kind==='admin'||botRoute.kind==='admin-new'||botRoute.kind==='not-open')?<BotShell route={botRoute} shellMode={shellMode} onShellMode={applyShellMode} persistKind={modePersistKind} onOpenBotHome={()=>{history.pushState(null,'','#bot');window.dispatchEvent(new HashChangeEvent('hashchange'))}}/>:<BotAdminUnavailable onBack={()=>{setView('bot');history.pushState(null,'','#bot');window.dispatchEvent(new HashChangeEvent('hashchange'))}}/>)}
- {view==='bot-detail'&&<BotDesk key={`${session.workspace.id}:${session.user.id}:bot:${botId||'none'}`} botId={botId||null} onClose={()=>{setBotId('');setBotRoute({kind:'list',hash:'#bot'});setView('bot');history.pushState(null,'','#bot');window.dispatchEvent(new HashChangeEvent('hashchange'))}} onOpenDemoBot={()=>{setBotId('local-assistant');history.pushState(null,'','#bot/local-assistant');window.dispatchEvent(new HashChangeEvent('hashchange'))}} />}
+ {view==='bot-detail'&&<BotDetailShell key={`${session.workspace.id}:${session.user.id}:bot:${botId||'none'}`} botId={botId||'missing-bot-id'} onBack={()=>{setBotId('');setBotRoute({kind:'list',hash:'#bot'});history.pushState(null,'','#bot');window.dispatchEvent(new HashChangeEvent('hashchange'))}} />}
  {view==='knowledge'&&<KnowledgeLibrary key={`${session.workspace.id}:${session.user.id}`} namespace={`${session.workspace.id}:${session.user.id}`} onCreate={beginCreation} canManage={session.role==='owner'||session.role==='editor'}/>}
  {view==='messages'&&<PlatformMessages key={`${session.workspace.id}:${session.user.id}`} namespace={`${session.workspace.id}:${session.user.id}`} assistantTrigger={xiaopai.trigger} owner={session.role==='owner'} developer={developer} onOpen={action=>{if(action==='membership'){window.dispatchEvent(new Event('orafo:open-membership'));return}if(action==='console'){openDeveloperTool('console');return}if(action==='home'||action==='projects'||action==='skills'||action==='knowledge'||action==='explore'||action==='director')navigate(action)}}/>}
  {view==='director'&&<DirectorConsole initialPreset={directorPreset} onConsumePreset={()=>setDirectorPreset(null)} onClose={()=>navigate('home')} />}
