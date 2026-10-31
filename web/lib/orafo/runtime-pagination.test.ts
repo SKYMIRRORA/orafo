@@ -52,4 +52,24 @@ describe("read-only runtime history pagination", () => {
     await listRunsPage(ids.project, ids.branch, { limit: 25, cursor: "a+b" });
     expect(request).toHaveBeenCalledWith("GET", `/runtime/runs?projectId=${ids.project}&branchId=${ids.branch}&limit=25&cursor=a%2Bb`);
   });
+
+  it("rejects a missing required runs field instead of inventing empty success", async () => {
+    const request = vi.spyOn(api, "request").mockResolvedValueOnce({ nextCursor: undefined } as never);
+    await expect(listRunsPage(ids.project, ids.branch)).rejects.toThrow("不完整");
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects null / non-array runs as contract breaks, not legal empty", async () => {
+    const request = vi.spyOn(api, "request");
+    request.mockResolvedValueOnce({ runs: null } as never);
+    await expect(listRunsPage(ids.project, ids.branch)).rejects.toThrow("不完整");
+    request.mockResolvedValueOnce({ runs: "none" } as never);
+    await expect(listRunsPage(ids.project, ids.branch)).rejects.toThrow("不完整");
+  });
+
+  it("still accepts a present empty runs array as legal empty", async () => {
+    vi.spyOn(api, "request").mockResolvedValueOnce({ runs: [] });
+    await expect(listRunsPage(ids.project, ids.branch)).resolves.toEqual({ runs: [] });
+  });
+
 });

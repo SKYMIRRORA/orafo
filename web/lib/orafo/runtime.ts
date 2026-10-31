@@ -1,6 +1,7 @@
 import type { NodeKind, Project } from "@/lib/studio";
 import { api, OrafoApiError } from "./http";
 import { shownError } from "./shown-error";
+import { readRequiredArrayField } from "./structural-response-contract";
 import { compileFilmImagePrompt, requireFilmCompiledPrompt } from "./film-prompt";
 import { compileRecipeGoal } from "./node-look";
 import type { ReferenceFence } from "./reference-fence";
@@ -89,8 +90,9 @@ export async function listRunsPage(projectId: string, branchId: string, options:
   if (options.limit !== undefined) query.set("limit", String(options.limit));
   if (options.cursor) query.set("cursor", options.cursor);
   const body = await api.request<{ runs?: RunRow[]; nextCursor?: string }>("GET", `/runtime/runs?${query}`);
-  if (body.runs !== undefined && !Array.isArray(body.runs) || body.nextCursor !== undefined && (typeof body.nextCursor !== "string" || body.nextCursor.length > 1024)) throw new Error("原运行分页回执不完整，请刷新核对；没有重新生成。");
-  const runs = body.runs ?? [];
+  const runsField = readRequiredArrayField<RunRow>(body, "runs");
+  if (!runsField.ok || body.nextCursor !== undefined && (typeof body.nextCursor !== "string" || body.nextCursor.length > 1024)) throw new Error("原运行分页回执不完整，请刷新核对；没有重新生成。");
+  const runs = runsField.items;
   if (runs.some(run => !run?.id || run.scope?.projectId !== projectId || run.scope?.branchId !== branchId)) throw new Error("原运行分页范围不匹配，没有采用或重派。");
   return { runs, ...(body.nextCursor ? { nextCursor: body.nextCursor } : {}) };
 }
@@ -124,7 +126,9 @@ export async function resumeRun(run: RunRow): Promise<void> {
 
 export async function getCapabilities(): Promise<Capability[]> {
   const body = await api.request<{ capabilities?: Capability[] }>("GET", "/runtime/capabilities");
-  return body.capabilities ?? [];
+  const field = readRequiredArrayField<Capability>(body, "capabilities");
+  if (!field.ok) throw new Error("原能力列表回执不完整，请刷新核对；没有重新生成。");
+  return field.items;
 }
 
 export function getUsage(projectId?: string): Promise<Usage> {
