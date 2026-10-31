@@ -56,8 +56,11 @@ import {
   type BotAcceptance,
 } from '@/lib/orafo/bot-acceptances-api';
 import {
+  BOT_DETAIL_EMPTY_NAME_COPY,
   botDetailKindFromUnknownError,
+  botDetailShouldSave,
   botDetailStatusNote,
+  resolveBotDetailSaveState,
   type BotDetailShellKind,
 } from '@/lib/orafo/bot-detail';
 import type { BotRoute, StudioShellMode, StudioShellModePersistKind } from '@/lib/orafo/studio-shell-mode';
@@ -431,6 +434,8 @@ function BotDetailShell(props: {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveKind, setSaveKind] = useState<BotsErrorKind | null>(null);
+  const saveInFlight = useRef(false);
+  const saveUi = resolveBotDetailSaveState({ name, saving, saveError });
 
   useEffect(() => {
     let cancelled = false;
@@ -438,6 +443,7 @@ function BotDetailShell(props: {
     setBot(null);
     setSaveError(null);
     setSaveKind(null);
+    saveInFlight.current = false;
     botsApi
       .get(props.botId)
       .then(out => {
@@ -460,7 +466,22 @@ function BotDetailShell(props: {
 
   async function onSave(event: FormEvent) {
     event.preventDefault();
-    if (!bot || saving) return;
+    // Sync latch + shouldSave: React disabled= lags one paint; without this, rapid clicks duplicate PATCH.
+    if (
+      !bot ||
+      !botDetailShouldSave({
+        name,
+        saving,
+        inFlight: saveInFlight.current,
+      })
+    ) {
+      if (bot && !name.trim()) {
+        setSaveKind(null);
+        setSaveError(BOT_DETAIL_EMPTY_NAME_COPY);
+      }
+      return;
+    }
+    saveInFlight.current = true;
     setSaving(true);
     setSaveError(null);
     setSaveKind(null);
@@ -479,6 +500,7 @@ function BotDetailShell(props: {
       setSaveKind(errKind);
       setSaveError(botsErrorCopy(errKind, 'patch'));
     } finally {
+      saveInFlight.current = false;
       setSaving(false);
     }
   }
@@ -556,13 +578,28 @@ function BotDetailShell(props: {
                 />
               </label>
               <div className="empty-state-actions">
-                <button type="submit" className="primary-button" disabled={saving} data-bot-detail-save="">
+                <button
+                  type="submit"
+                  className="primary-button"
+                  disabled={!saveUi.canSave}
+                  aria-disabled={!saveUi.canSave}
+                  data-bot-detail-save=""
+                >
                   {saving ? '保存中…' : '保存'}
                 </button>
               </div>
               {saveError && (
-                <p role="alert" data-bot-detail-save-error="" data-bot-detail-save-error-kind={saveKind ?? 'other'}>
+                <p
+                  role="alert"
+                  data-bot-detail-save-error=""
+                  data-bot-detail-save-error-kind={saveKind ?? (saveUi.emptyName ? 'validation' : 'other')}
+                >
                   {saveError}
+                </p>
+              )}
+              {!saveError && saveUi.emptyName && (
+                <p role="status" data-bot-detail-empty-name="">
+                  {saveUi.copy}
                 </p>
               )}
             </form>

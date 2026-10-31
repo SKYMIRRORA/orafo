@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { OrafoApiError } from './http';
 import { BOTS_UX_COPY } from './bots-api';
 import {
+  BOT_DETAIL_EMPTY_NAME_COPY,
   botDetailKindFromErrorKind,
   botDetailKindFromUnknownError,
+  botDetailShouldSave,
   botDetailStatusNote,
+  resolveBotDetailSaveState,
 } from './bot-detail';
 
 describe('bot-detail honesty', () => {
@@ -28,5 +31,36 @@ describe('bot-detail honesty', () => {
     expect(botDetailKindFromUnknownError(new OrafoApiError(500, { code: 'unavailable', message: 'x' }))).toBe(
       'load-error',
     );
+  });
+});
+
+describe('bot-detail save gate (create-pattern latch / empty name)', () => {
+  it('botDetailShouldSave blocks empty/whitespace name, saving, and inFlight', () => {
+    expect(botDetailShouldSave({ name: '' })).toBe(false);
+    expect(botDetailShouldSave({ name: '   ' })).toBe(false);
+    expect(botDetailShouldSave({ name: '助手', saving: true })).toBe(false);
+    expect(botDetailShouldSave({ name: '助手', inFlight: true })).toBe(false);
+    expect(botDetailShouldSave({ name: '助手', saving: true, inFlight: true })).toBe(false);
+    expect(botDetailShouldSave({ name: '助手' })).toBe(true);
+  });
+
+  it('resolveBotDetailSaveState: empty name copy; saving disables; error keeps canSave', () => {
+    expect(resolveBotDetailSaveState({ name: '' })).toEqual({
+      canSave: false,
+      emptyName: true,
+      copy: BOT_DETAIL_EMPTY_NAME_COPY,
+    });
+    expect(BOT_DETAIL_EMPTY_NAME_COPY).toMatch(/请填写名称/);
+    expect(resolveBotDetailSaveState({ name: '助手', saving: true })).toEqual({
+      canSave: false,
+      emptyName: false,
+      copy: '',
+    });
+    expect(resolveBotDetailSaveState({ name: '助手', saveError: '保存失败' })).toEqual({
+      canSave: true,
+      emptyName: false,
+      copy: '保存失败',
+    });
+    expect(resolveBotDetailSaveState({ name: '助手' }).canSave).toBe(true);
   });
 });
