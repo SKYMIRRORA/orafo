@@ -1,6 +1,10 @@
 "use client";
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { StudioShellModeSwitch } from '@/components/studio-shell-mode-switch';
+import {
+  BOT_ADMIN_CREATE_WIRING,
+  resolveBotAdminCreateState,
+} from '@/lib/orafo/bot-admin-create';
 import type { BotRoute, StudioShellMode } from '@/lib/orafo/studio-shell-mode';
 
 function goHash(hash: string) {
@@ -49,21 +53,18 @@ function BotAdminShell(props: {
   );
 }
 
-type CreateSubmitState = 'idle' | 'not-wired';
-
-/** P1-D: create-bot form placeholder — local fields only; no fake backend success. */
+/** P1-D2: create form — honest stub when create API absent; disabled submit; no fake success. */
 function BotAdminCreateForm(props: {
   shellMode: StudioShellMode;
   onShellMode: (mode: StudioShellMode) => void;
 }) {
   const [name, setName] = useState('');
   const [summary, setSummary] = useState('');
-  const [submitState, setSubmitState] = useState<CreateSubmitState>('idle');
+  const createUi = resolveBotAdminCreateState({ wiring: BOT_ADMIN_CREATE_WIRING, name });
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    // Honest: create API not wired. Never pretend success.
-    setSubmitState('not-wired');
+    // Honest: create API not wired. Never pretend success / invent bot id.
   };
 
   return (
@@ -72,19 +73,15 @@ function BotAdminCreateForm(props: {
         <header>
           <h1>新建助手</h1>
         </header>
-        <form onSubmit={onSubmit} data-bot-admin-create="">
+        <form onSubmit={onSubmit} data-bot-admin-create="" data-create-wiring={BOT_ADMIN_CREATE_WIRING}>
           <label>
             <span>名称</span>
             <input
               type="text"
               name="name"
               value={name}
-              onChange={event => {
-                setName(event.target.value);
-                if (submitState !== 'idle') setSubmitState('idle');
-              }}
+              onChange={event => setName(event.target.value)}
               autoComplete="off"
-              required
             />
           </label>
           <label>
@@ -92,22 +89,26 @@ function BotAdminCreateForm(props: {
             <textarea
               name="summary"
               value={summary}
-              onChange={event => {
-                setSummary(event.target.value);
-                if (submitState !== 'idle') setSubmitState('idle');
-              }}
+              onChange={event => setSummary(event.target.value)}
               rows={3}
             />
           </label>
           <div className="empty-state-actions">
-            <button type="submit" className="primary-button">提交</button>
+            <button
+              type="submit"
+              className="primary-button"
+              disabled={!createUi.canSubmit}
+              aria-disabled={!createUi.canSubmit}
+            >
+              提交
+            </button>
             <button type="button" className="secondary-button" onClick={() => goHash('#bot-admin')}>
               返回管理
             </button>
           </div>
-          {submitState === 'not-wired' && (
-            <p role="status" data-create-state="not-wired">
-              尚未接线。已记录本地填写内容，创建接口仍在核对中，不会假装创建成功。
+          {createUi.copy && (
+            <p role="status" data-create-state={createUi.state}>
+              {createUi.copy}
             </p>
           )}
         </form>
