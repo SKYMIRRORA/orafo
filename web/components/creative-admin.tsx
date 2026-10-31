@@ -14,7 +14,14 @@ import {
   type AdminTaskStatus,
   adminTaskEventLabel,
 } from '@/lib/orafo/admin-task';
-import { adminTaskApi, isAdminTaskApiUnavailable } from '@/lib/orafo/admin-task-api';
+import {
+  ADMIN_TASK_UX_COPY,
+  adminTaskApi,
+  adminTaskErrorCopy,
+  classifyAdminTaskError,
+  isAdminTaskApiUnavailable,
+  type AdminTaskErrorKind,
+} from '@/lib/orafo/admin-task-api';
 
 function newId() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
@@ -29,23 +36,99 @@ function StatusBadge({ status }: { status: AdminTaskStatus }) {
   );
 }
 
-type PersistMode = 'api' | 'local' | 'loading';
+type PersistMode = 'api' | 'local' | 'loading' | 'blocked';
+
+type GateKind = 'no_project' | 'no_permission' | 'not_logged_in' | null;
+
+function GatePanel(props: {
+  kind: Exclude<GateKind, null>;
+  onPickProject?: () => void;
+  onClose?: () => void;
+}) {
+  const copy =
+    props.kind === 'no_project'
+      ? ADMIN_TASK_UX_COPY.noProject
+      : props.kind === 'no_permission'
+        ? ADMIN_TASK_UX_COPY.noPermission
+        : ADMIN_TASK_UX_COPY.notLoggedIn;
+  return (
+    <section
+      className="creative-admin creative-admin-blocked"
+      aria-label="创作管理员"
+      data-creative-admin="p0"
+      data-gate={props.kind}
+      data-persist="blocked"
+    >
+      <header className="creative-admin-header">
+        <div>
+          <h1>创作管理员</h1>
+          <p className="creative-admin-lead">用一句话说目标即可；进度像快递单。不管私事聊天——那是个人助手的事。</p>
+        </div>
+        {props.onClose ? (
+          <button type="button" className="secondary-button" onClick={props.onClose}>
+            关闭
+          </button>
+        ) : null}
+      </header>
+      <div className="creative-admin-gate" role="status" data-empty-state={props.kind}>
+        <h2>{copy.title}</h2>
+        <p>{copy.body}</p>
+        {props.kind === 'no_project' && props.onPickProject ? (
+          <button type="button" className="primary-button" onClick={props.onPickProject}>
+            {ADMIN_TASK_UX_COPY.noProject.action}
+          </button>
+        ) : null}
+      </div>
+    </section>
+  );
+}
 
 export function CreativeAdmin(props: {
+  /** Real project id; empty/missing means no project context (do not fake workspace id). */
+  projectId?: string;
+  projectTitle?: string;
+  namespace: string;
+  initialTasks?: AdminTask[];
+  onClose?: () => void;
+  /** Explicit project presence; defaults from projectId. */
+  hasProject?: boolean;
+  /** Workspace owner (council / creative-admin write boundary). */
+  isOwner?: boolean;
+  /** Browser session signed in. Defaults true when mounted inside auth shell. */
+  isAuthenticated?: boolean;
+  onPickProject?: () => void;
+}) {
+  const hasProject = props.hasProject ?? Boolean(props.projectId?.trim());
+  const isOwner = props.isOwner !== false;
+  const isAuthenticated = props.isAuthenticated !== false;
+  const gate: GateKind = !isAuthenticated ? 'not_logged_in' : !isOwner ? 'no_permission' : !hasProject ? 'no_project' : null;
+
+  if (gate) {
+    return <GatePanel kind={gate} onPickProject={props.onPickProject} onClose={props.onClose} />;
+  }
+
+  return <CreativeAdminWorkspace {...props} projectId={props.projectId!.trim()} />;
+}
+
+function CreativeAdminWorkspace(props: {
   projectId: string;
   projectTitle?: string;
   namespace: string;
   initialTasks?: AdminTask[];
   onClose?: () => void;
+  onPickProject?: () => void;
 }) {
-  const storageKey = `orafo:creative-admin:${props.namespace}`;
+  const projectId = props.projectId;
+  const storageKey = `orafo:creative-admin:${props.namespace}:${projectId}`;
   const [tasks, setTasks] = useState<AdminTask[]>(() => props.initialTasks ?? []);
   const [goal, setGoal] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [errorKind, setErrorKind] = useState<AdminTaskErrorKind | null>(null);
   const [planOpen, setPlanOpen] = useState(false);
   const [persistMode, setPersistMode] = useState<PersistMode>('loading');
   const [busy, setBusy] = useState(false);
+  const [accessGate, setAccessGate] = useState<GateKind>(null);
 
   const persistLocal = useCallback(
     (next: AdminTask[]) => {
@@ -59,14 +142,26 @@ export function CreativeAdmin(props: {
     [storageKey],
   );
 
+  const loadLocal = useCallback(() => {
+    try {
+      const raw = window.sessionStorage.getItem(storageKey);
+      const parsed = raw ? (JSON.parse(raw) as AdminTask[]) : [];
+      setTasks(Array.isArray(parsed) ? parsed : props.initialTasks ?? []);
+    } catch {
+      setTasks(props.initialTasks ?? []);
+    }
+  }, [storageKey, props.initialTasks]);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const listed = await adminTaskApi.list(props.projectId);
+        const listed = await adminTaskApi.list(projectId);
         if (cancelled) return;
         setTasks(listed.tasks);
         setPersistMode('api');
+        setAccessGate(null);
+        setErrorKind(null);
         try {
           window.sessionStorage.removeItem(storageKey);
         } catch {
@@ -74,25 +169,38 @@ export function CreativeAdmin(props: {
         }
       } catch (e) {
         if (cancelled) return;
+        const kind = classifyAdminTaskError(e);
+        if (kind === 'unauthenticated') {
+          setAccessGate('not_logged_in');
+          setPersistMode('blocked');
+          setErrorKind(kind);
+          setError(adminTaskErrorCopy(kind));
+          return;
+        }
+        if (kind === 'forbidden') {
+          setAccessGate('no_permission');
+          setPersistMode('blocked');
+          setErrorKind(kind);
+          setError(adminTaskErrorCopy(kind));
+          return;
+        }
         if (isAdminTaskApiUnavailable(e)) {
-          try {
-            const raw = window.sessionStorage.getItem(storageKey);
-            const parsed = raw ? (JSON.parse(raw) as AdminTask[]) : [];
-            setTasks(Array.isArray(parsed) ? parsed : props.initialTasks ?? []);
-          } catch {
-            setTasks(props.initialTasks ?? []);
-          }
+          loadLocal();
           setPersistMode('local');
+          setErrorKind(kind);
+          setError(kind === 'schema_missing' ? ADMIN_TASK_UX_COPY.schemaLocalFallback : '');
         } else {
-          setError(e instanceof Error ? e.message : '加载任务失败');
+          setError(e instanceof Error ? e.message : ADMIN_TASK_UX_COPY.loadFailed);
+          setErrorKind(kind);
           setPersistMode('local');
+          loadLocal();
         }
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [props.projectId, props.initialTasks, storageKey]);
+  }, [projectId, props.initialTasks, storageKey, loadLocal]);
 
   const selected = useMemo(() => tasks.find(t => t.id === selectedId) ?? null, [tasks, selectedId]);
 
@@ -107,41 +215,52 @@ export function CreativeAdmin(props: {
 
   const submitGoal = async () => {
     setError('');
+    setErrorKind(null);
     const trimmed = goal.trim();
     if (!trimmed) {
       setError('请用一句话说出你的目标');
+      setErrorKind('create_failed');
       return;
     }
     setBusy(true);
     try {
       if (persistMode === 'api') {
-        const task = await adminTaskApi.create({ id: newId(), goal: trimmed, projectId: props.projectId });
+        const task = await adminTaskApi.create({ id: newId(), goal: trimmed, projectId });
         setTasks(prev => [task, ...prev.filter(t => t.id !== task.id)]);
         setGoal('');
         setSelectedId(task.id);
         setPlanOpen(false);
         return;
       }
-      const task = createAdminTask({ id: newId(), goal: trimmed, projectId: props.projectId });
+      const task = createAdminTask({ id: newId(), goal: trimmed, projectId });
       persistLocal([task, ...tasks]);
       setGoal('');
       setSelectedId(task.id);
       setPlanOpen(false);
     } catch (e) {
+      const kind = classifyAdminTaskError(e);
       if (persistMode === 'api' && isAdminTaskApiUnavailable(e)) {
         setPersistMode('local');
         try {
-          const task = createAdminTask({ id: newId(), goal: trimmed, projectId: props.projectId });
+          const task = createAdminTask({ id: newId(), goal: trimmed, projectId });
           persistLocal([task, ...tasks]);
           setGoal('');
           setSelectedId(task.id);
           setPlanOpen(false);
-          setError('服务暂不可用，已改为仅本机会话暂存（不会跨设备保留）');
+          setErrorKind(kind);
+          setError(kind === 'schema_missing' ? ADMIN_TASK_UX_COPY.schemaLocalFallback : '服务暂不可用，已改为仅本机会话暂存（不会跨设备保留）');
         } catch (localErr) {
-          setError(localErr instanceof Error ? localErr.message : '创建失败');
+          setErrorKind('create_failed');
+          setError(localErr instanceof Error ? localErr.message : ADMIN_TASK_UX_COPY.createFailed);
         }
+      } else if (kind === 'unauthenticated' || kind === 'forbidden') {
+        setAccessGate(kind === 'unauthenticated' ? 'not_logged_in' : 'no_permission');
+        setPersistMode('blocked');
+        setErrorKind(kind);
+        setError(adminTaskErrorCopy(kind));
       } else {
-        setError(e instanceof Error ? e.message : '创建失败');
+        setErrorKind(kind === 'other' ? 'create_failed' : kind);
+        setError(e instanceof Error && e.message ? `${ADMIN_TASK_UX_COPY.createFailed}（${e.message}）` : ADMIN_TASK_UX_COPY.createFailed);
       }
     } finally {
       setBusy(false);
@@ -209,8 +328,12 @@ export function CreativeAdmin(props: {
     }
   };
 
+  if (accessGate) {
+    return <GatePanel kind={accessGate} onPickProject={props.onPickProject} onClose={props.onClose} />;
+  }
+
   return (
-    <section className="creative-admin" aria-label="创作管理员" data-creative-admin="p0" data-persist={persistMode}>
+    <section className="creative-admin" aria-label="创作管理员" data-creative-admin="p0" data-persist={persistMode} data-error-kind={errorKind ?? undefined}>
       <header className="creative-admin-header">
         <div>
           <h1>创作管理员</h1>
@@ -220,7 +343,7 @@ export function CreativeAdmin(props: {
           </p>
           {persistMode === 'local' ? (
             <p className="creative-admin-persist-note" role="status" data-persist="local">
-              当前为标注的本机会话暂存（sessionStorage）；服务端未接通，不会跨设备保留，也未假装已持久化。
+              {errorKind === 'schema_missing' ? ADMIN_TASK_UX_COPY.schemaLocalFallback : ADMIN_TASK_UX_COPY.localPersistNote}
             </p>
           ) : null}
         </div>
@@ -255,7 +378,7 @@ export function CreativeAdmin(props: {
         </button>
       </form>
       {error ? (
-        <p className="creative-admin-error" role="alert">
+        <p className="creative-admin-error" role="alert" data-error-kind={errorKind ?? 'other'}>
           {error}
         </p>
       ) : null}
@@ -263,7 +386,11 @@ export function CreativeAdmin(props: {
       <div className="creative-admin-body">
         <ul className="creative-admin-list" aria-label="任务列表">
           {persistMode === 'loading' ? <li className="creative-admin-empty">正在加载任务…</li> : null}
-          {persistMode !== 'loading' && tasks.length === 0 ? <li className="creative-admin-empty">还没有任务。说一句目标开始。</li> : null}
+          {persistMode !== 'loading' && tasks.length === 0 ? (
+            <li className="creative-admin-empty" data-empty-state="empty_list">
+              {ADMIN_TASK_UX_COPY.emptyList}
+            </li>
+          ) : null}
           {tasks.map(task => (
             <li key={task.id}>
               <button
@@ -412,10 +539,11 @@ export function CreativeAdminNeedsYouCard(props: {
   );
 }
 
-export function loadCreativeAdminTasks(namespace: string): AdminTask[] {
+export function loadCreativeAdminTasks(namespace: string, projectId?: string): AdminTask[] {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = window.sessionStorage.getItem(`orafo:creative-admin:${namespace}`);
+    const key = projectId ? `orafo:creative-admin:${namespace}:${projectId}` : `orafo:creative-admin:${namespace}`;
+    const raw = window.sessionStorage.getItem(key);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as AdminTask[];
     return Array.isArray(parsed) ? parsed : [];
@@ -424,15 +552,16 @@ export function loadCreativeAdminTasks(namespace: string): AdminTask[] {
   }
 }
 
-export function saveCreativeAdminTasks(namespace: string, tasks: AdminTask[]) {
+export function saveCreativeAdminTasks(namespace: string, tasks: AdminTask[], projectId?: string) {
   if (typeof window === 'undefined') return;
   try {
-    window.sessionStorage.setItem(`orafo:creative-admin:${namespace}`, JSON.stringify(tasks));
+    const key = projectId ? `orafo:creative-admin:${namespace}:${projectId}` : `orafo:creative-admin:${namespace}`;
+    window.sessionStorage.setItem(key, JSON.stringify(tasks));
   } catch {
     /* ignore */
   }
 }
 
-export function listNeedsYouAdminTasks(namespace: string): AdminTask[] {
-  return loadCreativeAdminTasks(namespace).filter(task => task.status === 'needs_you');
+export function listNeedsYouAdminTasks(namespace: string, projectId?: string): AdminTask[] {
+  return loadCreativeAdminTasks(namespace, projectId).filter(task => task.status === 'needs_you');
 }

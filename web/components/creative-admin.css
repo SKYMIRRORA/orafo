@@ -211,3 +211,34 @@
   font-size: 0.85rem;
   color: var(--muted, #6b7280);
 }
+
+.creative-admin-blocked {
+  max-width: 40rem;
+}
+.creative-admin-gate {
+  margin: 1rem 0 0;
+  padding: 1.1rem 1.2rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--border, #374151) 80%, transparent);
+  background: color-mix(in srgb, var(--panel, #111827) 92%, transparent);
+  display: grid;
+  gap: 0.55rem;
+}
+.creative-admin-gate h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.creative-admin-gate p {
+  margin: 0;
+  opacity: 0.85;
+  line-height: 1.45;
+}
+.creative-admin-error[data-error-kind="create_failed"],
+.creative-admin-error[data-error-kind="schema_missing"],
+.creative-admin-error[data-error-kind="unauthenticated"],
+.creative-admin-error[data-error-kind="forbidden"] {
+  font-weight: 600;
+}
+.creative-admin-empty[data-empty-state="empty_list"] {
+  padding: 0.75rem 0.25rem;
+}

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"orafo/internal/domain"
 )
 
@@ -41,6 +42,23 @@ type AdminTaskList struct {
 }
 
 func adminTaskInvalid(message string) error { return domain.E("invalid_argument", message) }
+
+// mapAdminTaskStoreError turns missing admin_tasks schema into an honest dependency error
+// instead of a generic internal crash. Does not apply migration; caller must not migrate shared PG.
+func mapAdminTaskStoreError(e error) error {
+	if e == nil {
+		return nil
+	}
+	var pe *pgconn.PgError
+	if errors.As(e, &pe) && pe.Code == "42P01" {
+		return domain.E("dependency_unavailable", "创作管理员任务存储尚未开通（数据库迁移未应用），本次未改动任何数据")
+	}
+	msg := strings.ToLower(e.Error())
+	if strings.Contains(msg, "admin_tasks") && (strings.Contains(msg, "does not exist") || strings.Contains(msg, "undefined_table")) {
+		return domain.E("dependency_unavailable", "创作管理员任务存储尚未开通（数据库迁移未应用），本次未改动任何数据")
+	}
+	return e
+}
 
 // ApplyAdminTaskTransition mirrors the FE helper.
 // Owner/demo path only: advances running -> needs_you|blocked|done; does not claim agent workers ran.
@@ -125,7 +143,7 @@ func (s *Store) CreateAdminTask(ctx context.Context, p Principal, in AdminTaskCr
 	}
 	tx, e := s.Pool.Begin(ctx)
 	if e != nil {
-		return out, e
+		return out, mapAdminTaskStoreError(e)
 	}
 	defer tx.Rollback(ctx)
 	if e = councilAccess(ctx, tx, p, true); e != nil {
@@ -137,14 +155,14 @@ func (s *Store) CreateAdminTask(ctx context.Context, p Principal, in AdminTaskCr
 	raw, _ := json.Marshal(task)
 	tag, e := tx.Exec(ctx, `INSERT INTO admin_tasks(id,workspace_id,project_id,actor_id,status,document,created_at,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(id) DO NOTHING`, task.ID, p.WorkspaceID, task.ProjectID, p.UserID, string(task.Status), raw, task.CreatedAt, task.UpdatedAt)
 	if e != nil {
-		return out, e
+		return out, mapAdminTaskStoreError(e)
 	}
 	if tag.RowsAffected() == 0 {
 		var existing []byte
 		var ws string
 		e = tx.QueryRow(ctx, `SELECT workspace_id::text,document FROM admin_tasks WHERE id=$1`, task.ID).Scan(&ws, &existing)
 		if e != nil {
-			return out, e
+			return out, mapAdminTaskStoreError(e)
 		}
 		if ws != p.WorkspaceID {
 			return out, domain.E("conflict", "任务编号已使用，原记录未改变")
@@ -169,7 +187,7 @@ func (s *Store) GetAdminTask(ctx context.Context, p Principal, id string) (Admin
 	}
 	tx, e := s.Pool.Begin(ctx)
 	if e != nil {
-		return out, e
+		return out, mapAdminTaskStoreError(e)
 	}
 	defer tx.Rollback(ctx)
 	if e = councilAccess(ctx, tx, p, false); e != nil {
@@ -181,7 +199,7 @@ func (s *Store) GetAdminTask(ctx context.Context, p Principal, id string) (Admin
 		return out, domain.E("not_found", "任务不存在或无权访问")
 	}
 	if e != nil {
-		return out, e
+		return out, mapAdminTaskStoreError(e)
 	}
 	if e = json.Unmarshal(raw, &out); e != nil {
 		return out, e
@@ -196,7 +214,7 @@ func (s *Store) ListAdminTasks(ctx context.Context, p Principal, projectID strin
 	}
 	tx, e := s.Pool.Begin(ctx)
 	if e != nil {
-		return out, e
+		return out, mapAdminTaskStoreError(e)
 	}
 	defer tx.Rollback(ctx)
 	if e = councilAccess(ctx, tx, p, false); e != nil {
@@ -207,14 +225,14 @@ func (s *Store) ListAdminTasks(ctx context.Context, p Principal, projectID strin
 	}
 	rows, e := tx.Query(ctx, `SELECT document FROM admin_tasks WHERE workspace_id=$1 AND project_id=$2 ORDER BY updated_at DESC,id DESC LIMIT 100`, p.WorkspaceID, projectID)
 	if e != nil {
-		return out, e
+		return out, mapAdminTaskStoreError(e)
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var raw []byte
 		var task AdminTask
 		if e = rows.Scan(&raw); e != nil {
-			return out, e
+			return out, mapAdminTaskStoreError(e)
 		}
 		if e = json.Unmarshal(raw, &task); e != nil {
 			return out, e
@@ -222,7 +240,7 @@ func (s *Store) ListAdminTasks(ctx context.Context, p Principal, projectID strin
 		out.Tasks = append(out.Tasks, task)
 	}
 	if e = rows.Err(); e != nil {
-		return out, e
+		return out, mapAdminTaskStoreError(e)
 	}
 	return out, tx.Commit(ctx)
 }
@@ -234,7 +252,7 @@ func (s *Store) ContinueAdminTaskPersisted(ctx context.Context, p Principal, id 
 	}
 	tx, e := s.Pool.Begin(ctx)
 	if e != nil {
-		return out, e
+		return out, mapAdminTaskStoreError(e)
 	}
 	defer tx.Rollback(ctx)
 	if e = councilAccess(ctx, tx, p, true); e != nil {
@@ -246,7 +264,7 @@ func (s *Store) ContinueAdminTaskPersisted(ctx context.Context, p Principal, id 
 		return out, domain.E("not_found", "任务不存在或无权访问")
 	}
 	if e != nil {
-		return out, e
+		return out, mapAdminTaskStoreError(e)
 	}
 	var task AdminTask
 	if e = json.Unmarshal(raw, &task); e != nil {
@@ -259,7 +277,7 @@ func (s *Store) ContinueAdminTaskPersisted(ctx context.Context, p Principal, id 
 	raw, _ = json.Marshal(next)
 	_, e = tx.Exec(ctx, `UPDATE admin_tasks SET status=$2,document=$3,updated_at=$4,actor_id=$5 WHERE id=$1 AND workspace_id=$6`, id, string(next.Status), raw, next.UpdatedAt, p.UserID, p.WorkspaceID)
 	if e != nil {
-		return out, e
+		return out, mapAdminTaskStoreError(e)
 	}
 	return next, tx.Commit(ctx)
 }
@@ -273,7 +291,7 @@ func (s *Store) TransitionAdminTask(ctx context.Context, p Principal, id string,
 	}
 	tx, e := s.Pool.Begin(ctx)
 	if e != nil {
-		return out, e
+		return out, mapAdminTaskStoreError(e)
 	}
 	defer tx.Rollback(ctx)
 	if e = councilAccess(ctx, tx, p, true); e != nil {
@@ -285,7 +303,7 @@ func (s *Store) TransitionAdminTask(ctx context.Context, p Principal, id string,
 		return out, domain.E("not_found", "任务不存在或无权访问")
 	}
 	if e != nil {
-		return out, e
+		return out, mapAdminTaskStoreError(e)
 	}
 	var task AdminTask
 	if e = json.Unmarshal(raw, &task); e != nil {
@@ -298,7 +316,7 @@ func (s *Store) TransitionAdminTask(ctx context.Context, p Principal, id string,
 	raw, _ = json.Marshal(next)
 	_, e = tx.Exec(ctx, `UPDATE admin_tasks SET status=$2,document=$3,updated_at=$4,actor_id=$5 WHERE id=$1 AND workspace_id=$6`, id, string(next.Status), raw, next.UpdatedAt, p.UserID, p.WorkspaceID)
 	if e != nil {
-		return out, e
+		return out, mapAdminTaskStoreError(e)
 	}
 	return next, tx.Commit(ctx)
 }
