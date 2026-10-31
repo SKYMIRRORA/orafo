@@ -9,6 +9,7 @@ import { popularityNote, readQualifies } from '@/lib/orafo/community/popularity'
 import type { CommunityBookmark, CommunityComment, CommunityFolder, CommunityMedia, CommunityMutation, CommunityPage, CommunityPost, CommunityProfile } from '@/lib/orafo/community/types';
 import './community.css';
 import { BRAND_EN, BRAND_MARK_LETTER } from '@/lib/brand';
+import { StudioSecondaryNav } from '@/components/studio-secondary-nav';
 
 export type CommunityAppProps = { session?: Session | null; realmProof?: CommunityRealmProof; onLogin: () => void; onNavigate?: (hash: string) => void; onProject?: (id: string) => void; route?: string };
 type LastMutation = { key: string; result: CommunityMutation; body?: Record<string, unknown> };
@@ -65,7 +66,7 @@ export default function CommunityApp(props: CommunityAppProps) {
   const pathname = route.split('?')[0];
   return <CommunityContext.Provider value={context}><div className="community-shell">
     <aside className="community-rail" aria-label="社区导航"><button className="community-brand" onClick={() => navigate('#home')}>{BRAND_MARK_LETTER}<span>{BRAND_EN}</span></button><nav>{[{ hash: '#home', name: '创作空间', icon: Home }, { hash: '#community', name: '社区', icon: Compass }, { hash: '#bookmarks', name: '我的收藏', icon: Bookmark }, { hash: '#my-posts', name: '我的发布', icon: Plus }, { hash: '#community-notifications', name: '互动通知', icon: Bell }, { hash: '#community-profile', name: '公开资料', icon: UserRound }, { hash: '#community-preferences', name: '推荐偏好', icon: SlidersHorizontal }, ...(capabilities.value?.moderator ? [{ hash: '#community-moderation', name: '内容审核', icon: ShieldCheck }] : [])].map(item => <button key={item.hash} aria-current={pathname === item.hash.slice(1) ? 'page' : undefined} onClick={() => navigate(item.hash)}><item.icon size={19} /><span>{item.name}</span></button>)}</nav><button className="community-back-studio" onClick={() => navigate('#assets')}>素材与参考</button></aside>
-    <div className="community-main"><header className="community-topbar"><span>创作者社区</span><div><button onClick={() => { if (login()) setPublishOpen(true); }}><Plus size={16} />发布作品</button><button className="community-account" onClick={() => props.session ? navigate('#community-profile') : props.onLogin()}><UserRound size={17} />{props.session ? '我的资料' : '登录'}</button></div></header>
+    <div className="community-main"><StudioSecondaryNav view="community"/><header className="community-topbar"><span>创作者社区</span><div><button onClick={() => { if (login()) setPublishOpen(true); }}><Plus size={16} />发布作品</button><button className="community-account" onClick={() => props.session ? navigate('#community-profile') : props.onLogin()}><UserRound size={17} />{props.session ? '我的资料' : '登录'}</button></div></header>
       <div className="community-content" key={actor}>
         {notice && <div role="status" className="community-notice"><span>{notice}</span>{notice.includes('请先建立公开资料') && <button onClick={() => navigate('#community-profile')}>建立公开资料</button>}<button aria-label="关闭提示" onClick={() => setNotice('')}><X size={16} /></button></div>}
         {queue.notice && <section className="community-pending" role="status" aria-label="原操作记录待核对"><p>{queue.notice}</p></section>}

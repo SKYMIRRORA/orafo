@@ -29036,6 +29036,50 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-30T15:39:00.042Z"
+    },
+    {
+      "id": "WEB5-navigation-reconcile-20261101",
+      "timestamp": "2026-10-31T17:48:08.900131+00:00",
+      "error_message": "Duplicate discovery IA and stale mine/Bot subroute state across reconciled sidebar entries",
+      "file": "web/app/page.tsx;web/components/studio-sidebar.tsx;web/components/studio-secondary-nav.tsx",
+      "root_cause": "feat-c used pre-existing-page empty states; WEB1 and WEB3 implemented separate secondary rails; pushState navigation does not invoke the hash handler",
+      "fix": "Use one resident registry and secondary component, retain real Bot/admin routes, reset explore filtering in navigate and hash dispatch, dispatch Bot list route event; exact developer grant retained",
+      "tags": [
+        "WEB5",
+        "R-1101-05",
+        "navigation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-31T17:48:08.900131+00:00"
+    },
+    {
+      "id": "WEB5-validation-conditions-20261101",
+      "timestamp": "2026-10-31T17:48:08.900131+00:00",
+      "error_message": "First typecheck ran before secondary component arrived; source-string a11y assertion expected old buttons; browser server listen EACCES on 51995",
+      "file": "web/lib/orafo/surface-a11y-smoke.test.ts;e2e/sidebar-4nav.config.ts",
+      "root_cause": "Concurrent assembly was incomplete, the smoke assertion encoded a superseded component structure, and Windows refused a chosen port",
+      "fix": "Retain initial failures; compare complete TypeScript diagnostics to HEAD, assert shared anchor semantics, use OS-allocated owned 54084 without modifying shared listeners. Final component tests pass; original 70 type errors remain.",
+      "tags": [
+        "WEB5",
+        "validation",
+        "environment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-31T17:48:08.900131+00:00"
+    },
+    {
+      "id": "WEB5-source-replay-fixture-20261101",
+      "timestamp": "2026-10-31T17:50:51.836239+00:00",
+      "error_message": "4 source replay tests initially failed while converting an exported function to an expression",
+      "file": "web/lib/orafo/studio-navigation-routing.test.ts",
+      "root_cause": "The test printer retained a function declaration export modifier inside a Function expression wrapper",
+      "fix": "Convert the actual declaration AST to FunctionExpression before transpile. Final 4 replay cases and complete 58 targeted checks pass. Old HEAD negative-control filter remains mine and fails the same all assertion; fixture failures are not product negative controls.",
+      "tags": [
+        "WEB5",
+        "test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-31T17:50:51.836239+00:00"
     }
   ]
 }

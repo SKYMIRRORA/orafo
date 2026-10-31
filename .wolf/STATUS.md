@@ -1,3 +1,7 @@
+## 2026-11-01 WEB5 / R-1101-05 侧栏合审
+
+独立树 web/sidebar-reconcile-20261101，f936 基线，窄合 feat-c fb121a5f3 与 WEB1/WEB3。单一四常驻 registry / 二级导航保真实 Bot 与管理员，资源嵌知识库，项目及公开社区回链接原页。58 定向与8组件浏览器绿，bundle通过，标准类型保原70红；最终函数回放及文档检查以 docs/handoffs/2026-11-01-codex-ops-WEB5-sidebar-reconcile.md 为准。零push/未commit/未共享发布，不触N1；下一步集成人审本树diff，不能拿旧空态或第二套二级覆盖。
+
 2026-10-30 R03/R07/G5实际交付已回读：C2=79a5356d02e85efdc5aab995c01149aa04dc1886、D2=9706953d495b620d9847c5ed119a9b217890fd0a已普通atomic交GitHub master/任务ref并双SHA精确回读。源码/本机验收已交；D2准确Source五job及Feature因GitHub账单/额度0step失败，Plan当时queued/取消，非CI绿。E只记已发生收据，最终E推送/CI另核；原179WIP/384f/数据保持，未共享/收费/另一实体ACK。
 
 2026-10-30合后源码C2=79a5356d02e85efdc5aab995c01149aa04dc1886已实际提交；D2正常审合afdd两份文档并固定同C2，无新产品变化。当前待普通atomic master+任务分支推送回读/准确CI；不冒共享部署、收费/视觉或另一实体ACK。

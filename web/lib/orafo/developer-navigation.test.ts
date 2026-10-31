@@ -71,16 +71,19 @@ describe('developer center access and navigation', () => {
     expect(resolveFeaturesRoute('#home', true)).toBeNull();
   });
 
-  it('renders only one developer entry and keeps the director in creator navigation', () => {
+  it('keeps four primary destinations while developer and director actions stay out of the permanent rail', () => {
     const render = (developer: boolean) => renderToStaticMarkup(createElement(StudioShell, {
       children: createElement(StudioSidebar, { developer, view: 'home', onNavigate: vi.fn(), onNew: vi.fn(), onHelp: vi.fn(), onAccount: vi.fn(), onAssets: vi.fn(), onCanvas: vi.fn() }),
     }));
     for (const developer of [false, true]) {
       const html = render(developer);
-      expect(html.includes('aria-label="开发者中心') || html.includes('aria-label="开发者中心"')).toBe(developer);
-      expect(html.includes('aria-label="功能与进度') || html.includes('aria-label="功能与进度"')).toBe(developer);
+      const primary = html.match(/<nav[^>]*aria-label="主导航"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? '';
+      expect([...primary.matchAll(/<button\b/g)]).toHaveLength(4);
+      for (const label of ['首页', '项目', '发现', 'Bot/助手']) expect(primary).toContain(`aria-label="${label}"`);
+      expect(html).not.toContain('aria-label="开发者中心');
+      expect(html).not.toContain('aria-label="功能与进度');
       for (const label of ['传输台', '智囊团', '参数台']) expect(html).not.toContain(`aria-label="${label}"`);
-      expect(html.includes('aria-label="3D导演台')).toBe(true);
+      expect(html).not.toContain('aria-label="3D导演台');
     }
     const ownerOnly = renderToStaticMarkup(createElement(StudioShell, {
       children: createElement(StudioSidebar, { owner: true, developer: false, view: 'home', onNavigate: vi.fn(), onNew: vi.fn(), onHelp: vi.fn(), onAccount: vi.fn(), onAssets: vi.fn(), onCanvas: vi.fn() }),

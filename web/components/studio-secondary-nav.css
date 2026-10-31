@@ -1,0 +1,11 @@
+.studio-secondary-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 24px;background:var(--bg-elev,#181818);color:var(--text,#e4e4e7);flex:0 0 auto;min-width:0}
+.studio-secondary-nav nav{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.studio-secondary-nav button,.studio-secondary-nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border-radius:8px;font-size:14px;line-height:20px;font-weight:500;color:inherit;text-decoration:none}
+.studio-secondary-nav button:hover,.studio-secondary-nav a:hover{background:var(--bg-hover,#272727)}
+.studio-secondary-nav button:active,.studio-secondary-nav a:active{transform:scale(.98)}
+.studio-secondary-nav button:focus-visible,.studio-secondary-nav a:focus-visible{outline:2px solid var(--seal,#a7e8d0);outline-offset:2px}
+.studio-secondary-nav a[aria-current=page]{background:var(--bg-hover,#272727);color:var(--seal,#a7e8d0)}
+.studio-discover-nav{align-items:flex-start;flex-direction:column}
+.studio-discover-nav nav[aria-label="知识库二级导航"]{padding-left:12px;font-size:14px}
+@media(max-width:767px){.studio-secondary-nav{padding:8px 12px}}
+@media(prefers-reduced-motion:reduce){.studio-secondary-nav button:active,.studio-secondary-nav a:active{transform:none}}

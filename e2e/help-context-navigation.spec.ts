@@ -25,8 +25,18 @@ async function expectTopic(page: Page, topicId: string) {
 }
 
 async function openShellHelp(page: Page, topic: string) {
-  await page.getByRole('button', { name: '帮助：使用说明与支持入口；不等于创作知识库', exact: true }).click();
+  await openStudioMenuItem(page, '帮助');
   return expectTopic(page, topic);
+}
+
+async function openStudioMenuItem(page: Page, name: string) {
+  await page.getByRole('button', { name: '工作室菜单', exact: true }).click();
+  await page.getByRole('menuitem', { name, exact: true }).click();
+}
+
+async function openCreativeResources(page: Page) {
+  await page.getByRole('navigation', { name: '主导航', exact: true }).getByRole('button', { name: '发现', exact: true }).click();
+  await page.getByRole('navigation', { name: '知识库二级导航', exact: true }).getByRole('link', { name: '创作资源', exact: true }).click();
 }
 
 async function openTopic(page: Page, topic: string, scope?: Locator) {
@@ -64,15 +74,16 @@ test('fresh function help overrides a previous article across pages and on a rep
   await expectDraft(input, draft, false);
   visited.push(await openShellHelp(page, 'home'));
   await closeHelp(page);
-  for (const [topic, label] of [['projects', '项目：按工程浏览与打开项目'], ['knowledge', '创作知识库：方法、规范与参考文档；与创意示例、创作者社区、创作资源分列'], ['messages', '消息：工作室通知与平台消息；与画布内协作评论分列']] as const) {
-    await page.getByRole('button', { name: label, exact: true }).first().click();
+  for (const topic of ['projects', 'knowledge', 'messages'] as const) {
+    if (topic === 'messages') await openStudioMenuItem(page, '消息');
+    else await page.getByRole('navigation', { name: '主导航', exact: true }).getByRole('button', { name: topic === 'projects' ? '项目' : '发现', exact: true }).click();
     visited.push(topic === 'projects' ? await openShellHelp(page, topic) : await openTopic(page, topic));
     await chooseUnrelatedArticle(page);
     await closeHelp(page);
     visited.push(topic === 'projects' ? await openShellHelp(page, topic) : await openTopic(page, topic));
     await closeHelp(page);
   }
-  await page.getByRole('button', { name: '首页：工作室总览与最近创作入口', exact: true }).click();
+  await page.getByRole('navigation', { name: '主导航', exact: true }).getByRole('button', { name: '首页', exact: true }).click();
   await openShellHelp(page, 'home');
   const source = await launch(page, 'nav.tools');
   await returnHelp(page).click();
@@ -85,7 +96,8 @@ test('fresh function help overrides a previous article across pages and on a rep
 
 test('function help targets the current modal and settings tab without replacing unsubmitted form drafts', async ({ page }) => {
   const prepared = await prepare(page);
-  await page.getByRole('button', { name: '新建创作', exact: true }).click();
+  await page.getByRole('button', { name: '首页新建菜单', exact: true }).click();
+  await page.getByRole('menuitem', { name: '新建创作', exact: true }).click();
   const form = page.getByRole('dialog', { name: '新建', exact: true });
   const title = form.getByRole('textbox', { name: '项目名称', exact: true });
   const titleDraft = await capture(title, '当前新建表单的未提交名称');
@@ -177,7 +189,7 @@ test('tool material and plugin help preserve the current material, tag, search a
   // This journey edits a writable preparation form with explicit synthetic
   // capability receipts. The fixture still rejects every HTTP mutation.
   const prepared = await prepare(page, { runtimeCapabilities: ['text.generate', 'image.generate', 'video.generate'].map(id => ({ id, available: true, model: 'synthetic-read-only-help' })) });
-  await page.getByRole('button', { name: '创作资源：技能/专用工具/插件连接合集；创作团队在开发者中心，不在此执行', exact: true }).click();
+  await openCreativeResources(page);
   await page.getByRole('combobox', { name: '创作资源类型', exact: true }).selectOption('tools');
   await page.getByRole('button', { name: '查看剧本转动画详情', exact: true }).click();
   const detail = page.locator('[role="dialog"]:visible').filter({ has: page.locator('[data-help-topic="tool-detail"]') });
@@ -217,7 +229,7 @@ test('tool material and plugin help preserve the current material, tag, search a
 
 test('local utility help preserves the original input and completed worker result without an API write', async ({ page }) => {
   const prepared = await prepare(page);
-  await page.getByRole('button', { name: '创作资源：技能/专用工具/插件连接合集；创作团队在开发者中心，不在此执行', exact: true }).click();
+  await openCreativeResources(page);
   await page.getByRole('combobox', { name: '创作资源类型', exact: true }).selectOption('tools');
   await page.getByRole('button', { name: '查看正则提取详情', exact: true }).click();
   const detail = page.locator('[role="dialog"]:visible').filter({ has: page.getByRole('heading', { name: '正则提取', exact: true }) });
@@ -259,7 +271,7 @@ test('developer function help preserves transfer filters while non-developers ca
     expect(request.headers()['x-orafo-actor-id']).toBe(prepared.session.user.id);expect(request.headers()['x-orafo-workspace-id']).toBe(prepared.session.workspace.id);
     prepared.ledger.reads.push(url.pathname+url.search);return route.fulfill({json:{items:[],nextCursor:''}});
   });
-  await page.getByRole('button', { name: '开发者中心：传输/智囊团/模型/参数台等；需开发者会话，非所有者特权', exact: true }).click();
+  await openStudioMenuItem(page, '开发者中心');
   const center = page.getByRole('region', { name: '开发者中心', exact: true });
   const navigation = page.getByRole('navigation', { name: '开发者工具', exact: true });
   await navigation.getByRole('button', { name: '智能体', exact: true }).click();
@@ -292,7 +304,7 @@ test('developer function help preserves transfer filters while non-developers ca
   visited.push(await openTopic(page,'developer-agents',center));await page.screenshot({path:evidence+'/context-developer-agent-section.png'});await closeHelp(page);
   await expectDraft(prompt,promptDraft,false);await expectDraft(request,requestDraft,false);
   expect(await agentDetail.evaluate((element,previous)=>element===previous,agentDetailDOM)).toBe(true);
-  await page.getByRole('button',{name:'帮助：使用说明与支持入口；不等于创作知识库',exact:true}).click();visited.push(await expectTopic(page,'developer-agents'));await closeHelp(page);
+  visited.push(await openShellHelp(page,'developer-agents'));await closeHelp(page);
   await expectDraft(prompt,promptDraft,false);await expectDraft(request,requestDraft,false);
   expect(await agentDetail.evaluate((element,previous)=>element===previous,agentDetailDOM)).toBe(true);
   await page.screenshot({path:evidence+'/context-developer-agent-source.png'});
@@ -325,7 +337,10 @@ test('developer function help preserves transfer filters while non-developers ca
   const denied = await page.context().newPage();
   try {
     const deniedPrepared = await prepare(denied);
-    await expect(denied.getByRole('button', { name: '开发者中心：传输/智囊团/模型/参数台等；需开发者会话，非所有者特权', exact: true })).toHaveCount(0);
+    await denied.getByRole('button', { name: '工作室菜单', exact: true }).click();
+    await expect(denied.getByRole('menuitem', { name: '开发者中心', exact: true })).toHaveCount(0);
+    await expect(denied.getByRole('menuitem', { name: '功能与进度', exact: true })).toHaveCount(0);
+    await denied.keyboard.press('Escape');
     const deniedRoutes = ['#transfers', '#developer/console', '#developer/agents'];
     for (const hash of deniedRoutes) {
       await denied.evaluate(value => { window.location.hash = value; }, hash);

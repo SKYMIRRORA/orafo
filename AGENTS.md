@@ -31,6 +31,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-11-01，R-1101-05（承接R-1101-01/R-1101-03）：WEB5 在独立树合审 feat-c fb121a5f3 与 WEB1/WEB3，常驻仅首页、项目、发现、Bot/助手；新建归首页菜单、资源嵌知识库、管理员两模式发现可见、开发者仅developer。单一导航实现保真实Bot/管理员及原权限，零push、不触N1；验证与停点见[WEB5交接](docs/handoffs/2026-11-01-codex-ops-WEB5-sidebar-reconcile.md)。
+
 - 2026-10-30，R-1024-03/R-1026-07/R-1023-04同目标进度前进：已取01abe87e最新主线，在独立树补密码可信来源共享节流、原Run到原会话精确只读导航、SoVITS原操作GET恢复。原179项WIP/运行数据保持。验证与源码交付见本轮固定交接；共享服务/商业质量/另一实体ACK不由本批源码代签，Production导航/公开撤回/Temporal TLS仍待后续。
 - 2026-10-30继续开发收口：已正常合入最新01abe并保R09全部来源，完成六处实修：SoVITS已受理票据原GET/Runtime checkpoint恢复、账号JSON等效重复字段、改密后的邀请尾窗、撤会话后的在途切换尾窗、资源新编辑草稿与外窗未知账号命令保护。新完整Web5506/CLI407（分别保3/4原skip）、type/2968标准构建、同包126App/0skip、Go15组与完整PG34/45、桥13通过；文档/交付见[固定交接](docs/handoffs/2026-10-28-code-document-alignment.md)。源码验收不代签共享部署、真实GPU、商业/视觉与另一机ACK，原unknown不重派。 同R-1021-09/R-1028-09/R-1029-04，来源/执行/采用/运行门分开。
 

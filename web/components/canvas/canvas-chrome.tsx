@@ -143,7 +143,7 @@ export function CanvasAddMenu({ onPick, onClose }: { onPick: (action: CanvasAddA
    {item('image', '图片', ImageIcon)}
    {item('video', '视频', SquarePlay)}
    {item('edit', '智能剪辑', SmartEdit, 'beta')}
-   {item('director', '导演台', Clapperboard, 'new')}
+   {item('director', '3D导演台', Clapperboard, 'new')}
    {item('frames', '逐帧拉片', Film, 'sd')}
    {item('audio', '音频', AudioLines)}
    {(show('脚本') || scriptOpen) && <button type="button" role="menuitem" aria-expanded={scriptOpen} onClick={() => setSection(value => value === 'script' ? null : 'script')}><ScrollText size={18} strokeWidth={1.6} /><span>脚本</span><ChevronRight className="canvas-add-chevron" size={16} /></button>}

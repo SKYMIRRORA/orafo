@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30T15:25:34.906Z",
+  "generatedAt": "2026-10-31T17:46:00.269Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "b25d1733e5ee41709933aa6764642f3f42e9a1bd0c3e1b5cc04d92effafee227"
+      "sha256": "83c75b14c935c5e74289b96eb3a2bff1a6edab10e0cd551fb0fbeb4e65954aa8"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "f8cb954feb66abc3c14c5a173f245a57a4c8ea13f5585ca0b782ae043b570029"
+      "sha256": "f6a32824bed17546545f1d97ddaac7748ec7994625a95cf9db2017fbb354f77d"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "525f84ecad907cc1a7189a74279ad4f9ed6ca45d64297ce8f82114c7f55a611f"
+      "sha256": "6ce04666b3fd404b322faf64c235b69a5b9f12bad38b2b9839e14b32e78bd245"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -80,7 +80,7 @@
     {
       "path": "web/lib/studio.ts",
       "label": "操作细项引用依据",
-      "sha256": "c19d92e40929b62381caea17da772878b31cdefff619bdab9fc3c8f4910b9cbd"
+      "sha256": "0db5022c498728a79f1d739dcd4d8244b54f0c2b8d50dff2a2a00831462144eb"
     },
     {
       "path": "docs/design/2026-10-19-version-management.md",
@@ -160,7 +160,7 @@
     {
       "path": "docs/design/2026-10-21-conversation-cache/README.md",
       "label": "操作细项引用依据",
-      "sha256": "3d60d50fe6e99082b0306463a4aafebd4638e85c554beab387666b3310c08fd2"
+      "sha256": "858b9685f522721a8c4c72a7c6b2e0b2c13768dd807ce37e0e6f5af86c9eb529"
     },
     {
       "path": "docs/design/2026-10-21-product-team-execution.md",
@@ -390,7 +390,7 @@
     {
       "path": "web/lib/orafo/runtime.ts",
       "label": "操作细项引用依据",
-      "sha256": "bc1564d41c09687b83888ee7dc78c5134689e0b67dca9e414291eed0e1ad8962"
+      "sha256": "607ebbb95fef825aec5345b02e910a2613bd77355edec237d1575ee578884818"
     },
     {
       "path": "docs/design/2026-10-20-novel-libtv-implementation.md",
@@ -25790,7 +25790,7 @@
       "boundary": "本轮文档拆解不执行收费模型。",
       "source": {
         "path": "web/lib/orafo/runtime.ts",
-        "line": 40,
+        "line": 44,
         "anchor": "? { admissionVersion: 1, id, sessionId: crypto.randomUUID().toLowerCase(), projectId, branchId, targetObjectId, goal, modality: \"image\", mode: \"delegate\", budget: { maxSteps: 1, maxImages: 1, maxAudio: 0, maxVideos: 0, maxOutputTokens: 500, maxDurationSeconds: 900 }, size, imageEdit: edit }"
       },
       "basis": "源码核查",
@@ -40924,7 +40924,7 @@
       "reason": "取得对应真实编辑结果后，才能与原图比较保护区。",
       "source": {
         "path": "web/lib/orafo/runtime.ts",
-        "line": 40,
+        "line": 44,
         "anchor": "? { admissionVersion: 1, id, sessionId: crypto.randomUUID().toLowerCase(), projectId, branchId, targetObjectId, goal, modality: \"image\", mode: \"delegate\", budget: { maxSteps: 1, maxImages: 1, maxAudio: 0, maxVideos: 0, maxOutputTokens: 500, maxDurationSeconds: 900 }, size, imageEdit: edit }"
       }
     },
