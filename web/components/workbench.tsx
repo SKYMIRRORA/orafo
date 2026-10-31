@@ -124,6 +124,7 @@ import { audioNote, spokenAudioText, writeAudioNote } from '@/lib/orafo/node-loo
 import { getComposerModels, getComposerModelsServerSnapshot, subscribeComposerModels } from '@/lib/orafo/composer-picks';
 import { cancelRun, createSpeechRun, getRun, generationBlocker, getUsage, imageCandidateReadiness, imageEditBlocked, IMAGE_PROVIDER_IDS, imagePrompt, imageSize, speechBlocked, TERMINAL_STATES, type Capability, type ImageCapabilityId, type ImageProviderId, type UsageTotals, IMAGE_GENERATE_BLOCKED } from '@/lib/orafo/runtime';
 import { useProductionVersion } from '@/lib/orafo/use-production';
+import { precheckProductionCapabilities, requiredImageProductionCapabilities } from '@/lib/orafo/production-capability-precheck-honesty';
 import { downloadFilmSubtitles } from '@/lib/orafo/film-export';
 import { posterExportFile, posterExportPages, requestPosterExport } from '@/lib/orafo/poster-export';
 import { agentNames, alignMove, alignSelection, arrangePipeline, boxFromPoints, canLinkNodes, canvasNodeIds, captureNodeClipboard, collectGraph, displayTitle, distributeSelection, duplicateNodes, edgePath, emptyImageIds, facingAnchors, fillMissingPositions, findNode, formatDuration, graphEdges, layoutCharacter, layoutScene, linkRefusal, movedFar, neighborShot, nextCardPosition, nextShotPosition, NODE_CLIPBOARD_MARKER, NODE_SIZE, nodeAnchor, nodeLabels, nodesInBox, normalizeProject, parseImportedProject, pasteNodeClipboard, placeNodes, relatedEdges, removeNodes, reorderShots, shotNodeSize, linkSequence, unlinkSequence, toggleNodeLink, updateNode, visualStyles, type Asset, type AlignEdge, type GraphNode, type GuideLine, type NodeClipboard, type Point, type PosterLayout, type Project, type ProjectReference, type Shot } from '@/lib/studio';
@@ -561,7 +562,17 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  workflowLayoutRef.current = { chatOpen, descriptionActive, chatDocked };
  const timelineCandidates = productionVersion >= 0 && production ? production.timelineCandidates() : [];
  const referenceCount = referenceItems.length;
- const generateBlocked = generationBlocker(capabilities, { references: referenceCount });
+ // A20-N04: capability precheck before existing Production; missing → honest block (loaded snapshot only; loading stays caller's concern).
+ const imageCapabilityPrecheck = Array.isArray(capabilities)
+  ? precheckProductionCapabilities({
+   required: requiredImageProductionCapabilities({ references: referenceCount }),
+   capabilities,
+  })
+  : null;
+ const generateBlocked =
+  imageCapabilityPrecheck && !imageCapabilityPrecheck.allowStart
+   ? imageCapabilityPrecheck.message
+   : generationBlocker(capabilities, { references: referenceCount });
  const canDictate = !!capabilities?.some(item => item.id === 'audio.dictate' && item.available);
  const editBlocked = imageEditBlocked(capabilities);
  const blockedRef = useRef(generateBlocked);
