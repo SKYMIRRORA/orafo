@@ -90,7 +90,15 @@ export function StudioCompose({ kind, value, onChange, onSubmit, ratio, onRatio,
         </div>
       </div>
     </div>
-    <p className="media-studio-hint">{selected ? studioHint(selected) : (list.length === 0 ? "当前没有可用的图片/视频/音频模型，请到模型管理配置后再发送。" : "请先选择一个模型再发送。")}</p>
+    {(() => {
+      // Honesty empty/config when no/unready model; omit always-on tip when selection is already clear from UI.
+      const honesty = !selected
+        ? (list.length === 0 ? "当前没有可用的图片/视频/音频模型，请到模型管理配置后再发送。" : "请先选择一个模型再发送。")
+        : (selected.placeholder || selected.fixtureOnly || selected.purchasable === false || !selected.ready)
+          ? studioHint(selected)
+          : null;
+      return honesty ? <p className="media-studio-hint">{honesty}</p> : null;
+    })()}
   </form>;
 }
 

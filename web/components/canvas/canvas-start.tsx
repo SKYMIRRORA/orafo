@@ -21,11 +21,11 @@ export function CanvasStart({ onImage, onVideo, onAudio, onScript, onEdit }: Can
  ];
 
  return <section className="canvas-start canvas-start-polish" aria-label="开始画布创作">
-  <p className="canvas-start-hint"><span className="canvas-start-pointer" aria-hidden="true"><MousePointer2 size={18} /></span><span>双击画布 自由生成节点</span></p>
+  <details className="canvas-start-hint"><summary>画布操作说明</summary><p><span className="canvas-start-pointer" aria-hidden="true"><MousePointer2 size={18} /></span><span>双击画布 自由生成节点</span></p></details>
   <div className="canvas-start-entries">
-   {entries.map(({ label, detail, Icon, onClick }, index) => <button key={label} type="button" aria-label={label} aria-describedby={`canvas-start-detail-${index}`} onClick={onClick}>
+   {entries.map(({ label, detail, Icon, onClick }) => <button key={label} type="button" aria-label={label} title={detail} onClick={onClick}>
     <span className="canvas-start-icon" aria-hidden="true"><Icon size={20} /></span>
-    <span className="canvas-start-label">{label}<small id={`canvas-start-detail-${index}`}>{detail}</small></span>
+    <span className="canvas-start-label">{label}</span>
    </button>)}
   </div>
  </section>;

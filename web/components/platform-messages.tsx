@@ -154,7 +154,7 @@ function MessageComposer({ compose, busy, pendingReview, developer = false, onCh
           </div>
           <label><span>消息标题 <small>{draft.title.length}/80</small></span><input aria-label="标题" maxLength={80} placeholder="用一句话说清这次更新" value={draft.title} disabled={locked} onChange={event => setDraft({ title: event.target.value })} /></label>
           <label><span>消息摘要 <small>{draft.summary.length}/160</small></span><input aria-label="摘要" maxLength={160} placeholder="在消息列表中展示的简短说明" value={draft.summary} disabled={locked} onChange={event => setDraft({ summary: event.target.value })} /></label>
-          <label><span>正文 <small>{draft.body.length}/4000</small></span><textarea aria-label="正文" aria-describedby="platform-message-markdown-hint" maxLength={4000} placeholder={messageBodyHint[draft.kind]} value={draft.body} disabled={locked} onChange={event => setDraft({ body: event.target.value })} /><span id="platform-message-markdown-hint" className="platform-message-field-hint">支持 Markdown 标题、列表、表格和链接。</span></label>
+          <label><span>正文 <small>{draft.body.length}/4000</small></span><textarea aria-label="正文" maxLength={4000} placeholder={`${messageBodyHint[draft.kind]}（支持 Markdown 标题、列表、表格和链接）`} value={draft.body} disabled={locked} onChange={event => setDraft({ body: event.target.value })} /></label>
           {fields.discountSubject && (
             <div className="platform-message-kinds" role="group" aria-label="折扣针对">
               <button type="button" aria-pressed={draft.subject === "model"} disabled={locked} onClick={() => setDraft({ subject: "model" })}>针对模型</button>

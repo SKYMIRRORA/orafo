@@ -1765,3 +1765,5 @@ budget_tokens: 2000
 - [2026-10-30接主线后] 密码更改与撤其他会话必须覆盖最终登录创建的所有路径：Login之外，邀请消费和在途workspace switch都要在同user行锁下重核原hash/浏览器token；bcrypt保持新增锁外。JSON重复键检测须与encoding/json的Unicode/大小写fold语义相同。
 - [2026-10-30恢复] 私有bridge能GET不等于Runtime已恢复；必须核accepted ticket白名单、原op持久化、工人丢spool后原GET归档及无票unknown绝不重派。另一窗口pending metadata不能仅作替代草稿提示；外窗GET不可清本窗RAM密码。已加入资源的composer应清回默认，完整dirty保护要区分未消费的新编辑。
 - [2026-10-30 Windows验收] 展开process.env后env.PATH不再有Windows大小写别名，应读取实际Path键、移除重复大小写再单键追加；保System32/git/ACL工具，并用已安装Python原exe而非WindowsApps别名。
+
+WEB4：管理员明确批准的待定7附录优先于旧待定清单；留项不动，仅在独立树按行收敛提示，零push。PowerShell向Python传中文必须显式设置UTF8 OutputEncoding。

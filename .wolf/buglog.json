@@ -29036,6 +29036,22 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-30T15:39:00.042Z"
-    }
-  ]
+    },
+{
+  "id": "web4-tip-fold-encoding-20261101",
+  "timestamp": "2026-10-31T17:41:18.298396+00:00",
+  "error_message": "Intermediate details JSX missing closing tag after PowerShell Python Chinese pipe encoding; council render existing failure",
+  "file": "web/components/account-center.tsx; web/components/canvas/canvas-start.tsx",
+  "root_cause": "PowerShell pipe replaced Chinese with question marks, so text-based closing-tag replacement did not match; separate council non-owner shell assertion also fails on HEAD",
+  "fix": "Use UTF8 OutputEncoding, remove extra wrapper, close canvas details; keep council baseline failure documented without scope expansion",
+  "tags": [
+    "WEB4",
+    "tip",
+    "encoding",
+    "verification"
+  ],
+  "occurrences": 1,
+  "last_seen": "2026-10-31T17:41:18.298435+00:00"
+}
+]
 }
