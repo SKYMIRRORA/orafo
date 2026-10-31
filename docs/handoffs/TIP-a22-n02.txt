@@ -2,7 +2,7 @@ A22-N02 TIP — P1-F 审阅状态 ≠ 生产执行完成
 
 OUTCOME: FIX tip (local)
 code tip SHA: 3b7fd7781da802fa805057551439ea0b73c71424 (short 3b7fd7781)
-docs tip / HEAD: cf729807e02040c56facbc497293c4977198b68b (short cf729807e)
+docs tip / HEAD: bce731bffde20879fad101897aadf0939f04dce2 (short bce731bff)
 base: fe623dde730f4518901bd87ba56c6bfa66ffd05f (A21-N05 docs; code 0012ba753)
 branch: mod5/a22-n02-review-vs-production
 WT: C:\Users\qianye\.codex\worktrees\mod5-a22-n02-20261031\orafo
