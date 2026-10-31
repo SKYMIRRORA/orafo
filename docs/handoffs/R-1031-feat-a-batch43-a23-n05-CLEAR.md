@@ -7,8 +7,8 @@
 **No push. No PR.** Local tip only.
 
 ## Tip (feat commit — filled after commit)
-- short: TIP_SHORT
-- full: `TIP_FULL`
+- short: 875fd3a10
+- full: `875fd3a1046fa5223abcd416a261cff4abbb5e5f`
 
 ## Outcome
 **CLEAR** — pure helper `classifyWaitEnd` / `localStopWaitingError` / `remoteCancelError` + wire `canvas-assistant` so UI/signal stop-waiting uses stop-waiting copy and **does not** auto-POST cancel; remote `run.state === "cancelled"` uses distinct remote-cancel copy. Adjacent script-assistant / xiaopai-planner parked.
