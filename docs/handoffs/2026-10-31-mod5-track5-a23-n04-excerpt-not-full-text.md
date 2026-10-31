@@ -61,4 +61,4 @@ node ./node_modules/vitest/vitest.mjs run \
 
 - **code tip**: `a5ab514455bf30c353cdd525e0a4857afd4ee433`
 - **base**: `9676430ceb0e649b35b6afec07ab096120010462` (A24-N05 HEAD; code `f36a0ac8d`)
-- **docs tip / HEAD**: `DOCS_TIP_SHA_PLACEHOLDER`
+- **docs tip / HEAD**: `9a0f5eeb729085d0e2a59c0c7307217df0e5ec62`
