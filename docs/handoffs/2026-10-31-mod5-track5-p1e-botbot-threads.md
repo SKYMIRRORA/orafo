@@ -41,3 +41,9 @@ node ./node_modules/vitest/vitest.mjs run lib/orafo/bot-bot-thread.test.ts
 - 无假模型 / 无 live bot messaging / 无假绿
 - 管理员展开 = 本地演示开关，不假装已鉴权
 - 未绑定 goalId ≠ 成功态
+
+## Tip SHAs
+
+- **tip HEAD**：`0d836fad8b13da21309402198e3201094eff0f3b`（ds-token CSS fix + handoff note）
+- **code feat**：`9dd344b3c168aebb632934f9f954d1598340705a`
+- **docs handoff**：`6ba139157734d812bb815636cbb4afa13fded935`
