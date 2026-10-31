@@ -41,6 +41,7 @@ import { fetchPersonalMemoryPrefs, personalMemoryPrefsLoadErrorMessage, personal
 import { personalNodeForkDataAttr, personalNodeForkHonestyNote, personalNodeHardDeleteDataAttr, personalNodeHardDeleteHonestyNote } from '@/lib/orafo/personal-node-boundary';
 import { deletionMarkerFullChainRefused, pendingDeletionMarkerHonesty } from '@/lib/orafo/personal-deletion-marker';
 import { compileWorkSheet } from '@/lib/orafo/work-details';
+import { syncImageMinimalTaskGraph } from '@/lib/orafo/minimal-task-graph';
 import type { PersonalAgentRuntimeController } from '@/lib/orafo/use-personal-agent-runtime';
 import { MemberConversationScope, type MemberScopeState } from '@/lib/orafo/member-conversation-scope';
 import { nextCreationHandoffScope, pawFirstSendFailureMessage, type CreationHandoffScope } from '@/lib/orafo/home-studio-paw-handoff';
@@ -145,9 +146,23 @@ function ImageProposal({ proposal, turn, controller, onOpenProject, projectTitle
   </section>;
 }
 
-function WorkSheetNote({ text }: { text: string }) {
+function WorkSheetNote({ text, chainId }: { text: string; chainId?: string }) {
   const sheet = compileWorkSheet(text);
   const quiet = sheet.kind === 'discuss' && sheet.locked.length === 0 && sheet.ask.length === 0;
+  const [graphHonesty, setGraphHonesty] = useState<string | null>(null);
+  // A20-N03: image work type only — persist minimal task graph with original IDs; never dispatch.
+  useEffect(() => {
+    if (!chainId) {
+      setGraphHonesty(null);
+      return;
+    }
+    const result = syncImageMinimalTaskGraph({ chainId, sheet, inputText: text });
+    if (result.status === 'persist_failed' || result.status === 'corrupt' || result.status === 'invalid') {
+      setGraphHonesty(result.message);
+      return;
+    }
+    setGraphHonesty(null);
+  }, [chainId, text, sheet.kind]);
   return <section className={`paw-sheet${quiet ? ' is-quiet' : ''}`} aria-label="这一轮的工作细节">
     <p className="paw-sheet-outcome">{sheet.outcome}</p>
     {sheet.locked.map((item) => <p key={`${item.label}-${item.value}`}><span>{item.label}</span>{item.value}</p>)}
@@ -155,6 +170,7 @@ function WorkSheetNote({ text }: { text: string }) {
     {sheet.defaults.map((item) => <p key={item.label}><span>{item.label}</span>{item.value}</p>)}
     <p className="paw-sheet-next">{sheet.next}</p>
     {!quiet && <ul>{sheet.checks.map((item) => <li key={item}>{item}</li>)}</ul>}
+    {graphHonesty && <p className="paw-subtle" role="status">{graphHonesty}</p>}
   </section>;
 }
 
@@ -233,7 +249,7 @@ function Turn({ turn, controller, projects, taskView, onOpenProject, member }: {
   return <article data-turn-id={turn.id} className={`paw-turn${taskView ? ' is-task' : ''}`} aria-label="智能体请求">
     <div className="paw-turn-meta"><span>{projectTitle}{turn.run.personalAgent?.targetObjectId || turn.run.scope.objectIds?.length ? ' · 指定对象' : ''}</span><time dateTime={turn.createdAt}>{time(turn.createdAt)}</time></div>
     <div className="paw-user-message">{turn.text}</div>
-    {!member && <WorkSheetNote text={turn.text} />}
+    {!member && <WorkSheetNote text={turn.text} chainId={turn.id} />}
     <div className="paw-reply">
       <div className="paw-task-status" role={active ? 'status' : undefined}>{active ? <LoaderCircle className="paw-spin" size={14} /> : (delivered?.deliveryState === 'candidate_ready' || !delivered && turn.run.state === 'succeeded') ? <Check size={14} /> : <span className="paw-state-dot" />}<span>{statusLabel}</span>{turn.run.step ? <small>执行步骤 {turn.run.step}</small> : null}</div>
       {taskView && liveStatus && liveStatus !== 'closed' && <span className="paw-trajectory-live" data-live={liveStatus} aria-label="实时事件流">live {liveStatus}</span>}
