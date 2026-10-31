@@ -253,7 +253,7 @@ function HomeContent(){
    if(helpHistoryHandler.current())return;
    const turn=++navigation;
    if(!location.hash){try{const raw=localStorage.getItem('orafo:last-creation-route:v1:'+creationScopeKey);if(raw&&isDraftResumeRoute(raw))history.replaceState(null,'',raw)}catch{}}
-   const hash=location.hash.slice(1);
+   const hashRaw=location.hash.slice(1);const hashQ=hashRaw.indexOf('?');const hash=hashQ>=0?hashRaw.slice(0,hashQ):hashRaw;
    setNavigationNotice('');
    const developerRoute=resolveDeveloperRoute(hash,developerAccess.current);
    if(developerRoute){setActiveSkillId(null);setUnknownRoute(developerRoute.denied?{hash:`#${hash}`,kind:'developer-access-denied'}:developerRoute.unknown?{hash:`#${hash}`,kind:'unknown-developer-tool'}:null);setView(developerRoute.tool||developerRoute.hash==='#developer'?'developer':'home');setDeveloperTool(developerRoute.tool);if(location.hash!==developerRoute.hash)history.replaceState(null,'',developerRoute.hash);return}
