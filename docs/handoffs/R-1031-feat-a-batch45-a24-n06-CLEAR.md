@@ -43,6 +43,9 @@ npx vitest run lib/orafo/sole-select-default.test.ts lib/orafo/same-name-read-se
 ## Commits (local tip)
 - 977a8faa7a153169e6961898b7e48e300134eaa1 feat(orafo): A24-N06 same-name read-only select disambiguation (helper + wire)
 - d5efb08165ef9cf25d9c988b8b37f5383b6026f3 docs(feat-a): stamp batch-45 A24-N06 CLEAR tip SHA
+- 533f47b7d51802d38a50e2e67164eabc6feddb3b docs(feat-a): fix batch-45 A24-N06 CLEAR fence markers
+- e794d48c57696da9ae0b06b082ce793f429c221b docs(feat-a): restore A24-N06 CLEAR triple-backtick fences
+- tip stamp follows this file
 
 ## Blockers
 None.
