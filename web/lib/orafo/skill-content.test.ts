@@ -14,6 +14,8 @@ describe('Skill 创作内容合同', () => {
    expect(guide.checks.length).toBeGreaterThanOrEqual(3);
    expect(guide.example.input).toBeTruthy();
    expect(guide.example.output).toBeTruthy();
+   expect(guide.example.isExample).toBe(true);
+   expect(guide.example.sample).toBe(true);
    expect(guide.source.note).toContain('示意');
    expect(guide.boundaries.join('\n')).toContain('原任务 ID');
    expect(guide.boundaries.join('\n')).toContain('审阅后采用');

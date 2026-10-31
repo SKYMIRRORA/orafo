@@ -109,6 +109,8 @@ describe('Markdown reading in existing pages', () => {
     for (const text of ['应聘遇到昔日下属', '培训班同学争一个岗位', '家人以为他仍在上班', '重回学徒岗位', '与旧同事创业', '一张面试桌', '只有一个名额', '过去那套压人的管理方式']) expect(html).toContain(text);
     expect(html).toContain('选择前不写剧本。');
     expect(html).toContain('文字示意 · 未运行生成');
+    expect(html).toContain('data-example="true"');
+    expect(html).toContain('data-sample-kind="static"');
     expect(onUse).not.toHaveBeenCalled();
   });
 

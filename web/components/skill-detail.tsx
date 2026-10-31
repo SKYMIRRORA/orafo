@@ -8,6 +8,7 @@ import { isPromptTemplateSkill, skillFilters, skillTags, type Skill } from '@/li
 import { ResourceTags } from './resource-tags';
 import { isCreationSkillId } from '@/lib/orafo/creation-skills';
 import { compileSkillDocument, getSkillGuide, skillAuthoringRules, skillAuthoringTemplate, skillUseNotice, type SkillGuide } from '@/lib/orafo/skill-content';
+import { retainExampleAttributes, staticSampleExampleDataProps, staticSampleExampleLabel } from '@/lib/orafo/static-sample-example-attrs-honesty';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
 import { MarkdownContent } from './markdown-content';
 import { MarkdownViewer } from './markdown-viewer';
@@ -32,11 +33,13 @@ function inline(text: string) {
 }
 
 function SkillSample({ example }: { example: SkillGuide['example'] }) {
- const [heading, ...lines] = example.output.trim().split('\n');
+ const sample = retainExampleAttributes(example, { ...example });
+ const sampleAttrs = staticSampleExampleDataProps();
+ const [heading, ...lines] = sample.output.trim().split('\n');
  const body = lines.join('\n').trim();
- if (example.presentation === 'proposal') {
+ if (sample.presentation === 'proposal') {
   const blocks = body.split(/\n\s*\n/);
-  return <article className="skill-sample-manuscript" data-presentation="proposal">
+  return <article className="skill-sample-manuscript" data-presentation="proposal" {...sampleAttrs}>
    <h3>{heading}</h3>
    <div className="skill-concepts">{blocks.map((block, index) => {
     const [first, ...paragraphs] = block.split('\n');
@@ -49,15 +52,15 @@ function SkillSample({ example }: { example: SkillGuide['example'] }) {
    })}</div>
   </article>;
  }
- if (example.presentation === 'grid') {
+ if (sample.presentation === 'grid') {
   const frames = (lines[0] ?? '').split('；').map(line => line.match(/^(\d{2})\s+(.+)$/));
-  if (frames.length === 9 && frames.every(Boolean)) return <article className="skill-sample-manuscript" data-presentation="grid"><h3>{heading}</h3><ol className="skill-storyboard">{frames.map(frame => <li key={frame![1]}><span>{frame![1]}</span><p>{inline(frame![2])}</p></li>)}</ol>{lines.slice(1).map((line, index) => <p className="skill-sample-coda" key={index}>{inline(line)}</p>)}</article>;
+  if (frames.length === 9 && frames.every(Boolean)) return <article className="skill-sample-manuscript" data-presentation="grid" {...sampleAttrs}><h3>{heading}</h3><ol className="skill-storyboard">{frames.map(frame => <li key={frame![1]}><span>{frame![1]}</span><p>{inline(frame![2])}</p></li>)}</ol>{lines.slice(1).map((line, index) => <p className="skill-sample-coda" key={index}>{inline(line)}</p>)}</article>;
  }
- return <article className="skill-sample-manuscript" data-presentation={example.presentation}>
+ return <article className="skill-sample-manuscript" data-presentation={sample.presentation} {...sampleAttrs}>
   <h3>{heading}</h3>
   <div className="skill-sample-passages">{lines.filter(Boolean).map((line, index) => {
    const colon = line.indexOf('：');
-   return colon > 0 && example.presentation !== 'prose' ? <section key={index}><h4>{inline(line.slice(0, colon))}</h4><p>{inline(line.slice(colon + 1))}</p></section> : <p key={index}>{inline(line)}</p>;
+   return colon > 0 && sample.presentation !== 'prose' ? <section key={index}><h4>{inline(line.slice(0, colon))}</h4><p>{inline(line.slice(colon + 1))}</p></section> : <p key={index}>{inline(line)}</p>;
   })}</div>
  </article>;
 }
@@ -136,8 +139,8 @@ export default function SkillDetail(props: SkillDetailProps) {
    </div><DialogTrigger asChild><button type="button" className="primary-button skill-use skill-open-use" disabled={!!creationUnavailable}>{isPromptTemplateSkill(props.skill) ? "使用此提示词模板" : "使用此 Skill"}</button></DialogTrigger></div>
   </header>
   {creationUnavailable && <p role="status" className="skill-action-note">{creationUnavailable}</p>}
-  <section className="skill-showcase" aria-labelledby="skill-example-title">
-   <div className="skill-showcase-heading"><h2 id="skill-example-title">创作示例</h2><span>文字示意 · 未运行生成</span></div>
+  <section className="skill-showcase" aria-labelledby="skill-example-title" {...staticSampleExampleDataProps()}>
+   <div className="skill-showcase-heading"><h2 id="skill-example-title">创作示例</h2><span>{staticSampleExampleLabel()}</span></div>
    <div className="skill-example-brief"><p>{guide.example.input}</p><button type="button" className="skill-text-action" disabled={!!creationUnavailable} onClick={() => { setIdea(guide.example.input.slice(0, 600)); setUseOpen(true); }}>用这个示例<ArrowUpRight size={14} /></button></div>
    <SkillSample example={guide.example} />
   </section>

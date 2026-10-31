@@ -1,5 +1,6 @@
 import type { Skill } from '../studio.ts';
 import { BRAND_NAME } from '../brand';
+import { markStaticSampleDraft } from './static-sample-example-attrs-honesty';
 
 export type SkillGuide = {
  outcome: string;
@@ -7,7 +8,7 @@ export type SkillGuide = {
  outputs: { title: string; detail: string }[];
  checks: string[];
  boundaries: string[];
- example: { presentation: 'proposal' | 'sequence' | 'columns' | 'grid' | 'prose'; input: string; output: string };
+ example: { presentation: 'proposal' | 'sequence' | 'columns' | 'grid' | 'prose'; input: string; output: string; isExample: true; sample: true };
  source: { label: string; url?: string; note: string };
 };
 
@@ -230,7 +231,7 @@ export function getSkillGuide(skill: Skill): SkillGuide {
   outputs: definition.outputs.map(output => ({ ...output })),
   checks: [...definition.checks],
   boundaries: [...definition.boundaries, ...sharedBoundaries],
-  example: { ...definition.example },
+  example: markStaticSampleDraft({ ...definition.example }),
   source: { ...(definition.source ?? builtinSource) },
  };
 }
