@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import './bot-desk.css';
 
@@ -237,8 +237,12 @@ export function BotDesk(props: {
         <div>
           <h1>Bot 工作台</h1>
           <p className="bot-desk-sub">
-            本地助手 <code>{botId}</code> · 左对话 / 右任务板 · 状态可点 · 拆解为规则占位（非模型）
+            本地助手 <code>{botId}</code>
           </p>
+          <details className="bot-desk-tip-stow" data-tip-stow="desk-chrome">
+            <summary>工作台说明</summary>
+            <p>左对话 / 右任务板 · 状态可点 · 拆解为规则占位（非模型）。</p>
+          </details>
         </div>
         {props.onClose ? (
           <button type="button" className="secondary-button" onClick={props.onClose}>
@@ -402,7 +406,10 @@ export function BotDesk(props: {
                   ? summarizeBotBotThread(botBotThread)
                   : BOT_BOT_THREAD_LABELS.summaryEmpty}
               </p>
-              <p className="bot-desk-botbot-hint">{BOT_BOT_THREAD_LABELS.collapsedHint}</p>
+              <details className="bot-desk-tip-stow" data-tip-stow="botbot-chrome">
+                <summary>线程说明</summary>
+                <p className="bot-desk-botbot-hint">{BOT_BOT_THREAD_LABELS.collapsedHint}</p>
+              </details>
               <label className="bot-desk-botbot-toggle">
                 <input
                   type="checkbox"
