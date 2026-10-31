@@ -1,8 +1,8 @@
-.skill-library .skill-results-count { margin: 12px 0 16px; color: var(--text-3); font-size: 13px; }
+﻿.skill-library .skill-results-count { margin: 12px 0 16px; color: var(--ds-text-3, var(--text-3)); font-size: 13px; }
 .skill-library .skill-row { min-height: 132px; }
 .skill-library .skill-row-copy .resource-tags { margin-top: 4px; }
-.skill-library .skill-clear-tag { margin-top: 16px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); }
-.skill-library .skill-clear-tag:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+.skill-library .skill-clear-tag { margin-top: 16px; padding: 10px 16px; border: 1px solid var(--ds-line, var(--line)); border-radius: 8px; color: var(--ds-text, var(--text)); }
+.skill-library .skill-clear-tag:focus-visible { outline: 2px solid var(--ds-accent, var(--seal)); outline-offset: 2px; }
 @media (max-width: 600px) {
  .skill-library .skill-row { min-height: 142px; }
 }
