@@ -142,3 +142,7 @@ Docs-only on this branch; feat none; **do not merge #18**. Leave untracked `back
 - S.1b inspect EXPECTED retained (DeletionMarker HTTP 404 = EXPECTED / harness-only).
 - **No merge yet** (PR #18 unmerged; did not push `origin/master`).
 - Pre-rebase tip: `bfd96d669`; post-rebase tip = `git log -1` after this note commit.
+
+## Rebase onto 3ac333837 (+rag-1) (2026-10-31 Asia/Singapore)
+
+- Rebased onto **gitea/master** `3ac333837` (rag1/track-a-retrieve landed). Conflicts: **none** (clean replay of 44 commits). S.1b inspect **EXPECTED** retained. **No merge** (#18 unmerged; no `origin/master` push). Pre-rebase tip: `25841c44d`.
