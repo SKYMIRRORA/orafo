@@ -10,6 +10,7 @@ import { libraryError } from "@/lib/orafo/media-library";
 import { assetReuseStorageKey, parseAssetReusePending, readAssetReuse, submitAssetReuse, type AssetReusePending, type AssetReuseReceipt } from "@/lib/orafo/asset-reuse";
 import { storageBytes, type StorageFile } from "@/lib/orafo/storage-space";
 import type { ProjectRow } from "@/lib/orafo/types";
+import { sameNameReadOptionLabel } from "@/lib/orafo/same-name-read-select";
 import { OrafoApiError } from "@/lib/orafo/http";
 import {useOriginalReadRecovery} from "@/lib/orafo/use-original-read-recovery";
 import "./asset-reuse.css";
@@ -102,7 +103,7 @@ export function AssetReuseDialog({ file, open, onOpenChange, onReused }: { file:
   useOriginalReadRecovery(open&&pending&&!receipt?key+pending.requestId:null,recover);
   return <Dialog open={open} onOpenChange={next => { if (!busy) onOpenChange(next); }}><DialogContent className="asset-reuse-dialog" onPointerDownOutside={event => event.preventDefault()} onEscapeKeyDown={event => event.preventDefault()}><DialogHeader><DialogTitle>复用到其他项目</DialogTitle><DialogDescription>保存一份有来源的参考原件，供另一个项目继续使用。</DialogDescription></DialogHeader>
     <div className="asset-reuse-source"><strong>{file.name || "未命名原件"}</strong><span>{file.projectName} · {storageBytes(file.size)}</span></div>
-    {receipt ? <div className="asset-reuse-success" role="status"><Check size={20} /><div><strong>已复用到目标项目</strong><p>参考对象和候选已保存，尚未采用。来源使用条件保留，已登记声明仍需目标项目确认。没有启动生成。</p><small>原请求 {receipt.requestId}</small></div></div> : <><label className="asset-reuse-target"><span>目标项目</span><select value={projectId} disabled={loading || busy || !!pending || !writable} onChange={event => setProjectId(event.target.value)}><option value="">选择一个活动项目</option>{pending && !selected && <option value={pending.targetProjectId}>原请求的目标项目</option>}{projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
+    {receipt ? <div className="asset-reuse-success" role="status"><Check size={20} /><div><strong>已复用到目标项目</strong><p>参考对象和候选已保存，尚未采用。来源使用条件保留，已登记声明仍需目标项目确认。没有启动生成。</p><small>原请求 {receipt.requestId}</small></div></div> : <><label className="asset-reuse-target"><span>目标项目</span><select value={projectId} disabled={loading || busy || !!pending || !writable} onChange={event => setProjectId(event.target.value)}><option value="">选择一个活动项目</option>{pending && !selected && <option value={pending.targetProjectId}>原请求的目标项目</option>}{projects.map(project => <option key={project.id} value={project.id}>{sameNameReadOptionLabel({ options: projects.map(row => ({ id: row.id, name: row.name })), id: project.id, name: project.name, emptyFallback: '未命名项目' })}</option>)}</select></label>
       <p className="asset-reuse-note">目标会新增 {storageBytes(file.size)} 登记占用。原件来源、校验与使用条件保留；来源声明需在目标项目核对，共享文件字节不等于免计空间。</p>
       {pending && <p className="asset-reuse-pending">保留原请求 {pending.requestId}。已固定原件与目标，重试沿同一身份恢复。</p>}
       {!pending && listEmpty && listPhase === "loading" && <p className="asset-reuse-note" role="status">{listEmpty.title}</p>}
