@@ -81,14 +81,17 @@ import { rememberEditorReturn, consumeEditorReturn } from '@/lib/orafo/studio-re
 import PlatformMessages, { useMessageUnread } from '@/components/platform-messages';
 import KnowledgeLibrary from '@/components/knowledge-library';
 import DirectorConsole from '@/components/director/director-console';
+import { BotList } from '@/components/bot-mode/bot-list';
+import { BotDetailShell } from '@/components/bot-mode/bot-detail-shell';
+import { BotAdminUnavailable } from '@/components/bot-mode/bot-admin-unavailable';
 import { ActivityNotices } from '@/components/activity-notices';
 import { WorkspaceOverview, WorkspaceUsage } from '@/components/workspace-overview';
 import { FrontendUpdateNotice } from '@/components/frontend-update-notice';
 import BillingCenter, { type BillingNavigationRequest } from '@/components/billing-center';
 import { curateProjects, displayTitle, filters, formatDuration, getSkill, ideas, relatedSkills, modeNames, relativeTime, skillFilters, skills, visualStyles, type Asset, type Idea, type Mode, type Project, type Skill } from '@/lib/studio';
 
-type View='assets'|'asset-management'|'account'|'storage'|'home'|'projects'|'explore'|'editor'|'tools'|'skills'|'skill'|'developer'|'features'|'knowledge'|'director'|'messages';
-const viewNames:Record<View,string>={assets:'素材库', 'asset-management':'整理与回收',account:'个人中心',storage:'存储空间',home:'首页',tools:'创作资源',projects:'项目',explore:'灵感广场',editor:'画布',skills:'创作资源',skill:'技能',developer:'开发者中心',features:'功能与进度',knowledge:'创作知识库',director:'3D导演台',messages:'消息'};
+type View='assets'|'asset-management'|'account'|'storage'|'home'|'projects'|'explore'|'editor'|'tools'|'skills'|'skill'|'developer'|'features'|'knowledge'|'director'|'messages'|'bot'|'bot-detail'|'bot-admin';
+const viewNames:Record<View,string>={assets:'素材库', 'asset-management':'整理与回收',account:'个人中心',storage:'存储空间',home:'首页',tools:'创作资源',projects:'项目',explore:'灵感广场',editor:'画布',skills:'创作资源',skill:'技能',developer:'开发者中心',features:'功能与进度',knowledge:'创作知识库',director:'3D导演台',bot:'Bot','bot-detail':'Bot详情','bot-admin':'Bot管理',messages:'消息'};
 async function fileFromDataUrl(dataUrl:string,filename:string){
  const response=await fetch(dataUrl);
  if(!response.ok)throw new Error('unreadable');
@@ -130,7 +133,7 @@ function HomeContent(){
  const {session,signOut}=useSession();
  const skillCacheScope=useCacheScope();
  const homeDraft=useEditorDraft([session.workspace.id,session.user.id,'home-creation'],parseHomeCreationDraft);const initialHome=useRef(homeDraft.snapshot.value).current;
- const [view,setView]=useState<View>('home');const [mode,setMode]=useState<Mode>(initialHome?.mode??'image');const [draftMode,setDraftMode]=useState<Mode>(initialHome?.draftMode??'agent');const [prompt,setPrompt]=useState(initialHome?.prompt??'');
+ const [view,setView]=useState<View>('home');const [botId,setBotId]=useState('');const [mode,setMode]=useState<Mode>(initialHome?.mode??'image');const [draftMode,setDraftMode]=useState<Mode>(initialHome?.draftMode??'agent');const [prompt,setPrompt]=useState(initialHome?.prompt??'');
  const storeRef=useRef<ProjectStore|null>(null);const [capabilities,setCapabilities]=useState<Capability[]|undefined>();
  const skillCacheRef=useRef(skillCacheScope);skillCacheRef.current=skillCacheScope;
  const developer=isDeveloper(session);const developerAccess=useRef(developer);developerAccess.current=developer;
@@ -263,6 +266,9 @@ function HomeContent(){
    else if(hash==='examples'){setUnknownRoute(null);setActiveSkillId(null);setView('explore');setFilter('all')}
    else if(hash==='tools'||hash.startsWith('tools/')){setUnknownRoute(null);setActiveSkillId(null);setView('tools');setToolNavigationRequest(hash==='tools'||hash==='tools/connections'?{id:crypto.randomUUID(),target:hash==='tools/connections'?'connections':'tools'}:undefined)}
    else if(hash==='messages'||hash.startsWith('messages/')){setUnknownRoute(null);setActiveSkillId(null);setView('messages')}
+   else if(hash==='bot'){setUnknownRoute(null);setActiveSkillId(null);setBotId('');setView('bot')}
+   else if(hash==='bot-admin'||hash.startsWith('bot-admin/')){setUnknownRoute(null);setActiveSkillId(null);setBotId('');setView('bot-admin')}
+   else if(hash.startsWith('bot/')){const id=decodeURIComponent(hash.slice(4));setUnknownRoute(null);setActiveSkillId(null);setBotId(id);setView('bot-detail')}
    else if(['home','projects','explore','skills','knowledge','director'].includes(hash)){setUnknownRoute(null);setActiveSkillId(null);setView(hash as View)}
    else{setActiveSkillId(null);setUnknownRoute(hash?{hash:`#${hash}`,kind:'unknown-link'}:null);setView('home')}
   };
@@ -632,7 +638,7 @@ function HomeContent(){
   const visibleProjects=(projectFilter==='archived'?archived:projects).filter(p=>(projectFilter==='all'||projectFilter==='archived'||(projectFilter==='starred'?p.favorite:p.kind===projectFilter))&&`${p.title} ${displayTitle(p.title)}`.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>projectSort==='name'?displayTitle(a.title).localeCompare(displayTitle(b.title),'zh-CN'):projectSort==='oldest'?a.updatedAt-b.updatedAt:b.updatedAt-a.updatedAt);
   const projectEmpty=projectListState({phase:projectFilter==='archived'?archivedList:activeList,count:visibleProjects.length,query});
   const resourcePane:CreationResourcePane=view==='skills'?'skills':toolNavigationRequest?.target==='connections'?'connections':'tools';
- return <StudioShell className={`app-shell${view==='tools'||view==='skills'?' is-creation-resources':''}${view==='messages'?' is-workspace-reading':''}${view==='editor'?' is-editor':''}${view==='home'?' is-home':''}${view==='director'?' is-director':''}${view==='developer'?' is-developer':''}${view==='assets'||view==='asset-management'||view==='account'||view==='storage'||view==='features'||view==='projects'||view==='explore'||view==='tools'||view==='skills'||view==='skill'||view==='developer'||view==='knowledge'||view==='messages'?' is-library':''}`}><Toaster theme="dark" position="bottom-center" closeButton/><VoiceInput available={!!capabilities?.some(item => item.id === 'audio.dictate' && item.available)} />
+ return <StudioShell className={`app-shell${view==='tools'||view==='skills'?' is-creation-resources':''}${view==='messages'?' is-workspace-reading':''}${view==='editor'?' is-editor':''}${view==='home'?' is-home':''}${view==='director'?' is-director':''}${view==='developer'?' is-developer':''}${view==='assets'||view==='asset-management'||view==='account'||view==='storage'||view==='features'||view==='projects'||view==='explore'||view==='tools'||view==='skills'||view==='skill'||view==='developer'||view==='knowledge'||view==='messages'||view==='bot'||view==='bot-detail'||view==='bot-admin'?' is-library':''}`}><Toaster theme="dark" position="bottom-center" closeButton/><VoiceInput available={!!capabilities?.some(item => item.id === 'audio.dictate' && item.available)} />
  <StudioSidebar owner={session.role==='owner'} developer={developer} view={view} unreadMessages={messageUnread} onNavigate={next=>{navigate(next);if(next==='explore')setFilter('all')}} onNew={()=>startNew('agent')} onHelp={openCurrentHelp} onAccount={()=>{setAccountModel(null);setInfo('account')}} onAssets={openAssets} assetView={view==='assets'||view==='asset-management'||view==='explore'&&filter==='mine'} workspaceName={session.workspace.name} onCanvas={()=>{void commitNew({title:'未命名项目',prompt:'',kind:'image',style:'电影写实',ratio:'16:9',blank:true})}}/>
  <div className="app-main"><StudioTopbar
    view={view}
@@ -669,6 +675,9 @@ function HomeContent(){
  {(view==='tools'||view==='skills')&&(favorites.error||favorites.legacy.length>0)&&<div className="workspace-favorites-recovery" role="status"><p>{favorites.error||`本浏览器保留了 ${favorites.legacy.length} 个旧版收藏，可复制到当前账号和工作室。`}</p>{favorites.error?<button onClick={favorites.retry}>重新读取</button>:<button onClick={favorites.importLegacy}>复制旧收藏到当前范围</button>}</div>}
  {view==='features'&&<FeatureProgressPage key={creationScopeKey}/>}
  {view==='developer'&&developer&&<DeveloperCenter key={`${session.workspace.id}:${session.user.id}`} tool={developerTool} onSelect={openDeveloperTool} onOpenAssets={openAssets} onOpenProject={id=>{const found=projectRef.current.find(p=>p.id===id);if(found)openProject(found);else{history.pushState(null,'',`#editor/${id}`);window.dispatchEvent(new PopStateEvent('popstate'))}}}/>}
+ {view==='bot'&&<BotList onOpenBot={id=>{setBotId(id);setView('bot-detail');history.pushState(null,'',`#bot/${encodeURIComponent(id)}`);window.dispatchEvent(new HashChangeEvent('hashchange'))}} onCreateGoal={()=>{}} onOpenAdmin={()=>{history.pushState(null,'','#bot-admin');window.dispatchEvent(new HashChangeEvent('hashchange'))}}/>}
+ {view==='bot-admin'&&<BotAdminUnavailable onBack={()=>{setView('bot');history.pushState(null,'','#bot');window.dispatchEvent(new HashChangeEvent('hashchange'))}}/>}
+ {view==='bot-detail'&&<BotDetailShell botId={botId} onBack={()=>{setBotId('');setView('bot');history.pushState(null,'','#bot');window.dispatchEvent(new HashChangeEvent('hashchange'))}}/>}
  {view==='knowledge'&&<KnowledgeLibrary key={`${session.workspace.id}:${session.user.id}`} namespace={`${session.workspace.id}:${session.user.id}`} onCreate={beginCreation} canManage={session.role==='owner'||session.role==='editor'}/>}
  {view==='messages'&&<PlatformMessages key={`${session.workspace.id}:${session.user.id}`} namespace={`${session.workspace.id}:${session.user.id}`} assistantTrigger={xiaopai.trigger} owner={session.role==='owner'} developer={developer} onOpen={action=>{if(action==='membership'){window.dispatchEvent(new Event('orafo:open-membership'));return}if(action==='console'){openDeveloperTool('console');return}if(action==='home'||action==='projects'||action==='skills'||action==='knowledge'||action==='explore'||action==='director')navigate(action)}}/>}
  {view==='director'&&<DirectorConsole initialPreset={directorPreset} onConsumePreset={()=>setDirectorPreset(null)} onClose={()=>navigate('home')} />}
