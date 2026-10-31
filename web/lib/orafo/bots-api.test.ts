@@ -1,0 +1,50 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { botsApi, classifyBotsError, normalizeBot, BOTS_UX_COPY } from './bots-api';
+import { api, OrafoApiError } from './http';
+
+describe('bots-api', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('normalizeBot keeps id/name/createdAt and optional summary', () => {
+    expect(
+      normalizeBot({
+        id: '11111111-1111-4111-8111-111111111111',
+        name: 'Desk',
+        summary: 'P0',
+        createdAt: '2026-10-31T12:00:00Z',
+      }),
+    ).toEqual({
+      id: '11111111-1111-4111-8111-111111111111',
+      name: 'Desk',
+      summary: 'P0',
+      instructions: undefined,
+      createdAt: '2026-10-31T12:00:00Z',
+    });
+  });
+
+  it('list maps items:[] and create posts name/summary only when set', async () => {
+    const request = vi.spyOn(api, 'request');
+    request.mockResolvedValueOnce({ items: [] });
+    await expect(botsApi.list()).resolves.toEqual({ items: [] });
+    expect(request).toHaveBeenCalledWith('GET', '/bots');
+
+    request.mockResolvedValueOnce({
+      id: '22222222-2222-4222-8222-222222222222',
+      name: 'New',
+      createdAt: '2026-10-31T12:01:00Z',
+    });
+    await botsApi.create({ name: ' New ', summary: '  ' });
+    expect(request).toHaveBeenLastCalledWith('POST', '/bots', { name: 'New' });
+  });
+
+  it('classifyBotsError distinguishes 401 vs other; empty copy stays honest', () => {
+    expect(classifyBotsError(new OrafoApiError(401, { code: 'authentication_required', message: 'x' }))).toBe(
+      'unauthenticated',
+    );
+    expect(classifyBotsError(new OrafoApiError(500, { code: 'unavailable', message: 'x' }))).toBe('load_failed');
+    expect(BOTS_UX_COPY.emptyList).toMatch(/不是读取失败/);
+    expect(BOTS_UX_COPY.createFailed).toMatch(/不会假装/);
+  });
+});

@@ -8,16 +8,16 @@ import {
 } from './bot-admin-list';
 
 describe('bot-admin-list wiring', () => {
-  it('stays not-wired (no fake list API / no empty-as-listed)', () => {
-    expect(BOT_ADMIN_LIST_WIRING).toBe('not-wired');
-    expect(botAdminListStatusCopy()).toBe(BOT_ADMIN_LIST_NOT_WIRED_COPY);
+  it('production wiring is live against GET /bots (empty≠fail)', () => {
+    expect(BOT_ADMIN_LIST_WIRING).toBe('live');
+    expect(botAdminListStatusCopy('not-wired')).toBe(BOT_ADMIN_LIST_NOT_WIRED_COPY);
     expect(BOT_ADMIN_LIST_NOT_WIRED_COPY).toMatch(/尚未接线/);
-    expect(BOT_ADMIN_LIST_NOT_WIRED_COPY).toMatch(/不是空队列/);
+    expect(BOT_ADMIN_LIST_EMPTY_COPY).toMatch(/不是读取失败/);
   });
 
   it('resolveBotAdminListState: not-wired wins over count / loading / error', () => {
     expect(
-      resolveBotAdminListState({ count: 3, loading: true, error: 'boom' }),
+      resolveBotAdminListState({ wiring: 'not-wired', count: 3, loading: true, error: 'boom' }),
     ).toEqual({
       state: 'not-wired',
       title: '列表尚未接线',
@@ -40,11 +40,11 @@ describe('bot-admin-list wiring', () => {
       role: 'status',
     });
     expect(
-      resolveBotAdminListState({ wiring: 'live', error: '网络失败' }),
+      resolveBotAdminListState({ wiring: 'live', error: '暂时失败' }),
     ).toEqual({
       state: 'error',
       title: '助手列表暂时读不出来',
-      copy: '网络失败',
+      copy: '暂时失败',
       role: 'alert',
     });
     expect(resolveBotAdminListState({ wiring: 'live', count: 2 })).toBeNull();

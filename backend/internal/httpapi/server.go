@@ -206,6 +206,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 				respond(w, 200, ss)
 			})
 			s.registerPersonalAgent(r)
+			s.registerBots(r)
 			s.registerNovelSourcePreview(r)
 			s.registerVideoEnhancements(r)
 			s.registerUgcLipsync(r)

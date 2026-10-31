@@ -47,7 +47,7 @@ func registerKnowledgeMemesOpenAPI(paths, schemas domain.Row) {
 		return out
 	}
 	schemas["MemeRefreshRequest"] = obj(domain.Row{})
-	get := operation("Search current workspace memes with query-bound keyset cursor; expiry is evaluated at read time; filters run before the page limit. Empty status excludes archived (consistent with retrieve corpus: verified+unexpired only). Explicit status=archived returns soft-archived management rows — never live/indexable corpus.", "", "KnowledgeMemes", "200")
+	get := operation("Search current workspace memes with query-bound keyset cursor; expiry is evaluated at read time; filters run before the page limit. Empty status excludes archived (consistent with retrieve corpus: verified+unexpired only). Explicit status=archived returns soft-archived management rows â€” never live/indexable corpus.", "", "KnowledgeMemes", "200")
 	get["parameters"] = []domain.Row{{"name": "q", "in": "query", "schema": text(200)}, {"name": "status", "in": "query", "schema": domain.Row{"type": "string", "enum": []string{"candidate", "verified", "expired", "archived"}}}, {"name": "mechanism", "in": "query", "schema": text(1000)}, {"name": "cursor", "in": "query", "schema": text(2048)}, {"name": "limit", "in": "query", "schema": domain.Row{"type": "integer", "minimum": 1, "maximum": 500}}}
 	get["x-orafo-knowledge-error-codes"] = knowledgeTrackAErrorCodeTable()
 

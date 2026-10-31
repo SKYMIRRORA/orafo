@@ -9,11 +9,11 @@
  * Decision: wiring = not-wired. Never GET a stand-in; never fake listed success / empty-as-listed.
  */
 
-/** live is reserved for a future real multi-bot list API; production constant stays not-wired. */
+/** live = GET /bots; not-wired retained for tests/helpers. */
 export type BotAdminListWiring = 'not-wired' | 'live';
 
-/** Frozen until a real multi-bot list API is registered and reviewed. */
-export const BOT_ADMIN_LIST_WIRING: BotAdminListWiring = 'not-wired';
+/** Live against GET /bots (creator-private). Empty items is 200 empty≠fail≠401. */
+export const BOT_ADMIN_LIST_WIRING: BotAdminListWiring = 'live';
 
 export type BotAdminListUiState = 'empty' | 'not-wired' | 'loading' | 'error';
 

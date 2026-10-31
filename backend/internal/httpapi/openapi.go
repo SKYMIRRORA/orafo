@@ -252,6 +252,7 @@ func OpenAPI() domain.Row {
 	paths["/auth/register"] = domain.Row{"post": registerAccount}
 	paths["/auth/session"] = domain.Row{"get": operation("Read authenticated session", nil, ref("Session"))}
 	registerPersonalAgentOpenAPI(paths, schemas)
+	registerBotsOpenAPI(paths, schemas)
 	registerNovelSourcePreviewOpenAPI(paths, schemas)
 	registerKnowledgeMemesOpenAPI(paths, schemas)
 	registerKnowledgeModelInputOpenAPI(paths, schemas)

@@ -4587,6 +4587,137 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List current user's creator-private bots in this workspace; empty items is still 200
+         * @description Session required. Returns only bots owned by the current user. local-assistant is out-of-band and never appears. No cross-user ACL in v1. Empty registry returns items:[].
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Owner-private bot list; items may be empty */
+                200: {
+                    headers: {
+                        "Cache-Control"?: "private, no-store";
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BotList"];
+                    };
+                };
+                /** @description Current browser session required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Create a creator-private bot; server mints UUID; optional clientRequestId is idempotent per owner
+         * @description Session + CSRF required. Name required; summary and instructions optional. No slug/avatar/model/visibility in v1. Absent clientRequestId always creates a new row. Matching clientRequestId replays the original bot. Create is immediately visible on GET /bots for the same owner.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateBot"];
+                };
+            };
+            responses: {
+                /** @description Created or idempotent replay of original bot */
+                201: {
+                    headers: {
+                        "Cache-Control"?: "private, no-store";
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Bot"];
+                    };
+                };
+                /** @description Invalid body */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current browser session required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Reserved for future capability gates or read-only token; CSRF/membership denial */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description clientRequestId reused with a different body */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cache/bootstrap": {
         parameters: {
             query?: never;
@@ -7959,7 +8090,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Owner reads saved council profile, roster, signals, private reports, actual execution receipts and live database health
+         * Owner reads saved council profile, roster, signals, private reports, actual execution receipts, live database health and explicit observe/run/act/configure permissions
          * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Workspace ownership or a developer billing plan alone does not grant access; bearer access keys are denied.
          */
         get: {
@@ -7993,6 +8124,256 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/council/admin-tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Owner lists AdminTasks for a project
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Same access boundary as council. Bearer access keys are denied. Does not enable payment, G-04/Decision product, GPU, or harness.
+         */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Owner-private AdminTask journal; user-visible copy must stay goal language. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminTaskList"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Owner creates an AdminTask from a one-line goal
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Same access boundary as council. Bearer access keys are denied. Does not enable payment, G-04/Decision product, GPU, or harness.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminTaskCreateInput"];
+                };
+            };
+            responses: {
+                /** @description Owner-private AdminTask journal; user-visible copy must stay goal language. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminTask"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/council/admin-tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Owner reads one AdminTask with action history
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Same access boundary as council. Bearer access keys are denied. Does not enable payment, G-04/Decision product, GPU, or harness.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Owner-private AdminTask journal; user-visible copy must stay goal language. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminTask"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/council/admin-tasks/{id}/continue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Owner continues a needs_you or blocked AdminTask with a plain-language option
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Same access boundary as council. Bearer access keys are denied. Does not enable payment, G-04/Decision product, GPU, or harness.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminTaskContinueInput"];
+                };
+            };
+            responses: {
+                /** @description Owner-private AdminTask journal; user-visible copy must stay goal language. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminTask"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/council/admin-tasks/{id}/transition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Owner applies a status transition (needs_you / done / blocked) with plain-language fields
+         * @description Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Same access boundary as council. Bearer access keys are denied. Does not enable payment, G-04/Decision product, GPU, or harness.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminTaskTransitionInput"];
+                };
+            };
+            responses: {
+                /** @description Owner-private AdminTask journal; user-visible copy must stay goal language. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminTask"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -10862,7 +11243,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search current workspace memes with query-bound keyset cursor; expiry is evaluated at read time; filters run before the page limit */
+        /** Search current workspace memes with query-bound keyset cursor; expiry is evaluated at read time; filters run before the page limit. Empty status excludes archived (consistent with retrieve corpus: verified+unexpired only). Explicit status=archived returns soft-archived management rows — never live/indexable corpus. */
         get: {
             parameters: {
                 query?: {
@@ -11096,10 +11477,44 @@ export interface paths {
         };
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Hard delete is not implemented — soft-archive instead
+         * @description Track A does not hard-delete curated knowledge rows. Use PATCH with status=archived (soft archive). This DELETE returns Error code=not_implemented HTTP 404 and never fakes a successful purge.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description not_implemented — hard delete unavailable; soft-archive via PATCH status=archived */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
-        /** Editor updates with revision CAS; human verification requires source, mechanism, uses, pitfalls and unexpired observation */
+        /** Soft-archive or review with revision CAS. status=archived retains the row, clears model_input, and drops durable retrieve chunks (NOT hard-delete). Human verification requires source, mechanism, uses, pitfalls and unexpired observation */
         patch: {
             parameters: {
                 query?: never;
@@ -11147,8 +11562,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Explicitly grant or withdraw model-input permission for the current curated card
-         * @description Current workspace owner/editor and original command actor only; role is reread server-side, not inferred from a developer page. Source edits, review/status changes and withdrawals invalidate fixed direct/inherited consumers across workspace projects. Withdrawal/source mutation erase derived payloads while retaining source document, canonical human adoptions, original IDs, provider/usage evidence and fees. Responses are not cacheable.
+         * Grant/withdraw model-input (grant also builds durable keyword retrieve index)
+         * @description Current workspace owner/editor and original command actor only; role is reread server-side. Grant side-effect (Track A ingest): upserts durable keyword/tsvector knowledge_retrieve_chunks for the card when Build succeeds. If empty searchable body / unindexable, grant returns knowledge_unavailable (HTTP 400) and never fake-succeeds ingest or invents chunks. Withdraw deletes durable retrieve chunks for the id. Source edits/review/status changes and withdrawals invalidate fixed consumers. No embeddings/cloud vectors; no dedicated chunk-status API (chunk presence is implied by successful grant + retrieve corpus). Responses are not cacheable.
          */
         post: {
             parameters: {
@@ -11174,7 +11589,7 @@ export interface paths {
                         "application/json": components["schemas"]["KnowledgeModelInputCommandReceipt"];
                     };
                 };
-                /** @description Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command. */
+                /** @description Error.code invalid_argument (bad command shape) or knowledge_unavailable (grant ingest: BuildKnowledgeRetrieveChunks failed, e.g. empty searchable body). Grant never fake-succeeds as durable index ingest. See x-orafo-knowledge-error-codes. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -11245,7 +11660,7 @@ export interface paths {
         };
         /**
          * Recover the original permission command metadata without replaying its mutation
-         * @description Current workspace owner/editor and original command actor only; role is reread server-side, not inferred from a developer page. Source edits, review/status changes and withdrawals invalidate fixed direct/inherited consumers across workspace projects. Withdrawal/source mutation erase derived payloads while retaining source document, canonical human adoptions, original IDs, provider/usage evidence and fees. Responses are not cacheable.
+         * @description Current workspace owner/editor and original command actor only. Recover body-free original command metadata without replaying mutation. Does not report live chunk/index status; read the meme + retrieve for current indexability.
          */
         get: {
             parameters: {
@@ -11326,6 +11741,142 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/knowledge/retrieve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Permission-filtered knowledge retrieve (durable PG keyword/tsvector stand-in)
+         * @description Query curated verified corpus via durable knowledge_retrieve_chunks. engine=local_keyword_standin — never claim vector RAG. matchStrategy=strpos_and_tsvector_simple: CJK uses strpos substring match; tsvector('simple') is ranking scaffolding only (not a Chinese tokenizer/segmenter). Only chunks with current explicit model_input are indexed. Empty corpus/query-no-match/archived-or-expired-only -> 200 status=no_hit (archived never live-indexed). Lexical hits without permission -> 403 knowledge_permission_unavailable. Allowed-but-unindexable -> 400 knowledge_unavailable. Empty query -> 400 invalid_argument.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["KnowledgeRetrieveRequest"];
+                };
+            };
+            responses: {
+                /** @description Retrieve result; Cache-Control: private, no-store. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KnowledgeRetrieveResponse"];
+                    };
+                };
+                /** @description Error.code invalid_argument (HTTP 400) or knowledge_unavailable (HTTP 400). See x-orafo-knowledge-error-codes. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Unauthenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error.code forbidden (HTTP 403) or knowledge_permission_unavailable (HTTP 403). See x-orafo-knowledge-error-codes. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Store/dependency unavailable (including index sync failure — never fake hits) */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/knowledge/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dedicated knowledge document upload is not implemented
+         * @description No durable dedicated knowledge file/document upload/storage path exists in Track A. Do not fake-complete upload. Curated text candidates use POST /knowledge/memes/import. Returns Error code=not_implemented HTTP 404.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description not_implemented — dedicated knowledge upload/storage unavailable; do not fake success */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -12471,6 +13022,84 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/personal-agent/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read durable personal-memory master toggle; default personalMemoryEnabled=true revision=0 when unset */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Owner-private current resource; mutation replay never returns erased content */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PersonalAgentPreferences"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** CAS-update personal-memory master toggle; independent of per-turn useMemories and profile/memory revisions */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PutPersonalAgentPreferences"];
+                };
+            };
+            responses: {
+                /** @description Owner-private current resource; mutation replay never returns erased content */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PersonalAgentPreferences"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/personal-agent/profile": {
@@ -66447,6 +67076,71 @@ export interface components {
             expectedRevision: number;
             preferences: components["schemas"]["AccountPreferenceValues"];
         };
+        AdminBrief: {
+            avoidAgents?: string[];
+            decisionChannel?: string;
+            gitRules?: string;
+            goal: string;
+            id: string;
+            outOfScope?: string[];
+            planLine: string;
+            reportTemplate?: string;
+            scopePaths?: string[];
+            successChecks?: string[];
+        };
+        AdminTask: {
+            brief?: components["schemas"]["AdminBrief"];
+            briefId?: string;
+            /** Format: date-time */
+            createdAt: string;
+            decisionOptions?: string[];
+            events: components["schemas"]["AdminTaskEvent"][];
+            goal: string;
+            howToTry?: string;
+            /** Format: uuid */
+            id: string;
+            nextStep?: string;
+            /** Format: uuid */
+            projectId: string;
+            reason?: string;
+            selectedOption?: string;
+            /** @enum {string} */
+            status: "running" | "needs_you" | "done" | "blocked";
+            summary: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AdminTaskContinueInput: {
+            option: string;
+        };
+        AdminTaskCreateInput: {
+            goal: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectId: string;
+        };
+        AdminTaskEvent: {
+            /** Format: date-time */
+            at: string;
+            id: string;
+            summary: string;
+            /** @enum {string} */
+            type: "dispatch" | "expand_lock" | "accept" | "reassign" | "ask_you" | "blocked" | "done";
+        };
+        AdminTaskList: {
+            tasks: components["schemas"]["AdminTask"][];
+        };
+        AdminTaskTransitionInput: {
+            decisionOptions?: string[];
+            eventSummary?: string;
+            howToTry?: string;
+            nextStep?: string;
+            reason?: string;
+            /** @enum {string} */
+            status: "running" | "needs_you" | "done" | "blocked";
+            summary: string;
+        };
         /** @description Explicit confirmation of the original stored preparation and exact quote. The server supplies the immutable private binding and rechecks developer/project authority, enabled definition, target and references, actual route/configuration and price. Replaying an admitted original identity returns its original Run; unknown never creates a replacement. */
         AgentMediaAdmitRequest: {
             inputDigest: string;
@@ -68997,6 +69691,18 @@ export interface components {
             y: number;
             /** Format: int64 */
             zIndex?: number;
+        };
+        Bot: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            instructions?: string;
+            name: string;
+            summary?: string;
+        };
+        BotList: {
+            items: components["schemas"]["Bot"][];
         };
         BranchDiff: {
             /** Format: uuid */
@@ -74404,6 +75110,7 @@ export interface components {
                                 kind: string;
                                 /** Format: int64 */
                                 outputSeconds?: number;
+                                requestHash?: string;
                             } | null;
                             providerRequestId?: string;
                             text?: string;
@@ -84043,12 +84750,26 @@ export interface components {
             config: components["schemas"]["CouncilConfig"];
             health: components["schemas"]["CouncilHealth"];
             observationLimits?: components["schemas"]["CouncilObservationLimits"];
+            permissions: components["schemas"]["CouncilPermissions"];
             productTeam?: components["schemas"]["CouncilAgent"][];
             reports: components["schemas"]["CouncilReport"][];
             roster: components["schemas"]["CouncilAgent"][];
             signals: components["schemas"]["CouncilSignal"][];
             sources?: components["schemas"]["CouncilExternalSource"][];
             tools?: components["schemas"]["CouncilToolInfo"][];
+        };
+        CouncilPermissions: {
+            canAct: boolean;
+            canConfigure: boolean;
+            canObserve: boolean;
+            canRun: boolean;
+            /** @constant */
+            role: "owner";
+            /**
+             * @description Empty for browser sessions; read blocks council writes the same way as councilAccess.
+             * @enum {string}
+             */
+            tokenScope: "" | "read" | "write";
         };
         CouncilRepairAuthorization: {
             /** Format: uuid */
@@ -84188,6 +84909,13 @@ export interface components {
             recordedAt: string;
             /** Format: uuid */
             runId: string;
+        };
+        CreateBot: {
+            /** Format: uuid */
+            clientRequestId?: string;
+            instructions?: string;
+            name: string;
+            summary?: string;
         };
         CreateComicMethodInvocationV1: {
             expectedPreviewDigest: string;
@@ -91396,6 +92124,45 @@ export interface components {
             permissionDigest: string;
             permissionRevision: number;
             revision: number;
+        };
+        KnowledgeRetrieveHit: {
+            chunkId: string;
+            field: string;
+            reference: components["schemas"]["KnowledgeReference"];
+            score: number;
+            text: string;
+        };
+        /** @description Permission-filtered retrieve against durable PG keyword/tsvector chunks (engine local_keyword_standin — not vector RAG). Reuses KnowledgeReference from drama knowledge OpenAPI. */
+        KnowledgeRetrieveRequest: {
+            limit?: number;
+            /**
+             * @description Only model_input until per-axis grants exist. Denied/unknown never fake-sends body.
+             * @enum {string}
+             */
+            purpose?: "model_input";
+            query: string;
+        };
+        /** @description Successful keyword retrieve. no_hit returns empty hits (HTTP 200) including empty corpus. knowledge_permission_unavailable is HTTP 403 when matches exist but none have current model_input; knowledge_unavailable (HTTP 400) when allowed matches failed chunk/index build. Hits never invented; body never fake-sent. */
+        KnowledgeRetrieveResponse: {
+            /** @description Subset of matchedDocuments lacking current model_input (knowledge_permission_unavailable). Bodies never included. */
+            deniedOrUnknownMatched: number;
+            /** @constant */
+            engine: "local_keyword_standin";
+            hits: components["schemas"]["KnowledgeRetrieveHit"][];
+            /** @description Additive honesty field for rag-2. Count of lexical matches that currently have model_input but failed chunk/index build (typical code knowledge_unavailable, e.g. empty searchable body). When hits are empty and this is >0 with deniedOrUnknownMatched=0, API returns knowledge_unavailable (HTTP 400) — never fake no_hit or invent hits. */
+            indexFailedMatched: number;
+            /**
+             * @description Additive honesty field for rag-2. Meaning: all query terms must appear as substrings in lowercased chunk search_text (SQL strpos AND). Ranking uses ts_rank on to_tsvector('simple', search_text) only as scaffolding. CJK: Chinese text matches via substring strpos — there is NO Chinese tokenizer, segmenter, or zh FTS config. Never label this as vector RAG or as a real CJK search engine.
+             * @constant
+             */
+            matchStrategy: "strpos_and_tsvector_simple";
+            /** @description Count of corpus docs whose searchable blob contains all query terms (before permission/index gates). */
+            matchedDocuments: number;
+            /** @constant */
+            purpose: "model_input";
+            query: string;
+            /** @enum {string} */
+            status: "ok" | "no_hit";
         };
         KnowledgeSource: {
             document: components["schemas"]["KnowledgeMeme"] & {
@@ -99211,6 +99978,7 @@ export interface components {
                     kind: string;
                     /** Format: int64 */
                     outputSeconds?: number;
+                    requestHash?: string;
                 } | null;
                 providerRequestId?: string;
                 text?: string;
@@ -100350,10 +101118,14 @@ export interface components {
                 role: "owner" | "editor" | "reviewer" | "viewer";
             };
         };
+        /** @description Revision CAS patch for curated knowledge memes. Soft archive = status archived (preserve row; clear permission; drop retrieve index). Hard DELETE is not implemented. */
         PatchKnowledgeMeme: {
             content?: components["schemas"]["KnowledgeMemeInput"];
             expectedRevision: number;
-            /** @enum {string} */
+            /**
+             * @description status=archived is soft archive: row retained, model_input cleared, durable retrieve chunks deleted in the same tx. NOT hard-delete. Archived docs are excluded from retrieve corpus and must not pretend to be live indexed content.
+             * @enum {string}
+             */
             status: "candidate" | "verified" | "archived";
         };
         PatchPersonalMemory: {
@@ -100394,6 +101166,10 @@ export interface components {
             /** Format: uuid */
             id: string;
             text: string;
+        };
+        PersonalAgentPreferences: {
+            personalMemoryEnabled: boolean;
+            revision: number;
         };
         PersonalAgentProfile: {
             instructions: string;
@@ -107361,6 +108137,12 @@ export interface components {
             method: string;
             providedAt: string;
             recipient: string;
+        };
+        PutPersonalAgentPreferences: {
+            expectedRevision: number;
+            preferences: {
+                personalMemoryEnabled: boolean;
+            };
         };
         ReferenceSpec: {
             characterPackagePin?: {
@@ -114815,6 +115597,7 @@ export interface components {
                         kind: string;
                         /** Format: int64 */
                         outputSeconds?: number;
+                        requestHash?: string;
                     } | null;
                     providerRequestId?: string;
                     text?: string;
@@ -121462,6 +122245,7 @@ export interface components {
             kind: string;
             /** Format: int64 */
             outputSeconds?: number;
+            requestHash?: string;
         };
         RuntimeCoreReadGatewayRequest: {
             /** Format: int64 */
@@ -123152,6 +123936,12 @@ export interface components {
             coverage: "complete" | "legacy_partial";
             /** Format: date-time */
             createdAt: string;
+            deleted: boolean;
+            forkRequestId?: string;
+            forkSourceDigest?: string;
+            /** Format: int64 */
+            forkThroughSeq?: number;
+            forkThroughTurnId?: string;
             /** @description Canonical decimal string; compare without JavaScript Number conversion. */
             readonly headOrder: string;
             /** Format: uuid */
@@ -123161,7 +123951,10 @@ export interface components {
             /** Format: uuid */
             projectId: string;
             readOnly: boolean;
+            /** Format: int64 */
+            revision: number;
             sourceAvailable: boolean;
+            sourceConversationId?: string;
             targetKind: string;
             /** Format: uuid */
             targetObjectId: string;
@@ -129139,6 +129932,7 @@ export interface components {
                     kind: string;
                     /** Format: int64 */
                     outputSeconds?: number;
+                    requestHash?: string;
                 } | null;
                 providerRequestId?: string;
                 text?: string;
@@ -135642,6 +136436,7 @@ export interface components {
                     kind: string;
                     /** Format: int64 */
                     outputSeconds?: number;
+                    requestHash?: string;
                 } | null;
                 providerRequestId?: string;
                 text?: string;
@@ -141284,6 +142079,7 @@ export interface components {
             kind: string;
             /** Format: int64 */
             outputSeconds?: number;
+            requestHash?: string;
         };
         RuntimeWorkflowSource_orafo_internal_gateway_Request: {
             /** Format: int64 */
@@ -147093,6 +147889,7 @@ export interface components {
                     kind: string;
                     /** Format: int64 */
                     outputSeconds?: number;
+                    requestHash?: string;
                 } | null;
                 providerRequestId?: string;
                 text?: string;
@@ -147993,6 +148790,7 @@ export interface components {
                     kind: string;
                     /** Format: int64 */
                     outputSeconds?: number;
+                    requestHash?: string;
                 } | null;
                 providerRequestId?: string;
                 text?: string;

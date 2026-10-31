@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { StudioShellModeSwitch } from '@/components/studio-shell-mode-switch';
 import {
   BOT_ADMIN_CREATE_WIRING,
@@ -13,6 +13,12 @@ import {
   BOT_LOCAL_ASSISTANT_WIRING,
   resolveBotLocalAssistantState,
 } from '@/lib/orafo/bot-local-assistant';
+import {
+  BOTS_UX_COPY,
+  botsApi,
+  classifyBotsError,
+  type Bot,
+} from '@/lib/orafo/bots-api';
 import type { BotRoute, StudioShellMode, StudioShellModePersistKind } from '@/lib/orafo/studio-shell-mode';
 
 function goHash(hash: string) {
@@ -34,13 +40,51 @@ function ShellChrome(props: {
   );
 }
 
-/** P1-D3: #bot-admin list/supervise — honest not-wired when list API absent. No permanent tip. */
+function useBotsList(enabled: boolean) {
+  const [items, setItems] = useState<Bot[]>([]);
+  const [loading, setLoading] = useState(enabled);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    botsApi
+      .list()
+      .then(out => {
+        if (cancelled) return;
+        setItems(out.items);
+        setLoading(false);
+      })
+      .catch(err => {
+        if (cancelled) return;
+        const kind = classifyBotsError(err);
+        setError(kind === 'unauthenticated' ? BOTS_UX_COPY.notLoggedIn.body : BOTS_UX_COPY.loadFailed);
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled]);
+
+  return { items, loading, error, setItems };
+}
+
+/** P0: #bot-admin list/supervise — live GET /bots; empty≠fail≠401. */
 function BotAdminShell(props: {
   shellMode: StudioShellMode;
   onShellMode: (mode: StudioShellMode) => void;
   persistKind?: StudioShellModePersistKind | null;
 }) {
-  const listUi = resolveBotAdminListState({ wiring: BOT_ADMIN_LIST_WIRING });
+  const live = BOT_ADMIN_LIST_WIRING === 'live';
+  const { items, loading, error } = useBotsList(live);
+  const listUi = resolveBotAdminListState({
+    wiring: BOT_ADMIN_LIST_WIRING,
+    count: items.length,
+    loading,
+    error,
+  });
 
   return (
     <section data-bot-route="admin" aria-label="助手管理" data-list-wiring={BOT_ADMIN_LIST_WIRING}>
@@ -67,12 +111,24 @@ function BotAdminShell(props: {
             </div>
           </div>
         )}
+        {!listUi && items.length > 0 && (
+          <ul data-bot-admin-rows="">
+            {items.map(bot => (
+              <li key={bot.id}>
+                <button type="button" className="secondary-button" onClick={() => goHash(`#bot/${bot.id}`)}>
+                  {bot.name}
+                </button>
+                {bot.summary ? <p>{bot.summary}</p> : null}
+              </li>
+            ))}
+          </ul>
+        )}
       </ShellChrome>
     </section>
   );
 }
 
-/** P1-D2: create form — honest stub when create API absent; disabled submit; no fake success. */
+/** P0: create form — live POST /bots; no fake success. */
 function BotAdminCreateForm(props: {
   shellMode: StudioShellMode;
   onShellMode: (mode: StudioShellMode) => void;
@@ -80,11 +136,28 @@ function BotAdminCreateForm(props: {
 }) {
   const [name, setName] = useState('');
   const [summary, setSummary] = useState('');
-  const createUi = resolveBotAdminCreateState({ wiring: BOT_ADMIN_CREATE_WIRING, name });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const createUi = resolveBotAdminCreateState({ wiring: BOT_ADMIN_CREATE_WIRING, name, loading, error });
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    // Honest: create API not wired. Never pretend success / invent bot id.
+    if (!createUi.canSubmit || BOT_ADMIN_CREATE_WIRING !== 'live') return;
+    setLoading(true);
+    setError(null);
+    botsApi
+      .create({ name, summary })
+      .then(bot => {
+        setLoading(false);
+        goHash(`#bot/${bot.id}`);
+      })
+      .catch(err => {
+        const kind = classifyBotsError(err);
+        setError(
+          kind === 'unauthenticated' ? BOTS_UX_COPY.notLoggedIn.body : BOTS_UX_COPY.createFailed,
+        );
+        setLoading(false);
+      });
   };
 
   return (
@@ -120,7 +193,7 @@ function BotAdminCreateForm(props: {
               disabled={!createUi.canSubmit}
               aria-disabled={!createUi.canSubmit}
             >
-              提交
+              创建
             </button>
             <button type="button" className="secondary-button" onClick={() => goHash('#bot-admin')}>
               返回管理
@@ -137,8 +210,7 @@ function BotAdminCreateForm(props: {
   );
 }
 
-
-/** P1-D4: #bot/local-assistant — honest not-wired when PA hash entry absent. No permanent tip. */
+/** P1-D4: #bot/local-assistant — out-of-band; stays not-wired. */
 function BotLocalAssistantShell(props: {
   shellMode: StudioShellMode;
   onShellMode: (mode: StudioShellMode) => void;
@@ -149,12 +221,12 @@ function BotLocalAssistantShell(props: {
   return (
     <section
       data-bot-route="local-assistant"
-      aria-label="本机助手"
+      aria-label="本地助手"
       data-local-assistant-wiring={BOT_LOCAL_ASSISTANT_WIRING}
     >
       <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind}>
         <header>
-          <h1>本机助手</h1>
+          <h1>本地助手</h1>
         </header>
         {ui && (
           <div
@@ -171,6 +243,73 @@ function BotLocalAssistantShell(props: {
               </button>
             </div>
           </div>
+        )}
+      </ShellChrome>
+    </section>
+  );
+}
+
+/** P0: #bot list — live GET /bots; local-assistant stays out-of-band sentinel. */
+function BotListShell(props: {
+  shellMode: StudioShellMode;
+  onShellMode: (mode: StudioShellMode) => void;
+  persistKind?: StudioShellModePersistKind | null;
+}) {
+  const live = BOT_ADMIN_LIST_WIRING === 'live';
+  const { items, loading, error } = useBotsList(live);
+  const listUi = resolveBotAdminListState({
+    wiring: BOT_ADMIN_LIST_WIRING,
+    count: items.length,
+    loading,
+    error,
+  });
+
+  return (
+    <section data-bot-route="list" aria-label="助手" data-list-wiring={BOT_ADMIN_LIST_WIRING}>
+      <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind}>
+        <header>
+          <h1>助手</h1>
+        </header>
+        {listUi && (
+          <div
+            className="empty-state"
+            role={listUi.role}
+            data-empty-state={listUi.state}
+            data-list-state={listUi.state}
+          >
+            <h2>{listUi.title}</h2>
+            <p>{listUi.copy}</p>
+            <div className="empty-state-actions">
+              <button type="button" className="primary-button" onClick={() => goHash('#bot/local-assistant')}>
+                本地助手
+              </button>
+              <button type="button" className="secondary-button" onClick={() => goHash('#bot-admin')}>
+                助手管理
+              </button>
+            </div>
+          </div>
+        )}
+        {!listUi && items.length > 0 && (
+          <>
+            <ul data-bot-list-rows="">
+              {items.map(bot => (
+                <li key={bot.id}>
+                  <button type="button" className="secondary-button" onClick={() => goHash(`#bot/${bot.id}`)}>
+                    {bot.name}
+                  </button>
+                  {bot.summary ? <p>{bot.summary}</p> : null}
+                </li>
+              ))}
+            </ul>
+            <div className="empty-state-actions">
+              <button type="button" className="primary-button" onClick={() => goHash('#bot/local-assistant')}>
+                本地助手
+              </button>
+              <button type="button" className="secondary-button" onClick={() => goHash('#bot-admin')}>
+                助手管理
+              </button>
+            </div>
+          </>
         )}
       </ShellChrome>
     </section>
@@ -198,10 +337,10 @@ export function BotShell(props: {
 
   if (props.route.kind === 'not-open') {
     return (
-      <section data-bot-route="not-open" aria-label="尚未开放">
+      <section data-bot-route="not-open" aria-label="尚未开通">
         <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind}>
           <div role="status">
-            <h1>尚未开放</h1>
+            <h1>尚未开通</h1>
             <p>{props.route.hash}</p>
             {props.onOpenBotHome && (
               <button type="button" className="primary-button" onClick={props.onOpenBotHome}>返回助手</button>
@@ -213,22 +352,7 @@ export function BotShell(props: {
   }
 
   return (
-    <section data-bot-route="list" aria-label="助手">
-      <ShellChrome shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind}>
-        <div role="status" data-empty-state="pending-list">
-          <h1>助手</h1>
-          <p>列表即将接入</p>
-          <div className="empty-state-actions">
-            <button type="button" className="primary-button" onClick={() => goHash('#bot/local-assistant')}>
-              本机助手
-            </button>
-            <button type="button" className="secondary-button" onClick={() => goHash('#bot-admin')}>
-              助手管理
-            </button>
-          </div>
-        </div>
-      </ShellChrome>
-    </section>
+    <BotListShell shellMode={props.shellMode} onShellMode={props.onShellMode} persistKind={props.persistKind} />
   );
 }
 

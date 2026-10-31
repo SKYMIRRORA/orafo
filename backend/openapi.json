@@ -297,6 +297,284 @@
         ],
         "type": "object"
       },
+      "AdminBrief": {
+        "additionalProperties": false,
+        "properties": {
+          "avoidAgents": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "decisionChannel": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "gitRules": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "goal": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "outOfScope": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "planLine": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "reportTemplate": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "scopePaths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "successChecks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "goal",
+          "planLine"
+        ],
+        "type": "object"
+      },
+      "AdminTask": {
+        "additionalProperties": false,
+        "properties": {
+          "brief": {
+            "$ref": "#/components/schemas/AdminBrief"
+          },
+          "briefId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "decisionOptions": {
+            "items": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 2,
+            "type": "array"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/AdminTaskEvent"
+            },
+            "type": "array"
+          },
+          "goal": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "howToTry": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nextStep": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "selectedOption": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "needs_you",
+              "done",
+              "blocked"
+            ],
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "goal",
+          "status",
+          "summary",
+          "createdAt",
+          "updatedAt",
+          "projectId",
+          "events"
+        ],
+        "type": "object"
+      },
+      "AdminTaskContinueInput": {
+        "additionalProperties": false,
+        "properties": {
+          "option": {
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "option"
+        ],
+        "type": "object"
+      },
+      "AdminTaskCreateInput": {
+        "additionalProperties": false,
+        "properties": {
+          "goal": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "goal",
+          "projectId"
+        ],
+        "type": "object"
+      },
+      "AdminTaskEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "dispatch",
+              "expand_lock",
+              "accept",
+              "reassign",
+              "ask_you",
+              "blocked",
+              "done"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "summary",
+          "at"
+        ],
+        "type": "object"
+      },
+      "AdminTaskList": {
+        "additionalProperties": false,
+        "properties": {
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/AdminTask"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "tasks"
+        ],
+        "type": "object"
+      },
+      "AdminTaskTransitionInput": {
+        "additionalProperties": false,
+        "properties": {
+          "decisionOptions": {
+            "items": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 2,
+            "type": "array"
+          },
+          "eventSummary": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "howToTry": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "nextStep": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "needs_you",
+              "done",
+              "blocked"
+            ],
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 2000,
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "summary"
+        ],
+        "type": "object"
+      },
       "AgentMediaAdmitRequest": {
         "additionalProperties": false,
         "description": "Explicit confirmation of the original stored preparation and exact quote. The server supplies the immutable private binding and rechecks developer/project authority, enabled definition, target and references, actual route/configuration and price. Replaying an admitted original identity returns its original Run; unknown never creates a replacement.",
@@ -10307,6 +10585,55 @@
           "width",
           "height",
           "revision"
+        ],
+        "type": "object"
+      },
+      "Bot": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "maxLength": 40,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "instructions": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "BotList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Bot"
+            },
+            "maxItems": 200,
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
         ],
         "type": "object"
       },
@@ -31693,6 +32020,9 @@
                                                   "outputSeconds": {
                                                     "format": "int64",
                                                     "type": "integer"
+                                                  },
+                                                  "requestHash": {
+                                                    "type": "string"
                                                   }
                                                 },
                                                 "required": [
@@ -68385,6 +68715,9 @@
           "observationLimits": {
             "$ref": "#/components/schemas/CouncilObservationLimits"
           },
+          "permissions": {
+            "$ref": "#/components/schemas/CouncilPermissions"
+          },
           "productTeam": {
             "items": {
               "$ref": "#/components/schemas/CouncilAgent"
@@ -68428,7 +68761,47 @@
           "signals",
           "reports",
           "health",
-          "capabilities"
+          "capabilities",
+          "permissions"
+        ],
+        "type": "object"
+      },
+      "CouncilPermissions": {
+        "additionalProperties": false,
+        "properties": {
+          "canAct": {
+            "type": "boolean"
+          },
+          "canConfigure": {
+            "type": "boolean"
+          },
+          "canObserve": {
+            "type": "boolean"
+          },
+          "canRun": {
+            "type": "boolean"
+          },
+          "role": {
+            "const": "owner",
+            "type": "string"
+          },
+          "tokenScope": {
+            "description": "Empty for browser sessions; read blocks council writes the same way as councilAccess.",
+            "enum": [
+              "",
+              "read",
+              "write"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "tokenScope",
+          "canObserve",
+          "canRun",
+          "canAct",
+          "canConfigure"
         ],
         "type": "object"
       },
@@ -68986,6 +69359,32 @@
           "code",
           "message",
           "recordedAt"
+        ],
+        "type": "object"
+      },
+      "CreateBot": {
+        "additionalProperties": false,
+        "properties": {
+          "clientRequestId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "instructions": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
         ],
         "type": "object"
       },
@@ -98056,6 +98455,128 @@
           "documentDigest",
           "permissionRevision",
           "permissionDigest"
+        ],
+        "type": "object"
+      },
+      "KnowledgeRetrieveHit": {
+        "additionalProperties": false,
+        "properties": {
+          "chunkId": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "field": {
+            "maxLength": 40,
+            "type": "string"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/KnowledgeReference"
+          },
+          "score": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "text": {
+            "maxLength": 4000,
+            "type": "string"
+          }
+        },
+        "required": [
+          "chunkId",
+          "field",
+          "text",
+          "score",
+          "reference"
+        ],
+        "type": "object"
+      },
+      "KnowledgeRetrieveRequest": {
+        "additionalProperties": false,
+        "description": "Permission-filtered retrieve against durable PG keyword/tsvector chunks (engine local_keyword_standin — not vector RAG). Reuses KnowledgeReference from drama knowledge OpenAPI.",
+        "properties": {
+          "limit": {
+            "maximum": 20,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "purpose": {
+            "description": "Only model_input until per-axis grants exist. Denied/unknown never fake-sends body.",
+            "enum": [
+              "model_input"
+            ],
+            "type": "string"
+          },
+          "query": {
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "KnowledgeRetrieveResponse": {
+        "additionalProperties": false,
+        "description": "Successful keyword retrieve. no_hit returns empty hits (HTTP 200) including empty corpus. knowledge_permission_unavailable is HTTP 403 when matches exist but none have current model_input; knowledge_unavailable (HTTP 400) when allowed matches failed chunk/index build. Hits never invented; body never fake-sent.",
+        "properties": {
+          "deniedOrUnknownMatched": {
+            "description": "Subset of matchedDocuments lacking current model_input (knowledge_permission_unavailable). Bodies never included.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "engine": {
+            "const": "local_keyword_standin",
+            "type": "string"
+          },
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeRetrieveHit"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "indexFailedMatched": {
+            "description": "Additive honesty field for rag-2. Count of lexical matches that currently have model_input but failed chunk/index build (typical code knowledge_unavailable, e.g. empty searchable body). When hits are empty and this is \u003e0 with deniedOrUnknownMatched=0, API returns knowledge_unavailable (HTTP 400) — never fake no_hit or invent hits.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "matchStrategy": {
+            "const": "strpos_and_tsvector_simple",
+            "description": "Additive honesty field for rag-2. Meaning: all query terms must appear as substrings in lowercased chunk search_text (SQL strpos AND). Ranking uses ts_rank on to_tsvector('simple', search_text) only as scaffolding. CJK: Chinese text matches via substring strpos — there is NO Chinese tokenizer, segmenter, or zh FTS config. Never label this as vector RAG or as a real CJK search engine.",
+            "type": "string"
+          },
+          "matchedDocuments": {
+            "description": "Count of corpus docs whose searchable blob contains all query terms (before permission/index gates).",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "purpose": {
+            "const": "model_input",
+            "type": "string"
+          },
+          "query": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "no_hit"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "engine",
+          "matchStrategy",
+          "query",
+          "purpose",
+          "hits",
+          "matchedDocuments",
+          "deniedOrUnknownMatched",
+          "indexFailedMatched"
         ],
         "type": "object"
       },
@@ -128736,6 +129257,9 @@
                       "outputSeconds": {
                         "format": "int64",
                         "type": "integer"
+                      },
+                      "requestHash": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -133456,6 +133980,7 @@
       },
       "PatchKnowledgeMeme": {
         "additionalProperties": false,
+        "description": "Revision CAS patch for curated knowledge memes. Soft archive = status archived (preserve row; clear permission; drop retrieve index). Hard DELETE is not implemented.",
         "properties": {
           "content": {
             "$ref": "#/components/schemas/KnowledgeMemeInput"
@@ -133465,6 +133990,7 @@
             "type": "integer"
           },
           "status": {
+            "description": "status=archived is soft archive: row retained, model_input cleared, durable retrieve chunks deleted in the same tx. NOT hard-delete. Archived docs are excluded from retrieve corpus and must not pretend to be live indexed content.",
             "enum": [
               "candidate",
               "verified",
@@ -133616,6 +134142,24 @@
           "id",
           "text",
           "createdAt"
+        ],
+        "type": "object"
+      },
+      "PersonalAgentPreferences": {
+        "additionalProperties": false,
+        "properties": {
+          "personalMemoryEnabled": {
+            "type": "boolean"
+          },
+          "revision": {
+            "maximum": 9007199254740990,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "personalMemoryEnabled"
         ],
         "type": "object"
       },
@@ -162597,6 +163141,33 @@
           "providedAt",
           "evidence",
           "confirmed"
+        ],
+        "type": "object"
+      },
+      "PutPersonalAgentPreferences": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedRevision": {
+            "maximum": 9007199254740990,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "preferences": {
+            "additionalProperties": false,
+            "properties": {
+              "personalMemoryEnabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "personalMemoryEnabled"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "preferences"
         ],
         "type": "object"
       },
@@ -194708,6 +195279,9 @@
                           "outputSeconds": {
                             "format": "int64",
                             "type": "integer"
+                          },
+                          "requestHash": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -220524,6 +221098,9 @@
           "outputSeconds": {
             "format": "int64",
             "type": "integer"
+          },
+          "requestHash": {
+            "type": "string"
           }
         },
         "required": [
@@ -228253,6 +228830,22 @@
             "format": "date-time",
             "type": "string"
           },
+          "deleted": {
+            "type": "boolean"
+          },
+          "forkRequestId": {
+            "type": "string"
+          },
+          "forkSourceDigest": {
+            "type": "string"
+          },
+          "forkThroughSeq": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "forkThroughTurnId": {
+            "type": "string"
+          },
           "headOrder": {
             "description": "Canonical decimal string; compare without JavaScript Number conversion.",
             "pattern": "^(0|[1-9][0-9]*)$",
@@ -228283,8 +228876,15 @@
           "readOnly": {
             "type": "boolean"
           },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
           "sourceAvailable": {
             "type": "boolean"
+          },
+          "sourceConversationId": {
+            "type": "string"
           },
           "targetKind": {
             "type": "string"
@@ -228328,6 +228928,8 @@
           "headOrder",
           "archived",
           "metadataRevision",
+          "revision",
+          "deleted",
           "sourceAvailable",
           "readOnly",
           "coverage",
@@ -251556,6 +252158,9 @@
                       "outputSeconds": {
                         "format": "int64",
                         "type": "integer"
+                      },
+                      "requestHash": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -276598,6 +277203,9 @@
                       "outputSeconds": {
                         "format": "int64",
                         "type": "integer"
+                      },
+                      "requestHash": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -300915,6 +301523,9 @@
           "outputSeconds": {
             "format": "int64",
             "type": "integer"
+          },
+          "requestHash": {
+            "type": "string"
           }
         },
         "required": [
@@ -326975,6 +327586,9 @@
                       "outputSeconds": {
                         "format": "int64",
                         "type": "integer"
+                      },
+                      "requestHash": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -330799,6 +331413,9 @@
                       "outputSeconds": {
                         "format": "int64",
                         "type": "integer"
+                      },
+                      "requestHash": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -375342,6 +375959,146 @@
       },
       "parameters": []
     },
+    "/bots": {
+      "get": {
+        "description": "Session required. Returns only bots owned by the current user. local-assistant is out-of-band and never appears. No cross-user ACL in v1. Empty registry returns items:[].",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotList"
+                }
+              }
+            },
+            "description": "Owner-private bot list; items may be empty",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current browser session required"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "List current user's creator-private bots in this workspace; empty items is still 200"
+      },
+      "post": {
+        "description": "Session + CSRF required. Name required; summary and instructions optional. No slug/avatar/model/visibility in v1. Absent clientRequestId always creates a new row. Matching clientRequestId replays the original bot. Create is immediately visible on GET /bots for the same owner.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBot"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bot"
+                }
+              }
+            },
+            "description": "Created or idempotent replay of original bot",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid body"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current browser session required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Reserved for future capability gates or read-only token; CSRF/membership denial"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "clientRequestId reused with a different body"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Create a creator-private bot; server mints UUID; optional clientRequestId is idempotent per owner"
+      }
+    },
     "/cache/bootstrap": {
       "get": {
         "description": "Private, no-store. Actor/workspace come from the verified server principal. Current project/branch and original personal/node thread authority are checked. Reads never start a Run, confirm a quote, publish, adopt, or mark a platform message read. Cookie writes require CSRF. Original same-request replay is reconciled before a stale draft revision can create a second save.",
@@ -379200,7 +379957,244 @@
             "sessionCookie": []
           }
         ],
-        "summary": "Owner reads saved council profile, roster, signals, private reports, actual execution receipts and live database health"
+        "summary": "Owner reads saved council profile, roster, signals, private reports, actual execution receipts, live database health and explicit observe/run/act/configure permissions"
+      }
+    },
+    "/council/admin-tasks": {
+      "get": {
+        "description": "Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Same access boundary as council. Bearer access keys are denied. Does not enable payment, G-04/Decision product, GPU, or harness.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTaskList"
+                }
+              }
+            },
+            "description": "Owner-private AdminTask journal; user-visible copy must stay goal language."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Owner lists AdminTasks for a project"
+      },
+      "post": {
+        "description": "Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Same access boundary as council. Bearer access keys are denied. Does not enable payment, G-04/Decision product, GPU, or harness.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminTaskCreateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTask"
+                }
+              }
+            },
+            "description": "Owner-private AdminTask journal; user-visible copy must stay goal language."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Owner creates an AdminTask from a one-line goal"
+      }
+    },
+    "/council/admin-tasks/{id}": {
+      "get": {
+        "description": "Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Same access boundary as council. Bearer access keys are denied. Does not enable payment, G-04/Decision product, GPU, or harness.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTask"
+                }
+              }
+            },
+            "description": "Owner-private AdminTask journal; user-visible copy must stay goal language."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Owner reads one AdminTask with action history"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/council/admin-tasks/{id}/continue": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "description": "Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Same access boundary as council. Bearer access keys are denied. Does not enable payment, G-04/Decision product, GPU, or harness.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminTaskContinueInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTask"
+                }
+              }
+            },
+            "description": "Owner-private AdminTask journal; user-visible copy must stay goal language."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Owner continues a needs_you or blocked AdminTask with a plain-language option"
+      }
+    },
+    "/council/admin-tasks/{id}/transition": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "description": "Requires an authenticated browser session whose user is in the server-managed developer allowlist and is the current workspace owner. Same access boundary as council. Bearer access keys are denied. Does not enable payment, G-04/Decision product, GPU, or harness.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminTaskTransitionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTask"
+                }
+              }
+            },
+            "description": "Owner-private AdminTask journal; user-visible copy must stay goal language."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Owner applies a status transition (needs_you / done / blocked) with plain-language fields"
       }
     },
     "/council/config": {
@@ -382507,7 +383501,49 @@
             "description": "Structured error"
           }
         },
-        "summary": "Search current workspace memes with query-bound keyset cursor; expiry is evaluated at read time; filters run before the page limit"
+        "summary": "Search current workspace memes with query-bound keyset cursor; expiry is evaluated at read time; filters run before the page limit. Empty status excludes archived (consistent with retrieve corpus: verified+unexpired only). Explicit status=archived returns soft-archived management rows — never live/indexable corpus.",
+        "x-orafo-knowledge-error-codes": [
+          {
+            "code": "knowledge_permission_unavailable",
+            "http": 403,
+            "when": "POST /knowledge/retrieve: lexical matches exist but none have current model_input; hits empty; never fake-send body"
+          },
+          {
+            "code": "knowledge_unavailable",
+            "http": 400,
+            "when": "POST /knowledge/retrieve: allowed matches failed chunk/index build; no fake hits. Also POST /knowledge/memes/{id}/model-input/commands grant when BuildKnowledgeRetrieveChunks fails (e.g. empty searchable body) — never fake-succeed ingest"
+          },
+          {
+            "code": "not_implemented",
+            "http": 404,
+            "when": "DELETE /knowledge/memes/{id} hard delete; POST /knowledge/upload dedicated upload — never fake success"
+          },
+          {
+            "code": "invalid_argument",
+            "http": 400,
+            "when": "Malformed/empty retrieve query, unsupported purpose, bad limit, bad meme JSON/fields/status filter"
+          },
+          {
+            "code": "forbidden",
+            "http": 403,
+            "when": "Invalid principal or insufficient membership/editor role for knowledge mutations"
+          },
+          {
+            "code": "not_found",
+            "http": 404,
+            "when": "GET/PATCH meme id missing in workspace"
+          },
+          {
+            "code": "revision_conflict",
+            "http": 409,
+            "when": "Meme/import/model-input CAS conflict or refresh lease takeover"
+          },
+          {
+            "code": "unauthenticated",
+            "http": 401,
+            "when": "Missing/invalid session or bearer (middleware)"
+          }
+        ]
       }
     },
     "/knowledge/memes/automation": {
@@ -382622,6 +383658,82 @@
       }
     },
     "/knowledge/memes/{id}": {
+      "delete": {
+        "description": "Track A does not hard-delete curated knowledge rows. Use PATCH with status=archived (soft archive). This DELETE returns Error code=not_implemented HTTP 404 and never fakes a successful purge.",
+        "responses": {
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "not_implemented — hard delete unavailable; soft-archive via PATCH status=archived"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Hard delete is not implemented — soft-archive instead",
+        "x-orafo-knowledge-error-codes": [
+          {
+            "code": "knowledge_permission_unavailable",
+            "http": 403,
+            "when": "POST /knowledge/retrieve: lexical matches exist but none have current model_input; hits empty; never fake-send body"
+          },
+          {
+            "code": "knowledge_unavailable",
+            "http": 400,
+            "when": "POST /knowledge/retrieve: allowed matches failed chunk/index build; no fake hits. Also POST /knowledge/memes/{id}/model-input/commands grant when BuildKnowledgeRetrieveChunks fails (e.g. empty searchable body) — never fake-succeed ingest"
+          },
+          {
+            "code": "not_implemented",
+            "http": 404,
+            "when": "DELETE /knowledge/memes/{id} hard delete; POST /knowledge/upload dedicated upload — never fake success"
+          },
+          {
+            "code": "invalid_argument",
+            "http": 400,
+            "when": "Malformed/empty retrieve query, unsupported purpose, bad limit, bad meme JSON/fields/status filter"
+          },
+          {
+            "code": "forbidden",
+            "http": 403,
+            "when": "Invalid principal or insufficient membership/editor role for knowledge mutations"
+          },
+          {
+            "code": "not_found",
+            "http": 404,
+            "when": "GET/PATCH meme id missing in workspace"
+          },
+          {
+            "code": "revision_conflict",
+            "http": 409,
+            "when": "Meme/import/model-input CAS conflict or refresh lease takeover"
+          },
+          {
+            "code": "unauthenticated",
+            "http": 401,
+            "when": "Missing/invalid session or bearer (middleware)"
+          }
+        ]
+      },
       "get": {
         "responses": {
           "200": {
@@ -382691,13 +383803,55 @@
             "description": "Structured error"
           }
         },
-        "summary": "Editor updates with revision CAS; human verification requires source, mechanism, uses, pitfalls and unexpired observation"
+        "summary": "Soft-archive or review with revision CAS. status=archived retains the row, clears model_input, and drops durable retrieve chunks (NOT hard-delete). Human verification requires source, mechanism, uses, pitfalls and unexpired observation",
+        "x-orafo-knowledge-error-codes": [
+          {
+            "code": "knowledge_permission_unavailable",
+            "http": 403,
+            "when": "POST /knowledge/retrieve: lexical matches exist but none have current model_input; hits empty; never fake-send body"
+          },
+          {
+            "code": "knowledge_unavailable",
+            "http": 400,
+            "when": "POST /knowledge/retrieve: allowed matches failed chunk/index build; no fake hits. Also POST /knowledge/memes/{id}/model-input/commands grant when BuildKnowledgeRetrieveChunks fails (e.g. empty searchable body) — never fake-succeed ingest"
+          },
+          {
+            "code": "not_implemented",
+            "http": 404,
+            "when": "DELETE /knowledge/memes/{id} hard delete; POST /knowledge/upload dedicated upload — never fake success"
+          },
+          {
+            "code": "invalid_argument",
+            "http": 400,
+            "when": "Malformed/empty retrieve query, unsupported purpose, bad limit, bad meme JSON/fields/status filter"
+          },
+          {
+            "code": "forbidden",
+            "http": 403,
+            "when": "Invalid principal or insufficient membership/editor role for knowledge mutations"
+          },
+          {
+            "code": "not_found",
+            "http": 404,
+            "when": "GET/PATCH meme id missing in workspace"
+          },
+          {
+            "code": "revision_conflict",
+            "http": 409,
+            "when": "Meme/import/model-input CAS conflict or refresh lease takeover"
+          },
+          {
+            "code": "unauthenticated",
+            "http": 401,
+            "when": "Missing/invalid session or bearer (middleware)"
+          }
+        ]
       }
     },
     "/knowledge/memes/{id}/model-input/commands": {
       "parameters": [],
       "post": {
-        "description": "Current workspace owner/editor and original command actor only; role is reread server-side, not inferred from a developer page. Source edits, review/status changes and withdrawals invalidate fixed direct/inherited consumers across workspace projects. Withdrawal/source mutation erase derived payloads while retaining source document, canonical human adoptions, original IDs, provider/usage evidence and fees. Responses are not cacheable.",
+        "description": "Current workspace owner/editor and original command actor only; role is reread server-side. Grant side-effect (Track A ingest): upserts durable keyword/tsvector knowledge_retrieve_chunks for the card when Build succeeds. If empty searchable body / unindexable, grant returns knowledge_unavailable (HTTP 400) and never fake-succeeds ingest or invents chunks. Withdraw deletes durable retrieve chunks for the id. Source edits/review/status changes and withdrawals invalidate fixed consumers. No embeddings/cloud vectors; no dedicated chunk-status API (chunk presence is implied by successful grant + retrieve corpus). Responses are not cacheable.",
         "parameters": [
           {
             "in": "path",
@@ -382738,7 +383892,7 @@
                 }
               }
             },
-            "description": "Invalid command, current membership, original scope, CAS or unavailable original receipt. A missing/lost response is not permission to replace or resubmit an unknown command."
+            "description": "Error.code invalid_argument (bad command shape) or knowledge_unavailable (grant ingest: BuildKnowledgeRetrieveChunks failed, e.g. empty searchable body). Grant never fake-succeeds as durable index ingest. See x-orafo-knowledge-error-codes."
           },
           "401": {
             "content": {
@@ -382799,13 +383953,55 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Explicitly grant or withdraw model-input permission for the current curated card",
+        "summary": "Grant/withdraw model-input (grant also builds durable keyword retrieve index)",
+        "x-orafo-knowledge-error-codes": [
+          {
+            "code": "knowledge_permission_unavailable",
+            "http": 403,
+            "when": "POST /knowledge/retrieve: lexical matches exist but none have current model_input; hits empty; never fake-send body"
+          },
+          {
+            "code": "knowledge_unavailable",
+            "http": 400,
+            "when": "POST /knowledge/retrieve: allowed matches failed chunk/index build; no fake hits. Also POST /knowledge/memes/{id}/model-input/commands grant when BuildKnowledgeRetrieveChunks fails (e.g. empty searchable body) — never fake-succeed ingest"
+          },
+          {
+            "code": "not_implemented",
+            "http": 404,
+            "when": "DELETE /knowledge/memes/{id} hard delete; POST /knowledge/upload dedicated upload — never fake success"
+          },
+          {
+            "code": "invalid_argument",
+            "http": 400,
+            "when": "Malformed/empty retrieve query, unsupported purpose, bad limit, bad meme JSON/fields/status filter"
+          },
+          {
+            "code": "forbidden",
+            "http": 403,
+            "when": "Invalid principal or insufficient membership/editor role for knowledge mutations"
+          },
+          {
+            "code": "not_found",
+            "http": 404,
+            "when": "GET/PATCH meme id missing in workspace"
+          },
+          {
+            "code": "revision_conflict",
+            "http": 409,
+            "when": "Meme/import/model-input CAS conflict or refresh lease takeover"
+          },
+          {
+            "code": "unauthenticated",
+            "http": 401,
+            "when": "Missing/invalid session or bearer (middleware)"
+          }
+        ],
         "x-orafo-request-body-max-bytes": 65536
       }
     },
     "/knowledge/memes/{id}/model-input/commands/{commandId}": {
       "get": {
-        "description": "Current workspace owner/editor and original command actor only; role is reread server-side, not inferred from a developer page. Source edits, review/status changes and withdrawals invalidate fixed direct/inherited consumers across workspace projects. Withdrawal/source mutation erase derived payloads while retaining source document, canonical human adoptions, original IDs, provider/usage evidence and fees. Responses are not cacheable.",
+        "description": "Current workspace owner/editor and original command actor only. Recover body-free original command metadata without replaying mutation. Does not report live chunk/index status; read the meme + retrieve for current indexability.",
         "parameters": [
           {
             "in": "path",
@@ -382909,6 +384105,251 @@
         "summary": "Recover the original permission command metadata without replaying its mutation"
       },
       "parameters": []
+    },
+    "/knowledge/retrieve": {
+      "post": {
+        "description": "Query curated verified corpus via durable knowledge_retrieve_chunks. engine=local_keyword_standin — never claim vector RAG. matchStrategy=strpos_and_tsvector_simple: CJK uses strpos substring match; tsvector('simple') is ranking scaffolding only (not a Chinese tokenizer/segmenter). Only chunks with current explicit model_input are indexed. Empty corpus/query-no-match/archived-or-expired-only -\u003e 200 status=no_hit (archived never live-indexed). Lexical hits without permission -\u003e 403 knowledge_permission_unavailable. Allowed-but-unindexable -\u003e 400 knowledge_unavailable. Empty query -\u003e 400 invalid_argument.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeRetrieveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeRetrieveResponse"
+                }
+              }
+            },
+            "description": "Retrieve result; Cache-Control: private, no-store."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error.code invalid_argument (HTTP 400) or knowledge_unavailable (HTTP 400). See x-orafo-knowledge-error-codes."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error.code forbidden (HTTP 403) or knowledge_permission_unavailable (HTTP 403). See x-orafo-knowledge-error-codes."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Store/dependency unavailable (including index sync failure — never fake hits)"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Permission-filtered knowledge retrieve (durable PG keyword/tsvector stand-in)",
+        "x-orafo-knowledge-error-codes": [
+          {
+            "code": "knowledge_permission_unavailable",
+            "http": 403,
+            "when": "POST /knowledge/retrieve: lexical matches exist but none have current model_input; hits empty; never fake-send body"
+          },
+          {
+            "code": "knowledge_unavailable",
+            "http": 400,
+            "when": "POST /knowledge/retrieve: allowed matches failed chunk/index build; no fake hits. Also POST /knowledge/memes/{id}/model-input/commands grant when BuildKnowledgeRetrieveChunks fails (e.g. empty searchable body) — never fake-succeed ingest"
+          },
+          {
+            "code": "not_implemented",
+            "http": 404,
+            "when": "DELETE /knowledge/memes/{id} hard delete; POST /knowledge/upload dedicated upload — never fake success"
+          },
+          {
+            "code": "invalid_argument",
+            "http": 400,
+            "when": "Malformed/empty retrieve query, unsupported purpose, bad limit, bad meme JSON/fields/status filter"
+          },
+          {
+            "code": "forbidden",
+            "http": 403,
+            "when": "Invalid principal or insufficient membership/editor role for knowledge mutations"
+          },
+          {
+            "code": "not_found",
+            "http": 404,
+            "when": "GET/PATCH meme id missing in workspace"
+          },
+          {
+            "code": "revision_conflict",
+            "http": 409,
+            "when": "Meme/import/model-input CAS conflict or refresh lease takeover"
+          },
+          {
+            "code": "unauthenticated",
+            "http": 401,
+            "when": "Missing/invalid session or bearer (middleware)"
+          }
+        ],
+        "x-orafo-knowledge-retrieve-outcomes": [
+          {
+            "http": "200",
+            "outcome": "ok",
+            "when": "At least one hit from verified+unexpired corpus with current model_input and successful chunk index"
+          },
+          {
+            "http": "200",
+            "outcome": "no_hit",
+            "when": "Empty corpus, no lexical match, or only archived/expired/candidate docs (excluded from live corpus) — hits empty; NOT an error"
+          },
+          {
+            "http": "400",
+            "outcome": "invalid_argument",
+            "when": "Empty/whitespace query, unsupported purpose (!=model_input), limit outside 1..20"
+          },
+          {
+            "http": "400",
+            "outcome": "knowledge_unavailable",
+            "when": "Lexical matches with model_input failed chunk/index build; hits empty; never fake no_hit"
+          },
+          {
+            "http": "403",
+            "outcome": "knowledge_permission_unavailable",
+            "when": "Lexical matches exist but none have current model_input; hits empty; never fake-send body"
+          },
+          {
+            "http": "401",
+            "outcome": "unauthenticated",
+            "when": "Missing/invalid session or bearer"
+          },
+          {
+            "http": "403",
+            "outcome": "forbidden",
+            "when": "Authenticated but principal cannot access workspace knowledge"
+          }
+        ],
+        "x-orafo-request-body-max-bytes": 65536
+      }
+    },
+    "/knowledge/upload": {
+      "post": {
+        "description": "No durable dedicated knowledge file/document upload/storage path exists in Track A. Do not fake-complete upload. Curated text candidates use POST /knowledge/memes/import. Returns Error code=not_implemented HTTP 404.",
+        "responses": {
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "not_implemented — dedicated knowledge upload/storage unavailable; do not fake success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Dedicated knowledge document upload is not implemented",
+        "x-orafo-knowledge-error-codes": [
+          {
+            "code": "knowledge_permission_unavailable",
+            "http": 403,
+            "when": "POST /knowledge/retrieve: lexical matches exist but none have current model_input; hits empty; never fake-send body"
+          },
+          {
+            "code": "knowledge_unavailable",
+            "http": 400,
+            "when": "POST /knowledge/retrieve: allowed matches failed chunk/index build; no fake hits. Also POST /knowledge/memes/{id}/model-input/commands grant when BuildKnowledgeRetrieveChunks fails (e.g. empty searchable body) — never fake-succeed ingest"
+          },
+          {
+            "code": "not_implemented",
+            "http": 404,
+            "when": "DELETE /knowledge/memes/{id} hard delete; POST /knowledge/upload dedicated upload — never fake success"
+          },
+          {
+            "code": "invalid_argument",
+            "http": 400,
+            "when": "Malformed/empty retrieve query, unsupported purpose, bad limit, bad meme JSON/fields/status filter"
+          },
+          {
+            "code": "forbidden",
+            "http": 403,
+            "when": "Invalid principal or insufficient membership/editor role for knowledge mutations"
+          },
+          {
+            "code": "not_found",
+            "http": 404,
+            "when": "GET/PATCH meme id missing in workspace"
+          },
+          {
+            "code": "revision_conflict",
+            "http": 409,
+            "when": "Meme/import/model-input CAS conflict or refresh lease takeover"
+          },
+          {
+            "code": "unauthenticated",
+            "http": 401,
+            "when": "Missing/invalid session or bearer (middleware)"
+          }
+        ],
+        "x-orafo-request-body-max-bytes": 65536
+      }
     },
     "/layer-animations/capabilities": {
       "get": {
@@ -385002,6 +386443,68 @@
           }
         },
         "summary": "Edit or disable memory with owner-scoped revision CAS; deleted memories cannot be reactivated"
+      }
+    },
+    "/personal-agent/preferences": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalAgentPreferences"
+                }
+              }
+            },
+            "description": "Owner-private current resource; mutation replay never returns erased content"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Read durable personal-memory master toggle; default personalMemoryEnabled=true revision=0 when unset"
+      },
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutPersonalAgentPreferences"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalAgentPreferences"
+                }
+              }
+            },
+            "description": "Owner-private current resource; mutation replay never returns erased content"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "CAS-update personal-memory master toggle; independent of per-turn useMemories and profile/memory revisions"
       }
     },
     "/personal-agent/profile": {

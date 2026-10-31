@@ -9,11 +9,11 @@
  * Decision: wiring = not-wired. Never POST a stand-in; never fake success / bot id.
  */
 
-/** live is reserved for a future real multi-bot create API; production constant stays not-wired. */
+/** live = POST /bots; not-wired retained for tests/helpers. */
 export type BotAdminCreateWiring = 'not-wired' | 'live';
 
-/** Frozen until a real multi-bot create API is registered and reviewed. */
-export const BOT_ADMIN_CREATE_WIRING: BotAdminCreateWiring = 'not-wired';
+/** Live against POST /bots (real persist). Submit enabled only when live + name filled. */
+export const BOT_ADMIN_CREATE_WIRING: BotAdminCreateWiring = 'live';
 
 export type BotAdminCreateUiState = 'empty' | 'not-wired' | 'loading' | 'error';
 
