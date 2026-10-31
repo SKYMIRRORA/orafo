@@ -4,7 +4,7 @@
 **Track:** **A25-N01** only (not A25-N05 / A26-N02 / A26-N04 / A27)
 **Parent tip:** `f65d0331fba4395531d6a30545972012e94ff5fa` (`f65d0331f`) — batch-45 A24-N06 CLEAR stamp
 **Feature tip:** `9cc9bfc478f3fff20df0ebd676f798b3f5ca1c10` (`9cc9bfc47`) — A25-N01 helper + wire
-**CLEAR tip:** `23e0a7e1e5b529a0660542621ffd2ce519a06f90` (`23e0a7e1e`) — this CLEAR (pre-stamp; stamped below)
+**CLEAR tip:** `290379886210180280cf2e3a27f696306a89c8da` (`290379886`) — batch-46 A25-N01 CLEAR stamp
 **Machine:** `583d2104-269e-477d-9cd5-7954f6caa835` · WT `C:\Users\qianye\Documents\ChatGPT\orafo-feat-a-wt`
 **Asia/Singapore:** 2026-10-31 ~23:15+08
 **No push. No PR.**
@@ -41,6 +41,8 @@ npx vitest run lib/orafo/refresh-fail-success.test.ts
 ## Commits (local tip)
 - 9cc9bfc478f3fff20df0ebd676f798b3f5ca1c10 feat(orafo): A25-N01 refresh-fail blocks new success notice (helper + wire)
 - 23e0a7e1e5b529a0660542621ffd2ce519a06f90 docs(feat-a): stamp batch-46 A25-N01 CLEAR tip SHA
+
+- 290379886210180280cf2e3a27f696306a89c8da docs(feat-a): record A25-N01 CLEAR tip SHA in handoff
 
 ## Blockers
 None.
