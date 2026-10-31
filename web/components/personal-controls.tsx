@@ -49,6 +49,6 @@ export function PersonalControlDialog({ panel, onClose, redemptionConfigured, ow
   </>}
   {panel==='plugin'&&<><p role="note">第三方插件 unsupported。这里只保存内置连接偏好，不会下载、安装或执行插件。能力仍以服务就绪状态为准。</p><ul className="personal-control-list">{BUILTIN_PLUGINS.map(plugin=><li key={plugin.id}><label><input type="checkbox" checked={pluginEnabled(controls,plugin.id)} disabled={blocked} onChange={event=>{const all=BUILTIN_PLUGINS.map(item=>item.id),base=controls.pluginsAllDisabled?[]:controls.pluginIds.length?controls.pluginIds:all;const next=event.target.checked?[...new Set([...base,plugin.id])]:base.filter(id=>id!==plugin.id);save({...controls,pluginsAllDisabled:next.length===0,pluginIds:next.length===all.length?[]:next});}}/><strong>{plugin.name}</strong></label><p>{plugin.note}</p></li>)}</ul></>}
   {(panel==='watermark'||panel==='plugin')&&<AccountControlsStatus captureCurrent={captureCurrent}/>}
-  <button type="button" onClick={close}>完成</button>
+  <button type="button" aria-label="关闭" onClick={close}>关闭</button>
  </DialogContent></Dialog>;
 }
