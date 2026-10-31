@@ -202,12 +202,14 @@ function RailButton({
  tip?: boolean;
  children: ReactNode;
 }) {
+ // tipDetail stays hover-only (Tooltip); never always-on chrome. aria-label stays short.
+ const showTip = Boolean(tip || tipDetail);
  const button = (
   <button
    type="button"
    className={[className, active ? 'active' : ''].filter(Boolean).join(' ') || undefined}
-   aria-label={tipDetail ? `${label}：${tipDetail}` : label}
-   title={!tip ? tipDetail : undefined}
+   aria-label={label}
+   title={!showTip ? tipDetail : undefined}
    aria-current={active ? 'page' : undefined}
    aria-expanded={expanded}
    onClick={onClick}
@@ -215,7 +217,7 @@ function RailButton({
    {children}
   </button>
  );
- if (!tip) return button;
+ if (!showTip) return button;
  return (
   <Tooltip delayDuration={180}>
    <TooltipTrigger asChild>{button}</TooltipTrigger>
