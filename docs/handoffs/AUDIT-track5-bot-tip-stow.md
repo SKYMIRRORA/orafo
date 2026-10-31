@@ -21,4 +21,4 @@
 | P0-C ds | `dadbdda15`（merged） |
 | P1-E | `0d836fad8` / `7d30e3514` |
 | P1-E-adj | code `35c61fd57` / tip `d6cf3fd2a` |
-| **tip-stow** | code `9c2c592a0` / tip `76d1194fa87709a76b90850dbcf956da04e5118c` |
+| **tip-stow** | code `9c2c592a0` / tip `ca17e1fff8b6f3bdfab8a2ae64e511fa8fe1954e` |

@@ -54,7 +54,7 @@ node ./node_modules/vitest/vitest.mjs run lib/orafo/bot-goal-task.test.ts lib/or
 | P0-C ds token | `dadbdda15` | Bot 壳 `--ds-*` + status chip（**本片已并入**） |
 | P1-E bot↔bot 线程 | code `0d836fad8` / docs tip `7d30e3514` | 收起摘要、演示管理员展开、mock、goalId |
 | P1-E-adj 空标题诚实 | code `35c61fd57` / tip `d6cf3fd2a` | create/decompose 拒空标题假成功 |
-| **Bot tip stow** | code `9c2c592a0` / tip aeb5123dd3bf20f729b9a06228d04ec67028b4e7 | 常驻 tip → details；ds shell 并入 |
+| **Bot tip stow** | code `9c2c592a0` / tip `ca17e1fff8b6f3bdfab8a2ae64e511fa8fe1954e` | 常驻 tip → details；ds shell 并入 | 常驻 tip → details；ds shell 并入 |
 
 ## 禁区 / 未做
 
@@ -64,7 +64,7 @@ node ./node_modules/vitest/vitest.mjs run lib/orafo/bot-goal-task.test.ts lib/or
 
 ## Tip SHAs
 
-- **tip HEAD**：`76d1194fa87709a76b90850dbcf956da04e5118c`
+- **tip HEAD**：`ca17e1fff8b6f3bdfab8a2ae64e511fa8fe1954e`
 - **code tip**：`9c2c592a01e3b7a68eb98800e0a8377d88e7e213`
 - **base stack**：docs `d6cf3fd2a80b0be08329c4e81c16db0377292343` / code `35c61fd5781972b2f8dc1bcf21137fab47959400`
 - **ds merged**：`dadbdda15becb409ed9c4f75a1b7a454262e93f3` → yes（shell CSS + handoff docs）
