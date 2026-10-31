@@ -4,7 +4,7 @@
 **Track:** **A25-N05** only (not A26-N02 / A26-N04 / A27)
 **Parent tip:** `5e8c11999067f13f6312e7b5c2c307dc0e7b6405` (`5e8c11999`) — batch-46 A25-N01 CLEAR stamp
 **Feature tip:** `74a1ee8af7ea1905a5abe565c905295cb86b07f9` (`74a1ee8af`) — A25-N05 helper + wire
-**CLEAR tip:** CLEAR_TIP_PENDING
+**CLEAR tip:** `8f4b2322bd63c8a76d0c81551dace44c463f9a1a` (`8f4b2322b`) — batch-47 A25-N05 CLEAR stamp
 **Machine:** `583d2104-269e-477d-9cd5-7954f6caa835` · WT `C:\Users\qianye\Documents\ChatGPT\orafo-feat-a-wt`
 **Asia/Singapore:** 2026-10-31 ~23:28+08
 **No push. No PR.**
@@ -37,7 +37,7 @@ npx vitest run lib/orafo/pagination-direction-contract.test.ts lib/orafo/runtime
 
 ## Commits (local tip)
 - 74a1ee8af7ea1905a5abe565c905295cb86b07f9 feat(orafo): A25-N05 pagination direction follows explicit contract (helper + wire)
-- CLEAR_TIP_PENDING docs(feat-a): stamp batch-47 A25-N05 CLEAR tip SHA
+- 8f4b2322bd63c8a76d0c81551dace44c463f9a1a docs(feat-a): stamp batch-47 A25-N05 CLEAR tip SHA
 
 ## Blockers
 None.
