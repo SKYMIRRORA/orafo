@@ -85,7 +85,7 @@ describe('local download handoff journal', () => {
 
   it('keeps the latest 200 handoffs and does not throw when browser storage is disabled', () => {
     const storage = memory();
-    for (let n = 0; n < 202; n++) recordDownloadHandoff(scope, { projectId: id(10), name: `文件${n}`, source: 'film' }, storage);
+    for (let n = 0; n < 202; n++) recordDownloadHandoff(scope, { projectId: id(10), name: `文件${n}`, size: 10 + n, source: 'film' }, storage);
     const values = readDownloadHandoffs(scope, storage);
     expect(values).toHaveLength(200);
     expect(values[0].name).toBe('文件201');
@@ -108,6 +108,26 @@ describe('local download handoff journal', () => {
     try { expect(recordDownloadHandoff(scope, { projectId: id(10), name: '文件', source: 'film' }, memory())).toBe(false); }
     finally { vi.unstubAllGlobals(); }
   });
+
+  it('A21-N03: does not journal size 0 as a byte claim; omits invalid size on record', () => {
+    const storage = memory();
+    expect(recordDownloadHandoff(scope, { projectId: id(10), name: '空文件.bin', size: 0, source: 'film' }, storage)).toBe(true);
+    const [entry] = readDownloadHandoffs(scope, storage);
+    expect(entry.name).toBe('空文件.bin');
+    expect(entry.size).toBeUndefined();
+  });
+
+  it('A21-N03: drops journaled size 0 on read instead of summarizing zero bytes', () => {
+    const storage = memory();
+    recordDownloadHandoff(scope, { projectId: id(10), name: 'ok.mp4', size: 50, source: 'film' }, storage);
+    const [key, raw] = [...storage.values.entries()][0];
+    const rows = JSON.parse(raw);
+    rows.unshift({ id: id(2000), projectId: id(10), name: 'zero.bin', size: 0, source: 'film', state: 'handed_to_browser', at: new Date().toISOString() });
+    storage.setItem(key, JSON.stringify(rows));
+    const values = readDownloadHandoffs(scope, storage);
+    expect(values.map(item => item.name)).toEqual(['ok.mp4']);
+    expect(values.every(item => item.size === undefined || item.size > 0)).toBe(true);
+  });
 });
 
 describe('transfer display', () => {
@@ -127,8 +147,19 @@ describe('transfer display', () => {
     const html = renderToStaticMarkup(createElement(DownloadTransferRow, { item: { id: id(1000), projectId: id(10), name: '成片.mp4', size: 100, source: 'film', state: 'handed_to_browser', at: '2026-10-21T01:00:00Z' }, onOpenProject: vi.fn() }));
     expect(html).toContain('已交给浏览器');
     expect(html).toContain('成片.mp4');
+    expect(html).toContain('100 B');
+    expect(html).toContain('本页不确认落盘');
     expect(html).not.toContain('下载完成');
+    expect(html).not.toContain('已落盘');
     expect(html).not.toContain('href=');
     expect(html).toContain('打开原项目');
+  });
+
+  it('A21-N03: does not render a byte summary for size-less or zero-size handoff rows', () => {
+    const missing = renderToStaticMarkup(createElement(DownloadTransferRow, { item: { id: id(1001), projectId: id(10), name: '无大小.jpg', source: 'asset', state: 'handed_to_browser', at: '2026-10-21T01:00:00Z' }, onOpenProject: vi.fn() }));
+    expect(missing).toContain('无大小.jpg');
+    expect(missing).not.toMatch(/\d+(\.\d+)?\s*(B|KB|MB|GB)/);
+    const zero = renderToStaticMarkup(createElement(DownloadTransferRow, { item: { id: id(1002), projectId: id(10), name: '零字节.bin', size: 0, source: 'film', state: 'handed_to_browser', at: '2026-10-21T01:00:00Z' }, onOpenProject: vi.fn() }));
+    expect(zero).not.toContain('0 B');
   });
 });

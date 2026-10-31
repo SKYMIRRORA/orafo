@@ -5,6 +5,7 @@ import { checkTransferProject, loadTransferHistory, readDownloadHandoffs, transf
 import {libraryFileUrl} from '@/lib/orafo/media-library';
 import { shownError } from '@/lib/orafo/shown-error';
 import {WorkspaceLoading} from './workspace-list-controls';
+import { downloadHandoffPersistenceNote, inventoryBrowserDownloadArtifacts } from '../lib/orafo/browser-download-artifact-inventory';
 import './transfer-center.css';
 
 export function UploadTransferRow({ item, onOpenProject }: { item: TransferUpload; onOpenProject: (id: string) => void }) {
@@ -25,9 +26,9 @@ export function UploadTransferRow({ item, onOpenProject }: { item: TransferUploa
 }
 
 export function DownloadTransferRow({ item, onOpenProject }: { item: DownloadHandoff; onOpenProject: (id: string) => void }) {
-  return <li className="transfer-row"><span className="transfer-file-icon" aria-hidden="true"><ArrowDownToLine size={20} /></span><div className="transfer-file-copy"><h3>{item.name}</h3><p><span>{({ asset: '资产原件', film: '已核对的成片', subtitle: '固定版本字幕' })[item.source]}</span>{item.size !== undefined && <span>{transferBytes(item.size)}</span>}<time dateTime={item.at}>{new Date(item.at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</time></p></div><div className="transfer-row-state"><span>已交给浏览器</span>{item.source==='asset'&&item.assetId&&<a href={libraryFileUrl(item.assetId)} download={item.name}>重新下载同一原件</a>}<button type="button" onClick={() => onOpenProject(item.projectId)}>打开原项目<ArrowUpRight size={14} /></button></div></li>;
+  // A21-N03: row intended for byte-backed inventory items; persistence !== disk saved.
+  return <li className="transfer-row"><span className="transfer-file-icon" aria-hidden="true"><ArrowDownToLine size={20} /></span><div className="transfer-file-copy"><h3>{item.name}</h3><p><span>{({ asset: '资产原件', film: '已核对的成片', subtitle: '固定版本字幕' })[item.source]}</span>{typeof item.size === 'number' && item.size > 0 && <span>{transferBytes(item.size)}</span>}<time dateTime={item.at}>{new Date(item.at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</time></p></div><div className="transfer-row-state"><span title={downloadHandoffPersistenceNote()}>已交给浏览器</span><span className="transfer-row-note" title="本页不提供自动重下或落盘确认">不提供重下</span>{item.source==='asset'&&item.assetId&&<a href={libraryFileUrl(item.assetId)} download={item.name}>重新下载同一原件</a>}<button type="button" onClick={() => onOpenProject(item.projectId)}>打开原项目<ArrowUpRight size={14} /></button></div></li>;
 }
-
 export default function TransferCenter({ onOpenProject, onOpenAssets, assistantTrigger }: { onOpenProject: (id: string) => void; onOpenAssets: () => void; assistantTrigger?: ReactNode }) {
   const { session } = useSession();
   const [scope,setScope]=useState('active'),[serverQuery,setServerQuery]=useState(''),[historyBusy,setHistoryBusy]=useState(false);
@@ -64,7 +65,8 @@ export default function TransferCenter({ onOpenProject, onOpenAssets, assistantT
   async function earlier(){if(!data?.nextCursor||historyBusy)return;const before=data.nextCursor,turn=historyRead.current;setHistoryBusy(true);try{const value=await loadTransferHistory({scope,q:serverQuery,before,projectId:projectId==='all'?undefined:projectId});if(historyRead.current!==turn)return;setStoredData(old=>old?.identity===identity&&old.value.nextCursor===before?{identity,value:{...value,items:[...old.value.items,...value.items.filter(item=>!old.value.items.some(row=>row.id===item.id))],projects:Array.from(new Map([...old.value.projects,...value.projects].map(project=>[project.id,project])).values())}}:old)}catch{if(historyRead.current===turn)setError(true)}finally{setHistoryBusy(false)}}
   const needle = query.trim().toLocaleLowerCase();
   const uploads = useMemo(() => (data?.items || []).filter(item => (projectId === 'all' || item.projectId === projectId) && (!needle || `${item.name} ${item.projectName}`.toLocaleLowerCase().includes(needle)) && (state === 'all' || (state === 'pending' ? item.state === 'uploading' || item.state === 'checking' : item.state === state))), [data, projectId, needle, state]);
-  const shownDownloads = downloads.filter(item => (projectId === 'all' || item.projectId === projectId) && (!needle || item.name.toLocaleLowerCase().includes(needle)));
+  const downloadInventory = useMemo(() => inventoryBrowserDownloadArtifacts(downloads), [downloads]);
+  const shownDownloads = downloadInventory.items.filter(item => (projectId === 'all' || item.projectId === projectId) && (!needle || item.name.toLocaleLowerCase().includes(needle)));
   const count = pane === 'uploads' ? uploads.length : shownDownloads.length;
   return <section className="transfer-center">
     <header className="transfer-heading"><div><h1>传输台</h1><p>原件上传有据可查，下载交付保留在当前浏览器。作品浏览与选用请打开资产库；画布节点生成记录仍在工程对话里，不与这里的交接列表混用。</p></div><div className="transfer-heading-actions">{assistantTrigger && <div className="transfer-assistant xiaopai-inline-launcher">{assistantTrigger}</div>}<button type="button" className="transfer-refresh" disabled={loading} onClick={() => setVersion(value => value + 1)}><RefreshCw size={16} />{loading ? '正在读取' : '刷新记录'}</button></div></header>

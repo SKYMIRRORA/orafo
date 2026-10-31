@@ -41,15 +41,15 @@ export function readDownloadHandoffs(scope: TransferScope, storage = browserStor
   try {
     const values: unknown = JSON.parse(storage.getItem(key(scope)) || '[]');
     if (!Array.isArray(values)) return [];
-    return values.filter((value): value is DownloadHandoff => !!value && typeof value === 'object' && UUID.test(value.id) && UUID.test(value.projectId) && typeof value.name === 'string' && value.name.length > 0 && value.name.length <= 300 && Number.isFinite(Date.parse(value.at)) && SOURCES.has(value.source) && (value.assetId===undefined||UUID.test(value.assetId)) && value.state === 'handed_to_browser' && (value.size === undefined || (Number.isSafeInteger(value.size) && value.size >= 0))).slice(0, 200);
+    return values.filter((value): value is DownloadHandoff => !!value && typeof value === 'object' && UUID.test(value.id) && UUID.test(value.projectId) && typeof value.name === 'string' && value.name.length > 0 && value.name.length <= 300 && Number.isFinite(Date.parse(value.at)) && SOURCES.has(value.source) && (value.assetId===undefined||UUID.test(value.assetId)) && value.state === 'handed_to_browser' && (value.size === undefined || (Number.isSafeInteger(value.size) && value.size > 0))).slice(0, 200);
   } catch { return []; }
 }
 
-/** A browser handoff is observable; saving to disk is not. Never store URLs. */
+/** A browser handoff is observable; saving to disk is not. Never store URLs. Size stored only when > 0 (A21-N03). */
 export function recordDownloadHandoff(scope: TransferScope, value: Pick<DownloadHandoff, 'projectId' | 'name' | 'size' | 'source' | 'assetId'>, storage = browserStorage()): boolean {
   if (!storage || !UUID.test(scope.workspaceId) || !UUID.test(scope.userId) || !UUID.test(value.projectId) || !SOURCES.has(value.source) || !value.name.trim()) return false;
   try {
-    const entry: DownloadHandoff = { id: crypto.randomUUID(), projectId: value.projectId, name: value.name.trim().slice(0, 300), ...(Number.isSafeInteger(value.size) && value.size! >= 0 ? { size: value.size } : {}), source: value.source,...(value.assetId&&UUID.test(value.assetId)?{assetId:value.assetId}:{}), state: 'handed_to_browser', at: new Date().toISOString() };
+    const entry: DownloadHandoff = { id: crypto.randomUUID(), projectId: value.projectId, name: value.name.trim().slice(0, 300), ...(Number.isSafeInteger(value.size) && value.size! > 0 ? { size: value.size } : {}), source: value.source,...(value.assetId&&UUID.test(value.assetId)?{assetId:value.assetId}:{}), state: 'handed_to_browser', at: new Date().toISOString() };
     storage.setItem(key(scope), JSON.stringify([entry, ...readDownloadHandoffs(scope, storage)].slice(0, 200)));
     if (typeof window !== 'undefined') window.dispatchEvent(new Event(TRANSFERS_CHANGED));
     return true;
