@@ -44,6 +44,14 @@ import { compileWorkSheet } from '@/lib/orafo/work-details';
 import type { PersonalAgentRuntimeController } from '@/lib/orafo/use-personal-agent-runtime';
 import { MemberConversationScope, type MemberScopeState } from '@/lib/orafo/member-conversation-scope';
 import { nextCreationHandoffScope, pawFirstSendFailureMessage, type CreationHandoffScope } from '@/lib/orafo/home-studio-paw-handoff';
+import {
+  SCOPE_IDENTITY_DATA_ATTR,
+  acknowledgeScopeFirstRequest,
+  assertScopeFirstRequest,
+  lockScopeIdentity,
+  type ScopeIdentityKind,
+  type ScopeIdentityLockState,
+} from '@/lib/orafo/agent-scope-first-request-honesty';
 import MemberTargetPicker from './member-target-picker';
 import { XiaopaiAvatar } from './xiaopai-avatar';
 import { SandboxInspection } from './sandbox-inspection';
@@ -278,8 +286,31 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
   if (!memberScope.current && member) memberScope.current = new MemberConversationScope(member.personaId);
   const [memberRange, setMemberRange] = useState<MemberScopeState>({ conversationId: null, ready: !member });
   const [memberTargetError, setMemberTargetError] = useState<string | null>(null);
+  /** A20-N02: scope	o first-request identity lock (config lock ≠ execution auth). */
+  const scopeIdentityLockRef = useRef<ScopeIdentityLockState | null>(null);
+  const [scopeIdentityKind, setScopeIdentityKind] = useState<ScopeIdentityKind | null>(null);
+  const resolveComposeProfileRevision = (): number => {
+    const turns = controller.detail?.turns ?? [];
+    for (let i = turns.length - 1; i >= 0; i -= 1) {
+      const rev = turns[i]?.run?.personalAgent?.profileRevision;
+      if (typeof rev === 'number' && Number.isSafeInteger(rev) && rev >= 0) return rev;
+    }
+    // Align with harness Go zero when profile material not yet bound — not inventing a project.
+    return 0;
+  };
+  const lockChosenScopeIdentity = (scope?: PersonalRuntimeScope) => {
+    const gate = lockScopeIdentity({
+      scope: scope ?? null,
+      profileRevision: resolveComposeProfileRevision(),
+      memberPersonaId: member?.personaId,
+    });
+    scopeIdentityLockRef.current = gate.lock;
+    setScopeIdentityKind(gate.dataKind);
+    return gate;
+  };
   const chooseScope = (scope?: PersonalRuntimeScope) => {
     setChosenScope(scope); setMemberTargetError(null);
+    lockChosenScopeIdentity(scope);
     if (member && memberScope.current) setMemberRange(memberScope.current.choose(controller.currentConversationId, scope));
   };
   useEffect(() => {
@@ -407,7 +438,6 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
   useEffect(() => {
     if (tab !== 'chat' || member || controller.loading || !controller.currentConversationId) return;
     const plan = planUnconditionalHardSync({
-      conversationId: controller.currentConversationId,
       tipLastReadSeq: controller.readTip?.lastReadSeq,
       localLastReadSeq: controller.readState?.lastReadSeq,
       anchorItemId: controller.readState?.anchorItemId,
@@ -483,9 +513,36 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
     if (scopeId && !projects.some(project => project.id === scopeId)) { setLocalNotice('原项目已不在当前列表，请重新选择本次范围。'); return; }
     const scope = chosenScope ? { ...chosenScope } : undefined;
     if (!member && onMemoryIntent?.(text, scope)) return;
+    // A20-N02: first-request identity must match locked scope; mismatch/unordered/duplicate block; draft kept.
+    if (!scopeIdentityLockRef.current) lockChosenScopeIdentity(chosenScope);
+    const requestNonce = typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID()
+      : ('req:' + Date.now() + ':' + Math.random().toString(16).slice(2));
+    const identityGate = assertScopeFirstRequest(
+      scopeIdentityLockRef.current,
+      {
+        scope: scope ?? null,
+        profileRevision: resolveComposeProfileRevision(),
+        memberPersonaId: member?.personaId,
+      },
+      requestNonce,
+    );
+    scopeIdentityLockRef.current = identityGate.lock;
+    setScopeIdentityKind(identityGate.dataKind);
+    if (!identityGate.allowSend) {
+      setLocalNotice(identityGate.message || '范围身份未贯通，已保留草稿。');
+      return;
+    }
     followLatest.current = true;
     preparingRef.current = true; setPreparing(true);
-    try { const acknowledge = onDraftSubmit?.(text); await controller.send({ text, scope, useMemories: !member && useMemories }, () => beforeSend?.(scope) ?? Promise.resolve()); if (acknowledge) acknowledge(); else setInput(value => value.trim() === text ? '' : value); }
+    try {
+      const acknowledge = onDraftSubmit?.(text);
+      await controller.send({ text, scope, useMemories: !member && useMemories }, () => beforeSend?.(scope) ?? Promise.resolve());
+      const ack = acknowledgeScopeFirstRequest(scopeIdentityLockRef.current, requestNonce);
+      scopeIdentityLockRef.current = ack.lock;
+      setScopeIdentityKind(ack.dataKind);
+      if (acknowledge) acknowledge(); else setInput(value => value.trim() === text ? '' : value);
+    }
     catch (error) { setLocalNotice(pawFirstSendFailureMessage(error)); }
     finally { preparingRef.current = false; setPreparing(false); }
   };
@@ -506,7 +563,6 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
   const tipAhead = tipAheadOfLocal(controller.readTip?.lastReadSeq, controller.readState?.lastReadSeq);
   const hardScrollPlan = tipAhead && controller.currentConversationId
     ? planHardScrollAutoSync({
-      conversationId: controller.currentConversationId,
       tipLastReadSeq: controller.readTip?.lastReadSeq,
       localLastReadSeq: controller.readState?.lastReadSeq,
       turns,
@@ -515,7 +571,6 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
     : null;
   const relativeOffsetRestorePlan = !tipAhead && controller.currentConversationId
     ? planRelativeOffsetRestore({
-      conversationId: controller.currentConversationId,
       tipLastReadSeq: controller.readTip?.lastReadSeq,
       localLastReadSeq: controller.readState?.lastReadSeq,
       anchorItemId: controller.readState?.anchorItemId,
@@ -525,7 +580,6 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
     : null;
   const unconditionalPlan = controller.currentConversationId
     ? planUnconditionalHardSync({
-      conversationId: controller.currentConversationId,
       tipLastReadSeq: controller.readTip?.lastReadSeq,
       localLastReadSeq: controller.readState?.lastReadSeq,
       anchorItemId: controller.readState?.anchorItemId,
@@ -641,7 +695,8 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
           {context && (context.projectId !== chosenScope?.projectId || context.branchId !== chosenScope?.branchId || context.targetObjectId !== chosenScope?.targetObjectId) && <button className="paw-use-context" type="button" disabled={controller.working || preparing} onClick={() => chooseScope({ ...context })}>使用当前项目与选中对象</button>}
           <div className="paw-input-shell"><textarea data-draft-field="personal-input" ref={field} aria-label={member ? `给${name}的请求` : '给个人智能体的请求'} disabled={controller.loading || draftStatus?.server?.canEdit === false} placeholder={active ? '这轮正在处理，可以查看节点记录' : unknown ? '先核对上一条请求的接收结果' : '想一起完成什么？'} rows={2} maxLength={4000} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); void send(); } }} /><div className="paw-compose-bottom"><small>{preparing ? '正在保存并核对项目内容' : member ? '成员对话自动保留，制作提案由你确认' : !useMemories ? '本次不读取个人资料和记忆' : scopeId ? '使用已保存的项目内容' : '个人对话 · 自动保留'}</small><button type="submit" className="paw-send" aria-label={member ? `发送给${name}` : '发送给个人智能体'} disabled={disabled || !input.trim()}>{controller.working || preparing ? <LoaderCircle className="paw-spin" size={16} /> : <ArrowUp size={17} />}</button></div></div>
           {draftStatus && <ConversationDraftStatus {...draftStatus} />}
-          {localNotice && <p className="paw-compose-notice" role="status">{localNotice}</p>}
+          {localNotice && <p className="paw-compose-notice" role="status" {...(scopeIdentityKind && scopeIdentityKind !== 'ok' ? { [SCOPE_IDENTITY_DATA_ATTR]: scopeIdentityKind } : {})}>{localNotice}</p>}
+          {scopeIdentityKind && scopeIdentityKind !== 'ok' && !localNotice && <p className="paw-sr-only" {...{ [SCOPE_IDENTITY_DATA_ATTR]: scopeIdentityKind }}>范围身份门禁：{scopeIdentityKind}</p>}
         </form>
       </main>
     </div>
