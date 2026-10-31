@@ -199,16 +199,16 @@ worktree: <path>
 2. API / schema 不可用时仍用 **标注的** sessionStorage fallback（data-persist），跨设备/清会话会丢本地副本；401/403 **不会**走该 fallback。
 3. 共享/线上库 **未** 应用 migration **158**（本轨硬停：仅临时库）。
 4. 仍禁止：支付 / G-04·Decision 产品启用 / GPU / harness；勿动个人助手与 mod-3 归档路径。
-5. 已本地 rebase 到 **gitea/master = `688d62f6e`**（design-std merged）；现 tip `04fd0e961`，ahead 10 / behind 0 vs that base；**默认不 push**（仍等 rag-2 后再 merge/push）。
+5. 已本地 rebase 到 **gitea/master = `3ac333837`**（rag-1 merged；仍等 rag-2）；现 tip 见 Batch6+；ahead 11 / behind 0 vs that base；**默认不 push**。
 6. FE 组件级 RTL 若仓库无既有 creative-admin 测试模式，本 Batch 以 vitest 分类/文案 + howToTry 测点为准；未新增浏览器 E2E。
 
 
 ### Batch6+（本轮 mod-1 / empty-error）
 
-- 已 rebase 到 gitea/master `688d62f6e`；conflicts：无。
+- 已 rebase 到 gitea/master `3ac333837`（rag-1）；conflicts：无。
 - 再扫 §8 Residual + creative-admin / admin-task：**无证据**显示尚有未完成的 P0 空错诚实薄片（T1–T8 已覆盖；Residual 余项为 Transition 假闭环 / 共享 PG migrate / 禁区 / E2E-for-its-own-sake — 本轮不做）。
 - 相邻观察（**未**当本轮薄片）：chooseOption / demoTransition 的 catch 未走 classifyAdminTaskError / data-error-kind（create/load 已走）；属动作失败诚实，非 §8 已列 P0 gate 缺口；产品方向不明时不发明。
-- tip 内容提交：`04fd0e961`（本提交为 tip 回填）；**勿 push**；仍等 **rag-2**。
+- tip 回填本提交；base `3ac333837`；**勿 push**；仍等 **rag-2**。
 
 ### Blockers
 
