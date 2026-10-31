@@ -66,4 +66,4 @@ node ./node_modules/vitest/vitest.mjs run \
 
 - **code tip**: `5b8451555a0770526acc6bc96a65ba6778695157`
 - **base**: `7c091d3a97350317e981133f0c488d71ab0b1b3c` (A22-N02 HEAD; code `3b7fd7781`)
-- **docs tip / HEAD**: (next commit)
+- **docs tip / HEAD**: `fd4217ae32533ada80fdc01c018a504a56cafba4` (short `fd4217ae3`)
