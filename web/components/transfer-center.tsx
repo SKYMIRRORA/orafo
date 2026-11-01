@@ -4,8 +4,9 @@ import { useSession } from './auth-gate';
 import { checkTransferProject, loadTransferHistory, readDownloadHandoffs, transferBytes, TRANSFERS_CHANGED, uploadTransferLabel, type DownloadHandoff, type TransferUpload, type TransferUploads } from '../lib/orafo/transfers';
 import {libraryFileUrl} from '@/lib/orafo/media-library';
 import { shownError } from '@/lib/orafo/shown-error';
-import {WorkspaceLoading} from './workspace-list-controls';
 import { downloadHandoffPersistenceNote, inventoryBrowserDownloadArtifacts } from '../lib/orafo/browser-download-artifact-inventory';
+import type { ListLoadFailKind } from '../lib/orafo/list-load-honesty';
+import { transferUploadRowHonesty, transferUploadsLoadHonesty, transferUploadsLoadHonestyFromKind } from '../lib/orafo/media-library-upload-honesty';
 import './transfer-center.css';
 
 export function UploadTransferRow({ item, onOpenProject }: { item: TransferUpload; onOpenProject: (id: string) => void }) {
@@ -22,7 +23,8 @@ export function UploadTransferRow({ item, onOpenProject }: { item: TransferUploa
   };
   const percent = Math.min(100, Math.max(0, Math.floor(item.receivedBytes / item.size * 100)));
   const active = item.state === 'uploading' || item.state === 'checking';
-  return <li className="transfer-row"><span className={`transfer-file-icon${item.state === 'completed' ? ' is-complete' : ''}`} aria-hidden="true">{item.state === 'completed' ? <Check size={20} /> : <ArrowUpFromLine size={20} />}</span><div className="transfer-file-copy"><h3>{item.name}</h3><p><FolderOpen size={13} /><span>{item.projectName}</span><span>{transferBytes(item.size)}</span></p>{active && <div className="transfer-upload-progress"><progress aria-label={`${item.name} 已确认的分片`} value={Math.min(item.size, item.receivedBytes)} max={item.size} /><span>{percent}% 已确认</span></div>}{item.state === 'failed' && <p className="transfer-error">校验未通过，请在原项目核对原件。</p>}{notice && <p className="transfer-error" role="status">{notice}</p>}</div><div className="transfer-row-state"><span data-state={item.state}>{uploadTransferLabel(item)}</span><button type="button" disabled={opening} onClick={() => { void openProject(); }}>{opening ? '正在核对' : active ? '回原项目继续' : '打开项目'}<ArrowUpRight size={14} /></button></div></li>;
+  const honesty = transferUploadRowHonesty(item);
+  return <li className="transfer-row"><span className={`transfer-file-icon${honesty.showCompleteChrome ? ' is-complete' : ''}`} aria-hidden="true">{honesty.showCompleteChrome ? <Check size={20} /> : <ArrowUpFromLine size={20} />}</span><div className="transfer-file-copy"><h3>{item.name}</h3><p><FolderOpen size={13} /><span>{item.projectName}</span><span>{transferBytes(item.size)}</span></p>{active && <div className="transfer-upload-progress"><progress aria-label={`${item.name} 已确认的分片`} value={Math.min(item.size, item.receivedBytes)} max={item.size} /><span>{percent}% 已确认</span></div>}{honesty.detail && !honesty.mayShowSuccess && <p className="transfer-error" role={honesty.role}>{honesty.detail}</p>}{notice && <p className="transfer-error" role="alert">{notice}</p>}</div><div className="transfer-row-state"><span data-state={item.state} data-honesty={honesty.kind}>{honesty.label}</span><button type="button" disabled={opening} onClick={() => { void openProject(); }}>{opening ? '正在核对' : active ? '回原项目继续' : '打开项目'}<ArrowUpRight size={14} /></button></div></li>;
 }
 
 export function DownloadTransferRow({ item, onOpenProject }: { item: DownloadHandoff; onOpenProject: (id: string) => void }) {
@@ -38,7 +40,8 @@ export default function TransferCenter({ onOpenProject, onOpenAssets, assistantT
   const [storedData, setStoredData] = useState<{ identity: string; value: TransferUploads } | null>(null);
   const data = storedData?.identity === identity ? storedData.value : null;
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [failKind, setFailKind] = useState<ListLoadFailKind | null>(null);
+  const [historyFailKind, setHistoryFailKind] = useState<ListLoadFailKind | null>(null);
   const [version, setVersion] = useState(0);
   const [storedDownloads, setStoredDownloads] = useState<{ identity: string; value: DownloadHandoff[] } | null>(null);
   const downloads = storedDownloads?.identity === identity ? storedDownloads.value : [];
@@ -51,8 +54,9 @@ export default function TransferCenter({ onOpenProject, onOpenAssets, assistantT
   useEffect(() => {
     let current = true;++historyRead.current;
     if(projectFilterIdentity.current!==identity){projectFilterIdentity.current=identity;setProjectId('all');}
-    setLoading(true); setError(false); setStoredData(null);
-    loadTransferHistory({scope,q:serverQuery,projectId:projectId==='all'?undefined:projectId}).then(value => { if (current) setStoredData({ identity, value }); }).catch(() => { if (current) setError(true); }).finally(() => { if (current) setLoading(false); });
+    setLoading(true); setFailKind(null); setStoredData(null);
+    setHistoryFailKind(null); setHistoryBusy(false);
+    loadTransferHistory({scope,q:serverQuery,projectId:projectId==='all'?undefined:projectId}).then(value => { if (current) setStoredData({ identity, value }); }).catch(cause => { if (current) setFailKind(transferUploadsLoadHonesty(cause).kind); }).finally(() => { if (current) setLoading(false); });
     return () => { current = false;historyRead.current++; };
   }, [session.workspace.id, session.user.id, version,scope,serverQuery,projectId]);
   useEffect(() => {
@@ -62,7 +66,24 @@ export default function TransferCenter({ onOpenProject, onOpenAssets, assistantT
   }, [session.workspace.id, session.user.id, version]);
   useEffect(()=>{setProjectId('all');setQuery('');setState('all')},[identity]);
   const projectOptions=Array.from(new Map([...(data?.projects||[]).map(project=>[project.id,project.name] as const),...downloads.filter(item=>!(data?.projects||[]).some(project=>project.id===item.projectId)).map(item=>[item.projectId,`原项目 ${item.projectId.slice(0,8)}`] as const)]));
-  async function earlier(){if(!data?.nextCursor||historyBusy)return;const before=data.nextCursor,turn=historyRead.current;setHistoryBusy(true);try{const value=await loadTransferHistory({scope,q:serverQuery,before,projectId:projectId==='all'?undefined:projectId});if(historyRead.current!==turn)return;setStoredData(old=>old?.identity===identity&&old.value.nextCursor===before?{identity,value:{...value,items:[...old.value.items,...value.items.filter(item=>!old.value.items.some(row=>row.id===item.id))],projects:Array.from(new Map([...old.value.projects,...value.projects].map(project=>[project.id,project])).values())}}:old)}catch{if(historyRead.current===turn)setError(true)}finally{setHistoryBusy(false)}}
+  async function earlier() {
+    if (!data?.nextCursor || historyBusy) return;
+    const before = data.nextCursor, turn = historyRead.current;
+    setHistoryBusy(true); setHistoryFailKind(null);
+    try {
+      const value = await loadTransferHistory({ scope, q: serverQuery, before, projectId: projectId === 'all' ? undefined : projectId });
+      if (historyRead.current !== turn) return;
+      setStoredData(old => old?.identity === identity && old.value.nextCursor === before ? {
+        identity,
+        value: { ...value, items: [...old.value.items, ...value.items.filter(item => !old.value.items.some(row => row.id === item.id))], projects: Array.from(new Map([...old.value.projects, ...value.projects].map(project => [project.id, project])).values()) },
+      } : old);
+    } catch (cause) {
+      if (historyRead.current === turn) setHistoryFailKind(transferUploadsLoadHonesty(cause).kind);
+    } finally {
+      if (historyRead.current === turn) setHistoryBusy(false);
+    }
+  }
+  const historyFailure = historyFailKind ? transferUploadsLoadHonestyFromKind(historyFailKind) : null;
   const needle = query.trim().toLocaleLowerCase();
   const uploads = useMemo(() => (data?.items || []).filter(item => (projectId === 'all' || item.projectId === projectId) && (!needle || `${item.name} ${item.projectName}`.toLocaleLowerCase().includes(needle)) && (state === 'all' || (state === 'pending' ? item.state === 'uploading' || item.state === 'checking' : item.state === state))), [data, projectId, needle, state]);
   const downloadInventory = useMemo(() => inventoryBrowserDownloadArtifacts(downloads), [downloads]);
@@ -77,7 +98,8 @@ export default function TransferCenter({ onOpenProject, onOpenAssets, assistantT
       {pane === 'uploads' && data?.failures.length ? <p className="transfer-warning" role="status">{data.failures.length} 个项目的上传记录暂未读到，当前列表不完整。可刷新或回原项目核对。</p> : null}
       {pane === 'uploads' && data?.possiblyTruncated ? <p className="transfer-warning" role="status">还有更早的上传记录，可继续读取；原任务与原方案保持。</p> : null}
       <div className="transfer-list-heading"><span>{pane === 'uploads' ? '上传原件' : '下载交付'}</span><span>{loading && pane === 'uploads' ? '正在读取' : `${count} 条记录`}</span></div>
-      {pane === 'uploads' && loading ? <WorkspaceLoading label="正在读取当前账户的上传记录"/> : pane === 'uploads' && error ? <div className="transfer-empty" role="status"><h2>上传记录暂时读不出来</h2><p>检查服务连接后刷新，原上传状态不会因此改变。</p><button type="button" onClick={() => setVersion(value => value + 1)}>重新读取</button></div> : count ? <ul className="transfer-list">{pane === 'uploads' ? uploads.map(item => <UploadTransferRow key={item.id} item={item} onOpenProject={onOpenProject} />) : shownDownloads.map(item => <DownloadTransferRow key={item.id} item={item} onOpenProject={onOpenProject} />)}</ul> : <div className="transfer-empty"><FileText size={30} strokeWidth={1.2} /><h2>{query || projectId !== 'all' || state !== 'all' ? '没有匹配的记录' : pane === 'uploads' ? '还没有读到上传记录' : '这里还没有下载交付记录'}</h2><p>{pane === 'uploads' ? '从资产库上传原件后，可在这里核对上传状态。' : '从已接入的下载入口交给浏览器后，记录会出现在这里。'}</p><button type="button" onClick={onOpenAssets}>打开资产库<ArrowUpRight size={14} /></button></div>}
+      {pane === 'uploads' && loading ? <p className="transfer-loading" role="status">正在读取当前账户的上传记录…</p> : pane === 'uploads' && failKind ? (() => { const honesty = transferUploadsLoadHonestyFromKind(failKind); return <div className="transfer-load-error" role={honesty.role}><h2>{honesty.title}</h2><p>{honesty.body}</p><button type="button" onClick={() => setVersion(value => value + 1)}>{honesty.action}</button></div>; })() : count ? <ul className="transfer-list">{pane === 'uploads' ? uploads.map(item => <UploadTransferRow key={item.id} item={item} onOpenProject={onOpenProject} />) : shownDownloads.map(item => <DownloadTransferRow key={item.id} item={item} onOpenProject={onOpenProject} />)}</ul> : <div className="transfer-empty" role="status"><FileText size={30} strokeWidth={1.2} /><h2>{query || projectId !== 'all' || state !== 'all' ? '没有匹配的记录' : pane === 'uploads' ? '还没有读到上传记录' : '这里还没有下载交付记录'}</h2><p>{pane === 'uploads' ? '从资产库上传原件后，可在这里核对上传状态。' : '从已接入的下载入口交给浏览器后，记录会出现在这里。'}</p><button type="button" onClick={onOpenAssets}>打开资产库<ArrowUpRight size={14} /></button></div>}
+      {pane === 'uploads' && data && historyFailure && <div className="transfer-load-error" role={historyFailure.role}><h2>更早的上传记录未读到</h2><p>{historyFailure.title}。已读取的记录保留，当前列表不完整。</p><p>{historyFailure.body}</p></div>}
     </div>{pane==='uploads'&&data?.nextCursor&&<button type="button" className="transfer-refresh" disabled={historyBusy} onClick={()=>void earlier()}>{historyBusy?'正在读取…':'加载更早上传'}</button>}
   </section>;
 }
