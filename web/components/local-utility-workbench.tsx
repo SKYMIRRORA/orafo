@@ -112,6 +112,6 @@ export function LocalUtilityWorkbench({ tool }: { tool: LocalUtility }) {
         <p className="lu-notice" role="status" aria-live="polite">{notice || (result ? '结果已生成，可复制或下载。' : '处理结果会显示在这里。')}</p>
       </section>
     </div>
-    <section className="lu-instructions"><h2>使用说明</h2><ul>{tool.boundaries.map((boundary, index) => <li key={index}>{boundary}</li>)}</ul><p>输入、参数和已完成结果自动保存到本机；同一浏览器、同一站点重新打开可继续。若提示保存失败，请先复制或下载内容。</p></section>
+    <details className="lu-instructions"><summary>使用说明</summary><ul>{tool.boundaries.map((boundary, index) => <li key={index}>{boundary}</li>)}</ul><p>输入、参数和已完成结果自动保存到本机；同一浏览器、同一站点重新打开可继续。若提示保存失败，请先复制或下载内容。</p></details>
   </section>;
 }

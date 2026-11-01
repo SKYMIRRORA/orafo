@@ -94,10 +94,10 @@ function SupportBody({ session, mode, onFeedback }: { session: Session; mode: Su
       <h2>选择适合的联系渠道</h2><p>使用问题与积分疑问可以提交站内反馈。合作咨询可选择合作类型，补充需求和你愿意提供的联系方式。</p>
       {loading && <p role="status">正在读取联系渠道…</p>}{error && <p role="alert">{error}</p>}
       {contact && <div className="help-support-contact"><section><h3>使用支持</h3>{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : <p>还没有支持邮箱。请由管理员在本地环境配置支持邮箱后，点「重新读取联系渠道」。现在请使用站内反馈。</p>}</section><section><h3>商务合作</h3>{contact.businessEmail ? <a href={`mailto:${contact.businessEmail}`}>{contact.businessEmail}</a> : <p>还没有商务邮箱。请由管理员在本地环境配置商务邮箱后，点「重新读取联系渠道」。合作咨询可以先写站内反馈。</p>}</section></div>}
-      <p className="help-support-note">邮箱链接只会在你点击后打开邮件应用，由你决定是否发送。站内不自动外发，也不承诺回复时限。</p><div className="help-support-actions"><button type="button" className="help-support-primary" onClick={onFeedback}>填写站内反馈</button><button type="button" disabled={loading} onClick={() => void loadContact()}>重新读取联系渠道</button></div>
+      <details className="help-support-tip"><summary>邮件说明</summary><p className="help-support-note">邮箱链接只会在你点击后打开邮件应用，由你决定是否发送。站内不自动外发，也不承诺回复时限。</p></details><div className="help-support-actions"><button type="button" className="help-support-primary" onClick={onFeedback}>填写站内反馈</button><button type="button" disabled={loading} onClick={() => void loadContact()}>重新读取联系渠道</button></div>
     </> : <>
       <p>写清发生的步骤、实际结果和你期望的结果，方便核对。请勿填写密码、密钥或支付凭据。</p>
-      <p className="help-support-note">输入草稿和待核对的原反馈正文仅保存在本机浏览器、当前站点，按当前账号与工作室隔离。明确提交后才保存到站内，不自动附带工程正文、媒体或日志。</p>
+      <details className="help-support-tip"><summary>草稿与提交范围</summary><p className="help-support-note">输入草稿和待核对的原反馈正文仅保存在本机浏览器、当前站点，按当前账号与工作室隔离。明确提交后才保存到站内，不自动附带工程正文、媒体或日志。</p></details>
       {draft.snapshot.error && <p role="alert">{draft.snapshot.error}</p>}{storageError && <div role="alert"><p>{storageError}</p><button type="button" disabled={busy} onClick={() => void readPending()}>重新核对本机记录</button></div>}
       {error && <p className="help-support-error" role="alert">{error}</p>}{notice && <p className="help-support-notice" role="status">{notice}</p>}
       {pending && <section className="help-support-pending" aria-label="待核对的原反馈"><h2>原反馈结果待核对</h2><p>保持原编号和原内容，查询不会重新提交。</p><code>{pending.input.requestId}</code><p>{pending.input.title}</p><button type="button" disabled={busy} onClick={() => void recover(pending.input.requestId)}>核对原反馈</button></section>}

@@ -80,12 +80,12 @@ export function ModelStatus({ capabilities, usage }: { capabilities: Capability[
    </li>)}
   </ul>
   <p className="model-status-usage">{cap}</p>
-  {imageCallsRecorded ? <p className="model-status-hint">额度在联系模型前计入，可能包含未实际发出的项目，不代表实际计费或成功出图；失败和未知项目也可能计入，未记录的历史调用需另计。</p> : null}
-  {usage.caps.images === null ? <p className="model-status-hint">仍按已授权的开发额度执行。</p> : null}
+  {imageCallsRecorded ? <details><summary>调用记录口径</summary><p className="model-status-hint">额度在联系模型前计入，可能包含未实际发出的项目，不代表实际计费或成功出图；失败和未知项目也可能计入，未记录的历史调用需另计。</p></details> : null}
+  {usage.caps.images === null ? <details><summary>额度说明</summary><p className="model-status-hint">仍按已授权的开发额度执行。</p></details> : null}
   <p className="model-status-usage">{total}</p>
   {(usage.measurements?.videoSeconds?.countingPolicy === 'not_collected' || usage.measurements?.speechSeconds?.countingPolicy === 'not_collected' || usage.measurements?.textTokens?.countingPolicy === 'not_collected') && <p className="model-status-hint">供应商没有回报这一项时，不把缺少的数字写成 0。接入供应商用量后，这里才显示已报告的数量。</p>}
-  <p className="model-status-hint" role="note">本页为模型调用用量与能力状态，不是账户余额或订单流水；充值与订单请到账单中心核对。两者尚未合并为统一账本。</p>
-  <p className="model-status-hint">供应商用量与本地积分账本分开。未采集表示本服务未保留该类供应商用量；统计口径未提供表示当前回执没有可核验的计数说明。两者均不代表零消耗，也不据此估算 tokens 或实付金额；实际积分须查原任务的冻结、结算及释放记录。</p>
+  <details><summary>账本范围说明</summary><p className="model-status-hint" role="note">本页为模型调用用量与能力状态，不是账户余额或订单流水；充值与订单请到账单中心核对。两者尚未合并为统一账本。</p></details>
+  <details><summary>用量口径说明</summary><p className="model-status-hint">供应商用量与本地积分账本分开。未采集表示本服务未保留该类供应商用量；统计口径未提供表示当前回执没有可核验的计数说明。两者均不代表零消耗，也不据此估算 tokens 或实付金额；实际积分须查原任务的冻结、结算及释放记录。</p></details>
   {desk ? <>
    <h2 className="model-status-title">模型</h2>
    {sections.map(section => <div key={section.id}>
@@ -101,13 +101,13 @@ export function ModelStatus({ capabilities, usage }: { capabilities: Capability[
     <h3 className="model-status-title">通道上还没有资料</h3>
     <ul className="model-status-list">{desk.missing.map(name => <li className="model-status-row" key={name}><span>{name}</span><span className="is-missing">未登记</span></li>)}</ul>
    </>}
-   <p className="model-status-hint">已记录只表示菜单里有这个名字。已接入表示当前通道对上了上游模型。密钥和地址不在这里。</p>
+   <details><summary>状态含义</summary><p className="model-status-hint">已记录只表示菜单里有这个名字。已接入表示当前通道对上了上游模型。密钥和地址不在这里。</p></details>
   </> : models.length > 0 && <>
    <h2 className="model-status-title">已记录的模型</h2>
    <ul className="model-status-list">
     {models.map(model => <li className="model-status-row" key={model.id}><span>{model.name}</span><span className={model.ready ? 'is-ready' : 'is-missing'}>{model.ready ? '已接入' : '已记录'}</span></li>)}
    </ul>
-   <p className="model-status-hint">目录记于 2026-10-18。已记录只表示菜单里有这个名字，生成仍走已经接上的通道。</p>
+   <details><summary>目录说明</summary><p className="model-status-hint">目录记于 2026-10-18。已记录只表示菜单里有这个名字，生成仍走已经接上的通道。</p></details>
   </>}
  </section>;
 }

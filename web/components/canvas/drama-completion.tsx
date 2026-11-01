@@ -10,7 +10,7 @@ const states: Record<string,string> = { succeeded: '运行成功', running: '执
 const gaps: Record<string,string> = { run_not_recorded: '尚未读到原运行记录', run_not_succeeded: '原运行尚未成功', artifact_not_recorded: '尚未记录本代产物', artifact_contract_not_passed: '产物合同未通过', independent_review_not_recorded: '尚未记录这份产物的独审', review_has_open_findings: '独审仍有未闭问题', review_run_not_succeeded: '有独审运行尚未成功', review_contract_not_passed: '有独审报告合同尚未通过', review_eligibility_not_checked: '采用资格仍需从原候选核对', adoption_not_recorded: '尚未记录人工采用', downstream_read_not_recorded: '尚未记录下游完整读取', specialty_independent_review_not_recorded: '专项建议尚未记录独立复核' };
 export function DramaCompletionEvidence({ report }: { report: DramaCompletion }) {
   return <div className="drama-completion-evidence">
-    <p className="drama-note">当前计划 v{report.planRevision}，仅显示各任务当前代次。运行、候选、独审、人工采用与下游读取分别核对。历史记录保留在原任务中；这里不判断作品质量或整项目验收。</p>
+    <details className="drama-tip"><summary>完成证据说明</summary><p className="drama-note">当前计划 v{report.planRevision}，仅显示各任务当前代次。运行、候选、独审、人工采用与下游读取分别核对。历史记录保留在原任务中；这里不判断作品质量或整项目验收。</p></details>
     {!report.tasks.length && <p>此计划尚未记录可核对的文字任务。</p>}
     {report.tasks.map(task => <article key={task.taskId}>
       <h4>{dramaTaskLabel(task.taskType)} · 第 {task.generation} 代</h4>
@@ -40,5 +40,5 @@ export function DramaCompletionPanel({ scope, planId, planRevision }: { scope: D
     catch (cause) { if (request === epoch.current) setError(cause instanceof Error ? cause.message : '完成证据暂时无法读取，请保留原任务后重试。'); }
     finally { if (request === epoch.current) setBusy(false); }
   };
-  return <details className="drama-completion"><summary>完成证据与剩余关口</summary><p className="drama-note" role="note">{dramaSurfaceScopeNote()}</p><p className="drama-note">从服务端读取原记录，不创建任务或调用模型。</p><button type="button" disabled={busy} onClick={() => void read()}>{busy ? '正在读取原证据' : '读取完成证据'}</button>{error && <p className="drama-error" role="alert">{error}</p>}{report && <DramaCompletionEvidence report={report} />}</details>;
+  return <details className="drama-completion"><summary>完成证据与剩余关口</summary><p className="drama-note" role="note">{dramaSurfaceScopeNote()}</p><details className="drama-tip"><summary>读取说明</summary><p className="drama-note">从服务端读取原记录，不创建任务或调用模型。</p></details><button type="button" disabled={busy} onClick={() => void read()}>{busy ? '正在读取原证据' : '读取完成证据'}</button>{error && <p className="drama-error" role="alert">{error}</p>}{report && <DramaCompletionEvidence report={report} />}</details>;
 }

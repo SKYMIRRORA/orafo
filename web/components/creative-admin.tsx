@@ -62,7 +62,7 @@ function GatePanel(props: {
       <header className="creative-admin-header">
         <div>
           <h1>创作管理员</h1>
-          <p className="creative-admin-lead">用一句话说目标即可；进度像快递单。不管私事聊天——那是个人助手的事。</p>
+
         </div>
         {props.onClose ? (
           <button type="button" className="secondary-button" onClick={props.onClose}>
@@ -337,10 +337,7 @@ function CreativeAdminWorkspace(props: {
       <header className="creative-admin-header">
         <div>
           <h1>创作管理员</h1>
-          <p className="creative-admin-lead">
-            用一句话说目标即可；进度像快递单。不管私事聊天——那是个人助手的事。
-            {props.projectTitle ? ` 当前项目：${props.projectTitle}` : null}
-          </p>
+          {props.projectTitle ? <p className="creative-admin-lead">{` 当前项目：${props.projectTitle}`}</p> : null}
           {persistMode === 'local' ? (
             <p className="creative-admin-persist-note" role="status" data-persist="local">
               {errorKind === 'schema_missing' ? ADMIN_TASK_UX_COPY.schemaLocalFallback : ADMIN_TASK_UX_COPY.localPersistNote}

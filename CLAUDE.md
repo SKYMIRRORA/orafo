@@ -779,3 +779,5 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 - 2026-10-30，R-1028-09继续：64项审计与WorkBuddy47行已在独立源码实接，e790组合13规格110项全过；本次先固定a96304ec，再从最新6e3a独立整合账号/数据库/页面重叠。新主线已有功能和原数据/回执保持，新组合须重新验证；源、共享部署、用户视觉和另一实体ACK分别留证。见docs/design/2026-10-28-page-completion-implementation.md及docs/handoffs/R-1028-09-page-design-audit.md。
 
 - 2026-10-30，R-1028-09：64项与WorkBuddy47行已逐项实施对照，最新e786与同包124/原PG恢复通过。保原稿/原ID/两类兑换隔离、main偏好与plan-intent单一权威、元数据草稿不存密钥、帮助资源按帧隔离；不把本机包或测试当共享156/商业/视觉/实体ACK，不接管原脏树或扩大收费/采用。见docs/handoffs/R-1028-09-page-design-audit.md。
+
+- 2026-11-01，R-1026-05 同目标进度前进（WEB4）：按管理员 tip inventory 11b643b8e 与获批待定7附录563bdf2ab，仅在独立WEB4树删除/收纳提示噪声，留项、业务诚实边界、恢复和PARK证据保持；源码待集成、用户视觉未验、零push，逐行执行及已知验证红见 docs/handoffs/2026-11-01-codex-ops-WEB4-tip-inventory-exec.md。
