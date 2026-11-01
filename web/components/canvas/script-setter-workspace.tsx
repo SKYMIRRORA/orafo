@@ -8,6 +8,7 @@ import { scriptSetterDraftScope, type ScriptSetterDraftContext } from '@/lib/ora
 import { getSessionScope } from '@/lib/orafo/session-scope';
 import { scriptSetterSelectionKey, validateScriptSetterSelection, type ScriptSetterCatalog, type ScriptSetterConstraint, type ScriptSetterPreview, type ScriptSetterSelectionV2 } from '@/lib/orafo/script-setter-v2';
 import { softPreviewSaveLabel } from '@/lib/orafo/soft-preview-save-honesty';
+import { scriptSetterConfirmFollowup, scriptSetterPreviewFollowup, softPreviewFollowupLabel } from '@/lib/orafo/soft-preview-followup-honesty';
 
 export type ScriptSetterContext = ScriptSetterDraftContext & { characters: ScriptSetterCharacterSource[] };
 export type ScriptSetterSubmitResult = { accepted: boolean; runId?: string; error?: string };
@@ -102,6 +103,7 @@ function ScopedScriptSetterWorkspace(props: ScriptSetterWorkspaceProps) {
       setPreview({ inputKey, value: result });
     } catch (cause) {
       if (alive.current && epoch === previewEpoch.current) {
+        setPreview(null);
         const detail = scriptSetterErrorMessage(cause);
         const failure = softPreviewSaveLabel('scriptSetter', 'failure');
         setError(detail && detail !== failure ? `${failure} ${detail}` : failure);
@@ -159,14 +161,17 @@ function ScopedScriptSetterWorkspace(props: ScriptSetterWorkspaceProps) {
     if (acceptedRun !== null) return confirmedRun === acceptedRun
       ? '写作已受理，无需再次提交。'
       : '原写作结果仍待核对，请先核对原任务编号，不要重复提交。';
-    if (!previewReady) return '先点「解析预览」，核对设定后再写一场分镜。';
-    if (!preview) return '设定已修改，请重新解析这一版。';
+    const confirmFollow = scriptSetterConfirmFollowup({ previewBusy, hasPreview: !!preview, previewReady });
+    if (confirmFollow === 'loading') return softPreviewFollowupLabel('scriptSetter', 'loading');
+    if (confirmFollow === 'stale') return softPreviewFollowupLabel('scriptSetter', 'stale');
+    if (confirmFollow === 'needParse') return '先点「解析预览」，核对设定后再写一场分镜。';
     if (sending || props.busy) return '上一次写作仍在进行。';
     if (!snapshot.localSaved) return '本机草稿保存未确认，请保留页面稍候再试。';
     if (snapshot.status === 'restricted') return '设定草稿权限待核对。';
     return null;
   })();
-  return <ScriptSetter catalog={catalog} selection={snapshot.selection} sources={props.context.characters} onChange={change} onClose={props.onClose} onPreview={() => { void parse(); }} onSubmit={() => { void submit(); }} busy={props.busy || sending} previewBusy={previewBusy} previewReady={previewReady && acceptedRun === null} canPreview={canPreview} issues={issues} error={error} confirmBlockedReason={confirmGap} onWrite={props.onWrite} onFromCast={fromCast} canDictate={props.canDictate} onSpoken={text => { const old = snapshot.selection.creativeIdea ?? ''; const next = `${old}${old ? '\n' : ''}${text}`; if (Array.from(next).length > 2000) { setError('补充故事最多2000字，语音未写入，原输入已保留。'); return; } change({ ...snapshot.selection, creativeIdea: next }); }}
+  const previewFollow = scriptSetterPreviewFollowup({ previewBusy, hasPreview: !!preview, previewReady, constraintCount: preview?.value.constraints.length ?? 0 });
+  return <ScriptSetter catalog={catalog} selection={snapshot.selection} sources={props.context.characters} onChange={change} onClose={() => { setPreview(null); props.onClose(); }} onPreview={() => { void parse(); }} onSubmit={() => { void submit(); }} busy={props.busy || sending} previewBusy={previewBusy} previewReady={previewReady && acceptedRun === null} canPreview={canPreview} issues={issues} error={error} confirmBlockedReason={confirmGap} onWrite={props.onWrite} onFromCast={fromCast} canDictate={props.canDictate} onSpoken={text => { const old = snapshot.selection.creativeIdea ?? ''; const next = `${old}${old ? '\n' : ''}${text}`; if (Array.from(next).length > 2000) { setError('补充故事最多2000字，语音未写入，原输入已保留。'); return; } change({ ...snapshot.selection, creativeIdea: next }); }}
     status={<><p role="status" aria-live="polite">{statusText[snapshot.status]}{!snapshot.localSaved ? ' · 本机保存未确认，请保留页面' : ''}</p>{snapshot.error && <p className="script-setter-inline-issue" role="alert">{snapshot.error}</p>}{['error', 'uncertain', 'restricted'].includes(snapshot.status) && <><p className="script-setter-inline-issue">原稿和本机填写均保留。重新核对只读取原记录与当前权限，不重新生成或采用。</p><button type="button" disabled={sending || recovering} onClick={() => { void client.refresh(); }}>重新核对原草稿与权限</button></>}{snapshot.conflict && <div><button type="button" onClick={client.chooseLocal}>继续本机版本，并保留另一份</button><button type="button" onClick={client.chooseRemote}>读取服务器版本，并保留本机稿</button></div>}{snapshot.alternatives.length > 0 && <details><summary>另有 {snapshot.alternatives.length} 份窗口草稿</summary>{snapshot.alternatives.map(item => <p key={item.id}>{new Date(item.updatedAt).toLocaleString()} · {item.value.selection.creativeIdea?.slice(0, 40) || '设定草稿'} <button type="button" onClick={() => client.restore(item.id)}>恢复这份草稿</button></p>)}</details>}{(props.pendingRunId || acceptedRun) && props.onRecover && <button type="button" disabled={recovering} onClick={() => { void recover(); }}>{recovering ? '正在核对原写作结果' : '核对原写作结果'}</button>}{acceptedRun !== null && <div data-run-id={acceptedRun}><p role="status">{confirmedRun === acceptedRun ? '写作已受理，可在文字创作记录查看。设定草稿仍保留。' : '已恢复原任务编号，请先核对原写作结果。设定草稿仍保留。'}</p>{acceptedRun && <details><summary>核对原任务编号</summary><code>{acceptedRun}</code></details>}</div>}</>}
-    preview={previewReady && preview && preview.value.constraints.length === 0 ? <p className="script-setter-inline-issue" role="status">{softPreviewSaveLabel('scriptSetter', 'empty')}</p> : previewReady && preview ? <section className="script-setter-preview-result" aria-label="设定解析结果"><b>{softPreviewSaveLabel('scriptSetter', 'success')}</b><p>共 {preview.value.constraints.length} 条约束。更改任何设定后需重新解析。尚未写入分镜。</p><details><summary>查看约束与作用范围</summary><ul>{preview.value.constraints.map((constraint, index) => { const view = constraintView(constraint, preview.value.selection, catalog); return <li key={`${constraint.id}:${index}`} data-constraint-id={constraint.id}><b>{view.title}</b><span> · {view.scope} · {view.status}</span><p>{view.rule}</p></li>; })}</ul></details></section> : preview ? <p role="status">设定已修改，请重新解析这一版。尚未写入分镜。</p> : null} />;
+    preview={previewFollow === 'loading' ? <p className="script-setter-inline-issue" role="status">{softPreviewFollowupLabel('scriptSetter', 'loading')}</p> : previewFollow === 'empty' ? <p className="script-setter-inline-issue" role="status">{softPreviewSaveLabel('scriptSetter', 'empty')}</p> : previewFollow === 'success' && preview ? <section className="script-setter-preview-result" aria-label="设定解析结果"><b>{softPreviewSaveLabel('scriptSetter', 'success')}</b><p>共 {preview.value.constraints.length} 条约束。更改任何设定后需重新解析。尚未写入分镜。</p><details><summary>查看约束与作用范围</summary><ul>{preview.value.constraints.map((constraint, index) => { const view = constraintView(constraint, preview.value.selection, catalog); return <li key={`${constraint.id}:${index}`} data-constraint-id={constraint.id}><b>{view.title}</b><span> · {view.scope} · {view.status}</span><p>{view.rule}</p></li>; })}</ul></details></section> : previewFollow === 'stale' ? <p role="status">{softPreviewFollowupLabel('scriptSetter', 'stale')}</p> : null} />;
 }
