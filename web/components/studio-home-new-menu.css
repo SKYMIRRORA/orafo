@@ -1,0 +1,8 @@
+.home-ia-v2 .home-new-menu-row{display:flex;justify-content:flex-start;max-width:640px;margin:0 auto 10px;padding:0 2px}
+.home-ia-v2 .home-new-menu-trigger{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--ds-line, #ffffff14);background:var(--ds-surface-2, #292929);color:var(--ds-text, #f0f0f0);font-size:13px}
+.home-ia-v2 .home-new-menu-trigger:hover{background:rgba(255,255,255,.06)}
+.home-ia-v2 .home-new-menu-content{min-width:240px}
+.home-ia-v2 .home-new-menu-item-copy{display:grid;gap:2px;text-align:left}
+.home-ia-v2 .home-new-menu-item-copy strong{font-size:13px;font-weight:550}
+.home-ia-v2 .home-new-menu-item-copy small{color:var(--ds-text-3, #a0a0a0);font-size:11px;line-height:1.35;white-space:normal}
+.home-ia-v2 [data-wire=not-wired]{opacity:.55}

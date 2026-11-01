@@ -5,6 +5,8 @@ export type ProjectListStateInput = {
   count: number;
   query: string;
   message?: string;
+  /** Optional HTTP status overlay; 401/403 win over a generic error phase. */
+  httpStatus?: number | null;
 };
 
 export type ProjectListEmptyState = {
@@ -15,6 +17,8 @@ export type ProjectListEmptyState = {
 const loadingTitle = "正在读取项目";
 const errorTitle = "项目暂时没有读出来，可以再试一次";
 const errorAction = "再试一次";
+const unauthorizedTitle = "登录已失效，无法读取项目（401）。这不是空列表，也不是加载失败。";
+const forbiddenTitle = "当前账户无权读取项目（403）。这不是空列表，也不是网络加载失败。";
 const emptyTitle = "还没有项目";
 const emptyAction = "新建";
 const nomatchTitle = "没有找到匹配的项目";
@@ -26,6 +30,13 @@ function reveal(state: ProjectListEmptyState, message?: string): ProjectListEmpt
   const text = `${state.title}${state.action ?? ""}`;
   if ((message && text.includes(message)) || secretText.test(text)) return { title: errorTitle, action: errorAction };
   return state.action ? state : { title: state.title };
+}
+
+function resolvePhase(input: ProjectListStateInput): ProjectListPhase {
+  if (input.httpStatus === 401) return "unauthorized";
+  if (input.httpStatus === 403) return "forbidden";
+  if (typeof input.httpStatus === "number" && input.httpStatus >= 400 && input.phase === "error") return "error";
+  return input.phase;
 }
 
 export function projectListState(input: ProjectListStateInput): ProjectListEmptyState | null {
