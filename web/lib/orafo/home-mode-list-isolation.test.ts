@@ -48,6 +48,8 @@ describe("beginHomeProjectsReload / refreshing honesty", () => {
     expect(homeProjectsShowsItems("refreshing")).toBe(true);
     expect(homeProjectsShowsItems("loading")).toBe(false);
     expect(homeProjectsShowsItems("error")).toBe(false);
+    expect(homeProjectsShowsItems("unauthorized")).toBe(false);
+    expect(homeProjectsShowsItems("forbidden")).toBe(false);
     expect(homeProjectsBlankLoadingHero("loading")).toBe(true);
     expect(homeProjectsBlankLoadingHero("refreshing")).toBe(false);
   });
@@ -63,10 +65,11 @@ describe("beginHomeProjectsReload / refreshing honesty", () => {
 });
 
 describe("homeProjectsPhaseFromError", () => {
-  it("maps 401/403 to forbidden, other failures to error", () => {
-    expect(homeProjectsPhaseFromError({ status: 401 })).toBe("forbidden");
+  it("maps 401 to unauthorized, 403 to forbidden, and other failures to error", () => {
+    expect(homeProjectsPhaseFromError({ status: 401 })).toBe("unauthorized");
     expect(homeProjectsPhaseFromError({ status: 403 })).toBe("forbidden");
     expect(homeProjectsPhaseFromError({ status: 500 })).toBe("error");
+    expect(homeProjectsPhaseFromError({ status: 404 })).toBe("error");
     expect(homeProjectsPhaseFromError(new Error("offline"))).toBe("error");
   });
 });

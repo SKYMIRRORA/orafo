@@ -1,4 +1,4 @@
-export type ProjectListPhase = "loading" | "error" | "ready" | "forbidden";
+export type ProjectListPhase = "loading" | "error" | "ready" | "unauthorized" | "forbidden";
 
 export type ProjectListStateInput = {
   phase: ProjectListPhase;
@@ -19,8 +19,6 @@ const emptyTitle = "还没有项目";
 const emptyAction = "新建";
 const nomatchTitle = "没有找到匹配的项目";
 const nomatchAction = "清除搜索";
-/** Distinct from empty (no projects) and error (retry). No retry/create action. */
-const forbiddenTitle = "当前账号没有权限查看这些项目";
 
 const secretText = /https?:\/\/|localhost|token=/;
 
@@ -32,18 +30,21 @@ function reveal(state: ProjectListEmptyState, message?: string): ProjectListEmpt
 
 export function projectListState(input: ProjectListStateInput): ProjectListEmptyState | null {
   if (input.count > 0) return null;
-  if (input.phase === "loading") return reveal({ title: loadingTitle }, input.message);
-  if (input.phase === "error") return reveal({ title: errorTitle, action: errorAction }, input.message);
-  if (input.phase === "forbidden") return reveal({ title: forbiddenTitle }, input.message);
+  const phase = resolvePhase(input);
+  if (phase === "loading") return reveal({ title: loadingTitle }, input.message);
+  if (phase === "error") return reveal({ title: errorTitle, action: errorAction }, input.message);
+  if (phase === "unauthorized") return reveal({ title: unauthorizedTitle }, input.message);
+  if (phase === "forbidden") return reveal({ title: forbiddenTitle }, input.message);
   if (input.query.length > 0) return reveal({ title: nomatchTitle, action: nomatchAction }, input.message);
   return reveal({ title: emptyTitle, action: emptyAction }, input.message);
 }
 
-/** Map list/read failures to honest phases — 401/403 are not empty and not a retryable load failure. */
-export function projectListPhaseFromError(error: unknown): "error" | "forbidden" {
+/** Map list/read failures to honest phases. 401 and 403 stay distinct from each other, from an empty list, and from a retryable load failure. */
+export function projectListPhaseFromError(error: unknown): "error" | "unauthorized" | "forbidden" {
   if (error && typeof error === "object" && "status" in error) {
     const status = (error as { status?: unknown }).status;
-    if (status === 401 || status === 403) return "forbidden";
+    if (status === 401) return "unauthorized";
+    if (status === 403) return "forbidden";
   }
   return "error";
 }

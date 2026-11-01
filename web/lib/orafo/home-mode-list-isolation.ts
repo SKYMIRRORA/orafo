@@ -17,6 +17,7 @@ export type HomeProjectsReadPhase =
   | "loading"
   | "refreshing"
   | "error"
+  | "unauthorized"
   | "forbidden"
   | "ready";
 
@@ -81,13 +82,14 @@ export function homeProjectsRefreshStatus(
 }
 
 /**
- * Map a caught list failure onto forbidden vs retryable error.
- * Reuses the same 401/403 → forbidden rule as `projectListPhaseFromError`.
+ * Map a caught list failure onto 401, 403, or a retryable error.
+ * Same split as `projectListPhaseFromError`: 401 is unauthorized, 403 is forbidden.
  */
-export function homeProjectsPhaseFromError(error: unknown): "error" | "forbidden" {
+export function homeProjectsPhaseFromError(error: unknown): "error" | "unauthorized" | "forbidden" {
   if (error && typeof error === "object" && "status" in error) {
     const status = (error as { status?: unknown }).status;
-    if (status === 401 || status === 403) return "forbidden";
+    if (status === 401) return "unauthorized";
+    if (status === 403) return "forbidden";
   }
   return "error";
 }

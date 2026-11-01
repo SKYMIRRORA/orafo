@@ -42,19 +42,34 @@ describe("projectListState", () => {
 
   it("shows forbidden copy with no retry or create action", () => {
     const result = projectListState({ phase: "forbidden", count: 0, query: "", message: leaked });
-    expect(result).toEqual({ title: "当前账号没有权限查看这些项目" });
+    expect(result?.title).toContain("403");
+    expect(result?.title).toContain("这不是空列表");
     expect(result).not.toHaveProperty("action");
     const text = JSON.stringify(result);
     expect(text).not.toContain(leaked);
     expect(text).not.toContain("再试一次");
     expect(text).not.toContain("新建");
     expect(text).not.toContain("还没有项目");
+    expect(text).not.toContain("401");
   });
 
-  it("keeps forbidden ahead of a non-empty search query", () => {
-    expect(projectListState({ phase: "forbidden", count: 0, query: "影" })).toEqual({
-      title: "当前账号没有权限查看这些项目",
-    });
+  it("shows unauthorized copy with no retry or create action", () => {
+    const result = projectListState({ phase: "unauthorized", count: 0, query: "", message: leaked });
+    expect(result?.title).toContain("401");
+    expect(result?.title).toContain("这不是空列表");
+    expect(result).not.toHaveProperty("action");
+    const text = JSON.stringify(result);
+    expect(text).not.toContain(leaked);
+    expect(text).not.toContain("403");
+    expect(text).not.toContain("再试一次");
+    expect(text).not.toContain("新建");
+    expect(text).not.toContain("还没有项目");
+  });
+
+  it("keeps forbidden and unauthorized ahead of a non-empty search query", () => {
+    expect(projectListState({ phase: "forbidden", count: 0, query: "影" })?.title).toContain("403");
+    expect(projectListState({ phase: "unauthorized", count: 0, query: "雾" })?.title).toContain("401");
+    expect(projectListState({ phase: "unauthorized", count: 0, query: "雾" })?.title).not.toContain("没有找到匹配");
   });
 
   it("returns no empty state when the list is ready and has projects", () => {
@@ -63,12 +78,13 @@ describe("projectListState", () => {
     expect(projectListState({ phase: "loading", count: 1, query: "" })).toBeNull();
     expect(projectListState({ phase: "error", count: 1, query: "", message: leaked })).toBeNull();
     expect(projectListState({ phase: "forbidden", count: 1, query: "" })).toBeNull();
+    expect(projectListState({ phase: "unauthorized", count: 1, query: "" })).toBeNull();
   });
 });
 
 describe("projectListPhaseFromError", () => {
-  it("maps 401 and 403 to forbidden, not error", () => {
-    expect(projectListPhaseFromError({ status: 401 })).toBe("forbidden");
+  it("maps 401 to unauthorized and 403 to forbidden", () => {
+    expect(projectListPhaseFromError({ status: 401 })).toBe("unauthorized");
     expect(projectListPhaseFromError({ status: 403 })).toBe("forbidden");
   });
 

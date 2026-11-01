@@ -107,6 +107,7 @@ export function AssetReuseDialog({ file, open, onOpenChange, onReused }: { file:
       <p className="asset-reuse-note">目标会新增 {storageBytes(file.size)} 登记占用。原件来源、校验与使用条件保留；来源声明需在目标项目核对，共享文件字节不等于免计空间。</p>
       {pending && <p className="asset-reuse-pending">保留原请求 {pending.requestId}。已固定原件与目标，重试沿同一身份恢复。</p>}
       {!pending && listEmpty && listPhase === "loading" && <p className="asset-reuse-note" role="status">{listEmpty.title}</p>}
+      {!pending && listEmpty && listPhase === "unauthorized" && <p className="asset-reuse-note" role="alert">{listEmpty.title}</p>}
       {!pending && listEmpty && listPhase === "forbidden" && <p className="asset-reuse-note" role="alert">{listEmpty.title}。这不是空列表，也不是读取失败。</p>}
       {!pending && listEmpty && listPhase === "ready" && <p className="asset-reuse-note" role="status">{listEmpty.title}。请先创建或恢复目标项目。</p>}
       {!writable && <p className="asset-reuse-note">当前身份只可查看，不能向目标项目添加原件。</p>}</>}

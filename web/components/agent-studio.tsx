@@ -125,6 +125,7 @@ function MemberStudio({ agent, onBack, onOpenProject, backLabel = '全部智能�
       </div>
       <section className="as-conversation" hidden={tab === 'production' || tab === 'specialty'} aria-label="成员对话与执行">
         {listPhase === 'loading' && listEmpty && <div className="as-project-error" role="status"><p>{listEmpty.title}</p></div>}
+        {listPhase === 'unauthorized' && listEmpty && <div className="as-project-error" role="alert"><p>{listEmpty.title}</p></div>}
         {listPhase === 'forbidden' && listEmpty && <div className="as-project-error" role="alert"><p>{listEmpty.title}。这不是空列表，也不是读取失败。</p></div>}
         {listPhase === 'error' && <div className="as-project-error" role="alert"><p>{listEmpty?.title ?? projectError}</p><button type="button" onClick={() => setProjectReload(n => n + 1)}>{listEmpty?.action ?? '再试一次'}</button></div>}
         {listPhase === 'ready' && listEmpty && <div className="as-project-error" role="status"><p>{listEmpty.title}</p></div>}

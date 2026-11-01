@@ -31,6 +31,7 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-11-01，R-1101-07：项目列表空列表、空查询、401、403 与可重试读取失败必须分开；401 不能显示成空列表或 403。非 401/403 的 4xx 与 5xx 仍共用再试一次。零 push，不改 soft-preview、settings prefs、retrieve 契约，不实施 TOP6。见 [交接](docs/handoffs/2026-11-01-api-empty-fail-project-list.md)。
 - 2026-11-01，R-1101-07：个人智能体设置的记忆偏好分开 loading、已确认开/关、load-error、unauthorized、forbidden、save-error 和版本冲突。401 用「请先登录」。读取失败时开关保持未确认。保存 403 仍是保存失败。独立树、零 push。见[交接](docs/handoffs/2026-11-01-settings-prefs-honesty.md)。
 
 - 2026-11-01，R-1101-02 / WEB2：常驻仅首页、项目、发现、Bot/助手；次级入口按 Kane 定稿收纳。只在独立树削减重复 tip，关键空错态和禁区 PARK；零 push，不触 N1 main A33，不把源码候选当主站发布。见[WEB2 交接](docs/handoffs/2026-11-01-codex-ops-WEB2-tip-trim.md)。

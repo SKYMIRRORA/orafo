@@ -2,6 +2,21 @@
   "version": 1,
   "bugs": [
     {
+      "id": "project-list-401-collapsed-and-duplicate-title",
+      "timestamp": "2026-11-01",
+      "error_message": "project-list-state.ts declared forbiddenTitle twice and mapped HTTP 401 to forbidden.",
+      "file": "web/lib/orafo/project-list-state.ts",
+      "root_cause": "A merge left both the short forbidden title and the 403 honesty title, and left unauthorized out of the phase union. Consumers that only branched on forbidden then treated 401 as an empty project picker.",
+      "fix": "One forbidden title, an unauthorized phase for 401, and matching alerts on home, projects, and project pickers. 5xx and other 4xx stay on the retryable error copy.",
+      "tags": [
+        "R-1101-07",
+        "project-list",
+        "honesty"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-11-01"
+    },
+    {
       "id": "knowledge-list-empty-collapsed-with-reload-and-upload-stub",
       "timestamp": "2026-11-01",
       "error_message": "Knowledge list painted an empty library during reload, collapsed archived-empty into filtered-empty, and mapped dedicated upload not_implemented as ordinary invalid. Confirmed write notices were blank when list refresh failed.",

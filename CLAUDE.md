@@ -25,6 +25,7 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-11-01，R-1101-07：项目列表空列表、空查询、401、403 与可重试读取失败必须分开；401 不能显示成空列表或 403。非 401/403 的 4xx 与 5xx 仍共用再试一次。零 push，不改 soft-preview、settings prefs、retrieve 契约，不实施 TOP6。见 [交接](docs/handoffs/2026-11-01-api-empty-fail-project-list.md)。
 - 2026-11-01，R-1101-07：个人智能体设置的记忆偏好分开 loading、已确认开/关、load-error、unauthorized、forbidden、save-error 和版本冲突。401 用「请先登录」。读取失败时开关保持未确认。保存 403 仍是保存失败。独立树、零 push。见[交接](docs/handoffs/2026-11-01-settings-prefs-honesty.md)。
 - 2026-11-01，R-1101-07：知识库列表空态、筛选空、已归档空、读取失败、无权和读取中分开；确认写入后列表未刷新要写明操作已成功；专用上传未实现不并进普通字段错误。五档仍是有边界。零 push。见[交接](docs/handoffs/2026-11-01-knowledge-list-empty-fail-honesty.md)。
 
