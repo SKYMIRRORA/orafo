@@ -286,8 +286,10 @@ export function knowledgeRetrieveSurface(input: {
     return knowledgeRetrieveErrorSurface(input.error);
   }
   const response = input.response;
-  if (!response) {
-    if (localIssue) return localIssue;
+  // HTTP 200 alone does not establish a retrieve outcome. Untyped wire bodies
+  // must declare a known status and an actual hit array before any success/no-hit copy.
+  if (!response || (response.status !== 'ok' && response.status !== 'no_hit') || !Array.isArray(response.hits)) {
+    if (!response && localIssue) return localIssue;
     return {
       kind: 'load-error',
       message: knowledgeRetrieveCopy.loadError,

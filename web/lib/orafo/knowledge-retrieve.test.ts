@@ -73,6 +73,68 @@ describe('knowledge retrieve client contract', () => {
   });
 });
 
+describe('PG8 retrieve response outcome honesty', () => {
+  it.each([
+    { name: 'unknown status with hits', body: { ...hitResponse, status: 'succeeded' } },
+    { name: 'missing status with hits', body: { hits: hitResponse.hits } },
+    { name: 'empty object', body: {} },
+    { name: 'missing hits', body: { ...hitResponse, hits: undefined } },
+    { name: 'null hits', body: { ...hitResponse, hits: null } },
+    { name: 'string hits', body: { ...hitResponse, hits: 'unverified body' } },
+    { name: 'object hits', body: { ...hitResponse, hits: { length: 1 } } },
+    { name: 'no_hit without an array', body: { ...hitResponse, status: 'no_hit', hits: null } },
+    { name: 'error envelope with HTTP 200', body: { code: 'internal', message: 'private upstream details' } },
+  ])('shows a retryable read failure for HTTP 200 $name', async ({ body }) => {
+    let requests = 0;
+    const fetchImpl = async () => {
+      requests++;
+      return new Response(JSON.stringify(body), {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    };
+    const client = createKnowledgeRetrieveClient(createHttp({ fetchImpl }));
+    const response = await client.retrieve({ query: '职场' });
+    // Exercise the actual HTTP decode -> retrieve presenter path, not a typed mock alone.
+    const surface = knowledgeRetrieveSurface({
+      query: '职场', loading: false, response, error: null, submitted: true,
+    });
+    expect(surface).toEqual({
+      kind: 'load-error', message: knowledgeRetrieveCopy.loadError,
+      showHits: false, showRetry: true, modelInputSucceeded: false,
+    });
+    expect(knowledgeRetrieveContractAttr(surface.kind)).toBe('load_error');
+    expect(surface.message).not.toContain('private upstream details');
+    expect(requests).toBe(1);
+  });
+
+  it('does not hide an unrecognized received outcome behind the local blank-input hint', () => {
+    const response = { ...hitResponse, status: 'unknown' } as unknown as KnowledgeRetrieveResponse;
+    expect(knowledgeRetrieveSurface({
+      query: '', loading: false, response, error: null, submitted: true,
+    })).toMatchObject({
+      kind: 'load-error', message: knowledgeRetrieveCopy.loadError,
+      showHits: false, showRetry: true, modelInputSucceeded: false,
+    });
+  });
+
+  it.each([
+    { name: 'allowed hits', response: hitResponse, kind: 'ok', succeeded: true },
+    { name: 'no hit', response: { ...hitResponse, status: 'no_hit', hits: [] }, kind: 'no-hit', succeeded: false },
+    { name: 'existing empty-hit fallback', response: { ...hitResponse, hits: [] }, kind: 'no-hit', succeeded: false },
+    { name: 'index failure fallback', response: { ...hitResponse, hits: [], indexFailedMatched: 1 }, kind: 'unavailable', succeeded: false },
+  ] as const)('preserves the sealed $name outcome', async ({ response: body, kind, succeeded }) => {
+    const client = createKnowledgeRetrieveClient(createHttp({
+      fetchImpl: async () => new Response(JSON.stringify(body), {
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    }));
+    const response = await client.retrieve({ query: '职场' });
+    expect(knowledgeRetrieveSurface({
+      query: '职场', loading: false, response, error: null, submitted: true,
+    })).toMatchObject({ kind, modelInputSucceeded: succeeded, showHits: succeeded });
+  });
+});
+
 describe('knowledge retrieve surface honesty', () => {
   it('keeps idle copy before submit and validates empty / overlong query', () => {
     expect(normalizeRetrieveQuery('  a  b  ')).toBe('a b');
