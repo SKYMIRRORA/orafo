@@ -2,6 +2,35 @@
   "version": 1,
   "bugs": [
     {
+      "id": "knowledge-list-empty-collapsed-with-reload-and-upload-stub",
+      "timestamp": "2026-11-01",
+      "error_message": "Knowledge list painted an empty library during reload, collapsed archived-empty into filtered-empty, and mapped dedicated upload not_implemented as ordinary invalid. Confirmed write notices were blank when list refresh failed.",
+      "file": "web/lib/orafo/knowledge-retrieve.ts",
+      "root_cause": "knowledgeLibraryListSurface ignored clientFiltersActive and treated an in-flight visible count of zero as a settled empty. knowledgeUploadFailureMessage used kind invalid for code not_implemented. The page already read refresh-uncertain copy keys that were not defined.",
+      "fix": "Loading wins until the read settles. Source or date filters and the archived manage view stay distinct from an empty library. Dedicated upload stub kind is not-implemented. Refresh-uncertain sentences are defined for the existing page notices.",
+      "tags": [
+        "R-1101-07",
+        "knowledge",
+        "honesty"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-11-01"
+    },
+    {
+      "id": "web3-explore-retained-asset-filter",
+      "timestamp": "2026-11-01",
+      "error_message": "Returning to #explore after a legacy #assets/:id route can retain filter=mine.",
+      "file": "web/app/page.tsx",
+      "root_cause": "The generic hash view branch changed the view without resetting the gallery filter.",
+      "fix": "Explicit #explore navigation selects all examples; legacy #assets/:id remains the asset view.",
+      "tags": [
+        "WEB3",
+        "navigation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-11-01"
+    },
+    {
       "id": "r1028-08-doc-receipt-inline-ps-escaping",
       "timestamp": "2026-10-29T16:15:17.204Z",
       "error_message": "Node inline receipt script SyntaxError Invalid string escape before evaluation.",
@@ -29036,6 +29065,52 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-30T15:39:00.042Z"
+    },
+    {
+      "id": "web2-tip-trim-utf8-details-20261101",
+      "timestamp": "2026-11-01T00:40:00+08:00",
+      "error_message": "PowerShell pipe replaced Chinese literals; intermediate resource details missing closing tag (TS17008)",
+      "file": "web/components/studio-sidebar.tsx; web/components/creation-resource-hub.tsx",
+      "root_cause": "PowerShell pipeline default encoding and literal replacement missed Chinese closing text",
+      "fix": "Applied UTF8 patch, closed details, rerun type diagnostics against HEAD and isolated browser verification",
+      "tags": [
+        "WEB2",
+        "encoding",
+        "jsx"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-11-01T00:40:00+08:00"
+    },
+    {
+      "id": "web2-mobile-menu-scope-20261101",
+      "timestamp": "2026-11-01T00:51:00+08:00",
+      "error_message": "Mobile sidebar menu rows stacked because desktop class absent in SheetContent",
+      "file": "web/components/studio-sidebar-support.css",
+      "root_cause": "Sidebar mobile branch renders SheetContent without studio-sidebar ancestor",
+      "fix": "Scope new rows to shared studio-sidebar-shell; verify mobile menu bounding box and actual item click",
+      "tags": [
+        "WEB2",
+        "mobile",
+        "visual"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-11-01T00:51:00+08:00"
+    },
+    {
+      "id": "web4-tip-fold-encoding-20261101",
+      "timestamp": "2026-10-31T17:41:18.298396+00:00",
+      "error_message": "Intermediate details JSX missing closing tag after PowerShell Python Chinese pipe encoding; council render existing failure",
+      "file": "web/components/account-center.tsx; web/components/canvas/canvas-start.tsx",
+      "root_cause": "PowerShell pipe replaced Chinese with question marks, so text-based closing-tag replacement did not match; separate council non-owner shell assertion also fails on HEAD",
+      "fix": "Use UTF8 OutputEncoding, remove extra wrapper, close canvas details; keep council baseline failure documented without scope expansion",
+      "tags": [
+        "WEB4",
+        "tip",
+        "encoding",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-31T17:41:18.298435+00:00"
     },
     {
       "id": "WEB5-navigation-reconcile-20261101",

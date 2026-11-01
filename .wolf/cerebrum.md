@@ -1,3 +1,5 @@
+- [2026-11-01 R-1101-07] 知识库列表的空态要先看读取是否结束，再看来源或日期筛选和已归档管理视图。确认写入后的列表刷新失败是另一句。专用上传 404 not_implemented 不能并进普通 invalid。检索四态、入库 ready|failed|unknown 和软预览保存文案不在这一刀里重做。
+
 - [2026-11-01 WEB5 R-1101-05] 对齐较旧 feat-c 时保四项 registry 与搬迁归属，不能把当时 Bot/管理员空态盖回已有真实页；二级只接同一个组件。示例筛选须在共用 navigate 和 hash 事件两处覆盖，避免旧 assets/:id 的 mine 经首页残留。四常驻、开发者严格真值和公开社区分流分别验。
 
 - [2026-10-30 R14 Git与云CI] 正常atomic双ref交付d795/tree同39d已成功，但GitHub3failed runs/7jobs steps=[]是账户付款或spendinglimit annotation阻止启动，不能叫CI绿、也不当代码检查失败。保原safe回执/本地门，0workflow/账单/额度/账号改动或重跑；后继文档仅有限读回，不造循环自身SHA提交。actual860/146–152未部署，主站e91/145+global845/旧817继续分列。

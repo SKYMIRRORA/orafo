@@ -1,3 +1,15 @@
+# 2026-11-01 R-1101-07 知识库列表空失败诚实
+
+分支 `cursor/knowledge-list-empty-fail-honesty-4ccb`，父提交 `00012397bdf21b870c58a8e61f146c234b8402bd`。实质 `cdf300bf8130517040446d8d0f66d6308eb3fa0c`。知识库列表把读取中、空库、来源或日期筛选为空、已归档管理视图为空、读取失败和无权分开。确认写入后列表没刷新时提示写明操作已成功。专用上传 `not_implemented` 与普通 400 分开。Vitest knowledge-retrieve 57/57，knowledge 与 import-intent 24/24。surface-a11y 9 过 1 失败，失败仍是侧栏旧文案「工作室总览与最近创作入口」，不是本差。`127.0.0.1:5173` GET `/` 200，未点登录后的知识库页，未启停共享服务。零 push。五档仍是有边界。
+
+# 2026-11-01 WEB2 独立树 tip 收敛
+
+本树 web/tip-trim-20261101，基线 f936b4e76df489d71793dbaf9113657b0e2023d6。R-1101-02：四主导航、二级入口与提示收纳已落源码，未提交、零 push，不碰 N1 main A33。定向61项过；同编译器基线/候选均71条旧类型诊断，新增0；标准build保红，独立Vite3034打包过。最终静态浏览器17项过、三张截图已核，自有浏览器/HTTP已关；全站静态命中96文件与深层PARK见 docs/handoffs/2026-11-01-codex-ops-WEB2-tip-trim.md。
+
+本任务只交独立源码候选；共享部署/视觉与历史3D模板深链迁移仍待。下面原状态保历史，不代表本树获准推送或改共享运行。
+# 2026-11-01 WEB3 本地二级导航
+
+R-1101-03：发现三栏目/三二级与项目工作台接线已完成；原路由和公开社区身份边界保持。分支 web/shell-secondary-20261101，未提交/零 push，未动 N1/A33。侧栏四常驻/首页菜单由 WEB1 整合；标准类型/构建有基线红项，组件11项及三尺寸隔离UI通过。准确验证与后续见 docs/handoffs/2026-11-01-codex-ops-WEB3-shell-secondary.md。
 ## 2026-11-01 WEB5 / R-1101-05 侧栏合审
 
 独立树 web/sidebar-reconcile-20261101，f936 基线，窄合 feat-c fb121a5f3 与 WEB1/WEB3。单一四常驻 registry / 二级导航保真实 Bot 与管理员，资源嵌知识库，项目及公开社区回链接原页。58 定向与8组件浏览器绿，bundle通过，标准类型保原70红；最终函数回放及文档检查以 docs/handoffs/2026-11-01-codex-ops-WEB5-sidebar-reconcile.md 为准。零push/未commit/未共享发布，不触N1；下一步集成人审本树diff，不能拿旧空态或第二套二级覆盖。
