@@ -484,6 +484,24 @@
   color: var(--ds-warning, #e7cf9d);
   border-color: var(--ds-line-strong, var(--line-strong));
 }
+.knowledge-ingest-progress{
+  margin: var(--ds-space-3, 12px) 0 0;
+  padding: var(--ds-space-3, 12px);
+  border-radius: var(--ds-radius-md, 8px);
+  border: 1px solid var(--ds-line, var(--line));
+  background: var(--ds-surface-2, var(--surface-2, transparent));
+  color: var(--ds-text-3, var(--text-3));
+  font-size: var(--ds-font-size-sm, 12px);
+  line-height: var(--ds-line-height-normal, 1.5);
+}
+.knowledge-ingest-progress[data-ingest-phase="fail"],
+.knowledge-ingest-progress[data-ingest-phase="no-permission"],
+.knowledge-ingest-progress[data-grant-ingest-phase="ingest-failed"],
+.knowledge-ingest-progress[data-grant-ingest-phase="no-permission"],
+.knowledge-ingest-progress[data-grant-ingest-phase="conflict"],
+.knowledge-ingest-progress[data-grant-ingest-phase="invalid"]{
+  color: var(--ds-warning, #e7cf9d);
+}
 
 /* Batch5 design-tokens pilot wrap-up (--ds-* with shell fallbacks). Knowledge-library retrieve honesty + remaining manage chrome only; not sitewide. */
 .knowledge-retrieve-match-strategy,

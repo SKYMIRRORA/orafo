@@ -56,7 +56,11 @@ export type KnowledgeRetrieveSurfaceKind =
   | 'no-permission'
   | 'permission-unavailable'
   | 'unavailable'
-  | 'load-error';
+  | 'load-error'
+  | 'stale';
+
+/** Signed-out versus workspace denial. The shared no-permission sentence stays; this only names which one. */
+export type KnowledgeAuthBranch = 'unauthenticated' | 'forbidden';
 
 export type KnowledgeRetrieveSurface = {
   kind: KnowledgeRetrieveSurfaceKind;
@@ -66,6 +70,8 @@ export type KnowledgeRetrieveSurface = {
   showRetry: boolean;
   /** True only when hits came from a successful allowed retrieve. */
   modelInputSucceeded: boolean;
+  /** Set only for the shared no-permission kind, so 未登录 and 无权 stay distinct without rewriting that sentence. */
+  authBranch?: KnowledgeAuthBranch;
 };
 
 export const knowledgeRetrieveCopy = {
@@ -79,6 +85,9 @@ export const knowledgeRetrieveCopy = {
   unavailable: '有允许模型输入的词面匹配，但分块或索引构建失败（indexFailed / knowledge_unavailable）。这不是无命中（no_hit），不是参数错误，也不是未登录或无权。正文未返回，也未当作检索成功。请核对条目内容完整性后再试。',
   invalid: '检索条件不符合要求（用途须为模型输入、条数须在 1 到 20、正文最多 200 字）。这是参数错误，不是无命中（no_hit），不是索引不可用（unavailable），不是未登录或无权，也不是尚未填写的空白输入。',
   loadError: '检索暂时没有完成。请核对网络后重试；不要把这次当作检索成功。',
+  stale: '检索问题已改，上一批结果不能当作这次的命中、无命中或失败。请重新检索。',
+  unauthenticatedBranch: '这次是未登录。请先登录后再检索。',
+  forbiddenBranch: '这次是无权或工作室隔离禁止，不是未登录。',
   okPrefix: '找到可引用的知识片段',
   deniedPartial: '另有词面匹配条目因缺少模型输入许可未返回正文。',
   indexFailedPartial: '另有词面匹配且许可可用的条目因分块或索引构建失败未返回正文。',
@@ -178,8 +187,20 @@ export function knowledgeRetrieveContractAttr(kind: KnowledgeRetrieveSurfaceKind
     case 'loading': return 'loading';
     case 'not-wired': return 'not_wired';
     case 'load-error': return 'load_error';
+    case 'stale': return 'client_stale';
     default: return kind;
   }
+}
+
+/** 401 signed-out versus 403/isolation denial. Model-input permission stays on its own retrieve kind. */
+export function knowledgeAuthBranch(error: unknown): KnowledgeAuthBranch | null {
+  if (!(error instanceof OrafoApiError)) return null;
+  if (error.code === 'knowledge_permission_unavailable') return null;
+  if (error.code === 'unauthenticated' || error.code === 'unauthorized') return 'unauthenticated';
+  if (error.code === 'forbidden' || error.code === 'auth_scope_changed') return 'forbidden';
+  if (error.status === 401) return 'unauthenticated';
+  if (error.status === 403) return 'forbidden';
+  return null;
 }
 
 /** Map HTTP / API failures into an honest retrieve surface.
@@ -219,12 +240,14 @@ export function knowledgeRetrieveErrorSurface(error: unknown): KnowledgeRetrieve
       };
     }
     if ([401, 403].includes(error.status) || error.code === 'forbidden' || error.code === 'unauthorized' || error.code === 'unauthenticated' || error.code === 'auth_scope_changed') {
+      const authBranch = knowledgeAuthBranch(error);
       return {
         kind: 'no-permission',
         message: knowledgeRetrieveCopy.noPermission,
         showHits: false,
         showRetry: false,
         modelInputSucceeded: false,
+        ...(authBranch ? { authBranch } : {}),
       };
     }
     if (error.status === 409 || error.code === 'revision_conflict' || error.code === 'conflict') {
@@ -261,6 +284,8 @@ export function knowledgeRetrieveSurface(input: {
   response: KnowledgeRetrieveResponse | null;
   error: unknown | null;
   submitted: boolean;
+  /** False only when the caller still holds a settled body for a different question. Omitted means the body belongs to this query. */
+  responseCurrent?: boolean;
 }): KnowledgeRetrieveSurface {
   if (!input.submitted) {
     return {
@@ -286,6 +311,19 @@ export function knowledgeRetrieveSurface(input: {
     return knowledgeRetrieveErrorSurface(input.error);
   }
   const response = input.response;
+  const settled = !!response && (response.status === 'ok' || response.status === 'no_hit') && Array.isArray(response.hits);
+  // A settled body for another question is not this search's hit, miss, or failure.
+  // Unrecognized envelopes stay on the existing read-failure path.
+  if (input.responseCurrent === false && settled) {
+    if (localIssue) return localIssue;
+    return {
+      kind: 'stale',
+      message: knowledgeRetrieveCopy.stale,
+      showHits: false,
+      showRetry: true,
+      modelInputSucceeded: false,
+    };
+  }
   // HTTP 200 alone does not establish a retrieve outcome. Untyped wire bodies
   // must declare a known status and an actual hit array before any success/no-hit copy.
   if (!response || (response.status !== 'ok' && response.status !== 'no_hit') || !Array.isArray(response.hits)) {
@@ -478,6 +516,37 @@ export const knowledgeManageCopy = {
   chunksStubListUnchanged: '分块列表尚未实现。列表与目录、index-status 保持原状；不要假造分块行或假分页，也不要把未实现当作已加载分块。',
   chunksEmptyVsStubNote: '空库或不空列表不等于分块接口未实现（not-implemented），也不等于无权（401/403）或读取失败。',
   chunksPreviewDisabled: '分块预览（未实现）',
+  listStaleTitle: '搜索栏和这份列表还不是同一批',
+  listStaleDetail: '看得到的条目是上一次读取留下的。现在还不能当成这次的搜索结果，也不能当成空库或没有命中。',
+  searchBarLoading: '正在按搜索栏读取知识列表。',
+  searchBarStale: '搜索栏已经变了。列表还是上一批，空白也不表示这次没有结果。',
+  searchBarFail: '知识列表没有读出来。搜索栏不能把这次显示成空库或没有搜到。',
+  searchBarUnauthenticated: '请先登录后再搜索。未登录不是空库，也不是没有搜到，也不是工作室无权。',
+  searchBarForbidden: '当前账户无权搜索这份知识列表。这不是未登录，也不是空库或没有搜到。',
+  // R-1101-14: curated import / dedicated-upload progress, and grant-side keyword ingest.
+  // Saving a meme is not durable retrieve ingest. Grant is the ingest. There is no upload percent and no ingest queue.
+  ingestEmpty: '还没发送。请补全名称、出处和有效期后再保存。空表单不是入库失败，也不是上传进度，也没有入库队列。',
+  ingestLoading: '正在保存带来源导入。这不是专用文件上传进度，也没有入库队列。保存完成不等于可检索入库（ready）。',
+  ingestReconcileLoading: '正在核对这次有没有写入。核对中不是已入库，也不是上传进度，也没有入库队列。',
+  ingestStale: '上次导入还没核对完，内容留在表单里。这不是已入库，也不是上传失败，也没有入库队列。',
+  ingestSavedNotIndexed: '条目已保存，还不是可检索入库（ready）。专用文件上传仍未接线，也没有入库队列。',
+  ingestReconcileConflict: '记录已有更新，请关闭表单后重新打开再编辑。这次没有入库成功。',
+  ingestReconcileMismatch: '目前没有读到本次更改，可以重试同一次保存。不要把这次当作已入库。',
+  ingestReconcileMissing: '目前没有读到这次记录，可以重试同一次保存。这不是已入库，也不是无权。',
+  ingestReconcileUncertain: '暂时无法核对记录，本次内容继续保留。不要把这次当作已入库或上传失败，也没有入库队列。',
+  ingestFailTail: '这不是无权，不是专用上传未实现，也不是已入库。',
+  grantIngestLoading: '正在提交模型输入许可。允许会在同一次请求里尝试写入关键词分块。这不是专用文件上传进度，也没有异步入库队列。',
+  grantIngestAccepted: '许可回执已核对，关键词分块随这次允许写入。这不是专用文件上传，也没有入库队列。入库徽章要等 index-status 读回来，回执本身不是 ready。',
+  grantWithdrawAccepted: '撤回回执已核对，这条的检索分块已清除。这不是重新入库，也不是上传完成，也没有入库队列。',
+  grantCardRereadUncertain: '许可回执已核对，但原卡片暂时没有重新读出来。不要把这次当成许可没受理或入库失败。允许会写入关键词分块，撤回会清除分块。可以查询原操作或重新打开。',
+  grantIngestFailed: '允许没有完成，关键词分块没有写入（knowledge_unavailable）。这不是无权，不是空库，不是普通字段错误，也不是已排队。',
+  grantNoPermission: '当前账户不能改这条模型输入许可（401/403）。许可未改，分块未因这次写入。这不是入库构建失败，也不是未实现。',
+  grantConflict: '记录或许可已变化，这次没有写入。请重新读取后再试。不要把这次当作已入库。',
+  grantInvalid: '许可请求无效，没有写入分块。请核对核验状态、依据和有效期。这不是入库构建失败，也不是无权。',
+  grantMissingCard: '找不到原卡片，许可未授予，分块未写入。这不是入库构建失败，也不是无权，也没有入库队列。',
+  grantUncertain: '许可结果暂未确认。请查询原操作，不要另发一次。这不是已入库，也没有入库队列。',
+  grantNotImplemented: '这条许可或入库路径返回未实现。不要把未实现当作已允许或已入库，也不要假排队。',
+  grantScopeChanged: '登录身份已经变了，这次许可结果不能在当前账户结案。请查询原操作，不要另发一次。这不是已入库。',
 } as const;
 
 export type KnowledgeManageFailureKind = 'no-permission' | 'conflict' | 'invalid' | 'uncertain' | 'not-implemented';
@@ -502,6 +571,242 @@ export function knowledgeUploadFailureMessage(error: unknown): { kind: Knowledge
     }
   }
   return { kind: 'uncertain', message: knowledgeManageCopy.uploadUncertain };
+}
+
+/** Curated import form and dedicated-upload stub. Empty, loading, stale, permission, fail, and not-implemented stay apart. No file-upload percent and no ingest queue. */
+export type KnowledgeIngestUploadPhase =
+  | 'idle'
+  | 'empty'
+  | 'loading'
+  | 'stale'
+  | 'session-blocked'
+  | 'no-permission'
+  | 'fail'
+  | 'uncertain'
+  | 'not-implemented';
+
+export type KnowledgeIngestUploadProgress = {
+  phase: KnowledgeIngestUploadPhase;
+  message: string;
+  failed: boolean;
+  sent: boolean;
+  claimsIngestReady: false;
+  claimsDedicatedUpload: false;
+  claimsQueue: false;
+  reason: 'none' | 'local' | 'storage' | 'permission' | 'conflict' | 'invalid' | 'network' | 'not-implemented';
+};
+
+const ingestUploadFlags = {
+  claimsIngestReady: false as const,
+  claimsDedicatedUpload: false as const,
+  claimsQueue: false as const,
+};
+
+export function knowledgeIngestUploadPhaseFromFailure(failure: { kind: KnowledgeManageFailureKind }): KnowledgeIngestUploadPhase {
+  if (failure.kind === 'no-permission') return 'no-permission';
+  if (failure.kind === 'not-implemented') return 'not-implemented';
+  if (failure.kind === 'uncertain') return 'uncertain';
+  return 'fail';
+}
+
+export function knowledgeIngestUploadProgress(input: {
+  phase: KnowledgeIngestUploadPhase;
+  detail?: string;
+  failureKind?: KnowledgeManageFailureKind | null;
+}): KnowledgeIngestUploadProgress {
+  const detail = (input.detail || '').trim();
+  const row = (
+    message: string,
+    failed: boolean,
+    sent: boolean,
+    reason: KnowledgeIngestUploadProgress['reason'],
+  ): KnowledgeIngestUploadProgress => ({
+    phase: input.phase,
+    message,
+    failed,
+    sent,
+    reason,
+    ...ingestUploadFlags,
+  });
+  switch (input.phase) {
+    case 'idle':
+      return row('', false, false, 'none');
+    case 'empty':
+      return row(
+        detail
+          ? `${detail} 还没发送。这不是入库失败，也不是上传进度，也没有入库队列。`
+          : knowledgeManageCopy.ingestEmpty,
+        false,
+        false,
+        'local',
+      );
+    case 'loading':
+      return row(detail || knowledgeManageCopy.ingestLoading, false, true, 'none');
+    case 'stale':
+      return row(
+        detail
+          ? `${detail} 这不是已入库，也不是上传失败，也没有入库队列。`
+          : knowledgeManageCopy.ingestStale,
+        false,
+        true,
+        'local',
+      );
+    case 'session-blocked':
+      return row(
+        `${knowledgeManageCopy.uploadSessionBlocked} 这不是入库失败，也没有入库队列。`,
+        false,
+        false,
+        'storage',
+      );
+    case 'no-permission':
+      return row(
+        `${knowledgeManageCopy.uploadCertainForbidden} 这不是空表单，也不是专用上传未实现，也不是已入库。`,
+        true,
+        true,
+        'permission',
+      );
+    case 'not-implemented':
+      return row(knowledgeManageCopy.uploadNotImplemented, false, true, 'not-implemented');
+    case 'uncertain':
+      return row(
+        detail
+          ? (detail.includes('没有入库队列') ? detail : `${detail} 也没有入库队列，不是已入库。`)
+          : `${knowledgeManageCopy.uploadUncertain} 也没有入库队列，不是已入库。`,
+        false,
+        true,
+        'network',
+      );
+    case 'fail': {
+      const conflict = input.failureKind === 'conflict';
+      const base = detail || (conflict ? knowledgeManageCopy.uploadCertainConflict : knowledgeManageCopy.uploadCertainInvalid);
+      const message = base.includes(knowledgeManageCopy.ingestFailTail) ? base : `${base} ${knowledgeManageCopy.ingestFailTail}`;
+      return row(message, true, true, conflict ? 'conflict' : 'invalid');
+    }
+    default:
+      return row(knowledgeManageCopy.ingestEmpty, false, false, 'local');
+  }
+}
+
+/** Model-input grant is the durable keyword ingest. Receipt accepted is not an index-status ready badge, not a file upload, and not a queue. */
+export type KnowledgeGrantIngestPhase =
+  | 'idle'
+  | 'loading'
+  | 'grant-accepted'
+  | 'withdraw-accepted'
+  | 'card-reread-uncertain'
+  | 'ingest-failed'
+  | 'no-permission'
+  | 'conflict'
+  | 'invalid'
+  | 'uncertain'
+  | 'not-implemented';
+
+export type KnowledgeGrantIngestProgress = {
+  phase: KnowledgeGrantIngestPhase;
+  message: string;
+  failed: boolean;
+  sent: boolean;
+  claimsIndexReady: false;
+  claimsDedicatedUpload: false;
+  claimsQueue: false;
+};
+
+const grantIngestFlags = {
+  claimsIndexReady: false as const,
+  claimsDedicatedUpload: false as const,
+  claimsQueue: false as const,
+};
+
+export function knowledgeGrantIngestProgress(input: {
+  phase: KnowledgeGrantIngestPhase;
+  detail?: string;
+  failed?: boolean;
+  sent?: boolean;
+}): KnowledgeGrantIngestProgress {
+  const defaults: Record<KnowledgeGrantIngestPhase, { message: string; failed: boolean; sent: boolean }> = {
+    idle: { message: '', failed: false, sent: false },
+    loading: { message: knowledgeManageCopy.grantIngestLoading, failed: false, sent: true },
+    'grant-accepted': { message: knowledgeManageCopy.grantIngestAccepted, failed: false, sent: true },
+    'withdraw-accepted': { message: knowledgeManageCopy.grantWithdrawAccepted, failed: false, sent: true },
+    'card-reread-uncertain': { message: knowledgeManageCopy.grantCardRereadUncertain, failed: false, sent: true },
+    'ingest-failed': { message: knowledgeManageCopy.grantIngestFailed, failed: true, sent: true },
+    'no-permission': { message: knowledgeManageCopy.grantNoPermission, failed: true, sent: true },
+    conflict: { message: knowledgeManageCopy.grantConflict, failed: true, sent: true },
+    invalid: { message: knowledgeManageCopy.grantInvalid, failed: true, sent: true },
+    uncertain: { message: knowledgeManageCopy.grantUncertain, failed: false, sent: true },
+    'not-implemented': { message: knowledgeManageCopy.grantNotImplemented, failed: false, sent: true },
+  };
+  const base = defaults[input.phase];
+  const detail = (input.detail || '').trim();
+  return {
+    phase: input.phase,
+    message: detail || base.message,
+    failed: input.failed ?? base.failed,
+    sent: input.sent ?? base.sent,
+    ...grantIngestFlags,
+  };
+}
+
+function knowledgePermissionClientError(error: unknown): { code: string; message: string } | null {
+  if (!(error instanceof Error) || error.name !== 'KnowledgePermissionError') return null;
+  const code = (error as Error & { code?: unknown }).code;
+  if (typeof code !== 'string') return null;
+  return { code, message: error.message };
+}
+
+/** Map grant/withdraw/recover failures. knowledge_unavailable is ingest failure, not a field error and not 401/403. 408/425/429 and network stay unconfirmed. */
+export function knowledgeGrantIngestFailure(error: unknown): KnowledgeGrantIngestProgress {
+  const local = knowledgePermissionClientError(error);
+  if (local) {
+    if (local.code === 'pending' || local.code === 'storage' || local.code === 'scope') {
+      return knowledgeGrantIngestProgress({
+        phase: 'uncertain',
+        detail: `${local.message} 没有新的入库队列，也不要把这次当作已入库。`,
+        failed: false,
+        sent: false,
+      });
+    }
+    if (local.code === 'invalid') {
+      return knowledgeGrantIngestProgress({
+        phase: 'invalid',
+        detail: `${local.message} 还没发送。这不是入库构建失败，也不是无权。`,
+        failed: false,
+        sent: false,
+      });
+    }
+  }
+  if (error instanceof OrafoApiError) {
+    if (error.code === 'auth_scope_changed') {
+      return knowledgeGrantIngestProgress({
+        phase: 'uncertain',
+        detail: knowledgeManageCopy.grantScopeChanged,
+        failed: false,
+        sent: true,
+      });
+    }
+    if ([401, 403].includes(error.status) || error.code === 'forbidden' || error.code === 'unauthorized' || error.code === 'unauthenticated') {
+      return knowledgeGrantIngestProgress({ phase: 'no-permission' });
+    }
+    if (error.code === 'knowledge_unavailable') {
+      return knowledgeGrantIngestProgress({ phase: 'ingest-failed' });
+    }
+    if (error.status === 409 || error.code === 'conflict' || error.code === 'revision_conflict') {
+      return knowledgeGrantIngestProgress({ phase: 'conflict' });
+    }
+    if (error.code === 'not_implemented') {
+      return knowledgeGrantIngestProgress({ phase: 'not-implemented' });
+    }
+    if ([408, 425, 429].includes(error.status) || error.status >= 500) {
+      return knowledgeGrantIngestProgress({ phase: 'uncertain' });
+    }
+    if (error.status === 404 || error.code === 'not_found' || error.code === 'http_404') {
+      return knowledgeGrantIngestProgress({ phase: 'invalid', detail: knowledgeManageCopy.grantMissingCard });
+    }
+    if ([400, 413, 415, 422].includes(error.status) || error.code === 'invalid_argument') {
+      return knowledgeGrantIngestProgress({ phase: 'invalid' });
+    }
+  }
+  return knowledgeGrantIngestProgress({ phase: 'uncertain' });
 }
 
 /** Map archive (soft-delete) failures + hard-DELETE stub honesty.
@@ -620,7 +925,14 @@ export function knowledgeCorpusEmptyHonesty(kind: 'empty-corpus' | 'no_hit' | 'u
 }
 
 /** Library list surface for empty / error honesty (existing meme list). */
-export type KnowledgeLibraryListSurfaceKind = 'loading' | 'load-error' | 'no-permission' | 'empty' | 'filtered-empty' | 'archived-empty' | 'ready';
+export type KnowledgeLibraryListSurfaceKind = 'loading' | 'load-error' | 'no-permission' | 'empty' | 'filtered-empty' | 'archived-empty' | 'stale' | 'ready';
+
+export type KnowledgeLibraryListSurface = {
+  kind: KnowledgeLibraryListSurfaceKind;
+  title: string;
+  detail: string;
+  authBranch: KnowledgeAuthBranch | null;
+};
 
 export function knowledgeLibraryListSurface(input: {
   loadState: 'loading' | 'ready' | 'error' | 'no-permission';
@@ -633,34 +945,63 @@ export function knowledgeLibraryListSurface(input: {
   /** Source or date filters on the current page. Zero rows here are not an empty corpus. */
   clientFiltersActive?: boolean;
   error?: unknown | null;
-}): { kind: KnowledgeLibraryListSurfaceKind; title: string; detail: string } {
+  /** False when the loaded batch is not the search bar's current query, status, or cursor. Omitted means the batch matches. */
+  responseCurrent?: boolean;
+}): KnowledgeLibraryListSurface {
+  const authBranch = knowledgeAuthBranch(input.error);
   // A reload that already has a payload but zero visible rows is still in flight.
   // Do not paint empty, filtered-empty, or archived-empty until the read settles.
   if (input.loadState === 'loading' && (!input.hasData || input.visibleCount === 0)) {
-    return { kind: 'loading', title: knowledgeManageCopy.listLoading, detail: '' };
+    return { kind: 'loading', title: knowledgeManageCopy.listLoading, detail: '', authBranch: null };
   }
   if (input.loadState === 'no-permission' || (input.loadState === 'error' && input.error instanceof OrafoApiError && ([401, 403].includes(input.error.status) || input.error.code === 'forbidden' || input.error.code === 'unauthorized' || input.error.code === 'unauthenticated' || input.error.code === 'auth_scope_changed'))) {
-    return { kind: 'no-permission', title: knowledgeManageCopy.listNoPermission, detail: knowledgeManageCopy.listNoPermissionDetail };
+    return { kind: 'no-permission', title: knowledgeManageCopy.listNoPermission, detail: knowledgeManageCopy.listNoPermissionDetail, authBranch };
   }
   if (input.loadState === 'error') {
-    return { kind: 'load-error', title: knowledgeManageCopy.listLoadError, detail: knowledgeManageCopy.listLoadErrorDetail };
+    return { kind: 'load-error', title: knowledgeManageCopy.listLoadError, detail: knowledgeManageCopy.listLoadErrorDetail, authBranch: null };
+  }
+  // Previous rows or a blank client filter are not this search until the matching batch arrives.
+  if (input.responseCurrent === false) {
+    return { kind: 'stale', title: knowledgeManageCopy.listStaleTitle, detail: knowledgeManageCopy.listStaleDetail, authBranch: null };
   }
   if (input.visibleCount === 0) {
     if (input.query.trim()) {
-      return { kind: 'filtered-empty', title: knowledgeManageCopy.filteredEmptyTitle, detail: knowledgeManageCopy.filteredEmptyDetail };
+      return { kind: 'filtered-empty', title: knowledgeManageCopy.filteredEmptyTitle, detail: knowledgeManageCopy.filteredEmptyDetail, authBranch: null };
     }
     if (input.clientFiltersActive) {
-      return { kind: 'filtered-empty', title: knowledgeManageCopy.clientFilterEmptyTitle, detail: knowledgeManageCopy.clientFilterEmptyDetail };
+      return { kind: 'filtered-empty', title: knowledgeManageCopy.clientFilterEmptyTitle, detail: knowledgeManageCopy.clientFilterEmptyDetail, authBranch: null };
     }
     if (input.filterArchived) {
-      return { kind: 'archived-empty', title: knowledgeManageCopy.archivedFilterEmptyTitle, detail: knowledgeManageCopy.archivedFilterEmptyDetail };
+      return { kind: 'archived-empty', title: knowledgeManageCopy.archivedFilterEmptyTitle, detail: knowledgeManageCopy.archivedFilterEmptyDetail, authBranch: null };
     }
     if (input.filterAll) {
-      return { kind: 'empty', title: knowledgeManageCopy.emptyCorpusTitle, detail: knowledgeManageCopy.emptyCorpusDetail };
+      return { kind: 'empty', title: knowledgeManageCopy.emptyCorpusTitle, detail: knowledgeManageCopy.emptyCorpusDetail, authBranch: null };
     }
-    return { kind: 'filtered-empty', title: knowledgeManageCopy.filteredStatusEmptyTitle, detail: knowledgeManageCopy.filteredStatusEmptyDetail };
+    return { kind: 'filtered-empty', title: knowledgeManageCopy.filteredStatusEmptyTitle, detail: knowledgeManageCopy.filteredStatusEmptyDetail, authBranch: null };
   }
-  return { kind: 'ready', title: '', detail: '' };
+  return { kind: 'ready', title: '', detail: '', authBranch: null };
+}
+
+export type KnowledgeSearchBarState = 'settled' | 'loading' | 'stale' | 'empty' | 'fail' | 'no-permission' | 'unauthenticated';
+
+/** Search bar follows the list, and splits signed-out from workspace denial without changing the list title. */
+export function knowledgeListSearchBarSurface(list: Pick<KnowledgeLibraryListSurface, 'kind' | 'authBranch'>): {
+  state: KnowledgeSearchBarState;
+  note: string;
+} {
+  if (list.kind === 'no-permission' && list.authBranch === 'unauthenticated') {
+    return { state: 'unauthenticated', note: knowledgeManageCopy.searchBarUnauthenticated };
+  }
+  if (list.kind === 'no-permission') {
+    return { state: 'no-permission', note: knowledgeManageCopy.searchBarForbidden };
+  }
+  if (list.kind === 'load-error') return { state: 'fail', note: knowledgeManageCopy.searchBarFail };
+  if (list.kind === 'loading') return { state: 'loading', note: knowledgeManageCopy.searchBarLoading };
+  if (list.kind === 'stale') return { state: 'stale', note: knowledgeManageCopy.searchBarStale };
+  if (list.kind === 'empty' || list.kind === 'filtered-empty' || list.kind === 'archived-empty') {
+    return { state: 'empty', note: '' };
+  }
+  return { state: 'settled', note: '' };
 }
 /** Batch18: detail/retrieve citation honesty — missing/empty citations must not look like cited success. */
 export const knowledgeCitationCopy = {
