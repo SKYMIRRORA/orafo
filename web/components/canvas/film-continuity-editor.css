@@ -1,3 +1,4 @@
+.film-continuity-soft{display:grid;gap:4px;justify-items:start}.film-continuity-soft-note{margin:0;color:#b8b8b8;font-size:12px;line-height:1.5}
 .film-continuity-trigger{min-height:36px;padding:7px 10px;border:1px solid #484848;border-radius:7px;color:#d5d5d5;font-size:12px;text-align:left;background:#ffffff05}
 .film-continuity-dialog footer{flex-wrap:wrap}.film-continuity-dialog footer p[role=alert]{flex:0 0 100%;min-width:0;overflow-wrap:anywhere;line-height:1.6;margin:0}.film-continuity-dialog footer button{flex-shrink:0;white-space:nowrap}
 .film-continuity-fields button{justify-self:start;min-height:44px;padding:8px 12px;border:1px solid #ffffff20;border-radius:7px;background:#ffffff08;color:#ddd;font-size:13px}.film-continuity-fields button:disabled{opacity:.4}.film-continuity-fields small{color:#aaa;line-height:1.7}

@@ -9,6 +9,7 @@ import { useAccountControls } from '@/lib/orafo/use-account-controls';
 import { AccountControlsStatus } from '../account-controls-status';
 import { getBilling } from '@/lib/orafo/billing';
 import { getDirectorNotificationPermission, prepareDirectorSound, readDirectorSettings, requestDirectorNotifications, saveDirectorSettings, subscribeDirectorSettings, type DirectorSettings as Settings } from '@/lib/orafo/director-settings';
+import { softPreviewSaveLabel } from '@/lib/orafo/soft-preview-save-honesty';
 import { useDirectorNotifications } from '@/lib/orafo/use-director-notifications';
 import './director-settings.css';
 import {ProjectBudgetSettings,ProjectBudgetMonitor} from './project-budget-settings';
@@ -78,17 +79,27 @@ export function DirectorSettings({ projectId, branchId, projectTitle, onOpenAuto
  }, [notificationsOn, settings.notificationSound]);
 
  const save = (next: Settings) => {
-  if (!saveDirectorSettings(next)) toast.message('设置仅在当前页面生效，浏览器未能保存');
+  if (pendingRef.current) { setMessage(softPreviewSaveLabel('director', 'notReady')); return; }
+  if (typeof next?.browserNotifications !== 'boolean' || typeof next.notificationSound !== 'boolean') { setMessage(softPreviewSaveLabel('director', 'empty')); return; }
+  const wrote = saveDirectorSettings(next);
+  const label = softPreviewSaveLabel('director', wrote ? 'success' : 'failure');
+  setMessage(label);
+  if (!wrote) toast.message(label);
  };
  const toggleNotifications = async () => {
   if (pendingRef.current) return;
-  if (notificationsOn) { save({ browserNotifications: false, notificationSound: false }); setMessage(''); return; }
+  if (notificationsOn) { save({ browserNotifications: false, notificationSound: false }); return; }
   pendingRef.current = true;
   setPending(true);
   try {
    const result = await requestDirectorNotifications();
    setPermission(result);
-   setMessage(result === 'denied' ? '浏览器已阻止通知，请在网站权限中允许后再开启。' : result === 'unsupported' ? '当前浏览器不支持系统通知。' : result === 'default' ? '通知未开启，可以再次点击申请权限。' : '');
+   if (result === 'granted') {
+    const wrote = saveDirectorSettings(readDirectorSettings());
+    const label = softPreviewSaveLabel('director', wrote ? 'success' : 'failure');
+    setMessage(label);
+    if (!wrote) toast.message(label);
+   } else setMessage(result === 'denied' ? '浏览器已阻止通知，请在网站权限中允许后再开启。' : result === 'unsupported' ? '当前浏览器不支持系统通知。' : result === 'default' ? '通知未开启，可以再次点击申请权限。' : softPreviewSaveLabel('director', 'failure'));
   } catch { setMessage('通知没有开启，可以再试一次。'); }
   finally { pendingRef.current = false; setPending(false); }
  };
@@ -128,7 +139,7 @@ export function DirectorSettings({ projectId, branchId, projectTitle, onOpenAuto
     <h3 id="director-notification-heading">通知设置</h3>
     <div className="director-settings-row"><div><strong>浏览器通知</strong><p id="director-browser-description">{permission === 'unsupported' ? '当前浏览器不支持系统通知。' : permission === 'denied' ? '通知已被浏览器阻止，可在网站权限中重新允许。' : '开启后申请浏览器通知权限，任务完成或失败时提醒。'}</p></div><Toggle label="浏览器通知" description="director-browser-description" checked={notificationsOn} disabled={pending || permission === 'unsupported'} onToggle={() => { void toggleNotifications(); }} /></div>
     <div className={`director-settings-row${!notificationsOn || !soundSupported ? ' is-unavailable' : ''}`}><div><strong>通知声音</strong><p id="director-sound-description">{soundSupported ? '开启后，收到通知时播放提示音。' : '当前浏览器不支持提示音。'}</p></div><Toggle label="通知声音" description="director-sound-description" checked={notificationsOn && settings.notificationSound} disabled={!notificationsOn || !soundSupported || pending} onToggle={() => { void toggleSound(); }} /></div>
-    {message && <p className="director-settings-feedback" role="status">{message}</p>}
+    {message && <p className="director-settings-feedback" role={message === softPreviewSaveLabel('director', 'failure') ? 'alert' : 'status'}>{message}</p>}
    </section>
    </div>
    <footer className="director-settings-footer"><span>通知仅在本工作台页面打开时生效</span><DialogClose asChild><button type="button">完成</button></DialogClose></footer>
