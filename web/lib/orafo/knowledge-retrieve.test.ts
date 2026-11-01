@@ -256,7 +256,7 @@ describe('knowledge manage upload/delete failure honesty', () => {
     });
     expect(knowledgeManageCopy.uploadUncertain).toMatch(/不要把这次当作导入成功/);
     expect(knowledgeUploadFailureMessage(new OrafoApiError(404, { code: 'not_implemented', message: 'upload stub' }))).toMatchObject({
-      kind: 'invalid', message: knowledgeManageCopy.uploadNotImplemented,
+      kind: 'not-implemented', message: knowledgeManageCopy.uploadNotImplemented,
     });
     expect(knowledgeManageCopy.uploadNotImplemented).toMatch(/尚未实现|未实现/);
     expect(knowledgeManageCopy.uploadNotImplemented).toMatch(/不要把 404|不要把.*当作上传成功/);
@@ -388,7 +388,8 @@ describe('Batch6 soft-archive WIRE + empty-error honesty', () => {
     const archivedEmpty = knowledgeLibraryListSurface({
       loadState: 'ready', hasData: true, visibleCount: 0, query: '', filterAll: false, filterArchived: true,
     });
-    expect(archivedEmpty.kind).toBe('filtered-empty');
+    expect(archivedEmpty.kind).toBe('archived-empty');
+    expect(archivedEmpty.kind).not.toBe('filtered-empty');
     expect(archivedEmpty.title).toBe(knowledgeManageCopy.archivedFilterEmptyTitle);
     expect(archivedEmpty.detail).toMatch(/管理视图|不等于空库/);
     expect(archivedEmpty.detail).toMatch(/不是检索无命中|不等于检索/);

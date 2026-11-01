@@ -444,7 +444,8 @@
   border-radius: var(--ds-radius-lg, 12px);
 }
 .knowledge-empty[data-kind="empty"],
-.knowledge-empty[data-kind="filtered-empty"]{
+.knowledge-empty[data-kind="filtered-empty"],
+.knowledge-empty[data-kind="archived-empty"]{
   border: 1px dashed var(--ds-line, var(--line));
   background: var(--ds-bg-elev, var(--bg-elev, transparent));
 }
@@ -474,7 +475,8 @@
   line-height: var(--ds-line-height-normal, 1.5);
 }
 .knowledge-library-editorial .knowledge-empty[data-kind="empty"],
-.knowledge-library-editorial .knowledge-empty[data-kind="filtered-empty"]{
+.knowledge-library-editorial .knowledge-empty[data-kind="filtered-empty"],
+.knowledge-library-editorial .knowledge-empty[data-kind="archived-empty"]{
   border-color: var(--ds-line, var(--line));
   background: var(--ds-bg-elev, var(--bg-elev));
 }
