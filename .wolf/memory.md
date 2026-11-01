@@ -1801,3 +1801,4 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-30T15:19:04.222Z | Normal ff01abe then six original-ID/auth/draft repairs; Gateway38/PG recovery6/security12+21/fullCI34+45/App126/Web5506/CLI407/Go15/bridge13 verified with original conditional skips. Shared/GPU/visual/physical ACK separate | alignment handoff / plan / recovery / account | actual C-D delivery next, no paid/provider/shared operation | ~0 |
 
 | 01:42 | WEB4 tip inventory逐行执行；留项保持，定向65过/1基线红，类型候选/HEAD各71完全相同，改动文件诊断0；零push | docs/handoffs/2026-11-01-codex-ops-WEB4-tip-inventory-exec.md | source only | ~6000 |
+| 20:30 | R-1101-07 settings prefs honesty: restore toggle view and split 401 unauthorized | web/lib/orafo/personal-memory-prefs.ts | vitest 19/19, zero push | ~4000 |

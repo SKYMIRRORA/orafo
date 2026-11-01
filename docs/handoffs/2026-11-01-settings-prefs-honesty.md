@@ -57,24 +57,10 @@
 
 基线 tip：`00012397bdf21b870c58a8e61f146c234b8402bd`。
 
-本片源码 tip：见文末「Tip SHA」。
+本片 tip：见文末「Tip」。
 
 ## 停点
 
 - 账号外观、水印、内置连接偏好的 401/403 与默认勾选仍是下一片。
 - 审阅页尚未把 `personalMemoryIntentPrefsEntry` 画到界面上。
 - 主站、共享部署、视觉签收不在本片。
-
-## Tip SHA
-
-Full: `b818dfdd16a68ddd62989167971fcb040fc227fb` / Short: `b818dfdd1` / Parent: `00012397bdf21b870c58a8e61f146c234b8402bd`.
-
-The handoff pin is the next commit on this branch. That pin is the chain head and is not embedded in this file.
-
-## Confirmation
-
-- zero push
-- no PR
-- memory preference toggle on the personal-agent settings surface only
-- preview checkout `preview/bot-integrate-20261031` left on its own dirty tree
-- soft-preview and the PG tip were not touched

@@ -29155,6 +29155,22 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-31T17:50:51.836239+00:00"
+    },
+    {
+      "id": "settings-prefs-toggle-view-missing-20261101",
+      "timestamp": "2026-11-01T12:30:00.000Z",
+      "error_message": "Settings memory prefs toggle calls personalMemorySettingsPrefsToggleView, but preview tip personal-memory-prefs.ts does not export it. A 401 login message is classified as load-error.",
+      "file": "web/lib/orafo/personal-memory-prefs.ts",
+      "root_cause": "Batch13/14 view helpers landed on mem2/track-b-ui and were imported by settings plus tests on the preview tip without the function bodies. personalMemoryPrefsSurface treated 请先登录 as a generic load failure.",
+      "fix": "Restore toggle view, apply-result, and intent entry. Classify 请先登录 as unauthorized before forbidden and load-error. Failed reads stay unchecked and unconfirmed. Save 403 stays save-error. Vitest personal-memory-prefs 19/19.",
+      "tags": [
+        "R-1101-07",
+        "settings",
+        "prefs",
+        "honesty"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-11-01T12:30:00.000Z"
     }
   ]
 }

@@ -25,7 +25,9 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-11-01，R-1101-07：个人智能体设置的记忆偏好分开 loading、已确认开/关、load-error、unauthorized、forbidden、save-error 和版本冲突。401 用「请先登录」。读取失败时开关保持未确认。保存 403 仍是保存失败。独立树、零 push。见[交接](docs/handoffs/2026-11-01-settings-prefs-honesty.md)。
 - 2026-11-01，R-1101-07：知识库列表空态、筛选空、已归档空、读取失败、无权和读取中分开；确认写入后列表未刷新要写明操作已成功；专用上传未实现不并进普通字段错误。五档仍是有边界。零 push。见[交接](docs/handoffs/2026-11-01-knowledge-list-empty-fail-honesty.md)。
+
 - 2026-11-01，R-1101-05（承接R-1101-01/R-1101-03）：WEB5 在独立树合审 feat-c fb121a5f3 与 WEB1/WEB3，常驻仅首页、项目、发现、Bot/助手；新建归首页菜单、资源嵌知识库、管理员两模式发现可见、开发者仅developer。单一导航实现保真实Bot/管理员及原权限，零push、不触N1；验证与停点见[WEB5交接](docs/handoffs/2026-11-01-codex-ops-WEB5-sidebar-reconcile.md)。
 
 - 2026-10-30，R-1024-03/R-1026-07/R-1023-04同目标进度前进：已取01abe87e最新主线，在独立树补密码可信来源共享节流、原Run到原会话精确只读导航、SoVITS原操作GET恢复。原179项WIP/运行数据保持。验证与源码交付见本轮固定交接；共享服务/商业质量/另一实体ACK不由本批源码代签，Production导航/公开撤回/Temporal TLS仍待后续。

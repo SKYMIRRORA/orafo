@@ -1149,6 +1149,8 @@ budget_tokens: 2000
 
 ## Do-Not-Repeat
 
+- [2026-11-01 R-1101-07] 预览树设置页已调用 `personalMemorySettingsPrefsToggleView` 与 `personalMemoryPrefsShouldApplyResult` 时，要连同这两个函数一起留下。401 文案「请先登录」记为 unauthorized。读取失败时的未勾选保持为未确认，文案用读取失败或请先登录。保存 403 仍记 save-error。本片不改 `personal-agent-workspace.tsx`，也不重做 Batch19 的 tip 收纳。
+
 - [2026-10-28 R14运维] npm命令已成功但后置资格断言失败时，先读实际失败行与收据，不假定安装未发生。离线global npm仍可触发update-notifier，显式--no-update-notifier；一次blocked尝试与actualNetworkCalls=0、独立MCP探针0attempt分别记录，禁止为刷绿复装。
 - [2026-10-28 R14运维] Windows CIM出生时间截到微秒，单独持有进程句柄读完整FILETIME再精确停止；本次旧Vite .7681540Z对应实际.7681546Z，不补猜第7位。stopped首次状态后还可能有final marker写，原生退出/锁释放后重读最终状态再绑定下一段。
 - [2026-10-28 R14运维] 未见native helper completion不等于已完成timeout，不开自动startup retry或清旧pending。若现场明确无原helper/完整相关子树/端口、原14未决及全计数不变，可保原failed记录并单次手动裁定新目录同字节受控恢复；真实helper script SHA精确搜索补未记录PID的盲点，不能只看Go进程gone。
