@@ -1,3 +1,11 @@
+# 2026-11-01 CLEAR tips merge into master (E66)
+
+Branch `merge/clear-tips-20261101` at `632d47004` (full `632d47004b73f77b9e7f11e335476f2f7f7c4add`), based on gitea/master `9b304d8fd`.
+MERGED: WEB1 stack FF `f936b4e76`; WEB5 FF `0227cbf3b`; WEB4 merge; WEB6 merge; pg-clear tip cherries (transfers/settings/knowledge/PG7/PG8/projects + docs); pg10 docs `0fcd50498`; soft-preview `f55007eee`+`9f696b41b`; settings residual docs `3846b22f5`; knowledge-ingest `3463d6065`.
+SKIP: WEB2 `717cecf58`, WEB3 `5189b8ca7` (sibling web/ conflicts; WEB3 superseded by WEB5).
+BLOCKER: feat-a CLEAR without tip-SHA mapping; N1 origin/master drift (`3f8fe8c4b` / N1 `384f300dd` vs E66 gitea).
+Protected: `orafo-preview-cherry` / `preview/bot-integrate-20261031` untouched. Primary vite tree untouched.
+Report: `C:\Users\qianye\gitea\codex-master-merge-report-2026-11-01.md`.
 # 2026-11-01 R-1101-07 项目列表空失败诚实展示
 
 独立工作树 `.local/api-empty-fail-20261101`，分支 `cursor/api-empty-fail-honesty-2fcd`，基线 `00012397bdf21b870c58a8e61f146c234b8402bd`。项目列表 401、403、空列表、空查询与可重试读取失败已分开。定向 vitest 4 文件 33 项通过。零 push。交接 `docs/handoffs/2026-11-01-api-empty-fail-project-list.md`。未做浏览器实页，未改 soft-preview、settings、retrieve、TOP6。
