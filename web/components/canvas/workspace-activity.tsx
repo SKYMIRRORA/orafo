@@ -8,6 +8,7 @@ import { AiPreviewFrame } from '@/components/ai-preview-mark';
 import { getSnapshot } from '@/lib/orafo/projects';
 import { activityState } from '@/lib/orafo/workspace-activity';
 import { shownError } from '@/lib/orafo/shown-error';
+import { softPreviewSaveLabel } from '@/lib/orafo/soft-preview-save-honesty';
 import { honestMediaKindLabel } from '@/lib/orafo/media-kind-honesty';
 import { AssetUseEditor } from './asset-use-editor';
 import { libraryAssetSourceProject } from '@/lib/orafo/media-library';
@@ -78,6 +79,7 @@ function ActivityScope({ projectId, branchId, onFocus, onSave, saveBlockedReason
   const [tab, setTab] = useState<'process' | 'versions' | 'shares'>('process');
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null), [page, setPage] = useState<ProcessPage | null>(null);
   const [versions, setVersions] = useState<CreationVersion[]>([]), [shares, setShares] = useState<CreationShare[]>([]);
+  const [versionsRead, setVersionsRead] = useState<'loading' | 'ready' | 'error'>('loading');
   const [loading, setLoading] = useState(false), [moreBusy, setMoreBusy] = useState(false), [action, setAction] = useState('');
   const [error, setError] = useState(''), [notice, setNotice] = useState(''), [name, setName] = useState('');
   const saveEntry = useRef<CreationVersionSaveEntry | null>(null);
@@ -95,11 +97,12 @@ function ActivityScope({ projectId, branchId, onFocus, onSave, saveBlockedReason
   const actionOwner = useRef<symbol | null>(null), scopeEpoch = useRef(0);
   const op = (key: string) => { let id = writes.current.get(key); if (!id) { id = crypto.randomUUID(); writes.current.set(key, id); } return id; };
   const refresh = async () => {
-    const seq = ++loadSeq.current; setLoading(true); setError('');
+    const seq = ++loadSeq.current; setLoading(true); setVersionsRead('loading'); setError('');
     const results = await Promise.allSettled([getCreationProcess(projectId, branchId), listCreationVersions(projectId, branchId), listCreationShares(projectId, branchId), getSnapshot(projectId)]);
     if (!alive.current || seq !== loadSeq.current) return;
     if (results[0].status === 'fulfilled') { currentPage.current = results[0].value; setPage(results[0].value); }
-    if (results[1].status === 'fulfilled') setVersions(results[1].value);
+    if (results[1].status === 'fulfilled') { setVersions(results[1].value); setVersionsRead('ready'); }
+    else setVersionsRead('error');
     if (results[2].status === 'fulfilled') setShares(results[2].value);
     if (results[3].status === 'fulfilled' && results[3].value.project.branchId === branchId) setSnapshot(results[3].value);
     if (results.some(result => result.status === 'rejected')) setError('部分记录暂时无法读取，已有记录保留。请刷新核对后再保存或分享。'); setLoading(false);
@@ -137,11 +140,13 @@ function ActivityScope({ projectId, branchId, onFocus, onSave, saveBlockedReason
   };
   const invalidate = () => { setPrepared(null); setAck(false); setPendingPrepare(null); };
   const prepare = () => runAction('prepare', async () => {
-    if (!shareDetail || shareDetail.version.id !== shareVersion) return;
+    if (!versions.length) { setError(softPreviewSaveLabel('share', 'empty')); return; }
+    if (!shareVersion || !shareDetail || shareDetail.version.id !== shareVersion) { setError(softPreviewSaveLabel('share', 'notReady')); return; }
     const request = pendingPrepare ?? { operationId: crypto.randomUUID(), versionId: shareVersion, mode, assetIds: [...assetIds], expiresAt: new Date(Date.now() + days * 86400000).toISOString() };
     setPendingPrepare(request); let share: CreationShare; try { share = await prepareCreationShare(projectId, request); } catch (error) { if (alive.current && isDefinitiveCreationRefusal(error)) setPendingPrepare(null); throw error; } if (!alive.current) return;
     setPrepared(share); setAck(false); setPendingPrepare(null); setShares(rows => [share, ...rows.filter(row => row.id !== share.id)]);
-  }, '预览准备尚未确认，可以核对原预览；没有发布链接。');
+    setNotice(softPreviewSaveLabel('share', 'success'));
+  }, softPreviewSaveLabel('share', 'failure'));
   const publish = () => runAction('publish', async () => {
     if (!prepared || !ack || prepared.state !== 'prepared') return; const share = await publishCreationShare(projectId, prepared.id, prepared.digest, op(`publish:${prepared.id}`)); if (!alive.current) return;
     setPrepared(share); setShares(rows => [share, ...rows.filter(row => row.id !== share.id)]); setNotice('只读分享链接已发布，可在下方撤回。');
@@ -175,7 +180,11 @@ function ActivityScope({ projectId, branchId, onFocus, onSave, saveBlockedReason
     {tab === 'shares' && <div className="creation-share-section"><div className="creation-share-settings"><h2>准备只读分享</h2><p>选择一个保存版本，再逐项选择可以公开的媒体。先预览，确认后创建链接。</p><label>保存版本<select value={shareVersion} disabled={!!action || !!pendingPrepare} onChange={event => void chooseShareVersion(event.target.value)}><option value="">请选择版本</option>{versions.map(version => <option key={version.id} value={version.id}>{version.name}</option>)}</select></label>
       <fieldset disabled={!!action || !!pendingPrepare}><legend>分享内容</legend><label><input type="radio" name="creation-share-mode" checked={mode === 'result'} onChange={() => { setMode('result'); invalidate(); }} />仅结果</label><label><input type="radio" name="creation-share-mode" checked={mode === 'process'} onChange={() => { setMode('process'); invalidate(); }} />过程与结果</label></fieldset><label>链接有效期<select value={days} disabled={!!action || !!pendingPrepare} onChange={event => { setDays(Number(event.target.value)); invalidate(); }}><option value={1}>1 天</option><option value={7}>7 天</option><option value={30}>30 天</option></select></label>
       {shareDetail && <fieldset className="creation-share-assets" disabled={!!action || !!pendingPrepare}><legend>允许分享的媒体 · 默认均不公开</legend>{shareDetail.assets.length ? shareDetail.assets.map(asset => <div className="creation-share-asset-row" key={asset.id}><label><input type="checkbox" checked={assetIds.includes(asset.id)} onChange={event => { setAssetIds(ids => event.target.checked ? [...ids, asset.id] : ids.filter(id => id !== asset.id)); invalidate(); }} /><span>{asset.name || '未命名素材'}<small>{mediaKind(asset.mimeType)} · {size(asset.size)}</small></span></label><button type="button" onClick={() => setUseAsset(asset)}>使用条件</button></div>) : <p>这个版本没有可选媒体。</p>}</fieldset>}
-      <button type="button" className="is-primary" disabled={!!action || !shareDetail} onClick={() => void prepare()}>{action === 'prepare' && <LoaderCircle size={16} className="is-spinning" />}{pendingPrepare ? '核对原预览' : '生成公开内容预览'}</button>{!versions.length && <p className="workspace-activity-note">请先到「保存版本」留下一个版本。</p>}</div>
+      <button type="button" className="is-primary" disabled={!!action || !shareDetail} onClick={() => void prepare()}>{action === 'prepare' && <LoaderCircle size={16} className="is-spinning" />}{pendingPrepare ? '核对原预览' : '生成公开内容预览'}</button>
+      {versionsRead === 'loading' && <p className="workspace-activity-note" role="status">正在读取保存版本，尚不能确认可预览的版本。</p>}
+      {versionsRead === 'error' && <p className="workspace-activity-error" role="alert">保存版本暂时无法读取，请点「刷新记录」重试。已有版本保留，尚不能确认当前列表。</p>}
+      {versionsRead === 'ready' && !versions.length && <p className="workspace-activity-note" role="status">{softPreviewSaveLabel('share', 'empty')}</p>}
+      {versionsRead === 'ready' && !!versions.length && !shareDetail && action !== 'share-detail' && <p className="workspace-activity-note" role="status">{softPreviewSaveLabel('share', 'notReady')}</p>}</div>
       {prepared && <><CreationSharePreview share={prepared} /><div className="creation-share-confirm"><p>有效期至 {format(prepared.expiresAt)} · {states[prepared.state]}</p><label><input type="checkbox" checked={ack} disabled={!['prepared', 'published'].includes(prepared.state)} onChange={event => setAck(event.target.checked)} />我已核对这些文字与媒体可以分享</label><div><button type="button" disabled={!!action || !ack || prepared.state !== 'prepared'} className="is-primary" onClick={() => void publish()}><Link2 size={16} />{writes.current.has(`publish:${prepared.id}`) && prepared.state === 'prepared' ? '核对原发布' : '创建只读分享链接'}</button><button type="button" disabled={!!action || !ack || !['prepared', 'published'].includes(prepared.state)} onClick={() => void download(prepared)}><Download size={16} />下载这份只读分享包</button></div></div></>}
       <h2 className="creation-share-list-title">分享记录</h2><p className="workspace-activity-note">链接到期或撤回后停止访问；已下载的分享包无法远程收回。</p><div className="creation-share-list">{shares.map(share => { const url = creationShareUrl(share.url); return <article key={share.id}><div><strong>{share.manifest.title}</strong><small>{share.mode === 'process' ? '过程与结果' : '仅结果'} · {states[share.state]} · 到期 {format(share.expiresAt)}</small></div><div className="creation-share-row-actions"><button type="button" disabled={!!action} onClick={() => { setPrepared(share); setAck(false); }}>查看公开内容</button>{share.state === 'published' && url && <><button type="button" onClick={() => void copyLink(share)}><Copy size={14} />复制链接</button><a href={url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} />打开只读页</a><button type="button" disabled={!!action} onClick={() => setRevokeTarget(share)}>撤回链接</button></>}</div></article>; })}</div>{!shares.length && <p className="workspace-activity-note">还没有分享记录。</p>}</div>}
     {useAsset && <AssetUseEditor projectId={projectId} branchId={branchId} asset={{ ...useAsset, projectId: libraryAssetSourceProject(snapshot, useAsset.id) ?? useAsset.projectId }} onClose={() => setUseAsset(null)} onSaved={() => { invalidate(); setNotice('使用条件已改变，请重新准备分享并核对公开内容。'); }} />}
